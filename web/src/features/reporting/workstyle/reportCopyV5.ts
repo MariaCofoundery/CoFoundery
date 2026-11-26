@@ -1,0 +1,425 @@
+import type { AreaKey } from "@/features/reporting/workstyle/model";
+
+/**
+ * Berichtstexte der aktuellen Fassung (v5), Ich- und Wir-Bericht.
+ *
+ * Ton (Align-Berichte, 11/2026): so, wie man es jemandem am Tisch erklaeren
+ * wuerde - Fuellwoerter erlaubt, Saetze unterschiedlich lang, nichts doppelt.
+ * Die Grenzen aus Phase 10B gelten weiter: Erfahrung ist kein Bauchgefuehl,
+ * AMB beschreibt Empfinden und kein Handeln, ORG keine Zuverlaessigkeit, und
+ * nichts darueber, wie andere eine Person erleben.
+ *
+ * Platzhalter im Wir-Text:
+ *   {L} / {R}   Namen der Personen am linken (lower) / rechten (upper) Pol
+ *   {D} / {O}   bei kleinen Unterschieden: Personen mit klarer Richtung / die uebrigen
+ *   {alle}      "beide" bzw. "alle" ({allen}: "beiden"/"allen"; EN {all})
+ *   [schaut|schauen:R]   Verb im Singular/Plural, je nach Zahl der Namen in R
+ */
+
+export type IchCopyV5 = {
+  direction: { upper: string; lower: string };
+  mixedBoth: string;
+  /** Ein Satz "Fürs Team" - nur bei klarer Richtung. */
+  teamHint: { upper: string; lower: string };
+};
+
+export type TeamCopyV5 = {
+  similar: { upper: string; lower: string; none: string };
+  nuance: { upper: string; lower: string; none: string };
+  opposite: { summary: string; example: string; question: string };
+  /** Thema fuer die erste Seite ("... solltet ihr euch genauer anschauen: ..."). */
+  topic: string;
+  /** Kurzes Etikett fuer Aufzaehlungen. */
+  label: string;
+};
+
+export const ICH_V5: Record<AreaKey, IchCopyV5> = {
+  EVI: {
+    direction: {
+      upper: "Du schaust lieber noch einmal genauer hin, bevor du dich festlegst, und auch danach noch, wenn etwas Neues auftaucht. Ein nachvollziehbarer Gegenpunkt ist für dich ein guter Grund, deine Einschätzung zu überprüfen.",
+      lower: "Wenn eine Einschätzung einmal steht, lässt du sie meistens auch stehen und machst damit weiter. Neue Infos nimmst du schon mit, aber sie bringen dich nicht so schnell dazu, alles noch mal aufzumachen.",
+    },
+    mixedBoth: "Mal schaust du bei einer Entscheidung noch einmal genauer hin, mal lässt du sie einfach stehen. Das hängt bei dir ziemlich von der Situation ab.",
+    teamHint: {
+      upper: "Sag ruhig dazu, ob du gerade nur laut nachdenkst oder eine Entscheidung wirklich wieder aufmachen willst. Für die anderen ist das ein ziemlicher Unterschied.",
+      lower: "Wenn jemand einen Gegenpunkt bringt, sag ruhig, dass du ihn gehört hast, auch wenn du nicht gleich umschwenkst. Dann ist klar, dass er bei dir angekommen ist.",
+    },
+  },
+  EXP: {
+    direction: {
+      upper: "Was du schon erlebt hast, prägt dein Urteil ziemlich stark. Wenn dir eine Situation bekannt vorkommt, lässt du dich davon leiten, auch wenn eine Lösung auf dem Papier überzeugt oder noch Informationen fehlen.",
+      lower: "Frühere Erfahrungen spielen bei deiner Einschätzung eher eine Nebenrolle. Du schaust dir eine Situation lieber so an, wie sie jetzt ist, auch wenn sie dir bekannt vorkommt.",
+    },
+    mixedBoth: "Manchmal stützt du dich stark auf das, was du schon erlebt hast, in anderen Situationen spielt es kaum eine Rolle.",
+    teamHint: {
+      upper: "Erzähl ruhig, woher dein Eindruck kommt, also was damals eigentlich passiert ist. Dann können die anderen besser einschätzen, ob es diesmal genauso ist.",
+      lower: "Wenn jemand im Team mit „Das kenne ich schon“ kommt, frag ruhig nach, was genau damals war. Da steckt manchmal mehr drin, als man im ersten Moment denkt.",
+    },
+  },
+  EL: {
+    direction: {
+      upper: "Wenn sich etwas mit wenig Aufwand testen lässt, probierst du es lieber im Kleinen aus, als noch länger darüber zu reden. Ein echter Versuch sagt dir meistens mehr als die nächste Runde am Tisch.",
+      lower: "Offene Fragen klärst du lieber erst, im Gespräch oder durch Nachdenken, bevor du etwas ausprobierst. Auch wenn sich etwas im Kleinen testen ließe, willst du vorher wissen, was genau dabei herauskommen soll.",
+    },
+    mixedBoth: "Mal probierst du etwas einfach aus, mal willst du es vorher klären. Das entscheidest du je nach Situation ziemlich unterschiedlich.",
+    teamHint: {
+      upper: "Sag vorher kurz, was du mit dem Versuch herausfinden willst. Dann können die anderen besser mitgehen und wissen, was danach mit dem Ergebnis passiert.",
+      lower: "Wenn die anderen schon loslegen wollen, sag ruhig, welche Frage du vorher noch geklärt haben möchtest. Dann gibt es einen konkreten Punkt, über den ihr reden könnt.",
+    },
+  },
+  VOICE: {
+    direction: {
+      upper: "Wenn dir etwas Wichtiges auffällt, sprichst du es an, auch wenn die anderen sich eigentlich schon einig sind oder fast fertig. Lieber kommt ein Punkt jetzt auf den Tisch als irgendwann später.",
+      lower: "Wenn dir ein Gegenpunkt einfällt, wartest du eher erst mal ab, gerade wenn die Runde schon einig ist oder abschließen möchte. Von dir aus sprichst du ihn dann eher nicht gleich an.",
+    },
+    mixedBoth: "Manches sprichst du gleich an, bei anderem wartest du lieber erst mal ab.",
+    teamHint: {
+      upper: "Sag ruhig dazu, wie wichtig dir ein Punkt wirklich ist. Dann wiegt nicht jeder Einwand gleich schwer, und die anderen können besser einordnen, worum es dir geht.",
+      lower: "Es kann dir helfen, wenn ihr vor wichtigen Entscheidungen ausdrücklich nach offenen Punkten fragt. Und du darfst Dinge ruhig auch mal unfertig ansprechen.",
+    },
+  },
+  AMB: {
+    direction: {
+      upper: "Wenn wichtige Fragen offen bleiben und sich gerade nicht klären lassen, ist dir das eher unangenehm und macht dich unruhig. Etwa wenn Rückmeldungen sich widersprechen oder es mehrere mögliche Erklärungen gibt.",
+      lower: "Offene Fragen, die sich gerade nicht klären lassen, empfindest du eher nicht als unangenehm. Widersprüchliche Rückmeldungen oder mehrere mögliche Erklärungen bringen dich nicht so schnell aus der Ruhe.",
+    },
+    mixedBoth: "Manche offenen Situationen sind dir ziemlich unangenehm, andere kaum.",
+    teamHint: {
+      upper: "Es hilft dir wahrscheinlich, wenn offene Punkte wenigstens benannt und irgendwo festgehalten sind. Sag das ruhig so, das ist für die anderen leicht zu machen.",
+      lower: "Was sich für dich nicht unangenehm anfühlt, kann für andere ganz anders sein. Frag ruhig mal nach, wie es den anderen mit offenen Fragen geht.",
+    },
+  },
+  ORG: {
+    direction: {
+      upper: "Bei mehreren Aufgaben oder Abweichungen hältst du lieber Kurs. Du bleibst bei dem, was du gerade machst, konzentrierst dich auf wenige Dinge und änderst deinen Plan erst, wenn eine Abweichung wirklich ins Gewicht fällt.",
+      lower: "Du bleibst lieber beweglich. Du hältst mehrere Dinge gleichzeitig in Bewegung, kümmerst dich auch mal sofort um etwas Neues und passt deinen Plan früh an, wenn etwas anders läuft.",
+    },
+    mixedBoth: "Mal hältst du eher Kurs, mal passt du deinen Plan ziemlich schnell an, je nachdem, worum es gerade geht.",
+    teamHint: {
+      upper: "Wenn sich die Lage schnell ändert, hilft es, gemeinsam festzulegen, ab wann der Plan wirklich neu gemacht wird. Dann musst du nicht jede Änderung einzeln aushandeln.",
+      lower: "Sag Bescheid, wenn du umplanst. Sonst arbeiten die anderen noch nach dem alten Stand und wundern sich.",
+    },
+  },
+};
+
+export const ICH_V5_EN: Record<AreaKey, IchCopyV5> = {
+  EVI: {
+    direction: {
+      upper: "You'd rather take another close look before you commit, and again afterwards if something new comes up. A reasonable counterpoint is a good reason for you to check your assessment.",
+      lower: "Once an assessment stands, you usually let it stand and keep going. You do take new information on board, but it doesn't easily make you reopen everything.",
+    },
+    mixedBoth: "Sometimes you take another close look at a decision, sometimes you just let it stand. For you that depends quite a bit on the situation.",
+    teamHint: {
+      upper: "It helps to say whether you're just thinking out loud or really want to reopen a decision. For the others, that makes quite a difference.",
+      lower: "When someone brings a counterpoint, it helps to say you've heard it, even if you don't change course right away. That way it's clear it landed.",
+    },
+  },
+  EXP: {
+    direction: {
+      upper: "What you've experienced shapes your judgement quite strongly. When a situation feels familiar, you let that guide you, even when a solution looks convincing on paper or information is missing.",
+      lower: "Past experience plays more of a side role in how you assess things. You'd rather look at a situation as it is now, even if it feels familiar.",
+    },
+    mixedBoth: "Sometimes you lean heavily on what you've experienced before, in other situations it hardly plays a role.",
+    teamHint: {
+      upper: "It helps to tell the others where your impression comes from, what actually happened back then. Then they can better judge whether it applies this time.",
+      lower: "When someone on the team says “I've seen this before”, ask what exactly happened. There's sometimes more to it than you'd think at first.",
+    },
+  },
+  EL: {
+    direction: {
+      upper: "When something can be tested with little effort, you'd rather try it on a small scale than keep talking about it. A real test usually tells you more than another round at the table.",
+      lower: "You'd rather clarify open questions first, in conversation or by thinking them through, before you try something. Even when something could be tested on a small scale, you want to know beforehand what it's supposed to show.",
+    },
+    mixedBoth: "Sometimes you just try something, sometimes you want to clarify it first. You decide that quite differently depending on the situation.",
+    teamHint: {
+      upper: "Say briefly beforehand what you want to find out with the test. Then the others can follow along and know what happens with the result.",
+      lower: "When the others want to get going, say which question you'd like answered first. Then there's a concrete point you can talk about.",
+    },
+  },
+  VOICE: {
+    direction: {
+      upper: "When you notice something important, you raise it, even if the others have basically agreed or are almost done. You'd rather put a point on the table now than at some later stage.",
+      lower: "When a counterpoint occurs to you, you tend to wait first, especially when the group already agrees or wants to wrap up. You're less likely to raise it on your own straight away.",
+    },
+    mixedBoth: "Some things you raise right away, with others you'd rather wait a bit.",
+    teamHint: {
+      upper: "It helps to say how important a point really is to you. Then not every concern carries the same weight, and the others can tell what matters to you.",
+      lower: "It may help you if the team explicitly asks for open points before important decisions. And it's fine to raise things before they're fully thought through.",
+    },
+  },
+  AMB: {
+    direction: {
+      upper: "When important questions stay open and can't be settled right now, that tends to feel uncomfortable and makes you uneasy. For example when feedback is contradictory or there are several possible explanations.",
+      lower: "Open questions that can't be settled right now tend not to feel uncomfortable to you. Contradictory feedback or several possible explanations don't easily unsettle you.",
+    },
+    mixedBoth: "Some open situations feel quite uncomfortable to you, others hardly at all.",
+    teamHint: {
+      upper: "It probably helps you if open points are at least named and written down somewhere. Just say so, it's easy for the others to do.",
+      lower: "What doesn't feel uncomfortable to you can feel quite different to others. Feel free to ask how the others are doing with open questions.",
+    },
+  },
+  ORG: {
+    direction: {
+      upper: "With several tasks or deviations, you'd rather hold a steady course. You stay with what you're doing, focus on a few things and change your plan only when a deviation really matters.",
+      lower: "You'd rather stay flexible. You keep several things moving at once, sometimes jump straight to something new and adjust your plan early when things go differently.",
+    },
+    mixedBoth: "Sometimes you hold a steady course, sometimes you adjust your plan quite quickly, depending on what's at stake.",
+    teamHint: {
+      upper: "When things change quickly, it helps to agree together on when the plan really gets redone. Then you don't have to negotiate every change on its own.",
+      lower: "Let the others know when you change plans. Otherwise they keep working from the old version and wonder what happened.",
+    },
+  },
+};
+
+export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
+  EVI: {
+    similar: {
+      upper: "Ihr schaut {alle} gern noch einmal genauer hin, bevor eine Entscheidung steht. Achtet nur darauf, dass am Ende auch jemand sagt: So, jetzt ist es entschieden.",
+      lower: "Ihr lasst Entscheidungen {alle} eher stehen, wenn sie einmal gefallen sind. Passt nur auf, dass trotzdem jemand die Hand hebt, wenn sich wirklich etwas Wichtiges geändert hat.",
+      none: "Ihr macht es {alle} von der Situation abhängig, ob ihr eine Entscheidung noch einmal aufmacht. Sagt euch dann am besten kurz, woran ihr gerade seid.",
+    },
+    nuance: {
+      upper: "{D} [schaut|schauen:D] bei neuen Infos eher noch einmal genauer hin, bei {O} hängt das mehr von der Situation ab. So weit liegt ihr da nicht auseinander.",
+      lower: "{D} [lässt|lassen:D] eine Entscheidung eher stehen, bei {O} hängt das mehr von der Situation ab. So weit liegt ihr da nicht auseinander.",
+      none: "In einzelnen Situationen antwortet ihr etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung.",
+    },
+    opposite: {
+      summary: "{R} [schaut|schauen:R] bei neuen Infos lieber noch einmal genauer hin und [macht|machen:R] eine Entscheidung dann auch wieder auf. {L} [lässt|lassen:L] eine Entscheidung eher stehen und [arbeitet|arbeiten:L] damit weiter.",
+      example: "Zum Beispiel [könnte|könnten:L] {L} einen neuen Preis schon Kunden genannt haben, während {R} ihn nach einem Angebot der Konkurrenz noch einmal besprechen [will|wollen:R]. Gilt der Preis dann oder nicht?",
+      question: "Welche Art von neuer Information öffnet bei euch eine Entscheidung wieder, und wer darf das ansprechen?",
+    },
+    topic: "wann ihr eine Entscheidung wieder aufmacht",
+    label: "Entscheidungen",
+  },
+  EXP: {
+    similar: {
+      upper: "Ihr verlasst euch {alle} ziemlich auf eure Erfahrung. Spannend wird es bei Themen, die für euch wirklich neu sind, oder wenn eure Erfahrungen in verschiedene Richtungen zeigen.",
+      lower: "Ihr schaut {alle} lieber auf die aktuelle Lage als auf frühere Erfahrungen. Wenn doch mal jemand sagt „Das kenne ich schon“, lohnt es sich, kurz nachzufragen, was damals war.",
+      none: "Ihr gewichtet Erfahrung {alle} ziemlich ähnlich: Sie zählt bei euch, aber nicht immer gleich stark.",
+    },
+    nuance: {
+      upper: "{D} [verlässt|verlassen:D] sich eher auf frühere Erfahrungen, {O} [wägt|wägen:O] das mehr von Fall zu Fall ab.",
+      lower: "Bei {D} spielen frühere Erfahrungen eher eine Nebenrolle, {O} [stützt|stützen:O] sich zum Teil darauf.",
+      none: "In einzelnen Situationen gewichtet ihr Erfahrung etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung.",
+    },
+    opposite: {
+      summary: "{R} [lässt|lassen:R] sich stark davon leiten, was schon einmal funktioniert hat oder eben nicht. {L} [schaut|schauen:L] lieber unvoreingenommen auf die Situation, auch wenn sie bekannt vorkommt.",
+      example: "Zum Beispiel [könnte|könnten:R] {R} bei einem Vertriebsweg sofort abwinken, weil das beim letzten Mal nicht geklappt hat, während {L} ihn trotzdem ausprobieren [will|wollen:L]. Dann steht eine Erfahrung gegen eine offene Frage, und das gegeneinander abzuwägen ist gar nicht so leicht.",
+      question: "Wie viel Gewicht bekommt bei euch ein „Das kenne ich schon“, und woran merkt ihr, ob die alte Erfahrung zur neuen Lage passt?",
+    },
+    topic: "wie viel Gewicht frühere Erfahrungen bei euch haben",
+    label: "Erfahrung",
+  },
+  EL: {
+    similar: {
+      upper: "Ihr probiert {alle} lieber etwas aus, als lange darüber zu reden. Achtet nur darauf, dass jemand festhält, was ihr aus einem Versuch gelernt habt, sonst testet ihr irgendwann dasselbe zweimal.",
+      lower: "Ihr klärt Fragen {alle} gern erst, bevor ihr etwas ausprobiert. Das kann auch heißen, dass ihr länger im Gespräch bleibt als nötig. Manchmal ist ein kleiner Test der kürzere Weg.",
+      none: "Ihr wechselt {alle} ganz pragmatisch zwischen Ausprobieren und Klären.",
+    },
+    nuance: {
+      upper: "{D} [probiert|probieren:D] eher aus, {O} [entscheidet|entscheiden:O] das von Fall zu Fall.",
+      lower: "{D} [klärt|klären:D] lieber erst, {O} [entscheidet|entscheiden:O] das von Fall zu Fall.",
+      none: "In einzelnen Situationen geht ihr etwas unterschiedlich vor, aber bei niemandem zeigt sich eine klare Richtung.",
+    },
+    opposite: {
+      summary: "{R} [will|wollen:R] lieber schnell etwas im Kleinen ausprobieren, {L} [möchte|möchten:L] die Frage vorher im Gespräch klären.",
+      example: "Zum Beispiel [könnte|könnten:R] {R} schon eine Testseite gebaut haben, um die Nachfrage zu prüfen, während {L} noch gar nicht sicher [ist|sind:L], ob ihr überhaupt die richtige Zielgruppe anpeilt. Das könnte sich ergänzen, wenn ihr wisst, wann ihr redet und wann ihr testet.",
+      question: "Woran merkt ihr, dass eine Frage reif für einen Versuch ist, und wer entscheidet danach, was aus dem Ergebnis folgt?",
+    },
+    topic: "wann ihr etwas ausprobiert und wann ihr erst klärt",
+    label: "Ausprobieren",
+  },
+  VOICE: {
+    similar: {
+      upper: "Ihr sprecht {alle} an, was euch auffällt, und zwar eher früher als später. Bei vielen kleinen Einwänden hilft es, kurz zu sagen, wie wichtig einem der Punkt ist.",
+      lower: "Ihr wartet {alle} eher ab, bevor ihr einen Einwand ansprecht, gerade wenn die Runde schon einig ist. Dann kann ein wichtiger Punkt auch mal länger liegen bleiben. Ein fester Moment, in dem ihr ausdrücklich nach offenen Punkten fragt, kann da viel ausmachen.",
+      none: "Ihr sprecht Einwände {alle} je nach Situation an. Achtet darauf, dass die wichtigen Punkte nicht davon abhängen, wie die Stimmung gerade ist.",
+    },
+    nuance: {
+      upper: "{D} [spricht|sprechen:D] Einwände eher gleich an, {O} [macht|machen:O] das je nach Situation.",
+      lower: "{D} [wartet|warten:D] mit Einwänden eher ab, {O} [macht|machen:O] das je nach Situation.",
+      none: "In einzelnen Situationen geht ihr mit Einwänden etwas unterschiedlich um, aber bei niemandem zeigt sich eine klare Richtung.",
+    },
+    opposite: {
+      summary: "{R} [spricht|sprechen:R] einen Einwand lieber gleich an, auch wenn die Entscheidung eigentlich schon steht. {L} [wartet|warten:L] eher ab und [behält|behalten:L] den Punkt erst mal für sich.",
+      example: "Zum Beispiel könntet ihr euch bei der ersten Einstellung schon fast einig sein, und {L} [hat|haben:L] noch Bedenken, [sagt|sagen:L] aber nichts. Wenn die Bedenken Wochen später doch kommen, kann das für {R} ziemlich überraschend sein.",
+      question: "Wie fragt ihr vor wichtigen Entscheidungen nach offenen Punkten, und zählt ein Einwand auch dann noch, wenn er spät kommt?",
+    },
+    topic: "wie ihr Einwände ansprecht",
+    label: "Einwände",
+  },
+  AMB: {
+    similar: {
+      upper: "Offene Fragen sind euch {allen} eher unangenehm. Das kann sich gegenseitig hochschaukeln, gerade am Anfang, wenn ohnehin vieles offen ist. Schreibt offene Fragen ruhig bewusst auf, mit einem Datum, bis wann ihr sie klären wollt.",
+      lower: "Offene Fragen sind euch {allen} eher nicht unangenehm. Passt nur auf, dass wichtige Punkte trotzdem irgendwann geklärt werden und nicht einfach ewig mitlaufen.",
+      none: "Ihr empfindet offene Situationen {alle} ähnlich: Manche sind euch unangenehm, andere kaum.",
+    },
+    nuance: {
+      upper: "Offene Fragen sind {D} eher unangenehm, {O} [empfindet|empfinden:O] das mal so, mal so.",
+      lower: "Offene Fragen sind {D} eher nicht unangenehm, {O} [empfindet|empfinden:O] das mal so, mal so.",
+      none: "In einzelnen Situationen empfindet ihr Offenes etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung.",
+    },
+    opposite: {
+      summary: "Wenn wichtige Fragen offen bleiben, ist das {R} ziemlich unangenehm. {L} [empfindet|empfinden:L] das eher nicht so.",
+      example: "Zum Beispiel könnte die Finanzierung noch offen sein. {R} geht das kaum aus dem Kopf, für {L} ist es eine offene Frage unter vielen. Das sagt noch nichts darüber, wie ihr dann handelt, aber es fühlt sich für euch ziemlich unterschiedlich an.",
+      question: "Welche offenen Fragen sind gerade wirklich wichtig, und bis wann wollt ihr sie geklärt haben?",
+    },
+    topic: "wie sich offene Fragen für euch anfühlen",
+    label: "offene Fragen",
+  },
+  ORG: {
+    similar: {
+      upper: "Ihr haltet {alle} lieber Kurs und ändert einen Plan erst, wenn eine Abweichung ins Gewicht fällt. Wenn sich draußen schnell etwas ändert, braucht ihr einen Punkt, an dem ihr bewusst sagt: Jetzt planen wir neu.",
+      lower: "Ihr plant {alle} gern um, wenn sich etwas ändert, und habt oft mehrere Dinge gleichzeitig in Bewegung. Damit ihr nicht in verschiedene Richtungen lauft, lohnt sich ein kurzer gemeinsamer Blick auf die Prioritäten, zum Beispiel einmal die Woche.",
+      none: "Ihr geht {alle} ähnlich mit Plänen um: Mal haltet ihr Kurs, mal passt ihr an.",
+    },
+    nuance: {
+      upper: "{D} [hält|halten:D] eher Kurs, {O} [passt|passen:O] den Plan je nach Lage an.",
+      lower: "{D} [passt|passen:D] den Plan eher früh an, {O} [entscheidet|entscheiden:O] das je nach Lage.",
+      none: "In einzelnen Situationen geht ihr mit Plänen etwas unterschiedlich um, aber bei niemandem zeigt sich eine klare Richtung.",
+    },
+    opposite: {
+      summary: "{L} [plant|planen:L] schnell um, wenn sich etwas ändert, und [kümmert|kümmern:L] sich auch mal sofort um etwas Neues. {R} [hält|halten:R] lieber Kurs und [bleibt|bleiben:R] erst mal bei der laufenden Arbeit.",
+      example: "Zum Beispiel könnte ein großer Kunde nach einer Sonderfunktion fragen. {L} [will|wollen:L] sofort umschwenken, {R} [möchte|möchten:R] erst die laufende Arbeit fertig machen. Wer setzt dann die Prioritäten?",
+      question: "Ab wann betrifft eine Änderung euren gemeinsamen Plan, und wer setzt dann die Prioritäten neu?",
+    },
+    topic: "wie ihr mit Plänen und Prioritäten umgeht",
+    label: "Pläne und Prioritäten",
+  },
+};
+
+export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
+  EVI: {
+    similar: {
+      upper: "You {all} like to take another close look before a decision is final. Just make sure someone eventually says: right, that's decided.",
+      lower: "You {all} tend to let decisions stand once they're made. Just make sure someone still speaks up when something important really has changed.",
+      none: "You {all} decide case by case whether to reopen a decision. It helps to tell each other briefly where you stand.",
+    },
+    nuance: {
+      upper: "{D} [tends|tend:D] to take another close look when new information comes in; for {O} it depends more on the situation. You're not that far apart here.",
+      lower: "{D} [tends|tend:D] to let a decision stand; for {O} it depends more on the situation. You're not that far apart here.",
+      none: "You answer a little differently in some situations, but no one shows a clear direction.",
+    },
+    opposite: {
+      summary: "{R} [prefers|prefer:R] to take another close look when new information comes in and will reopen a decision. {L} [tends|tend:L] to let a decision stand and keep working with it.",
+      example: "For example, {L} might already have quoted a new price to customers while {R} [wants|want:R] to discuss it again after a competitor's offer. Does the price stand or not?",
+      question: "What kind of new information reopens a decision for you, and who gets to raise it?",
+    },
+    topic: "when you reopen a decision",
+    label: "decisions",
+  },
+  EXP: {
+    similar: {
+      upper: "You {all} rely quite a lot on your experience. It gets interesting with topics that are genuinely new to you, or when your experiences point in different directions.",
+      lower: "You {all} prefer to look at the current situation rather than past experience. When someone does say “I've seen this before”, it's worth asking what happened back then.",
+      none: "You {all} weigh experience quite similarly: it counts, but not always to the same degree.",
+    },
+    nuance: {
+      upper: "{D} [relies|rely:D] more on past experience; {O} [weighs|weigh:O] it case by case.",
+      lower: "For {D}, past experience plays more of a side role; {O} partly [draws|draw:O] on it.",
+      none: "You weigh experience a little differently in some situations, but no one shows a clear direction.",
+    },
+    opposite: {
+      summary: "{R} [is|are:R] strongly guided by what has worked before, or hasn't. {L} [prefers|prefer:L] to look at the situation with fresh eyes, even when it feels familiar.",
+      example: "For example, {R} might dismiss a sales channel right away because it didn't work last time, while {L} [wants|want:L] to try it anyway. Then experience stands against an open question, and weighing the two isn't that easy.",
+      question: "How much weight does “I've seen this before” get with you, and how do you tell whether the old experience fits the new situation?",
+    },
+    topic: "how much weight past experience gets",
+    label: "experience",
+  },
+  EL: {
+    similar: {
+      upper: "You {all} would rather try something than talk about it for long. Just make sure someone writes down what you learned from a test, or you'll end up testing the same thing twice.",
+      lower: "You {all} like to clarify questions before trying anything. That can also mean you stay in discussion longer than needed. Sometimes a small test is the shorter route.",
+      none: "You {all} switch pragmatically between trying things out and clarifying first.",
+    },
+    nuance: {
+      upper: "{D} [tends|tend:D] to try things out; {O} [decides|decide:O] case by case.",
+      lower: "{D} [prefers|prefer:D] to clarify first; {O} [decides|decide:O] case by case.",
+      none: "You go about it a little differently in some situations, but no one shows a clear direction.",
+    },
+    opposite: {
+      summary: "{R} [wants|want:R] to try something on a small scale quickly; {L} would rather clarify the question in conversation first.",
+      example: "For example, {R} might already have built a test page to check demand while {L} [is|are:L] not even sure you're aiming at the right audience. This could complement each other if you know when you talk and when you test.",
+      question: "How do you know a question is ready for a test, and who decides afterwards what follows from the result?",
+    },
+    topic: "when you try things out and when you clarify first",
+    label: "trying things out",
+  },
+  VOICE: {
+    similar: {
+      upper: "You {all} raise what you notice, and sooner rather than later. With lots of small concerns it helps to say briefly how important a point is to you.",
+      lower: "You {all} tend to wait before raising a concern, especially when the group already agrees. An important point can then sit for a while. A fixed moment where you explicitly ask for open points can make a real difference.",
+      none: "You {all} raise concerns depending on the situation. Make sure the important points don't depend on the mood of the moment.",
+    },
+    nuance: {
+      upper: "{D} [tends|tend:D] to raise concerns right away; {O} [does|do:O] so depending on the situation.",
+      lower: "{D} [tends|tend:D] to hold back concerns at first; {O} [does|do:O] so depending on the situation.",
+      none: "You handle concerns a little differently in some situations, but no one shows a clear direction.",
+    },
+    opposite: {
+      summary: "{R} would rather raise a concern right away, even when the decision has basically been made. {L} [tends|tend:L] to wait and keep the point to themselves for now.",
+      example: "For example, you might almost agree on your first hire while {L} still [has|have:L] doubts but [says|say:L] nothing. If those doubts come up weeks later, that can be quite a surprise for {R}.",
+      question: "How do you ask for open points before important decisions, and does a concern still count when it comes late?",
+    },
+    topic: "how you raise concerns",
+    label: "concerns",
+  },
+  AMB: {
+    similar: {
+      upper: "Open questions tend to feel uncomfortable to {all} of you. That can build on itself, especially early on when a lot is open anyway. It may help to write open questions down deliberately, with a date by which you want them settled.",
+      lower: "Open questions tend not to feel uncomfortable to {all} of you. Just make sure important points still get settled at some point instead of running along forever.",
+      none: "You {all} feel similarly about open situations: some feel uncomfortable, others hardly at all.",
+    },
+    nuance: {
+      upper: "Open questions tend to feel uncomfortable to {D}; {O} [feels|feel:O] it one way or the other.",
+      lower: "Open questions tend not to feel uncomfortable to {D}; {O} [feels|feel:O] it one way or the other.",
+      none: "You feel a little differently about open situations at times, but no one shows a clear direction.",
+    },
+    opposite: {
+      summary: "When important questions stay open, that feels quite uncomfortable to {R}. {L} [does|do:L] not tend to feel it that way.",
+      example: "For example, funding might still be open. {R} can hardly stop thinking about it; for {L} it's one open question among many. That says nothing yet about how you act, but it can feel quite different to each of you.",
+      question: "Which open questions really matter right now, and by when do you want them settled?",
+    },
+    topic: "how open questions feel to you",
+    label: "open questions",
+  },
+  ORG: {
+    similar: {
+      upper: "You {all} would rather hold a steady course and change a plan only when a deviation matters. When things change quickly outside, you need a point where you deliberately say: now we replan.",
+      lower: "You {all} like to replan when things change and often have several things going at once. So you don't drift in different directions, a short shared look at priorities is worth it, say once a week.",
+      none: "You {all} handle plans similarly: sometimes you hold course, sometimes you adjust.",
+    },
+    nuance: {
+      upper: "{D} [tends|tend:D] to hold course; {O} [adjusts|adjust:O] the plan depending on the situation.",
+      lower: "{D} [tends|tend:D] to adjust the plan early; {O} [decides|decide:O] depending on the situation.",
+      none: "You handle plans a little differently in some situations, but no one shows a clear direction.",
+    },
+    opposite: {
+      summary: "{L} [replans|replan:L] quickly when things change and sometimes [jumps|jump:L] straight to something new. {R} would rather hold course and stay with the work in progress.",
+      example: "For example, a big customer might ask for a special feature. {L} [wants|want:L] to switch right away, {R} would rather finish the current work first. Who sets the priorities then?",
+      question: "When does a change affect your shared plan, and who resets the priorities then?",
+    },
+    topic: "how you handle plans and priorities",
+    label: "plans and priorities",
+  },
+};
+
+/**
+ * Setzt Namen und Verbformen ein. Namen werden mit "und"/"and" verbunden;
+ * [sing|plur:X] waehlt die Form nach der Zahl der Namen in Gruppe X.
+ */
+export function fillTeamText(
+  text: string,
+  groups: Partial<Record<"L" | "R" | "D" | "O", string[]>>,
+  size: number,
+  locale: "de" | "en",
+) {
+  const join = (names: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(names);
+  return text
+    .replace(/\[([^|\]]+)\|([^:\]]+):([LRDO])\]/g, (_, sing: string, plur: string, g: "L" | "R" | "D" | "O") => ((groups[g]?.length ?? 1) > 1 ? plur : sing))
+    .replace(/\{([LRDO])\}/g, (_, g: "L" | "R" | "D" | "O") => join(groups[g] ?? []))
+    .replace("{alle}", size === 2 ? "beide" : "alle")
+    .replace("{allen}", size === 2 ? "beiden" : "allen")
+    .replace("{all}", size === 2 ? "both" : "all");
+}

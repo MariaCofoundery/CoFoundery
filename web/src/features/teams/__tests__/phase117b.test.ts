@@ -46,11 +46,15 @@ test("kein „Workstyle Signature“ mehr in Produktcode und Texten", () => {
 
 test("Berichte: neue Überschriften, gestapelte Spuren, keine Kürzel als Kennzeichnung", () => {
   const team = code("src/features/reporting/workstyle/TeamWorkstyleReport.tsx");
+  // Align-Berichte (11/2026): das Wichtigste zuerst, dann der Ueberblick, dann die Belege.
   const order = [
+    '"Das Wichtigste für euer Gespräch"',
+    '"Hier zieht ihr in entgegengesetzte Richtungen", "Here you pull',
+    "Legt vor dem Gründen fest:",
+    "Wo ihr etwas verschieden arbeitet",
+    "Wo ihr ähnlich arbeitet",
+    "Außerdem lohnt sich ein Gespräch über",
     '"Euer Zusammenspiel auf einen Blick"',
-    "Was bei euch ähnlich ist",
-    "Wo ihr unterschiedlich an Dinge herangeht",
-    "Hier lohnt sich ein Gespräch",
     '<h2 id="ws-work-title"',
     "<ComponentMatrix",
     "Was ihr aufbauen wollt",

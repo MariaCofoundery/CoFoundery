@@ -1,5 +1,6 @@
 import type { AppLocale } from "@/i18n/config";
-import { COPY_EN, COPY_V5_EN, POLES_EN, SITUATIONS_EN, PREFERENCES_EN, TEAM_EN, ORG_DIFFERS_EN, EVI_DIRECTION_V3_EN } from "@/features/reporting/workstyle/displayCopyEn";
+import { COPY_EN, COPY_V5_EN, POLES_EN, SITUATIONS_EN, PREFERENCES_EN, TEAM_EN, EVI_DIRECTION_V3_EN } from "@/features/reporting/workstyle/displayCopyEn";
+import { ICH_V5, ICH_V5_EN, TEAM_V5, TEAM_V5_EN, fillTeamText } from "@/features/reporting/workstyle/reportCopyV5";
 import { workstyleDisplayOptions } from "@/features/instruments/workstyle/display";
 /**
  * Report-Aussagen fuer workstyle-report/1.0.0 - deterministisch, ohne LLM.
@@ -257,9 +258,11 @@ const COPY: Record<AreaKey, AreaCopy> = {
 
 /** Welche Texte zu welchem Profil gehoeren: die der Fassung, aus der es stammt. */
 function areaCopy(profile: ProductProfile, area: AreaKey, locale: AppLocale): AreaCopy {
-  const current = workstyleGeneration(profile) === "v5";
-  if (locale === "en") return current ? COPY_V5_EN[area] : COPY_EN[area];
-  return current ? COPY[area] : COPY_LEGACY[area];
+  if (workstyleGeneration(profile) !== "v5") return locale === "en" ? COPY_EN[area] : COPY_LEGACY[area];
+  // Fassung 5: Richtung und gemischtes Muster in der Sprache der Align-Berichte (reportCopyV5).
+  const base = locale === "en" ? COPY_V5_EN[area] : COPY[area];
+  const v5 = (locale === "en" ? ICH_V5_EN : ICH_V5)[area];
+  return { ...base, direction: { ...base.direction, ...v5.direction }, mixedBy: { ...base.mixedBy, both: v5.mixedBoth } };
 }
 
 /**
@@ -383,6 +386,8 @@ export type AreaNarrative = {
   missing: number;
   note: string | null;
   question: string | null;
+  /** Ein Satz "Fürs Team" - nur Fassung 5 und nur bei klarer Richtung (oben/unten). */
+  teamHint: string | null;
 };
 
 export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: AppLocale = "de"): AreaNarrative {
@@ -390,7 +395,7 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
   const pattern = areaPattern(profile, area);
   const notes = itemNotes(profile, area, locale);
   const missing = productItemsFor(profile).filter((i) => i.area_key === area && !rawChoice(profile, i.item_key)).length;
-  const base = { key: area, pattern, itemNotes: notes, missing, exception: null, situations: [] };
+  const base = { key: area, pattern, itemNotes: notes, missing, exception: null, situations: [], teamHint: null };
   if (pattern.kind === "insufficient") {
     return {
       ...base,
@@ -414,8 +419,10 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
     return { ...base, claim: `${area}.MIXED`, core: copy.mixedBy[mixedVariant(pattern)], situations, note: copy.note ?? null, question: copy.question.open };
   }
   const side = pattern.band === "middle" ? null : pattern.band;
+  const teamHint = side && workstyleGeneration(profile) === "v5" ? (locale === "en" ? ICH_V5_EN : ICH_V5)[area].teamHint[side] : null;
   return {
     ...base,
+    teamHint,
     claim: `${area}.DIRECTION.${pattern.band.toUpperCase()}.${pattern.strength.toUpperCase()}`,
     core: area === "EVI" && workstyleGeneration(profile) === "v3" ? (locale === "en" ? EVI_DIRECTION_V3_EN : EVI_DIRECTION_V3)[pattern.band] : copy.direction[pattern.band],
     exception: pattern.exception
@@ -640,14 +647,6 @@ export function teamCard(area: AreaKey, locale: AppLocale = "de") {
   return (locale === "en" ? TEAM_EN : TEAM_COPY)[area].card;
 }
 
-/** ORG-Zweierwahlen haben eigene Hypothesen - Fokus, Unterbrechung und Planaenderung sind verschiedene Unteraspekte. */
-const ORG_ITEM_DIFFERS: Record<string, { text: string; question: string; summary: string }> = {
-  "ORG-03": { summary: "Wenn mehrere wichtige Aufgaben konkurrieren, würdet ihr unterschiedlich vorgehen: mehrere Dinge parallel bewegen oder sich auf wenige konzentrieren.", text: "Bei konkurrierenden Aufgaben: Wenn jemand von euch mehrere Dinge parallel bewegt und jemand anderes sich lieber auf wenige konzentriert, könntet ihr unterschiedliche Erwartungen an Prioritäten und Reaktionszeiten haben.", question: "Woran erkennt ihr, was gerade Vorrang hat – und wann darf jemand unterbrochen werden?" },
-  "ORG-07": { summary: "Wenn während konzentrierter Arbeit etwas Neues hereinkommt, würdet ihr unterschiedlich reagieren: gleich unterbrechen oder erst bei der laufenden Arbeit bleiben.", text: "Bei neuen Anfragen während konzentrierter Arbeit: Wenn jemand von euch eher unterbricht und jemand anderes eher bei der laufenden Arbeit bleibt, könntet ihr unterschiedlich einschätzen, was sofort Aufmerksamkeit braucht.", question: "Was gilt bei euch als dringend genug, um laufende Arbeit zu unterbrechen?" },
-  "ORG-04": { summary: "Wenn eine Aufgabe länger dauert als gedacht, würdet ihr unterschiedlich vorgehen: erst wie geplant zu Ende bringen oder den Plan früh anpassen.", text: "Wenn eine Aufgabe länger dauert als gedacht: Wenn jemand von euch sie zunächst wie geplant zu Ende bringt und jemand anderes den weiteren Plan früh anpasst, könntet ihr unterschiedlich einschätzen, wann der gemeinsame Plan neu sortiert wird.", question: "Wann sortiert ihr einen gemeinsamen Plan neu, wenn eine Aufgabe länger dauert – und wer bringt das ein?" },
-  "ORG-08": { summary: "Wenn kleinere Dinge anders laufen als geplant, würdet ihr den Plan unterschiedlich früh anpassen.", text: "Bei kleineren Abweichungen vom Plan: Wenn jemand von euch den Plan schon früh anpasst und jemand anderes erst bei relevanten Abweichungen, könntet ihr unterschiedlich einschätzen, ab wann eine Änderung den gemeinsamen Plan betrifft.", question: "Ab welchem Punkt betrifft eine Abweichung euren gemeinsamen Plan – und wer bringt das ein?" },
-};
-
 const BAND_ORDER = ["lower", "middle", "upper", "A", "B"];
 
 export type TeamMemberInput = { person_id: string; name: string; profile: ProductProfile };
@@ -670,6 +669,17 @@ function isOpposite(bands: string[]) {
   return (set.has("lower") && set.has("upper")) || (set.has("A") && set.has("B"));
 }
 
+/**
+ * Teamvergleich eines Bereichs (Align-Berichte, 11/2026).
+ *
+ * - opposite: mindestens eine Person hat im ganzen Bereich eine klare Richtung
+ *   nach unten und mindestens eine nach oben (personDirection). Eine einzelne
+ *   Gegenantwort bei sonst gemischtem Muster reicht nicht - dann waere die
+ *   Stufe "Hier zieht ihr in entgegengesetzte Richtungen" zu stark.
+ * - similar: keine abweichende Situation, oder alle haben dieselbe klare Richtung.
+ * - nuance: alles dazwischen; ohne Hypothese und ohne Frage.
+ * Die Texte nennen die Namen; Verben richten sich nach der Zahl der Namen.
+ */
 export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale: AppLocale = "de"): TeamAreaFinding {
   // Ein Team vergleicht immer genau eine Fassung (validProductTeam).
   const items = (people.length ? productItemsFor(people[0].profile) : PRODUCT_ITEMS).filter((i) => i.area_key === area);
@@ -677,11 +687,11 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
   const shared = items.filter((i) => people.every((p) => responseBand(p.profile, i.item_key) !== null));
   const bandsOf = (key: string) => people.map((p) => responseBand(p.profile, key) as string);
   const different = shared.filter((i) => new Set(bandsOf(i.item_key)).size > 1);
-  const opposite = different.filter((i) => isOpposite(bandsOf(i.item_key)));
-  const allWord = people.length === 2 ? "beide" : "alle";
-  const fill = (text: string) => text.replace("{all}", people.length === 2 ? "both" : "all").replace("{alle}", allWord).replace("{allen}", people.length === 2 ? "beiden" : "allen");
+  const oppositeItems = different.filter((i) => isOpposite(bandsOf(i.item_key)));
+  const copy = (locale === "en" ? TEAM_V5_EN : TEAM_V5)[area];
+  const fill = (text: string, groups: Parameters<typeof fillTeamText>[1] = {}) => fillTeamText(text, groups, people.length, locale === "en" ? "en" : "de");
 
-  const situations = [...opposite, ...different.filter((i) => !opposite.includes(i))].slice(0, 2).map((i) => ({
+  const situations = [...oppositeItems, ...different.filter((i) => !oppositeItems.includes(i))].slice(0, 2).map((i) => ({
     item: i.item_key,
     // Zweierwahlen mit ihrem Anlass, Skalenfragen mit der Situation.
     label: i.response_format === "comparative"
@@ -696,52 +706,82 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
   }));
 
   if (shared.length < Math.min(3, items.length)) {
-    return { key: area, kind: "insufficient", claim: `${area}.TEAM.INSUFFICIENT`, summary: locale === "en" ? "There are not enough shared responses in this area to describe a pattern." : "Für diesen Bereich fehlen gemeinsame Antworten – daraus leiten wir nichts ab.", situations: [], hypothesis: null, question: null };
+    return { key: area, kind: "insufficient", claim: `${area}.TEAM.INSUFFICIENT`, summary: locale === "en" ? "There are not enough shared responses in this area to describe a pattern." : "Für diesen Bereich fehlen gemeinsame Antworten, daraus leiten wir nichts ab.", situations: [], hypothesis: null, question: null };
   }
-  if (!different.length) {
-    const directions = people.map((p) => personDirection(p.profile, area));
-    const common = directions.every((d) => d && d === directions[0]) ? directions[0] : null;
-    const note = common ? (locale === "en" ? TEAM_EN : TEAM_COPY)[area].similar[common] : null;
+  const directions = people.map((p) => personDirection(p.profile, area));
+  const namesWith = (d: "upper" | "lower" | null) => people.filter((_, n) => directions[n] === d).map((p) => p.name);
+  const upper = namesWith("upper");
+  const lower = namesWith("lower");
+  if (upper.length && lower.length) {
+    return {
+      key: area,
+      kind: "opposite",
+      claim: `${area}.TEAM.OPPOSITE`,
+      summary: fill(copy.opposite.summary, { L: lower, R: upper }),
+      situations,
+      hypothesis: fill(copy.opposite.example, { L: lower, R: upper }),
+      question: copy.opposite.question,
+    };
+  }
+  const common = directions.every((d) => d && d === directions[0]) ? directions[0] : null;
+  if (!different.length || common) {
+    const legacy = common ? (locale === "en" ? TEAM_EN : TEAM_COPY)[area].similar[common] : null;
     return {
       key: area,
       kind: "similar",
       claim: `${area}.TEAM.SIMILAR.${common ? common.toUpperCase() : "NO_DIRECTION"}`,
-      // Mit gemeinsamer Richtung sagt der Satz, welche; sonst nur "nah beieinander".
-      summary: note ? fill(note.text) : locale === "en" ? "Your responses are close in this area. This does not determine how you work together day to day." : "In diesem Bereich liegt ihr nah beieinander. Das legt noch nicht fest, wie ihr im Alltag zusammen handelt.",
+      summary: fill(copy.similar[common ?? "none"]),
       situations: [],
       hypothesis: null,
-      question: note ? note.question : null,
+      question: legacy ? legacy.question : null,
     };
   }
-  if (!opposite.length) {
-    // Nuancen nicht kuenstlich prominent: kein Gegensatz, nur kleine Unterschiede.
-    return {
-      key: area,
-      kind: "nuance",
-      claim: `${area}.TEAM.NUANCE`,
-      summary:
-        different.length === 1
-          ? locale === "en" ? "Your responses are close here; they differ slightly in just one situation." : "Ihr liegt hier nah beieinander; nur in einer Situation antwortet ihr etwas unterschiedlich."
-          : locale === "en" ? "Your responses are mostly close here, with small differences in individual situations." : "Ihr liegt hier überwiegend nah beieinander; kleine Unterschiede gibt es bei einzelnen Situationen.",
-      situations,
-      hypothesis: null,
-      question: null,
-    };
-  }
-  // Die Hypothese gehoert zur ersten gezeigten Situation mit Gegenpol: bei
-  // einer ORG-Zweierwahl deren eigener Unteraspekt, sonst der Bereich.
-  const first = opposite[0].item_key;
-  const specificKey = area === "ORG" && ORG_ITEM_DIFFERS[first] ? first : undefined;
-  const differs = specificKey ? (locale === "en" ? ORG_DIFFERS_EN : ORG_ITEM_DIFFERS)[specificKey] : (locale === "en" ? TEAM_EN : TEAM_COPY)[area].differs;
+  // Kleine Unterschiede: nicht kuenstlich prominent, keine Hypothese, keine Frage.
+  const side = upper.length ? "upper" : lower.length ? "lower" : null;
+  const directed = side === "upper" ? upper : lower;
   return {
     key: area,
-    kind: "opposite",
-    claim: `${area}.TEAM.OPPOSITE${specificKey ? `.${specificKey}` : ""}`,
-    summary: differs.summary,
+    kind: "nuance",
+    claim: `${area}.TEAM.NUANCE`,
+    summary: side ? fill(copy.nuance[side], { D: directed, O: people.map((p) => p.name).filter((n) => !directed.includes(n)) }) : copy.nuance.none,
     situations,
-    hypothesis: differs.text,
-    question: differs.question,
+    hypothesis: null,
+    question: null,
   };
+}
+
+/**
+ * Der Einstieg auf der ersten Seite des Wir-Berichts: welche Stellen ihr vor dem
+ * Gruenden klaeren solltet, und wo ihr aehnlich arbeitet. Keine Zahl im Sinne
+ * eines Werts - hoechstens "zwei Stellen" als Aufzaehlung.
+ */
+export function teamLead(findings: TeamAreaFinding[], locale: AppLocale = "de"): string | null {
+  const copy = locale === "en" ? TEAM_V5_EN : TEAM_V5;
+  const list = (xs: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(xs);
+  const of = (kind: TeamAreaFinding["kind"]) => findings.filter((f) => f.kind === kind).map((f) => f.key);
+  const opposite = of("opposite"), nuance = of("nuance"), similar = of("similar");
+  if (!opposite.length && !nuance.length && !similar.length) return null;
+  const COUNT_DE = ["", "Eine Stelle", "Zwei Stellen", "Drei Stellen", "Vier Stellen", "Fünf Stellen", "Sechs Stellen"];
+  const COUNT_EN = ["", "There's one point", "There are two points", "There are three points", "There are four points", "There are five points", "There are six points"];
+  const themes = (keys: AreaKey[]) => (keys.length === 1 ? `beim Thema ${copy[keys[0]].label}` : `bei diesen Themen: ${list(keys.map((k) => copy[k].label))}`);
+  if (opposite.length) {
+    const topics = list(opposite.map((k) => copy[k].topic));
+    const similarPart = similar.length
+      ? locale === "en" ? ` You're quite similar when it comes to ${list(similar.map((k) => copy[k].label))}.` : ` Ziemlich ähnlich seid ihr euch ${themes(similar)}.`
+      : "";
+    return locale === "en"
+      ? `${COUNT_EN[opposite.length]} you should look at more closely before you found together: ${topics}.${similarPart}`
+      : `${COUNT_DE[opposite.length]} solltet ihr euch vor dem Gründen genauer anschauen: ${topics}.${similarPart}`;
+  }
+  if (nuance.length) {
+    const labels = list(nuance.map((k) => copy[k].label));
+    return locale === "en"
+      ? `There are no big opposites between you. In a few places you work differently, for example with ${labels}. It's still worth talking about, if only so you know how the others tick.`
+      : `Große Gegensätze gibt es bei euch nicht. An ein paar Stellen arbeitet ihr unterschiedlich, etwa ${themes(nuance)}. Darüber lohnt sich trotzdem ein Gespräch, schon damit ihr wisst, wie die anderen ticken.`;
+  }
+  return locale === "en"
+    ? "You approach work in very similar ways. Still, look at the notes for each area, because people who tick alike sometimes overlook the same things."
+    : "Ihr geht sehr ähnlich an die Arbeit heran. Schaut euch trotzdem die Hinweise bei den einzelnen Bereichen an, denn wer gleich tickt, übersieht manchmal dieselben Dinge.";
 }
 
 const FACET_POLES: Record<string, { de: string; en: string }> = {

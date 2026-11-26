@@ -92,6 +92,12 @@ export function IndividualWorkstyle({
                 <p className="mt-2 text-sm leading-6 text-slate-800">{n.core}</p>
                 {n.exception && <p className="mt-2 text-sm leading-6 text-slate-600">{n.exception}</p>}
                 {n.note && <p className="mt-2 text-xs leading-5 text-slate-500">{n.note}</p>}
+                {!other && n.teamHint && (
+                  <p className="mt-3 border-l-2 border-violet-200 pl-3 text-sm leading-6 text-slate-700">
+                    <span className="font-semibold text-slate-900">{reportText(locale, "Fürs Team: ", "For your team: ")}</span>
+                    {n.teamHint}
+                  </p>
+                )}
                 {hasDetails && (
                   <details className="ws-details mt-3 border-t border-slate-100 pt-3" open={full}>
                     <summary className="cursor-pointer text-sm font-medium text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2">
