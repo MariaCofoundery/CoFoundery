@@ -44,7 +44,7 @@ const PRIMARY_SENTENCES: DimensionSentenceMap = {
     center: (band) =>
       band === "balanced"
         ? "Dein Kernmuster: Bei manchen Chancen gehst du frueh los, bei anderen willst du erst klare Leitplanken sehen - genau dort kippt es im Team, weil deine Risikoschwelle schwer lesbar bleibt."
-        : "Dein Kernmuster: Du wägest Mut und Absicherung gegeneinander ab, statt automatisch nur einer Seite zu folgen.",
+        : "Dein Kernmuster: Du wägst Mut und Absicherung gegeneinander ab, statt automatisch nur einer Seite zu folgen.",
     right: "Dein Kernmuster: Wenn du in einer unsicheren Lage eine echte Chance siehst, gehst du eher in Bewegung als in laengere Absicherung - genau dort kippt es im Team, wenn andere zuerst Sicherheit herstellen wollen.",
   },
   "Arbeitsstruktur & Zusammenarbeit": {

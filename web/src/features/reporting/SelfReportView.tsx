@@ -128,9 +128,9 @@ export function SelfReportView({ report, density = "full", detailsHint = null, l
             />
             <div className="mt-5 space-y-4">
               {coreParagraphs.map((paragraph) => (
-                <article key={paragraph.text} className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+                <article key={t(paragraph.text)} className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
                   {paragraph.highSignal ? <SignalBadge label={chrome.labels.highSignal} tone="high" /> : null}
-                  <p className="mt-2 text-sm leading-7 text-slate-800">{paragraph.text}</p>
+                  <p className="mt-2 text-sm leading-7 text-slate-800">{t(paragraph.text)}</p>
                 </article>
               ))}
             </div>
@@ -158,14 +158,14 @@ export function SelfReportView({ report, density = "full", detailsHint = null, l
       >
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
           {everydayBlocks.map((block) => (
-            <article key={`${block.dimension}-${block.title}`} className="rounded-2xl border border-slate-200/80 bg-white p-5">
+            <article key={`${block.dimension}-${t(block.title)}`} className="rounded-2xl border border-slate-200/80 bg-white p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-[11px] uppercase tracking-[0.16em] text-slate-500">
                   {reportContent.dimensions[block.dimension].canonicalName}
                 </p>
                 {block.highSignal ? <SignalBadge label={chrome.labels.highSignal} tone="soft" /> : null}
               </div>
-              <h3 className="mt-3 text-base font-semibold text-slate-900">{block.title}</h3>
+              <h3 className="mt-3 text-base font-semibold text-slate-900">{t(block.title)}</h3>
               <DimensionScale
                 score={report.scoresA[block.dimension]}
                 leftLabel={reportContent.dimensions[block.dimension].reportLeftPole}
@@ -173,10 +173,10 @@ export function SelfReportView({ report, density = "full", detailsHint = null, l
                 compact
                 className="mt-3"
               />
-              <p className="mt-3 text-sm leading-7 text-slate-800">{block.statement}</p>
+              <p className="mt-3 text-sm leading-7 text-slate-800">{t(block.statement)}</p>
               <p className="mt-3 text-sm leading-7 text-slate-600">
                 <span className="font-medium text-slate-900">{chrome.labels.typicalSituation}</span>{" "}
-                {block.situation}
+                {t(block.situation)}
               </p>
             </article>
           ))}
@@ -190,14 +190,14 @@ export function SelfReportView({ report, density = "full", detailsHint = null, l
       >
         <div className="mt-6 grid gap-4">
           {teamBreakBlocks.map((block) => (
-            <article key={`break-${block.dimension}-${block.title}`} className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
+            <article key={`break-${block.dimension}-${t(block.title)}`} className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-[11px] uppercase tracking-[0.16em] text-amber-800">
                   {reportContent.dimensions[block.dimension].canonicalName}
                 </p>
                 {block.highSignal ? <SignalBadge label={chrome.labels.highSignal} tone="warning" /> : null}
               </div>
-              <h3 className="mt-3 text-base font-semibold text-slate-900">{block.title}</h3>
+              <h3 className="mt-3 text-base font-semibold text-slate-900">{t(block.title)}</h3>
               <DimensionScale
                 score={report.scoresA[block.dimension]}
                 leftLabel={reportContent.dimensions[block.dimension].reportLeftPole}
@@ -205,7 +205,7 @@ export function SelfReportView({ report, density = "full", detailsHint = null, l
                 compact
                 className="mt-3"
               />
-              <p className="mt-3 text-sm leading-7 text-slate-800">{block.text}</p>
+              <p className="mt-3 text-sm leading-7 text-slate-800">{t(block.text)}</p>
             </article>
           ))}
         </div>
@@ -218,9 +218,9 @@ export function SelfReportView({ report, density = "full", detailsHint = null, l
       >
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
           {misreadings.map((entry) => (
-            <article key={`misreading-${entry.title}`} className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5">
-              <h3 className="text-sm font-semibold text-slate-900">{entry.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-slate-700">{entry.text}</p>
+            <article key={`misreading-${t(entry.title)}`} className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5">
+              <h3 className="text-sm font-semibold text-slate-900">{t(entry.title)}</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-700">{t(entry.text)}</p>
             </article>
           ))}
         </div>
@@ -233,9 +233,9 @@ export function SelfReportView({ report, density = "full", detailsHint = null, l
       >
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
           {levers.map((entry) => (
-            <article key={`lever-${entry.title}`} className="rounded-2xl border border-slate-200/80 bg-white p-5">
-              <h3 className="text-base font-semibold text-slate-900">{entry.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-slate-700">{entry.text}</p>
+            <article key={`lever-${t(entry.title)}`} className="rounded-2xl border border-slate-200/80 bg-white p-5">
+              <h3 className="text-base font-semibold text-slate-900">{t(entry.title)}</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-700">{t(entry.text)}</p>
             </article>
           ))}
         </div>

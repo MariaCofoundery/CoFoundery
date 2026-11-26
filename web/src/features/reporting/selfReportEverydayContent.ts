@@ -27,7 +27,7 @@ const EVERYDAY_COPY_DE: EverydayCopyMap = {
         "Wenn ein neuer Markt, Kunde oder Kanal auftaucht, fragst du früh, was das mit Fokus, Positionierung und Aufbau macht.",
     },
     center: {
-      title: "Du wägest Fokus und Chance gegeneinander ab",
+      title: "Du wägst Fokus und Chance gegeneinander ab",
       statement:
         "Du hast keine starre Lieblingsrichtung. Für dich hängt es von der Lage ab, ob Aufbau oder Chance zuerst zählt.",
       situation:

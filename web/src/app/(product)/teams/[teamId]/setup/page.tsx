@@ -188,9 +188,9 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
                     <li key={item.key}>
                       <Link
                         href={`/teams/${teamId}/setup/${item.key}`}
-                        className="group flex h-full min-h-16 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition hover:border-violet-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] sm:px-5"
+                        className="group flex h-full min-h-16 w-full items-start gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition hover:border-violet-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] sm:px-5"
                       >
-                        <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT[railState(item)]}`} />
+                        <span aria-hidden="true" className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${DOT[railState(item)]}`} />
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium text-slate-950">
                             {t(`items.${item.key}.title`)}
@@ -201,11 +201,11 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
                               ? ` · ${t("conversationPoints.listHint", { count: conversationPointCounts.get(item.key)! })}`
                               : ""}
                           </span>
-                        </span>
+                          <span className="mt-2 flex flex-wrap items-center gap-1.5">
                         {/* Hier gehen die Meinungen oft auseinander - ein Hinweis am Thema,
                             kein Urteil ueber euch. Bewusst nicht rot und nicht "wichtig". */}
                         {FOUNDER_SETUP_CONFLICT_PRONE.has(item.key) ? (
-                          <span title={t("list.conflictHelp")} className="hidden shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-800 ring-1 ring-inset ring-rose-200 sm:inline-flex">{t("list.conflict")}</span>
+                          <span title={t("list.conflictHelp")} className="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-800 ring-1 ring-inset ring-rose-200  inline-flex">{t("list.conflict")}</span>
                         ) : null}
                         {/* Die Stufe traegt das Zeichen, das Ergebnis nur die Beschriftung
                             des letzten Schritts. Jedes Thema traegt eines - auch "Offen",
@@ -224,10 +224,12 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
                             }
                           />
                         )}
+                          </span>
+                        </span>
                         <svg
                           aria-hidden="true"
                           viewBox="0 0 20 20"
-                          className="h-5 w-5 shrink-0 fill-none stroke-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:stroke-slate-600"
+                          className="mt-0.5 h-5 w-5 shrink-0 fill-none stroke-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:stroke-slate-600"
                           strokeWidth="1.8"
                         >
                           <path d="m7.5 4.5 5 5.5-5 5.5" strokeLinecap="round" strokeLinejoin="round" />
