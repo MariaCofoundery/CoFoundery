@@ -474,7 +474,7 @@ export default async function FounderProfilePage({
             ))}
         </ul>
       </nav>
-      <div className="mt-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className="mt-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8 print:block">
         <aside aria-label={t("head.jumpTo")} className="no-print hidden lg:block">
           <nav className="sticky top-6 rounded-[22px] border border-[#e4e2f0] bg-white p-3.5">
             <p className="px-2.5 pb-2 pt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#5f5e7a]">{t("report.contents")}</p>
