@@ -57,7 +57,7 @@ test("die Namen stehen am richtigen Pol, und die Verben passen zur Zahl der Name
 
   const three = [person("Lena", profile("1", 5)), person("Mia", profile("2", 5)), person("Jonas", profile("3", 1))];
   const g = teamAreaFinding(three, "EVI");
-  assert.match(g.summary, /^Lena und Mia schauen .* machen/);
+  assert.match(g.summary, /^Lena und Mia schauen .* sprechen .* lenken/);
   assert.match(g.summary, /Jonas lässt .* arbeitet/);
   assert.doesNotMatch(`${g.summary} ${g.hypothesis}`, /\{|\}|\[|\]/, "ein Platzhalter blieb stehen");
 });
@@ -94,7 +94,7 @@ test("Fürs Team: nur bei klarer Richtung und nur in der aktuellen Fassung", () 
 
 test("Einstieg: Stellen zum Klaeren beim Namen, sonst kein Gegensatz behauptet", () => {
   const opposite = AREAS.map((a) => teamAreaFinding([person("Lena", profile("1", 5)), person("Jonas", profile("2", 1))], a.key));
-  assert.match(teamLead(opposite) ?? "", /^Sechs Stellen solltet ihr euch vor dem Gründen genauer anschauen: wann ihr eine Entscheidung wieder aufmacht/);
+  assert.match(teamLead(opposite) ?? "", /^Sechs Stellen solltet ihr euch vor dem Gründen genauer anschauen: ob ihr über gefallene Entscheidungen noch einmal sprecht und gegebenenfalls umlenkt/);
 
   const similar = AREAS.map((a) => teamAreaFinding([person("Lena", profile("1", 5)), person("Mia", profile("2", 5))], a.key));
   const lead = teamLead(similar) ?? "";

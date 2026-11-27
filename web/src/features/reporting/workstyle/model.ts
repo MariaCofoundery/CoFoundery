@@ -128,8 +128,8 @@ export const AREAS = [
   {
     key: "AMB",
     // Phase 10B: AMB misst erlebtes Unbehagen, nicht den Umgang (das Handeln).
-    title: "Wie du offene Situationen empfindest",
-    team: "Offene Situationen empfinden",
+    title: "Wie sich Unklarheit für dich anfühlt",
+    team: "Unklarheit empfinden",
     question:
       "Was braucht ihr, um weiterzuarbeiten, solange mehrere Erklärungen oder Antworten offenbleiben?",
     benefit:

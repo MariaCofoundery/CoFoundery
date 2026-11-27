@@ -196,7 +196,7 @@ test("die 29 Core-Items und ihre Bereiche bleiben unveraendert", () => {
   assert.equal(PRODUCT_ITEMS.length, 29);
   const perArea = Object.fromEntries(AREAS.map((a) => [a.key, PRODUCT_ITEMS.filter((i) => i.area_key === a.key).length]));
   assert.deepEqual(perArea, { EVI: 5, EXP: 5, EL: 4, VOICE: 5, AMB: 4, ORG: 6 });
-  assert.deepEqual(AREAS.map((a) => a.team), ["Entscheidungen prüfen", "Erfahrung nutzen", "Durch Ausprobieren lernen", "Einwände ansprechen", "Offene Situationen empfinden", "Die Arbeit steuern"]);
+  assert.deepEqual(AREAS.map((a) => a.team), ["Entscheidungen prüfen", "Erfahrung nutzen", "Durch Ausprobieren lernen", "Einwände ansprechen", "Unklarheit empfinden", "Die Arbeit steuern"]);
 });
 
 test("gemischt: der Satz nennt nur die Pole, die in den Antworten vorkommen", () => {

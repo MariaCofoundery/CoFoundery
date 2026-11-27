@@ -41,7 +41,7 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
     },
     mixedBoth: "Mal schaust du bei einer Entscheidung noch einmal genauer hin, mal lässt du sie einfach stehen. Das hängt bei dir ziemlich von der Situation ab.",
     teamHint: {
-      upper: "Sag ruhig dazu, ob du gerade nur laut nachdenkst oder eine Entscheidung wirklich wieder aufmachen willst. Für die anderen ist das ein ziemlicher Unterschied.",
+      upper: "Sag ruhig dazu, ob du gerade nur laut nachdenkst oder bei einer schon gefallenen Entscheidung wirklich noch einmal umlenken willst. Für die anderen ist das ein ziemlicher Unterschied.",
       lower: "Wenn jemand einen Gegenpunkt bringt, sag ruhig, dass du ihn gehört hast, auch wenn du nicht gleich umschwenkst. Dann ist klar, dass er bei dir angekommen ist.",
     },
   },
@@ -110,7 +110,7 @@ export const ICH_V5_EN: Record<AreaKey, IchCopyV5> = {
     },
     mixedBoth: "Sometimes you take another close look at a decision, sometimes you just let it stand. For you that depends quite a bit on the situation.",
     teamHint: {
-      upper: "It helps to say whether you're just thinking out loud or really want to reopen a decision. For the others, that makes quite a difference.",
+      upper: "It helps to say whether you're just thinking out loud or really want to change course on a decision that's already made. For the others, that makes quite a difference.",
       lower: "When someone brings a counterpoint, it helps to say you've heard it, even if you don't change course right away. That way it's clear it landed.",
     },
   },
@@ -176,7 +176,7 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
     similar: {
       upper: "Ihr schaut {alle} gern noch einmal genauer hin, bevor eine Entscheidung steht. Achtet nur darauf, dass am Ende auch jemand sagt: So, jetzt ist es entschieden.",
       lower: "Ihr lasst Entscheidungen {alle} eher stehen, wenn sie einmal gefallen sind. Passt nur auf, dass trotzdem jemand die Hand hebt, wenn sich wirklich etwas Wichtiges geändert hat.",
-      none: "Ihr macht es {alle} von der Situation abhängig, ob ihr eine Entscheidung noch einmal aufmacht. Sagt euch dann am besten kurz, woran ihr gerade seid.",
+      none: "Ihr macht es {alle} von der Situation abhängig, ob ihr über eine gefallene Entscheidung noch einmal sprecht. Sagt euch dann am besten kurz, woran ihr gerade seid.",
     },
     nuance: {
       upper: "{D} [schaut|schauen:D] bei neuen Infos eher noch einmal genauer hin, bei {O} hängt das mehr von der Situation ab. So weit liegt ihr da nicht auseinander.",
@@ -184,11 +184,11 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
       none: "In einzelnen Situationen antwortet ihr etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung.",
     },
     opposite: {
-      summary: "{R} [schaut|schauen:R] bei neuen Infos lieber noch einmal genauer hin und [macht|machen:R] eine Entscheidung dann auch wieder auf. {L} [lässt|lassen:L] eine Entscheidung eher stehen und [arbeitet|arbeiten:L] damit weiter.",
+      summary: "{R} [schaut|schauen:R] bei neuen Infos lieber noch einmal genauer hin und [spricht|sprechen:R] über eine schon gefallene Entscheidung gern noch einmal und [lenkt|lenken:R] gegebenenfalls um. {L} [lässt|lassen:L] eine Entscheidung eher stehen und [arbeitet|arbeiten:L] damit weiter.",
       example: "Zum Beispiel [könnte|könnten:L] {L} einen neuen Preis schon Kunden genannt haben, während {R} ihn nach einem Angebot der Konkurrenz noch einmal besprechen [will|wollen:R]. Gilt der Preis dann oder nicht?",
-      question: "Welche Art von neuer Information öffnet bei euch eine Entscheidung wieder, und wer darf das ansprechen?",
+      question: "Welche neue Information ist für euch ein Grund, über eine gefallene Entscheidung noch einmal zu sprechen und gegebenenfalls umzulenken, und wer darf das ansprechen?",
     },
-    topic: "wann ihr eine Entscheidung wieder aufmacht",
+    topic: "ob ihr über gefallene Entscheidungen noch einmal sprecht und gegebenenfalls umlenkt",
     label: "Entscheidungen",
   },
   EXP: {
@@ -293,7 +293,7 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
     similar: {
       upper: "You {all} like to take another close look before a decision is final. Just make sure someone eventually says: right, that's decided.",
       lower: "You {all} tend to let decisions stand once they're made. Just make sure someone still speaks up when something important really has changed.",
-      none: "You {all} decide case by case whether to reopen a decision. It helps to tell each other briefly where you stand.",
+      none: "You {all} decide case by case whether to talk again about a decision that's already made. It helps to tell each other briefly where you stand.",
     },
     nuance: {
       upper: "{D} [tends|tend:D] to take another close look when new information comes in; for {O} it depends more on the situation. You're not that far apart here.",
@@ -301,11 +301,11 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
       none: "You answer a little differently in some situations, but no one shows a clear direction.",
     },
     opposite: {
-      summary: "{R} [prefers|prefer:R] to take another close look when new information comes in and will reopen a decision. {L} [tends|tend:L] to let a decision stand and keep working with it.",
+      summary: "{R} [prefers|prefer:R] to take another close look when new information comes in and will talk again about a decision that's already made, possibly to change course. {L} [tends|tend:L] to let a decision stand and keep working with it.",
       example: "For example, {L} might already have quoted a new price to customers while {R} [wants|want:R] to discuss it again after a competitor's offer. Does the price stand or not?",
-      question: "What kind of new information reopens a decision for you, and who gets to raise it?",
+      question: "What new information is a reason for you to talk again about a decision that's already made and possibly change course, and who gets to raise it?",
     },
-    topic: "when you reopen a decision",
+    topic: "whether and when you talk again about a decision that's already made and possibly change course",
     label: "decisions",
   },
   EXP: {
