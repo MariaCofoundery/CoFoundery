@@ -7,9 +7,12 @@ import type { GesamtbildData } from "@/features/gesamtbild/gesamtbildData";
 import { capabilityGroups, type CapabilityGroupKey } from "@/features/gesamtbild/gesamtbildModel";
 import { CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current";
 import { workstyleSetupHref } from "@/features/reporting/workstyle/setupHandoff";
+import { TeamWorkstyleSummary } from "@/features/reporting/workstyle/TeamWorkstyleSummary";
+import { StateVenn, WorkstyleGlance } from "@/features/reporting/workstyle/WorkstyleGlance";
 import { PrintButton } from "@/features/teams/PrintButton";
 import { UserText } from "@/features/ui/UserText";
 import type { OwnershipWish } from "@/features/capability/capabilityTypes";
+import type { AppLocale } from "@/i18n/config";
 import "@/features/align/align.css";
 
 type T = Awaited<ReturnType<typeof getTranslations>>;
@@ -127,7 +130,7 @@ export async function Gesamtbild({ data, locale }: { data: GesamtbildData; local
 
           <div className="gb-reveal flex flex-col gap-4">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className={H3}>{t("ich.workstyleTitle")}</h3>
+              {data.ich.workstyle.state === "missing" ? <h3 className={H3}>{t("ich.workstyleTitle")}</h3> : <span />}
               {data.ich.workstyle.state !== "missing" ? (
                 <Link href="/me/profile/workstyle" className="gb-screen-only text-sm font-semibold text-[#5b36d4]">{t("ich.fullReport")} →</Link>
               ) : null}
@@ -137,14 +140,16 @@ export async function Gesamtbild({ data, locale }: { data: GesamtbildData; local
             ) : (
               <>
                 {data.ich.workstyle.state === "older" ? <p className="m-0 text-sm text-[#4a4d68]">{t("ich.workstyleOlder")}</p> : null}
-                <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(300px,1fr))]">
-                  {data.ich.workstyle.areas.map((area) => (
-                    <div key={area.key} className={`${TILE} flex flex-col gap-2`}>
-                      <span className="text-sm text-[#4a4d68]">{area.title}</span>
-                      <span className="font-brand text-xl leading-snug">{area.core}</span>
-                    </div>
-                  ))}
-                </div>
+                {data.ich.workstyle.profile ? (
+                  <div className="ws-report">
+                    <WorkstyleGlance
+                      locale={locale as AppLocale}
+                      people={[{ id: data.ich.workstyle.profile.person_id, name: data.viewerName, profile: data.ich.workstyle.profile }]}
+                      title={t("ich.workstyleTitle")}
+                      headingId="gb-ich-glance"
+                    />
+                  </div>
+                ) : null}
               </>
             )}
           </div>
@@ -233,57 +238,16 @@ export async function Gesamtbild({ data, locale }: { data: GesamtbildData; local
                 </div>
               ) : (
                 <>
-                  {data.du.workstyle.similar.length > 0 ? (
-                    <div className="gb-reveal flex flex-col gap-4">
-                      <h3 className={H3}>{t("du.similarTitle")}</h3>
-                      <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(300px,1fr))]">
-                        {data.du.workstyle.similar.map((item) => (
-                          <div key={item.key} className={`${TILE} flex items-center gap-4`}>
-                            <svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true" className="flex-none">
-                              <circle cx="20" cy="18" r="15" fill="#6d49e0" fillOpacity="0.25" stroke="#6d49e0" strokeWidth="1.5" />
-                              <circle cx="36" cy="18" r="15" fill="#34c3a9" fillOpacity="0.2" stroke="#0f8a7e" strokeWidth="1.5" />
-                            </svg>
-                            <div>
-                              <div className="text-sm text-[#4a4d68]">{item.title}</div>
-                              <div className="font-brand text-xl leading-snug">{item.summary}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                  {data.du.workstyle.team ? (
+                    <div className="ws-report gb-reveal flex flex-col gap-12">
+                      <TeamWorkstyleSummary
+                        findings={data.du.workstyle.team.findings}
+                        people={data.du.workstyle.team.people}
+                        locale={locale as AppLocale}
+                        setupHref={(area) => workstyleSetupHref(data.teamId, area)}
+                      />
                     </div>
                   ) : null}
-
-                  <div className="gb-reveal flex flex-col gap-4">
-                    <h3 className={H3}>{t("du.differentTitle")}</h3>
-                    {data.du.workstyle.different.length === 0 ? (
-                      <p className="m-0 text-[#4a4d68]">{t("du.noDifferences")}</p>
-                    ) : (
-                      data.du.workstyle.different.map((item) => (
-                        <div key={item.key} className="overflow-hidden rounded-3xl border border-[#e6e4f2] bg-white shadow-[0_24px_50px_-36px_rgba(46,30,120,0.5)]">
-                          <div className="border-b border-[#eeedf6] px-6 py-4 font-semibold">{item.title}</div>
-                          <p className="m-0 px-6 pt-4 text-sm text-[#4a4d68]">{item.label ?? item.summary}</p>
-                          <div className="grid gap-px p-0 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
-                            {item.groups.map((group, index) => (
-                              <div key={index} className="px-6 py-5">
-                                <div className="flex items-center gap-2 text-[13px] font-semibold text-[#4b2bb8]">
-                                  <span aria-hidden="true" className="flex size-[22px] items-center justify-center rounded-full bg-[#6d49e0] text-[11px] text-white">{initialOf(group.names[0])}</span>
-                                  {group.names.join(", ")}
-                                </div>
-                                <div className="font-brand mt-2 text-xl leading-snug">{group.answers.join(" · ")}</div>
-                              </div>
-                            ))}
-                          </div>
-                          {item.question ? (
-                            <div className="gb-dark-band flex flex-wrap items-baseline gap-x-5 gap-y-2.5 bg-[#14152b] px-6 py-5 text-white">
-                              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#c9bbf7]">{t("du.talkPrompt")}</span>
-                              <span className="font-brand min-w-[240px] flex-1 text-[21px] leading-snug">{item.question}</span>
-                              <Link href={workstyleSetupHref(data.teamId, item.key)} className="gb-screen-only rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#14152b]">{t("du.toSetup")}</Link>
-                            </div>
-                          ) : null}
-                        </div>
-                      ))
-                    )}
-                  </div>
                 </>
               )}
 
@@ -365,6 +329,49 @@ export async function Gesamtbild({ data, locale }: { data: GesamtbildData; local
               <Empty text={t("startup.teamMapEmpty")} href={`${teamBase}/roles`} cta={t("startup.teamMapEmptyLink")} />
             )}
           </div>
+
+          {(data.startup.teamMap?.tiles ?? []).some((tile) => tile.kind === "free") ? (
+            <div className="ws-report gb-reveal">
+              <section className="rp-card" aria-labelledby="gb-gaps-title">
+                <div className="rp-card-head">
+                  <h3 id="gb-gaps-title" className="rp-card-title">{t("startup.gapsTitle")}</h3>
+                  <span className="rp-state rp-state-opposite">
+                    <StateVenn tone="opposite" />
+                    {t("startup.gapNobody")}
+                  </span>
+                </div>
+                <p style={{ margin: 0, maxWidth: "36em", color: "var(--rp-ink2)" }}>{t("startup.gapsIntro")}</p>
+                <dl className="rp-dl">
+                  <div>
+                    <dt>{t("startup.teamMapTitle")}</dt>
+                    <dd>{(data.startup.teamMap?.tiles ?? []).flatMap((tile) => (tile.kind === "free" ? [tCapability(`families.${tile.familyId}`)] : [])).join(", ")}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("startup.gapWaysTitle")}</dt>
+                    <dd>
+                      <ul className="rp-list" style={{ marginTop: 0 }}>
+                        <li>{t("startup.gapWayExternal")}</li>
+                        <li>{t("startup.gapWayHire")}</li>
+                        <li>{t("startup.gapWayAdvisor")}</li>
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
+                <div className="rp-todo">
+                  <span className="rp-todo-label">{t("startup.gapDecide")}</span>
+                  <p>{t("startup.gapOwner")}</p>
+                  <div className="gb-screen-only" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    <Link href="/connect" className="rp-btn">{t("startup.connectLink")}</Link>
+                    {(data.startup.teamMap?.tiles ?? []).flatMap((tile) => (tile.kind === "free" ? [tile.familyId] : [])).slice(0, 3).map((familyId) => (
+                      <Link key={familyId} href={`/discovery/suche?familie=${encodeURIComponent(familyId)}`} className="rp-btn">
+                        {t("startup.findLink")}: {tCapability(`families.${familyId}`)}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            </div>
+          ) : null}
 
           <div className="gb-reveal flex flex-wrap items-center gap-x-6 gap-y-2.5 rounded-[22px] border border-[#e6e4f2] bg-white p-6">
             <h3 className={H3}>{t("startup.ventureTitle")}</h3>

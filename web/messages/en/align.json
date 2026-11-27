@@ -246,7 +246,16 @@
       "agreedTitle": "What you have already agreed",
       "agreedEmpty": "No topic is agreed yet.",
       "awaiting": "{count, plural, one {One topic is} other {# topics are}} waiting for your confirmation.",
-      "toSetup": "To Founder Setup"
+      "toSetup": "To Founder Setup",
+      "gapsTitle": "What you still lack",
+      "gapsIntro": "Nobody on the team has taken responsibility for these fields yet. That is perfectly normal, and there is more than one way to fill it.",
+      "gapWaysTitle": "Options",
+      "gapWayExternal": "Bring it in from outside: a service provider or advisory, for example to start with.",
+      "gapWayHire": "Bring someone onto the team or hire, if the field becomes permanently important.",
+      "gapWayAdvisor": "Involve an advisor who guides you through it.",
+      "gapNobody": "Nobody on the team",
+      "gapOwner": "Who is the first contact until this is settled?",
+      "gapDecide": "Agree before you found"
     },
     "next": {
       "eyebrow": "From this picture",

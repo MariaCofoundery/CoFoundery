@@ -46,23 +46,30 @@ test("kein „Workstyle Signature“ mehr in Produktcode und Texten", () => {
 
 test("Berichte: neue Überschriften, gestapelte Spuren, keine Kürzel als Kennzeichnung", () => {
   const team = code("src/features/reporting/workstyle/TeamWorkstyleReport.tsx");
-  // Align-Berichte (11/2026): das Wichtigste zuerst, dann der Ueberblick, dann das zu Klaerende, dann die Belege.
-  const order = [
+  // Align-Berichte (11/2026): das Wichtigste zuerst, dann der Ueberblick (gemeinsamer Baustein), dann die Belege.
+  const summary = code("src/features/reporting/workstyle/TeamWorkstyleSummary.tsx");
+  const inOrder = (source: string, marks: string[], label: string) => {
+    const at = marks.map((m) => source.indexOf(m));
+    at.forEach((x, n) => assert.ok(x > (n ? at[n - 1] : 0), `${label} Reihenfolge ${n}: ${marks[n]}`));
+  };
+  inOrder(team, [
     '"Das Wichtigste für euer Gespräch"',
-    '"Alle sechs Bereiche auf einen Blick"',
-    '"Das solltet ihr vor dem Gründen klären"',
-    '"Hier zieht ihr in entgegengesetzte Richtungen", "Here you pull',
-    '"Legt vor dem Gründen fest"',
-    "Wo ihr etwas verschieden arbeitet",
-    "Wo ihr ähnlich arbeitet",
+    "<TeamWorkstyleSummary",
     "Außerdem lohnt sich ein Gespräch über",
     '<h2 id="ws-work-title"',
     "<ComponentMatrix",
     "Was ihr aufbauen wollt",
     "Was ihr bereits vereinbart habt",
     "So lest ihr das",
-  ].map((m) => team.indexOf(m));
-  order.forEach((at, n) => assert.ok(at > (n ? order[n - 1] : 0), `Teambericht Reihenfolge ${n}`));
+  ], "Teambericht");
+  inOrder(summary, [
+    '"Alle sechs Bereiche auf einen Blick"',
+    '"Das solltet ihr vor dem Gründen klären"',
+    '"Hier zieht ihr in entgegengesetzte Richtungen", "Here you pull',
+    '"Legt vor dem Gründen fest"',
+    "Wo ihr etwas verschieden arbeitet",
+    "Wo ihr ähnlich arbeitet",
+  ], "Teamvergleich");
   assert.doesNotMatch(team, /Worüber ihr früh sprechen solltet|<ol|list-decimal/);
   assert.match(team, /\.slice\(0, 6\)/);
   for (const file of ["WorkstyleGlance.tsx", "WorkstyleSignature.tsx", "TeamWorkstyleReport.tsx", "ComponentMatrix.tsx"])

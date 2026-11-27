@@ -10,7 +10,8 @@ import { getDirectionStatements } from "@/features/direction/directionStatementD
 import { sharedParts, talkingPoints, type SharedPart, type TalkingPoint } from "@/features/gesamtbild/gesamtbildModel";
 import { loadBetaReadiness } from "@/features/modules/ventureBeta/teamData";
 import { getProductTeam, getProductWorkstyle } from "@/features/reporting/workstyle/data";
-import { AREAS, isOlderWorkstyleProfile, validProductTeam, type AreaKey } from "@/features/reporting/workstyle/model";
+import { AREAS, isOlderWorkstyleProfile, validProductTeam, type AreaKey, type ProductProfile } from "@/features/reporting/workstyle/model";
+import { workstyleAreas } from "@/features/reporting/workstyle/display";
 import { areaNarrative, teamAreaFinding, type TeamAreaFinding } from "@/features/reporting/workstyle/narrative";
 import { workstyleSetupHandoff } from "@/features/reporting/workstyle/setupHandoff";
 import { getFounderSetup } from "@/features/teams/founderSetupData";
@@ -39,7 +40,7 @@ export type GesamtbildData = {
   viewerName: string;
   generatedAt: Date;
   ich: {
-    workstyle: { state: "ready" | "older" | "missing"; areas: { key: AreaKey; title: string; core: string }[] };
+    workstyle: { state: "ready" | "older" | "missing"; areas: { key: AreaKey; title: string; core: string }[]; profile: ProductProfile | null };
     capability: { areaId: string; ownershipWish: string | null }[];
     direction: { facet: string; statement: string }[];
     strengths: OwnStrength[];
@@ -48,6 +49,8 @@ export type GesamtbildData = {
     others: { userId: string; name: string; shared: SharedPart[] }[];
     workstyle: {
       state: "ready" | "waiting";
+      /** Fuer den gemeinsamen Teamvergleich (dieselbe Darstellung wie im Teambericht). */
+      team: { people: { id: string; name: string; profile: ProductProfile }[]; findings: { area: { key: AreaKey; team: string }; finding: TeamAreaFinding }[] } | null;
       similar: { key: AreaKey; title: string; summary: string }[];
       different: { key: AreaKey; title: string; summary: string; groups: TeamAreaFinding["situations"][number]["groups"]; label: string | null; question: string | null }[];
     };
@@ -96,10 +99,11 @@ export async function getGesamtbild(params: {
 
   // ---- Ich ------------------------------------------------------------------------------------
   const ownWorkstyle: GesamtbildData["ich"]["workstyle"] = !productProfile
-    ? { state: "missing", areas: [] }
+    ? { state: "missing", areas: [], profile: null }
     : {
         state: isOlderWorkstyleProfile(productProfile) ? "older" : "ready",
         areas: AREAS.map((area) => ({ key: area.key, title: area.title, core: areaNarrative(productProfile, area.key, locale).core })),
+        profile: productProfile,
       };
 
   // ---- Du -------------------------------------------------------------------------------------
@@ -151,6 +155,12 @@ export async function getGesamtbild(params: {
       others,
       workstyle: {
         state: readyTeam ? "ready" : "waiting",
+        team: readyTeam
+          ? {
+              people: readyTeam.people.map((person) => ({ id: person.person_id, name: person.name, profile: person.workstyle })),
+              findings: findings.map(({ area, finding }) => ({ area: { key: area.key, team: workstyleAreas(locale).find((x) => x.key === area.key)?.team ?? area.team }, finding })),
+            }
+          : null,
         similar: findings
           .filter(({ finding }) => finding.kind === "similar")
           .map(({ area, finding }) => ({ key: area.key, title: area.team, summary: finding.summary })),

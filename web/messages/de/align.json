@@ -246,7 +246,16 @@
       "agreedTitle": "Was ihr schon vereinbart habt",
       "agreedEmpty": "Noch ist kein Thema vereinbart.",
       "awaiting": "{count, plural, one {Ein Thema wartet} other {# Themen warten}} auf eure Bestätigung.",
-      "toSetup": "Zum Founder Setup"
+      "toSetup": "Zum Founder Setup",
+      "gapsTitle": "Was euch noch fehlt",
+      "gapsIntro": "In diesen Feldern hat bisher niemand im Team Verantwortung übernommen. Das ist ganz normal, und es gibt mehr als einen Weg, es zu schließen.",
+      "gapWaysTitle": "Möglichkeiten",
+      "gapWayExternal": "Von außen holen: Dienstleister oder Beratung, zum Beispiel für den Anfang.",
+      "gapWayHire": "Eine Person ins Team holen oder einstellen, wenn das Feld dauerhaft wichtig wird.",
+      "gapWayAdvisor": "Einen Advisor einbinden, der euch dabei begleitet.",
+      "gapNobody": "Niemand im Team",
+      "gapOwner": "Wer ist erste Ansprechperson, bis das geklärt ist?",
+      "gapDecide": "Legt vor dem Gründen fest"
     },
     "next": {
       "eyebrow": "Aus diesem Bild",
