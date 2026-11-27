@@ -2,7 +2,7 @@ import type { AppLocale } from "@/i18n/config";
 import { reportText, workstyleAreas } from "./display";
 import { WorkstyleGlance } from "@/features/reporting/workstyle/WorkstyleGlance";
 import { validProductProfile, type ProductProfile } from "@/features/reporting/workstyle/model";
-import { individualNarratives, questionForYou } from "@/features/reporting/workstyle/narrative";
+import { glanceSentence, individualNarratives, questionForYou } from "@/features/reporting/workstyle/narrative";
 import { WorkstyleSignature } from "@/features/reporting/workstyle/WorkstyleSignature";
 import "@/features/reporting/workstyle/report.css";
 
@@ -46,11 +46,15 @@ export function IndividualWorkstyle({
   const other = perspective === "other";
   return (
     <div className={`ws-report space-y-10 ${full ? "ws-print-full" : ""}`} lang={locale}>
-      <p className="max-w-3xl text-base leading-7 text-slate-700">
+      <header className="ws-cover">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">{other ? reportText(locale, "Arbeitsweise", "Workstyle") : reportText(locale, "Dein Gründerprofil · Arbeitsweise", "Your founder profile · workstyle")}</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{other ? reportText(locale, "So arbeitet diese Person", "How this person works") : reportText(locale, "So arbeitest du", "How you work")}</h2>
+      <p className="mt-4 max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 text-base leading-7 text-slate-700">
         {other
           ? locale === "en" ? `This report describes how ${name} approaches everyday work situations, based on their own responses. The descriptions address ${name} directly.` : `So geht ${name} in typischen Situationen des Gründeralltags vor – nach eigenen Antworten. Die Beschreibungen sind an ${name} gerichtet formuliert.`
           : reportText(locale, "So gehst du in typischen Situationen des Gründeralltags vor – nach deinen eigenen Antworten. Kein Test mit richtig oder falsch, sondern ein Bild, über das du nachdenken und sprechen kannst.", "This report describes how you approach everyday situations, based on your own responses. There are no right or wrong answers. Use it to reflect and start a conversation.")}
       </p>
+      </header>
 
       <WorkstyleGlance
         locale={locale}
@@ -66,8 +70,8 @@ export function IndividualWorkstyle({
           <ul className="mt-4 space-y-3">
             {findings.map(({ area, narrative: n }) => (
               <li key={area.key} data-claim={n.claim} className="text-base leading-7 text-slate-800">
-                <span className="font-semibold text-slate-950">{area.team}: </span>
-                {n.core}
+                <span className="font-semibold text-slate-950">{area.team}. </span>
+                {glanceSentence(profile, area.key, locale)}
               </li>
             ))}
           </ul>
@@ -77,7 +81,7 @@ export function IndividualWorkstyle({
       <section aria-labelledby="ws-areas-title">
         <h2 id="ws-areas-title" className="text-xl font-semibold text-slate-950">{reportText(locale, "Bereich für Bereich", "Each area in detail")}</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {narratives.map(({ area, narrative: n }) => {
+          {narratives.filter(({ narrative: n }) => n.pattern.kind !== "insufficient").map(({ area, narrative: n }) => {
             const hasDetails = n.situations.length > 0 || n.itemNotes.length > 0 || n.missing > 0;
             return (
               <section
@@ -86,9 +90,14 @@ export function IndividualWorkstyle({
                 aria-labelledby={`ws-area-${area.key}`}
                 data-claim={n.claim}
               >
-                <h3 id={`ws-area-${area.key}`} className="text-base font-semibold text-slate-950">
-                  {area.team}
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 id={`ws-area-${area.key}`} className="text-base font-semibold text-slate-950">
+                    {area.team}
+                  </h3>
+                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${n.pattern.kind === "mixed" ? "bg-violet-50 text-violet-800" : "bg-emerald-50 text-emerald-800"}`}>
+                    {n.pattern.kind === "mixed" ? reportText(locale, "Kommt auf die Situation an", "Depends on the situation") : reportText(locale, "Durchgehend ähnlich", "Consistent")}
+                  </span>
+                </div>
                 <p className="mt-2 text-sm leading-6 text-slate-800">{n.core}</p>
                 {n.exception && <p className="mt-2 text-sm leading-6 text-slate-600">{n.exception}</p>}
                 {n.note && <p className="mt-2 text-xs leading-5 text-slate-500">{n.note}</p>}
@@ -133,6 +142,13 @@ export function IndividualWorkstyle({
             );
           })}
         </div>
+        {narratives.some(({ narrative: n }) => n.pattern.kind === "insufficient") && (
+          <p className="mt-4 text-sm leading-6 text-slate-500">
+            {locale === "en"
+              ? `Not enough responses yet for ${new Intl.ListFormat("en", { type: "conjunction" }).format(narratives.filter(({ narrative: n }) => n.pattern.kind === "insufficient").map(({ area }) => area.team))}. Nothing is described there.`
+              : `Zu ${new Intl.ListFormat("de", { type: "conjunction" }).format(narratives.filter(({ narrative: n }) => n.pattern.kind === "insufficient").map(({ area }) => area.team))} liegen noch zu wenige Antworten vor, deshalb steht dazu hier nichts.`}
+          </p>
+        )}
       </section>
 
       {question && (
