@@ -35,6 +35,9 @@ const GLANCE_LINE: Record<TeamAreaFinding["kind"], string> = {
   insufficient: "Noch zu wenige gemeinsame Antworten.",
 };
 
+const STATE_DE = { similar: "Ähnlich", nuance: "Etwas verschieden", opposite: "Entgegengesetzt" };
+const STATE_EN = { similar: "Similar", nuance: "A bit different", opposite: "Opposite" };
+
 const DETAILS_SUMMARY_CLASS =
   "cursor-pointer text-sm font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2";
 
@@ -109,98 +112,123 @@ export function TeamWorkstyleReport({
 
   return (
     <div className={`ws-report space-y-12 ${full ? "ws-print-full" : ""}`} lang={locale}>
-      <section id="gespraech" aria-labelledby="ws-talk-title" className="space-y-6">
-        <div>
-          <h2 id="ws-talk-title" className="text-2xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Das Wichtigste für euer Gespräch", "What matters most for your conversation")}</h2>
-          {lead && <p className="mt-3 max-w-3xl text-[17px] leading-8 text-slate-800">{lead}</p>}
-        </div>
-
-        {opposite.length > 0 && (
-          <div className="grid gap-4">
-            {opposite.map(({ area, finding }) => (
-              <article key={area.key} className="ws-text-card ws-friction rounded-r-2xl border-l-4 border-amber-700/70 bg-amber-50/70 p-5 sm:p-6" data-claim={finding.claim}>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-amber-900">
-                  {reportText(locale, "Hier zieht ihr in entgegengesetzte Richtungen", "Here you pull in opposite directions")} · {area.team}
-                </p>
-                <p className="mt-3 max-w-3xl text-base leading-7 text-slate-900">{finding.summary}</p>
-                {finding.hypothesis && <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-700">{finding.hypothesis}</p>}
-                {finding.question && (
-                  <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-900">
-                    <span className="font-semibold">{reportText(locale, "Legt vor dem Gründen fest:", "Agree before you found:")}</span> {finding.question}
-                  </p>
-                )}
-                {setupHref(area.key) && (
-                  <Link className="ws-no-print mt-3 inline-block text-sm font-medium text-amber-900 underline decoration-amber-300 underline-offset-4 hover:text-slate-950" href={setupHref(area.key)!}>
-                    {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}
-                  </Link>
-                )}
-              </article>
-            ))}
-          </div>
-        )}
-
-        {(nuance.length > 0 || similar.length > 0 || close.length > 0) && (
-          <div className="grid gap-6 md:grid-cols-2">
-            {nuance.length > 0 && (
-              <section aria-labelledby="ws-differ-title" className="ws-text-card">
-                <h3 id="ws-differ-title" className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">{reportText(locale, "Wo ihr etwas verschieden arbeitet", "Where you work a little differently")}</h3>
-                <ul className="mt-3 space-y-3">
-                  {nuance.map(({ area, finding }) => (
-                    <li key={area.key} className="border-l-2 border-slate-200 pl-4 text-sm leading-6 text-slate-800" data-claim={finding.claim}>
-                      <span className="font-semibold text-slate-950">{area.team}. </span>
-                      {finding.summary}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            {(similar.length > 0 || close.length > 0) && (
-              <section aria-labelledby="ws-similar-title" className="ws-text-card">
-                <h3 id="ws-similar-title" className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">{reportText(locale, "Wo ihr ähnlich arbeitet", "Where you work similarly")}</h3>
-                <ul className="mt-3 space-y-3">
-                  {[...similar, ...close].map(({ area, finding }) => (
-                    <li key={area.key} className="border-l-2 border-slate-200 pl-4 text-sm leading-6 text-slate-800" data-claim={finding.claim}>
-                      <span className="font-semibold text-slate-950">{area.team}. </span>
-                      {finding.summary}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-        )}
-
-        {shownCards.length > 0 && (
-          <section aria-labelledby="ws-more-title">
-            <h3 id="ws-more-title" className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">{reportText(locale, "Außerdem lohnt sich ein Gespräch über", "Also worth talking about")}</h3>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-              {shownCards.map((card) => (
-                <li key={card.question} className="ws-talk-card ws-text-card flex flex-col rounded-2xl border border-violet-100 bg-gradient-to-br from-white to-violet-50/60 p-4" data-claim={card.claim}>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-violet-700">{card.label}</p>
-                  <p className="mt-2 text-base font-medium leading-7 text-slate-900">{card.question}</p>
-                  {card.href && (
-                    <Link className="ws-no-print mt-auto pt-3 text-sm font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-950" href={card.href}>
-                      {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <p className="max-w-3xl text-sm leading-6 text-slate-600">
-          {reportText(locale, "Haltet fest, welche Absprache ihr ausprobiert und wann ihr sie gemeinsam überprüft. Eine Absprache gilt erst, wenn alle sie im Founder Setup bestätigt haben.", "Record which arrangement you will try and when you will review it together. An arrangement only becomes an agreement when everyone has confirmed it in Founder Setup.")}
-        </p>
+      <section id="gespraech" aria-labelledby="ws-talk-title" className="ws-cover">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">{reportText(locale, "Euer Zusammenspiel · Arbeitsweise", "Your working together · workstyle")}</p>
+        <h2 id="ws-talk-title" className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Das Wichtigste für euer Gespräch", "What matters most for your conversation")}</h2>
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label={reportText(locale, "Wer vergleicht", "Who is compared")}>
+          {team.people.map((p, n) => (
+            <li key={p.person_id} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1.5 pr-3.5 text-sm font-medium text-slate-900">
+              <span aria-hidden className={`h-5 w-5 rounded-full ${["bg-violet-700", "bg-cyan-600", "bg-fuchsia-600", "bg-amber-600"][n % 4]}`} />
+              {p.name}
+            </li>
+          ))}
+        </ul>
+        {lead && <p className="mt-5 max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 text-[17px] leading-8 text-slate-800 sm:p-6">{lead}</p>}
       </section>
 
       <WorkstyleGlance
         locale={locale}
         people={people}
-        title={reportText(locale, "Euer Zusammenspiel auf einen Blick", "Your team\u2019s workstyle at a glance")}
-        intro={locale === "en" ? `One track per person, showing ${new Intl.ListFormat(locale, { type: "conjunction" }).format(team.people.map(p => p.name))} side by side across the six areas, based on your own responses.` : `Eine Spur je Person: so liegen ${new Intl.ListFormat(locale, { type: "conjunction" }).format(team.people.map((p) => p.name))} in den sechs Bereichen nebeneinander, nach euren eigenen Antworten.`}
-        sentences={Object.fromEntries(findings.map(({ area, finding }) => [area.key, (locale === "en" ? GLANCE_EN : GLANCE_LINE)[finding.kind]]))}
+        title={reportText(locale, "Alle sechs Bereiche auf einen Blick", "All six areas at a glance")}
+        sentences={Object.fromEntries(findings.map(({ area }) => [area.key, ""]))}
+        states={Object.fromEntries(findings.filter(({ finding }) => finding.kind !== "insufficient").map(({ area, finding }) => [area.key, { label: (locale === "en" ? STATE_EN : STATE_DE)[finding.kind as "similar" | "nuance" | "opposite"], tone: finding.kind as "similar" | "nuance" | "opposite" }]))}
       />
+
+      {opposite.length > 0 && (
+        <section aria-labelledby="ws-clarify-title">
+          <h2 id="ws-clarify-title" className="text-2xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Das solltet ihr vor dem Gründen klären", "What to settle before you found")}</h2>
+          <div className="mt-5 grid gap-4">
+            {opposite.map(({ area, finding }) => {
+              const example = (finding.hypothesis ?? "").replace(/^(Zum Beispiel|For example),? ?/, "");
+              return (
+                <article key={area.key} className="ws-text-card ws-friction rounded-2xl border border-slate-200 border-t-[3px] border-t-amber-700/80 bg-white p-5 sm:p-6" data-claim={finding.claim}>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">{reportText(locale, "Hier zieht ihr in entgegengesetzte Richtungen", "Here you pull in opposite directions")}</span>
+                    <h3 className="text-lg font-semibold text-slate-950">{area.team}</h3>
+                  </div>
+                  <dl className="mt-4 grid gap-4">
+                    <div className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
+                      <dt className="pt-0.5 text-xs font-semibold text-slate-500">{reportText(locale, "Was ist verschieden", "What differs")}</dt>
+                      <dd className="max-w-3xl text-[15px] leading-7 text-slate-900">{finding.summary}</dd>
+                    </div>
+                    {example && (
+                      <div className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
+                        <dt className="pt-0.5 text-xs font-semibold text-slate-500">{reportText(locale, "Zum Beispiel", "For example")}</dt>
+                        <dd className="max-w-3xl text-[15px] leading-7 text-slate-700">{example.charAt(0).toUpperCase() + example.slice(1)}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  {finding.question && (
+                    <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-amber-900">{reportText(locale, "Legt vor dem Gründen fest", "Agree before you found")}</p>
+                      <p className="mt-1 max-w-3xl text-[15px] font-medium leading-7 text-slate-900">{finding.question}</p>
+                      {setupHref(area.key) && (
+                        <Link className="ws-no-print mt-3 inline-block rounded-full border border-amber-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-amber-900 hover:border-amber-700" href={setupHref(area.key)!}>
+                          {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {(nuance.length > 0 || similar.length > 0 || close.length > 0) && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {nuance.length > 0 && (
+            <section aria-labelledby="ws-differ-title" className="ws-text-card rounded-2xl border border-slate-200 bg-white p-5">
+              <h2 id="ws-differ-title" className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{reportText(locale, "Wo ihr etwas verschieden arbeitet", "Where you work a little differently")}</h2>
+              <ul className="mt-3 space-y-3">
+                {nuance.map(({ area, finding }) => (
+                  <li key={area.key} className="text-sm leading-6 text-slate-700" data-claim={finding.claim}>
+                    <span className="block font-semibold text-slate-950">{area.team}</span>
+                    {finding.summary}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {(similar.length > 0 || close.length > 0) && (
+            <section aria-labelledby="ws-similar-title" className="ws-text-card rounded-2xl border border-slate-200 bg-white p-5">
+              <h2 id="ws-similar-title" className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{reportText(locale, "Wo ihr ähnlich arbeitet", "Where you work similarly")}</h2>
+              <ul className="mt-3 space-y-3">
+                {[...similar, ...close].map(({ area, finding }) => (
+                  <li key={area.key} className="text-sm leading-6 text-slate-700" data-claim={finding.claim}>
+                    <span className="block font-semibold text-slate-950">{area.team}</span>
+                    {finding.summary}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+
+      {shownCards.length > 0 && (
+        <section aria-labelledby="ws-more-title">
+          <h2 id="ws-more-title" className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{reportText(locale, "Außerdem lohnt sich ein Gespräch über", "Also worth talking about")}</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            {shownCards.map((card) => (
+              <li key={card.question} className="ws-talk-card ws-text-card flex flex-col rounded-2xl border border-violet-100 bg-gradient-to-br from-white to-violet-50/60 p-4" data-claim={card.claim}>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-violet-700">{card.label}</p>
+                <p className="mt-2 text-base font-medium leading-7 text-slate-900">{card.question}</p>
+                {card.href && (
+                  <Link className="ws-no-print mt-auto pt-3 text-sm font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-950" href={card.href}>
+                    {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <p className="max-w-3xl text-sm leading-6 text-slate-600">
+        {reportText(locale, "Haltet fest, welche Absprache ihr ausprobiert und wann ihr sie gemeinsam überprüft. Eine Absprache gilt erst, wenn alle sie im Founder Setup bestätigt haben.", "Record which arrangement you will try and when you will review it together. An arrangement only becomes an agreement when everyone has confirmed it in Founder Setup.")}
+      </p>
 
       <section id="arbeitsweisen" aria-labelledby="ws-work-title">
         <h2 id="ws-work-title" className="text-2xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Bereich für Bereich", "Each area in detail")}</h2>

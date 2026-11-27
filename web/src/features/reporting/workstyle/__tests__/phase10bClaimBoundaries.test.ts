@@ -331,8 +331,9 @@ test("Situations-Punkte: dieselben Antworten wie Richtung und Spannweite - nicht
     }
   }
   const src = readFileSync("src/features/reporting/workstyle/WorkstyleGlance.tsx", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  // Nur bei einer Person (bei Teams bleibt die Spur je Person unveraendert), und fuer Screenreader als Liste.
-  assert.match(src, /dots=\{many \? \[\] : situationDots\(p\.profile, area\.key, locale\)\}/);
+  // Seit den Align-Berichten (11/2026) auch im Teamvergleich: jede Person mit ihren eigenen Situations-Punkten
+  // (dieselbe Funktion, nichts Neues), und fuer Screenreader als Liste.
+  assert.match(src, /dots=\{situationDots\(p\.profile, area\.key, locale\)\}/);
   assert.match(src, /<ul className="sr-only">/);
   assert.doesNotMatch(src.replace("no overall score or ranking", ""), /radar|spider|score|Prozent/i);
 });

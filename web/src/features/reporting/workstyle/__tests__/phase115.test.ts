@@ -151,7 +151,7 @@ test("Auf einen Blick (11.7B): kurze Pole innerhalb der Konstrukte, eine Spur je
   assert.doesNotMatch(poles, /intelligen|rational|Risiko|risikobereit|extravert|Toleranz|gewissenhaft|Intuition|Bauchgefühl|Vision|Typ\b/i);
   const glance = code("src/features/reporting/workstyle/WorkstyleGlance.tsx");
   assert.match(glance, /overviewMark\(p\.profile, area\.key, locale\)/);
-  assert.match(glance, /people\.map\(\(p\) => \(\s*<Track/);
+  assert.match(glance, /people\.map\(\(p, n\) => \(\s*<Track/);
   assert.doesNotMatch(glance.replace("no overall score or ranking", ""), /memberInitials|ws-token|lanes|people\.length >= 3/);
   assert.doesNotMatch(glance.replace("no overall score or ranking", ""), /Workstyle Signature|radar|score|Prozent/i);
 });
