@@ -113,7 +113,7 @@ export default async function Page({
               </Link>
             </section>
           )}
-          <IndividualWorkstyle locale={locale} profile={profile} full={full} />
+          <IndividualWorkstyle locale={locale} profile={profile} full={full} sheet />
           {/* Schneller Moment: nach dem eigenen Bericht - einmal fragen, ob er geholfen hat. */}
           {!older ? <FeedbackMoment moment="workstyle_report" /> : null}
           {!older && <section id="freigaben" aria-labelledby="ws-sharing-title" className="ws-no-print mt-10 scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">

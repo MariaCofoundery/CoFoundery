@@ -28,6 +28,7 @@ export function IndividualWorkstyle({
   locale = "de",
   full = false,
   perspective = "self",
+  sheet = false,
 }: {
   profile: ProductProfile;
   name?: string;
@@ -35,6 +36,8 @@ export function IndividualWorkstyle({
   full?: boolean;
   /** "other": eine freigegebene Ansicht fuer jemand anderen (Advisor). */
   perspective?: "self" | "other";
+  /** Eigenes weisses Berichtsblatt - nur auf der eigenen Berichtsseite, nicht eingebettet. */
+  sheet?: boolean;
 }) {
   if (!validProductProfile(profile)) return null;
   const name = suppliedName ?? reportText(locale, "Du", "You");
@@ -45,15 +48,22 @@ export function IndividualWorkstyle({
   const question = questionForYou(profile, locale);
   const other = perspective === "other";
   return (
-    <div className={`ws-report space-y-10 ${full ? "ws-print-full" : ""}`} lang={locale}>
-      <header className="ws-cover">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">{other ? reportText(locale, "Arbeitsweise", "Workstyle") : reportText(locale, "Dein Gründerprofil · Arbeitsweise", "Your founder profile · workstyle")}</p>
-        <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{other ? reportText(locale, "So arbeitet diese Person", "How this person works") : reportText(locale, "So arbeitest du", "How you work")}</h2>
-      <p className="mt-4 max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 text-base leading-7 text-slate-700">
-        {other
-          ? locale === "en" ? `This report describes how ${name} approaches everyday work situations, based on their own responses. The descriptions address ${name} directly.` : `So geht ${name} in typischen Situationen des Gründeralltags vor – nach eigenen Antworten. Die Beschreibungen sind an ${name} gerichtet formuliert.`
-          : reportText(locale, "So gehst du in typischen Situationen des Gründeralltags vor – nach deinen eigenen Antworten. Kein Test mit richtig oder falsch, sondern ein Bild, über das du nachdenken und sprechen kannst.", "This report describes how you approach everyday situations, based on your own responses. There are no right or wrong answers. Use it to reflect and start a conversation.")}
-      </p>
+    <div className={`ws-report ${sheet ? "rp-sheet" : "space-y-10"} ${full ? "ws-print-full" : ""}`} lang={locale}>
+      <header className="rp-cover">
+        <div>
+          <p className="rp-eyebrow">{other ? reportText(locale, "Arbeitsweise", "Workstyle") : reportText(locale, "Dein Gründerprofil · Arbeitsweise", "Your founder profile · workstyle")}</p>
+          <h2 className="rp-title">{other ? reportText(locale, "So arbeitet diese Person", "How this person works") : reportText(locale, "So arbeitest du", "How you work")}</h2>
+        </div>
+        <svg className="rp-cover-deco" viewBox="0 0 220 120" aria-hidden="true">
+          <circle cx="110" cy="60" r="46" className="ca" />
+          <circle cx="110" cy="60" r="3.5" className="fa" />
+          <path d="M10 112 H210" className="ln" />
+        </svg>
+        <p className="rp-lead" style={{ fontSize: 18 }}>
+          {other
+            ? locale === "en" ? `This report describes how ${name} approaches everyday work situations, based on their own responses. The descriptions address ${name} directly.` : `So geht ${name} in typischen Situationen des Gründeralltags vor – nach eigenen Antworten. Die Beschreibungen sind an ${name} gerichtet formuliert.`
+            : reportText(locale, "So gehst du in typischen Situationen des Gründeralltags vor – nach deinen eigenen Antworten. Kein Test mit richtig oder falsch, sondern ein Bild, über das du nachdenken und sprechen kannst.", "This report describes how you approach everyday situations, based on your own responses. There are no right or wrong answers. Use it to reflect and start a conversation.")}
+        </p>
       </header>
 
       <WorkstyleGlance
@@ -63,15 +73,15 @@ export function IndividualWorkstyle({
       />
 
       {findings.length > 0 && (
-        <section aria-labelledby="ws-findings-title" className="ws-text-card rounded-3xl border border-violet-100 bg-violet-50/50 p-5 sm:p-6">
-          <h2 id="ws-findings-title" className="text-xl font-semibold text-slate-950">
+        <section aria-labelledby="ws-findings-title" className="ws-text-card">
+          <h2 id="ws-findings-title" className="rp-label">
             {other ? reportText(locale, "Was besonders auffällt", "Patterns in the responses") : reportText(locale, "Was bei dir besonders auffällt", "Patterns in your responses")}
           </h2>
-          <ul className="mt-4 space-y-3">
+          <ul className="rp-list" style={{ marginTop: 16 }}>
             {findings.map(({ area, narrative: n }) => (
-              <li key={area.key} data-claim={n.claim} className="text-base leading-7 text-slate-800">
-                <span className="font-semibold text-slate-950">{area.team}. </span>
-                {glanceSentence(profile, area.key, locale)}
+              <li key={area.key} data-claim={n.claim}>
+                <b>{area.team}</b>
+                <span>{glanceSentence(profile, area.key, locale)}</span>
               </li>
             ))}
           </ul>
@@ -79,22 +89,22 @@ export function IndividualWorkstyle({
       )}
 
       <section aria-labelledby="ws-areas-title">
-        <h2 id="ws-areas-title" className="text-xl font-semibold text-slate-950">{reportText(locale, "Bereich für Bereich", "Each area in detail")}</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <h2 id="ws-areas-title" className="rp-label">{reportText(locale, "Bereich für Bereich", "Each area in detail")}</h2>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
           {narratives.filter(({ narrative: n }) => n.pattern.kind !== "insufficient").map(({ area, narrative: n }) => {
             const hasDetails = n.situations.length > 0 || n.itemNotes.length > 0 || n.missing > 0;
             return (
               <section
                 key={area.key}
-                className="ws-text-card rounded-2xl border border-slate-200 bg-white p-5"
+                className="ws-text-card rp-card"
                 aria-labelledby={`ws-area-${area.key}`}
                 data-claim={n.claim}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 id={`ws-area-${area.key}`} className="text-base font-semibold text-slate-950">
+                  <h3 id={`ws-area-${area.key}`} className="rp-tile-title">
                     {area.team}
                   </h3>
-                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${n.pattern.kind === "mixed" ? "bg-violet-50 text-violet-800" : "bg-emerald-50 text-emerald-800"}`}>
+                  <span className="rp-state">
                     {n.pattern.kind === "mixed" ? reportText(locale, "Kommt auf die Situation an", "Depends on the situation") : reportText(locale, "Durchgehend ähnlich", "Consistent")}
                   </span>
                 </div>
@@ -152,16 +162,16 @@ export function IndividualWorkstyle({
       </section>
 
       {question && (
-        <section aria-labelledby="ws-question-title" className="ws-text-card rounded-3xl border border-cyan-100 bg-gradient-to-br from-cyan-50/70 to-violet-50/60 p-5 sm:p-6" data-claim={question.claim}>
-          <h2 id="ws-question-title" className="text-xl font-semibold text-slate-950">
+        <section aria-labelledby="ws-question-title" className="ws-text-card rp-todo" data-claim={question.claim}>
+          <h2 id="ws-question-title" className="rp-todo-label">
             {other ? reportText(locale, "Eine Frage zum Weiterdenken", "A question to reflect on") : reportText(locale, "Eine Frage für dich", "A question to reflect on")}
           </h2>
-          <p className="mt-3 max-w-3xl text-lg leading-8 text-slate-800">{question.question}</p>
+          <p>{question.question}</p>
         </section>
       )}
 
-      <section aria-labelledby="ws-method-title" className="ws-text-card rounded-2xl border border-slate-200 bg-white/70 p-5">
-        <h2 id="ws-method-title" className="text-base font-semibold">{reportText(locale, "So liest du das", "How to read this report")}</h2>
+      <section aria-labelledby="ws-method-title" className="ws-text-card">
+        <h2 id="ws-method-title" className="rp-label">{reportText(locale, "So liest du das", "How to read this report")}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           {other
             ? locale === "en" ? `Everything here comes from ${name}’s responses to specific work situations.` : `Alles hier stammt aus den Antworten von ${name} zu konkreten Arbeitssituationen.`
