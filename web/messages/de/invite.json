@@ -26,16 +26,17 @@
     "choice": {
       "eyebrow": "Einladung",
       "title": "Schön, dass du dabei bist.",
-      "body": "Du wurdest in ein Founder-Team eingeladen. Beitreten kannst du in beiden Fällen. Du entscheidest nur, ob das Team gleich etwas von dir sieht.",
-      "share": {
-        "title": "Team beitreten und teilen",
-        "body": "Die Mitglieder dieses Teams sehen deine Arbeitsweise und deine Angaben zu Fähigkeiten und Verantwortung. Das gilt für die aktuellen und später hinzukommenden Mitglieder dieses Teams, bis du die Freigabe zurücknimmst."
+      "body": "Ihr wollt herausfinden, wie ihr zusammenarbeitet. Dafür sehen die Mitglieder dieses Teams, was du angegeben hast, und du siehst ihre Angaben. Deinen eigenen Bericht siehst du sofort.",
+      "listTitle": "Das sehen die Mitglieder dieses Teams",
+      "items": {
+        "workstyle": "Deine Arbeitsweise",
+        "capability": "Deine Fähigkeiten und was du übernehmen willst",
+        "strengths": "Deine Stärken und deine Richtung",
+        "values": "Deine Werte, sobald du sie angegeben hast"
       },
-      "later": {
-        "title": "Erst beitreten, später entscheiden",
-        "body": "Du trittst bei, ohne etwas zu teilen. Teilen kannst du jederzeit auf der Teamseite."
-      },
-      "note": "Forschungsantworten, FIND und Advisor-Zugänge sind von dieser Entscheidung nicht betroffen. Deine Antworten zum Vorhaben sehen die Mitglieder erst, wenn du sie abgibst."
+      "yes": "Beitreten und mit dem Team vergleichen",
+      "notNow": "Nicht jetzt",
+      "note": "Das gilt für die aktuellen und später hinzukommenden Mitglieder, bis du es zurücknimmst, einzeln auf der Teamseite. Forschungsantworten, FIND, Programme und Advisor-Zugänge sind davon nicht betroffen. Deine Antworten zum Vorhaben sehen die Mitglieder erst, wenn du sie abgibst."
     },
     "unverifiedTitle": "Bitte zuerst die E-Mail-Adresse bestätigen",
     "unverifiedDescription": "Eine Einladung lässt sich erst annehmen, wenn deine E-Mail-Adresse bestätigt ist. Melde dich einmal über den Link in deiner Mail an und öffne die Einladung danach erneut."

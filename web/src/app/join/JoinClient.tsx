@@ -100,6 +100,15 @@ function extractInvitationIdFromAcceptPayload(payload: unknown): string | null {
   return null;
 }
 
+/** Wortlaut-Stand des Beitrittstexts (`consent_events.text_version`). Bei geändertem Text hochzählen. */
+const JOIN_CONSENT_TEXT_VERSION = "team-join-2026-11-v1";
+
+function extractTeamIdFromAcceptPayload(payload: unknown): string | null {
+  const row = Array.isArray(payload) ? payload[0] : payload;
+  const teamId = row && typeof row === "object" ? (row as { team_id?: unknown }).team_id : null;
+  return typeof teamId === "string" ? teamId : null;
+}
+
 function buildJoinStartHref(invitationId: string) {
   return `/join/start?invitationId=${encodeURIComponent(invitationId)}`;
 }
@@ -117,7 +126,9 @@ export default function JoinClient() {
   });
 
   // Die EINZIGE Stelle, an der eine Einladung angenommen wird - und nur nach
-  // einem Klick auf eine der beiden Optionen.
+  // dem Klick auf "Beitreten und mit dem Team vergleichen". Der Satz davor nennt, was das Team sieht; der Klick ist die
+  // Zustimmung und wird mit dem Wortlaut-Stand protokolliert. Es gibt kein "nur beitreten": wer nicht vergleichen will,
+  // tritt nicht jetzt bei ("Nicht jetzt").
   async function acceptWithChoice(token: string | null, invitationIdFromUrl: string, share: boolean) {
     setUiState({ type: "choice", token, invitationId: invitationIdFromUrl, busy: true });
     logInviteFlowDebug("JoinClient:accept_invitation_attempt", { invitationIdFromUrl, tokenPresent: Boolean(token), share });
@@ -144,6 +155,15 @@ export default function JoinClient() {
       const mapped = resolveInviteError(error.message, t);
       setUiState({ type: "error", title: mapped.title, description: mapped.description, technicalError: error.message });
       return;
+    }
+
+    // Das eine Ja: auch Staerken, Richtung und Werte (die Annahme selbst setzt nur Arbeitsweise und Faehigkeiten).
+    // Scheitert dieser Schritt, bleibt es bei dem, was die Annahme gesetzt hat - nie bei mehr. Auf der Teamseite lässt sich
+    // jede Freigabe einzeln nachholen.
+    const joinedTeamId = extractTeamIdFromAcceptPayload(data);
+    if (share && joinedTeamId) {
+      const consent = await supabase.rpc("consent_team_share_on_join", { p_team_id: joinedTeamId, p_text_version: JOIN_CONSENT_TEXT_VERSION });
+      if (consent.error) logInviteFlowDebug("JoinClient:consent_team_share_error", { error: consent.error.message });
     }
 
     const resolvedInvitationId = extractInvitationIdFromAcceptPayload(data) ?? invitationIdFromUrl;
@@ -274,8 +294,6 @@ export default function JoinClient() {
    */
 
   if (uiState.type === "choice") {
-    const option =
-      "flex w-full flex-col items-start rounded-2xl border border-[#d6d3ea] bg-white p-5 text-left transition hover:border-[#6d49e0] hover:bg-[#f5f2fe] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60";
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-5 px-5 py-10 md:px-8">
         <section aria-labelledby="join-choice-title" className="rounded-[28px] bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] p-6 text-white md:p-9">
@@ -284,16 +302,24 @@ export default function JoinClient() {
           <p className="mt-3 max-w-xl text-base leading-7 md:text-lg">{t("choice.body")}</p>
         </section>
         <section className="rounded-3xl border border-[#e4e2f0] bg-white p-5 md:p-7">
-          {/* Zwei gleichwertige Optionen, keine Vorauswahl, kein verstecktes Teilen. */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <button type="button" className={option} disabled={uiState.busy} onClick={() => void acceptWithChoice(uiState.token, uiState.invitationId, true)}>
-              <span className="text-base font-semibold text-slate-950">{t("choice.share.title")}</span>
-              <span className="mt-2 text-sm leading-6 text-slate-600">{t("choice.share.body")}</span>
+          {/* Ein klarer Satz, die Liste dessen, was das Team sieht, ein Ja. Keine Vorauswahl, kein verstecktes Teilen:
+              nichts geschieht vor dem Klick. */}
+          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">{t("choice.listTitle")}</h2>
+          <ul className="mt-3 divide-y divide-[#eceaf6] rounded-2xl border border-[#e4e2f0]">
+            {(["workstyle", "capability", "strengths", "values"] as const).map((key) => (
+              <li key={key} className="px-4 py-3 text-base text-slate-800">{t(`choice.items.${key}`)}</li>
+            ))}
+          </ul>
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              className="inline-flex min-h-12 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-6 text-base font-semibold text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
+              disabled={uiState.busy}
+              onClick={() => void acceptWithChoice(uiState.token, uiState.invitationId, true)}
+            >
+              {t("choice.yes")}
             </button>
-            <button type="button" className={option} disabled={uiState.busy} onClick={() => void acceptWithChoice(uiState.token, uiState.invitationId, false)}>
-              <span className="text-base font-semibold text-slate-950">{t("choice.later.title")}</span>
-              <span className="mt-2 text-sm leading-6 text-slate-600">{t("choice.later.body")}</span>
-            </button>
+            <a href="/dashboard" className="text-sm font-medium text-slate-600 underline underline-offset-2">{t("choice.notNow")}</a>
           </div>
           <p className="mt-4 text-xs leading-5 text-slate-500">{t("choice.note")}</p>
         </section>

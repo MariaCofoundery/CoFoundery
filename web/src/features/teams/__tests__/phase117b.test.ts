@@ -102,16 +102,17 @@ test("Teamfreigabe-UX: eine Entscheidung, Text nennt spätere Mitglieder, Widerr
   assert.doesNotMatch(actions, /from\("team_shares"\)|from\("founder_team_members"\)/);
 });
 
-test("Beitritt: zwei gleichwertige Optionen, keine Vorauswahl, Beitritt allein teilt nichts", () => {
+test("Beitritt: ein klares Ja ohne Vorauswahl, Liste dessen, was das Team sieht, kein „nur beitreten“", () => {
   const join = code("src/app/join/JoinClient.tsx");
   assert.match(join, /accept_invitation_with_team_share/);
   assert.match(join, /acceptWithChoice\(uiState\.token, uiState\.invitationId, true\)/);
-  assert.match(join, /acceptWithChoice\(uiState\.token, uiState\.invitationId, false\)/);
+  assert.doesNotMatch(join, /acceptWithChoice\(uiState\.token, uiState\.invitationId, false\)/);
   assert.doesNotMatch(join, /defaultChecked|checked=|autoFocus|rpc\("accept_invitation",/);
   for (const locale of ["de", "en"]) {
     const c = json(`messages/${locale}/invite.json`).join.choice;
-    assert.equal(c.share.title, locale === "de" ? "Team beitreten und teilen" : "Join team and share");
-    assert.equal(c.later.title, locale === "de" ? "Erst beitreten, später entscheiden" : "Join now, decide later");
+    assert.equal(c.yes, locale === "de" ? "Beitreten und mit dem Team vergleichen" : "Join and compare with the team");
+    assert.equal(c.later, undefined);
+    assert.deepEqual(Object.keys(c.items), ["workstyle", "capability", "strengths", "values"]);
   }
 });
 

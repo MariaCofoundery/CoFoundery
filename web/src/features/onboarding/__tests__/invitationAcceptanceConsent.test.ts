@@ -73,7 +73,7 @@ test("/join/start fuehrt offene Einladungen in den Dialog - vor der Profilabfrag
   assert.match(start, /return `\/join\?invitationId=\$\{encodeURIComponent\(invitationId\)\}`/);
 });
 
-test("D/E/F: Annahme nur nach Klick auf eine der beiden Optionen, ohne Vorauswahl", () => {
+test("D/E/F: Annahme nur nach Klick auf das eine Ja, ohne Vorauswahl", () => {
   const client = codeOnly(JOIN_CLIENT);
   // Beide Annahme-RPCs stehen ausschliesslich in acceptWithChoice ...
   const handlerStart = client.indexOf("async function acceptWithChoice(");
@@ -83,13 +83,19 @@ test("D/E/F: Annahme nur nach Klick auf eine der beiden Optionen, ohne Vorauswah
   assert.match(handler, /rpc\("accept_invitation_by_id_with_team_share"/);
   const outside = client.slice(0, handlerStart) + client.slice(handlerEnd);
   assert.ok(!/rpc\("accept_invitation/.test(outside), "eine Annahme ausserhalb der Wahl");
-  // ... und acceptWithChoice wird nur aus den beiden Knoepfen aufgerufen, mit fester Wahl.
+  // ... und acceptWithChoice wird nur aus dem einen Knopf aufgerufen, mit fester Wahl "ja" (es gibt kein "nur beitreten").
   const calls = [...client.matchAll(/acceptWithChoice\(([^)]*)\)/g)].map((match) => match[1]);
   const fromButtons = calls.filter((args) => args.startsWith("uiState.token"));
-  assert.equal(fromButtons.length, 2);
-  assert.deepEqual(fromButtons.map((args) => args.trim().endsWith("true")).sort(), [false, true]);
+  assert.equal(fromButtons.length, 1);
+  assert.ok(fromButtons[0].trim().endsWith("true"));
   assert.match(client, /onClick=\{\(\) => void acceptWithChoice\(uiState\.token, uiState\.invitationId, true\)\}/);
-  assert.match(client, /onClick=\{\(\) => void acceptWithChoice\(uiState\.token, uiState\.invitationId, false\)\}/);
+  assert.doesNotMatch(client, /acceptWithChoice\(uiState\.token, uiState\.invitationId, false\)/);
+  // Das eine Ja ruft die Sammelfreigabe nach der Annahme auf, mit Wortlaut-Stand fuers Protokoll.
+  assert.match(handler, /rpc\("consent_team_share_on_join"/);
+  assert.match(client, /JOIN_CONSENT_TEXT_VERSION/);
+  // Keine Vorauswahl, kein verstecktes Teilen; wer nicht vergleichen will, tritt nicht jetzt bei.
+  assert.doesNotMatch(client, /defaultChecked|checked=|autoFocus/);
+  assert.match(client, /href="\/dashboard"/);
   // Ohne Token (aus dem Konto) liest der Dialog nur den Zustand.
   const effect = client.slice(handlerEnd);
   assert.match(effect, /rpc\("get_invitation_decision_state"/);

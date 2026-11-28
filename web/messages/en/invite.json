@@ -25,17 +25,18 @@
     "fallback": "Loading invitation…",
     "choice": {
       "eyebrow": "Invitation",
-      "title": "Good to have you here.",
-      "body": "You were invited to a founder team. You can join either way. You only decide whether the team sees something of yours right away.",
-      "share": {
-        "title": "Join team and share",
-        "body": "The members of this team see how you work and what you said about capabilities and responsibility. This applies to current and future members of this team until you withdraw the share."
+      "title": "Glad you’re here.",
+      "body": "You want to find out how you work together. For that, the members of this team see what you have entered, and you see theirs. You see your own report right away.",
+      "listTitle": "What the members of this team see",
+      "items": {
+        "workstyle": "Your way of working",
+        "capability": "Your skills and what you want to take on",
+        "strengths": "Your strengths and your direction",
+        "values": "Your values, once you have entered them"
       },
-      "later": {
-        "title": "Join now, decide later",
-        "body": "You join without sharing anything. You can share at any time on the team page."
-      },
-      "note": "Research answers, FIND and advisor access are not affected by this decision. Members only see your venture answers once you submit them."
+      "yes": "Join and compare with the team",
+      "notNow": "Not now",
+      "note": "This applies to current and later members until you withdraw it, item by item on the team page. Research answers, FIND, programmes and advisor access are not affected. Members only see your answers about the venture once you submit them."
     },
     "unverifiedTitle": "Please confirm your email address first",
     "unverifiedDescription": "You can accept an invitation once your email address is confirmed. Sign in once via the link in your email, then open the invitation again."
