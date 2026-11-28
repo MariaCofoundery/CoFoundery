@@ -2,7 +2,7 @@
   "eyebrow": "Your strengths",
   "title": "Discover your strengths",
   "text": "You tell us about concrete situations – what you did, not how you rate yourself. From that, strength themes can arise, each with the passage from your answer it rests on. You decide what fits you.",
-  "backToStrengths": "Back to your strengths",
+  "backToMe": "Back to Me",
   "guidance": {
     "title": "Before you start",
     "time": "Ten situations, three short counter-questions and one question about the outside view – about 30 to 40 minutes, feel free to do it in two sittings. You can finish after six answers.",
@@ -34,8 +34,8 @@
     "too_few": "You need at least three answers to finish.",
     "ask": "The analysis could not be requested. Please try again.",
     "proposal": "The suggestion could not be saved. Please try again.",
-    "scenes": "Choose five or six scenes.",
-    "too_few_scenes": "We need at least five scenes to analyze. You cannot skip this one."
+    "scenes": "Pick three scenes.",
+    "too_few_scenes": "We need three scenes to evaluate. You cannot skip this one."
   },
   "done": {
     "title": "You have discovered your strengths",
@@ -584,27 +584,19 @@
       "soundOff": "Sound off"
     },
     "intro": {
-      "round": "Round 1 of 3 · Settling in",
+      "round": "Settling in",
       "steps": {
         "s1": {
           "title": "Take a moment.",
           "text": "About a minute. You do not need to write anything down. Take a breath."
         },
         "s2": {
-          "title": "Go back in your mind.",
-          "text": "A few weeks. A few months. Maybe a few years."
+          "title": "Where were you really strong?",
+          "text": "Think of a moment from the last months or years that you are proud of, even if hardly anyone saw it."
         },
         "s3": {
-          "title": "Where were you really strong?",
-          "text": "What do you like to look back on? What are you proud of, even if hardly anyone saw it?"
-        },
-        "s4": {
           "title": "What have others praised you for?",
-          "text": "When did people come to you because you simply can?"
-        },
-        "s5": {
-          "title": "In there is what you are really good at.",
-          "text": "Your superpower, if you like. These are exactly the moments we will look at together now."
+          "text": "When did people come to you because you simply can? These are exactly the moments we will look at now."
         }
       },
       "timeline": {
@@ -630,8 +622,8 @@
       "replay": "Replay intro",
       "outline": {
         "o1": "1 Settling in",
-        "o2": "2 Scenes: 5 to 6, 2 to 3 minutes each",
-        "o3": "3 Energy and an outside view, about 8 minutes"
+        "o2": "2 Three scenes, about 2 minutes each",
+        "o3": "3 Pick themes, your strengths picture"
       },
       "private": "Only you see your answers. They are only analyzed if you explicitly ask for it at the end.",
       "noTest": "This is not a test and not a typology. There are no points and no right answers."
@@ -642,7 +634,7 @@
       "roundThree": "3 · Energy and an outside view",
       "warmup": "Settling in",
       "title": "Which of these scenes do you know from your life?",
-      "text": "Choose 5 or 6. Work, studies, a club, volunteering or family all count. After that we ask you one question about each scene.",
+      "text": "Pick three. Job, studies, club, volunteering or family count just as much. You write a few sentences for each.",
       "yourNotes": "Your keywords from the intro",
       "whichFits": "Which scene fits them?",
       "question": "Question: {question}",
@@ -650,14 +642,14 @@
       "need": "Choose {count} more",
       "go": "Continue with {count} scenes",
       "goPending": "Getting ready …",
-      "limit": "More than 6 scenes are not needed. Remove one to choose another.",
-      "tip": "About 2 to 3 minutes per scene. Your progress is saved after every step.",
+      "limit": "You do not need more than three. Remove one to pick another.",
+      "tip": "About 2 minutes per scene. Saved after each scene.",
       "pauseLink": "Take a break",
       "backToIntro": "← Intro"
     },
     "scene": {
       "counter": "Scene {index} of {total}",
-      "minutes": "about 2 to 3 minutes",
+      "minutes": "about 2 minutes",
       "whenLegend": "About when was that?",
       "when": {
         "year": "This year",
@@ -694,15 +686,28 @@
       "followUpKeep": "Leave it",
       "back": "Back",
       "next": "Next",
-      "save": "Save scene",
+      "save": "Next",
       "savePending": "Saving …",
       "skip": "Skip scene",
       "skipPending": "Skipping …",
       "whyTitle": "Why three steps?",
       "why": "First the situation, then your part, then the result. That makes visible what exactly you contributed. That is where the signs of your strengths are.",
-      "tooShort": "Write at least a few words for \"What was going on?\" or \"What did you do?\".",
+      "tooShort": "Please write a few more words about this scene.",
       "private": "Only you see your answers.",
-      "changePick": "Scenes are chosen"
+      "changePick": "Scenes are chosen",
+      "notesHint": "Does one of them fit this scene? Tap it and it goes into your text field. You do not have to use it.",
+      "notesTake": "Put “{note}” into the text field",
+      "notesAddLabel": "Another keyword",
+      "notesAddPlaceholder": "Another keyword …",
+      "notesAdd": "Add",
+      "story": {
+        "label": "Tell it in your own words",
+        "placeholder": "Just start writing. Keywords are fine too.",
+        "guideTitle": "Three questions to help",
+        "situation": "What was going on?",
+        "action": "What did you do?",
+        "outcome": "What came of it?"
+      }
     },
     "interim": {
       "eyebrow": "Interim view",
@@ -710,12 +715,12 @@
       "text": "On the left your scenes, each with the sentence in which you describe what you did. After the last round you can have hints about strengths worked out. You decide on every suggestion yourself: fits me, does not fit, or say it differently.",
       "scenesLabel": "Your scenes",
       "skipped": "skipped",
-      "nextEyebrow": "One more round, about 8 minutes",
-      "nextTitle": "Energy and an outside view",
-      "nextText": "Three short questions about energy and thanks from others, then three counter-questions. The counter-questions are not analyzed.",
-      "continue": "On to round 3",
+      "nextEyebrow": "Optional · Go deeper",
+      "nextTitle": "More substance, if you like",
+      "nextText": "Three questions about energy and thanks from others, then three counter-questions. The counter-questions are not analyzed. Afterwards you can have further strengths suggested, if the analysis is reachable right now.",
+      "continue": "Go deeper",
       "continuePending": "Getting ready …",
-      "finishNow": "Finish now",
+      "finishNow": "Done",
       "later": "Continue later",
       "saved": "Your progress stays saved."
     },
@@ -725,7 +730,73 @@
       "title": "Energy and an outside view",
       "text": "Short and honest. A few sentences are enough.",
       "counterNote": "This question is not analyzed.",
-      "skip": "Skip this question"
+      "skip": "Skip this question",
+      "notesHint": "Maybe something comes to mind. You do not have to use it."
+    },
+    "themes": {
+      "title": "Which themes show up here?",
+      "text": "Pick up to {max} that fit what you did. Four are close at hand, all others are under “All themes”. Picking none is fine too.",
+      "showAll": "See all themes",
+      "hideAll": "Hide all themes",
+      "back": "Back to the text",
+      "chosen": "{count} of {max} picked",
+      "nextScene": "Next scene",
+      "toResult": "See my strengths picture"
+    },
+    "result": {
+      "eyebrow": "Your strengths picture",
+      "title": "What you showed in your scenes",
+      "text": "These are the themes you picked yourself, grouped into four areas. They stand side by side: no ranking, no number, no type. A theme only goes into your profile once you take it.",
+      "empty": "You did not pick a theme. That is fine. You can finish below or go deeper with more questions.",
+      "inYourWords": "In your words",
+      "take": "Take it",
+      "taken": "Taken",
+      "rewrite": "Rewrite",
+      "rewriteLabel": "Your wording",
+      "remove": "Remove",
+      "nothingTaken": "You have not taken a theme yet. “Done” puts nothing in your profile. Take what fits you above."
     }
+  },
+  "shortProfile": {
+    "back": "Back to Me",
+    "title": "Me in brief",
+    "intro": "A short card from your strengths picture: one sentence, up to five strengths and, if you like, what you seek and offer. It is meant only for the Made2Found network, not for the public.",
+    "saved": "Saved.",
+    "saveError": "The short profile could not be saved. Please try again.",
+    "noStrengths": "You have not taken a strength yet. The short profile is built from the strengths you have taken.",
+    "toStrengths": "Discover strengths",
+    "taglineLabel": "Your sentence",
+    "taglinePlaceholder": "e.g. I get things moving and hold them together.",
+    "strengthsLegend": "Up to five strengths",
+    "strengthsHint": "They stand side by side, without ranking. You can add your own quote to each.",
+    "quoteLabel": "Your quote for it, optional",
+    "seeksLabel": "I seek, optional",
+    "offersLabel": "I offer, optional",
+    "shareTitle": "Show in the Made2Found network",
+    "shareEffect": "Active members of the network see this card on your network profile.",
+    "shareOff": "Off: only you see it. This is independent of team, advisor and FIND shares. There is no link to the outside and no image to download.",
+    "needsNetworkProfile": "The card is only visible once your network profile is active.",
+    "toNetworkProfile": "Open network profile",
+    "save": "Save",
+    "savePending": "Saving …",
+    "previewTitle": "This is how the card looks",
+    "previewShared": "It is visible in the network.",
+    "previewPrivate": "Right now only you can see it.",
+    "cardLabel": "Me in brief",
+    "cardFor": "{name} in brief",
+    "seeks": "I seek",
+    "offers": "I offer",
+    "openLink": "View me in brief"
+  },
+  "end": {
+    "title": "Your strengths picture",
+    "intro": "These are the strengths you have taken. They stand side by side: no ranking, no number, no type.",
+    "empty": "You have not taken a strength yet. Start again, pick three scenes and take the themes that fit you.",
+    "emptyCta": "Discover again",
+    "other": "Others",
+    "assess": "Rate, optional",
+    "kpTitle": "Turn it into a card for the network",
+    "kpText": "“Me in brief”: one sentence, up to five strengths and, if you like, what you seek and offer. Only in the Made2Found network, only if you switch it on.",
+    "kpCta": "Open Me in brief"
   }
 }

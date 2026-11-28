@@ -2,7 +2,7 @@
   "eyebrow": "Deine Stärken",
   "title": "Stärken entdecken",
   "text": "Du erzählst von konkreten Situationen – was du getan hast, nicht wie du dich einschätzt. Daraus können Stärken-Themen entstehen, jeweils mit der Stelle aus deiner Antwort, auf die sie sich stützen. Du entscheidest, was davon zu dir passt.",
-  "backToStrengths": "Zurück zu deinen Stärken",
+  "backToMe": "Zurück zu Ich",
   "guidance": {
     "title": "Bevor du anfängst",
     "time": "Zehn Situationen, drei kurze Gegenfragen und eine Frage zum Blick von außen – etwa 30 bis 40 Minuten, gern in zwei Anläufen. Ab sechs Antworten kannst du abschließen.",
@@ -34,8 +34,8 @@
     "too_few": "Zum Abschließen braucht es mindestens drei Antworten.",
     "ask": "Die Auswertung konnte nicht angefordert werden. Bitte versuch es noch einmal.",
     "proposal": "Der Vorschlag konnte nicht gespeichert werden. Bitte versuch es noch einmal.",
-    "scenes": "Wähle fünf oder sechs Szenen.",
-    "too_few_scenes": "Zum Auswerten brauchen wir mindestens fünf Szenen. Diese kannst du nicht überspringen."
+    "scenes": "Wähle drei Szenen.",
+    "too_few_scenes": "Zum Auswerten brauchen wir drei Szenen. Diese kannst du nicht überspringen."
   },
   "done": {
     "title": "Du hast deine Stärken entdeckt",
@@ -584,27 +584,19 @@
       "soundOff": "Ton aus"
     },
     "intro": {
-      "round": "Runde 1 von 3 · Einstimmen",
+      "round": "Einstimmen",
       "steps": {
         "s1": {
           "title": "Nimm dir einen Moment.",
           "text": "Etwa eine Minute. Du musst nichts aufschreiben. Atme einmal durch."
         },
         "s2": {
-          "title": "Geh in Gedanken zurück.",
-          "text": "Ein paar Wochen. Ein paar Monate. Vielleicht ein paar Jahre."
+          "title": "Wo warst du richtig stark?",
+          "text": "Denk an einen Moment der letzten Monate oder Jahre, auf den du stolz bist, auch wenn kaum jemand es gesehen hat."
         },
         "s3": {
-          "title": "Wo warst du richtig stark?",
-          "text": "Woran denkst du gern zurück? Worauf bist du stolz, auch wenn es kaum jemand gesehen hat?"
-        },
-        "s4": {
           "title": "Wofür haben andere dich gelobt?",
-          "text": "Wann kamen Leute zu dir, weil du es einfach kannst?"
-        },
-        "s5": {
-          "title": "Darin steckt, was du richtig gut kannst.",
-          "text": "Deine Superkraft, wenn du so willst. Genau diese Momente schauen wir uns jetzt gemeinsam an."
+          "text": "Wann kamen Leute zu dir, weil du es einfach kannst? Genau diese Momente schauen wir uns jetzt an."
         }
       },
       "timeline": {
@@ -630,10 +622,10 @@
       "replay": "Intro nochmal",
       "outline": {
         "o1": "1 Einstimmen",
-        "o2": "2 Szenen: 5 bis 6, je 2 bis 3 Minuten",
-        "o3": "3 Energie und Blick von außen, etwa 8 Minuten"
+        "o2": "2 Drei Szenen, je etwa 2 Minuten",
+        "o3": "3 Themen wählen, dein Stärkenbild"
       },
-      "private": "Deine Antworten sieht nur du. Ausgewertet werden sie nur, wenn du das am Ende ausdrücklich anforderst.",
+      "private": "Deine Antworten siehst nur du. Ausgewertet werden sie nur, wenn du das am Ende ausdrücklich anforderst.",
       "noTest": "Das ist kein Test und keine Typologie. Es gibt keine Punkte und keine richtigen Antworten."
     },
     "pick": {
@@ -642,7 +634,7 @@
       "roundThree": "3 · Energie und Blick von außen",
       "warmup": "Einstimmen",
       "title": "Welche dieser Szenen kennst du aus deinem Leben?",
-      "text": "Wähle 5 oder 6. Job, Studium, Verein, Ehrenamt oder Familie zählen genauso. Zu jeder Szene stellen wir dir danach eine Frage.",
+      "text": "Wähle drei. Job, Studium, Verein, Ehrenamt oder Familie zählen genauso. Zu jeder schreibst du danach ein paar Sätze.",
       "yourNotes": "Deine Stichworte aus dem Intro",
       "whichFits": "Welche Szene passt dazu?",
       "question": "Frage: {question}",
@@ -650,14 +642,14 @@
       "need": "Noch {count} wählen",
       "go": "Mit {count} Szenen weiter",
       "goPending": "Wird vorbereitet …",
-      "limit": "Mehr als 6 Szenen sind nicht nötig. Nimm eine heraus, um eine andere zu wählen.",
-      "tip": "Etwa 2 bis 3 Minuten pro Szene. Gespeichert wird nach jedem Schritt.",
+      "limit": "Mehr als drei brauchst du nicht. Nimm eine heraus, um eine andere zu wählen.",
+      "tip": "Etwa 2 Minuten pro Szene. Gespeichert wird nach jeder Szene.",
       "pauseLink": "Pause machen",
       "backToIntro": "← Intro"
     },
     "scene": {
       "counter": "Szene {index} von {total}",
-      "minutes": "etwa 2 bis 3 Minuten",
+      "minutes": "etwa 2 Minuten",
       "whenLegend": "Wann war das ungefähr?",
       "when": {
         "year": "In diesem Jahr",
@@ -694,15 +686,28 @@
       "followUpKeep": "So lassen",
       "back": "Zurück",
       "next": "Weiter",
-      "save": "Szene speichern",
+      "save": "Weiter",
       "savePending": "Wird gespeichert …",
       "skip": "Szene überspringen",
       "skipPending": "Wird übersprungen …",
       "whyTitle": "Warum drei Schritte?",
       "why": "Erst die Lage, dann dein Anteil, dann das Ergebnis. So wird sichtbar, was genau du beigetragen hast. Darin liegen die Hinweise auf deine Stärken.",
-      "tooShort": "Schreib mindestens ein paar Wörter zu „Was war los?“ oder „Was hast du getan?“.",
-      "private": "Deine Antworten sieht nur du.",
-      "changePick": "Szenen sind gewählt"
+      "tooShort": "Schreib bitte ein paar Wörter mehr zu dieser Szene.",
+      "private": "Deine Antworten siehst nur du.",
+      "changePick": "Szenen sind gewählt",
+      "notesHint": "Passt eines davon zu dieser Szene? Tippe es an, dann steht es in deinem Textfeld. Du musst es nicht verwenden.",
+      "notesTake": "„{note}“ ins Textfeld übernehmen",
+      "notesAddLabel": "Weiteres Stichwort",
+      "notesAddPlaceholder": "Weiteres Stichwort …",
+      "notesAdd": "Hinzufügen",
+      "story": {
+        "label": "Erzähl es in deinen Worten",
+        "placeholder": "Schreib einfach los. Stichworte reichen auch.",
+        "guideTitle": "Drei Fragen als Stütze",
+        "situation": "Was war los?",
+        "action": "Was hast du getan?",
+        "outcome": "Was kam heraus?"
+      }
     },
     "interim": {
       "eyebrow": "Zwischenstand",
@@ -710,12 +715,12 @@
       "text": "Links deine Szenen, jeweils mit dem Satz, in dem du beschreibst, was du getan hast. Nach der letzten Runde kannst du dir Hinweise auf Stärken herausarbeiten lassen. Du entscheidest bei jedem Vorschlag selbst: passt zu mir, passt nicht, oder anders sagen.",
       "scenesLabel": "Deine Szenen",
       "skipped": "übersprungen",
-      "nextEyebrow": "Noch eine Runde, etwa 8 Minuten",
-      "nextTitle": "Energie und Blick von außen",
-      "nextText": "Drei kurze Fragen zu Energie und Dank von anderen, danach drei Gegenfragen. Die Gegenfragen werden nicht ausgewertet.",
-      "continue": "Weiter mit Runde 3",
+      "nextEyebrow": "Optional · Vertiefen",
+      "nextTitle": "Mehr Substanz, wenn du magst",
+      "nextText": "Drei Fragen zu Energie und Dank von anderen, danach drei Gegenfragen. Die Gegenfragen werden nicht ausgewertet. Danach kannst du dir Hinweise auf weitere Stärken vorschlagen lassen, wenn die Auswertung gerade erreichbar ist.",
+      "continue": "Vertiefen",
       "continuePending": "Wird vorbereitet …",
-      "finishNow": "Jetzt abschließen",
+      "finishNow": "Fertig",
       "later": "Später weitermachen",
       "saved": "Dein Stand bleibt gespeichert."
     },
@@ -725,7 +730,73 @@
       "title": "Energie und Blick von außen",
       "text": "Kurz und ehrlich. Ein paar Sätze reichen.",
       "counterNote": "Diese Frage wird nicht ausgewertet.",
-      "skip": "Diese Frage überspringen"
+      "skip": "Diese Frage überspringen",
+      "notesHint": "Vielleicht fällt dir dazu etwas ein. Du musst es nicht verwenden."
+    },
+    "themes": {
+      "title": "Welche Themen zeigen sich hier?",
+      "text": "Wähle bis zu {max}, die zu dem passen, was du getan hast. Vier liegen nahe, alle anderen findest du unter „Alle Themen“. Auch keines ist in Ordnung.",
+      "showAll": "Alle Themen ansehen",
+      "hideAll": "Alle Themen ausblenden",
+      "back": "Zurück zum Text",
+      "chosen": "{count} von {max} gewählt",
+      "nextScene": "Nächste Szene",
+      "toResult": "Mein Stärkenbild ansehen"
+    },
+    "result": {
+      "eyebrow": "Dein Stärkenbild",
+      "title": "Das hast du in deinen Szenen gezeigt",
+      "text": "Das sind die Themen, die du selbst gewählt hast, gruppiert nach vier Bereichen. Sie stehen gleichwertig nebeneinander: keine Rangfolge, keine Zahl, kein Typ. Ins Profil kommt ein Thema erst, wenn du es übernimmst.",
+      "empty": "Du hast kein Thema gewählt. Das ist in Ordnung. Du kannst unten abschließen oder mit weiteren Fragen vertiefen.",
+      "inYourWords": "In deinen Worten",
+      "take": "Übernehmen",
+      "taken": "Übernommen",
+      "rewrite": "Umschreiben",
+      "rewriteLabel": "Deine Formulierung",
+      "remove": "Entfernen",
+      "nothingTaken": "Du hast noch kein Thema übernommen. Mit „Fertig“ landet nichts in deinem Profil. Übernimm oben, was zu dir passt."
     }
+  },
+  "shortProfile": {
+    "back": "Zurück zu Ich",
+    "title": "Ich in Kürze",
+    "intro": "Eine kurze Karte aus deinem Stärkenbild: ein Satz, bis zu fünf Stärken, wenn du willst, was du suchst und bietest. Sie ist nur für das Netzwerk von Made2Found gedacht, nicht für die Öffentlichkeit.",
+    "saved": "Gespeichert.",
+    "saveError": "Das Kurzprofil konnte nicht gespeichert werden. Bitte versuch es noch einmal.",
+    "noStrengths": "Du hast noch keine Stärke übernommen. Das Kurzprofil entsteht aus deinen übernommenen Stärken.",
+    "toStrengths": "Stärken entdecken",
+    "taglineLabel": "Dein Satz",
+    "taglinePlaceholder": "z. B. Ich bringe Dinge ins Rollen und halte sie zusammen.",
+    "strengthsLegend": "Bis zu fünf Stärken",
+    "strengthsHint": "Sie stehen gleichwertig nebeneinander, ohne Rangfolge. Zu jeder kannst du ein eigenes Zitat ergänzen.",
+    "quoteLabel": "Dein Zitat dazu, freiwillig",
+    "seeksLabel": "Ich suche, freiwillig",
+    "offersLabel": "Ich biete, freiwillig",
+    "shareTitle": "Im Made2Found-Netzwerk zeigen",
+    "shareEffect": "Aktive Mitglieder des Netzwerks sehen diese Karte auf deinem Netzwerkprofil.",
+    "shareOff": "Aus: nur du siehst sie. Das ist unabhängig von Team-, Advisor- und FIND-Freigaben. Es gibt keinen Link nach draußen und kein Bild zum Herunterladen.",
+    "needsNetworkProfile": "Die Karte ist erst sichtbar, wenn dein Netzwerkprofil aktiv ist.",
+    "toNetworkProfile": "Netzwerkprofil öffnen",
+    "save": "Speichern",
+    "savePending": "Wird gespeichert …",
+    "previewTitle": "So sieht die Karte aus",
+    "previewShared": "Sie ist im Netzwerk sichtbar.",
+    "previewPrivate": "Im Moment siehst nur du sie.",
+    "cardLabel": "Ich in Kürze",
+    "cardFor": "{name} in Kürze",
+    "seeks": "Ich suche",
+    "offers": "Ich biete",
+    "openLink": "Ich in Kürze ansehen"
+  },
+  "end": {
+    "title": "Dein Stärkenbild",
+    "intro": "Das sind die Stärken, die du übernommen hast. Sie stehen gleichwertig nebeneinander: keine Rangfolge, keine Zahl, kein Typ.",
+    "empty": "Du hast noch keine Stärke übernommen. Starte noch einmal, wähle drei Szenen und übernimm die Themen, die zu dir passen.",
+    "emptyCta": "Noch einmal entdecken",
+    "other": "Weitere",
+    "assess": "Einschätzen, freiwillig",
+    "kpTitle": "Daraus eine Karte für das Netzwerk machen",
+    "kpText": "„Ich in Kürze“: ein Satz, bis zu fünf Stärken und, wenn du willst, was du suchst und bietest. Nur im Made2Found-Netzwerk, nur wenn du es einschaltest.",
+    "kpCta": "Ich in Kürze öffnen"
   }
 }

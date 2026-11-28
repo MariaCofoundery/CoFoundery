@@ -8,8 +8,10 @@ import { getSectionMarks } from "@/features/profile/aboutYouData";
 import { ProposalWatcher } from "@/features/capability/ProposalWatcher";
 import { getAiAvailability } from "@/features/direction/directionProposalData";
 import { InterviewAnswerForm } from "@/features/interviews/InterviewAnswerForm";
+import { IntroNotesStrip } from "@/features/strengths/IntroNotesStrip";
 import { SceneCards } from "@/features/strengths/SceneCards";
 import { SceneForm } from "@/features/strengths/SceneForm";
+import { SceneThemePicker } from "@/features/strengths/SceneThemePicker";
 import { StrengthsInterim } from "@/features/strengths/StrengthsInterim";
 import { StrengthsIntro } from "@/features/strengths/StrengthsIntro";
 import {
@@ -17,7 +19,7 @@ import {
   saveRoundThreeAnswerAction,
   skipRoundThreeAction,
 } from "@/features/strengths/strengthsDiscoverActions";
-import { canSkipScene, DISCOVER_MAX_LENGTH, DISCOVER_MIN_LENGTH, ROUND_THREE_IDS, isSceneId } from "@/features/strengths/strengthsDiscoverGuide";
+import { canSkipScene, sceneThemed, DISCOVER_MAX_LENGTH, DISCOVER_MIN_LENGTH, ROUND_THREE_IDS, isSceneId } from "@/features/strengths/strengthsDiscoverGuide";
 import "@/features/align/align.css";
 import { requestStrengthProposalsAction } from "@/features/strengths/strengthsInterviewActions";
 import {
@@ -101,17 +103,14 @@ export default async function StrengthsInterviewPage({
           href="/me/profile"
           className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline"
         >
-          ← {t("backToStrengths")}
+          ← {t("backToMe")}
         </Link>
-        <header className="brand-panel mt-3 rounded-[28px] p-6 sm:p-8">
-          <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t("title")}</h1>
-        </header>
+        <h1 className="sr-only">{t("end.title")}</h1>
         {error ? <p role="alert" className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950">{t(`errors.${error}`)}</p> : null}
         {notice ? <p role="status" className="mt-5 rounded-xl bg-violet-50 px-4 py-3 text-sm text-violet-950">{t(`notice.${notice}`)}</p> : null}
 
-        <section className="mt-8 rounded-3xl border border-violet-200 bg-violet-50/40 p-5 sm:p-6">
-          <h2 className="text-xl font-semibold">{t("done.title")}</h2>
-          <p className="mt-2 text-sm leading-7 text-slate-700">{t("done.text", { count: completed.answers.length })}</p>
+        {completed.job === "open" || completed.job === "failed" || (completed.job === "done" && proposals.length === 0 && decided === 0) || (completed.job !== "done" && completed.answers.length > 0 && aiAvailable) ? (
+        <section className="mt-6 rounded-3xl border border-violet-200 bg-violet-50/40 p-5 sm:p-6">
           {completed.job === "open" ? (
             <p role="status" className="mt-4 text-sm font-medium text-violet-900">{t("done.reading")}</p>
           ) : completed.job === "done" ? (
@@ -131,16 +130,27 @@ export default async function StrengthsInterviewPage({
                 />
               </form>
             </>
-          ) : (
-            /* Ohne erreichbare Auswertung kein Knopf, der dann nichts tut. */
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-700">{t("done.unavailable")}</p>
-          )}
+          ) : /* Ohne erreichbare Auswertung steht hier nichts: kein Knopf, der dann nichts tut, und auch kein Hinweis
+               darauf (Maria, 25.11.2026: Die Auswertung soll nur erscheinen, wenn sie läuft). Die Antworten bleiben
+               gespeichert und sind unten zum Nachlesen da. */ null}
         </section>
+        ) : null}
 
         {completed.job === "open" ? <ProposalWatcher>{null}</ProposalWatcher> : null}
 
         {/* Vorschläge, bestätigte Stärken (bewerten, entfernen) - alles an einer Stelle. */}
         <StrengthsSection strengths={strengths} proposals={proposals} />
+        {strengths.length > 0 ? (
+          <section className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-3xl bg-[#14152b] p-6 text-white">
+            <div className="min-w-0 flex-[1_1_340px]">
+              <p className="font-brand text-[26px] leading-[1.2]">{t("end.kpTitle")}</p>
+              <p className="mt-2 text-[15px] text-[#b9bbd6]">{t("end.kpText")}</p>
+            </div>
+            <Link href="/profile/kurzprofil" className="inline-flex min-h-12 items-center rounded-[14px] bg-white px-6 font-semibold text-[#14152b]">
+              {t("end.kpCta")}
+            </Link>
+          </section>
+        ) : null}
         <SectionMarkToggle
           section="staerken"
           marked={marks.has("staerken")}
@@ -189,7 +199,7 @@ export default async function StrengthsInterviewPage({
           href="/me/profile"
           className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
         >
-          ← {t("backToStrengths")}
+          ← {t("backToMe")}
         </Link>
         {state ? (
           <ol aria-label={t("discover.pick.round")} className="m-0 ml-auto flex list-none gap-1 rounded-full bg-[#efedf7] p-1">
@@ -222,6 +232,15 @@ export default async function StrengthsInterviewPage({
           <StrengthsIntro />
         ) : phase?.phase === "pick" ? (
           <SceneCards introNotes={state.introNotes} />
+        ) : phase?.phase === "scene" && currentTurn && currentTurn.answer !== null && isSceneId(currentTurn.questionId) ? (
+          <SceneThemePicker
+            key={currentTurn.id}
+            turnId={currentTurn.id}
+            sceneId={currentTurn.questionId}
+            index={sceneTurns.indexOf(currentTurn) + 1}
+            total={sceneTurns.length}
+            story={currentTurn.parts.story ?? currentTurn.answer}
+          />
         ) : phase?.phase === "scene" && currentTurn ? (
           <SceneForm
             key={currentTurn.id}
@@ -230,12 +249,12 @@ export default async function StrengthsInterviewPage({
             sceneId={currentTurn.questionId}
             index={sceneTurns.indexOf(currentTurn) + 1}
             total={sceneTurns.length}
-            savedParts={currentTurn.parts}
-            savedWhen={currentTurn.when}
-            canSkip={canSkipScene(state.turns.map((entry) => ({ questionId: entry.questionId, answered: entry.answer !== null, skipped: entry.skipped })))}
+            savedText={currentTurn.parts.story ?? ""}
+            introNotes={state.introNotes}
+            canSkip={canSkipScene(state.turns.map((entry) => ({ questionId: entry.questionId, answered: entry.answer !== null, skipped: entry.skipped, themed: sceneThemed(entry) })))}
           />
         ) : phase?.phase === "interim" ? (
-          <StrengthsInterim turns={sceneTurns} />
+          <StrengthsInterim turns={sceneTurns} confirmedThemes={strengths.flatMap((entry) => (entry.theme ? [entry.theme] : []))} />
         ) : phase?.phase === "round3" && currentTurn ? (
           <section className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[.14em] text-violet-700">
@@ -243,6 +262,9 @@ export default async function StrengthsInterviewPage({
             </p>
             <h2 className="mt-3 text-xl font-semibold leading-8 text-slate-950">{t(`interview.questions.${currentTurn.questionId}.title`)}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">{t(`interview.questions.${currentTurn.questionId}.hint`)}</p>
+            <div className="mt-4">
+              <IntroNotesStrip notes={state.introNotes} copy={{ title: t("discover.pick.yourNotes"), hint: t("discover.round3.notesHint") }} tone="light" />
+            </div>
             {findStrengthsQuestion(currentTurn.questionId)?.kind === "counter" ? (
               <p className="mt-1 text-sm font-medium text-slate-700">{t("discover.round3.counterNote")}</p>
             ) : null}

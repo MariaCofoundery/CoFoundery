@@ -21,13 +21,17 @@
  */
 
 import type { StrengthsQuestionKind } from "@/features/strengths/strengthsInterviewGuide";
+import { isStrengthTheme, type StrengthThemeId } from "@/features/strengths/strengthThemes";
 
 /** Die Fassung dieses Leitfadens. Fassung 2 ist das frühere Stärken-Interview. */
 export const DISCOVER_GUIDE_VERSION = 3;
 
-export const SCENE_MIN = 5;
-export const SCENE_MAX = 6;
+/** Seit dem 25.11.2026: drei Szenen, je ein Text. Frühere Gespräche mit fünf oder sechs Szenen bleiben les- und beendbar. */
+export const SCENE_MIN = 3;
+export const SCENE_MAX = 3;
 
+/** Der eine Text einer Szene (Fassung vom 25.11.2026): höchstens so lang. */
+export const STORY_MAX_LENGTH = 1200;
 /** Jeder Teil höchstens so lang; drei Teile plus Leerzeilen bleiben unter den 2000 der Datenbank. */
 export const PART_MAX_LENGTH = 650;
 /** Die Grenze der Datenbank (`capability_interview_turns_answer_length`). */
@@ -38,6 +42,38 @@ export const FOLLOW_UP_BELOW = 60;
 /** Stichworte aus dem Intro: wie viele, wie lang. */
 export const INTRO_NOTES_MAX = 8;
 export const INTRO_NOTE_MAX_LENGTH = 60;
+
+/** Nach jeder Szene: höchstens zwei Themen, die zu dem passen, was die Person geschrieben hat (25.11.2026). */
+export const THEMES_PER_SCENE_MAX = 2;
+
+/**
+ * Vier Themen, die zu einer Szene naheliegen - nur ein Vorschlag zum Anklicken. Die Person kann jedes der 28 Themen
+ * wählen; nichts davon wird aus ihrem Text berechnet.
+ */
+export const SCENE_THEME_SUGGESTIONS = {
+  sc_unsure: ["keep_going", "experiment", "decide", "move_fast"],
+  sc_nobody: ["take_ownership", "kick_off", "build_structure", "keep_going"],
+  sc_fast_decision: ["decide", "move_fast", "spot_opportunities", "take_ownership"],
+  sc_stuck_problem: ["break_down", "spot_patterns", "generate_ideas", "keep_going"],
+  sc_from_zero: ["kick_off", "build_structure", "envision_future", "keep_going"],
+  sc_convinced: ["convince", "listen", "build_trust", "negotiate"],
+  sc_uncomfortable: ["speak_plainly", "resolve_conflict", "build_trust", "take_ownership"],
+  sc_helped_grow: ["develop_others", "empathize", "listen", "build_trust"],
+  sc_connected: ["connect", "build_cohesion", "empathize", "build_trust"],
+  sc_learned_fast: ["learn_fast", "thorough", "hold_focus", "experiment"],
+  sc_order: ["build_structure", "break_down", "thorough", "hold_focus"],
+  sc_asked_for: ["reliable", "listen", "develop_others", "spot_patterns"],
+} as const satisfies Record<string, readonly StrengthThemeId[]>;
+
+/** Gewählte Themen: nur bekannte, ohne Doppelte, höchstens zwei. */
+export function cleanSceneThemes(values: readonly unknown[]): StrengthThemeId[] {
+  const result: StrengthThemeId[] = [];
+  for (const value of values) {
+    if (isStrengthTheme(value) && !result.includes(value)) result.push(value);
+    if (result.length >= THEMES_PER_SCENE_MAX) break;
+  }
+  return result;
+}
 
 export const SCENE_IDS = [
   "sc_unsure",
@@ -85,7 +121,8 @@ export const STEP_KEYS: readonly StepKey[] = ["situation", "action", "outcome"];
 export type SceneWhen = "year" | "few" | "long";
 export const SCENE_WHENS: readonly SceneWhen[] = ["year", "few", "long"];
 
-export type SceneParts = Partial<Record<StepKey, string>>;
+/** `story` ist der eine Text der Fassung vom 25.11.2026; die drei Teile gibt es nur in früheren Gesprächen. */
+export type SceneParts = Partial<Record<StepKey | "story", string>>;
 
 export function isSceneWhen(value: string): value is SceneWhen {
   return (SCENE_WHENS as readonly string[]).includes(value);
@@ -93,6 +130,7 @@ export function isSceneWhen(value: string): value is SceneWhen {
 
 /** Die Teile ohne Überschriften, durch eine Leerzeile getrennt. Das ist die Antwort für die Auswertung. */
 export function composeAnswer(parts: SceneParts) {
+  if (parts.story !== undefined) return parts.story.trim();
   return STEP_KEYS.map((key) => (parts[key] ?? "").trim())
     .filter((text) => text.length > 0)
     .join("\n\n");
@@ -103,6 +141,12 @@ export type SceneCheck = { ok: true; answer: string; parts: SceneParts } | { ok:
 /** Prüft die drei Teile so, wie die Datenbank es später prüft - nur früher und mit einem Grund. */
 export function checkScene(input: SceneParts): SceneCheck {
   const parts: SceneParts = {};
+  if (input.story !== undefined) {
+    const story = input.story.trim();
+    if (story.length > DISCOVER_MAX_LENGTH) return { ok: false, reason: "long" };
+    if (story.length < DISCOVER_MIN_LENGTH) return { ok: false, reason: "short" };
+    return { ok: true, answer: story, parts: { story } };
+  }
   for (const key of STEP_KEYS) {
     const text = (input[key] ?? "").trim();
     if (text.length > PART_MAX_LENGTH) return { ok: false, reason: "long" };
@@ -149,11 +193,32 @@ export function cleanIntroNotes(values: readonly unknown[]): string[] {
   return result;
 }
 
+/**
+ * Ein Stichwort an den Text im Feld anhängen (die Person tippt es in der Szene an): mit einem Leerzeichen dazwischen,
+ * außer das Feld ist leer oder endet schon mit Leerraum, und auf die erlaubte Länge gekürzt. Der vorhandene Text geht
+ * nie verloren; ist kein Platz mehr, bleibt er unverändert.
+ */
+export function appendNoteToText(current: string, note: string, maxLength: number): string {
+  const text = note.replace(/\s+/g, " ").trim();
+  if (!text) return current;
+  const glue = current === "" || /\s$/.test(current) ? "" : " ";
+  return `${current}${glue}${text}`.slice(0, Math.max(maxLength, current.length));
+}
+
 // ---------------------------------------------------------------------------
 // Wo steht die Person? Aus den Fragen des Gesprächs, nicht aus einem eigenen Zähler.
 // ---------------------------------------------------------------------------
 
-export type DiscoverTurn = { questionId: string; answered: boolean; skipped: boolean };
+/**
+ * `themed`: false = die Szene ist geschrieben, aber die Themen sind noch nicht gewählt. Fehlt die Angabe (frühere
+ * Gespräche, Runde 3), gilt die Szene als fertig, sobald sie beantwortet ist.
+ */
+export type DiscoverTurn = { questionId: string; answered: boolean; skipped: boolean; themed?: boolean };
+
+/** Ob zu einer Szene noch Themen zu wählen sind: nur bei dem einen Text der Fassung vom 25.11.2026. */
+export function sceneThemed(turn: { parts: SceneParts; themes: readonly unknown[] | null }) {
+  return turn.parts.story === undefined || turn.themes !== null;
+}
 
 export type DiscoverPhase =
   | { phase: "pick" }
@@ -162,7 +227,7 @@ export type DiscoverPhase =
   | { phase: "round3"; index: number }
   | { phase: "finish" };
 
-const resolved = (turn: DiscoverTurn) => turn.answered || turn.skipped;
+const resolved = (turn: DiscoverTurn) => turn.skipped || (turn.answered && turn.themed !== false);
 
 /**
  * `pick`     noch keine Szene gewählt.
@@ -202,7 +267,7 @@ const KEY_SENTENCE_MAX = 170;
 
 /** Der Satz, der zeigt, was die Person getan hat: „Was hast du getan?“, sonst der Anfang der Antwort. */
 export function keySentence(turn: { parts: SceneParts; answer: string | null }) {
-  const source = (turn.parts.action ?? turn.answer ?? "").replace(/\s+/g, " ").trim();
+  const source = (turn.parts.action ?? turn.parts.story ?? turn.answer ?? "").replace(/\s+/g, " ").trim();
   if (source.length <= KEY_SENTENCE_MAX) return source;
   const cut = source.slice(0, KEY_SENTENCE_MAX);
   const lastStop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));

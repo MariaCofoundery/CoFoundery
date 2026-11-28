@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { STRENGTHS_INTERVIEW } from "@/features/interviews/interviewKinds";
 import { createClient } from "@/lib/supabase/server";
@@ -13,10 +14,14 @@ import {
   DISCOVER_MAX_LENGTH,
   DISCOVER_MIN_LENGTH,
   isSceneWhen,
+  cleanSceneThemes,
   isValidSceneSelection,
+  sceneThemed,
   ROUND_THREE,
+  STORY_MAX_LENGTH,
   type DiscoverTurn,
 } from "@/features/strengths/strengthsDiscoverGuide";
+import { evidenceLevelFor, isStrengthTheme } from "@/features/strengths/strengthThemes";
 import { getActiveStrengthsInterview, type StrengthsInterviewState } from "@/features/strengths/strengthsInterviewData";
 
 /**
@@ -55,22 +60,32 @@ async function requireUser() {
 type Client = Awaited<ReturnType<typeof createClient>>;
 
 const toDiscoverTurns = (state: StrengthsInterviewState): DiscoverTurn[] =>
-  state.turns.map((turn) => ({ questionId: turn.questionId, answered: turn.answer !== null, skipped: turn.skipped }));
+  state.turns.map((turn) => ({ questionId: turn.questionId, answered: turn.answer !== null, skipped: turn.skipped, themed: sceneThemed(turn) }));
 
 async function activeV3(client: Client) {
   const state = await getActiveStrengthsInterview(client);
   return state && state.guideVersion >= DISCOVER_GUIDE_VERSION ? state : null;
 }
 
-async function complete(client: Client, sessionId: string): Promise<never> {
+/**
+ * Beendet ein Gespräch, OHNE die Person irgendwohin zu schicken. Das ist die Hälfte von `complete`, die auch
+ * gebraucht wird, wenn danach etwas anderes geschehen soll (ein neues Gespräch beginnen).
+ */
+async function closeSession(client: Client, sessionId: string): Promise<boolean> {
   const { error } = await client
     .from("capability_interview_sessions")
     .update({ status: "completed", completed_at: new Date().toISOString() })
     .eq("id", sessionId)
     .eq("kind", STRENGTHS_INTERVIEW);
-  if (error) back("complete");
+  if (error) return false;
   revalidatePath("/profile");
   revalidatePath("/align");
+  return true;
+}
+
+/** Ein Gespräch abschließen und die Person zu den Ergebnissen schicken. Kehrt nie zurück. */
+async function complete(client: Client, sessionId: string): Promise<never> {
+  if (!(await closeSession(client, sessionId))) back("complete");
   return onward("completed");
 }
 
@@ -80,7 +95,12 @@ export async function startDiscoverAction(formData: FormData) {
   const open = await getActiveStrengthsInterview(client);
   if (open && open.guideVersion >= DISCOVER_GUIDE_VERSION) onward();
   // Ein offenes Gespraech der frueheren Fassung wird beendet (seine Antworten bleiben), damit ein neues beginnen kann.
-  if (open) await complete(client, open.sessionId);
+  //
+  // FEHLER VOM 25.11.2026: Hier stand `await complete(...)`, und `complete` leitet zu den Ergebnissen weiter. Die
+  // Weiterleitung beendet die Handlung - das neue Gespraech wurde nie angelegt, und wer nach dem Intro auf "Weiter"
+  // tippte, landete auf der Ergebnisseite ("Auswertung") statt bei den Szenen. Erst beim zweiten "Weiter" ging es.
+  // Darum wird hier nur beendet (`closeSession`), ohne Weiterleitung.
+  if (open && !(await closeSession(client, open.sessionId))) back("start");
 
   let notes: string[] = [];
   try {
@@ -95,6 +115,27 @@ export async function startDiscoverAction(formData: FormData) {
     .insert({ user_id: userId, kind: STRENGTHS_INTERVIEW, guide_version: DISCOVER_GUIDE_VERSION, intro_notes: notes });
   if (error) back("start");
   onward();
+}
+
+/**
+ * Ein weiteres Stichwort zum Gespräch ergänzen, während man die Szenen durchgeht (25.11.2026). Gedacht für den Fall, dass am
+ * Anfang keine oder zu wenige festgehalten wurden. Kehrt ohne Weiterleitung zurück: Die Szene bleibt offen, die Seite
+ * aktualisiert sich nur. Doppelte, leere und zu viele Stichworte filtert `cleanIntroNotes` wie beim Start.
+ */
+export async function addIntroNoteAction(note: string): Promise<{ ok: boolean }> {
+  const { client } = await requireUser();
+  const state = await activeV3(client);
+  if (!state) return { ok: false };
+  const next = cleanIntroNotes([...state.introNotes, String(note ?? "")]);
+  if (next.length === state.introNotes.length) return { ok: true };
+  const { error } = await client
+    .from("capability_interview_sessions")
+    .update({ intro_notes: next })
+    .eq("id", state.sessionId)
+    .eq("kind", STRENGTHS_INTERVIEW);
+  if (error) return { ok: false };
+  revalidatePath(PATH);
+  return { ok: true };
 }
 
 /** Die Szenen wählen: fünf oder sechs, in der Reihenfolge der Person. */
@@ -131,11 +172,14 @@ export async function saveSceneAction(formData: FormData) {
   const turn = currentSceneTurn(state, String(formData.get("turnId") ?? ""));
   if (!turn) onward();
 
-  const checked = checkScene({
-    situation: String(formData.get("situation") ?? ""),
-    action: String(formData.get("action") ?? ""),
-    outcome: String(formData.get("outcome") ?? ""),
-  });
+  // Seit dem 25.11.2026 ein Text je Szene (`story`); die drei Teile gibt es nur noch für alte Formulare.
+  const checked = formData.has("story")
+    ? checkScene({ story: String(formData.get("story") ?? "").slice(0, STORY_MAX_LENGTH + 1) })
+    : checkScene({
+        situation: String(formData.get("situation") ?? ""),
+        action: String(formData.get("action") ?? ""),
+        outcome: String(formData.get("outcome") ?? ""),
+      });
   if (!checked.ok) back(checked.reason);
 
   const when = String(formData.get("when") ?? "");
@@ -269,4 +313,104 @@ export async function skipRoundThreeAction(formData: FormData) {
     .is("answer", null);
   if (error) back("save");
   return afterRoundThree(client, state.sessionId);
+}
+
+/**
+ * Nach dem Schreiben einer Szene: die Themen dazu festhalten (höchstens zwei, auch keines ist erlaubt). Sie stehen neben dem
+ * Text der Szene in `answer_parts`. Die Person wählt sie selbst; nichts wird aus ihrem Text berechnet.
+ */
+export async function saveSceneThemesAction(formData: FormData) {
+  const { client } = await requireUser();
+  const state = await activeV3(client);
+  if (!state) onward();
+  const turn = currentSceneTurn(state, String(formData.get("turnId") ?? ""));
+  if (!turn || turn.answer === null || turn.parts.story === undefined) onward();
+
+  const themes = cleanSceneThemes(formData.getAll("theme").map(String));
+  const { error } = await client
+    .from("capability_interview_turns")
+    .update({ answer_parts: { story: turn.parts.story, themes } })
+    .eq("id", turn.id)
+    .eq("kind", STRENGTHS_INTERVIEW);
+  if (error) back("save");
+  onward();
+}
+
+/** Zum Text der Szene zurück: die Themen werden wieder offen, der Text bleibt. */
+export async function reopenSceneAction(formData: FormData) {
+  const { client } = await requireUser();
+  const state = await activeV3(client);
+  if (!state) onward();
+  const turn = currentSceneTurn(state, String(formData.get("turnId") ?? ""));
+  if (!turn || turn.answer === null) onward();
+  const { error } = await client
+    .from("capability_interview_turns")
+    .update({ answer: null, answered_at: null, answer_parts: { story: turn.parts.story ?? "" } })
+    .eq("id", turn.id)
+    .eq("kind", STRENGTHS_INTERVIEW);
+  if (error) back("save");
+  onward();
+}
+
+/** Aus den Szenen eines laufenden Gesprächs: in wie vielen verschiedenen Szenen ein Thema gewählt wurde. */
+function scenesWithTheme(state: StrengthsInterviewState, theme: string) {
+  return state.turns.filter((turn) => turn.answer !== null && turn.themes?.some((value) => value === theme));
+}
+
+/**
+ * Ein Thema ins eigene Stärkenbild übernehmen - unverändert oder umgeschrieben. Wie belegt es ist, rechnet der Server aus
+ * den Szenen (nicht aus dem, was das Formular schickt): drei Szenen deutlich, zwei „zeigt sich“, eine Hinweis.
+ */
+export async function confirmThemeStrengthAction(formData: FormData) {
+  const { client, userId } = await requireUser();
+  const state = await activeV3(client);
+  if (!state || state.phase.phase !== "interim") onward();
+
+  const theme = String(formData.get("theme") ?? "");
+  if (!isStrengthTheme(theme)) onward();
+  const scenes = scenesWithTheme(state, theme);
+  if (scenes.length === 0) onward();
+
+  const t = await getTranslations("strengths");
+  const proposed = t(`themes.items.${theme}.shows`);
+  const typed = String(formData.get("statement") ?? "").replace(/\s+/g, " ").trim();
+  const statement = typed || proposed;
+  if (statement.length < 3 || statement.length > 200) back("short");
+  const label = t(`themes.items.${theme}.name`);
+
+  const { data: existing } = await client.from("person_strengths").select("id").eq("user_id", userId).eq("theme", theme).limit(1);
+  if (existing && existing.length > 0) onward();
+
+  const { error } = await client.from("person_strengths").insert({
+    user_id: userId,
+    statement,
+    label,
+    origin: statement === proposed ? "confirmed_proposal" : "edited_proposal",
+    theme,
+    evidence_level: evidenceLevelFor(scenes.length),
+    source_turn_id: scenes[0]!.id,
+  });
+  if (error) back("save");
+  revalidatePath("/profile");
+  revalidatePath("/me/profile");
+  onward();
+}
+
+/** Ein Thema aus dem Stärkenbild nehmen: es wird bei allen Szenen abgewählt. Ins Profil kommt nichts. */
+export async function dismissThemeAction(formData: FormData) {
+  const { client } = await requireUser();
+  const state = await activeV3(client);
+  if (!state || state.phase.phase !== "interim") onward();
+  const theme = String(formData.get("theme") ?? "");
+  if (!isStrengthTheme(theme)) onward();
+
+  for (const turn of scenesWithTheme(state, theme)) {
+    const { error } = await client
+      .from("capability_interview_turns")
+      .update({ answer_parts: { story: turn.parts.story ?? "", themes: (turn.themes ?? []).filter((value) => value !== theme) } })
+      .eq("id", turn.id)
+      .eq("kind", STRENGTHS_INTERVIEW);
+    if (error) back("save");
+  }
+  onward();
 }
