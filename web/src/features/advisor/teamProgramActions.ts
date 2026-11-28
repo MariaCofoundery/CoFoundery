@@ -314,6 +314,21 @@ export async function requestProgramTeamReviewAction(formData: FormData) {
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const normalizeCode = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
 
+/**
+ * Programmende: ein Kalendertag (JJJJ-MM-TT), gilt bis 23:59 Uhr Berliner Zeit. Der Server läuft in UTC, deshalb wird der
+ * Versatz der Zeitzone für genau diesen Tag berechnet. Ohne gültige Angabe geht nichts an die Datenbank: das Ende ist Pflicht.
+ */
+function programEndToIso(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const base = new Date(`${value}T23:59:00Z`);
+  if (Number.isNaN(base.getTime())) return null;
+  const zone = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin", timeZoneName: "shortOffset" })
+    .formatToParts(base)
+    .find((part) => part.type === "timeZoneName")?.value;
+  const hours = Number(/GMT([+-]\d+)/.exec(zone ?? "")?.[1] ?? "1");
+  return new Date(base.getTime() - hours * 3_600_000).toISOString();
+}
+
 /** Der Code wird hier erzeugt (ohne verwechselbare Zeichen) und im Klartext gespeichert, damit der Inhaber ihn wieder sehen kann. */
 export async function createTeamProgramCodeAction(formData: FormData) {
   const orgId = String(formData.get("orgId") ?? "");
@@ -324,15 +339,18 @@ export async function createTeamProgramCodeAction(formData: FormData) {
     const text = String(formData.get(name) ?? "").trim();
     return /^\d{1,3}$/.test(text) ? Number(text) : fallback;
   };
+  const programEnd = programEndToIso(String(formData.get("programEnd") ?? "").trim());
+  if (!programEnd) redirect(orgEnrollTab(orgId, "&programCodeError=end"));
   const { error } = await client.rpc("create_team_program_code", {
     p_org_id: orgId,
     p_code: code,
     p_label: String(formData.get("label") ?? "").trim().slice(0, 120) || null,
     p_max_uses: number("maxUses", 10),
     p_valid_days: number("validDays", 90),
+    p_program_ends_at: programEnd,
   });
   revalidatePath("/advisor/organisation");
-  redirect(orgEnrollTab(orgId, error ? (error.code === "53400" ? "&programCodeError=limit" : "&orgError=org_forbidden") : ""));
+  redirect(orgEnrollTab(orgId, error ? (error.code === "53400" ? "&programCodeError=limit" : error.code === "22023" ? "&programCodeError=end" : "&orgError=org_forbidden") : ""));
 }
 
 export async function revokeTeamProgramCodeAction(formData: FormData) {

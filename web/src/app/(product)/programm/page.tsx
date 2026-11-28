@@ -194,6 +194,11 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
                 </form>
               ) : null}
               <p className="mt-3 text-xs leading-6 text-slate-600">{program.includesSetup ? t("meaning") : t("meaningWithoutSetup")}</p>
+              {program.accessEndsAt ? (
+                <p className="mt-1 text-sm font-medium text-slate-800">
+                  {t("accessEndsOn", { date: new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(program.accessEndsAt)) })}
+                </p>
+              ) : null}
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 {program.iApproved ? (
                   <span className="text-sm font-semibold text-emerald-800">{t("iApproved")}</span>

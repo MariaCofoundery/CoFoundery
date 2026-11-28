@@ -67,6 +67,14 @@ export async function OrgTeamProgramsSection({
   codeError: string | null;
 }) {
   const t = await getTranslations("advisor.teamProgram");
+  // Datumsgrenzen für das Programmende (Berliner Kalendertag): frühestens morgen, höchstens 36 Monate, vorbelegt 12 Monate.
+  const berlinDay = (offsetMonths: number, offsetDays = 0) => {
+    const d = new Date();
+    d.setUTCMonth(d.getUTCMonth() + offsetMonths);
+    d.setUTCDate(d.getUTCDate() + offsetDays);
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(d);
+  };
+  const endBounds = { min: berlinDay(0, 2), max: berlinDay(36, -1), default: berlinDay(12) };
   // Aufnehmen, Ansprechpersonen und Entfernen: das Recht "teams". Alle Startups sieht, wer die Organisation fuehrt (Admin, Koordination).
   const canTeams = org.rights.teams && org.status === "active";
   const isLead = org.isLead && org.status === "active";
@@ -327,9 +335,17 @@ export async function OrgTeamProgramsSection({
                   <input name="validDays" inputMode="numeric" defaultValue="90" className={INPUT} />
                 </label>
               </div>
+              {/* Programmende: Pflichtangabe, mit 12 Monaten vorbelegt. Bis dahin hat das Programm Zugriff auf das, was Teams
+                  freigeben; danach endet er von selbst. */}
+              <label>
+                <span className={LABEL}>{t("codeProgramEnd")}</span>
+                <input type="date" name="programEnd" required min={endBounds.min} max={endBounds.max} defaultValue={endBounds.default} className={INPUT} />
+                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
+              </label>
               <SubmitButton label={t("codeCreate")} pendingLabel="…" className={PRIMARY} />
             </form>
             {codeError === "limit" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeLimit")}</p> : null}
+            {codeError === "end" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeEndInvalid")}</p> : null}
             {codes.length > 0 ? (
               <ul className="mt-5 divide-y divide-slate-100 border-t border-slate-100">
                 {codes.map((entry) => (
@@ -340,7 +356,7 @@ export async function OrgTeamProgramsSection({
                       </span>
                       <span className="block text-xs text-slate-500">
                         {entry.label ? `${entry.label} · ` : ""}
-                        {t("codeUses", { uses: entry.uses, max: entry.maxUses })} · {t("codeAccounts", { accounts: entry.accounts, max: entry.maxUses * 5 })} · {t("codeExpires", { date: entry.expiresAt.slice(0, 10) })}
+                        {t("codeUses", { uses: entry.uses, max: entry.maxUses })} · {t("codeAccounts", { accounts: entry.accounts, max: entry.maxUses * 5 })} · {t("codeExpires", { date: entry.expiresAt.slice(0, 10) })}{entry.programEndsAt ? ` · ${t("codeProgramEndsOn", { date: entry.programEndsAt.slice(0, 10) })}` : ""}
                         {entry.status === "revoked" ? ` · ${t("codeRevoked")}` : entry.status === "expired" ? ` · ${t("codeExpired")}` : ""}
                       </span>
                     </span>

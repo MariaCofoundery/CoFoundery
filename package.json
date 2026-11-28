@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "npm --prefix web run dev",
     "dev:seed": "npm --prefix web run dev:seed",
+    "dev:seed:reports": "npm --prefix web run dev:seed:reports",
     "build": "npm --prefix web run build",
     "start": "npm --prefix web run start",
     "lint": "npm --prefix web run lint",

@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+/**
+ * Freigaben 11/2026: Das Programmende ist Pflicht. Das Programm gibt es beim Erzeugen des Codes an (vorbelegt 12 Monate),
+ * die Gründer sehen es beim Zustimmen, und die Datenbank beendet den Zugriff danach von selbst.
+ */
+const source = (path: string) => readFileSync(path, "utf8");
+const codeOnly = (path: string) =>
+  source(path)
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, " ")
+    .replace(/(^|[^:])\/\/.*$/gm, "$1");
+
+test("Code erzeugen: Programmende ist Pflichtfeld, vorbelegt, und ohne gültiges Datum geht nichts an die Datenbank", () => {
+  const form = codeOnly("src/features/advisor/OrgTeamProgramsSection.tsx");
+  assert.match(form, /name="programEnd" required/);
+  assert.match(form, /type="date"/);
+  assert.match(form, /defaultValue=\{endBounds\.default\}/);
+  assert.match(form, /berlinDay\(12\)/);
+  assert.match(form, /berlinDay\(36, -1\)/);
+  const action = codeOnly("src/features/advisor/teamProgramActions.ts");
+  const create = action.slice(action.indexOf("export async function createTeamProgramCodeAction"), action.indexOf("export async function revokeTeamProgramCodeAction"));
+  assert.ok(create.indexOf("if (!programEnd)") > 0 && create.indexOf("if (!programEnd)") < create.indexOf('rpc("create_team_program_code"'), "Prüfung muss vor dem Aufruf stehen");
+  assert.match(create, /p_program_ends_at: programEnd/);
+  // Berliner Zeit: der Server läuft in UTC.
+  assert.match(action, /Europe\/Berlin/);
+});
+
+test("Gründer sehen das Programmende beim Zustimmen, in Berliner Zeit", () => {
+  const page = codeOnly("src/app/(product)/programm/page.tsx");
+  assert.match(page, /program\.accessEndsAt/);
+  assert.match(page, /t\("accessEndsOn"/);
+  assert.match(page, /timeZone: "Europe\/Berlin"/);
+  const data = codeOnly("src/features/advisor/teamProgramData.ts");
+  assert.match(data, /accessEndsAt: \(row\.access_ends_at as string \| null\) \?\? null/);
+});
+
+test("Datenbank: Ende kopiert, nach dem Ende nicht mehr aktiv, Zustimmung und Beenden protokolliert", () => {
+  const sql = source("../supabase/migrations/20270514120000_program_end_and_consent_log.sql").replace(/^\s*--.*$/gm, "");
+  assert.match(sql, /and program\.access_ends_at > pg_catalog\.now\(\)/);
+  assert.match(sql, /v_end <= pg_catalog\.now\(\) \+ interval '1 day' or v_end > pg_catalog\.now\(\) \+ interval '36 months'/);
+  assert.match(sql, /values \(v_code\.org_id, p_team_id, v_user, v_code\.program_ends_at\)/);
+  assert.match(sql, /values \(v_invite\.org_id, p_team_id, v_user, v_invite\.program_ends_at\)/);
+  assert.match(sql, /'program_code'[\s\S]*'granted'/);
+  assert.match(sql, /'program_code', new\.id, 'revoked'/);
+  for (const locale of ["de", "en"]) {
+    const t = JSON.parse(source(`messages/${locale}/advisor.json`)).teamProgram;
+    for (const key of ["codeProgramEnd", "codeProgramEndHint", "codeEndInvalid", "codeProgramEndsOn", "accessEndsOn"]) assert.ok(t[key], `${locale}.${key}`);
+  }
+});

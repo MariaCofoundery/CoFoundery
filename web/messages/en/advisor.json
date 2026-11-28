@@ -1416,7 +1416,12 @@
     "teamTasks": "Tasks for this team",
     "teamDates": "Dates and attendance",
     "tabTasks": "Tasks",
-    "tabGoals": "Goals"
+    "tabGoals": "Goals",
+    "codeProgramEnd": "Programme end",
+    "codeProgramEndHint": "Until then, your programme can see what teams in the programme share. After that, access ends by itself. 12 months is pre-filled, 36 at most.",
+    "codeEndInvalid": "The programme end has to be in the future, but no more than 36 months away.",
+    "codeProgramEndsOn": "Programme until {date}",
+    "accessEndsOn": "The programme has access until {date}. After that, it ends by itself. Anyone on the team can end it earlier at any time."
   },
   "programPage": {
     "title": "Program page",

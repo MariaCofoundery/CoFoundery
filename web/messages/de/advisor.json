@@ -1416,7 +1416,12 @@
     "teamTasks": "Aufgaben zu diesem Team",
     "teamDates": "Termine und Teilnahme",
     "tabTasks": "Aufgaben",
-    "tabGoals": "Ziele"
+    "tabGoals": "Ziele",
+    "codeProgramEnd": "Programmende",
+    "codeProgramEndHint": "Bis dahin hat euer Programm Zugriff auf das, was Teams im Programm freigeben. Danach endet er von selbst. Vorbelegt sind 12 Monate, höchstens 36.",
+    "codeEndInvalid": "Das Programmende muss in der Zukunft liegen, aber höchstens 36 Monate entfernt sein.",
+    "codeProgramEndsOn": "Programm bis {date}",
+    "accessEndsOn": "Das Programm hat bis zum {date} Zugriff. Danach endet er von selbst. Jede Person im Team kann ihn jederzeit früher beenden."
   },
   "programPage": {
     "title": "Programmseite",

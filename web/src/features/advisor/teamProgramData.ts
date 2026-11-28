@@ -47,6 +47,8 @@ export type MyTeamProgram = {
   adminNames: string[];
   soloConfirmed: boolean;
   includesSetup: boolean;
+  /** Bis wann das Programm Zugriff hat (Pflichtangabe, ab 11/2026). */
+  accessEndsAt: string | null;
 };
 
 export type TeamProgramInviteOption = {
@@ -102,6 +104,7 @@ export async function getMyTeamPrograms(client: SupabaseClient): Promise<MyTeamP
     adminNames: ((row.admin_names as string[] | null) ?? []).filter((name) => name.length > 0),
     soloConfirmed: row.solo_confirmed === true,
     includesSetup: row.includes_setup === true,
+    accessEndsAt: (row.access_ends_at as string | null) ?? null,
   }));
 }
 
@@ -251,6 +254,8 @@ export type TeamProgramCode = {
   maxUses: number;
   accounts: number;
   expiresAt: string;
+  /** Programmende, das beim Erzeugen des Codes festgelegt wurde. */
+  programEndsAt: string | null;
   status: "active" | "revoked" | "expired";
 };
 
@@ -264,6 +269,7 @@ export async function listTeamProgramCodes(client: SupabaseClient, orgId: string
     maxUses: Number(row.max_uses ?? 0),
     accounts: Number(row.accounts ?? 0),
     expiresAt: row.expires_at as string,
+    programEndsAt: (row.program_ends_at as string | null) ?? null,
     status: row.status === "revoked" ? "revoked" : row.status === "expired" ? "expired" : "active",
   }));
 }
