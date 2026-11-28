@@ -632,14 +632,18 @@
       }
     },
     "report": {
-      "jump": "Continue to the full report",
+      "jump": "On to venture and details",
       "eyebrow": "In detail",
       "title": "Your report",
       "parts": "in three parts",
       "contents": "Contents",
       "appendixLink": "Appendix: who sees what, method, earlier versions",
       "appendix": "Appendix",
-      "long": "Read as full report"
+      "long": "Read as full report",
+      "moreTitle": "More about your profile",
+      "moreIntro": "The full report is available as the long report. Here you find your venture, who sees what, details and earlier versions.",
+      "longTitle": "The long report",
+      "longText": "Your profile as a full document: chapters on work style, skills, strengths, values and venture, with questions to reflect on. You can save it as a PDF on that page."
     }
   },
   "welcomeLetter": {

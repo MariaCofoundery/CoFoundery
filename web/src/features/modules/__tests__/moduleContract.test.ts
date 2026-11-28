@@ -341,7 +341,11 @@ test("Renderer-Verweise zeigen auf Routen und Profilabschnitte, die es gibt", ()
     const card = def.renderers.profileCard;
     assert.ok(card?.startsWith("me-profile:"), def.moduleId);
     const id = card!.slice("me-profile:".length);
-    assert.ok(sectionIds.includes(`"${id}"`), `${def.moduleId}: Abschnitt ${id} fehlt auf /me/profile`);
+    // SEIT 28.11.2026 stehen die ersten Bereiche als Karten (ProfileCards), nur
+    // das Vorhaben und die Details sind noch Abschnitte der Seite.
+    const karte = ({ arbeitsweise: "karte-arbeit", staerken: "karte-staerken", mitbringst: "karte-faehigkeiten", antrieb: "karte-antrieb" } as Record<string, string>)[id];
+    const vorhanden = karte ? read("src/features/profile/ProfileCards.tsx").includes(`id="${karte}"`) : sectionIds.includes(`"${id}"`);
+    assert.ok(vorhanden, `${def.moduleId}: Abschnitt ${id} fehlt auf /me/profile`);
   }
 });
 

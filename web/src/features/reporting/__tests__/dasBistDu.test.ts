@@ -26,29 +26,23 @@ const bundle = (locale: string) =>
 
 test("welche Abschnitte bei welcher Datenlage erscheinen", () => {
   const page = codeOnly(PAGE);
+  const cards = codeOnly(join("src", "features", "profile", "ProfileCards.tsx"));
 
-  // SEIT PHASE 1 (PROFIL): Nur die Vorhaben duerfen als Abschnitt ganz
-  // verschwinden - ohne Vorhaben gibt es nichts zu verlinken. Bei allen
-  // anderen steht ein Hinweis mit einem Weg. Die Ressourcen sind Teil von
-  // „Was du mitbringst" und entfallen dort ohne Bestaetigtes als Block.
+  // SEIT 28.11.2026: Die Seite hat oben acht Karten (ProfileCards), darunter
+  // nur noch Vorhaben und Details. Jede Karte steht immer - ohne Daten mit
+  // einem Hinweis und einem Weg, nie als verschwundener Block.
   const bedingungen = /const zeigt: Record<SectionId, boolean> = \{([\s\S]*?)\};/.exec(page)?.[1];
   assert.ok(bedingungen, "die Bedingungen stehen nicht als Daten");
-  // Phase 1.1: „So willst du gründen" steht immer - ohne Antworten mit Einstieg.
   assert.match(bedingungen, /vorhaben: true/);
-  assert.match(page, /\{confirmedResources\.length > 0 \? \(/);
-
-  // Diese stehen immer - sie tragen bei leerer Datenlage einen Hinweis.
-  for (const immer of ["hintergrund", "arbeitsweise", "staerken", "mitbringst", "antrieb", "vorhaben", "details"]) {
-    assert.match(
-      bedingungen,
-      new RegExp(`"?${immer}"?: true`),
-      `${immer} verschwindet bei leeren Daten`,
-    );
+  assert.match(bedingungen, /details: true/);
+  for (const bereich of ["work", "strengths", "capability", "venture", "direction", "values", "background", "short"]) {
+    assert.match(cards, new RegExp(`t\\("${bereich}\\.empty"\\)`), `${bereich}: kein Leerzustand`);
   }
 });
 
 test("Leerzustaende sehen nicht wie Fehler aus", () => {
   const page = codeOnly(PAGE);
+  const css = source(join("src", "features", "profile", "profile-cards.css"));
 
   // Gestrichelter Rahmen, kein Rot, kein Warnzeichen - und genau ein Weg
   // weiter. Was hier fehlt, fehlt nicht am Menschen.
@@ -57,16 +51,14 @@ test("Leerzustaende sehen nicht wie Fehler aus", () => {
   for (const warnfarbe of ["rose", "red-", "amber"]) {
     assert.ok(!missing.includes(warnfarbe), `der Hinweis ist eingefärbt: ${warnfarbe}`);
   }
+  const leer = /\.pc-empty \{[^}]*\}/.exec(css)?.[0] ?? "";
+  assert.ok(leer && !/(red|rose|amber|#ef4444|#f59e0b)/i.test(leer), "der Leerzustand der Karten ist eingefärbt");
 
-  // Jeder Leerzustand hat genau einen Weg.
+  // Jeder Leerzustand der Seite hat genau einen Weg.
   const aufrufe = [...page.matchAll(/<MissingSection([\s\S]*?)\/>/g)];
-  assert.ok(aufrufe.length >= 4, `zu wenige Hinweise: ${aufrufe.length}`);
+  assert.ok(aufrufe.length >= 1, `zu wenige Hinweise: ${aufrufe.length}`);
   for (const aufruf of aufrufe) {
-    assert.equal(
-      (aufruf[1].match(/href=/g) ?? []).length,
-      1,
-      "ein Hinweis hat mehr als einen Weg",
-    );
+    assert.equal((aufruf[1].match(/href=/g) ?? []).length, 1, "ein Hinweis hat mehr als einen Weg");
   }
 });
 
@@ -174,46 +166,24 @@ test("die Nummer sagt, wo man steht - nicht, wie viel noch fehlt", () => {
 });
 
 test("der Sprungbalken schiebt sich, statt die halbe Seite zu fuellen", () => {
-  // GEMESSEN AM 01.10.2026 im Browser: Bei 320 px standen acht Sprungmarken
-  // in sieben Zeilen und 356 px hoch - fast ein ganzer Bildschirm
-  // Inhaltsverzeichnis vor dem ersten Inhalt.
+  // SEIT 28.11.2026 gibt es keinen Sprungbalken mehr: oben stehen die Karten,
+  // darunter ein Weg zum Langbericht. Es darf auch keiner ungemerkt
+  // zurueckkommen - eine zweite Navigation auf derselben Seite war der Grund.
   const page = codeOnly(PAGE);
-  const liste = /<ul className="([^"]*)">\s*\{sichtbar/.exec(page)?.[1];
-  assert.ok(liste, "der Sprungbalken ist keine Liste mehr");
-
-  // Unter `lg` eine Zeile zum Schieben - seit Phase 6 auch auf dem Tablet:
-  // Bei 768 und 820 px waren es sonst drei Zeilen und 148 px...
-  assert.match(liste, /overflow-x-auto/);
-  // ...erst ab 1024 px wie bisher Umbruch.
-  assert.match(liste, /lg:flex-wrap/);
-  assert.ok(!/(^|\s)(sm|md):flex-wrap/.test(liste), `der Balken bricht auf dem Tablet um: ${liste}`);
-  // Und `flex-wrap` steht nicht ohne Stufe da - sonst bricht er doch wieder um.
-  assert.ok(
-    !/(^|\s)flex-wrap/.test(liste),
-    `der Balken bricht auch am Telefon um: ${liste}`,
-  );
-
-  // Die Seite darf dadurch nicht breiter werden: Der Rollbereich gehört der
-  // Liste, und ihre Punkte schrumpfen nicht.
-  assert.match(page, /<li key=\{section\.id\} className="shrink-0">/);
+  assert.ok(!/<ul className="[^"]*overflow-x-auto/.test(page), "ein Sprungbalken ist zurueck");
+  assert.match(page, /\/me\/profile\/langbericht/);
 });
 
 test("ein Aufklapper, der nichts hinzufuegt, erscheint nicht", () => {
   // GEMELDET AM 01.10.2026: Bei wenig Inhalt zeigte er dieselben Sätze noch
-  // einmal, nur mit der Herkunft daneben.
+  // einmal. SEIT 28.11.2026 sitzen die Aufklapper in den Karten; sie stehen
+  // nur, wenn es Details gibt, und nie ineinander.
+  const cards = codeOnly(join("src", "features", "profile", "ProfileCards.tsx"));
+  assert.match(cards, /pc-more/);
+  assert.ok(!/<details[^>]*>(?:(?!<\/details>)[\s\S])*<details/.test(cards), "Aufklapper stehen ineinander");
+  // Die Herkunft steht weiterhin nur dort, wo Details stehen.
   const page = codeOnly(PAGE);
-
-  assert.match(page, /const mehrStaerken = strengths\.length > STRENGTHS_IN_SUMMARY/);
-  assert.match(page, /const mehrRichtung = DIRECTION_FACETS\.some\(/);
-  assert.match(page, /\{mehrStaerken \? \(\s*<ProfileDetails/);
-  assert.match(page, /\{mehrRichtung \? \(\s*<ProfileDetails/);
-
-  // Die andere Lösung wäre gewesen, die Herkunft an jeden Satz der
-  // Zusammenfassung zu hängen. Sie ist die schlechtere: Neben jeder Aussage
-  // gelesen, macht sie aus Aussagen eine Liste von Fußnoten. Deshalb steht
-  // `originLabel` weiterhin nur dort, wo auch `ProfileDetails` steht.
-  const zusammenfassung = page.indexOf("limit={STRENGTHS_IN_SUMMARY}");
-  assert.ok(page.indexOf("originLabel={originLabel}") > zusammenfassung);
+  assert.ok(page.indexOf("originLabel={originLabel}") === -1 || page.indexOf("<ProfileDetails") !== -1);
 });
 
 test("was man antippen soll, ist gross genug zum Antippen", () => {
@@ -239,12 +209,10 @@ test("die Herkunft steht in normaler Sprache, nicht als technischer Wert", () =>
     }
   }
 
-  // Und sie steht im Aufklapper, nicht in der Zusammenfassung: Neben jedem
-  // Satz gelesen, wäre sie eine Fußnote an einer Aussage.
-  const page = codeOnly(PAGE);
-  const zusammenfassung = page.indexOf("limit={STRENGTHS_IN_SUMMARY}");
-  const aufklapper = page.indexOf("originLabel={originLabel}");
-  assert.ok(zusammenfassung > 0 && aufklapper > zusammenfassung);
+  // Und sie steht nie neben einem Satz der Karten-Zusammenfassung: Dort
+  // gelesen, wäre sie eine Fußnote an einer Aussage.
+  const cards = codeOnly(join("src", "features", "profile", "ProfileCards.tsx"));
+  assert.ok(!/originLabel/.test(cards), "die Herkunft steht in den Karten");
 });
 
 test("der Hinweis unten bleibt und sagt alle vier Einschraenkungen", () => {
@@ -290,11 +258,13 @@ test("die Nummern zaehlen nur sichtbare Abschnitte - keine Spruenge", () => {
 });
 
 test("Staerken: ein klarer Leerzustand mit genau einem Weg, und der Weg existiert", () => {
+  const cards = codeOnly(join("src", "features", "profile", "ProfileCards.tsx"));
   const page = codeOnly(PAGE);
-  const leer = page.slice(page.indexOf('title={t("strengthsSection.empty")}'));
-  assert.match(leer, /^title=\{t\("strengthsSection\.empty"\)\}\s*text=\{t\("strengthsSection\.emptyText"\)\}\s*href="\/profile\/strengths-interview\?neu=1"\s*cta=\{t\("strengthsSection\.interviewCta"\)\}/);
-  // Es gibt nur diesen einen Weg: Stärken entdecken (kein zweiter "von Hand festhalten").
-  assert.doesNotMatch(leer.slice(0, 400), /secondary=/);
+  const start = cards.indexOf('t("strengths.empty")');
+  const leer = cards.slice(start, cards.indexOf("</div>", start));
+  // Genau ein Weg: die Karte bekommt einen Link, und der geht zu Stärken entdecken.
+  assert.ok((leer.match(/href=/g) ?? []).length <= 1, "mehr als ein Weg im Leerzustand");
+  assert.match(page, /"\/profile\/strengths-interview\?neu=1"/);
   const de = bundle("de").strengthsSection as Record<string, string>;
   const en = bundle("en").strengthsSection as Record<string, string>;
   assert.equal(de.empty, "Du hast deine Stärken noch nicht festgehalten.");
@@ -305,15 +275,10 @@ test("Staerken: ein klarer Leerzustand mit genau einem Weg, und der Weg existier
   const editor = source(join("src", "app", "(product)", "profile", "page.tsx"));
   assert.match(editor, /params\.step === "strengths"\) redirect\("\/profile\/strengths-interview"\)/);
   assert.doesNotMatch(editor, /<StrengthsSection/);
-  // Der Interview-Weg als zweite Aktion - SEIT DEM 18.10.2026 das eigene
-  // Staerken-Interview, nicht mehr das Capability-Interview (/profile/interview),
-  // das am Ende in Funktionsbereiche einordnet.
-  assert.doesNotMatch(leer, /href: "\/profile\/interview"/);
   assert.ok(existsSync(join("src", "app", "(product)", "profile", "strengths-interview", "page.tsx")), "das Staerken-Interview gibt es nicht");
   for (const locale of ["de", "en"]) {
     assert.ok((bundle(locale).strengthsSection as Record<string, string>).interviewCta, `${locale}: interviewCta`);
   }
-  // Der Editor hat keinen eigenen Interview-Block und kein Von-Hand-Formular mehr.
   const editorSection = source(join("src", "features", "capability", "StrengthsSection.tsx"));
   assert.doesNotMatch(editorSection, /href="\/profile\/interview"|addStrengthAction|interviewCta/);
 });

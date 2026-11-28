@@ -353,7 +353,7 @@ test("die Seite ist das Stärken-Interview - ohne Einordnung in Bereiche", () =>
   // Beide Einstiege führen hierher, nicht ins Capability-Interview.
   // Es gibt nur noch diese Seite: Liste, Vorschläge und Ergebnisse stehen hier.
   assert.match(page, /<StrengthsSection strengths=\{strengths\} proposals=\{proposals\}/);
-  assert.match(codeOnly("src/app/me/profile/page.tsx"), /href="\/profile\/strengths-interview\?neu=1"/);
+  assert.match(codeOnly("src/app/me/profile/page.tsx"), /"\/profile\/strengths-interview\?neu=1"/);
   for (const locale of ["de", "en"]) {
     const bundle = JSON.parse(read(`messages/${locale}/strengths.json`));
     assert.match(JSON.stringify(bundle), /Capability/, `${locale}: der Unterschied zum Capability-Interview wird nicht erklärt`);

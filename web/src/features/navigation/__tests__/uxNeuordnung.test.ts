@@ -96,11 +96,11 @@ test("Profil: Hero, „Auf einen Blick\", Seitenleiste und Abschnitte als Karten
   // Der Kopf ist die Uebersicht (Konzeptboard 31) und traegt die Marken-Flaeche.
   assert.match(page, /<ProfileOverview/);
   assert.match(overview, /page-section brand-panel/);
-  assert.match(page, /lg:grid-cols-\[15rem_minmax\(0,1fr\)\]/);
-  // Die Seitenleiste ersetzt die Sprungleiste nur am Rechner; darunter bleibt die Leiste zum Schieben.
-  assert.match(page, /className="no-print mt-6 lg:hidden"/);
-  // Reihenfolge (seit 04.11.2026): die Zone „Auf einen Blick", der Uebergang, der Bericht, darin Teil I.
-  const order = ["<ProfileOverview", 'href="#bericht"', 'id="bericht"', 'id="teil-wer"'].map((m) => page.indexOf(m));
+  // SEIT 28.11.2026: keine Seitenleiste und keine Sprungleiste mehr. Unter der Uebersicht
+  // stehen die acht Karten, danach der Weg zum Langbericht und der Bereich "Mehr".
+  assert.doesNotMatch(page, /lg:grid-cols-\[15rem_minmax\(0,1fr\)\]/);
+  assert.doesNotMatch(page, /id="teil-wer"/);
+  const order = ["<ProfileOverview", "<ProfileCards", 'href="#bericht"', 'id="bericht"', "langbericht-cta-title"].map((m) => page.indexOf(m));
   assert.ok(order.every((i) => i > 0) && [...order].sort((a, b) => a - b).join() === order.join(), order.join());
   // Keine Prozente, kein „x von y", keine Wertung - die Uebersicht zeigt Stationen, keinen Fortschritt.
   assert.doesNotMatch(overview, /%|percent|von\s+\d|\bscore\b/i);

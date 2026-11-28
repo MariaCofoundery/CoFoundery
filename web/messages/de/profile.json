@@ -632,14 +632,18 @@
       }
     },
     "report": {
-      "jump": "Weiter zum ausführlichen Bericht",
+      "jump": "Weiter zu Vorhaben und Details",
       "eyebrow": "Ausführlich",
       "title": "Dein Bericht",
       "parts": "in drei Teilen",
       "contents": "Inhalt",
       "appendixLink": "Anhang: wer was sieht, Methodik, frühere Fassungen",
       "appendix": "Anhang",
-      "long": "Als Langbericht lesen"
+      "long": "Als Langbericht lesen",
+      "moreTitle": "Mehr zu deinem Profil",
+      "moreIntro": "Der ausführliche Bericht steht als Langbericht bereit. Hier findest du dein Vorhaben, wer was sieht, Details und frühere Fassungen.",
+      "longTitle": "Der Langbericht",
+      "longText": "Dein Profil als ausführliches Dokument: Kapitel zu Arbeitsweise, Fähigkeiten, Stärken, Werten und Vorhaben, mit Fragen zum Nachdenken. Als PDF speichern geht auf der Seite."
     }
   },
   "welcomeLetter": {

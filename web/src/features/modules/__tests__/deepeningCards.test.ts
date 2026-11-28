@@ -174,24 +174,23 @@ test("der Profilabschnitt eines Core-Moduls kommt aus der Registry", () => {
   assert.equal(profileSectionOf("gibt_es_nicht"), null);
 });
 
-test("die Profilseite haengt die Karten an die richtigen Abschnitte - und nur dort", () => {
+test("die Profilseite haengt die Karten an die richtigen Stellen - und nur dort", () => {
   const page = read("src/app/me/profile/page.tsx");
   const nutzungen = [...page.matchAll(/<ProfileDeepenings[\s\S]*?\/>/g)].map((m) => m[0]);
   assert.equal(nutzungen.length, 2);
 
+  // SEIT 28.11.2026 gibt es keine nummerierten Abschnitte mehr: Die Vertiefungen
+  // der Arbeitsweise stehen im Bereich "Mehr" unter der Faltin-Rollenkarte, die des
+  // Vorhabens im Vorhaben-Abschnitt.
   const stelle = (muster: RegExp) => page.search(muster);
-  const abschnitt = (von: RegExp, bis: RegExp) => page.slice(stelle(von), stelle(bis));
-  const arbeitsweise = abschnitt(/teil\(\s*"arbeitsweise"/, /teil\(\s*"staerken"/);
-  const vorhaben = abschnitt(/teil\(\s*"vorhaben"/, /teil\(\s*"details"/);
-  assert.ok(arbeitsweise.length > 100 && vorhaben.length > 100, "die Abschnitte wurden gefunden");
-  assert.match(arbeitsweise, /<ProfileDeepenings anchorModuleId="workstyle"/);
-  assert.match(vorhaben, /<ProfileDeepenings[\s\S]*anchorModuleId="venture_core"/);
+  const arbeitsweise = nutzungen.find((n) => /anchorModuleId="workstyle"/.test(n));
+  const vorhaben = nutzungen.find((n) => /anchorModuleId="venture_core"/.test(n));
+  assert.ok(arbeitsweise && vorhaben, "beide Nutzungen wurden gefunden");
+  assert.ok(stelle(/<ProfileDeepenings anchorModuleId="workstyle"/) < stelle(/teil\(\s*"vorhaben"/));
+  assert.ok(stelle(/teil\(\s*"vorhaben"/) < stelle(/anchorModuleId="venture_core"/));
   // Der Anker stimmt mit dem Abschnitt ueberein, den die Registry nennt.
   assert.equal(profileSectionOf("workstyle"), "arbeitsweise");
   assert.equal(profileSectionOf("venture_core"), "vorhaben");
-  // Keine globale Sammelsektion: nirgends sonst.
-  const ohne = page.replace(arbeitsweise, "").replace(vorhaben, "");
-  assert.ok(!/<ProfileDeepenings/.test(ohne.replace(/import[^\n]*\n/g, "")));
   // Nicht im Druck.
   assert.doesNotMatch(read("src/app/me/profile/print/page.tsx"), /ProfileDeepenings|features\/modules/);
 });

@@ -112,8 +112,9 @@ test("die vierte Säule zeigt nur Bestätigtes - und keine Geschichten", () => {
   }
   const view = codeOnly("src/features/reporting/FounderProfileDirection.tsx");
   assert.doesNotMatch(view, /quote|evidence|answer/);
-  // Und ein fehlender Teil wird benannt, mit dem Weg dorthin.
-  assert.match(page, /href="\/profile\/direction"/);
+  // Und ein fehlender Teil wird benannt, mit dem Weg dorthin (die Karte
+  // "Richtung" bekommt den Link von der Seite).
+  assert.match(page, /direction: "\/profile\/direction"/);
 });
 
 test("ein fehlender Abschnitt wird benannt, aber nicht mitgedruckt", () => {
@@ -137,9 +138,10 @@ test("ein fehlender Abschnitt wird benannt, aber nicht mitgedruckt", () => {
   // NACHGEZOGEN IN PHASE 10: Der Hinweis fuehrt direkt in den aktuellen Bogen
   // (CURRENT_WORKSTYLE_HREF, "Wie du arbeitest ausfüllen") - nicht mehr ueber
   // /founder-alignment/profil und nie in den frueheren Fragebogen.
-  assert.match(page, /href=\{CURRENT_WORKSTYLE_HREF\}/);
+  // SEIT 28.11.2026 uebergibt die Seite den Weg an die Karte "Arbeitsweise".
+  assert.match(page, /CURRENT_WORKSTYLE_HREF/);
   assert.doesNotMatch(page, /href="\/me\/base"|href="\/founder-alignment\/profil"/);
-  assert.match(page, /href="\/profile\/interview"/);
+  assert.match(page, /capability: "\/profile\?step=areas"/);
 });
 
 test("die Seite ist die eigene und gibt nichts frei", () => {
@@ -232,21 +234,20 @@ test("das Ergebnis sagt, was es ist - und wird mitgedruckt", () => {
 });
 
 test("die Arbeitsweise steht auch im Gesamtbild - aber ohne den Deutungshinweis", () => {
-  // NACHGETRAGEN AM 24.09.2026. Auf die Frage "wo sehe ich das mit den Soft
-  // Skills" war die Antwort: auf der Profilseite, aber nicht im Gesamtbild.
-  // Das war inkonsequent - das Gesamtbild ist die Seite, die man weitergibt.
-  const page = codeOnly(PAGE);
-  assert.match(page, /<FounderProfileStrengths/);
+  // NACHGETRAGEN AM 24.09.2026; SEIT 28.11.2026 zeigt die Profilseite die
+  // Staerken als Karte, die weitergegebene Fassung (Druck) bleibt bei der Ansicht.
+  assert.match(codeOnly(DRUCK), /<FounderProfileStrengths/);
   assert.match(codeOnly(MODELL), /getPersonStrengths/);
 
   const view = codeOnly("src/features/reporting/FounderProfileStrengths.tsx");
   // Beide Blicke stehen da - das ist der Ertrag des Perspektivwechsels.
   assert.match(view, /selfFrequency/);
   assert.match(view, /reflectedFrequency/);
-  // Der Hinweis auf den Unterschied NICHT: Auf der eigenen Profilseite ist er
-  // eine Einladung zum Nachdenken; in einer weitergegebenen Fassung läse sich
-  // derselbe Satz wie ein Befund über einen Menschen.
+  // Der Hinweis auf den Unterschied NICHT: in einer weitergegebenen Fassung
+  // läse sich derselbe Satz wie ein Befund über einen Menschen. Auch die
+  // Karte auf der Profilseite fuehrt ihn nicht.
   assert.doesNotMatch(view, /strengthGap|others_see_more|others_see_less/);
+  assert.doesNotMatch(codeOnly("src/features/profile/ProfileCards.tsx"), /strengthGap|others_see_more|others_see_less/);
 });
 
 // ---------------------------------------------------------------------------
@@ -266,53 +267,42 @@ const COVERAGE_VIEW = "src/features/reporting/CoverageMap.tsx";
 const COVERAGE_DATA = "src/features/reporting/founderProfileCoverage.ts";
 const REPORT_PAGE = "src/features/reporting/IndividualReportPageContent.tsx";
 
-test("die Seite steht in drei Teilen und sieben Abschnitten", () => {
+test("die Seite steht in acht Karten und zwei Abschnitten", () => {
   const page = codeOnly(PAGE);
+  const cards = codeOnly("src/features/profile/ProfileCards.tsx");
 
-  // UMGEBAUT IN PHASE 1 (PROFIL), 17.10.2026. Vorher neun Abschnitte; unter
-  // "Was du mitbringst" lagen vier fuer EINE Frage, dazu eine Zaehlkarte.
-  assert.equal([...page.matchAll(/<ProfilePart/g)].length, 3);
-
-  // Die Abschnitte stehen einmal als Daten. Der Sprungbalken oben und die
-  // Ueberschriften darunter duerfen nicht auseinanderlaufen.
+  // UMGEBAUT AM 28.11.2026: Keine "Teile" und keine nummerierten Abschnitte
+  // mehr. Oben acht Karten, darunter nur noch Vorhaben und Details.
+  assert.equal([...page.matchAll(/<ProfilePart/g)].length, 0, "Teile sind zurueck");
+  assert.doesNotMatch(page, /sections\.(part|teil)/);
   const ids = [...page.matchAll(/id: "([a-z-]+)", title: t\("(?:sections|venture)\.\w+"\)/g)].map(
     (treffer) => treffer[1],
   );
-  // Seit 04.11.2026 in der Reihenfolge des Berichts: I Arbeitsweise, II Bereiche, Staerken,
-  // Hintergrund, III Vorhaben und Antrieb, dann der Anhang.
-  assert.deepEqual(ids, [
-    "arbeitsweise",
-    "mitbringst",
-    "staerken",
-    "hintergrund",
-    "vorhaben",
-    "antrieb",
-    "details",
-  ]);
-  // Phase 1.1: „So willst du gründen" statt der Teamkarten-Liste.
-  assert.match(page, /\{ id: "vorhaben", title: t\("venture\.title"\) \}/);
-  assert.match(page, /sections\.filter\(\(section\) => zeigt\[section\.id\]\)/);
+  assert.deepEqual(ids, ["vorhaben", "details"]);
+  assert.match(page, /<ProfileCards/);
 
-  // Je Teil eine Farbe, und keine davon ist eine Bedeutungsfarbe. Das Vorhaben
-  // gehoert seit 04.11.2026 zu Teil III; die Details stehen im Anhang, neutral.
-  // `onBrand` ist keine Saeulenfarbe, sondern die Gestalt des Kopfes (Ueber dich).
-  const tones = [...page.matchAll(/tone="(\w+)"/g)].map((treffer) => treffer[1]).filter((ton) => ton !== "onBrand");
-  assert.deepEqual([...new Set(tones)].sort(), ["emerald", "indigo", "violet"]);
-  assert.match(page, /"vorhaben",\s*"violet"/);
-  assert.match(page, /"details",\s*"slate"/);
+  // Die Karten: eine je Bereich, je mit eigener Farbe, und keine davon ist
+  // eine Bedeutungsfarbe (kein Rot/Gruen als Urteil).
+  for (const bereich of ["work", "strengths", "capability", "venture", "direction", "values", "background", "short"]) {
+    assert.match(cards, new RegExp(`t\\("${bereich}\\.title"\\)`), `Karte ${bereich} fehlt`);
+  }
+  const css = source("src/features/profile/profile-cards.css");
+  assert.doesNotMatch(css, /(?:^|[^-\w])(?:red|#ef4444|#dc2626)\b/i, "eine Warnfarbe in den Karten");
 });
 
 test("kein Abschnitt hat zwei Aufklapper ineinander", () => {
   // Zwei verschachtelte Ebenen haetten dasselbe Problem wie vorher die
   // dreizehn weissen Kaesten: Man sieht nicht, was offen ist, und klappt am
   // Ende alles auf.
-  const page = codeOnly(PAGE);
-  let tiefe = 0;
-  for (const treffer of page.matchAll(/<ProfileDetails|<\/ProfileDetails>/g)) {
-    tiefe += treffer[0].startsWith("</") ? -1 : 1;
-    assert.ok(tiefe <= 1, "ein Aufklapper steckt in einem anderen");
+  for (const datei of [PAGE, "src/features/profile/ProfileCards.tsx"]) {
+    const code = codeOnly(datei);
+    let tiefe = 0;
+    for (const treffer of code.matchAll(/<ProfileDetails|<\/ProfileDetails>|<details|<\/details>/g)) {
+      tiefe += treffer[0].startsWith("</") ? -1 : 1;
+      assert.ok(tiefe <= 1, `${datei}: ein Aufklapper steckt in einem anderen`);
+    }
+    assert.equal(tiefe, 0, `${datei}: ein Aufklapper ist nicht geschlossen`);
   }
-  assert.equal(tiefe, 0, "ein Aufklapper ist nicht geschlossen");
 });
 
 test("die sechs Abfragen fuer den Stand laufen nebeneinander", () => {
@@ -414,17 +404,14 @@ test("die Ausfuehrungen sind eingeklappt, die Zusammenfassung nicht", () => {
 test("die Capability Map steht offen, die Zaehlkarte nur noch unter Details", () => {
   const page = codeOnly(PAGE);
 
-  // PHASE 1 (PROFIL): „Was du mitbringst" zeigt je Bereich Erfahrung und
-  // Rolle - offen. Die Deckungskarte („x von y Bereichen") war eine Zaehlung
-  // und steht jetzt eingeklappt unter „Details & Methodik".
-  const map = page.indexOf("<CapabilityMap");
+  // SEIT 28.11.2026 zeigt die Karte "Was du mitbringst" die Capability Map
+  // (ProfileCards). Die Deckungskarte („x von y Bereichen") war eine Zaehlung
+  // und steht eingeklappt unter „Details & Methodik".
+  assert.match(codeOnly("src/features/profile/ProfileCards.tsx"), /capabilityMap/);
   const coverage = page.indexOf("<CoverageMap");
-  assert.ok(map > 0, "die Capability Map fehlt");
-  assert.ok(coverage > map, "die Zaehlkarte steht vor der Capability Map");
-  assert.ok(page.lastIndexOf("<ProfileDetails", coverage) > map, "die Zaehlkarte steht nicht eingeklappt");
+  assert.ok(coverage > 0, "die Zaehlkarte fehlt");
+  assert.ok(page.lastIndexOf("<ProfileDetails", coverage) > 0, "die Zaehlkarte steht nicht eingeklappt");
   assert.ok(coverage > page.search(/\{teil\(\s*"details",/), "die Zaehlkarte steht nicht unter Details & Methodik");
-  // Ein Zaehlsatz bleibt - dezent, unter der Karte.
-  assert.match(page, /t\("bring\.counts", \{/);
 
   // Die Rollen nach Faltin bleiben - eingeklappt, als Teamfrage.
   assert.match(page, /<ProfileDetails summary=\{t\("bring\.rolesSummary"\)\}/);
