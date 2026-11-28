@@ -51,7 +51,13 @@
       "revoked": "This invitation was withdrawn.",
       "unverified": "Please confirm your email address first. Then you can accept the invitation.",
       "self": "This invitation comes from you and cannot be accepted."
-    }
+    },
+    "validFor": "Valid for",
+    "days": "{count} days",
+    "validUntil": "Valid until {date}",
+    "expired": "Expired on {date}. The advisor sees nothing until you extend it.",
+    "noExpiry": "No end date, valid until you withdraw it",
+    "extend": "Extend by 30 days"
   },
   "teamReview": {
     "title": "Being looked at together",

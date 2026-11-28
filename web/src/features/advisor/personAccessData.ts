@@ -47,6 +47,8 @@ export type PersonAccessGrant = {
   status: "requested" | "active" | "declined" | "revoked";
   requestNote: string | null;
   approvedAt: string | null;
+  /** Bis wann der Zugang gilt; ohne Datum gilt er bis zum Widerruf (ältere Zugänge). */
+  expiresAt: string | null;
 };
 
 export type AccessRequesterOrg = {
@@ -92,6 +94,7 @@ type RequestRow = {
   status: PersonAccessGrant["status"];
   request_note: string | null;
   approved_at: string | null;
+  expires_at: string | null;
 };
 
 /**
@@ -143,6 +146,7 @@ export async function getPersonAccessRequesters(
       status: row.status,
       requestNote: row.request_note,
       approvedAt: row.approved_at,
+      expiresAt: row.expires_at,
     };
 
     if (row.status === "requested") existing.requested.push(grant);

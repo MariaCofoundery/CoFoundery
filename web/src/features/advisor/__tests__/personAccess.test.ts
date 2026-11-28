@@ -703,3 +703,21 @@ test("keine Aufzeichnung überlebt eine Kontolöschung", () => {
   assert.match(migration, /function public\.delete_team_review_when_member_leaves/);
   assert.match(migration, /after delete on public\.advisor_team_review_members/);
 });
+
+test("Zustimmen geht mit Frist, Verlängern nur über die Datenbankfunktion, Frist steht in der Anzeige", () => {
+  const actions = codeOnly(ACTIONS);
+  // Zustimmen: Frist und Wortlaut-Stand gehen mit; nur die erlaubten Fristen, Standard 30 Tage.
+  assert.match(actions, /rpc\("approve_advisor_person_access"/);
+  assert.match(actions, /p_valid_days/);
+  assert.match(actions, /p_text_version/);
+  assert.match(actions, /ALLOWED_DAYS = \[30, 90, 180, 365\]/);
+  assert.match(actions, /: 30;/);
+  // Verlängern: ebenfalls nur über die Funktion, die prüft, dass es die Person selbst ist.
+  assert.match(actions, /rpc\("set_advisor_person_access_period"/);
+  assert.doesNotMatch(actions, /\.update\(|\.insert\(|status:/);
+  // Die Anzeige nennt das Ablaufdatum in Berliner Zeit und bietet Verlängern neben Zurücknehmen an.
+  const view = codeOnly(VIEW);
+  assert.match(view, /Europe\/Berlin/);
+  assert.match(view, /extendPersonAccessAction/);
+  assert.match(view, /name="validDays"/);
+});

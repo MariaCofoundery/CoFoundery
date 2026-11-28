@@ -1,7 +1,8 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   approvePersonAccessAction,
   declinePersonAccessAction,
+  extendPersonAccessAction,
   revokePersonAccessAction,
 } from "@/features/advisor/personAccessActions";
 import type { AccessRequester } from "@/features/advisor/personAccessData";
@@ -40,7 +41,24 @@ import { SubmitButton } from "@/features/ui/SubmitButton";
  */
 export async function PersonAccessSection({ requesters }: { requesters: AccessRequester[] }) {
   const t = await getTranslations("account.personAccess");
+  const locale = await getLocale();
   if (requesters.length === 0) return null;
+  // Server läuft in UTC: Datum immer in Berliner Zeit.
+  const day = (iso: string) =>
+    new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" }).format(new Date(iso));
+  const now = Date.now();
+  const daysSelect = (
+    <label className="flex items-center gap-2 text-sm text-slate-700">
+      <span>{t("validFor")}</span>
+      <select name="validDays" defaultValue="30" className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm">
+        {[30, 90, 180, 365].map((d) => (
+          <option key={d} value={d}>
+            {t("days", { count: d })}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 
   return (
     <section
@@ -136,8 +154,9 @@ export async function PersonAccessSection({ requesters }: { requesters: AccessRe
                           </blockquote>
                         ) : null}
                         <div className="mt-2 flex flex-wrap gap-2">
-                          <form action={approvePersonAccessAction}>
+                          <form action={approvePersonAccessAction} className="flex flex-wrap items-center gap-2">
                             <input type="hidden" name="grantId" value={grant.id} />
+                            {daysSelect}
                             <SubmitButton
                               label={t("approve")}
                               pendingLabel={t("pending")}
@@ -180,7 +199,26 @@ export async function PersonAccessSection({ requesters }: { requesters: AccessRe
                           <span className="mt-0.5 block text-xs text-slate-500">
                             {t(`scopeHints.${grant.scope}`)}
                           </span>
+                          <span className="mt-0.5 block text-xs text-slate-600">
+                            {!grant.expiresAt
+                              ? t("noExpiry")
+                              : new Date(grant.expiresAt).getTime() <= now
+                                ? t("expired", { date: day(grant.expiresAt) })
+                                : t("validUntil", { date: day(grant.expiresAt) })}
+                          </span>
                         </span>
+                        <div className="flex flex-wrap gap-2">
+                        {grant.expiresAt ? (
+                          <form action={extendPersonAccessAction}>
+                            <input type="hidden" name="grantId" value={grant.id} />
+                            <input type="hidden" name="validDays" value="30" />
+                            <SubmitButton
+                              label={t("extend")}
+                              pendingLabel={t("pending")}
+                              className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+                            />
+                          </form>
+                        ) : null}
                         <form action={revokePersonAccessAction}>
                           <input type="hidden" name="grantId" value={grant.id} />
                           <SubmitButton
@@ -189,6 +227,7 @@ export async function PersonAccessSection({ requesters }: { requesters: AccessRe
                             className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
                           />
                         </form>
+                        </div>
                       </li>
                     ))}
                   </ul>

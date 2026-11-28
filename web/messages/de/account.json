@@ -51,7 +51,13 @@
       "revoked": "Diese Einladung wurde zurückgenommen.",
       "unverified": "Bitte bestätige zuerst deine E-Mail-Adresse. Danach kannst du die Einladung annehmen.",
       "self": "Diese Einladung stammt von dir selbst und lässt sich nicht annehmen."
-    }
+    },
+    "validFor": "Gilt für",
+    "days": "{count} Tage",
+    "validUntil": "Gilt bis {date}",
+    "expired": "Abgelaufen am {date}. Der Advisor sieht nichts mehr, bis du verlängerst.",
+    "noExpiry": "Ohne Ablaufdatum, gilt bis du es zurücknimmst",
+    "extend": "Um 30 Tage verlängern"
   },
   "teamReview": {
     "title": "Gemeinsam angesehen werden",
