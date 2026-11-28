@@ -52,11 +52,16 @@ export function TeamWorkstyleReport({
   locale = "de",
   canDiscuss = false,
   full = false,
+  startupType = null,
+  typeHref,
 }: {
   team: ProductTeam;
   locale?: AppLocale;
   canDiscuss?: boolean;
   full?: boolean;
+  /** Art des Vorhabens fuer die Kernbereiche in der Komponenten-Aufstellung (nur eine Ansicht, nichts wird gespeichert). */
+  startupType?: string | null;
+  typeHref?: (id: string | null) => string;
 }) {
   const setupCopy = locale === "en" ? setupEn : setupDe;
   if (!validProductTeam(input))
@@ -185,7 +190,7 @@ export function TeamWorkstyleReport({
             label: reportText(locale, "Verantwortung", "Responsibilities"),
             children: (
               <>
-      <ComponentMatrix locale={locale} people={team.people} areas={team.taxonomy.areas} />
+      <ComponentMatrix locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} />
 
               </>
             ),

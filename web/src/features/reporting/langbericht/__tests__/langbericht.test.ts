@@ -32,10 +32,13 @@ test("Fragen zum Nachdenken: zwei je Bereich in beiden Sprachen, ohne Richtung v
   assert.doesNotMatch(english, /[äöüß]|\b(?:oder|noch|wird|nicht|und|du|dein)\b/);
 });
 
-test("Kapitel: Deckblatt, neun Kapitel mit Sprungmarken, Anhang, eine Seite je Arbeitsweise-Bereich", () => {
+test("Kapitel: Deckblatt, zehn Kapitel mit Sprungmarken, Anhang, eine Seite je Arbeitsweise-Bereich", () => {
   const report = codeOnly(REPORT);
-  for (const id of ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"]) assert.match(report, new RegExp(`id="${id}"`));
+  for (const id of ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10"]) assert.match(report, new RegExp(`id="${id}"`));
   assert.match(report, /lb-cover/);
+  // KI im Startup: nach Stufe sortiert, ausdrücklich als ungeprüfte Einschätzung.
+  assert.match(report, /AI_LEVEL\[row\.areaId\]/);
+  assert.match(report, /noch nicht von Fachleuten geprüft/);
   assert.match(report, /narratives\.map\(\(\{ area, narrative \}, index\)/);
   assert.match(report, /REFLECTION\[locale === "en" \? "en" : "de"\]/);
   assert.match(report, /<WorkstyleScale/);

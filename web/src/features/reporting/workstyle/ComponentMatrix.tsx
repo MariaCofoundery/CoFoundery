@@ -6,6 +6,8 @@ const labels = (locale: AppLocale) => locale === "en" ? enCopy : deCopy;
 const text = (locale: AppLocale, de: string, en: string) => locale === "en" ? en : de;
 import { componentRows, COMPONENT_LABELS, type CapabilityPerson, type ComponentState } from "@/features/reporting/workstyle/componentsModel";
 import "@/features/reporting/workstyle/report.css";
+import Link from "next/link";
+import { AI_LEVEL, STARTUP_TYPES, startupTypeById, type AiLevel } from "@/features/capability/areaAssessments";
 import type { CapabilityArea } from "@/features/capability/capabilityTypes";
 
 const areaName = (key: string, locale: AppLocale) =>
@@ -63,6 +65,12 @@ const STATE_EN: Record<ComponentState, string> = {
   SINGLE_POINT_OF_FAILURE: "Only one person wants to take responsibility inside",
   INSUFFICIENT_DATA: "Not everyone has entered or shared this",
 };
+const AI_CHIP: Record<AiLevel, { de: string; en: string }> = {
+  takeover: { de: "KI übernimmt vieles", en: "AI takes over much" },
+  support: { de: "KI unterstützt", en: "AI supports" },
+  human: { de: "Mensch bleibt zentral", en: "People stay central" },
+};
+
 /** Was zuerst gesagt wird, wenn mehrere Aussagen zutreffen. */
 const STATE_ORDER: ComponentState[] = ["OPEN_INTERNAL", "SINGLE_POINT_OF_FAILURE", "MULTI_COVERED", "INTERNALLY_COVERED", "GROWTH_AREA", "EXTERNAL_COMPONENT", "DEPENDS", "INSUFFICIENT_DATA"];
 
@@ -95,19 +103,24 @@ function Chip({ children, tone = "neutral" }: { children: React.ReactNode; tone?
   return <span className={`ws-chip rp-cm-chip ${tone === "accent" ? "rp-cm-chip-accent" : ""}`}>{children}</span>;
 }
 
-function AreaBlock({ row, locale }: { row: Row; locale: AppLocale }) {
+function AreaBlock({ row, locale, core = false }: { row: Row; locale: AppLocale; core?: boolean }) {
   const withEntry = row.cells.filter((c) => c.entry);
   const without = row.cells.filter((c) => !c.entry).map((c) => c.name);
   const source = SOURCING_CHIP[row.sourcing as string] ?? null;
   const state = STATE_ORDER.find((entry) => row.states.includes(entry)) ?? null;
   const ways = waysFor(row.sourcing as string, locale);
+  const ai = AI_LEVEL[row.area.area_id] ?? null;
   return (
     <article className="ws-text-card rp-cm-card">
       <div className="rp-cm-top">
         <p className="rp-cm-fam">{familyName(row.area.family_id, locale)}</p>
-        {source ? <span className={`rp-cm-src rp-cm-${source.tone}`}>{locale === "en" ? source.en : source.de}</span> : null}
+        <span className="rp-cm-badges">
+          {core ? <span className="rp-cm-core">{text(locale, "Kernbereich", "Core area")}</span> : null}
+          {source ? <span className={`rp-cm-src rp-cm-${source.tone}`}>{locale === "en" ? source.en : source.de}</span> : null}
+        </span>
       </div>
       <h4 className="rp-cm-title">{areaName(row.area.area_id, locale)}</h4>
+      {ai ? <p className="rp-cm-ailine"><span className={`rp-cm-ai rp-cm-ai-${ai}`}>{locale === "en" ? AI_CHIP[ai].en : AI_CHIP[ai].de}</span></p> : null}
       {state ? <p className="rp-cm-state">{locale === "en" ? STATE_EN[state] : COMPONENT_LABELS[state]}</p> : null}
       <ul className="rp-cm-people">
         {withEntry.map((c) => {
@@ -166,12 +179,20 @@ export function ComponentMatrix({
   areas,
   heading = true,
   locale = "de",
+  startupType = null,
+  typeHref,
 }: {
   people: CapabilityPerson[];
   areas: CapabilityArea[];
   heading?: boolean;
   locale?: AppLocale;
+  /** Art des Vorhabens (software, consumer, hardware, service, platform): markiert Kernbereiche. Nur eine Ansicht, nichts wird gespeichert. */
+  startupType?: string | null;
+  /** Adresse fuer die Auswahl der Art; ohne sie gibt es keine Auswahl. */
+  typeHref?: (id: string | null) => string;
 }) {
+  const type = startupTypeById(startupType);
+  const coreIds = new Set<string>(type?.core ?? []);
   const allRows = componentRows(people, areas);
   const rows = allRows.filter((r) => r.cells.some((c) => c.entry));
   const open = rows.filter((r) => r.states.includes("OPEN_INTERNAL") || r.states.includes("MULTI_COVERED") ||
@@ -182,6 +203,7 @@ export function ComponentMatrix({
   const further = rows.filter((r) => !relevant.includes(r));
   const families = (list: Row[]) => [...new Set(list.map((r) => r.area.family_id))].flatMap((f) => list.filter((r) => r.area.family_id === f));
   const empty = allRows.length - rows.length;
+  const unknownCore = type ? allRows.filter((r) => coreIds.has(r.area.area_id) && !r.cells.some((c) => c.entry)).map((r) => areaName(r.area.area_id, locale)) : [];
   return (
     <section className="rp-cm space-y-6" id="komponenten" aria-labelledby={heading ? "ws-components-title" : undefined}>
       <div>
@@ -203,6 +225,32 @@ export function ComponentMatrix({
             "Der Gedanke, Teile eines Startups als fertige Komponenten einzubinden, geht auf Günter Faltin zurück (Kopf schlägt Kapital). Die Einordnung der einzelnen Bereiche ist unsere, redaktionell und je Bereich, nicht je Person.",
             "The idea of bringing parts of a startup in as ready-made components goes back to Prof. Faltin's work on entrepreneurial design. The classification of each area is ours: editorial, per area, not per person.")}
         </p>
+        <p className="rp-cm-fine">
+          {text(locale,
+            "Die KI-Einstufung je Bereich ist eine redaktionelle Einschätzung (Fassung 1, Stand November 2026, noch nicht von Fachleuten geprüft). Sie ist ein Anlass zum Gespräch, kein Messwert und löst nie von selbst etwas aus.",
+            "The AI rating per area is an editorial assessment (version 1, November 2026, not yet reviewed by experts). It is a prompt for a conversation, not a measurement, and never triggers anything by itself.")}
+        </p>
+        {typeHref ? (
+          <nav className="rp-cm-types ws-no-print" aria-label={text(locale, "Art des Vorhabens", "Type of venture")}>
+            <span className="rp-cm-types-label">{text(locale, "Art des Vorhabens", "Type of venture")}</span>
+            <Link href={typeHref(null)} scroll={false} className={`rp-cm-type ${type ? "" : "rp-cm-type-on"}`} aria-current={type ? undefined : "true"}>
+              {text(locale, "Keine Angabe", "Not specified")}
+            </Link>
+            {STARTUP_TYPES.map((entry) => (
+              <Link key={entry.id} href={typeHref(entry.id)} scroll={false} className={`rp-cm-type ${type?.id === entry.id ? "rp-cm-type-on" : ""}`} aria-current={type?.id === entry.id ? "true" : undefined}>
+                {locale === "en" ? entry.en : entry.de}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+        {type ? (
+          <p className="rp-cm-fine">
+            {text(locale, `Kernbereiche bei „${type.de}“ sind Vorschläge, welche Bereiche für diese Art von Vorhaben typischerweise zum Kern gehören.`, `Core areas for “${type.en}” are suggestions of which areas typically belong to the core of this type of venture.`)}
+            {unknownCore.length > 0
+              ? " " + text(locale, `Zu diesen Kernbereichen hat bisher niemand etwas angegeben: ${unknownCore.join(", ")}. Das heißt nicht, dass etwas fehlt, es ist unbekannt.`, `Nobody has entered anything for these core areas yet: ${unknownCore.join(", ")}. That does not mean anything is missing; it is unknown.`)
+              : ""}
+          </p>
+        ) : null}
       </div>
       {rows.length === 0 ? (
         <p className="text-sm">{text(locale, "Es sind noch keine Angaben zu Fähigkeiten sichtbar.", "No skills entries are visible yet.")}</p>
@@ -237,7 +285,7 @@ export function ComponentMatrix({
               <h3 className="text-lg font-semibold text-slate-950">{text(locale, "Wer was mitbringt", "What each person brings")}</h3>
               <div className="rp-cm-grid mt-3">
                 {families(relevant).map((row) => (
-                  <AreaBlock key={row.area.area_id} row={row} locale={locale} />
+                  <AreaBlock key={row.area.area_id} row={row} locale={locale} core={coreIds.has(row.area.area_id)} />
                 ))}
               </div>
             </div>
@@ -250,7 +298,7 @@ export function ComponentMatrix({
               </summary>
               <div className="rp-cm-grid mt-4">
                 {families(further).map((row) => (
-                  <AreaBlock key={row.area.area_id} row={row} locale={locale} />
+                  <AreaBlock key={row.area.area_id} row={row} locale={locale} core={coreIds.has(row.area.area_id)} />
                 ))}
               </div>
             </details>

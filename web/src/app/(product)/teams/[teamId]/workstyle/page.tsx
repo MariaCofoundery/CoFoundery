@@ -29,7 +29,7 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ teamId: string }>;
-  searchParams: Promise<{ snapshot?: string; error?: string; ansicht?: string; teamfreigabe?: string }>;
+  searchParams: Promise<{ snapshot?: string; error?: string; ansicht?: string; teamfreigabe?: string; art?: string }>;
 }) {
   const { teamId } = await params;
   const query = await searchParams;
@@ -167,7 +167,21 @@ export default async function Page({
           </section>
         ) : (
           <>
-            <TeamWorkstyleReport locale={locale} team={team} canDiscuss={Boolean(membership)} full={full} />
+            <TeamWorkstyleReport locale={locale}
+              team={team}
+              canDiscuss={Boolean(membership)}
+              full={full}
+              startupType={query.art ?? null}
+              typeHref={(id) => {
+                // Die Auswahl ist nur eine Ansicht (Adressparameter): sie springt zurueck in die Aufstellung, nichts wird gespeichert.
+                const params = new URLSearchParams();
+                if (query.snapshot) params.set("snapshot", query.snapshot);
+                if (full) params.set("ansicht", "ausfuehrlich");
+                if (id) params.set("art", id);
+                const qs = params.toString();
+                return `/teams/${teamId}/workstyle${qs ? `?${qs}` : ""}#komponenten`;
+              }}
+            />
             {/* Schneller Moment: nach dem Teamvergleich - nur fuer Mitglieder, einmal je Konto. */}
             {membership ? <FeedbackMoment moment="team_workstyle" /> : null}
           </>

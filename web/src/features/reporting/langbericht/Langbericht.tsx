@@ -6,6 +6,7 @@ import { DIRECTION_FACETS } from "@/features/direction/directionInterviewGuide";
 import type { DirectionStatement } from "@/features/direction/directionStatementData";
 import { alignmentDisplayText } from "@/features/instruments/align/display";
 import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
+import { AI_LEVEL, type AiLevel } from "@/features/capability/areaAssessments";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import type { CapabilityMap } from "@/features/reporting/capabilityMapModel";
 import { REFLECTION } from "@/features/reporting/langbericht/copy";
@@ -75,6 +76,12 @@ export async function Langbericht(props: LangberichtProps) {
   const dateLabel = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Europe/Berlin" }).format(new Date(value));
   const nameOf = (key: string) => areas.find((area) => area.key === key)?.team ?? key;
 
+  const byAi = (level: AiLevel) => rows.filter((row) => AI_LEVEL[row.areaId] === level).map((row) => props.areaLabel(row.areaId));
+  const aiGroups: { level: AiLevel; title: string; text: string; areas: string[] }[] = [
+    { level: "takeover", title: r("KI übernimmt vieles", "AI takes over much"), text: r("Wiederkehrende, regelbasierte Arbeit mit klaren Eingaben und digitalem Ergebnis. Ihr prüft Stichproben und entscheidet Ausnahmen.", "Recurring, rule-based work with clear inputs and a digital result. You check samples and decide exceptions."), areas: byAi("takeover") },
+    { level: "support", title: r("KI unterstützt", "AI supports"), text: r("Die Maschine bereitet vor, entwirft und wertet aus. Ihr entscheidet und verantwortet das Ergebnis.", "The machine prepares, drafts and analyses. You decide and answer for the result."), areas: byAi("support") },
+    { level: "human", title: r("Mensch bleibt zentral", "People stay central"), text: r("Beziehung, Urteil, Verantwortung oder körperliche Arbeit. KI kann sparren, aber nicht tragen.", "Relationships, judgement, responsibility or physical work. AI can be a sparring partner, but it cannot carry it."), areas: byAi("human") },
+  ];
   const consistent = narratives.filter(({ narrative }) => narrative.pattern.kind === "direction").map(({ area }) => nameOf(area.key));
   const mixed = narratives.filter(({ narrative }) => narrative.pattern.kind === "mixed").map(({ area }) => nameOf(area.key));
   const list = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
@@ -87,8 +94,9 @@ export async function Langbericht(props: LangberichtProps) {
     ["5", "s5", r("Deine Stärken", "Your strengths")],
     ["6", "s6", r("Werte und Antrieb", "Values and drive")],
     ["7", "s7", r("So willst du gründen", "How you want to found")],
-    ["8", "s8", r("Für dein Team", "For your team")],
-    ["9", "s9", r("Nächste Schritte", "Next steps")],
+    ["8", "s8", r("KI im Startup", "AI in a startup")],
+    ["9", "s9", r("Für dein Team", "For your team")],
+    ["10", "s10", r("Nächste Schritte", "Next steps")],
   ];
 
   return (
@@ -394,9 +402,51 @@ export async function Langbericht(props: LangberichtProps) {
         )}
       </section>
 
-      {/* 8 FUER DEIN TEAM */}
-      <section className="lb-page lb-s" id="s8">
+      {/* 8 KI IM STARTUP */}
+      <section className="lb-page lb-f" id="s8">
         <p className="lb-kick">{r("Kapitel 8", "Chapter 8")}</p>
+        <h2>{r("KI im Startup", "AI in a startup")}</h2>
+        <p className="lb-lead">
+          {r(
+            "Wir leben in 2026: Immer mehr Abläufe lassen sich mit KI übernehmen oder gestalten. Das verändert, was du selbst können musst und was du automatisieren kannst. Hier siehst du deine Bereiche nach dem, was Maschinen heute übernehmen können.",
+            "We live in 2026: more and more processes can be taken over or shaped with AI. That changes what you have to be able to do yourself and what you can automate. Here you see your areas by what machines can take over today.",
+          )}
+        </p>
+        {rows.length ? (
+          <div className="lb-famgrid">
+            {aiGroups.map((group) => (
+              <div className="lb-fam" key={group.level}>
+                <h3>{group.title}</h3>
+                <p className="lb-muted">{group.text}</p>
+                {group.areas.length ? (
+                  <ul className="lb-chips">
+                    {group.areas.map((area) => (
+                      <li className="lb-chip" key={area}>
+                        {area}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="lb-muted">{r("Keiner deiner Bereiche.", "None of your areas.")}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="lb-body">{r("Sobald du Fähigkeitsbereiche beschrieben hast, siehst du sie hier nach KI-Stufe.", "Once you have described skill areas, you will see them here by AI level.")}</p>
+        )}
+        <div className="lb-callout">
+          <b>{r("Wie du das liest", "How to read this")}</b>
+          {r(
+            "Die Einstufung ist eine redaktionelle Einschätzung (Fassung 1, Stand November 2026, noch nicht von Fachleuten geprüft), kein Messwert und kein Versprechen. Sie ist ein Anlass zum Gespräch: Was davon wollt ihr früh an Werkzeuge geben, und wo bleibt ihr bewusst selbst dran? Sie löst nie von selbst etwas aus. In der KI-Checkliste eures Teams haltet ihr Werkzeuge und Abläufe fest.",
+            "The rating is an editorial assessment (version 1, November 2026, not yet reviewed by experts), not a measurement and not a promise. It is a prompt for a conversation: what do you want to hand to tools early, and where do you deliberately stay involved? It never triggers anything by itself. Your team's AI checklist is where you record tools and processes.",
+          )}
+        </div>
+      </section>
+
+      {/* 9 FUER DEIN TEAM */}
+      <section className="lb-page lb-s" id="s9">
+        <p className="lb-kick">{r("Kapitel 9", "Chapter 9")}</p>
         <h2>{r("Für dein Team", "For your team")}</h2>
         <p className="lb-lead">
           {r(
@@ -413,9 +463,9 @@ export async function Langbericht(props: LangberichtProps) {
         </div>
       </section>
 
-      {/* 9 NAECHSTE SCHRITTE */}
-      <section className="lb-page" id="s9">
-        <p className="lb-kick">{r("Kapitel 9", "Chapter 9")}</p>
+      {/* 10 NAECHSTE SCHRITTE */}
+      <section className="lb-page" id="s10">
+        <p className="lb-kick">{r("Kapitel 10", "Chapter 10")}</p>
         <h2>{r("Nächste Schritte", "Next steps")}</h2>
         <ul className="lb-list">
           <li>

@@ -34,3 +34,18 @@ test("Mögliche Wege: je Einordnung drei Vorschläge zum Besprechen, zukaufen he
   // Englisch ohne deutsche Wörter und ohne Umlaute im Namen (der Lokalisierungstest prüft das beim Rendern).
   assert.match(matrix, /Prof\. Faltin's work on entrepreneurial design/);
 });
+
+test("KI-Chip und Art des Vorhabens: ungeprüfte Fassung 1, nur eine Ansicht, ein Bereich ohne Angabe bleibt unbekannt", () => {
+  assert.match(matrix, /AI_LEVEL\[row\.area\.area_id\]/);
+  assert.match(matrix, /Fassung 1, Stand November 2026, noch nicht von Fachleuten geprüft/);
+  assert.match(matrix, /löst nie von selbst etwas aus/);
+  // Die Auswahl ist ein Adressparameter, keine gespeicherte Angabe; ohne Adresse gibt es keine Auswahl.
+  assert.match(matrix, /typeHref \? \(/);
+  assert.match(matrix, /startupTypeById\(startupType\)/);
+  // Kernbereiche ohne Angabe: "unbekannt", nie "Lücke".
+  assert.match(matrix, /Das heißt nicht, dass etwas fehlt, es ist unbekannt/);
+  assert.match(matrix, /Core area|Kernbereich/);
+  const page = readFileSync("src/app/(product)/teams/[teamId]/workstyle/page.tsx", "utf8");
+  assert.match(page, /startupType=\{query\.art \?\? null\}/);
+  assert.match(page, /params\.set\("art", id\)/);
+});
