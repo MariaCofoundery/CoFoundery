@@ -394,3 +394,35 @@
   .rp-tile-more > summary { display: none; }
   .rp-how > summary { display: none; }
 }
+
+/* Faehigkeiten & Verantwortung im Teambericht (Komponenten-Aufstellung, 11/2026): Einordnung, Zustand in Worten, "Moegliche Wege". */
+.rp-cm { --cm-in: #e11d48; --cm-in-t: #fde6ec; --cm-co: #059669; --cm-co-t: #e3f6ee; --cm-de: #b45309; --cm-de-t: #fdf1dc; }
+.rp-cm-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font: 13px/1.4 var(--rp-sans); color: var(--rp-ink2); }
+.rp-cm-legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.rp-cm-fine { margin-top: 10px; font: 12.5px/1.5 var(--rp-sans); color: var(--rp-mut); max-width: 60ch; }
+.rp-cm-src { font: 600 11px/1 var(--rp-sans); padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+.rp-cm-in { background: var(--cm-in-t); color: var(--cm-in); } .rp-cm-co { background: var(--cm-co-t); color: var(--cm-co); } .rp-cm-de { background: var(--cm-de-t); color: var(--cm-de); }
+.rp-cm-open { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rp-cm-open li { border: 1px solid var(--rp-hair); border-left: 3px solid var(--rp-c0); border-radius: 12px; padding: 11px 14px; background: #fff; }
+.rp-cm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+@media (max-width: 760px) { .rp-cm-grid { grid-template-columns: minmax(0, 1fr); } }
+.rp-cm-card { border: 1px solid var(--rp-hair); border-radius: 16px; background: #fff; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.rp-cm-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rp-cm-fam { font: 600 11px/1.3 var(--rp-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--rp-mut); margin: 0; }
+.rp-cm-title { font: 600 16px/1.3 var(--rp-sans); color: var(--rp-ink); margin: 0; }
+.rp-cm-state { font: 500 13.5px/1.45 var(--rp-sans); color: var(--rp-c0); margin: 0; }
+.rp-cm-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rp-cm-people li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.rp-cm-name { min-width: 4.5rem; font: 600 14px/1.3 var(--rp-sans); color: var(--rp-ink); }
+.rp-cm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-cm-chip { display: inline-flex; font: 500 12px/1.3 var(--rp-sans); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rp-hair); background: #f7f8fb; color: var(--rp-ink2); }
+.rp-cm-chip-accent { background: #f1ebfe; border-color: #e1d4fc; color: #5b21b6; }
+.rp-cm-none { font: 12.5px/1.5 var(--rp-sans); color: var(--rp-mut); margin: 0; }
+.rp-cm-ways { border-top: 1px solid var(--rp-hair2); padding-top: 4px; }
+.rp-cm-ways-body { display: grid; gap: 10px; padding: 6px 0 2px; }
+.rp-cm-hint { font: 12.5px/1.5 var(--rp-sans); color: var(--rp-mut); margin: 0; }
+.rp-cm-ways-grid { display: grid; gap: 8px; }
+.rp-cm-way { border: 1px solid var(--rp-hair); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; font: 13.5px/1.5 var(--rp-sans); color: var(--rp-ink2); }
+.rp-cm-way b { color: var(--rp-ink); font-weight: 600; }
+.rp-cm-way-first { border-color: #c4b5fd; background: #f8f5ff; }
+@media print { .rp-cm-ways > summary { display: none; } .rp-cm-card { break-inside: avoid; } }

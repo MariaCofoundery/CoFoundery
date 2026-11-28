@@ -4,7 +4,8 @@ import type { AppLocale } from "@/i18n/config";
 
 const labels = (locale: AppLocale) => locale === "en" ? enCopy : deCopy;
 const text = (locale: AppLocale, de: string, en: string) => locale === "en" ? en : de;
-import { componentRows, type CapabilityPerson } from "@/features/reporting/workstyle/componentsModel";
+import { componentRows, COMPONENT_LABELS, type CapabilityPerson, type ComponentState } from "@/features/reporting/workstyle/componentsModel";
+import "@/features/reporting/workstyle/report.css";
 import type { CapabilityArea } from "@/features/capability/capabilityTypes";
 
 const areaName = (key: string, locale: AppLocale) =>
@@ -45,42 +46,100 @@ export function openResponsibilityRows(people: CapabilityPerson[], areas: Capabi
   );
 }
 
+/** Die Einordnung des Bereichs (redaktionell, je Bereich - nicht je Person): ob er im Team liegen muss oder zukaufbar ist. */
+const SOURCING_CHIP: Record<string, { de: string; en: string; tone: "in" | "co" | "de" }> = {
+  internal_only: { de: "muss im Team sein", en: "has to be in the team", tone: "in" },
+  component: { de: "lässt sich zukaufen", en: "can be sourced", tone: "co" },
+  depends: { de: "kommt aufs Vorhaben an", en: "depends on the venture", tone: "de" },
+};
+
+const STATE_EN: Record<ComponentState, string> = {
+  INTERNALLY_COVERED: "One person wants to take responsibility",
+  MULTI_COVERED: "Several want to take responsibility",
+  OPEN_INTERNAL: "Important inside the team, but nobody wants to take responsibility",
+  EXTERNAL_COMPONENT: "Can be sourced externally",
+  DEPENDS: "Inside or outside, depending on the venture",
+  GROWTH_AREA: "Someone wants to grow into this",
+  SINGLE_POINT_OF_FAILURE: "Only one person wants to take responsibility inside",
+  INSUFFICIENT_DATA: "Not everyone has entered or shared this",
+};
+/** Was zuerst gesagt wird, wenn mehrere Aussagen zutreffen. */
+const STATE_ORDER: ComponentState[] = ["OPEN_INTERNAL", "SINGLE_POINT_OF_FAILURE", "MULTI_COVERED", "INTERNALLY_COVERED", "GROWTH_AREA", "EXTERNAL_COMPONENT", "DEPENDS", "INSUFFICIENT_DATA"];
+
+/**
+ * "Mögliche Wege" je Bereich - Vorschläge zum Besprechen. Sie hängen an der Einordnung des Bereichs, nicht an einer Aussage über die
+ * Personen: Wer einen Bereich zukauft, verantwortet ihn trotzdem. Der Gedanke, Teile eines Startups als fertige Komponenten einzubinden,
+ * geht auf Günter Faltin zurück (Kopf schlägt Kapital); die Einordnung der einzelnen Bereiche ist unsere.
+ */
+function waysFor(sourcing: string, locale: AppLocale): { title: string; text: string; first?: boolean }[] {
+  if (sourcing === "component")
+    return [
+      { title: text(locale, "Zukaufen", "Source it"), text: text(locale, "Als Dienstleistung oder Werkzeug einbinden, zum Beispiel Freelancer, Agentur, Kanzlei oder Software. Ihr bleibt für Auswahl und Qualität zuständig.", "Bring it in as a service or tool, such as a freelancer, agency, law firm or software. You stay responsible for choice and quality."), first: true },
+      { title: text(locale, "Später selbst aufbauen", "Build it up later"), text: text(locale, "Wächst der Bereich oder wird er teuer, kann er ins Team wandern.", "If the area grows or gets expensive, it can move into the team.") },
+      { title: text(locale, "Mit Werkzeugen vorbereiten", "Prepare with tools"), text: text(locale, "Vieles lässt sich mit Software und KI vorbereiten. Prüfen und entscheiden müsst ihr trotzdem.", "Much can be prepared with software and AI. You still have to check and decide.") },
+    ];
+  if (sourcing === "internal_only")
+    return [
+      { title: text(locale, "Im Team aufbauen", "Build it in the team"), text: text(locale, "Wer im Team die größte Nähe hat, übernimmt. Training, Mentoring oder Coaching helfen beim Aufbau.", "Whoever is closest takes it on. Training, mentoring or coaching help to build it up."), first: true },
+      { title: text(locale, "Mitgründer:in oder früh Mitarbeitende", "Co-founder or early hires"), text: text(locale, "Gehört der Bereich zum Kern und hat niemand Zeit, früh jemanden an Bord holen.", "If the area is core and nobody has the time, bring someone on early.") },
+      { title: text(locale, "Begleitung", "Support"), text: text(locale, "Eine Advisorin oder ein Mentor aus dem Netzwerk, zeitlich begrenzt.", "An advisor or mentor from the network, for a limited time.") },
+    ];
+  return [
+    { title: text(locale, "Im Gespräch klären", "Talk it through"), text: text(locale, "Ob der Bereich im Team bleiben muss oder zukaufbar ist, hängt von eurem Vorhaben ab.", "Whether the area has to stay in the team or can be sourced depends on your venture."), first: true },
+    { title: text(locale, "Teilweise zukaufen", "Source part of it"), text: text(locale, "Einzelne Aufgaben lassen sich abgeben, die Richtung bleibt bei euch.", "Single tasks can be handed over; the direction stays with you.") },
+    { title: text(locale, "Lernen", "Learn"), text: text(locale, "Ein Kurs oder eine Begleitung, wenn jemand den Bereich übernehmen will.", "A course or mentoring if someone wants to take the area on.") },
+  ];
+}
+
 function Chip({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "accent" }) {
-  return (
-    <span
-      className={`ws-chip inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-        tone === "accent" ? "border-violet-200 bg-violet-50 text-violet-900" : "border-slate-200 bg-slate-50 text-slate-700"
-      }`}
-    >
-      {children}
-    </span>
-  );
+  return <span className={`ws-chip rp-cm-chip ${tone === "accent" ? "rp-cm-chip-accent" : ""}`}>{children}</span>;
 }
 
 function AreaBlock({ row, locale }: { row: Row; locale: AppLocale }) {
   const withEntry = row.cells.filter((c) => c.entry);
   const without = row.cells.filter((c) => !c.entry).map((c) => c.name);
+  const source = SOURCING_CHIP[row.sourcing as string] ?? null;
+  const state = STATE_ORDER.find((entry) => row.states.includes(entry)) ?? null;
+  const ways = waysFor(row.sourcing as string, locale);
   return (
-    <article className="ws-text-card rounded-2xl border border-slate-200 bg-white p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">{familyName(row.area.family_id, locale)}</p>
-      <h4 className="mt-0.5 text-base font-semibold text-slate-950">{areaName(row.area.area_id, locale)}</h4>
-      <ul className="mt-3 space-y-2">
+    <article className="ws-text-card rp-cm-card">
+      <div className="rp-cm-top">
+        <p className="rp-cm-fam">{familyName(row.area.family_id, locale)}</p>
+        {source ? <span className={`rp-cm-src rp-cm-${source.tone}`}>{locale === "en" ? source.en : source.de}</span> : null}
+      </div>
+      <h4 className="rp-cm-title">{areaName(row.area.area_id, locale)}</h4>
+      {state ? <p className="rp-cm-state">{locale === "en" ? STATE_EN[state] : COMPONENT_LABELS[state]}</p> : null}
+      <ul className="rp-cm-people">
         {withEntry.map((c) => {
           const experience = experienceChip(c.entry!.application_level, locale);
           const wish = c.entry!.ownership_wish ? (locale === "en" ? WISH_EN : WISH)[c.entry!.ownership_wish] : null;
           return (
-            <li key={c.personId} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="min-w-[5rem] text-sm font-medium text-slate-900">{c.name}</span>
-              <span className="flex flex-wrap gap-1.5">
+            <li key={c.personId}>
+              <span className="rp-cm-name">{c.name}</span>
+              <span className="rp-cm-chips">
                 {experience ? <Chip>{experience}</Chip> : null}
                 {wish ? <Chip tone={c.entry!.ownership_wish === "own" ? "accent" : "neutral"}>{wish}</Chip> : null}
-                {!experience && !wish ? <span className="text-xs text-slate-500">{text(locale, "Bereich angegeben, ohne Stufe und Wunsch", "Area added without an experience level or responsibility preference")}</span> : null}
+                {!experience && !wish ? <span className="rp-cm-none">{text(locale, "Bereich angegeben, ohne Stufe und Wunsch", "Area added without an experience level or preference")}</span> : null}
               </span>
             </li>
           );
         })}
       </ul>
-      {without.length > 0 && <p className="mt-2 text-xs text-slate-400">{text(locale, "Keine Angabe:", "No entry:")} {without.join(", ")}</p>}
+      {without.length > 0 && <p className="rp-cm-none">{text(locale, "Keine Angabe:", "No entry:")} {without.join(", ")}</p>}
+      <details className="ws-details rp-tile-more rp-cm-ways">
+        <summary>{text(locale, "Mögliche Wege", "Possible ways")}</summary>
+        <div className="rp-cm-ways-body">
+          <p className="rp-cm-hint">{text(locale, "Vorschläge zum Besprechen, keine Empfehlung für euer Vorhaben.", "Suggestions to discuss, not a recommendation for your venture.")}</p>
+          <div className="rp-cm-ways-grid">
+            {ways.map((way) => (
+              <div key={way.title} className={way.first ? "rp-cm-way rp-cm-way-first" : "rp-cm-way"}>
+                <b>{way.title}</b>
+                <span>{way.text}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </details>
     </article>
   );
 }
@@ -124,7 +183,7 @@ export function ComponentMatrix({
   const families = (list: Row[]) => [...new Set(list.map((r) => r.area.family_id))].flatMap((f) => list.filter((r) => r.area.family_id === f));
   const empty = allRows.length - rows.length;
   return (
-    <section className="space-y-6" id="komponenten" aria-labelledby={heading ? "ws-components-title" : undefined}>
+    <section className="rp-cm space-y-6" id="komponenten" aria-labelledby={heading ? "ws-components-title" : undefined}>
       <div>
         {heading ? (
           <h2 id="ws-components-title" className="text-2xl font-semibold tracking-tight text-slate-950">{text(locale, "Fähigkeiten & Verantwortung", "Skills and responsibilities")}</h2>
@@ -134,6 +193,16 @@ export function ComponentMatrix({
             "Was ihr nach eigener Angabe mitbringt und was ihr verantworten möchtet – getrennt nebeneinander. Erfahrung ist kein Verantwortungswunsch, ein Verantwortungswunsch ist noch keine Rolle, und „extern lösbar“ sagt nichts über eure Kompetenz. Vereinbart wird im Founder Setup.",
             "Your self-reported experience and the responsibilities you would like to take on, shown separately. Experience does not imply a responsibility preference, and a preference is not an agreed role. External support being an option says nothing about your skills. Agreements are made in Founder Setup.")}
         </p>
+        <div className="rp-cm-legend" aria-label={text(locale, "Einordnung der Bereiche", "How areas are classified")}>
+          <span><span className="rp-cm-src rp-cm-in">{text(locale, "muss im Team sein", "has to be in the team")}</span> {text(locale, "liegt im Kern", "core of the team")}</span>
+          <span><span className="rp-cm-src rp-cm-co">{text(locale, "lässt sich zukaufen", "can be sourced")}</span> {text(locale, "als Komponente einbinden", "bring in as a component")}</span>
+          <span><span className="rp-cm-src rp-cm-de">{text(locale, "kommt aufs Vorhaben an", "depends on the venture")}</span> {text(locale, "im Gespräch klären", "talk it through")}</span>
+        </div>
+        <p className="rp-cm-fine">
+          {text(locale,
+            "Der Gedanke, Teile eines Startups als fertige Komponenten einzubinden, geht auf Günter Faltin zurück (Kopf schlägt Kapital). Die Einordnung der einzelnen Bereiche ist unsere, redaktionell und je Bereich, nicht je Person.",
+            "The idea of bringing parts of a startup in as ready-made components goes back to Prof. Faltin's work on entrepreneurial design. The classification of each area is ours: editorial, per area, not per person.")}
+        </p>
       </div>
       {rows.length === 0 ? (
         <p className="text-sm">{text(locale, "Es sind noch keine Angaben zu Fähigkeiten sichtbar.", "No skills entries are visible yet.")}</p>
@@ -142,7 +211,7 @@ export function ComponentMatrix({
           <div>
             <h3 className="text-lg font-semibold text-slate-950">{text(locale, "Wo Verantwortung noch offen ist", "Responsibilities to discuss")}</h3>
             {open.length ? (
-              <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+              <ul className="rp-cm-open mt-3">
                 {open.map((row) => (
                   <li key={row.area.area_id} className="ws-text-card px-4 py-3 text-sm leading-6">
                     <span className="font-semibold text-slate-950">{areaName(row.area.area_id, locale)}</span>
@@ -166,7 +235,7 @@ export function ComponentMatrix({
           {relevant.length > 0 && (
             <div>
               <h3 className="text-lg font-semibold text-slate-950">{text(locale, "Wer was mitbringt", "What each person brings")}</h3>
-              <div className="mt-3 grid gap-3 md:grid-cols-2">
+              <div className="rp-cm-grid mt-3">
                 {families(relevant).map((row) => (
                   <AreaBlock key={row.area.area_id} row={row} locale={locale} />
                 ))}
@@ -179,7 +248,7 @@ export function ComponentMatrix({
               <summary className="cursor-pointer text-sm font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2">
                 {text(locale, "Weitere Bereiche mit Angaben", "More areas with entries")} ({further.length})
               </summary>
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <div className="rp-cm-grid mt-4">
                 {families(further).map((row) => (
                   <AreaBlock key={row.area.area_id} row={row} locale={locale} />
                 ))}
