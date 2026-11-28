@@ -458,6 +458,12 @@ export default async function FounderProfilePage({
           {t("report.jump")}
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14" /><path d="M6 13l6 6 6-6" /></svg>
         </a>
+        <Link
+          href="/me/profile/langbericht"
+          className="inline-flex min-h-11 items-center rounded-full border border-[#d8d5ea] bg-white px-5 text-[15px] font-semibold text-[#0b1f3a] hover:border-[#6d49e0]"
+        >
+          {t("report.long")}
+        </Link>
         <span aria-hidden="true" className="h-px flex-1 bg-[#d8d5ea]" />
       </div>
 

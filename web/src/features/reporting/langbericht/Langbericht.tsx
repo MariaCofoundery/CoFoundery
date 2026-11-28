@@ -1,0 +1,461 @@
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import type { AppLocale } from "@/i18n/config";
+import type { PersonStrength } from "@/features/capability/strengthData";
+import { DIRECTION_FACETS } from "@/features/direction/directionInterviewGuide";
+import type { DirectionStatement } from "@/features/direction/directionStatementData";
+import { alignmentDisplayText } from "@/features/instruments/align/display";
+import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
+import { PrintReportButton } from "@/features/reporting/PrintReportButton";
+import type { CapabilityMap } from "@/features/reporting/capabilityMapModel";
+import { REFLECTION } from "@/features/reporting/langbericht/copy";
+import { VentureSnapshot as VentureSnapshotView } from "@/features/reporting/VentureSnapshot";
+import type { VentureSnapshot } from "@/features/reporting/ventureSnapshotData";
+import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
+import { validProductProfile, type ProductProfile } from "@/features/reporting/workstyle/model";
+import { individualNarratives } from "@/features/reporting/workstyle/narrative";
+import { valueName, type PersonValue, type ValueKey } from "@/features/values/valuesModel";
+import "@/features/profile/profile-cards.css";
+import "@/features/reporting/langbericht/langbericht.css";
+
+/**
+ * Der Langbericht (Entwurf 28.11.2026, von Maria in der Richtung abgenommen): "Dein Gründerprofil" als ausfuehrliches Dokument,
+ * wie man es von Persoenlichkeitsberichten kennt - Kapitel, Erklaerung, Einordnung, Fragen zum Nachdenken -, nur ohne Typ, ohne
+ * Punktzahl und ohne Rangfolge. Alles stammt aus den eigenen Angaben; diese Datei laedt und rechnet nichts (dieselbe Auswertung wie
+ * die Profilseite: `narrative.ts`, `profileReadModel`).
+ *
+ * Auf dem Bildschirm Blaetter, im Druck eine Seite je Blatt (A4) - "Als PDF speichern" ist der Druckdialog.
+ * Noch nicht enthalten: die Team-Aufstellung nach Komponenten (steht im Teambericht) und die KI-Einordnung (redaktionelle Entscheidung offen).
+ */
+export type LangberichtProps = {
+  locale: AppLocale;
+  name: string;
+  asOf: string | null;
+  workstyle: ProductProfile | null;
+  strengths: PersonStrength[];
+  capabilityMap: CapabilityMap;
+  areaLabel: (areaId: string) => string;
+  direction: DirectionStatement[];
+  values: PersonValue[];
+  snapshot: VentureSnapshot;
+  ventureName: string | null;
+  ventureAnswersHref: string | null;
+  backHref: string;
+};
+
+/** Ein Datum aus den Vorhaben-Antworten ("ab Datum"): JJJJ-MM-TT. Bewusst lokal, damit der Bericht den alten Pilotfragebogen nicht einbindet. */
+const isIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+function Level({ level }: { level: number | null }) {
+  if (!level) return null;
+  return (
+    <span className="lb-lvl" aria-hidden="true">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <i key={n} className={n <= level ? "f" : ""} />
+      ))}
+    </span>
+  );
+}
+
+export async function Langbericht(props: LangberichtProps) {
+  const { locale, workstyle, strengths, capabilityMap, direction, values, snapshot } = props;
+  const [tf, tCap, tVal, tDir] = await Promise.all([
+    getTranslations("profile.founderProfile"),
+    getTranslations("capability"),
+    getTranslations("profile.values"),
+    getTranslations("direction.statements.facets"),
+  ]);
+  const r = (de: string, en: string) => reportText(locale, de, en);
+  const areas = workstyleAreas(locale);
+  const work = workstyle && validProductProfile(workstyle) ? workstyle : null;
+  const narratives = work ? individualNarratives(work, locale) : [];
+  const rows = capabilityMap.families.flatMap((family) => family.rows);
+  const ownCount = rows.filter((row) => row.role === "own").length;
+  const valueNames = values.map((value) => valueName(value, (key: ValueKey) => tVal(`names.${key}`)));
+  const dateLabel = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Europe/Berlin" }).format(new Date(value));
+  const nameOf = (key: string) => areas.find((area) => area.key === key)?.team ?? key;
+
+  const consistent = narratives.filter(({ narrative }) => narrative.pattern.kind === "direction").map(({ area }) => nameOf(area.key));
+  const mixed = narratives.filter(({ narrative }) => narrative.pattern.kind === "mixed").map(({ area }) => nameOf(area.key));
+  const list = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
+
+  const chapters: [string, string, string][] = [
+    ["1", "s1", r("So liest du diesen Bericht", "How to read this report")],
+    ["2", "s2", r("Auf einen Blick", "At a glance")],
+    ["3", "s3", r("Wie du arbeitest: sechs Bereiche, je eine Seite", "How you work: six areas, one page each")],
+    ["4", "s4", r("Was du mitbringst: Fähigkeiten, hart und weich", "What you bring: skills, hard and soft")],
+    ["5", "s5", r("Deine Stärken", "Your strengths")],
+    ["6", "s6", r("Werte und Antrieb", "Values and drive")],
+    ["7", "s7", r("So willst du gründen", "How you want to found")],
+    ["8", "s8", r("Für dein Team", "For your team")],
+    ["9", "s9", r("Nächste Schritte", "Next steps")],
+  ];
+
+  return (
+    <div className="lb" id="langbericht">
+      <div className="lb-bar no-print">
+        <Link href={props.backHref} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700">
+          {r("Zurück zum Profil", "Back to profile")}
+        </Link>
+        <PrintReportButton label={r("Als PDF speichern", "Save as PDF")} eventName="founder_profile_print_clicked" module="base" />
+      </div>
+
+      {/* DECKBLATT */}
+      <section className="lb-page lb-cover" aria-label={r("Deckblatt", "Cover")}>
+        <p className="lb-kick">{r("Dein Gründerprofil · ausführlicher Bericht", "Your founder profile · full report")}</p>
+        <div style={{ display: "grid", gap: 18 }}>
+          <h1>{r("Wie du arbeitest, was du mitbringst und wohin du willst", "How you work, what you bring and where you are going")}</h1>
+          <p>{r("Ein Bericht über dich, geschrieben aus deinen eigenen Antworten. Zum Nachlesen, zum Nachdenken und als Grundlage für das Gespräch im Team.", "A report about you, written from your own answers. To read, to reflect on and as a basis for a conversation in your team.")}</p>
+        </div>
+        <p className="lb-who">
+          {props.name}
+          {props.asOf ? ` · ${props.asOf}` : ""}
+        </p>
+      </section>
+
+      {/* 1 SO LIEST DU DIESEN BERICHT */}
+      <section className="lb-page" id="s1">
+        <p className="lb-kick">{r("Kapitel 1", "Chapter 1")}</p>
+        <h2>{r("So liest du diesen Bericht", "How to read this report")}</h2>
+        <p className="lb-lead">
+          {r(
+            "Das ist kein Test mit richtig oder falsch und keine Typologie. Es ist ein Bild aus deinen eigenen Antworten, über das du nachdenken und mit anderen sprechen kannst.",
+            "This is not a test with right or wrong answers and not a typology. It is a picture drawn from your own answers that you can reflect on and discuss with others.",
+          )}
+        </p>
+        <div className="lb-two">
+          <div className="lb-callout">
+            <b>{r("Was der Bericht tut", "What the report does")}</b>
+            {r(
+              "Er ordnet deine Antworten, sagt, wo du dich zwischen zwei Polen bewegst, und beschreibt, was das im Team heißen kann. Jede Aussage lässt sich auf eine Antwort von dir zurückführen.",
+              "It organises your answers, shows where you sit between two poles and describes what that can mean in a team. Every statement traces back to an answer of yours.",
+            )}
+          </div>
+          <div className="lb-callout">
+            <b>{r("Was er nicht tut", "What it does not do")}</b>
+            {r(
+              "Er gibt keine Note, keinen Typ und keine Rangfolge. Er sagt nicht, wie du auf andere wirkst. Und er ersetzt kein Gespräch.",
+              "It gives no grade, no type and no ranking. It does not say how you come across to others. And it does not replace a conversation.",
+            )}
+          </div>
+        </div>
+        <ol className="lb-toc">
+          {chapters.map(([number, id, title]) => (
+            <li key={id}>
+              <span>{number}</span>
+              <a href={`#${id}`}>{title}</a>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* 2 AUF EINEN BLICK */}
+      <section className="lb-page" id="s2">
+        <p className="lb-kick">{r("Kapitel 2", "Chapter 2")}</p>
+        <h2>{r("Auf einen Blick", "At a glance")}</h2>
+        <div className="lb-two">
+          <div className="lb-callout">
+            <b>{r("Arbeitsweise", "Way of working")}</b>
+            {work
+              ? [
+                  consistent.length ? r(`Durchgehend in eine Richtung: ${list(consistent)}.`, `Consistently in one direction: ${list(consistent)}.`) : "",
+                  mixed.length ? r(`Je nach Situation: ${list(mixed)}.`, `Depends on the situation: ${list(mixed)}.`) : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+              : r("Noch kein aktuelles Arbeitsprofil.", "No current work profile yet.")}
+          </div>
+          <div className="lb-callout">
+            <b>{r("Fähigkeiten", "Skills")}</b>
+            {rows.length
+              ? r(
+                  `${capabilityMap.counts.areas} Bereiche beschrieben, in ${ownCount === 0 ? "keinem" : ownCount} davon möchtest du Verantwortung übernehmen.`,
+                  `${capabilityMap.counts.areas} areas described, you want to take responsibility in ${ownCount === 0 ? "none" : ownCount} of them.`,
+                )
+              : r("Noch keine Bereiche beschrieben.", "No areas described yet.")}
+          </div>
+          <div className="lb-callout">
+            <b>{r("Stärken", "Strengths")}</b>
+            {strengths.length ? strengths.slice(0, 3).map((strength) => strength.label ?? strength.statement).join(" · ") : r("Noch keine Stärken festgehalten.", "No strengths recorded yet.")}
+          </div>
+          <div className="lb-callout">
+            <b>{r("Werte und Antrieb", "Values and drive")}</b>
+            {values.length ? valueNames.map((name, index) => `${index + 1} ${name}`).join(" · ") : r("Noch keine Werte festgehalten.", "No values recorded yet.")}
+            {direction[0] ? ` — ${direction[0].statement}` : ""}
+          </div>
+        </div>
+      </section>
+
+      {/* 3 WIE DU ARBEITEST: sechs Seiten */}
+      <div id="s3" />
+      {work ? (
+        narratives.map(({ area, narrative }, index) => {
+          const meta = areas.find((entry) => entry.key === area.key);
+          const questions = REFLECTION[locale === "en" ? "en" : "de"][area.key as keyof typeof REFLECTION.de];
+          return (
+            <section className="lb-page" key={area.key} aria-labelledby={`lb-area-${area.key}`}>
+              <p className="lb-kick">{r(`Kapitel 3 · Bereich ${index + 1} von ${narratives.length}`, `Chapter 3 · Area ${index + 1} of ${narratives.length}`)}</p>
+              <h2 id={`lb-area-${area.key}`}>{meta?.team}</h2>
+              <p className="lb-lead">{meta?.title}</p>
+              <div className="lb-scale">
+                <WorkstyleScale
+                  profile={work}
+                  areaKey={area.key}
+                  locale={locale}
+                  showName={false}
+                  labels={{ depends: r("↔ kommt auf die Situation an", "↔ depends on the situation"), middle: r("in der Mitte", "in the middle"), notEnough: r("noch zu wenige Antworten", "not enough answers yet") }}
+                />
+              </div>
+              {narrative.pattern.kind === "insufficient" ? (
+                <p className="lb-body">{r("Zu diesem Bereich liegen noch zu wenige Antworten vor, um etwas darüber zu sagen.", "There are not enough answers for this area yet to say anything about it.")}</p>
+              ) : (
+                <>
+                  <p className="lb-body">{narrative.core}</p>
+                  {narrative.exception ? <p className="lb-body">{narrative.exception}</p> : null}
+                  <div className="lb-two">
+                    {narrative.teamHint ? (
+                      <div className="lb-callout">
+                        <b>{r("Was das im Team heißen kann", "What this can mean in a team")}</b>
+                        {narrative.teamHint}
+                      </div>
+                    ) : null}
+                    {narrative.situations.length > 0 ? (
+                      <div className="lb-callout">
+                        <b>{r("Die Situationen dahinter", "The situations behind it")}</b>
+                        {narrative.situations.map((situation) => `${situation.label}: ${situation.items.join("; ")}`).join(" · ")}
+                      </div>
+                    ) : null}
+                  </div>
+                  {narrative.note ? <p className="lb-muted">{narrative.note}</p> : null}
+                  <h3>{r("Zum Nachdenken", "To reflect on")}</h3>
+                  <ul className="lb-qs">
+                    {questions.map((question) => (
+                      <li key={question}>{question}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+          );
+        })
+      ) : (
+        <section className="lb-page">
+          <p className="lb-kick">{r("Kapitel 3", "Chapter 3")}</p>
+          <h2>{r("Wie du arbeitest", "How you work")}</h2>
+          <p className="lb-lead">{r("Dazu fehlt noch ein aktuelles Arbeitsprofil. Es entsteht aus 29 kurzen Situationen.", "A current work profile is still missing. It comes from 29 short situations.")}</p>
+        </section>
+      )}
+
+      {/* 4 FAEHIGKEITEN */}
+      <section className="lb-page lb-e" id="s4">
+        <p className="lb-kick">{r("Kapitel 4", "Chapter 4")}</p>
+        <h2>{r("Was du mitbringst: Fähigkeiten, hart und weich", "What you bring: skills, hard and soft")}</h2>
+        <p className="lb-lead">{tf("bring.intro")}</p>
+        {rows.length ? (
+          <div className="lb-famgrid">
+            {capabilityMap.families.map((family) => (
+              <div className="lb-fam" key={family.familyId}>
+                <h3>{tCap(`families.${family.familyId}`)}</h3>
+                {family.rows.map((row) => (
+                  <div className="lb-row" key={row.areaId}>
+                    <span>
+                      {props.areaLabel(row.areaId)}
+                      <small className="lb-muted"> · {tf(`bring.roles.${row.role}`)}</small>
+                    </span>
+                    <Level level={row.level} />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="lb-body">{r("Noch keine Fähigkeitsbereiche beschrieben.", "No skill areas described yet.")}</p>
+        )}
+        <div className="lb-callout">
+          <b>{r("Hart und weich in einem Bild", "Hard and soft in one picture")}</b>
+          {r(
+            "Fachliche Bereiche (zum Beispiel Finanzen oder Technik) und Zusammenarbeit (zum Beispiel Entscheiden, wenn Informationen fehlen) stehen im selben Modell. Die Punkte zeigen deine eigene Angabe, keinen Messwert. Erfahrung ist kein Verantwortungswunsch: Was du übernehmen möchtest, steht daneben.",
+            "Professional areas (such as finance or technology) and collaboration (such as deciding when information is missing) sit in the same model. The dots show your own entry, not a measurement. Experience is not a wish to take responsibility: what you want to take on is shown next to it.",
+          )}
+        </div>
+      </section>
+
+      {/* 5 STAERKEN */}
+      <section className="lb-page lb-a" id="s5">
+        <p className="lb-kick">{r("Kapitel 5", "Chapter 5")}</p>
+        <h2>{r("Deine Stärken", "Your strengths")}</h2>
+        <p className="lb-lead">{tCap("strengths.text")}</p>
+        {strengths.length ? (
+          <ul className="lb-list">
+            {strengths.map((strength) => (
+              <li key={strength.id}>
+                <b>{strength.label ?? strength.statement}</b>
+                <small>
+                  {tf("strengths.self")}: {strength.selfFrequency ? tCap(`strengths.frequencies.${strength.selfFrequency}`) : tf("strengths.unanswered")}
+                  {strength.reflectedWho && strength.reflectedFrequency ? ` · ${tCap(`strengths.groups.${strength.reflectedWho}`)}: ${tCap(`strengths.frequencies.${strength.reflectedFrequency}`)}` : ""}
+                </small>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="lb-body">{r("Noch keine Stärken festgehalten.", "No strengths recorded yet.")}</p>
+        )}
+        <p className="lb-muted">{r("Unterschiede zwischen deiner Einschätzung und der von anderen sind ein guter Anlass zum Gespräch, kein Befund.", "Differences between your view and that of others are a good reason for a conversation, not a finding.")}</p>
+      </section>
+
+      {/* 6 WERTE UND ANTRIEB */}
+      <section className="lb-page lb-i" id="s6">
+        <p className="lb-kick">{r("Kapitel 6", "Chapter 6")}</p>
+        <h2>{r("Werte und Antrieb", "Values and drive")}</h2>
+        <div className="lb-two">
+          <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
+            <h3>{tVal("title")}</h3>
+            {values.length ? (
+              <>
+                <ol className="lb-chips">
+                  {valueNames.map((valueText, index) => (
+                    <li className="lb-chip" key={`${index}-${valueText}`}>
+                      <b>{index + 1}</b> {valueText}
+                    </li>
+                  ))}
+                </ol>
+                <ul className="lb-list">
+                  {values.map((value, index) =>
+                    value.meaning ? (
+                      <li key={`${index}-${valueNames[index]}`}>
+                        <b>{valueNames[index]}</b>
+                        <small>{value.meaning}</small>
+                      </li>
+                    ) : null,
+                  )}
+                </ul>
+              </>
+            ) : (
+              <p className="lb-body">{r("Noch keine Werte festgehalten.", "No values recorded yet.")}</p>
+            )}
+          </div>
+          <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
+            <h3>{r("Was dich antreibt", "What drives you")}</h3>
+            {direction.length ? (
+              <>
+                <p className="lb-quote">{direction[0].statement}</p>
+                <ul className="lb-list">
+                  {DIRECTION_FACETS.flatMap((facet) =>
+                    direction
+                      .filter((statement) => statement.facet === facet)
+                      .map((statement) => (
+                        <li key={statement.id}>
+                          <small>{tDir(facet)}</small>
+                          {statement.statement}
+                        </li>
+                      )),
+                  )}
+                </ul>
+              </>
+            ) : (
+              <p className="lb-body">{r("Noch keine Aussagen festgehalten.", "No statements recorded yet.")}</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 7 VORHABEN */}
+      <section className="lb-page lb-r" id="s7">
+        <p className="lb-kick">{r("Kapitel 7", "Chapter 7")}</p>
+        <h2>{r("So willst du gründen", "How you want to found")}</h2>
+        {snapshot.status !== "none" ? (
+          <>
+            <p className="lb-lead">
+              {props.ventureName
+                ? r(`Deine Sicht auf das Vorhaben „${props.ventureName}“: Zeit, Geld, Entscheidungen, Ziele und Grenzen. Erst der Teamvergleich stellt die Sichten nebeneinander.`, `Your view of the venture “${props.ventureName}”: time, money, decisions, goals and limits. Only the team comparison puts the views side by side.`)
+                : tf("venture.text")}
+            </p>
+            <VentureSnapshotView
+              cards={snapshot.cards}
+              copy={{
+                cardTitle: (key) => tf(`venture.cards.${key}`),
+                factLabel: (itemId) => tf(`venture.facts.${itemId}`),
+                number: (value) => new Intl.NumberFormat(locale).format(value),
+                money: (amount, currency) => `${new Intl.NumberFormat(locale).format(amount)} ${currency}`,
+                unit: (unit) => alignmentDisplayText(unit, locale),
+                detail: (detail) => (isIsoDate(detail) ? dateLabel(detail) : detail),
+              }}
+            />
+            {props.ventureAnswersHref ? (
+              <p className="no-print">
+                <Link href={props.ventureAnswersHref} className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-2">
+                  {tf("venture.allAnswers")}
+                </Link>
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <p className="lb-lead">{r("Noch keine Sicht auf ein Vorhaben beschrieben: Zeit, Geld, Entscheidungen, Ziele und Grenzen.", "No view of a venture described yet: time, money, decisions, goals and limits.")}</p>
+        )}
+      </section>
+
+      {/* 8 FUER DEIN TEAM */}
+      <section className="lb-page lb-s" id="s8">
+        <p className="lb-kick">{r("Kapitel 8", "Chapter 8")}</p>
+        <h2>{r("Für dein Team", "For your team")}</h2>
+        <p className="lb-lead">
+          {r(
+            "Was in diesem Bericht steht, ist zuerst nur für dich. Wenn du es mit deinem Team teilst, entsteht daraus ein gemeinsamer Teambericht: wo ihr ähnlich arbeitet, wo ihr verschieden seid und welche Fähigkeiten ihr als Team mitbringt.",
+            "What is in this report is first only for you. If you share it with your team, it becomes a shared team report: where you work alike, where you differ and which skills you bring as a team.",
+          )}
+        </p>
+        <div className="lb-callout">
+          <b>{r("Euer Team als Komponenten", "Your team as components")}</b>
+          {r(
+            "Im Teambericht gibt es eine Übersicht je Fähigkeitsbereich: was im Team liegen muss, was sich zukaufen lässt und welche Wege ihr besprechen könnt, zum Beispiel Mitarbeitende, Externe oder Schulungen. Dort siehst du auch, was dein Team jeweils übernehmen möchte.",
+            "The team report has an overview per skill area: what has to stay in the team, what can be sourced and which ways you could discuss, such as employees, externals or training. There you also see what your team wants to take on.",
+          )}
+        </div>
+      </section>
+
+      {/* 9 NAECHSTE SCHRITTE */}
+      <section className="lb-page" id="s9">
+        <p className="lb-kick">{r("Kapitel 9", "Chapter 9")}</p>
+        <h2>{r("Nächste Schritte", "Next steps")}</h2>
+        <ul className="lb-list">
+          <li>
+            <b>{r("Profil vervollständigen", "Complete your profile")}</b>
+            <small>{r("Bereiche, die noch leer sind, ergänzt du unter „Profil bearbeiten“.", "You can fill in empty areas under “Edit profile”.")}</small>
+          </li>
+          <li>
+            <b>{r("Mit dem Team vergleichen", "Compare with your team")}</b>
+            <small>{r("Lade deine Mitgründerin oder deinen Mitgründer ein und teilt eure Profile, dann entsteht der Teambericht.", "Invite your co-founder and share your profiles; the team report follows.")}</small>
+          </li>
+          <li>
+            <b>{r("Fragen mitnehmen", "Take the questions along")}</b>
+            <small>{r("Such dir zwei oder drei der Fragen zum Nachdenken aus Kapitel 3 und besprich sie bei eurem nächsten Treffen.", "Pick two or three of the questions to reflect on from chapter 3 and discuss them at your next meeting.")}</small>
+          </li>
+        </ul>
+        <p className="no-print">
+          <Link href="/invite/new" className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline underline-offset-4">
+            {r("Mitgründer:in einladen →", "Invite a co-founder →")}
+          </Link>
+        </p>
+
+        <h3 style={{ marginTop: 10 }}>{r("Anhang: Methodik und Sicht", "Appendix: method and visibility")}</h3>
+        <div className="lb-two">
+          <div className="lb-callout">
+            <b>{r("Methodik", "Method")}</b>
+            {r(
+              "Die Arbeitsweise stammt aus 29 Situationen mit zwei Polen. Fähigkeiten, Stärken, Werte und Vorhaben stammen aus deinen eigenen Angaben. Das Instrument ist in Entwicklung und nicht validiert. Es misst Selbstauskunft, nicht Verhalten.",
+              "The way of working comes from 29 situations with two poles. Skills, strengths, values and venture come from your own entries. The instrument is still in development and has not been validated. It measures self-report, not behaviour.",
+            )}
+          </div>
+          <div className="lb-callout">
+            <b>{r("Wer was sieht", "Who sees what")}</b>
+            {r(
+              "Alles ist zuerst nur für dich. Dein Team sieht, was du beim Beitritt freigegeben hast. Advisor und Programme sehen nur, was du ihnen ausdrücklich freigibst, mit Frist. Jede Freigabe nimmst du einzeln zurück.",
+              "Everything is first only for you. Your team sees what you shared when you joined. Advisors and programmes only see what you explicitly share with them, with an end date. You can withdraw each share on its own.",
+            )}
+          </div>
+        </div>
+        <p className="lb-muted">{props.asOf ? props.asOf : ""}</p>
+      </section>
+    </div>
+  );
+}

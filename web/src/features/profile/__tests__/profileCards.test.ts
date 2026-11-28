@@ -27,10 +27,12 @@ test("Karten: jede Karte hat ihre Farbe und eine Überschrift, Aufklappen ist ei
 
 test("Arbeitsweise-Karte: sechs beschriftete Linien mit Polen und Richtung als Wort, dieselbe Auswertung wie der Bericht", () => {
   const cards = codeOnly(CARDS);
-  assert.match(cards, /overviewMark\(workOk, area\.key, locale\)/);
-  assert.match(cards, /situationDots\(workOk, area\.key, locale\)/);
+  assert.match(cards, /<WorkstyleScale/);
   assert.match(cards, /individualNarratives\(workOk, locale\)/);
-  assert.match(cards, /pc-poles/);
+  const scale = codeOnly("src/features/profile/WorkstyleScale.tsx");
+  assert.match(scale, /overviewMark\(profile, areaKey, locale\)/);
+  assert.match(scale, /situationDots\(profile, areaKey, locale\)/);
+  assert.match(scale, /pc-poles/);
   // Keine Lesehilfe-Zeile in der Karte: Pole und Richtung stehen an jeder Linie (Maria, 28.11.2026).
   assert.doesNotMatch(cards, /pc-legend|work\.legend/);
   assert.match(cards, /t\("work\.depends"\)/);

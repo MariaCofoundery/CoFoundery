@@ -1,9 +1,9 @@
 /* "Dein Profil auf einen Blick" als Karten (Entwurf 28.11.2026): das Wichtigste sofort, Details zum Aufklappen,
    Farbe sagt "welcher Teil", nie "wie gut". Nur helle Darstellung, wie die uebrige Profilseite. */
-.pc-root { --pc-ink: #101a2a; --pc-ink2: #3b4d66; --pc-mut: #64748b; --pc-line: #e3e8f2; --pc-line2: #eef1f7; --pc-card: #fff;
+.pc-root, .lb { --pc-ink: #101a2a; --pc-ink2: #3b4d66; --pc-mut: #64748b; --pc-line: #e3e8f2; --pc-line2: #eef1f7; --pc-card: #fff;
   --pc-v: #7c3aed; --pc-vt: #f1ebfe; --pc-e: #059669; --pc-et: #e3f6ee; --pc-a: #b45309; --pc-at: #fdf1dc; --pc-c: #0e7490; --pc-ct: #e0f4f9;
-  --pc-r: #e11d48; --pc-rt: #fde6ec; --pc-f: #a21caf; --pc-ft: #f9e6fc; --pc-i: #4f46e5; --pc-it: #e8e9fd; --pc-s: #475569; --pc-st: #eceff4;
-  display: grid; gap: 14px; }
+  --pc-r: #e11d48; --pc-rt: #fde6ec; --pc-f: #a21caf; --pc-ft: #f9e6fc; --pc-i: #4f46e5; --pc-it: #e8e9fd; --pc-s: #475569; --pc-st: #eceff4; }
+.pc-root { display: grid; gap: 14px; }
 .pc-bar { display: flex; justify-content: flex-end; }
 .pc-chipbtn { font: 500 13px/1 var(--font-inter, ui-sans-serif), system-ui, sans-serif; padding: 9px 15px; border-radius: 999px; border: 1px solid var(--pc-line); background: #fff; color: var(--pc-ink2); cursor: pointer; min-height: 40px; }
 .pc-chipbtn:hover { border-color: var(--pc-v); }

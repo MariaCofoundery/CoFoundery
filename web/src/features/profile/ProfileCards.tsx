@@ -9,10 +9,11 @@ import type { CapabilityMap } from "@/features/reporting/capabilityMapModel";
 import type { VentureSnapshot } from "@/features/reporting/ventureSnapshotData";
 import type { SnapshotFact } from "@/features/reporting/ventureSnapshotModel";
 import { validProductProfile, type ProductProfile } from "@/features/reporting/workstyle/model";
-import { individualNarratives, overviewMark, situationDots } from "@/features/reporting/workstyle/narrative";
-import { workstyleAreas, workstylePoles } from "@/features/reporting/workstyle/display";
+import { individualNarratives } from "@/features/reporting/workstyle/narrative";
+import { workstyleAreas } from "@/features/reporting/workstyle/display";
 import { valueName, type PersonValue, type ValueKey } from "@/features/values/valuesModel";
 import type { ShortProfile } from "@/features/strengths/shortProfileData";
+import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
 import { ExpandAllButton } from "@/features/profile/ExpandAllButton";
 import "@/features/profile/profile-cards.css";
 
@@ -109,7 +110,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
   // ---------------------------------------------------------------- Arbeitsweise
   const workOk = workstyle && validProductProfile(workstyle) ? workstyle : null;
   const areas = workstyleAreas(locale);
-  const poles = workstylePoles(locale);
   const narratives = workOk ? individualNarratives(workOk, locale) : [];
 
   // ---------------------------------------------------------------- Faehigkeiten
@@ -154,42 +154,15 @@ export async function ProfileCards(props: ProfileCardsProps) {
             {workOk ? (
               <>
                 <div className="pc-axes">
-                  {areas.map((area) => {
-                    const mark = overviewMark(workOk, area.key, locale);
-                    const dots = situationDots(workOk, area.key, locale);
-                    const pole = poles[area.key];
-                    const lean = mark.kind === "point" ? (mark.position <= 1 ? "left" : mark.position >= 3 ? "right" : "middle") : null;
-                    const direction =
-                      mark.kind === "range"
-                        ? t("work.depends")
-                        : lean === "left"
-                          ? `← ${pole.left}`
-                          : lean === "right"
-                            ? `→ ${pole.right}`
-                            : lean === "middle"
-                              ? t("work.middle")
-                              : t("work.notEnough");
-                    return (
-                      <div className="pc-ax" key={area.key}>
-                        <div className="pc-axh">
-                          <b>{area.team}</b>
-                          <span className={`pc-dir ${mark.kind === "range" ? "pc-mix" : ""}`}>{direction}</span>
-                        </div>
-                        <div className="pc-lane" aria-hidden="true">
-                          {mark.kind === "range" ? <u style={{ left: `${6 + (88 * mark.from) / 4}%`, width: `${(88 * (mark.to - mark.from)) / 4}%` }} /> : null}
-                          {dots.map((dot, index) => {
-                            const same = dots.filter((other) => other.position === dot.position);
-                            const offset = (same.indexOf(dot) - (same.length - 1) / 2) * 9;
-                            return <i key={dot.itemKey} title={`${dot.situation}: ${dot.answer}`} style={{ left: `calc(${6 + (88 * dot.position) / 4}% + ${offset}px)`, zIndex: index + 1 }} />;
-                          })}
-                        </div>
-                        <div className="pc-poles" aria-hidden="true">
-                          <span>{pole.left}</span>
-                          <span>{pole.right}</span>
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {areas.map((area) => (
+                    <WorkstyleScale
+                      key={area.key}
+                      profile={workOk}
+                      areaKey={area.key}
+                      locale={locale}
+                      labels={{ depends: t("work.depends"), middle: t("work.middle"), notEnough: t("work.notEnough") }}
+                    />
+                  ))}
                 </div>
               </>
             ) : (
