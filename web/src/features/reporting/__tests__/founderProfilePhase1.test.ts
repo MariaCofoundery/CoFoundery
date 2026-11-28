@@ -265,3 +265,18 @@ test("der Staerken-CTA landet auf einer Seite, die auch Staerken heisst", () => 
   assert.notEqual(de, json("messages/de/profile.json").founderProfile.sections.work);
   assert.notEqual(en, json("messages/en/profile.json").founderProfile.sections.work);
 });
+
+test("Kurzfassung auf der Profilseite: im Berichts-Rahmen, dieselben Kacheln und dieselbe Quelle für „Mehr dazu“ wie der Einzelbericht", () => {
+  // GEFUNDEN BEIM ANSEHEN (28.11.2026): Die Kurzfassung stand ohne Berichts-Rahmen (`ws-report`); dadurch fehlten die Farben
+  // für Spur und Punkte, und die Linien mit den Situations-Punkten waren unsichtbar.
+  const summary = codeOnly("src/features/reporting/workstyle/WorkstyleProfileSummary.tsx");
+  assert.match(summary, /className="ws-report/);
+  assert.match(summary, /individualTileDetails\(/);
+  assert.match(summary, /columns=\{2\}/);
+  const report = codeOnly("src/features/reporting/workstyle/IndividualWorkstyle.tsx");
+  assert.match(report, /individualTileDetails\(/);
+  // Der alte Kasten mit rohen Antworttexten entfällt.
+  assert.doesNotMatch(summary, /profile-ws-mixed|Wo es bei dir von der Situation/);
+  // Bei einer Person stehen die Pole immer unter der Spur.
+  assert.match(codeOnly("src/features/reporting/workstyle/WorkstyleGlance.tsx"), /many && details\?\.\[area\.key\] \? null/);
+});

@@ -595,10 +595,10 @@
       },
       "share": {
         "title": "Who sees what",
-        "text": "Everything is only for you at first. You switch on each share separately and can take it back at any time. One share never replaces another.",
+        "text": "Everything is only for you at first. You can withdraw each approval on its own at any time. One approval never replaces another.",
         "team": {
           "title": "My team",
-          "text": "Way of working, skills, strengths: each on its own"
+          "text": "Work style, skills, strengths, values: with your yes when you join, each can be withdrawn separately"
         },
         "find": {
           "title": "Find",
@@ -606,7 +606,7 @@
         },
         "advisor": {
           "title": "Advisor",
-          "text": "Only people you invite"
+          "text": "Only whom you invite, with an end date (30 days by default)"
         }
       },
       "editProfile": "Edit profile",

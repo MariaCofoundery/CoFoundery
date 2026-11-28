@@ -219,7 +219,7 @@ export default async function FounderProfilePage({
   // Hintergrund, Teil III Vorhaben und Antrieb, dann der Anhang.
   const sections: { id: SectionId; title: string }[] = [
     { id: "arbeitsweise", title: t("sections.work") },
-    { id: "mitbringst", title: t("sections.bring") },
+    { id: "mitbringst", title: t("sections.capability") },
     { id: "staerken", title: t("sections.strengths") },
     { id: "hintergrund", title: t("sections.background") },
     { id: "vorhaben", title: t("venture.title") },
@@ -714,8 +714,7 @@ export default async function FounderProfilePage({
                 <EditLink href="/profile?step=resources" label={t("edit")} />
               </section>
             ) : null}
-          </>,
-          false
+          </>
         )}
         {/* 3 - Deine Staerken. Zusammenfassung: die ersten fuenf.
             Aufklapper: alle, und dort die Herkunft. */}

@@ -3,6 +3,7 @@ import { reportText, workstyleAreas } from "./display";
 import { WorkstyleGlance } from "@/features/reporting/workstyle/WorkstyleGlance";
 import { validProductProfile, type ProductProfile } from "@/features/reporting/workstyle/model";
 import { glanceSentence, individualNarratives, questionForYou } from "@/features/reporting/workstyle/narrative";
+import { individualTileDetails } from "@/features/reporting/workstyle/individualTileDetails";
 import { WorkstyleSignature } from "@/features/reporting/workstyle/WorkstyleSignature";
 import "@/features/reporting/workstyle/report.css";
 
@@ -69,48 +70,7 @@ export function IndividualWorkstyle({
         title={other ? reportText(locale, "Arbeitsweise auf einen Blick", "Workstyle at a glance") : reportText(locale, "Deine Arbeitsweise auf einen Blick", "Your workstyle at a glance")}
         columns={3}
         hideNote
-        details={Object.fromEntries(
-          narratives
-            .filter(({ narrative: n }) => n.pattern.kind !== "insufficient")
-            .map(({ area, narrative: n }) => [
-              area.key,
-              <div key={area.key} className="rp-more-body" data-claim={n.claim}>
-                {n.core !== glanceSentence(profile, area.key, locale) && <p>{n.core}</p>}
-                {n.exception && <p>{n.exception}</p>}
-                {n.note && <p className="rp-sit-q" style={{ color: "var(--rp-mut)" }}>{n.note}</p>}
-                {!other && n.teamHint && (
-                  <p>
-                    <b>{reportText(locale, "Fürs Team: ", "For your team: ")}</b>
-                    {n.teamHint}
-                  </p>
-                )}
-                {n.situations.length > 0 && (
-                  <div className="rp-sit">
-                    <p className="rp-sit-title">{reportText(locale, "Die Situationen im Einzelnen", "The situations in detail")}</p>
-                    {n.situations.map((sit) => (
-                      <div key={sit.label} className="rp-sit-row">
-                        <p className="rp-sit-q"><b>{sit.label}:</b> {sit.items.join("; ")}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {n.itemNotes.length > 0 && (
-                  <ul className="rp-sit-row" style={{ listStyle: "disc", paddingLeft: 18, margin: 0, font: "13px/1.5 var(--rp-sans)", color: "var(--rp-ink2)" }}>
-                    {n.itemNotes.map((note) => (
-                      <li key={note.claim} data-claim={note.claim}>
-                        {note.text}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {n.missing > 0 && (
-                  <p className="rp-sit-q" style={{ color: "var(--rp-mut)" }}>
-                    {locale === "en" ? `${n.missing} ${n.missing === 1 ? "situation has" : "situations have"} the response “I cannot assess this yet”. These are not included here.` : <>Bei {n.missing === 1 ? "einer Situation" : `${n.missing} Situationen`} {n.missing === 1 ? "steht" : "stehen"} „Kann ich noch nicht einschätzen“ – sie zählen hier nicht mit.</>}
-                  </p>
-                )}
-              </div>,
-            ]),
-        )}
+        details={individualTileDetails({ profile, locale, other, narratives })}
       />
 
       <details className="ws-details rp-how">

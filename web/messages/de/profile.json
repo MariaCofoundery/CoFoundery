@@ -595,10 +595,10 @@
       },
       "share": {
         "title": "Wer sieht was",
-        "text": "Alles ist zuerst nur für dich. Jede Freigabe schaltest du einzeln und kannst sie jederzeit zurücknehmen. Eine Freigabe ersetzt nie eine andere.",
+        "text": "Alles ist zuerst nur für dich. Jede Freigabe nimmst du einzeln zurück, jederzeit. Eine Freigabe ersetzt nie eine andere.",
         "team": {
           "title": "Mein Team",
-          "text": "Arbeitsweise, Fähigkeiten, Stärken: je einzeln"
+          "text": "Arbeitsweise, Fähigkeiten, Stärken, Werte: mit deinem Ja beim Beitritt, einzeln zurücknehmbar"
         },
         "find": {
           "title": "Find",
@@ -606,7 +606,7 @@
         },
         "advisor": {
           "title": "Advisor",
-          "text": "Nur wen du einlädst"
+          "text": "Nur wen du einlädst, mit Frist (Standard 30 Tage)"
         }
       },
       "editProfile": "Profil bearbeiten",

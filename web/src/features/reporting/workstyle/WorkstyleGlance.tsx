@@ -120,7 +120,7 @@ export function WorkstyleGlance({
       {hideNote ? null : <p className="rp-note" style={{ margin: "10px 0 18px" }}>
         {reportText(locale, "Jeder Punkt ist eine Situation aus dem Fragebogen. Liegen die Punkte einer Person beieinander, geht ihre Richtung durchgehend dorthin; liegen sie verstreut, kommt es auf die Situation an. Links und rechts sind gleichwertig. Es gibt keinen Gesamtwert und keine Rangfolge.", "Each dot is one situation from the questionnaire. When a person’s dots sit together, their direction is consistent; when they are spread out, it depends on the situation. Neither end is better. There is no overall score or ranking.")}
       </p>}
-      <div className={`ws-glance-grid rp-grid ${columns === 3 ? "rp-grid-3" : ""} ${details ? "rp-grid-start" : ""}`} style={hideNote ? { marginTop: 14 } : undefined}>
+      <div className={`ws-glance-grid rp-grid ${columns === 3 ? "rp-grid-3" : details ? "rp-grid-3 rp-cols-2" : ""} ${details ? "rp-grid-start" : ""}`} style={hideNote ? { marginTop: 14 } : undefined}>
         {workstyleAreas(locale).map((area) => {
           const ranged = many ? people.filter((p) => overviewMark(p.profile, area.key, locale).kind === "range").map((p) => p.name) : [];
           const sentence = sentences?.[area.key] ?? (people[0] ? glanceSentence(people[0].profile, area.key, locale) : null);
@@ -140,7 +140,9 @@ export function WorkstyleGlance({
                 {people.map((p, n) => (
                   <Track locale={locale} key={p.id} index={n} area={area.key} mark={overviewMark(p.profile, area.key, locale)} name={many ? p.name : null} dots={situationDots(p.profile, area.key, locale)} />
                 ))}
-                {details?.[area.key] ? null : (
+                {/* Bei einer Person stehen die Pole immer unter der Spur (sonst weiss man nicht, was links und rechts heisst);
+                    im Teamvergleich stehen sie in "Mehr dazu". */}
+                {many && details?.[area.key] ? null : (
                   <div className={`rp-poles ${many ? "rp-offset" : ""}`}>
                     <span>{workstylePoles(locale)[area.key].left}</span>
                     <span>{workstylePoles(locale)[area.key].right}</span>
@@ -165,10 +167,12 @@ export function WorkstyleGlance({
                 <details className="ws-details rp-tile-more">
                   <summary>{reportText(locale, "Mehr dazu", "More")}</summary>
                   <div className="rp-tile-more-body">
-                    <div className="rp-poles">
-                      <span>{workstylePoles(locale)[area.key].left}</span>
-                      <span>{workstylePoles(locale)[area.key].right}</span>
-                    </div>
+                    {many ? (
+                      <div className="rp-poles">
+                        <span>{workstylePoles(locale)[area.key].left}</span>
+                        <span>{workstylePoles(locale)[area.key].right}</span>
+                      </div>
+                    ) : null}
                     {details[area.key]}
                   </div>
                 </details>
