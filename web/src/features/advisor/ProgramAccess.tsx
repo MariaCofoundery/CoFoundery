@@ -71,7 +71,7 @@ export async function ProgramAccessTable({
 }
 
 /** Dieselben Stande fuer ein einzelnes Team, mit dem Programm selbst als erster Zeile. */
-export async function TeamAccessList({ access, programId }: { access: ProgramAccess | null; programId: string }) {
+export async function TeamAccessList({ access, programId, teamId }: { access: ProgramAccess | null; programId: string; teamId?: string }) {
   const t = await getTranslations("advisor.teamProgram");
   const rows: [string, State][] = [
     [t("accessProgram"), "active"],
@@ -115,6 +115,12 @@ export async function TeamAccessList({ access, programId }: { access: ProgramAcc
           <p className="text-xs leading-6 text-slate-600">{t("requestHint")}</p>
           <SubmitButton label={t("requestReview")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white" />
         </form>
+      ) : null}
+      {/* Der Teambericht liegt hinter derselben Pruefung wie fuer jede Team-Review: nur bei aktivem Zugang, nur wenn alle im Team teilen. */}
+      {teamId && access?.teamReview === "active" ? (
+        <Link href={`/teams/${encodeURIComponent(teamId)}/workstyle`} className="inline-flex min-h-11 w-fit items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900">
+          {t("accessReportOpen")}
+        </Link>
       ) : null}
       <p className="text-xs leading-6 text-slate-600">{t("accessNoneRight")} {t("accessWorkstyle")}</p>
       <p className="text-xs leading-6 text-slate-600">{t("accessAsk")}</p>

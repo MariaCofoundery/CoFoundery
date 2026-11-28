@@ -50,3 +50,25 @@ test("Datenbank: Ende kopiert, nach dem Ende nicht mehr aktiv, Zustimmung und Be
     for (const key of ["codeProgramEnd", "codeProgramEndHint", "codeEndInvalid", "codeProgramEndsOn", "accessEndsOn"]) assert.ok(t[key], `${locale}.${key}`);
   }
 });
+
+test("Teambericht als Teil der Teilnahme: das Programm wählt, kein vorangekreuztes Kästchen für Gründer, beide Wege gleich", () => {
+  const form = codeOnly("src/features/advisor/OrgTeamProgramsSection.tsx");
+  // Beide Formulare (Code und Link/Mail) haben Programmende und die Wahl des Programms.
+  assert.equal([...form.matchAll(/name="includesTeamReport"/g)].length, 2);
+  assert.equal([...form.matchAll(/name="programEnd" required/g)].length, 2);
+  const actions = codeOnly("src/features/advisor/teamProgramActions.ts");
+  assert.equal([...actions.matchAll(/p_includes_team_report: formData\.get\("includesTeamReport"\) === "on"/g)].length, 2);
+  // Gründer: kein Schalter, der Zustimmungstext nennt den Teambericht ausdrücklich.
+  const page = codeOnly("src/app/(product)/programm/page.tsx");
+  assert.match(page, /program\.includesTeamReport \? \(program\.includesSetup \? t\("meaningWithReport"\) : t\("meaningReportOnly"\)\)/);
+  assert.doesNotMatch(page, /name="includesTeamReport"|defaultChecked/);
+  for (const locale of ["de", "en"]) {
+    const t = JSON.parse(source(`messages/${locale}/advisor.json`)).teamProgram;
+    assert.match(t.meaningWithReport, locale === "de" ? /Teambericht/ : /team report/);
+    assert.doesNotMatch(t.meaningWithReport, locale === "de" ? /Team-Review bleiben getrennte Freigaben/ : /team review stay separate/);
+  }
+  // Datenbank: ein zweiter Weg durch dasselbe Tor, nur mit Flag und nur über can_manage_team_program (aktiv, Ende, Zustimmung aller).
+  const sql = source("../supabase/migrations/20270516120000_program_includes_team_report.sql").replace(/^\s*--.*$/gm, "");
+  assert.match(sql, /pr\.includes_team_report and public\.can_manage_team_program\(pr\.id\)/);
+  assert.match(sql, /includes_team_report boolean not null default false/);
+});

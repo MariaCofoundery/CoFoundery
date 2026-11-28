@@ -68,13 +68,18 @@ export async function createTeamProgramInviteAction(formData: FormData) {
   const orgId = String(formData.get("orgId") ?? "");
   const client = await requireUser(orgEnrollTab(orgId));
   const token = randomBytes(24).toString("hex");
+  // Programmende ist Pflicht (wie beim Code); ohne gültiges Datum geht nichts an die Datenbank.
+  const programEnd = programEndToIso(String(formData.get("programEnd") ?? "").trim());
+  if (!programEnd) redirect(orgEnrollTab(orgId, "&programInviteError=end"));
   const { error } = await client.rpc("create_team_program_invite", {
     p_org_id: orgId,
     p_token_hash: hashOf(token),
     p_label: String(formData.get("label") ?? "").trim().slice(0, 120) || null,
+    p_program_ends_at: programEnd,
+    p_includes_team_report: formData.get("includesTeamReport") === "on",
   });
   revalidatePath("/advisor/organisation");
-  if (error) redirect(orgEnrollTab(orgId, error.code === "53400" ? "&programInviteError=limit" : "&orgError=org_forbidden"));
+  if (error) redirect(orgEnrollTab(orgId, error.code === "53400" ? "&programInviteError=limit" : error.code === "22023" ? "&programInviteError=end" : "&orgError=org_forbidden"));
 
   let mailed = "";
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -348,6 +353,7 @@ export async function createTeamProgramCodeAction(formData: FormData) {
     p_max_uses: number("maxUses", 10),
     p_valid_days: number("validDays", 90),
     p_program_ends_at: programEnd,
+    p_includes_team_report: formData.get("includesTeamReport") === "on",
   });
   revalidatePath("/advisor/organisation");
   redirect(orgEnrollTab(orgId, error ? (error.code === "53400" ? "&programCodeError=limit" : error.code === "22023" ? "&programCodeError=end" : "&orgError=org_forbidden") : ""));

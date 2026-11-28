@@ -1033,7 +1033,7 @@
     "accessActive": "shared with you",
     "accessNone": "not shared",
     "accessRequested": "requested, waiting for consent",
-    "accessWorkstyle": "The work style team report is only reachable through an active team review.",
+    "accessWorkstyle": "The work-style team report is reachable when a team review is active or the team report is part of taking part. It only appears once everyone on the team shares it with the team.",
     "accessAsk": "You can request a team review from the team here. You ask for Founder Setup access the usual way, through your support relationship.",
     "accessNoneRight": "Not shared is a valid answer and not a shortcoming.",
     "accessEmpty": "No team in the program yet.",
@@ -1421,7 +1421,13 @@
     "codeProgramEndHint": "Until then, your programme can see what teams in the programme share. After that, access ends by itself. 12 months is pre-filled, 36 at most.",
     "codeEndInvalid": "The programme end has to be in the future, but no more than 36 months away.",
     "codeProgramEndsOn": "Programme until {date}",
-    "accessEndsOn": "The programme has access until {date}. After that, it ends by itself. Anyone on the team can end it earlier at any time."
+    "accessEndsOn": "The programme has access until {date}. After that, it ends by itself. Anyone on the team can end it earlier at any time.",
+    "meaningWithReport": "Agreeing means: the organization (owners and contact people) sees what your team enters into the program, and the agreements confirmed together in the Founder Setup, read-only. This includes your team report on how you work, which the organization can read once everyone on the team shares it with the team. Access ends with the program, when your team changes, or when anyone ends it. Other reports and individual answers stay separate approvals. The organization also records whether your team took part in program events; you see your own entry. It sees your replies to events, with names. If the organization uses achievements, both sides record stars, rewards and a progress conversation; you see everything about your team.",
+    "meaningReportOnly": "Agreeing means: the organization (owners and contact people) sees what your team enters into the program, and your team report on how you work, read-only. It reads it once everyone on the team shares it with the team. Access ends with the program, when your team changes, or when anyone ends it. The Founder Setup and other reports stay separate approvals.",
+    "includesTeamReport": "The team report is part of taking part",
+    "includesTeamReportHint": "Teams see this explicitly in the consent text beforehand. Anyone who does not agree is not part of it. Without the tick, the team report stays a separate team review.",
+    "codeWithTeamReport": "with team report",
+    "accessReportOpen": "Open team report"
   },
   "programPage": {
     "title": "Program page",

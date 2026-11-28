@@ -201,7 +201,7 @@ export default async function AdvisorProgramTeamPage({
         ) : tab === "setup" ? (
           <ProgramSetupView items={setupItems} includesSetup={program.includesSetup} locale={locale} />
         ) : tab === "freigaben" ? (
-          <TeamAccessList programId={programId} access={accessRows.find((row) => row.programId === programId) ?? null} />
+          <TeamAccessList programId={programId} teamId={program.teamId} access={accessRows.find((row) => row.programId === programId) ?? null} />
         ) : tab === "updates" ? (
           <ManageProgramUpdates programId={programId} questions={questions} due={due} updates={updates} returnTo={`${base}?tab=updates`} />
         ) : (

@@ -1033,7 +1033,7 @@
     "accessActive": "für dich freigegeben",
     "accessNone": "nicht freigegeben",
     "accessRequested": "angefragt, wartet auf Zustimmung",
-    "accessWorkstyle": "Der Arbeitsweisen-Teambericht ist nur über eine aktive Team-Review erreichbar.",
+    "accessWorkstyle": "Der Arbeitsweisen-Teambericht ist erreichbar, wenn eine Team-Review aktiv ist oder der Teambericht zur Teilnahme gehört. Er erscheint erst, wenn alle im Team ihn mit dem Team teilen.",
     "accessAsk": "Eine Team-Review kannst du hier beim Team anfragen. Den Zugang zum Founder Setup bittest du wie bisher über die Begleitung an.",
     "accessNoneRight": "Nicht freigegeben ist eine gültige Antwort und kein Mangel.",
     "accessEmpty": "Noch kein Team im Programm.",
@@ -1421,7 +1421,13 @@
     "codeProgramEndHint": "Bis dahin hat euer Programm Zugriff auf das, was Teams im Programm freigeben. Danach endet er von selbst. Vorbelegt sind 12 Monate, höchstens 36.",
     "codeEndInvalid": "Das Programmende muss in der Zukunft liegen, aber höchstens 36 Monate entfernt sein.",
     "codeProgramEndsOn": "Programm bis {date}",
-    "accessEndsOn": "Das Programm hat bis zum {date} Zugriff. Danach endet er von selbst. Jede Person im Team kann ihn jederzeit früher beenden."
+    "accessEndsOn": "Das Programm hat bis zum {date} Zugriff. Danach endet er von selbst. Jede Person im Team kann ihn jederzeit früher beenden.",
+    "meaningWithReport": "Zustimmen heißt: Die Organisation (Inhaber und Bezugspersonen) sieht, was dein Team ins Programm einträgt, und die gemeinsam bestätigten Vereinbarungen im Founder Setup, nur lesend. Dazu gehört euer Teambericht zur Arbeitsweise, den die Organisation lesen kann, sobald alle im Team ihn mit dem Team teilen. Der Zugriff endet mit dem Programm, wenn sich euer Team ändert oder wenn jemand ihn beendet. Weitere Berichte und Einzelantworten bleiben getrennte Freigaben. Die Organisation trägt außerdem ein, ob euer Team an Programmveranstaltungen teilgenommen hat; ihr seht euren Eintrag. Eure Zusagen zu Veranstaltungen sieht sie mit Namen. Nutzt die Organisation Erfolge, tragen beide Seiten Sterne, Belohnungen und ein Gespräch zum Stand ein; du siehst alles zu deinem Team.",
+    "meaningReportOnly": "Zustimmen heißt: Die Organisation (Inhaber und Bezugspersonen) sieht, was dein Team ins Programm einträgt, und euren Teambericht zur Arbeitsweise, nur lesend. Sie liest ihn, sobald alle im Team ihn mit dem Team teilen. Der Zugriff endet mit dem Programm, wenn sich euer Team ändert oder wenn jemand ihn beendet. Das Founder Setup und weitere Berichte bleiben getrennte Freigaben.",
+    "includesTeamReport": "Der Teambericht gehört zur Teilnahme",
+    "includesTeamReportHint": "Die Teams sehen das vorher ausdrücklich im Zustimmungstext. Wer nicht zustimmt, ist nicht dabei. Ohne Haken bleibt der Teambericht eine eigene Team-Review.",
+    "codeWithTeamReport": "mit Teambericht",
+    "accessReportOpen": "Teambericht öffnen"
   },
   "programPage": {
     "title": "Programmseite",

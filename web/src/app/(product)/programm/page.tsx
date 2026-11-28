@@ -193,7 +193,7 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
                   <SubmitButton label={program.soloConfirmed ? t("soloUndo") : t("soloTeamConfirm")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800" />
                 </form>
               ) : null}
-              <p className="mt-3 text-xs leading-6 text-slate-600">{program.includesSetup ? t("meaning") : t("meaningWithoutSetup")}</p>
+              <p className="mt-3 text-xs leading-6 text-slate-600">{program.includesTeamReport ? (program.includesSetup ? t("meaningWithReport") : t("meaningReportOnly")) : program.includesSetup ? t("meaning") : t("meaningWithoutSetup")}</p>
               {program.accessEndsAt ? (
                 <p className="mt-1 text-sm font-medium text-slate-800">
                   {t("accessEndsOn", { date: new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(program.accessEndsAt)) })}
