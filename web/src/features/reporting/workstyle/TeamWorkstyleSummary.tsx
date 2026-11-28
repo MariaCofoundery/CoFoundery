@@ -1,9 +1,10 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { AppLocale } from "@/i18n/config";
 import { reportText } from "./display";
 import type { AreaKey, ProductProfile } from "@/features/reporting/workstyle/model";
 import type { TeamAreaFinding } from "@/features/reporting/workstyle/narrative";
-import { StateVenn, WorkstyleGlance } from "@/features/reporting/workstyle/WorkstyleGlance";
+import { WorkstyleGlance } from "@/features/reporting/workstyle/WorkstyleGlance";
 import "@/features/reporting/workstyle/report.css";
 
 const STATE_DE = { similar: "Ähnlich", nuance: "Etwas verschieden", opposite: "Entgegengesetzt" };
@@ -11,11 +12,21 @@ const STATE_EN = { similar: "Similar", nuance: "A bit different", opposite: "Opp
 
 type Entry = { area: { key: AreaKey; team: string }; finding: TeamAreaFinding };
 
+/** Der erste Satz - fuer die zugeklappte Zeile. Der Rest steht aufgeklappt darunter. */
+function splitFirst(text: string): [string, string] {
+  const m = /^(.+?[.!?])(\s+|$)/.exec(text);
+  return m ? [m[1], text.slice(m[0].length)] : [text, ""];
+}
+
 /**
- * Teamvergleich der Arbeitsweise: alle sechs Bereiche auf einen Blick (je Person mit ihren Situations-Punkten),
- * dann das, was ihr vor dem Gruenden klaeren solltet, dann "etwas verschieden" und "aehnlich".
- * Gemeinsam genutzt vom Teambericht und vom Gesamtbild - eine Quelle, ein Aussehen.
- * Keine Zahl, kein Gesamtwert: die Zustaende sind Woerter mit einem Kreis-Symbol.
+ * Teamvergleich der Arbeitsweise (Align-Berichte 11/2026, schlanke Fassung).
+ *
+ * - Alle sechs Bereiche als kompakte Kacheln: Zustandswort, eine Spur je Person mit ihren Situations-Punkten.
+ *   Jede Kachel klappt auf ("Mehr dazu"): die Pole, die Einzelheiten und - je nach Zustand - der Weg weiter.
+ * - Das solltet ihr vor dem Gruenden klaeren: pro Gegensatz eine zugeklappte Karte; die erste ist offen.
+ * - "Etwas verschieden" und "Aehnlich" in je einer Zeile.
+ * Gemeinsam genutzt vom Teambericht und vom Gesamtbild. Keine Zahl, kein Gesamtwert: die Zustaende sind Woerter
+ * mit einem Kreis-Symbol. Im Druck steht alles offen.
  */
 export function TeamWorkstyleSummary({
   findings,
@@ -32,54 +43,120 @@ export function TeamWorkstyleSummary({
   const close = findings.filter(({ finding }) => finding.kind === "similar" && finding.claim.endsWith("NO_DIRECTION"));
   const opposite = findings.filter(({ finding }) => finding.kind === "opposite");
   const nuance = findings.filter(({ finding }) => finding.kind === "nuance");
+  const states = locale === "en" ? STATE_EN : STATE_DE;
+
+  // "Mehr dazu" je Kachel: aufgeklappt sieht man mehr, ohne dass es ueberall zugleich offen steht.
+  const tileDetails: Partial<Record<AreaKey, ReactNode>> = Object.fromEntries(
+    findings
+      .filter(({ finding }) => finding.kind !== "insufficient")
+      .map(({ area, finding }) => [
+        area.key,
+        <div key={area.key} className="rp-more-body">
+          <p>{finding.summary}</p>
+          {finding.situations.length > 0 && (
+            <div className="rp-sit">
+              <p className="rp-sit-title">{reportText(locale, "So haben sie in einzelnen Situationen geantwortet", "How they answered in individual situations")}</p>
+              {finding.situations.map((s) => (
+                <div key={s.item} className="rp-sit-row">
+                  <p className="rp-sit-q">{s.label.charAt(0).toUpperCase() + s.label.slice(1)}</p>
+                  <ul>
+                    {s.groups.map((g) => (
+                      <li key={g.names.join()}>
+                        <b>{g.names.join(", ")}:</b> {g.answers.join(" / ")}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+          {finding.kind === "opposite" ? (
+            <Link className="ws-no-print rp-btn" href={`#k-${area.key}`}>
+              {reportText(locale, "Zur Karte „Das solltet ihr klären“", "To the card “What to settle”")}
+            </Link>
+          ) : finding.kind === "similar" && finding.question ? (
+            <p className="rp-sit-q">
+              <b>{reportText(locale, "Zum Weiterdenken: ", "To think about: ")}</b>
+              {finding.question}
+              {setupHref(area.key) ? (
+                <>
+                  {" "}
+                  <Link className="ws-no-print" style={{ color: "var(--rp-c0)" }} href={setupHref(area.key)!}>
+                    {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}
+                  </Link>
+                </>
+              ) : null}
+            </p>
+          ) : null}
+        </div>,
+      ]),
+  );
+
   return (
     <>
       <WorkstyleGlance
         locale={locale}
         people={people}
-        title={reportText(locale, "Alle sechs Bereiche auf einen Blick", "All six areas at a glance")}
+        title={reportText(locale, "Alle sechs Bereiche", "All six areas")}
+        columns={3}
+        hideNote
         sentences={Object.fromEntries(findings.map(({ area }) => [area.key, ""]))}
-        states={Object.fromEntries(findings.filter(({ finding }) => finding.kind !== "insufficient").map(({ area, finding }) => [area.key, { label: (locale === "en" ? STATE_EN : STATE_DE)[finding.kind as "similar" | "nuance" | "opposite"], tone: finding.kind as "similar" | "nuance" | "opposite" }]))}
+        details={tileDetails}
+        states={Object.fromEntries(
+          findings
+            .filter(({ finding }) => finding.kind !== "insufficient")
+            .map(({ area, finding }) => [area.key, { label: states[finding.kind as "similar" | "nuance" | "opposite"], tone: finding.kind as "similar" | "nuance" | "opposite" }]),
+        )}
       />
 
+      <details className="ws-details rp-how">
+        <summary>{reportText(locale, "Wie lese ich das?", "How do I read this?")}</summary>
+        <p>
+          {reportText(
+            locale,
+            "Jeder Punkt ist eine Situation aus dem Fragebogen. Liegen die Punkte einer Person beieinander, geht ihre Richtung durchgehend dorthin; liegen sie verstreut, kommt es auf die Situation an. Links und rechts sind gleichwertig. Es gibt keinen Gesamtwert und keine Rangfolge. Die beiden Pole und die Antworten im Einzelnen stehen unter „Mehr dazu“.",
+            "Each dot is one situation from the questionnaire. When a person’s dots sit together, their direction is consistent; when they are spread out, it depends on the situation. Neither end is better. There is no overall score or ranking. The two poles and the individual answers are under “More”.",
+          )}
+        </p>
+      </details>
+
       {opposite.length > 0 && (
-        <section aria-labelledby="ws-clarify-title" className="grid-none" style={{ display: "grid", gap: 20 }}>
+        <section aria-labelledby="ws-clarify-title" style={{ display: "grid", gap: 12 }}>
           <h2 id="ws-clarify-title" className="rp-label">{reportText(locale, "Das solltet ihr vor dem Gründen klären", "What to settle before you found")}</h2>
-          {opposite.map(({ area, finding }) => {
-            const example = (finding.hypothesis ?? "").replace(/^(Zum Beispiel|For example),? ?/, "");
+          {opposite.map(({ area, finding }, index) => {
+            const [head, rest] = splitFirst(finding.summary);
             return (
-              <article key={area.key} className="ws-text-card ws-friction rp-card" data-claim={finding.claim}>
-                <div className="rp-card-head">
-                  <h3 className="rp-card-title">{area.team}</h3>
-                  <span className="rp-state rp-state-opposite">
-                    <StateVenn tone="opposite" />
-                    {reportText(locale, "Hier zieht ihr in entgegengesetzte Richtungen", "Here you pull in opposite directions")}
+              <details key={area.key} id={`k-${area.key}`} className="ws-details ws-text-card ws-friction rp-acc" data-claim={finding.claim} open={index === 0}>
+                <summary className="ws-summary-keep">
+                  <span className="rp-acc-t">
+                    <b>{area.team}</b>
+                    <span>{head}</span>
                   </span>
-                </div>
-                <dl className="rp-dl">
-                  <div>
-                    <dt>{reportText(locale, "Was ist verschieden", "What differs")}</dt>
-                    <dd>{finding.summary}</dd>
-                  </div>
-                  {example && (
-                    <div>
-                      <dt>{reportText(locale, "Zum Beispiel", "For example")}</dt>
-                      <dd className="rp-soft">{example.charAt(0).toUpperCase() + example.slice(1)}</dd>
+                  <span className="rp-chev" aria-hidden="true" />
+                </summary>
+                <div className="rp-acc-body">
+                  {rest ? <p>{rest}</p> : null}
+                  {finding.hypothesis && (
+                    <dl className="rp-dl">
+                      <div>
+                        <dt>{reportText(locale, "Im Alltag", "In everyday work")}</dt>
+                        <dd className="rp-soft">{finding.hypothesis}</dd>
+                      </div>
+                    </dl>
+                  )}
+                  {finding.question && (
+                    <div className="rp-todo">
+                      <span className="rp-todo-label">{reportText(locale, "Legt vor dem Gründen fest", "Agree before you found")}</span>
+                      <p>{finding.question}</p>
+                      {setupHref(area.key) && (
+                        <Link className="ws-no-print rp-btn" href={setupHref(area.key)!}>
+                          {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}
+                        </Link>
+                      )}
                     </div>
                   )}
-                </dl>
-                {finding.question && (
-                  <div className="rp-todo">
-                    <span className="rp-todo-label">{reportText(locale, "Legt vor dem Gründen fest", "Agree before you found")}</span>
-                    <p>{finding.question}</p>
-                    {setupHref(area.key) && (
-                      <Link className="ws-no-print rp-btn" href={setupHref(area.key)!}>
-                        {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}
-                      </Link>
-                    )}
-                  </div>
-                )}
-              </article>
+                </div>
+              </details>
             );
           })}
         </section>
@@ -89,12 +166,12 @@ export function TeamWorkstyleSummary({
         <div className="rp-two">
           {nuance.length > 0 && (
             <section aria-labelledby="ws-differ-title" className="ws-text-card">
-              <h2 id="ws-differ-title" className="rp-label">{reportText(locale, "Wo ihr etwas verschieden arbeitet", "Where you work a little differently")}</h2>
+              <h2 id="ws-differ-title" className="rp-label">{reportText(locale, "Etwas verschieden", "A bit different")}</h2>
               <ul className="rp-list">
                 {nuance.map(({ area, finding }) => (
                   <li key={area.key} data-claim={finding.claim}>
                     <b>{area.team}</b>
-                    <span>{finding.summary}</span>
+                    <span>{splitFirst(finding.summary)[0]}</span>
                   </li>
                 ))}
               </ul>
@@ -102,12 +179,12 @@ export function TeamWorkstyleSummary({
           )}
           {(similar.length > 0 || close.length > 0) && (
             <section aria-labelledby="ws-similar-title" className="ws-text-card">
-              <h2 id="ws-similar-title" className="rp-label">{reportText(locale, "Wo ihr ähnlich arbeitet", "Where you work similarly")}</h2>
+              <h2 id="ws-similar-title" className="rp-label">{reportText(locale, "Ähnlich", "Similar")}</h2>
               <ul className="rp-list">
                 {[...similar, ...close].map(({ area, finding }) => (
                   <li key={area.key} data-claim={finding.claim}>
                     <b>{area.team}</b>
-                    <span>{finding.summary}</span>
+                    <span>{splitFirst(finding.summary)[0]}</span>
                   </li>
                 ))}
               </ul>
@@ -118,3 +195,4 @@ export function TeamWorkstyleSummary({
     </>
   );
 }
+

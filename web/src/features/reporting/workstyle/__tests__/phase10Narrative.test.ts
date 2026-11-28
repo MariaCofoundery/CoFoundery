@@ -169,7 +169,10 @@ test("Teamreport: ein Gesprächsteil, Einzelantworten im Anhang, keine Bewertung
   const report = code("src/features/reporting/workstyle/TeamWorkstyleReport.tsx");
   // Phase 11.7B: "Hier lohnt sich ein Gespraech" steht einmal - vor den Bereichen.
   assert.equal((report.match(/id="gespraech"/g) ?? []).length, 1);
-  assert.ok(report.indexOf('id="gespraech"') < report.indexOf('id="arbeitsweisen"'), "die Gespraechskarten stehen nicht vorn");
+  assert.ok(report.indexOf('id="gespraech"') < report.indexOf("<TeamWorkstyleSummary"), "das Wichtigste steht nicht vorn");
+  // Schlanke Fassung: Reiter statt einer langen Seite, die Bereichseinzelheiten sitzen aufklappbar in den Kacheln.
+  assert.match(report, /<ReportTabs/);
+  assert.doesNotMatch(report, /id="ws-work-title"/);
   // Alle 29 Einzelantworten nur im Anhang.
   assert.match(report, /<details className="ws-appendix[^"]*" open=\{full\}>[\s\S]*?<WorkstyleSignature/);
   assert.doesNotMatch(report, /ReportViewV21/);

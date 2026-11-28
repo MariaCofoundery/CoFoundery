@@ -10,7 +10,7 @@ import { getDirectionStatements } from "@/features/direction/directionStatementD
 import { sharedParts, talkingPoints, type SharedPart, type TalkingPoint } from "@/features/gesamtbild/gesamtbildModel";
 import { loadBetaReadiness } from "@/features/modules/ventureBeta/teamData";
 import { getProductTeam, getProductWorkstyle } from "@/features/reporting/workstyle/data";
-import { AREAS, isOlderWorkstyleProfile, validProductTeam, type AreaKey, type ProductProfile } from "@/features/reporting/workstyle/model";
+import { AREAS, firstNames, isOlderWorkstyleProfile, validProductTeam, type AreaKey, type ProductProfile } from "@/features/reporting/workstyle/model";
 import { workstyleAreas } from "@/features/reporting/workstyle/display";
 import { areaNarrative, teamAreaFinding, type TeamAreaFinding } from "@/features/reporting/workstyle/narrative";
 import { workstyleSetupHandoff } from "@/features/reporting/workstyle/setupHandoff";
@@ -107,7 +107,7 @@ export async function getGesamtbild(params: {
       };
 
   // ---- Du -------------------------------------------------------------------------------------
-  const readyTeam = productTeam && productTeam !== "not_ready" && validProductTeam(productTeam) ? productTeam : null;
+  const readyTeam = productTeam && productTeam !== "not_ready" && validProductTeam(productTeam) ? { ...productTeam, people: firstNames(productTeam.people) } : null;
   const findings = readyTeam
     ? AREAS.map((area) => ({
         area,

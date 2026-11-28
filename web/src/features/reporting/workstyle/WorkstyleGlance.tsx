@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { AppLocale } from "@/i18n/config";
 import { workstyleAreas, workstylePoles, reportText } from "./display";
 import { type AreaKey, type ProductProfile } from "@/features/reporting/workstyle/model";
@@ -18,8 +19,6 @@ import { glanceSentence, overviewMark, situationDots, type OverviewMark, type Si
  * Kreise = Unterschied. Es ist ein Wort-Symbol und keine Zahl.
  */
 type Person = { id: string; name: string; profile: ProductProfile };
-
-const at = (position: number) => `${position * 25}%`;
 
 function poleFor(area: AreaKey, position: number, locale: AppLocale) {
   return position <= 1 ? workstylePoles(locale)[area].left : position >= 3 ? workstylePoles(locale)[area].right : reportText(locale, "in der Mitte", "in the middle");
@@ -50,22 +49,22 @@ function Track({ area, mark, name, locale, dots = [], index = 0 }: { area: AreaK
       {name ? <p className="rp-pn">{name}</p> : null}
       <div className="rp-trk" aria-hidden="true">
         {mark.kind === "point" && (dots.length === 0 || !name) ? (
-          <span className="ws-glance-point rp-big" style={{ left: at(mark.position) }} />
+          <span className="ws-glance-point rp-big" style={{ left: `calc(24px + (100% - 48px) * ${mark.position / 4})` }} />
         ) : mark.kind === "range" && (dots.length === 0 || !name) ? (
-          <span className="ws-glance-range rp-span" style={{ left: `calc(${at(mark.from)} - 6px)`, width: `calc(${(mark.to - mark.from) * 25}% + 12px)` }} />
+          <span className="ws-glance-range rp-span" style={{ left: `calc(24px + (100% - 48px) * ${mark.from / 4} - 6px)`, width: `calc((100% - 48px) * ${(mark.to - mark.from) / 4} + 12px)` }} />
         ) : null}
         {/* Jede beantwortete Situation ein Punkt: Haeufung = durchgehend, Streuung = je nach Situation.
             Mehrere Situationen auf derselben Stufe stehen leicht versetzt nebeneinander. */}
         {dots.map((dot, i) => {
           const same = dots.filter((other) => other.position === dot.position);
-          const offset = (same.indexOf(dot) - (same.length - 1) / 2) * 9;
+          const offset = (same.indexOf(dot) - (same.length - 1) / 2) * 12;
           return (
             <span
               key={dot.itemKey}
               data-situation-dot={dot.itemKey}
               title={`${dot.situation}: ${dot.answer}`}
               className="ws-glance-dot rp-dot"
-              style={{ left: `calc(${at(dot.position)} + ${offset}px)`, zIndex: i + 1 }}
+              style={{ left: `calc(24px + (100% - 48px) * ${dot.position / 4} + ${offset}px)`, zIndex: i + 1 }}
             />
           );
         })}
@@ -91,6 +90,9 @@ export function WorkstyleGlance({
   intro,
   sentences,
   states,
+  details,
+  columns = 2,
+  hideNote = false,
   headingId = "ws-glance-title",
 }: {
   people: Person[];
@@ -101,6 +103,12 @@ export function WorkstyleGlance({
   sentences?: Partial<Record<AreaKey, string>>;
   /** Teamvergleich: ein Zustandswort je Bereich (keine Ampel, keine Zahl). */
   states?: Partial<Record<AreaKey, AreaState>>;
+  /** Teamvergleich: je Bereich ein aufklappbarer Abschnitt "Mehr dazu" (Pole, Einzelheiten). Ohne Angabe bleiben die Pole sichtbar. */
+  details?: Partial<Record<AreaKey, ReactNode>>;
+  /** Spalten der Kachelreihe (Team: 3). */
+  columns?: 2 | 3;
+  /** Den Lesehinweis nicht hier zeigen (er steht dann an anderer Stelle, aufklappbar). */
+  hideNote?: boolean;
   headingId?: string;
 }) {
   const many = people.length > 1;
@@ -109,10 +117,10 @@ export function WorkstyleGlance({
     <section aria-labelledby={headingId} className="ws-glance">
       <h2 id={headingId} className="rp-label">{title}</h2>
       {intro ? <p className="rp-note">{intro}</p> : null}
-      <p className="rp-note" style={{ margin: "10px 0 18px" }}>
+      {hideNote ? null : <p className="rp-note" style={{ margin: "10px 0 18px" }}>
         {reportText(locale, "Jeder Punkt ist eine Situation aus dem Fragebogen. Liegen die Punkte einer Person beieinander, geht ihre Richtung durchgehend dorthin; liegen sie verstreut, kommt es auf die Situation an. Links und rechts sind gleichwertig. Es gibt keinen Gesamtwert und keine Rangfolge.", "Each dot is one situation from the questionnaire. When a person’s dots sit together, their direction is consistent; when they are spread out, it depends on the situation. Neither end is better. There is no overall score or ranking.")}
-      </p>
-      <div className="ws-glance-grid rp-grid">
+      </p>}
+      <div className={`ws-glance-grid rp-grid ${columns === 3 ? "rp-grid-3" : ""}`} style={hideNote ? { marginTop: 14 } : undefined}>
         {workstyleAreas(locale).map((area) => {
           const ranged = many ? people.filter((p) => overviewMark(p.profile, area.key, locale).kind === "range").map((p) => p.name) : [];
           const sentence = sentences?.[area.key] ?? (people[0] ? glanceSentence(people[0].profile, area.key, locale) : null);
@@ -132,12 +140,18 @@ export function WorkstyleGlance({
                 {people.map((p, n) => (
                   <Track locale={locale} key={p.id} index={n} area={area.key} mark={overviewMark(p.profile, area.key, locale)} name={many ? p.name : null} dots={situationDots(p.profile, area.key, locale)} />
                 ))}
-                <div className={`rp-poles ${many ? "rp-offset" : ""}`}>
-                  <span>{workstylePoles(locale)[area.key].left}</span>
-                  <span>{workstylePoles(locale)[area.key].right}</span>
-                </div>
+                {details?.[area.key] ? null : (
+                  <div className={`rp-poles ${many ? "rp-offset" : ""}`}>
+                    <span>{workstylePoles(locale)[area.key].left}</span>
+                    <span>{workstylePoles(locale)[area.key].right}</span>
+                  </div>
+                )}
               </div>
-              {ranged.length > 0 ? (
+              {ranged.length > 0 && details?.[area.key] ? (
+                <p className="rp-mini">
+                  {locale === "en" ? `${list(ranged)}: depends on the situation` : `${list(ranged)}: kommt auf die Situation an`}
+                </p>
+              ) : ranged.length > 0 ? (
                 <p className="rp-hint">
                   <b>{reportText(locale, "Hier kommt es auf die Situation an.", "Here it depends on the situation.")}</b>{" "}
                   {locale === "en"
@@ -146,6 +160,18 @@ export function WorkstyleGlance({
                 </p>
               ) : null}
               {sentence ? <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--rp-ink2)" }}>{sentence}</p> : null}
+              {details?.[area.key] ? (
+                <details className="ws-details rp-tile-more">
+                  <summary>{reportText(locale, "Mehr dazu", "More")}</summary>
+                  <div className="rp-tile-more-body">
+                    <div className="rp-poles">
+                      <span>{workstylePoles(locale)[area.key].left}</span>
+                      <span>{workstylePoles(locale)[area.key].right}</span>
+                    </div>
+                    {details[area.key]}
+                  </div>
+                </details>
+              ) : null}
             </article>
           );
         })}

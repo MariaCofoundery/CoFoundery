@@ -7,11 +7,13 @@ import { workstyleSetupHref } from "./setupHandoff";
 import Link from "next/link";
 import {
   distinctNames,
+  firstNames,
   validProductTeam,
   type AreaKey,
   type ProductTeam,
 } from "@/features/reporting/workstyle/model";
-import { teamAreaFinding, teamLead, type TeamAreaFinding } from "@/features/reporting/workstyle/narrative";
+import { teamAreaFinding, teamLead } from "@/features/reporting/workstyle/narrative";
+import { ReportTabs } from "@/features/reporting/workstyle/ReportTabs";
 import { TeamWorkstyleSummary } from "@/features/reporting/workstyle/TeamWorkstyleSummary";
 import { WorkstyleSignature } from "@/features/reporting/workstyle/WorkstyleSignature";
 import { ComponentMatrix, openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
@@ -21,20 +23,9 @@ import setupDe from "../../../../messages/de/teams.json";
 import "@/features/reporting/workstyle/report.css";
 import { UserText } from "@/features/ui/UserText";
 
-const GLANCE_EN = { similar: "You work similarly here.", nuance: "You work a little differently here.", opposite: "Here you pull in opposite directions.", insufficient: "Not enough shared responses yet." };
-
 type ConversationCard = { label: string; question: string; context: string | null; href: string | null; claim: string };
 
 const areaName = (key: string, locale: AppLocale) => ((locale === "en" ? capabilityEn : capabilityDe).areaLabels as Record<string, string>)[key] ?? key;
-
-/** Ein kurzer Satz je Bereichskarte - nie staerker als der Text darunter. */
-const GLANCE_LINE: Record<TeamAreaFinding["kind"], string> = {
-  similar: "Hier arbeitet ihr ähnlich.",
-  nuance: "Hier arbeitet ihr etwas verschieden.",
-  opposite: "Hier zieht ihr in entgegengesetzte Richtungen.",
-  insufficient: "Noch zu wenige gemeinsame Antworten.",
-};
-
 
 const DETAILS_SUMMARY_CLASS =
   "cursor-pointer text-sm font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2";
@@ -70,7 +61,7 @@ export function TeamWorkstyleReport({
   const setupCopy = locale === "en" ? setupEn : setupDe;
   if (!validProductTeam(input))
     return <p>{reportText(locale, "Die geteilten Arbeitsprofile sind noch nicht gemeinsam auswertbar.", "The shared workstyle profiles cannot be summarized together yet.")}</p>;
-  const team = { ...input, people: distinctNames(input.people) };
+  const team = { ...input, people: distinctNames(firstNames(input.people)) };
   const members = team.people.map((p) => ({ person_id: p.person_id, name: p.name, profile: p.workstyle }));
   const people = members.map((m) => ({ id: m.person_id, name: m.name, profile: m.profile }));
   const findings = workstyleAreas(locale).map((area) => ({ area, finding: teamAreaFinding(members, area.key, locale) }));
@@ -82,7 +73,9 @@ export function TeamWorkstyleReport({
   const setupHref = (area: AreaKey) => (canDiscuss ? workstyleSetupHref(team.team_id, area) : null);
   const rolesHref = canDiscuss ? `/teams/${encodeURIComponent(team.team_id)}/setup/roles_responsibilities` : null;
 
-  const lead = teamLead(findings.map(({ finding }) => finding), locale);
+  const hasOpposite = findings.some(({ finding }) => finding.kind === "opposite");
+  // Mit Gegensaetzen nur ein kurzer Satz und die Themen als Etiketten; sonst der ganze Einstiegssatz.
+  const lead = teamLead(findings.map(({ finding }) => finding), locale, { short: hasOpposite });
   // --- Weitere Gespraechsanlaesse: Verantwortung und Vorhaben, feste Reihenfolge, keine Rangliste ---
   const otherCards: ConversationCard[] = [
     ...openResponsibilityRows(team.people, team.taxonomy.areas).slice(0, 2).map((row) => ({
@@ -106,7 +99,7 @@ export function TeamWorkstyleReport({
 
   return (
     <div className={`ws-report rp-sheet ${full ? "ws-print-full" : ""}`} lang={locale}>
-      <header id="gespraech" aria-labelledby="ws-talk-title" className="rp-cover">
+      <header id="gespraech" className="rp-cover">
         <div>
           <p className="rp-eyebrow">{reportText(locale, "Euer Zusammenspiel · Arbeitsweise", "Your working together · workstyle")}</p>
           <h2 id="ws-talk-title" className="rp-title">{reportText(locale, "Das Wichtigste für euer Gespräch", "What matters most for your conversation")}</h2>
@@ -126,54 +119,82 @@ export function TeamWorkstyleReport({
           <circle cx="138" cy="60" r="3.5" className="fb" />
           <path d="M10 112 H210" className="ln" />
         </svg>
-        {lead && <p className="rp-lead">{lead}</p>}
       </header>
 
-      <TeamWorkstyleSummary findings={findings} people={people} locale={locale} setupHref={setupHref} />
-
-      {shownCards.length > 0 && (
-        <section aria-labelledby="ws-more-title">
-          <h2 id="ws-more-title" className="rp-label">{reportText(locale, "Außerdem lohnt sich ein Gespräch über", "Also worth talking about")}</h2>
-          <ul className="rp-more">
-            {shownCards.map((card) => (
-              <li key={card.question} className="ws-talk-card ws-text-card" data-claim={card.claim}>
-                <span className="rp-more-label">{card.label}</span>
-                <p>{card.question}</p>
-                {card.href && (
-                  <Link className="ws-no-print rp-btn" href={card.href}>
-                    {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}
-                  </Link>
+      <ReportTabs
+        label={reportText(locale, "Abschnitte des Berichts", "Report sections")}
+        tabs={[
+          {
+            id: "zusammenspiel",
+            label: reportText(locale, "Zusammenspiel", "Working together"),
+            children: (
+              <>
+                {lead && (
+                  <section aria-label={reportText(locale, "Kurz gesagt", "In short")}>
+                    <p className="rp-lead" style={{ marginTop: 0 }}>{lead}</p>
+                    {hasOpposite && (
+                      <div className="rp-chips">
+                        {findings
+                          .filter(({ finding }) => finding.kind === "opposite")
+                          .map(({ area }) => (
+                            <a key={area.key} className="rp-chip ws-no-print" href={`#k-${area.key}`}>
+                              {area.team}
+                            </a>
+                          ))}
+                      </div>
+                    )}
+                  </section>
                 )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
-      <p className="rp-note" style={{ marginTop: 0 }}>
-            {reportText(locale, "Haltet fest, welche Absprache ihr ausprobiert und wann ihr sie gemeinsam überprüft. Eine Absprache gilt erst, wenn alle sie im Founder Setup bestätigt haben.", "Record which arrangement you will try and when you will review it together. An arrangement only becomes an agreement when everyone has confirmed it in Founder Setup.")}
-          </p>
+                <TeamWorkstyleSummary findings={findings} people={people} locale={locale} setupHref={setupHref} />
 
-      <section id="arbeitsweisen" aria-labelledby="ws-work-title">
-        <h2 id="ws-work-title" className="text-2xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Bereich für Bereich", "Each area in detail")}</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          {reportText(locale, "Die Einzelheiten je Bereich – aufklappen, wenn ihr tiefer einsteigen wollt. Gruppen erscheinen in der Reihenfolge der Antwortskala, nicht nach Größe.", "Open each area to explore the details. Groups appear in response-scale order, not by size.")}
-        </p>
-        <div className="mt-4 grid gap-3">
-          {findings.map(({ area, finding }) => (
-            <AreaDetails locale={locale} key={area.key} title={area.team} finding={finding} href={setupHref(area.key)} open={full} />
-          ))}
-        </div>
-        <details className="ws-appendix mt-4 rounded-2xl border border-slate-200 bg-white/70 p-4" open={full}>
-          <summary className={DETAILS_SUMMARY_CLASS}>{reportText(locale, "Alle Antworten im Detail", "All responses in detail")}</summary>
-          <div className="mt-5">
-            <WorkstyleSignature locale={locale} people={people} />
-          </div>
-        </details>
-      </section>
+                {shownCards.length > 0 && (
+                  <section aria-labelledby="ws-more-title">
+                    <h2 id="ws-more-title" className="rp-label">{reportText(locale, "Außerdem lohnt sich ein Gespräch über", "Also worth talking about")}</h2>
+                    <ul className="rp-more">
+                      {shownCards.map((card) => (
+                        <li key={card.question} className="ws-talk-card ws-text-card" data-claim={card.claim}>
+                          <span className="rp-more-label">{card.label}</span>
+                          <p>{card.question}</p>
+                          {card.href && (
+                            <Link className="ws-no-print rp-btn" href={card.href}>
+                              {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
 
+                <p className="rp-note" style={{ marginTop: 0 }}>
+                  {reportText(locale, "Haltet fest, welche Absprache ihr ausprobiert und wann ihr sie gemeinsam überprüft. Eine Absprache gilt erst, wenn alle sie im Founder Setup bestätigt haben.", "Record which arrangement you will try and when you will review it together. An arrangement only becomes an agreement when everyone has confirmed it in Founder Setup.")}
+                </p>
+
+                <details className="ws-appendix rp-how" open={full}>
+                  <summary>{reportText(locale, "Alle Antworten im Detail", "All responses in detail")}</summary>
+                  <div className="mt-5">
+                    <WorkstyleSignature locale={locale} people={people} />
+                  </div>
+                </details>
+              </>
+            ),
+          },
+          {
+            id: "verantwortung",
+            label: reportText(locale, "Verantwortung", "Responsibilities"),
+            children: (
+              <>
       <ComponentMatrix locale={locale} people={team.people} areas={team.taxonomy.areas} />
 
+              </>
+            ),
+          },
+          {
+            id: "vorhaben",
+            label: reportText(locale, "Vorhaben", "Venture"),
+            children: (
+              <>
       <section id="venture" aria-labelledby="ws-venture-title">
         <h2 id="ws-venture-title" className="text-2xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Was ihr aufbauen wollt", "What you want to build")}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
@@ -244,6 +265,14 @@ export function TeamWorkstyleReport({
         )}
       </section>
 
+              </>
+            ),
+          },
+          {
+            id: "vereinbarungen",
+            label: reportText(locale, "Vereinbarungen", "Agreements"),
+            children: (
+              <>
       <section id="vereinbarungen" aria-labelledby="ws-setup-title">
         <h2 id="ws-setup-title" className="text-2xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Was ihr bereits vereinbart habt", "What you have already agreed")}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
@@ -274,6 +303,12 @@ export function TeamWorkstyleReport({
         )}
       </section>
 
+              </>
+            ),
+          },
+        ]}
+      />
+
       <section aria-labelledby="ws-team-method-title" className="ws-text-card rounded-2xl border border-slate-200 bg-white/70 p-5">
         <h2 id="ws-team-method-title" className="text-base font-semibold">{reportText(locale, "So lest ihr das", "How to read this report")}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
@@ -298,38 +333,4 @@ function groupedAnswers(entries: { personId: string; name: string; entry: Parame
     else groups.push({ names: [e.name], text });
   }
   return groups;
-}
-
-function AreaDetails({ title, finding, href, open, locale }: { locale: AppLocale; title: string; finding: TeamAreaFinding; href: string | null; open: boolean }) {
-  return (
-    <details className="ws-details ws-text-card rounded-2xl border border-slate-200 bg-white p-4" data-claim={finding.claim} open={open}>
-      <summary className={`${DETAILS_SUMMARY_CLASS} ws-summary-keep`}>
-        <span className="text-base font-semibold text-slate-950">{title}</span>
-        <span className="ml-2 text-sm font-normal text-slate-500">{(locale === "en" ? GLANCE_EN : GLANCE_LINE)[finding.kind]}</span>
-      </summary>
-      {finding.kind === "opposite" ? (
-        <p className="mt-3 text-sm leading-6 text-slate-600">{reportText(locale, "Was das heißt und was ihr festlegen solltet, steht oben. Hier die Antworten, aus denen es sich ergibt.", "What this means and what to agree on is above. Here are the responses it comes from.")}</p>
-      ) : (
-        <p className="mt-3 text-sm leading-6 text-slate-800">{finding.summary}</p>
-      )}
-      {finding.situations.map((s) => (
-        <div key={s.item} className="mt-3 border-t border-slate-100 pt-3">
-          <p className="text-sm font-medium leading-6">{s.label.charAt(0).toUpperCase() + s.label.slice(1)}</p>
-          <ul className="mt-1 space-y-1 text-sm leading-6">
-            {s.groups.map((g) => (
-              <li key={g.names.join()}>
-                <span className="font-medium">{g.names.join(", ")}:</span> {g.answers.join(" / ")}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      {finding.kind === "similar" && finding.question && <p className="mt-3 text-sm font-medium leading-6">{finding.question}</p>}
-      {href && finding.kind === "similar" && finding.question && (
-        <Link className="ws-no-print mt-2 inline-block text-sm underline" href={href}>
-          {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}
-        </Link>
-      )}
-    </details>
-  );
 }

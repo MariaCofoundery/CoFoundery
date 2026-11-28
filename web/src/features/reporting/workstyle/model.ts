@@ -553,6 +553,16 @@ export function memberInitials(name: string): string {
 
 /** Darstellung: gleiche oder fehlende Namen unterscheidbar machen ("Founder 1", "Founder 2").
  * Aendert keine Daten, nur die Beschriftung im Bericht. */
+/**
+ * Vornamen im Bericht: Sie lesen sich im Satz natuerlicher als volle Namen. Nur wenn zwei Personen denselben Vornamen
+ * haetten (oder ein Name leer ist), bleibt es bei den vollen Namen; danach greift `distinctNames` wie bisher.
+ */
+export function firstNames<T extends { name: string }>(people: T[]): T[] {
+  const first = people.map((p) => p.name.trim().split(/\s+/)[0] ?? "");
+  const unique = first.every((f, n) => f.length > 0 && first.indexOf(f) === n);
+  return unique ? people.map((p, n) => ({ ...p, name: first[n] })) : people;
+}
+
 export function distinctNames<T extends { name: string }>(people: T[]): T[] {
   const counts = new Map<string, number>();
   for (const p of people) counts.set(p.name, (counts.get(p.name) ?? 0) + 1);

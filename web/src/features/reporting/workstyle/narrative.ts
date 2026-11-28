@@ -755,7 +755,7 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
  * Gruenden klaeren solltet, und wo ihr aehnlich arbeitet. Keine Zahl im Sinne
  * eines Werts - hoechstens "zwei Stellen" als Aufzaehlung.
  */
-export function teamLead(findings: TeamAreaFinding[], locale: AppLocale = "de"): string | null {
+export function teamLead(findings: TeamAreaFinding[], locale: AppLocale = "de", opts: { short?: boolean } = {}): string | null {
   const copy = locale === "en" ? TEAM_V5_EN : TEAM_V5;
   const list = (xs: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(xs);
   const of = (kind: TeamAreaFinding["kind"]) => findings.filter((f) => f.kind === kind).map((f) => f.key);
@@ -764,6 +764,12 @@ export function teamLead(findings: TeamAreaFinding[], locale: AppLocale = "de"):
   const COUNT_DE = ["", "Eine Stelle", "Zwei Stellen", "Drei Stellen", "Vier Stellen", "Fünf Stellen", "Sechs Stellen"];
   const COUNT_EN = ["", "There's one point", "There are two points", "There are three points", "There are four points", "There are five points", "There are six points"];
   const themes = (keys: AreaKey[]) => (keys.length === 1 ? `beim Thema ${copy[keys[0]].label}` : `bei diesen Themen: ${list(keys.map((k) => copy[k].label))}`);
+  if (opposite.length && opts.short) {
+    // Kurzfassung fuer die erste Seite: nur die Zahl der Stellen; die Themen stehen als Etiketten darunter.
+    return locale === "en"
+      ? `${COUNT_EN[opposite.length]} you should look at more closely before you found together.`
+      : `${COUNT_DE[opposite.length]} solltet ihr euch vor dem Gründen genauer anschauen.`;
+  }
   if (opposite.length) {
     const topics = list(opposite.map((k) => copy[k].topic));
     const similarPart = similar.length

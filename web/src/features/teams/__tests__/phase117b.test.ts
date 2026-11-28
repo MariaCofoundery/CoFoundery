@@ -56,20 +56,20 @@ test("Berichte: neue Überschriften, gestapelte Spuren, keine Kürzel als Kennze
     '"Das Wichtigste für euer Gespräch"',
     "<TeamWorkstyleSummary",
     "Außerdem lohnt sich ein Gespräch über",
-    '<h2 id="ws-work-title"',
+    "Alle Antworten im Detail",
     "<ComponentMatrix",
     "Was ihr aufbauen wollt",
     "Was ihr bereits vereinbart habt",
     "So lest ihr das",
   ], "Teambericht");
   inOrder(summary, [
-    '"Alle sechs Bereiche auf einen Blick"',
+    '"Alle sechs Bereiche"',
+    '"Wie lese ich das?"',
     '"Das solltet ihr vor dem Gründen klären"',
-    '"Hier zieht ihr in entgegengesetzte Richtungen", "Here you pull',
     '"Legt vor dem Gründen fest"',
-    "Wo ihr etwas verschieden arbeitet",
-    "Wo ihr ähnlich arbeitet",
-  ], "Teamvergleich");
+    'id="ws-differ-title"',
+    'id="ws-similar-title"',
+], "Teamvergleich");
   assert.doesNotMatch(team, /Worüber ihr früh sprechen solltet|<ol|list-decimal/);
   assert.match(team, /\.slice\(0, 6\)/);
   for (const file of ["WorkstyleGlance.tsx", "WorkstyleSignature.tsx", "TeamWorkstyleReport.tsx", "ComponentMatrix.tsx"])
