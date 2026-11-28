@@ -150,13 +150,9 @@ export async function ProfileCards(props: ProfileCardsProps) {
             <div className="pc-head">
               <span className="pc-ico">{ICONS.work}</span>
               <h3 id="karte-arbeit-titel">{t("work.title")}</h3>
-              <span className="pc-tag">{t("work.tag")}</span>
             </div>
             {workOk ? (
               <>
-                <p className="pc-legend">
-                  <b>{t("work.legendLead")}</b> {t("work.legend")}
-                </p>
                 <div className="pc-axes">
                   {areas.map((area) => {
                     const mark = overviewMark(workOk, area.key, locale);
@@ -232,7 +228,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
             <div className="pc-head">
               <span className="pc-ico">{ICONS.strengths}</span>
               <h3 id="karte-staerken-titel">{t("strengths.title")}</h3>
-              <span className="pc-tag">{t("strengths.tag")}</span>
             </div>
             {strengths.length > 0 ? (
               <>
@@ -281,7 +276,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
             <div className="pc-head">
               <span className="pc-ico">{ICONS.capability}</span>
               <h3 id="karte-faehigkeiten-titel">{t("capability.title")}</h3>
-              <span className="pc-tag">{t("capability.tag")}</span>
             </div>
             {rows.length > 0 ? (
               <>
@@ -339,7 +333,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
             <div className="pc-head">
               <span className="pc-ico">{ICONS.venture}</span>
               <h3 id="karte-vorhaben-titel">{t("venture.title")}</h3>
-              <span className="pc-tag">{t("venture.tag")}</span>
             </div>
             {snapshot.status !== "none" && ventureFacts.length > 0 ? (
               <>

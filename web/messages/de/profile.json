@@ -998,9 +998,6 @@
     "edit": "Bearbeiten",
     "work": {
       "title": "Wie du arbeitest",
-      "tag": "Teil I",
-      "legendLead": "So liest du die Linien:",
-      "legend": "Jede Zeile ist eine Spanne zwischen zwei gleichwertigen Polen. Jeder Punkt ist eine Situation aus dem Fragebogen. Liegen die Punkte beieinander, geht deine Richtung dorthin. Sind sie verstreut, kommt es auf die Situation an.",
       "depends": "↔ kommt auf die Situation an",
       "middle": "in der Mitte",
       "notEnough": "noch zu wenige Antworten",
@@ -1014,7 +1011,6 @@
     },
     "strengths": {
       "title": "Deine Stärken",
-      "tag": "Teil II",
       "hint": "Aus deinen Geschichten, mit deiner Einschätzung und der von anderen.",
       "more": "Einschätzungen ansehen",
       "empty": "Noch keine Stärken festgehalten. Im Gespräch kommen Situationen zusammen, in denen du gut warst.",
@@ -1022,7 +1018,6 @@
     },
     "capability": {
       "title": "Deine Fähigkeiten",
-      "tag": "Teil II",
       "lead": "{areas, plural, =1 {1 Bereich beschrieben} other {# Bereiche beschrieben}}, in {own, plural, =0 {keinem} =1 {einem} other {#}} davon willst du Verantwortung übernehmen.",
       "more": "+ {count} weitere",
       "moreLabel": "Alle Bereiche mit Erfahrung",
@@ -1031,7 +1026,6 @@
     },
     "venture": {
       "title": "So willst du gründen",
-      "tag": "Teil III",
       "about": "Deine Sicht auf das Vorhaben „{name}“",
       "facts": {
         "R01": "pro Woche einplanbar",

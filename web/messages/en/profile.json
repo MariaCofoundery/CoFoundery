@@ -998,9 +998,6 @@
     "edit": "Edit",
     "work": {
       "title": "How you work",
-      "tag": "Part I",
-      "legendLead": "How to read the lines:",
-      "legend": "Each row is a span between two equal poles. Each dot is one situation from the questionnaire. When the dots sit together, your direction goes there. When they are spread out, it depends on the situation.",
       "depends": "↔ depends on the situation",
       "middle": "in the middle",
       "notEnough": "not enough answers yet",
@@ -1014,7 +1011,6 @@
     },
     "strengths": {
       "title": "Your strengths",
-      "tag": "Part II",
       "hint": "From your stories, with your own view and that of others.",
       "more": "See assessments",
       "empty": "No strengths recorded yet. In the conversation, situations come together in which you were good.",
@@ -1022,7 +1018,6 @@
     },
     "capability": {
       "title": "Your skills",
-      "tag": "Part II",
       "lead": "{areas, plural, =1 {1 area described} other {# areas described}}, you want to take responsibility in {own, plural, =0 {none} =1 {one} other {#}} of them.",
       "more": "+ {count} more",
       "moreLabel": "All areas with experience",
@@ -1031,7 +1026,6 @@
     },
     "venture": {
       "title": "How you want to found",
-      "tag": "Part III",
       "about": "Your view of the venture “{name}”",
       "facts": {
         "R01": "per week you can plan",

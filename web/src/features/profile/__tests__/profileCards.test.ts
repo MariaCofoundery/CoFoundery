@@ -31,6 +31,8 @@ test("Arbeitsweise-Karte: sechs beschriftete Linien mit Polen und Richtung als W
   assert.match(cards, /situationDots\(workOk, area\.key, locale\)/);
   assert.match(cards, /individualNarratives\(workOk, locale\)/);
   assert.match(cards, /pc-poles/);
+  // Keine Lesehilfe-Zeile in der Karte: Pole und Richtung stehen an jeder Linie (Maria, 28.11.2026).
+  assert.doesNotMatch(cards, /pc-legend|work\.legend/);
   assert.match(cards, /t\("work\.depends"\)/);
 });
 
