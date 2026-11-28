@@ -991,5 +991,93 @@
     "connectTitle": "Was ihm oder ihr wichtig ist",
     "profileText": "Drei bis fünf Werte in deiner Reihenfolge und mit eigenen Worten. Zuerst sind sie nur für dich; wer sie sehen darf, entscheidest du einzeln.",
     "profileOpen": "Meine Werte ansehen oder ändern →"
+  },
+  "cards": {
+    "expandAll": "Alles aufklappen",
+    "collapseAll": "Alles zuklappen",
+    "edit": "Bearbeiten",
+    "work": {
+      "title": "Wie du arbeitest",
+      "tag": "Teil I",
+      "legendLead": "So liest du die Linien:",
+      "legend": "Jede Zeile ist eine Spanne zwischen zwei gleichwertigen Polen. Jeder Punkt ist eine Situation aus dem Fragebogen. Liegen die Punkte beieinander, geht deine Richtung dorthin. Sind sie verstreut, kommt es auf die Situation an.",
+      "depends": "↔ kommt auf die Situation an",
+      "middle": "in der Mitte",
+      "notEnough": "noch zu wenige Antworten",
+      "more": "Alle sechs Bereiche lesen",
+      "moreHint": "mit „Fürs Team“",
+      "forTeam": "Fürs Team:",
+      "note": "Aus deinen eigenen Antworten",
+      "open": "Ganzen Bericht öffnen →",
+      "empty": "Noch kein aktuelles Arbeitsprofil. Es entsteht aus 29 kurzen Situationen.",
+      "cta": "Arbeitsweise ausfüllen"
+    },
+    "strengths": {
+      "title": "Deine Stärken",
+      "tag": "Teil II",
+      "hint": "Aus deinen Geschichten, mit deiner Einschätzung und der von anderen.",
+      "more": "Einschätzungen ansehen",
+      "empty": "Noch keine Stärken festgehalten. Im Gespräch kommen Situationen zusammen, in denen du gut warst.",
+      "cta": "Gespräch starten"
+    },
+    "capability": {
+      "title": "Deine Fähigkeiten",
+      "tag": "Teil II",
+      "lead": "{areas, plural, =1 {1 Bereich beschrieben} other {# Bereiche beschrieben}}, in {own, plural, =0 {keinem} =1 {einem} other {#}} davon willst du Verantwortung übernehmen.",
+      "more": "+ {count} weitere",
+      "moreLabel": "Alle Bereiche mit Erfahrung",
+      "empty": "Noch keine Fähigkeitsbereiche beschrieben.",
+      "cta": "Bereiche beschreiben"
+    },
+    "venture": {
+      "title": "So willst du gründen",
+      "tag": "Teil III",
+      "about": "Deine Sicht auf das Vorhaben „{name}“",
+      "facts": {
+        "R01": "pro Woche einplanbar",
+        "R02": "Zusage, die du erwartest",
+        "R05": "mindestens nötig pro Monat",
+        "B01": "eigenes Geld, höchstens"
+      },
+      "limit": "Grenze: {text}",
+      "more": "Ziele und Vorstellung",
+      "goals": "Ziele",
+      "vision": "In zwölf Monaten erreichen",
+      "note": "Nur dir sichtbar, bis du es teilst",
+      "open": "Alle Antworten ansehen →",
+      "empty": "Noch keine Sicht auf ein Vorhaben beschrieben: Zeit, Geld, Entscheidungen, Ziele und Grenzen.",
+      "cta": "Deine Sicht beschreiben"
+    },
+    "direction": {
+      "title": "Was dich antreibt",
+      "more": "Alle {count, plural, =1 {Aussage} other {# Aussagen}}",
+      "empty": "Hier stehen die Themen und die Wirkung, die dir wichtig sind, in deinen Worten.",
+      "cta": "Richtung festhalten"
+    },
+    "values": {
+      "title": "Was dir wichtig ist",
+      "note": "In deiner Reihenfolge, mit deinen Worten. Nur für dich.",
+      "sharedNote": "In deiner Reihenfolge, mit deinen Worten. Mit deinem Team geteilt.",
+      "more": "Was sie für dich heißen",
+      "empty": "Drei bis fünf Werte, die dich leiten, in deiner Reihenfolge.",
+      "cta": "Werte festhalten"
+    },
+    "background": {
+      "title": "Dein Hintergrund",
+      "expertise": "Schwerpunkte: {list}",
+      "more": "Netzwerk, Zugänge, Angebote",
+      "empty": "Ort, Branchen und Schwerpunkte fehlen noch.",
+      "cta": "Angaben ergänzen"
+    },
+    "short": {
+      "title": "Dein Kurzprofil",
+      "private": "Nur für dich",
+      "shared": "Im Netzwerk sichtbar",
+      "seeks": "Ich suche",
+      "offers": "Ich biete",
+      "note": "So sehen dich andere im Netzwerk, wenn du es teilst. Das ist ein eigener Schalter.",
+      "empty": "Eine kurze Karte aus deinen Stärken: ein Satz, was du suchst und was du bietest.",
+      "cta": "Kurzprofil anlegen"
+    }
   }
 }

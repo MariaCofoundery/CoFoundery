@@ -47,6 +47,8 @@ export type ProfileOverviewProps = {
   hasWorkProfile: boolean;
   ventureName: string | null;
   hasVenture: boolean;
+  /** Die Kartenuebersicht (Entwurf 28.11.2026). Gesetzt: ersetzt die drei Kern-Karten und die Leiste "Dazu, wenn du magst". */
+  cards?: ReactNode;
 };
 
 const ROWS_IN_GLANCE = 4;
@@ -174,6 +176,10 @@ export async function ProfileOverview(props: ProfileOverviewProps) {
         <p className="text-[14.5px] text-[#5f5e7a]">{t("glanceNote")}</p>
       </div>
 
+      {props.cards ? (
+        props.cards
+      ) : (
+        <>
       {/* DIE DREI KERN-KARTEN: gleich hoch, jede mit Farbstreifen, Stand und dem Sprung in den Bericht. */}
       <div className="grid items-stretch gap-5 md:grid-cols-3">
         {/* WIE ICH ARBEITE: nur, was getragen in eine Richtung zeigt - eine Lage zwischen zwei Polen. */}
@@ -296,6 +302,8 @@ export async function ProfileOverview(props: ProfileOverviewProps) {
           </Link>
         ))}
       </nav>
+        </>
+      )}
     </div>
   );
 }

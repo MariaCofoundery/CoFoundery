@@ -32,6 +32,9 @@ import { InstrumentNote } from "@/features/reporting/InstrumentNote";
 import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
 import { ProfileArchive } from "@/features/profile/ProfileArchive";
 import { ProfilePdfChoice } from "@/features/reporting/ProfilePdfChoice";
+import { ProfileCards } from "@/features/profile/ProfileCards";
+import { getOwnValues } from "@/features/values/valuesData";
+import { getShortProfile } from "@/features/strengths/shortProfileData";
 import { ProfileOverview, ProfileShareOverview, type OverviewWorkBar } from "@/features/reporting/ProfileOverview";
 import { workDirectionBars } from "@/features/reporting/profileGlanceLines";
 import { ProfileDetails } from "@/features/reporting/ProfileDetails";
@@ -274,6 +277,9 @@ export default async function FounderProfilePage({
     ? `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(aktuellesVorhaben.id)}`
     : "/founder-alignment/vorhaben/beta";
 
+  // Fuer die Kartenuebersicht: die Werte (mit ihrer Team-Freigabe) und das Kurzprofil. Beides nur die eigenen Zeilen.
+  const [ownValues, shortProfile] = await Promise.all([getOwnValues(supabase), getShortProfile(supabase, user.id)]);
+
   /**
    * Ein Abschnitt - oder nichts, wenn es dazu nichts zu zeigen gibt.
    *
@@ -404,6 +410,37 @@ export default async function FounderProfilePage({
         hasWorkProfile={hasWorkProfile}
         ventureName={aktuellesVorhaben ? ventureLabel(aktuellesVorhaben) : null}
         hasVenture={Boolean(aktuellesVorhaben)}
+        cards={
+          <ProfileCards
+            locale={locale as AppLocale}
+            workstyle={workstyleV04}
+            strengths={strengths}
+            capabilityMap={capabilityMap}
+            areaLabel={areaLabel}
+            direction={directionStatements}
+            snapshot={snapshot}
+            ventureName={aktuellesVorhaben ? ventureLabel(aktuellesVorhaben) : null}
+            values={ownValues.values}
+            valuesShared={ownValues.sharedTeamIds.length > 0}
+            background={{
+              place: [core?.location_region?.trim() || null, core?.remote_mode ? tCapability(`remoteModes.${core.remote_mode}`) : null].filter(Boolean).join(" · ") || null,
+              industries: (core?.industries ?? []).filter((entry: string) => entry.trim().length > 0),
+              expertise: (core?.expertise ?? []).filter((entry: string) => entry.trim().length > 0),
+              resources: confirmedResources,
+            }}
+            shortProfile={shortProfile}
+            hrefs={{
+              work: workstyleV04 ? "/me/profile/workstyle" : CURRENT_WORKSTYLE_HREF,
+              strengths: "/profile/strengths-interview",
+              capability: "/profile?step=areas",
+              venture: fragebogenHref,
+              direction: "/profile/direction",
+              values: "/me/profile/werte",
+              background: "/profile?step=identity",
+              shortProfile: "/profile/kurzprofil",
+            }}
+          />
+        }
       />
 
 

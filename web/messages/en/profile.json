@@ -991,5 +991,93 @@
     "connectTitle": "What matters to them",
     "profileText": "Three to five values in your order and in your own words. At first they are only for you; you decide individually who may see them.",
     "profileOpen": "View or change my values →"
+  },
+  "cards": {
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "edit": "Edit",
+    "work": {
+      "title": "How you work",
+      "tag": "Part I",
+      "legendLead": "How to read the lines:",
+      "legend": "Each row is a span between two equal poles. Each dot is one situation from the questionnaire. When the dots sit together, your direction goes there. When they are spread out, it depends on the situation.",
+      "depends": "↔ depends on the situation",
+      "middle": "in the middle",
+      "notEnough": "not enough answers yet",
+      "more": "Read all six areas",
+      "moreHint": "with “For your team”",
+      "forTeam": "For your team:",
+      "note": "From your own answers",
+      "open": "Open the full report →",
+      "empty": "No current work profile yet. It comes from 29 short situations.",
+      "cta": "Fill in your way of working"
+    },
+    "strengths": {
+      "title": "Your strengths",
+      "tag": "Part II",
+      "hint": "From your stories, with your own view and that of others.",
+      "more": "See assessments",
+      "empty": "No strengths recorded yet. In the conversation, situations come together in which you were good.",
+      "cta": "Start the conversation"
+    },
+    "capability": {
+      "title": "Your skills",
+      "tag": "Part II",
+      "lead": "{areas, plural, =1 {1 area described} other {# areas described}}, you want to take responsibility in {own, plural, =0 {none} =1 {one} other {#}} of them.",
+      "more": "+ {count} more",
+      "moreLabel": "All areas with experience",
+      "empty": "No skill areas described yet.",
+      "cta": "Describe areas"
+    },
+    "venture": {
+      "title": "How you want to found",
+      "tag": "Part III",
+      "about": "Your view of the venture “{name}”",
+      "facts": {
+        "R01": "per week you can plan",
+        "R02": "commitment you expect",
+        "R05": "minimum needed per month",
+        "B01": "own money, at most"
+      },
+      "limit": "Limit: {text}",
+      "more": "Goals and vision",
+      "goals": "Goals",
+      "vision": "To reach in twelve months",
+      "note": "Only visible to you until you share it",
+      "open": "See all answers →",
+      "empty": "No view of a venture described yet: time, money, decisions, goals and limits.",
+      "cta": "Describe your view"
+    },
+    "direction": {
+      "title": "What drives you",
+      "more": "All {count, plural, =1 {statement} other {# statements}}",
+      "empty": "Here are the themes and the impact that matter to you, in your words.",
+      "cta": "Record your direction"
+    },
+    "values": {
+      "title": "What matters to you",
+      "note": "In your order, in your words. Only for you.",
+      "sharedNote": "In your order, in your words. Shared with your team.",
+      "more": "What they mean to you",
+      "empty": "Three to five values that guide you, in your order.",
+      "cta": "Record your values"
+    },
+    "background": {
+      "title": "Your background",
+      "expertise": "Focus: {list}",
+      "more": "Network, access, offers",
+      "empty": "Place, industries and focus are still missing.",
+      "cta": "Add details"
+    },
+    "short": {
+      "title": "Your short profile",
+      "private": "Only for you",
+      "shared": "Visible in the network",
+      "seeks": "I am looking for",
+      "offers": "I offer",
+      "note": "This is how others in the network see you if you share it. It is a separate switch.",
+      "empty": "A short card from your strengths: one sentence, what you look for and what you offer.",
+      "cta": "Create short profile"
+    }
   }
 }
