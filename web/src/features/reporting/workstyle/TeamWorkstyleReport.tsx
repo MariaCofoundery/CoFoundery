@@ -45,7 +45,7 @@ const DETAILS_SUMMARY_CLASS =
  * 6. Faehigkeiten & Verantwortung
  * 7. Was ihr aufbauen wollt
  * 8. Was ihr bereits vereinbart habt
- * 9. reportText(locale, "So lest ihr das", "How to read this report")
+ * 9. reportText(locale, "Was der Bericht aussagt und was nicht", "What this report says and what it does not")
  */
 export function TeamWorkstyleReport({
   team: input,
@@ -310,7 +310,7 @@ export function TeamWorkstyleReport({
       />
 
       <section aria-labelledby="ws-team-method-title" className="ws-text-card rounded-2xl border border-slate-200 bg-white/70 p-5">
-        <h2 id="ws-team-method-title" className="text-base font-semibold">{reportText(locale, "So lest ihr das", "How to read this report")}</h2>
+        <h2 id="ws-team-method-title" className="text-base font-semibold">{reportText(locale, "Was der Bericht aussagt und was nicht", "What this report says and what it does not")}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           {reportText(locale, "Dieser Bericht stellt eure Selbstauskünfte nebeneinander. Er sagt nicht, wie gut ihr zusammenpasst, sondern zeigt, wie eure Zusammenarbeit aussehen könnte und worüber sich ein Gespräch lohnt. Ähnlichkeit ist kein Ziel, ein Unterschied kein Makel – beides sind Gesprächsanlässe, keine Bewertung. Wie euer Vorgehen beim jeweils anderen ankommt, misst der Bericht nicht. Das Workstyle-Instrument ist noch in Entwicklung.", "This report shows your self-reported responses side by side. It does not rate compatibility. It shows what working together might look like and what you could discuss. Similarity is not a goal, and difference is not a flaw. Both are discussion points, not ratings. The report does not measure how others experience your approach. The workstyle instrument is still in development.")}
         </p>

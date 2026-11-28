@@ -335,15 +335,18 @@
 .rp-lead { font-size: 19px; line-height: 1.55; }
 
 /* Kacheln in drei Spalten, gemeinsame Linien */
-.rp-grid.rp-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); border-left: 1px solid var(--rp-hair); }
-.rp-grid-3 .rp-tile { display: flex; flex-direction: column; padding: 16px 16px 18px; border-right: 1px solid var(--rp-hair); gap: 10px; }
+.rp-grid.rp-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 0; gap: 12px; }
+/* Teamvergleich: aufgeklappte Kacheln strecken ihre Nachbarn nicht. */
+.rp-grid.rp-grid-start { align-items: start; }
+.rp-grid-3 .rp-tile { display: flex; flex-direction: column; padding: 16px 16px 14px; border: 1px solid var(--rp-hair); border-radius: 14px; gap: 10px; }
 .rp-grid-3 .rp-tile-more { margin-top: auto; }
-.rp-grid-3 .rp-tile:nth-child(odd), .rp-grid-3 .rp-tile:nth-child(even) { padding: 16px 16px 18px; }
+.rp-grid-3 .rp-tile:nth-child(odd), .rp-grid-3 .rp-tile:nth-child(even) { padding: 16px 16px 14px; border-right: 1px solid var(--rp-hair); }
 .rp-grid-3 .rp-tile-title { font-size: 16px; }
 .rp-grid-3 .rp-prow { grid-template-columns: 52px minmax(0, 1fr); gap: 6px; }
 .rp-grid-3 .rp-pn { font-size: 13px; }
 .rp-grid-3 .rp-trk { height: 16px; }
 .rp-grid-3 .rp-trk .rp-dot { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; box-shadow: 0 0 0 1.5px #fff; }
+.rp-grid-3 .rp-prow.rp-solo { grid-template-columns: minmax(0, 1fr); }
 .rp-mini { margin: 0; font: 12px/1.4 var(--rp-sans); color: var(--rp-c0); }
 .rp-tile-more { border-top: 1px solid var(--rp-hair2); padding-top: 8px; }
 .rp-tile-more > summary { cursor: pointer; font: 500 12.5px/1.4 var(--rp-sans); color: var(--rp-ink2); list-style: none; display: flex; align-items: center; gap: 6px; }

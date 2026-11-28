@@ -110,7 +110,7 @@ export function TeamWorkstyleSummary({
       />
 
       <details className="ws-details rp-how">
-        <summary>{reportText(locale, "Wie lese ich das?", "How do I read this?")}</summary>
+        <summary>{reportText(locale, "Was das bedeuten kann", "What this can mean")}</summary>
         <p>
           {reportText(
             locale,

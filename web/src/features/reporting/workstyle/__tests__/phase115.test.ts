@@ -156,14 +156,15 @@ test("Auf einen Blick (11.7B): kurze Pole innerhalb der Konstrukte, eine Spur je
   assert.doesNotMatch(glance.replace("no overall score or ranking", ""), /Workstyle Signature|radar|score|Prozent/i);
 });
 
-test("Einzelbericht (11.7B): Einstieg → auf einen Blick → Auffälliges → Bereiche → eine Frage → So liest du das → Anhang", () => {
+test("Einzelbericht (Align-Berichte 11/2026): Einstieg → auf einen Blick mit Mehr dazu → eine Frage → was der Bericht aussagt → Anhang", () => {
   const ui = code("src/features/reporting/workstyle/IndividualWorkstyle.tsx");
-  const order = ["<WorkstyleGlance", 'id="ws-findings-title"', 'id="ws-areas-title"', 'id="ws-question-title"', 'id="ws-method-title"', 'className="ws-appendix'].map((m) => ui.indexOf(m));
+  const order = ["<WorkstyleGlance", '"Was das bedeuten kann"', 'id="ws-question-title"', 'id="ws-method-title"', 'className="ws-appendix'].map((m) => ui.indexOf(m));
   order.forEach((at, n) => assert.ok(at > (n ? order[n - 1] : 0), `Reihenfolge ${n}`));
-  assert.match(ui, /n\.pattern\.kind === "direction" && n\.pattern\.band !== "middle"/);
   assert.match(ui, /"Deine Arbeitsweise auf einen Blick"/);
-  assert.match(ui, /"Was bei dir besonders auffällt"/);
   assert.match(ui, /"Eine Frage für dich"/);
+  // Die Bereichstexte stehen einmal, in "Mehr dazu" - keine zweite Liste "was auffaellt", keine zweite Karten-Reihe.
+  assert.doesNotMatch(ui, /ws-findings-title|ws-areas-title|Bereich für Bereich/);
+  assert.match(ui, /details=\{/);
 });
 
 test("Fähigkeiten (11.7B): Textchips statt Symbol-Mosaik, offene Verantwortung zuerst, keine Lückensprache", () => {

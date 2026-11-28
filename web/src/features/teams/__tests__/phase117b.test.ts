@@ -60,11 +60,11 @@ test("Berichte: neue Überschriften, gestapelte Spuren, keine Kürzel als Kennze
     "<ComponentMatrix",
     "Was ihr aufbauen wollt",
     "Was ihr bereits vereinbart habt",
-    "So lest ihr das",
+    "Was der Bericht aussagt und was nicht",
   ], "Teambericht");
   inOrder(summary, [
     '"Alle sechs Bereiche"',
-    '"Wie lese ich das?"',
+    '"Was das bedeuten kann"',
     '"Das solltet ihr vor dem Gründen klären"',
     '"Legt vor dem Gründen fest"',
     'id="ws-differ-title"',

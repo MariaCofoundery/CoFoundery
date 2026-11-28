@@ -120,7 +120,7 @@ export function WorkstyleGlance({
       {hideNote ? null : <p className="rp-note" style={{ margin: "10px 0 18px" }}>
         {reportText(locale, "Jeder Punkt ist eine Situation aus dem Fragebogen. Liegen die Punkte einer Person beieinander, geht ihre Richtung durchgehend dorthin; liegen sie verstreut, kommt es auf die Situation an. Links und rechts sind gleichwertig. Es gibt keinen Gesamtwert und keine Rangfolge.", "Each dot is one situation from the questionnaire. When a person’s dots sit together, their direction is consistent; when they are spread out, it depends on the situation. Neither end is better. There is no overall score or ranking.")}
       </p>}
-      <div className={`ws-glance-grid rp-grid ${columns === 3 ? "rp-grid-3" : ""}`} style={hideNote ? { marginTop: 14 } : undefined}>
+      <div className={`ws-glance-grid rp-grid ${columns === 3 ? "rp-grid-3" : ""} ${details ? "rp-grid-start" : ""}`} style={hideNote ? { marginTop: 14 } : undefined}>
         {workstyleAreas(locale).map((area) => {
           const ranged = many ? people.filter((p) => overviewMark(p.profile, area.key, locale).kind === "range").map((p) => p.name) : [];
           const sentence = sentences?.[area.key] ?? (people[0] ? glanceSentence(people[0].profile, area.key, locale) : null);
@@ -147,9 +147,10 @@ export function WorkstyleGlance({
                   </div>
                 )}
               </div>
-              {ranged.length > 0 && details?.[area.key] ? (
-                <p className="rp-mini">
-                  {locale === "en" ? `${list(ranged)}: depends on the situation` : `${list(ranged)}: kommt auf die Situation an`}
+              {many && details?.[area.key] ? (
+                // Die Zeile bleibt in jeder Kachel reserviert, damit "Mehr dazu" in einer Reihe auf einer Hoehe steht.
+                <p className="rp-mini" aria-hidden={ranged.length === 0 ? true : undefined}>
+                  {ranged.length === 0 ? "\u00a0" : locale === "en" ? `${list(ranged)}: depends on the situation` : `${list(ranged)}: kommt auf die Situation an`}
                 </p>
               ) : ranged.length > 0 ? (
                 <p className="rp-hint">
