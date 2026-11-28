@@ -132,7 +132,7 @@
     "notReadyBody": "Alle Mitglieder brauchen ein abgeschlossenes Arbeitsprofil in der aktuellen Fassung und müssen mit diesem Team teilen. Ein Beitritt allein teilt nichts.",
     "notReadyCta": "Eigenes Arbeitsprofil öffnen",
     "readiness": {
-      "title": "Für euren gemeinsamen Bericht fehlt noch etwas",
+      "title": "Euer Vergleich ist fast da",
       "listLabel": "Wer schon mit diesem Team teilt",
       "you": "du",
       "state": {
@@ -150,7 +150,12 @@
         "noWorkstyle": "geteilt, Arbeitsprofil fehlt noch"
       },
       "completeWorkstyle": "Wie du arbeitest ausfüllen",
-      "rule": "Euer Bericht erscheint für alle gleichzeitig, sobald jede Person ein aktuelles Arbeitsprofil hat und mit diesem Team teilt. Niemand teilt für andere, und ein Beitritt allein teilt nichts."
+      "rule": "Euer Bericht erscheint für alle gleichzeitig, sobald jede Person ein aktuelles Arbeitsprofil hat und mit diesem Team teilt. Niemand teilt für andere. Wer beitritt, stimmt dem Teilen mit dem Team ausdrücklich zu, und du kannst es jederzeit zurücknehmen.",
+      "yourPart": {
+        "title": "Dein Teil ist schon da",
+        "body": "Deinen eigenen Bericht kannst du jetzt lesen, ohne auf die anderen zu warten. Der Vergleich erscheint für alle gleichzeitig, sobald alle mitmachen.",
+        "cta": "Meinen Bericht öffnen"
+      }
     },
     "researchOffer": {
       "title": "Made2Found bei der Weiterentwicklung unterstützen",

@@ -223,3 +223,16 @@ test("11.7B.1: mobile Aktionen kompakt - PDF sichtbar, Rest hinter „Mehr“", 
   assert.match(mobile, /t\("moreActions"\)/);
   assert.equal(json("messages/de/report.json").workstyle.moreActions, "Mehr");
 });
+
+test("Wartens-Anzeige: der eigene Teil ist sofort da, der Beitritts-Hinweis stimmt mit dem einen Ja überein", () => {
+  const panel = code("src/features/reporting/workstyle/TeamReadinessPanel.tsx");
+  // Eigener Bericht erreichbar, sobald die Person ein aktuelles Arbeitsprofil hat - ohne auf andere zu warten.
+  assert.match(panel, /viewer\?\.has_current_workstyle/);
+  assert.match(panel, /yourPart\.cta/);
+  assert.match(panel, /href=\{CURRENT_WORKSTYLE_HREF\}/);
+  for (const locale of ["de", "en"]) {
+    const r = json(`messages/${locale}/report.json`).workstyle.readiness;
+    assert.ok(r.yourPart.title && r.yourPart.body && r.yourPart.cta);
+    assert.doesNotMatch(r.rule, /nothing|nichts teilt/i);
+  }
+});

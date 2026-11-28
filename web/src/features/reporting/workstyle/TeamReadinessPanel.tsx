@@ -17,6 +17,18 @@ export async function TeamReadinessPanel({ readiness, teamId, status = null }: {
   const viewer = readiness.members.find((m) => m.is_viewer);
   return (
     <div className="space-y-4">
+      {/* Dein Teil ist sofort da - unabhaengig davon, ob die anderen schon so weit sind. */}
+      {viewer?.has_current_workstyle ? (
+        <section aria-labelledby="team-your-part-title" className="rounded-3xl border border-[#cfe8f0] bg-[#f1fafc] p-5 md:p-6">
+          <h2 id="team-your-part-title" className="text-xl font-semibold text-slate-950">
+            {t("yourPart.title")}
+          </h2>
+          <p className="mt-2 max-w-2xl leading-7 text-slate-700">{t("yourPart.body")}</p>
+          <Link href={CURRENT_WORKSTYLE_HREF} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold text-slate-950">
+            {t("yourPart.cta")}
+          </Link>
+        </section>
+      ) : null}
       <section aria-labelledby="team-readiness-title" className="rounded-3xl border border-slate-200 bg-white p-5 md:p-6">
         <h2 id="team-readiness-title" className="text-xl font-semibold text-slate-950">
           {t("title")}

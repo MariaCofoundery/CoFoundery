@@ -132,7 +132,7 @@
     "notReadyBody": "Every member needs a completed workstyle profile in the current version and has to share it with this team. Joining the team does not share anything.",
     "notReadyCta": "Open your workstyle profile",
     "readiness": {
-      "title": "Something is still missing for your team report",
+      "title": "Your comparison is almost there",
       "listLabel": "Who already shares with this team",
       "you": "you",
       "state": {
@@ -150,7 +150,12 @@
         "noWorkstyle": "shared, workstyle profile still missing"
       },
       "completeWorkstyle": "Describe how you work",
-      "rule": "Your report appears for everyone at the same time once each person has a current workstyle profile and shares with this team. Nobody can share for anyone else, and joining the team does not share anything."
+      "rule": "Your report appears for everyone at the same time once each person has a current workstyle profile and shares with this team. Nobody can share for anyone else. Joining means explicitly agreeing to share with the team, and you can withdraw it at any time.",
+      "yourPart": {
+        "title": "Your part is already here",
+        "body": "You can read your own report now without waiting for the others. The comparison appears for everyone at the same time once everyone takes part.",
+        "cta": "Open my report"
+      }
     },
     "researchOffer": {
       "title": "Help develop Made2Found",
