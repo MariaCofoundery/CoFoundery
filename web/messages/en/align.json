@@ -269,5 +269,14 @@
       "basis": "Basis: work style, skills, discovering strengths, venture, Founder Setup. As of {date}.",
       "private": "This picture contains only what you may see on screen. If someone changes a share, this picture changes too."
     }
+  },
+  "pairEntry": {
+    "title": "As a pair",
+    "none": "This needs a pair in the team: two people founding together. Once your relationship is set up in the team, you can continue here.",
+    "choose": "Who do you want to do this with?",
+    "back": "Back to the team",
+    "commitment": "Commitment Lab",
+    "testProject": "Test project",
+    "lead": "This is always done by two people together. Choose the person you want to work with."
   }
 }

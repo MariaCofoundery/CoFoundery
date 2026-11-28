@@ -32,8 +32,17 @@ export const ALIGN_PART_HREF: Record<AlignPartKey, string> = {
  * es von frueher ein abgeschlossenes altes Gespraech gibt (ohne `neu=1` zeigte die Seite dann dessen Ergebnisse).
  * Eine laufende Runde setzt die Seite von selbst fort; ein fertiger Teil fuehrt zu seinen Ergebnissen.
  */
+/** Wohin ein FERTIGER Teil fuehrt: zu seinen Ergebnissen, nicht noch einmal in den Fragebogen (Maria, 28.11.2026). */
+export const ALIGN_PART_RESULT_HREF: Record<AlignPartKey, string> = {
+  work: "/me/profile/workstyle",
+  can: "/me/profile#karte-faehigkeiten",
+  strengths: "/me/profile/strengths",
+  direction: "/me/profile#karte-antrieb",
+};
+
 export function alignPartHref(key: AlignPartKey, state: AlignPartState): string {
-  return key === "strengths" && state !== "done" ? `${ALIGN_PART_HREF.strengths}?neu=1` : ALIGN_PART_HREF[key];
+  if (state === "done") return ALIGN_PART_RESULT_HREF[key];
+  return key === "strengths" ? `${ALIGN_PART_HREF.strengths}?neu=1` : ALIGN_PART_HREF[key];
 }
 
 /** Der erste noch offene Teil - in der Reihenfolge des Wegs. Ein angefangener zaehlt als offen. */

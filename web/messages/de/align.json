@@ -269,5 +269,14 @@
       "basis": "Grundlage: Arbeitsweise, Fähigkeiten, Stärken entdecken, Vorhaben, Founder Setup. Stand {date}.",
       "private": "Dieses Bild enthält nur, was du am Bildschirm sehen darfst. Ändert jemand eine Freigabe, ändert sich auch dieses Bild."
     }
+  },
+  "pairEntry": {
+    "title": "Zu zweit",
+    "none": "Dafür braucht ihr ein Paar im Team: zwei Personen, die zusammen gründen. Sobald eure Beziehung im Team angelegt ist, geht es hier weiter.",
+    "choose": "Mit wem möchtest du das machen?",
+    "back": "Zurück zum Team",
+    "commitment": "Commitment Lab",
+    "testProject": "Testprojekt",
+    "lead": "Das machen immer zwei Personen miteinander. Such dir die Person aus, mit der du es angehst."
   }
 }
