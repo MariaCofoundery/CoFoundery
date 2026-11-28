@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:seed": "node --env-file-if-exists=.env.local --import ./scripts/register-ts-alias.mjs --experimental-strip-types scripts/dev-seed.ts",
+    "dev:seed:profile": "node --env-file-if-exists=.env.local --import ./scripts/register-ts-alias.mjs --experimental-strip-types scripts/dev-seed-profile.ts",
     "dev:seed:reports": "node --env-file-if-exists=.env.local --import ./scripts/register-ts-alias.mjs --experimental-strip-types scripts/dev-seed-reports.ts",
     "build": "next build",
     "start": "next start",

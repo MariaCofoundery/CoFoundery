@@ -68,7 +68,8 @@ export function IndividualWorkstyle({
         locale={locale}
         people={[{ id: profile.person_id, name, profile }]}
         title={other ? reportText(locale, "Arbeitsweise auf einen Blick", "Workstyle at a glance") : reportText(locale, "Deine Arbeitsweise auf einen Blick", "Your workstyle at a glance")}
-        columns={3}
+        // Eigene Berichtsseite: drei Spalten; eingebettet (schmale Spalte, z. B. auf der Profilseite): zwei.
+        columns={sheet ? 3 : 2}
         hideNote
         details={individualTileDetails({ profile, locale, other, narratives })}
       />
