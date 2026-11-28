@@ -60,7 +60,8 @@ export function ProfilePart({
           </span>
         ) : null}
         <div className="min-w-0">
-          <p className={`text-[11px] font-semibold uppercase tracking-[0.24em] ${farbe}`}>
+          {/* Auf dem Bildschirm sagt der Kreis mit der Zahl schon "Teil"; "Teil I" steht nur im Ausdruck, wo der Kreis fehlt. */}
+          <p className={`text-[11px] font-semibold uppercase tracking-[0.24em] ${farbe} ${numeral ? "hidden print:block" : ""}`}>
             {eyebrow}
           </p>
           {/* GROESSER ALS DER ABSCHNITT DARUNTER. Vorher 24 px gegen 20 px -

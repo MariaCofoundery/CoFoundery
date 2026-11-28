@@ -280,3 +280,13 @@ test("Kurzfassung auf der Profilseite: im Berichts-Rahmen, dieselben Kacheln und
   // Bei einer Person stehen die Pole immer unter der Spur.
   assert.match(codeOnly("src/features/reporting/workstyle/WorkstyleGlance.tsx"), /many && details\?\.\[area\.key\] \? null/);
 });
+
+test("Bericht auf der Profilseite: keine Beschriftungen „Ausführlich“, „Teil I“, „Abschnitt n“ auf dem Bildschirm", () => {
+  // Maria, 28.11.2026: Der Kreis mit der Zahl und die echte Überschrift reichen; die Beschriftungen wirken unruhig.
+  const page = codeOnly("src/app/me/profile/page.tsx");
+  assert.doesNotMatch(page, /report\.eyebrow/);
+  assert.match(page, /\{ id: "arbeitsweise", title: t\("sections\.glance"\) \}/);
+  // "Abschnitt n" bleibt nur für Screenreader; "Teil I" nur im Ausdruck, wo der Kreis fehlt.
+  assert.match(codeOnly("src/features/reporting/ProfilePillar.tsx"), /<p className="sr-only">\{step\}<\/p>/);
+  assert.match(codeOnly("src/features/reporting/ProfilePart.tsx"), /numeral \? "hidden print:block" : ""/);
+});

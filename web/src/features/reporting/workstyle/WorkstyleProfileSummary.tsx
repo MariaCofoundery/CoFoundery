@@ -29,6 +29,7 @@ export function WorkstyleProfileSummary({ profile, locale = "de" }: { profile: P
         title={reportText(locale, "Deine Arbeitsweise auf einen Blick", "Your workstyle at a glance")}
         columns={2}
         hideNote
+        hideTitle
         headingId="profile-ws-glance"
         details={individualTileDetails({ profile, locale, other: false, narratives })}
       />

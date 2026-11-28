@@ -93,6 +93,7 @@ export function WorkstyleGlance({
   details,
   columns = 2,
   hideNote = false,
+  hideTitle = false,
   headingId = "ws-glance-title",
 }: {
   people: Person[];
@@ -109,13 +110,15 @@ export function WorkstyleGlance({
   columns?: 2 | 3;
   /** Den Lesehinweis nicht hier zeigen (er steht dann an anderer Stelle, aufklappbar). */
   hideNote?: boolean;
+  /** Die Ueberschrift nur fuer Screenreader (sie steht dann schon als Titel des umgebenden Abschnitts). */
+  hideTitle?: boolean;
   headingId?: string;
 }) {
   const many = people.length > 1;
   const list = (names: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(names);
   return (
     <section aria-labelledby={headingId} className="ws-glance">
-      <h2 id={headingId} className="rp-label">{title}</h2>
+      <h2 id={headingId} className={hideTitle ? "sr-only" : "rp-label"}>{title}</h2>
       {intro ? <p className="rp-note">{intro}</p> : null}
       {hideNote ? null : <p className="rp-note" style={{ margin: "10px 0 18px" }}>
         {reportText(locale, "Jeder Punkt ist eine Situation aus dem Fragebogen. Liegen die Punkte einer Person beieinander, geht ihre Richtung durchgehend dorthin; liegen sie verstreut, kommt es auf die Situation an. Links und rechts sind gleichwertig. Es gibt keinen Gesamtwert und keine Rangfolge.", "Each dot is one situation from the questionnaire. When a person’s dots sit together, their direction is consistent; when they are spread out, it depends on the situation. Neither end is better. There is no overall score or ranking.")}

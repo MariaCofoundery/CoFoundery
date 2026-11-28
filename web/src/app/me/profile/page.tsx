@@ -218,7 +218,7 @@ export default async function FounderProfilePage({
   // SEIT 04.11.2026 IN DER REIHENFOLGE DES BERICHTS: Teil I Arbeitsweise, Teil II Bereiche, Staerken,
   // Hintergrund, Teil III Vorhaben und Antrieb, dann der Anhang.
   const sections: { id: SectionId; title: string }[] = [
-    { id: "arbeitsweise", title: t("sections.work") },
+    { id: "arbeitsweise", title: t("sections.glance") },
     { id: "mitbringst", title: t("sections.capability") },
     { id: "staerken", title: t("sections.strengths") },
     { id: "hintergrund", title: t("sections.background") },
@@ -436,7 +436,6 @@ export default async function FounderProfilePage({
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h8l4 4v14H7z" /><path d="M15 3v4h4" /><path d="M10 12h6" /><path d="M10 16h6" /></svg>
             </span>
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#6d49e0]">{t("report.eyebrow")}</p>
               <h2 id="bericht-title" className="mt-0.5 text-[28px] font-semibold tracking-tight text-[#0b1f3a]">{t("report.title")}</h2>
               <p className="mt-1 text-[15px] text-[#5f5e7a]">{asOf ? `${asOf} · ${t("report.parts")}` : t("report.parts")}</p>
             </div>
@@ -552,8 +551,7 @@ export default async function FounderProfilePage({
             {/* Phase C: Vertiefungen haengen an dem Core-Bereich, den sie vertiefen.
                 Solange keine registriert ist, entsteht hier weder Markup noch eine Abfrage. */}
             <ProfileDeepenings anchorModuleId="workstyle" userId={user.id} />
-          </>,
-          false
+          </>
         )}
 
       </ProfilePart>

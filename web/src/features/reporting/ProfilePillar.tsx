@@ -97,13 +97,11 @@ export function ProfilePillar({
               sagt, steht daneben auch in Worten. */}
           <span aria-hidden className={`mt-1 h-10 w-1 shrink-0 rounded-full ${toneClasses.rule}`} />
           <div className="min-w-0">
-            <p
-              className={`text-[11px] font-semibold uppercase tracking-[0.2em] ${toneClasses.eyebrow}`}
-            >
-              {step}
-            </p>
+            {/* "Abschnitt 2" steht nicht mehr sichtbar: Jeder Abschnitt hat eine echte Ueberschrift (Maria, 28.11.2026).
+                Fuer Screenreader bleibt die Position. */}
+            <p className="sr-only">{step}</p>
             {title ? (
-              <h2 className="mt-2 text-xl font-semibold tracking-tight text-slate-950">{title}</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-slate-950">{title}</h2>
             ) : null}
             {intro ? (
               <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-600">{intro}</p>
