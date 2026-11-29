@@ -42,7 +42,7 @@ export function ProfilePdfChoice({
   // mehr ein - ein Menue im Kopf der Seite. Ohne Skript: <details> klappt von selbst auf.
   return (
     <details className="no-print group relative">
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border border-white/60 bg-white/15 px-4 text-sm font-semibold text-white transition hover:bg-white/25 [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border border-[#d8d5ea] bg-white px-4 text-sm font-semibold text-[#0b1f3a] transition hover:border-[#6d49e0] [&::-webkit-details-marker]:hidden">
         {copy.title}
         <span aria-hidden="true" className="text-xs transition group-open:rotate-180">▾</span>
       </summary>

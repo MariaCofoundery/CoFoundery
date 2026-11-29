@@ -90,7 +90,7 @@ function Level({ level }: { level: number | null }) {
 }
 
 /** Kurze Einheit fuer die Kacheln ("Stunden pro Woche" -> "Std."); unbekannte Einheiten bleiben, wie sie angegeben wurden. */
-const shortUnit = (unit: string) => (/^stunden/i.test(unit) || /^hours/i.test(unit) ? "Std." : /^monat/i.test(unit) ? "Mon." : /^months/i.test(unit) ? "mo." : unit);
+const shortUnit = (unit: string) => (/^stunden/i.test(unit) ? "Std." : /^hours/i.test(unit) ? "h" : /^monat/i.test(unit) ? "Mon." : /^months/i.test(unit) ? "mo." : unit);
 
 const factOf = (snapshot: VentureSnapshot, itemId: string): SnapshotFact | null =>
   snapshot.status === "none" ? null : snapshot.cards.flatMap((card) => card.facts).find((fact) => fact.itemId === itemId) ?? null;
