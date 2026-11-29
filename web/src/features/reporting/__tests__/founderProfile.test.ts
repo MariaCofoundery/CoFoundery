@@ -349,7 +349,9 @@ test("Vorhabensangaben: nur die eigenen, nur im Abschnitt „So willst du gründ
   // SEIT PHASE 1.1 zeigt die Seite die EIGENE Sicht auf EIN Vorhaben - als
   // kompakte Karten. Gelesen wird nur ueber `ventureSnapshotData`, mit der
   // angemeldeten Person und dem gewaehlten eigenen Vorhaben.
-  assert.match(page, /<VentureSnapshot/);
+  // SEIT 28.11.2026 zeigt die Karte "So willst du gruenden" die Zahlen; der Abschnitt darunter wiederholt sie nicht.
+  assert.match(page, /getVentureSnapshot\(supabase, user\.id/);
+  assert.doesNotMatch(page, /<VentureSnapshot/);
   const loader = codeOnly("src/features/reporting/ventureSnapshotData.ts");
   assert.match(loader, /^import "server-only";/m);
   assert.match(loader, /\.eq\("user_id", userId\)/);

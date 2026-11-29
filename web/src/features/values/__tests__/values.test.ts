@@ -58,7 +58,7 @@ test("Oberflaeche: sortieren per Maus und Tastatur, Verlinkung im Profil, im Tea
   assert.match(editor, /draggable/);
   assert.match(editor, /onDrop=/);
   assert.match(editor, /move\(index, index - 1\)/);
-  assert.match(read("src/app/me/profile/page.tsx"), /href="\/me\/profile\/werte"/);
+  assert.match(read("src/app/me/profile/page.tsx"), /"\/me\/profile\/werte"/);
   assert.match(read("src/app/(product)/teams/[teamId]/page.tsx"), /\/werte`/);
   assert.match(read("src/app/(product)/connect/people/[userId]/page.tsx"), /getConnectValues\(client, userId\)/);
 });

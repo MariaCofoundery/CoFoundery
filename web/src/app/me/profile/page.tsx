@@ -11,11 +11,8 @@ import { WorkMap } from "@/features/instruments/align/AlignMaps";
 import { WorkProfileSynthesisView } from "@/features/instruments/align/WorkProfileSynthesisView";
 import { ReportViewV21 } from "@/features/instruments/v21/ReportViewV21";
 import { FounderProfileBase } from "@/features/reporting/FounderProfileBase";
-import { VentureSnapshot } from "@/features/reporting/VentureSnapshot";
 import { getVentureSnapshot, type VentureSnapshot as VentureSnapshotData } from "@/features/reporting/ventureSnapshotData";
 import type { ProfileVenture } from "@/features/reporting/profileVentures";
-import { alignmentDisplayText } from "@/features/instruments/align/display";
-import { isIsoDate } from "@/features/instruments/v21/answersV21";
 import type { AppLocale } from "@/i18n/config";
 import { CoverageMap, CoverageRoles } from "@/features/reporting/CoverageMap";
 import { InstrumentNote } from "@/features/reporting/InstrumentNote";
@@ -124,7 +121,6 @@ export default async function FounderProfilePage({
   // DIE DATEN LIEGEN WOANDERS - seit dem 01.10.2026 in `profileReadModel.ts`.
   // Diese Seite und die Druckfassung zeigen dasselbe Bild; zweimal geladen
   // hiesse, zwei Staende derselben Sache zu pflegen, und zwar lautlos.
-  const tValues = await getTranslations("profile.values");
   const [t, tCapability, , tNote, modell] = await Promise.all([
     getTranslations("profile.founderProfile"),
     getTranslations("capability"),
@@ -270,16 +266,6 @@ export default async function FounderProfilePage({
 
   return (
     <main className="report-print-root mx-auto min-h-screen w-full max-w-6xl px-6 py-10 print:max-w-none print:px-0 print:py-0">
-      <div className="no-print mb-8 flex items-center justify-between">
-        {/* `min-h-11`: 44 px, gemessen statt angenommen. Vorher 38. */}
-        <Link
-          href="/dashboard"
-          className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700"
-        >
-          {t("backToDashboard")}
-        </Link>
-      </div>
-
       {/* ------------------------------------------------------------------
           DER KOPF
 
@@ -408,12 +394,6 @@ export default async function FounderProfilePage({
           {t("report.jump")}
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14" /><path d="M6 13l6 6 6-6" /></svg>
         </a>
-        <Link
-          href="/me/profile/langbericht"
-          className="inline-flex min-h-11 items-center rounded-full border border-[#d8d5ea] bg-white px-5 text-[15px] font-semibold text-[#0b1f3a] hover:border-[#6d49e0]"
-        >
-          {t("report.long")}
-        </Link>
         <span aria-hidden="true" className="h-px flex-1 bg-[#d8d5ea]" />
       </div>
 
@@ -545,19 +525,6 @@ export default async function FounderProfilePage({
 
             {snapshot.status !== "none" && snapshot.cards.length > 0 ? (
               <>
-                <div className="mt-5">
-                  <VentureSnapshot
-                    cards={snapshot.cards}
-                    copy={{
-                      cardTitle: (key) => t(`venture.cards.${key}`),
-                      factLabel: (itemId) => t(`venture.facts.${itemId}`),
-                      number: (value) => new Intl.NumberFormat(locale).format(value),
-                      money: (amount, currency) => `${new Intl.NumberFormat(locale).format(amount)} ${currency}`,
-                      unit: (unit) => alignmentDisplayText(unit, locale as AppLocale),
-                      detail: (detail) => (isIsoDate(detail) ? dateLabel(detail) : detail),
-                    }}
-                  />
-                </div>
                 {snapshot.status === "draft" ? (
                   <p className="mt-3 text-xs leading-5 text-slate-500">{t("venture.draft")}</p>
                 ) : null}
@@ -601,13 +568,6 @@ export default async function FounderProfilePage({
         )}
       </div>
 
-
-      {/* Werte (10.11.2026): eigene Seite - die Freigabe ist einzeln und steht dort. */}
-      <section aria-labelledby="profile-values-title" className="mt-8 rounded-[24px] border border-[#e4e2f0] bg-white p-6 print:hidden">
-        <h2 id="profile-values-title" className="text-xl font-semibold text-[#0b1f3a]">{tValues("title")}</h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-700">{tValues("profileText")}</p>
-        <Link href="/me/profile/werte" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">{tValues("profileOpen")}</Link>
-      </section>
 
       {/* ==================================================================
           ANHANG: wer was sieht, Details & Methodik, fruehere Fassungen
