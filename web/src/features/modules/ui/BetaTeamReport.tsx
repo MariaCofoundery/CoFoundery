@@ -10,6 +10,8 @@ import { BETA_REPORT_GROUPS, findBetaItem } from "@/features/modules/ventureBeta
 import { classOfResult, summarizeReport, type SignalClass } from "@/features/modules/ventureBeta/reportSummary";
 import { answerContextFor } from "@/features/modules/ui/betaFormat";
 import type { AppLocale } from "@/i18n/config";
+import { PrintReportButton } from "@/features/reporting/PrintReportButton";
+import "@/features/modules/ui/betaReportPrint.css";
 
 /**
  * Der gemeinsame Teamreport der Beta - ein Bericht mit Grafiken, nicht 19 gleichartige Karten.
@@ -178,6 +180,9 @@ export async function BetaTeamReport({
 
   return (
     <div className="mt-6">
+      <div className="no-print mb-4 flex justify-end">
+        <PrintReportButton label={locale === "en" ? "Save as PDF" : "Als PDF speichern"} eventName={null} module="base" />
+      </div>
       <p className="max-w-2xl text-sm leading-7 text-slate-700">{t("report.intro")}</p>
       <div className="mt-4">
         <PersonLegend cells={firstCells} viewerLabel={viewer} />

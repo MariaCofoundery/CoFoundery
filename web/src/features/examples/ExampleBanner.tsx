@@ -4,11 +4,15 @@ import { reportText } from "@/features/reporting/workstyle/display";
 
 /**
  * Der Hinweis über jedem Beispielbericht: erfundene Personen, nichts davon echt - und der Weg zurück zu den eigenen Angaben.
- * Steht nicht im Druck, damit ein gedrucktes Beispiel nicht mit einem echten Bericht verwechselt wird, dafür steht "Beispiel" im Titel.
+ * Steht nicht im Druck; damit ein gedrucktes Beispiel nicht mit einem echten Bericht verwechselt wird, trägt das Vorhaben-Beispiel im Druck eine eigene Zeile, und die Langberichte nennen die erfundenen Personen auf dem Deckblatt.
  */
 export function ExampleBanner({ kind, locale }: { kind: "team" | "own" | "venture"; locale: AppLocale }) {
   const r = (de: string, en: string) => reportText(locale, de, en);
   return (
+    <>
+    {kind === "venture" ? (
+      <p className="mb-3 hidden text-sm font-semibold text-slate-700 print:block">{r("Beispiel – erfundene Personen (Anna, Ben, Carla)", "Example – made-up people (Anna, Ben, Carla)")}</p>
+    ) : null}
     <div role="note" className="no-print mb-4 rounded-2xl border border-[#cfe8f0] bg-[#f1fafc] px-5 py-4 text-sm leading-6 text-slate-800">
       <p className="font-semibold text-[#0b1f3a]">{r("Beispiel – erfundene Personen", "Example – made-up people")}</p>
       <p className="mt-1">
@@ -25,5 +29,6 @@ export function ExampleBanner({ kind, locale }: { kind: "team" | "own" | "ventur
         </Link>
       </p>
     </div>
+    </>
   );
 }

@@ -1,0 +1,11 @@
+/* Teambericht der Beta (Euer Vorhaben, auch das Beispiel) im Druck: A4, Überschriften nie allein am Seitenende, Karten nicht durchschneiden. */
+@page { size: A4; margin: 14mm; }
+@media print {
+  .work-ui { background: #fff !important; min-height: 0 !important; }
+  main { max-width: none !important; padding: 0 !important; min-height: 0 !important; }
+  [data-report-summary], [data-report-map] { break-inside: avoid; page-break-inside: avoid; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  [data-group] { margin-top: 6mm; }
+  [data-item-id], [data-bucket] > ul > li { break-inside: avoid; page-break-inside: avoid; }
+  [data-report-summary], [data-bucket], [data-item-id], i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
