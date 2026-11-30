@@ -200,7 +200,7 @@ export async function Langbericht(props: LangberichtProps) {
           </div>
           <div className="lb-callout">
             <b>{r("Stärken", "Strengths")}</b>
-            {strengths.length ? strengths.slice(0, 3).map((strength) => strength.label ?? strength.statement).join(" · ") : r("Noch keine Stärken festgehalten.", "No strengths recorded yet.")}
+            {strengths.length ? strengths.slice(0, 10).map((strength) => strength.label ?? strength.statement).join(" · ") : r("Noch keine Stärken festgehalten.", "No strengths recorded yet.")}
           </div>
           <div className="lb-callout">
             <b>{r("Werte und Antrieb", "Values and drive")}</b>
@@ -244,16 +244,16 @@ export async function Langbericht(props: LangberichtProps) {
                       </div>
                     ) : null}
                     {narrative.situations.length > 0 ? (
-                      <div className="lb-callout">
-                        <b>{r("Die Situationen dahinter", "The situations behind it")}</b>
-                        {narrative.situations.map((situation) => `${situation.label}: ${situation.items.join("; ")}`).join(" · ")}
-                      </div>
+                      <details className="lb-more">
+                        <summary>{r("Die Situationen dahinter", "The situations behind it")}</summary>
+                        <p>{narrative.situations.map((situation) => `${situation.label}: ${situation.items.join("; ")}`).join(" · ")}</p>
+                      </details>
                     ) : null}
                   </div>
                   {narrative.note ? <p className="lb-muted">{narrative.note}</p> : null}
                   <h3>{r("Zum Nachdenken", "To reflect on")}</h3>
                   <ul className="lb-qs">
-                    {questions.map((question) => (
+                    {questions.slice(0, 1).map((question) => (
                       <li key={question}>{question}</li>
                     ))}
                   </ul>

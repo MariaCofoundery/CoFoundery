@@ -145,3 +145,11 @@
 .lbc-hours > div { border: 1px solid var(--lb-line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; font-size: 13px; color: var(--lb-ink2); }
 .lbc-hours b { font-size: 14px; color: var(--lb-ink); }
 .lbc-hours > p { grid-column: 1 / -1; }
+
+/* Bereichsseiten gekuerzt: die Situationen hinter einer Linie sind aufklappbar (im Druck zu). */
+.lb-more { border: 1px solid var(--lb-line); border-radius: 14px; padding: 2px 16px; font-size: 14px; line-height: 1.55; color: var(--lb-ink2); align-self: start; }
+.lb-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--lb-ink); list-style: none; }
+.lb-more > summary::-webkit-details-marker { display: none; }
+.lb-more > summary::after { content: "+"; margin-left: auto; color: var(--lb-mut); font-size: 18px; }
+.lb-more[open] > summary::after { content: "–"; }
+.lb-more > p, .lb-more > span { margin: 0 0 12px; }

@@ -214,7 +214,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
             {strengths.length > 0 ? (
               <>
                 <ul className="pc-chips">
-                  {strengths.slice(0, 4).map((strength) => (
+                  {strengths.slice(0, 10).map((strength) => (
                     <li className="pc-chip" key={strength.id}>
                       {strength.label ?? strength.statement}
                     </li>

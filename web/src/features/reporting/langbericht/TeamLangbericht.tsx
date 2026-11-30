@@ -223,8 +223,8 @@ export function TeamLangbericht({
                 </div>
               ) : null}
               {finding.situations.length > 0 ? (
-                <div className="lb-callout">
-                  <b>{r("Die Situationen dahinter", "The situations behind it")}</b>
+                <details className="lb-more">
+                  <summary>{r("Die Situationen dahinter", "The situations behind it")}</summary>
                   {finding.situations.map((situation) => (
                     <span key={situation.item} style={{ display: "block", marginTop: 6 }}>
                       {situation.label}
@@ -235,7 +235,7 @@ export function TeamLangbericht({
                       ))}
                     </span>
                   ))}
-                </div>
+                </details>
               ) : null}
             </div>
             {finding.question ? (
