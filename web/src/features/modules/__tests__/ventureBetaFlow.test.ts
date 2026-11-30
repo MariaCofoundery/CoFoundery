@@ -49,14 +49,18 @@ test("v1-Uebernahme: nur die Option-Kennungen werden uebersetzt, Auslassungen we
 test("v1-Uebernahme nur auf ausdrueckliche Aktion - nie automatisch, nie in einen bestehenden Entwurf", () => {
   const actions = code(join(BETA, "actions.ts"));
   // Kopiert wird nur in `startBeta`, und nur wenn der Entwurf dabei NEU entstand.
-  assert.match(actions, /draft\.created && \(source === "takeover" \|\| source === "previous"\)/);
+  assert.match(actions, /draft\.created && \(source === "takeover" \|\| source === "previous" \|\| fromVenture\)/);
+  // Seit 30.11.2026 auch aus einem anderen Vorhaben der Person (`from:<Vorhaben>`) - ebenfalls nur in einen neuen Entwurf, nur auf Knopfdruck.
+  assert.match(actions, /source\.startsWith\("from:"\)/);
   assert.equal([...actions.matchAll(/loadBetaPageState/g)].length, 2, "Import und der eine Aufruf in startBeta");
+  assert.equal([...actions.matchAll(/loadOtherVentureAnswers/g)].length, 2, "Import und der eine Aufruf in startBeta");
   // Das Lesen der Seite (data.ts) schreibt nichts.
   assert.doesNotMatch(code(join(BETA, "data.ts")), /\.(insert|update|upsert|delete)\(/);
   // Auf der Seite gibt es die Uebernahme nur als Formular mit ausdruecklichem Knopf.
   const page = code(PAGE);
   assert.match(page, /name="source" value="takeover"/);
   assert.match(page, /name="source" value="empty"/);
+  assert.match(page, /value=\{`from:\$\{other\.ventureId\}`\}/);
   assert.doesNotMatch(page, /\.(insert|update)\(/);
   // Der Ausgangspunkt wird vor dem Abgeben gekennzeichnet; abgegeben wird erst per Knopf.
   assert.match(code(join(UI, "BetaFlow.tsx")), /same\.\$\{earlierSource\}|t\(`same\./);

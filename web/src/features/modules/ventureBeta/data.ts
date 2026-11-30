@@ -82,3 +82,30 @@ export async function loadBetaPageState(client: SupabaseClient, userId: string, 
     takeover: legacyAnswers ? takeoverRowsFrom(legacyAnswers) : [],
   };
 }
+
+/**
+ * Die Antworten, die die Person zu ANDEREN Vorhaben (anderen Teams) schon abgegeben hat - je Vorhaben die letzte Abgabe der Beta.
+ * Nur zum Ablesen als AUSGANGSPUNKT fuer ein neues Vorhaben: gelesen wird nur, was der Person selbst gehoert (Zeilensicherheit), kopiert
+ * wird nie automatisch, sondern nur auf ausdrueckliche Aktion (`startBeta` mit `source = from:<Vorhaben>`).
+ */
+export type OtherVentureAnswers = { ventureId: string; submittedAt: string; answers: BetaAnswerRow[] };
+
+export async function loadOtherVentureAnswers(client: SupabaseClient, userId: string, excludeVentureId: string, limit = 3): Promise<OtherVentureAnswers[]> {
+  const { data } = await client
+    .from("assessments")
+    .select("id, venture_id, submitted_at")
+    .eq("user_id", userId)
+    .eq("instrument_id", VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID)
+    .neq("venture_id", excludeVentureId)
+    .not("submitted_at", "is", null)
+    .order("submitted_at", { ascending: false })
+    .limit(20);
+  const latest = new Map<string, { id: string; submitted_at: string }>();
+  for (const row of (data ?? []) as { id: string; venture_id: string | null; submitted_at: string }[]) {
+    if (row.venture_id && !latest.has(row.venture_id)) latest.set(row.venture_id, { id: row.id, submitted_at: row.submitted_at });
+  }
+  const picked = [...latest.entries()].slice(0, limit);
+  return Promise.all(
+    picked.map(async ([ventureId, row]) => ({ ventureId, submittedAt: row.submitted_at, answers: await answersOf(client, row.id) })),
+  );
+}

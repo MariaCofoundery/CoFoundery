@@ -20,7 +20,8 @@
   },
   "from": {
     "takeover": "Some answers are here as a starting point from your earlier version. Review them and change what is different today.",
-    "previous": "Your last submission is here as a starting point. Review it and change what is different today."
+    "previous": "Your last submission is here as a starting point. Review it and change what is different today.",
+    "other": "Your answers from the other venture are here as a starting point. Check them and change what is different for this venture."
   },
   "same": {
     "takeover": "Same as your earlier answer",
@@ -284,5 +285,11 @@
   },
   "exampleTitle": "What the comparison looks like",
   "exampleText": "An example with made-up people: where you agree, what you should clarify first and where you simply differ.",
-  "exampleCta": "See the example"
+  "exampleCta": "See the example",
+  "others": {
+    "title": "Take over from another venture",
+    "text": "You have already submitted answers for another team. They can serve as a starting point here: you check them, change what is different for this venture, and submit yourself. Nothing is shared by doing this.",
+    "take": "Take over from “{name}”",
+    "unnamed": "another venture"
+  }
 }

@@ -94,7 +94,7 @@ export async function Langbericht(props: LangberichtProps) {
     ["1", "s1", r("Was in diesem Bericht steht", "What this report covers")],
     ["2", "s2", r("Auf einen Blick", "At a glance")],
     ["3", "s3", r("Wie du arbeitest: sechs Bereiche, je eine Seite", "How you work: six areas, one page each")],
-    ["4", "s4", r("Was du mitbringst: Fähigkeiten, hart und weich", "What you bring: skills, hard and soft")],
+    ["4", "s4", r("Was du mitbringst: Hard Skills und Soft Skills", "What you bring: hard skills and soft skills")],
     ["5", "s5", r("Deine Stärken", "Your strengths")],
     ["6", "s6", r("Werte und Antrieb", "Values and drive")],
     ["7", "s7", r("So willst du gründen", "How you want to found")],
@@ -273,7 +273,7 @@ export async function Langbericht(props: LangberichtProps) {
       {/* 4 FAEHIGKEITEN */}
       <section className="lb-page lb-e" id="s4">
         <p className="lb-kick">{r("Kapitel 4", "Chapter 4")}</p>
-        <h2>{r("Was du mitbringst: Fähigkeiten, hart und weich", "What you bring: skills, hard and soft")}</h2>
+        <h2>{r("Was du mitbringst: Hard Skills und Soft Skills", "What you bring: hard skills and soft skills")}</h2>
         <p className="lb-lead">{tf("bring.intro")}</p>
         {rows.length ? (
           <div className="lb-famgrid">
@@ -296,7 +296,7 @@ export async function Langbericht(props: LangberichtProps) {
           <p className="lb-body">{r("Noch keine Fähigkeitsbereiche beschrieben.", "No skill areas described yet.")}</p>
         )}
         <div className="lb-callout">
-          <b>{r("Hart und weich in einem Bild", "Hard and soft in one picture")}</b>
+          <b>{r("Hard Skills und Soft Skills in einem Bild", "Hard skills and soft skills in one picture")}</b>
           {r(
             "Fachliche Bereiche (zum Beispiel Finanzen oder Technik) und Zusammenarbeit (zum Beispiel Entscheiden, wenn Informationen fehlen) stehen im selben Modell. Die Punkte zeigen deine eigene Angabe, keinen Messwert. Erfahrung ist kein Verantwortungswunsch: Was du übernehmen möchtest, steht daneben.",
             "Professional areas (such as finance or technology) and collaboration (such as deciding when information is missing) sit in the same model. The dots show your own entry, not a measurement. Experience is not a wish to take responsibility: what you want to take on is shown next to it.",

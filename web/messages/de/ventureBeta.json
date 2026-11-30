@@ -20,7 +20,8 @@
   },
   "from": {
     "takeover": "Einige Antworten stehen hier als Ausgangspunkt aus deiner bisherigen Fassung. Prüfe sie und ändere, was heute anders ist.",
-    "previous": "Deine letzte Abgabe steht hier als Ausgangspunkt. Prüfe sie und ändere, was heute anders ist."
+    "previous": "Deine letzte Abgabe steht hier als Ausgangspunkt. Prüfe sie und ändere, was heute anders ist.",
+    "other": "Deine Angaben aus dem anderen Vorhaben stehen hier als Ausgangspunkt. Prüfe sie und ändere, was bei diesem Vorhaben anders ist."
   },
   "same": {
     "takeover": "Wie in deiner früheren Antwort",
@@ -284,5 +285,11 @@
   },
   "exampleTitle": "So sieht der Vergleich aus",
   "exampleText": "Ein Beispiel mit erfundenen Personen: wo ihr euch einig seid, was ihr vorher klären solltet und wo ihr nur verschieden seid.",
-  "exampleCta": "Beispiel ansehen"
+  "exampleCta": "Beispiel ansehen",
+  "others": {
+    "title": "Aus einem anderen Vorhaben übernehmen",
+    "text": "Du hast zu einem anderen Team schon Angaben abgegeben. Sie können hier als Ausgangspunkt dienen: Du prüfst sie, änderst, was bei diesem Vorhaben anders ist, und gibst selbst ab. Geteilt wird dadurch nichts.",
+    "take": "Von „{name}“ übernehmen",
+    "unnamed": "anderes Vorhaben"
+  }
 }

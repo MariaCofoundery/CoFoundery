@@ -12,7 +12,7 @@ import { BetaFlow } from "@/features/modules/ui/BetaFlow";
 import { BetaSharePanel } from "@/features/modules/ui/BetaSharePanel";
 import { BetaSummary } from "@/features/modules/ui/BetaSummary";
 import { startBeta } from "@/features/modules/ventureBeta/actions";
-import { loadBetaPageState } from "@/features/modules/ventureBeta/data";
+import { loadBetaPageState, loadOtherVentureAnswers } from "@/features/modules/ventureBeta/data";
 import {
   BETA_BLOCKS,
   BETA_CORE_ITEM_IDS,
@@ -65,11 +65,12 @@ export default async function BetaPage({
   if (!venture) redirect("/me/profile#vorhaben");
 
   const client = await createClient();
-  const [t, state, navState, readiness] = await Promise.all([
+  const [t, state, navState, readiness, others] = await Promise.all([
     getTranslations("ventureBeta"),
     loadBetaPageState(client, userId, venture.id),
     getAlignNavState(userId),
     loadBetaReadiness(client, venture.id),
+    loadOtherVentureAnswers(client, userId, venture.id).catch(() => []),
   ]);
 
   // Der aktive Share bestimmt den Team-Stand; der neueste Durchlauf kann neuer und noch privat sein.
@@ -88,7 +89,7 @@ export default async function BetaPage({
 
   const known = ["setup_missing", "no_permission", "draft_create_failed", "value_rejected", "unreachable", "not_submitted", "share_rejected", "share_failed"];
   const error = query.error && known.includes(query.error) ? query.error : null;
-  const from = query.from === "takeover" || query.from === "previous" ? query.from : null;
+  const from = query.from === "takeover" || query.from === "previous" || query.from === "other" ? query.from : null;
 
   const toDrafts = (answers: { block_id: string; value: Record<string, unknown> | null; missing_code: string | null }[]) =>
     Object.fromEntries(
@@ -147,7 +148,7 @@ export default async function BetaPage({
                   ? toEarlier(state.submitted.answers)
                   : null
             }
-            earlierSource={from}
+            earlierSource={from === "other" ? null : from}
             coreIds={BETA_CORE_ITEM_IDS}
             privateIds={BETA_PRIVATE_BLOCK_IDS}
           />
@@ -177,6 +178,30 @@ export default async function BetaPage({
             <li>{t("points.privateFirst")}</li>
             <li>{t("points.beta")}</li>
           </ul>
+
+          {/* Ein anderes Vorhaben (zweites Team): die letzte Abgabe dort als Ausgangspunkt - nie automatisch, immer prüfen und selbst abgeben. */}
+          {others.length > 0 ? (
+            <section className="mt-6 rounded-2xl border border-[#cfe8f0] bg-[#f1fafc] p-5">
+              <h2 className="text-base font-semibold text-slate-900">{t("others.title")}</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-700">{t("others.text")}</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {others.map((other) => {
+                  const name = ventures.find((entry) => entry.id === other.ventureId)?.name?.trim() || t("others.unnamed");
+                  return (
+                    <form key={other.ventureId} action={startBeta}>
+                      <input type="hidden" name="ventureId" value={venture.id} />
+                      <input type="hidden" name="source" value={`from:${other.ventureId}`} />
+                      <SubmitButton
+                        label={t("others.take", { name })}
+                        pendingLabel={t("startPending")}
+                        className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white"
+                      />
+                    </form>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
 
           {state.takeover.length > 0 ? (
             <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">

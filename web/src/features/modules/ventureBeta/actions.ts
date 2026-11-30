@@ -7,7 +7,7 @@ import { answerableOf } from "@/features/instruments/align/questionnaireData";
 import { VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID } from "@/features/instruments/instruments";
 import { validateAnswerV21, type AlignmentAnswerV21 } from "@/features/instruments/v21/answersV21";
 import { BETA_CORE_ITEM_IDS, findBetaItem } from "@/features/modules/ventureBeta/registry";
-import { loadBetaPageState } from "@/features/modules/ventureBeta/data";
+import { loadBetaPageState, loadOtherVentureAnswers } from "@/features/modules/ventureBeta/data";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -219,10 +219,17 @@ export async function startBeta(formData: FormData) {
   const draft = await ensureDraft(supabase, userId, ventureId);
   if (!draft.ok) redirect(`${back}&error=${encodeURIComponent(draft.reason)}`);
 
-  let from: "takeover" | "previous" | null = null;
-  if (draft.created && (source === "takeover" || source === "previous")) {
+  let from: "takeover" | "previous" | "other" | null = null;
+  const fromVenture = source.startsWith("from:") ? source.slice("from:".length) : null;
+  if (draft.created && (source === "takeover" || source === "previous" || fromVenture)) {
     const state = await loadBetaPageState(supabase, userId, ventureId);
-    const origin = source === "takeover" ? state.takeover : (state.submitted?.answers ?? []);
+    // `from:<Vorhaben>`: die letzte Abgabe der Person zu einem ANDEREN ihrer Vorhaben als Ausgangspunkt (zum Beispiel bei einem zweiten Team).
+    const others = fromVenture ? await loadOtherVentureAnswers(supabase, userId, ventureId) : [];
+    const origin = fromVenture
+      ? (others.find((entry) => entry.ventureId === fromVenture)?.answers ?? [])
+      : source === "takeover"
+        ? state.takeover
+        : (state.submitted?.answers ?? []);
     const copies = origin
       .filter((row) => {
         const item = findBetaItem(row.block_id);
@@ -242,7 +249,7 @@ export async function startBeta(formData: FormData) {
 
     if (copies.length > 0) {
       const { error } = await supabase.from("alignment_answers").insert(copies);
-      if (!error) from = source as "takeover" | "previous";
+      if (!error) from = fromVenture ? "other" : (source as "takeover" | "previous");
     }
   }
 
