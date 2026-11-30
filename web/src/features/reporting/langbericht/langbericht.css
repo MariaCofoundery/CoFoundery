@@ -47,7 +47,7 @@
 .lb-cover p { max-width: 34em; font: 400 19px/1.55 var(--font-body, Georgia), Georgia, serif; margin: 0; opacity: .95; }
 .lb-cover .lb-who { font: 500 15px/1.4 var(--font-inter, ui-sans-serif), sans-serif; opacity: .95; }
 .lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-@page { size: A4; margin: 14mm; }
+@page { size: A4; margin: 14mm 14mm 16mm; @bottom-center { content: counter(page); font: 9pt sans-serif; color: #64748b; } }
 @media print {
   /* Der App-Rahmen hat einen Lavendelgrund und min-h-screen: ohne dies steht unter jedem Blatt ein graues Feld. */
   .work-ui { background: #fff !important; min-height: 0 !important; }

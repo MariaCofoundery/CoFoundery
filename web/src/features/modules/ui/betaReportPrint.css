@@ -1,5 +1,5 @@
 /* Teambericht der Beta (Euer Vorhaben, auch das Beispiel) im Druck: A4, Überschriften nie allein am Seitenende, Karten nicht durchschneiden. */
-@page { size: A4; margin: 14mm; }
+@page { size: A4; margin: 14mm 14mm 16mm; @bottom-center { content: counter(page); font: 9pt sans-serif; color: #64748b; } }
 @media print {
   .work-ui { background: #fff !important; min-height: 0 !important; }
   main { max-width: none !important; padding: 0 !important; min-height: 0 !important; }
