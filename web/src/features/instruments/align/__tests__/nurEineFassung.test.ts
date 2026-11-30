@@ -76,6 +76,8 @@ test("zurückgezogene Fragen werden nirgends mitgezählt", () => {
     getItemsV22("venture_alignment").length - offeredItemsV22("venture_alignment").length,
     1,
   );
-  assert.match(daten, /of: offeredItemsV22\("venture_alignment"\)\.length/);
+  // Das Dashboard zählt keine Vorhaben-Fragen mehr (seit 30.11.2026 liest es keine v1-Antworten zum Vorhaben, nur welche Vorhaben es gibt).
+  assert.ok(!daten.includes("offeredItemsV22"));
+  assert.ok(!daten.includes("answers_confirmed_at"));
   assert.ok(!daten.includes("getItemsV22"), "die Zählung nimmt wieder alle Fragen");
 });

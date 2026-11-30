@@ -242,16 +242,6 @@ export default async function DashboardPage({
     ...shownTasks
       .filter((task) => task.kind === "NEEDS_YOU")
       .map((task) => ({ id: task.id, label: task.title, title: task.text, href: task.href, action: task.action })),
-    // Jemand ist neu im Team, seit die Person ihre Vorhaben-Antworten bestaetigt hat.
-    ...alignState.ventures
-      .filter((venture) => venture.confirm)
-      .map((venture) => ({
-        id: `venture-confirm:${venture.id}`,
-        label: t("start.waiting.ventureConfirm.label"),
-        title: t("start.waiting.ventureConfirm.text", { team: venture.name ?? t("workProfile.unnamed") }),
-        href: `/founder-alignment/vorhaben/bestaetigen?venture=${encodeURIComponent(venture.id)}`,
-        action: t("start.waiting.ventureConfirm.action"),
-      })),
   ];
   const running: RunningEntry[] = shownTasks
     .filter((task) => task.kind !== "NEEDS_YOU")

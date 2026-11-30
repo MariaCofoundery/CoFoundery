@@ -904,11 +904,6 @@
       "previous": "Zurück",
       "next": "Weiter",
       "running": "Läuft gerade:",
-      "ventureConfirm": {
-        "label": "Vorhaben",
-        "text": "Jemand ist neu in „{team}“. Passen deine Antworten zum Vorhaben noch?",
-        "action": "Bestätigen"
-      },
       "more": "Alle {count} ansehen",
       "hint": "{count, plural, one {Ein Ding wartet} other {# Dinge warten}}"
     },

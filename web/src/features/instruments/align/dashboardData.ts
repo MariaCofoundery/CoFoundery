@@ -1,8 +1,6 @@
 import { CURRENT_WORKSTYLE_INSTRUMENT } from "@/features/instruments/workstyle/current";
 import "server-only";
 
-import { offeredItemsV22 } from "@/features/instruments/align/registries";
-import { needsConfirmation } from "@/features/instruments/align/needsConfirmation";
 import { findVentures } from "@/features/instruments/align/ventureResolution";
 import { connectedPartners } from "@/features/instruments/connectedPartners";
 import {
@@ -43,12 +41,6 @@ export type AlignVentureState = {
   id: string;
   name: string | null;
   alone: boolean;
-  started: boolean;
-  submitted: boolean;
-  answered: number;
-  of: number;
-  /** Jemand ist dazugekommen, seit zuletzt bestätigt wurde. */
-  confirm: boolean;
 };
 
 export type AlignDashboardState = {
@@ -92,9 +84,9 @@ export async function getAlignDashboardState(
 
     const { data: assessments, error: assessmentsError } = await supabase
       .from("assessments")
-      .select("id, instrument_id, venture_id, submitted_at, answers_confirmed_at")
+      .select("id, instrument_id, venture_id, submitted_at")
       .eq("user_id", userId)
-      .in("instrument_id", [CURRENT_WORKSTYLE_INSTRUMENT, VENTURE_ALIGNMENT_INSTRUMENT_ID])
+      .eq("instrument_id", CURRENT_WORKSTYLE_INSTRUMENT)
       .order("created_at", { ascending: false });
     if (assessmentsError) throw assessmentsError;
 
@@ -145,42 +137,8 @@ export async function getAlignDashboardState(
 
     const ventures = await findVentures(userId);
 
-    const { data: members } = ventures.length
-      ? await supabase
-          .from("founder_team_members")
-          .select("team_id, user_id, created_at")
-          .in("team_id", ventures.map((venture) => venture.id))
-      : { data: [] };
-
-    const ventureStates: AlignVentureState[] = ventures.map((venture) => {
-      const row = rows.find(
-        (entry) =>
-          entry.instrument_id === VENTURE_ALIGNMENT_INSTRUMENT_ID &&
-          entry.venture_id === venture.id,
-      );
-      const answered = row ? (answeredBy.get(row.id) ?? 0) : 0;
-
-      return {
-        id: venture.id,
-        name: venture.name,
-        alone: venture.alone,
-        started: answered > 0,
-        submitted: Boolean(row?.submitted_at),
-        answered,
-        // ZURUECKGEZOGENE FRAGEN ZAEHLEN NICHT MIT. S01 ist durch S01a bis
-        // S01f und S01_top ersetzt und bleibt nur in der Registratur, damit
-        // alte Antworten lesbar bleiben. Mitgezaehlt stand auf dem Dashboard
-        // "43 Fragen" und im Bericht "von 42" - dieselbe Sache, zwei Zahlen.
-        of: offeredItemsV22("venture_alignment").length,
-        confirm: needsConfirmation({
-          confirmedAt: (row?.answers_confirmed_at as string | null) ?? null,
-          otherJoinedAt: (members ?? [])
-            .filter((entry) => entry.team_id === venture.id && entry.user_id !== userId)
-            .map((entry) => entry.created_at as string),
-          hasAnswers: answered > 0,
-        }),
-      };
-    });
+    // Das Vorhaben zählt seit 12.11.2026 nur noch in der Beta; hier wird nur gelesen, welche Vorhaben die Person hat (nichts angelegt).
+    const ventureStates: AlignVentureState[] = ventures.map((venture) => ({ id: venture.id, name: venture.name, alone: venture.alone }));
 
     return {
       profile: {

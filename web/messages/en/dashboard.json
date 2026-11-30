@@ -904,11 +904,6 @@
       "previous": "Back",
       "next": "Next",
       "running": "In progress:",
-      "ventureConfirm": {
-        "label": "Venture",
-        "text": "Someone new has joined “{team}”. Do your venture answers still fit?",
-        "action": "Confirm"
-      },
       "more": "See all {count}",
       "hint": "{count, plural, one {One thing is waiting} other {# things are waiting}}"
     },
