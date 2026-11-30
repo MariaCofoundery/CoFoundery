@@ -403,16 +403,31 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
         <section aria-labelledby="team-extras-title">
           <h2 id="team-extras-title" className={GROUP_TITLE_CLASS}>{t("groups.extras.title")}</h2>
           <p className={GROUP_TEXT_CLASS}>{t("groups.extras.text")}</p>
+          {/* Drei Vorschlaege vorn - was man als Naechstes Gutes tun kann. */}
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-values-title">
+              <div className="flex items-center justify-between gap-2"><IconTile name="team" tone="amber" /></div>
+              <h3 id="team-values-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("extras.values.title")}</h3>
+              <p className="text-sm leading-6 text-slate-700">{t("extras.values.text")}</p>
+              <Link href={`/teams/${team64}/werte`} className={QUIET_LINK}>{t("extras.values.open")}</Link>
+            </article>
             <TeamStrengthsCard client={supabase} teamId={teamId} />
-            <TradeoffsTeamCard client={supabase} teamId={teamId} memberCount={team.members.length} />
-            <BetaTeamCard client={supabase} teamId={teamId} memberCount={team.members.length} />
             <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-roles-title">
               <div className="flex items-center justify-between gap-2"><IconTile name="tools" tone="violet" /></div>
               <h3 id="team-roles-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("extras.roles.title")}</h3>
               <p className="text-sm leading-6 text-slate-700">{t("extras.roles.text")}</p>
               <Link href={`/teams/${team64}/roles`} className={QUIET_LINK}>{t("extras.roles.open")}</Link>
             </article>
+          </div>
+          {/* Der Rest: erreichbar, aber nicht gleich laut. */}
+          <details id="team-more-helps" className="mt-5 scroll-mt-24 rounded-[24px] border border-dashed border-[#d8d5ea] bg-white px-5 py-3">
+            <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 [&::-webkit-details-marker]:hidden">
+              <span className="text-base font-semibold text-slate-900">{t("groups.extras.moreSummary")}</span>
+              <span className="text-sm text-slate-600">{t("groups.extras.moreHint")}</span>
+            </summary>
+            <div className="mt-4 grid gap-4 pb-3 sm:grid-cols-2 lg:grid-cols-3">
+            <TradeoffsTeamCard client={supabase} teamId={teamId} memberCount={team.members.length} />
+            <BetaTeamCard client={supabase} teamId={teamId} memberCount={team.members.length} />
             <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-financing-title">
               <div className="flex items-center justify-between gap-2"><IconTile name="chart" tone="green" /></div>
               <h3 id="team-financing-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{financingT("card.title")}</h3>
@@ -420,12 +435,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
               <Link href={financingHref(teamId)} className={QUIET_LINK}>{financingT("card.open")}</Link>
             </article>
             <FounderLibraryHomebaseCard teamId={teamId} />
-            <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-values-title">
-              <div className="flex items-center justify-between gap-2"><IconTile name="team" tone="amber" /></div>
-              <h3 id="team-values-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("extras.values.title")}</h3>
-              <p className="text-sm leading-6 text-slate-700">{t("extras.values.text")}</p>
-              <Link href={`/teams/${team64}/werte`} className={QUIET_LINK}>{t("extras.values.open")}</Link>
-            </article>
             <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-ai-start-title">
               <div className="flex items-center justify-between gap-2"><IconTile name="flask" tone="teal" /></div>
               <h3 id="team-ai-start-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("extras.aiStart.title")}</h3>
@@ -438,7 +447,8 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
               <p className="text-sm leading-6 text-slate-700">{t("extras.program.text")}</p>
               <Link href="/programm" className={QUIET_LINK}>{t("extras.program.open")}</Link>
             </article>
-          </div>
+            </div>
+          </details>
         </section>
 
         {/* HINTERGRUND: eingeklappt, nie weg. */}

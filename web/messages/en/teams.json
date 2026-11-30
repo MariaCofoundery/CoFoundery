@@ -115,7 +115,9 @@
       },
       "extras": {
         "title": "If you like",
-        "text": "Additions. They help with particular questions; you don't have to do them."
+        "text": "Additions. They help with particular questions; you don't have to do them.",
+        "moreSummary": "More deep dives and helpers",
+        "moreHint": "Values & trade-offs, Venture Alignment, financing, Founder Library, AI start, program"
       }
     },
     "header": {

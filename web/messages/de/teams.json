@@ -115,7 +115,9 @@
       },
       "extras": {
         "title": "Wenn ihr mögt",
-        "text": "Ergänzungen. Sie helfen bei einzelnen Fragen, ihr müsst sie nicht machen."
+        "text": "Ergänzungen. Sie helfen bei einzelnen Fragen, ihr müsst sie nicht machen.",
+        "moreSummary": "Weitere Vertiefungen und Hilfen",
+        "moreHint": "Werte & Zielkonflikte, Venture Alignment, Finanzierung, Founder Library, KI-Start, Programm"
       }
     },
     "header": {

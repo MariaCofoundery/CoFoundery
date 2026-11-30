@@ -70,7 +70,11 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mÃ¶gt, dann eingeklappt Ã
   assert.ok(at('t("agreements.title")') > history, "historische Notizen stehen ausserhalb des Rueckblicks");
   // Genau eine Grundlage ist hervorgehoben - dieselbe Regel wie der naechste Schritt im Kopf.
   assert.match(page, /const focus = teamFocus\(journey\)/);
-  assert.match(source("src/features/teams/TeamOverview.tsx"), /const here: StationKey = teamFocus\(journey\)/);
+  // SEIT 30.11.2026 gibt es kein "Euer Weg" mehr: Kopf mit naechstem Schritt und die drei Grundlagen tragen dieselbe Auskunft einmal.
+  assert.doesNotMatch(source("src/features/teams/TeamOverview.tsx"), /team-journey-title|stations\.map/);
+  // Wenn ihr moegt: drei Vorschlaege vorn, der Rest in einem Aufklapper.
+  assert.match(page, /id="team-more-helps"/);
+  assert.ok(page.indexOf('aria-labelledby="team-roles-title"') < page.indexOf('id="team-more-helps"'), "die drei Vorschlaege stehen nicht vor dem Aufklapper");
 
   const overview = source("src/features/teams/TeamOverview.tsx");
   for (const entry of ["/me/profile/workstyle", "ventureHref(teamId, journey.venture)", "/workstyle`", "/setup`"]) {
