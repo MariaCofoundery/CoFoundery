@@ -49,6 +49,9 @@
 .lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 @page { size: A4; margin: 14mm; }
 @media print {
+  /* Der App-Rahmen hat einen Lavendelgrund und min-h-screen: ohne dies steht unter jedem Blatt ein graues Feld. */
+  .work-ui { background: #fff !important; min-height: 0 !important; }
+  .main-print-fill, .report-print-root { min-height: 0 !important; }
   .lb { gap: 0; }
   .lb-page { box-shadow: none; border: 0; border-radius: 0; padding: 0; break-after: page; page-break-after: always; min-height: 0; }
   .lb-page:last-child { break-after: auto; page-break-after: auto; }
