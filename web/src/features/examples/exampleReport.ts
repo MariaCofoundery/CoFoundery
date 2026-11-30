@@ -209,3 +209,10 @@ export function exampleVenturePeople(): TradeoffsComparisonPerson[] {
     });
   return EXAMPLE_PEOPLE.map((name, index) => ({ personId: `example-${name.toLowerCase()}`, name, isViewer: index === 0, answers: answersFor(index) }));
 }
+
+/** Beispiel für "Eure Stärken" im Team-Bericht: erfundene Personen, in ihren Worten, ohne Rangfolge. */
+export const EXAMPLE_TEAM_STRENGTHS = [
+  { personId: "example-anna", name: "Anna", isViewer: false, strengths: [{ label: "Fragt nach", statement: "Ich frage nach, bevor ich eine Lösung vorschlage." }, { label: "Bleibt dran", statement: "Ich bleibe an einem Thema dran, auch wenn es zäh wird." }], direction: [] },
+  { personId: "example-ben", name: "Ben", isViewer: false, strengths: [{ label: "Sagt früh Bescheid", statement: "Ich sage früh, wenn etwas nicht aufgeht." }, { label: "Macht Tempo", statement: "Ich gehe schnell ins Handeln und teste lieber, als lange zu planen." }, { label: "Klärt Streit", statement: "Ich spreche Spannungen an, bevor sie groß werden." }], direction: [] },
+  { personId: "example-carla", name: "Carla", isViewer: false, strengths: [{ label: "Bringt Menschen zusammen", statement: "Ich kenne die richtigen Leute und stelle sie einander vor." }], direction: [] },
+];

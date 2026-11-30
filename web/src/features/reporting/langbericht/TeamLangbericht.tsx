@@ -9,6 +9,7 @@ import { reportText, workstyleAreas } from "@/features/reporting/workstyle/displ
 import { distinctNames, firstNames, validProductTeam, type ProductTeam } from "@/features/reporting/workstyle/model";
 import { teamAreaFinding, teamLead } from "@/features/reporting/workstyle/narrative";
 import { workstyleSetupHref } from "@/features/reporting/workstyle/setupHandoff";
+import type { TeamStrengthsPerson } from "@/features/teams/teamStrengthsData";
 import { UserText } from "@/features/ui/UserText";
 import setupDe from "../../../../messages/de/teams.json";
 import capabilityDe from "../../../../messages/de/capability.json";
@@ -40,6 +41,8 @@ export function TeamLangbericht({
   reportHref,
   venture,
   ventureHref,
+  strengths = null,
+  strengthsHref,
   example = false,
 }: {
   team: ProductTeam;
@@ -52,6 +55,9 @@ export function TeamLangbericht({
   /** Aus dem Teamvergleich der Beta (die einzige Fassung seit 12.11.2026); `waiting`, solange nicht alle abgegeben und geteilt haben. */
   venture: { status: "waiting" } | { status: "ready"; blocks: { key: string; title: string; items: { itemId: string; prompt: string; answers: { name: string; text: string }[] }[] }[] };
   ventureHref: string;
+  /** Stärken der Mitglieder, die sie für das Team freigegeben haben (eigene Freigabe `team_profile_shares`); `null`: nicht lesbar. Wer nicht geteilt hat, erscheint nicht. */
+  strengths?: { people: TeamStrengthsPerson[]; ownShared: boolean } | null;
+  strengthsHref?: string;
   /** Beispielbericht (erfundene Personen): keine Wege in ein echtes Team. */
   example?: boolean;
 }) {
@@ -77,6 +83,7 @@ export function TeamLangbericht({
     ["s2", r("Auf einen Blick", "At a glance")],
     ["s3", r("Eure Arbeitsweise: sechs Bereiche, je eine Seite", "Your workstyle: six areas, one page each")],
     ["s4", r("Euer Team als Komponenten", "Your team as components")],
+    ["s4s", r("Eure Stärken", "Your strengths")],
     ["s5", r("Euer Vorhaben", "Your venture")],
     ["s6", r("Was ihr schon vereinbart habt", "What you have already agreed")],
     ["s7", r("Nächste Schritte", "Next steps")],
@@ -265,9 +272,65 @@ export function TeamLangbericht({
         <ComponentTable hours={venture.status === "ready" ? venture.blocks.flatMap((b) => b.items).find((i) => i.itemId === "C01")?.answers ?? null : null} locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} example={example} />
       </section>
 
-      {/* 5 VORHABEN */}
+      {/* 5 STAERKEN (eigene Freigabe) */}
+      <section className="lb-page lb-a" id="s4s">
+        <p className="lb-kick">{r("Kapitel 5 · für euer Team", "Chapter 5 · for your team")}</p>
+        <h2>{r("Eure Stärken", "Your strengths")}</h2>
+        <p className="lb-lead">
+          {r(
+            "Stärken sind Arbeitsweisen, die in erzählten Situationen sichtbar wurden, in den Worten der Person. Sie stehen nebeneinander, ohne Rangfolge, ohne Punkte und ohne Aussage darüber, wer was „besser“ kann.",
+            "Strengths are ways of working that showed up in situations people described, in their own words. They stand side by side, without ranking, points or any statement about who is “better” at what.",
+          )}
+        </p>
+        {strengths && strengths.people.some((person) => person.strengths.length > 0) ? (
+          <div className="lbs-grid">
+            {strengths.people
+              .filter((person) => person.strengths.length > 0)
+              .map((person) => (
+                <div key={person.personId} className="lbs-card">
+                  <h3>
+                    {person.name}
+                    {person.isViewer ? <small> · {r("du", "you")}</small> : null}
+                  </h3>
+                  <ul>
+                    {person.strengths.map((strength, index) => (
+                      <li key={`${person.personId}-${index}`}>
+                        {strength.label ? <b>{strength.label}</b> : null}
+                        <span>{strength.statement}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+          </div>
+        ) : (
+          <p className="lb-body">
+            {r(
+              "Hier erscheinen Stärken, sobald Mitglieder sie für das Team freigeben. Jede Person entscheidet das für sich.",
+              "Strengths appear here as soon as members share them with the team. Each person decides that for themselves.",
+            )}
+          </p>
+        )}
+        <div className="lb-callout">
+          <b>{r("So lest ihr das", "How to read this")}</b>
+          {r(
+            "Fragt euch: Wo ergänzt ihr euch, wo steht dieselbe Stärke mehrfach da, und was kommt gar nicht vor? Das Fehlen einer Stärke heißt nicht, dass sie im Team fehlt: Wer nichts freigegeben hat, ist hier nicht zu sehen. Die Forschung stützt, dass es auf die Verteilung und das Zusammenführen von Wissen ankommt, nicht auf eine ideale Mischung.",
+            "Ask yourselves: where do you complement each other, which strength appears several times, and what does not appear at all? A strength not showing up does not mean the team lacks it: whoever shared nothing is not visible here. Research supports that distribution and bringing knowledge together matter, not an ideal mix.",
+          )}
+        </div>
+        <p className={example ? "hidden" : "no-print"}>
+          {strengthsHref ? (
+            <Link href={strengthsHref} className="text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+              {strengths?.ownShared ? r("Eure Stärken im Team ansehen →", "See your team’s strengths →") : r("Deine Stärken für das Team freigeben →", "Share your strengths with the team →")}
+            </Link>
+          ) : null}
+        </p>
+        <div className="lb-foot"><span>{r("Eure Stärken", "Your strengths")}</span></div>
+      </section>
+
+      {/* 6 VORHABEN */}
       <section className="lb-page lb-r" id="s5">
-        <p className="lb-kick">{r("Kapitel 5", "Chapter 5")}</p>
+        <p className="lb-kick">{r("Kapitel 6", "Chapter 6")}</p>
         <h2>{r("Euer Vorhaben", "Your venture")}</h2>
         <p className="lb-lead">
           {r(
@@ -317,7 +380,7 @@ export function TeamLangbericht({
 
       {/* 6 VEREINBARUNGEN */}
       <section className="lb-page lb-i" id="s6">
-        <p className="lb-kick">{r("Kapitel 6", "Chapter 6")}</p>
+        <p className="lb-kick">{r("Kapitel 7", "Chapter 7")}</p>
         <h2>{r("Was ihr schon vereinbart habt", "What you have already agreed")}</h2>
         <p className="lb-lead">
           {r(
@@ -345,7 +408,7 @@ export function TeamLangbericht({
 
       {/* 7 NAECHSTE SCHRITTE */}
       <section className="lb-page lb-f" id="s7">
-        <p className="lb-kick">{r("Kapitel 7", "Chapter 7")}</p>
+        <p className="lb-kick">{r("Kapitel 8", "Chapter 8")}</p>
         <h2>{r("Nächste Schritte", "Next steps")}</h2>
         <ul className="lb-qs">
           <li>{r("Lest zuerst die Bereiche mit „entgegengesetzt“ und sprecht darüber, bevor ihr etwas festlegt.", "Read the areas marked “opposite” first and talk about them before you decide anything.")}</li>

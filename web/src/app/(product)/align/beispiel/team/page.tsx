@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { ExampleBanner } from "@/features/examples/ExampleBanner";
-import { EXAMPLE_VENTURE, exampleTeam } from "@/features/examples/exampleReport";
+import { EXAMPLE_TEAM_STRENGTHS, EXAMPLE_VENTURE, exampleTeam } from "@/features/examples/exampleReport";
 import { TeamLangbericht } from "@/features/reporting/langbericht/TeamLangbericht";
 import { getRequestUser } from "@/lib/supabase/server";
 
@@ -30,6 +30,7 @@ export default async function ExampleTeamReportPage({ searchParams }: { searchPa
         reportHref="/align"
         venture={EXAMPLE_VENTURE}
         ventureHref="/align"
+        strengths={{ people: EXAMPLE_TEAM_STRENGTHS, ownShared: true }}
         example
       />
     </main>

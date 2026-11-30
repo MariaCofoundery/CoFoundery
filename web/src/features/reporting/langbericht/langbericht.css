@@ -153,3 +153,13 @@
 .lb-more > summary::after { content: "+"; margin-left: auto; color: var(--lb-mut); font-size: 18px; }
 .lb-more[open] > summary::after { content: "–"; }
 .lb-more > p, .lb-more > span { margin: 0 0 12px; }
+
+/* Eure Staerken: je Person, die geteilt hat, eine Karte; keine Rangfolge, keine Zaehlung */
+.lbs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: start; }
+.lbs-card { border: 1px solid var(--lb-line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; background: #fff; }
+.lbs-card h3 { font: 600 15px/1.3 var(--font-inter, ui-sans-serif), sans-serif; margin: 0; color: var(--c); }
+.lbs-card h3 small { color: var(--lb-mut); font-weight: 500; }
+.lbs-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lbs-card li { display: grid; gap: 2px; font-size: 14px; line-height: 1.5; color: var(--lb-ink2); background: var(--t); border-radius: 10px; padding: 9px 12px; }
+.lbs-card li b { color: var(--lb-ink); font-weight: 600; }
+@media print { .lbs-card { break-inside: avoid; } .lbs-card li { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

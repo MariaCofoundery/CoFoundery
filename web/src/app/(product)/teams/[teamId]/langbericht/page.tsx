@@ -1,3 +1,4 @@
+import { getTeamStrengthsOverview } from "@/features/teams/teamStrengthsData";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
@@ -60,6 +61,9 @@ export default async function TeamLangberichtPage({
         }
       : { status: "waiting" as const };
 
+  const strengthsOverview = await getTeamStrengthsOverview(client, teamId).catch(() => null);
+  const strengths = strengthsOverview ? { people: strengthsOverview.people, ownShared: strengthsOverview.ownShared } : null;
+
   const latest = current.people.map((person) => person.workstyle.completed_at).sort().at(-1) ?? null;
   const asOf = latest
     ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(latest))
@@ -77,6 +81,8 @@ export default async function TeamLangberichtPage({
         reportHref={`${base}/workstyle`}
         venture={venture}
         ventureHref={`${base}/vorhaben-beta`}
+        strengths={strengths}
+        strengthsHref={`${base}/staerken`}
       />
     </main>
   );
