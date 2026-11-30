@@ -273,6 +273,6 @@ test("team homebase keeps Founder Setup before the concise glossary entry", () =
   assert.match(homebase, /<FounderLibraryHomebaseCard teamId=\{teamId\}/);
   assert.match(card, /\/founder-library/);
   assert.match(card, /<Link/);
-  assert.match(navigation, /key: "library"/);
+  assert.match(navigation, /library: `\/teams\/\$\{team\}\/founder-library`/);
   assert.ok(homebase.indexOf('aria-labelledby="team-setup-title"') < homebase.indexOf("<FounderLibraryHomebaseCard"));
 });

@@ -68,7 +68,7 @@ export function TeamLangbericht({
 
 
   const chapters: [string, string][] = [
-    ["s1", r("So lest ihr diesen Bericht", "How to read this report")],
+    ["s1", r("Was in diesem Bericht steht", "What this report covers")],
     ["s2", r("Auf einen Blick", "At a glance")],
     ["s3", r("Eure Arbeitsweise: sechs Bereiche, je eine Seite", "Your workstyle: six areas, one page each")],
     ["s4", r("Aufstellung nach Komponenten", "Line-up by components")],
@@ -107,7 +107,7 @@ export function TeamLangbericht({
       {/* 1 SO LIEST IHR DIESEN BERICHT */}
       <section className="lb-page" id="s1">
         <p className="lb-kick">{r("Kapitel 1", "Chapter 1")}</p>
-        <h2>{r("So lest ihr diesen Bericht", "How to read this report")}</h2>
+        <h2>{r("Was in diesem Bericht steht", "What this report covers")}</h2>
         <p className="lb-lead">
           {r(
             "Das ist kein Test mit richtig oder falsch und keine Aussage darüber, wie gut ihr zusammenpasst. Der Bericht stellt eure Selbstauskünfte nebeneinander und zeigt, wo ihr ähnlich arbeitet und wo es sich lohnt, vorher zu sprechen.",

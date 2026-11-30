@@ -246,12 +246,15 @@
     "library": "Library",
     "alignment": "Earlier results",
     "roles": "Skills & responsibility",
-    "venture": "Venture",
+    "venture": "Your venture",
     "tradeoffs": "Values & trade-offs",
     "workstyle": "Working together",
     "strengths": "Strengths & drive",
     "checkin": "Check-in",
-    "more": "More"
+    "more": "More",
+    "values": "Values",
+    "financing": "Financing",
+    "testproject": "Test project"
   },
   "checkIn": {
     "eyebrow": "Check-in",

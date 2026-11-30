@@ -252,7 +252,7 @@ export function FounderChrome({
               <BrandLogo className="h-7" priority sizes="112px" />
             </Link>
             {trail.length > 0 ? (
-              <p aria-label={t("breadcrumbLabel")} className="hidden min-w-0 items-center gap-1.5 truncate text-[14px] text-slate-600 min-[1100px]:flex">
+              <p aria-label={t("breadcrumbLabel")} className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap text-[14px] text-slate-600 min-[1100px]:flex">
                 {trail.map((part, index) => (
                   <span key={part} className="inline-flex items-center gap-1.5">
                     {index > 0 ? <span aria-hidden="true">›</span> : null}

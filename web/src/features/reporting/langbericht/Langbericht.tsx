@@ -91,7 +91,7 @@ export async function Langbericht(props: LangberichtProps) {
   const list = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
 
   const chapters: [string, string, string][] = [
-    ["1", "s1", r("So liest du diesen Bericht", "How to read this report")],
+    ["1", "s1", r("Was in diesem Bericht steht", "What this report covers")],
     ["2", "s2", r("Auf einen Blick", "At a glance")],
     ["3", "s3", r("Wie du arbeitest: sechs Bereiche, je eine Seite", "How you work: six areas, one page each")],
     ["4", "s4", r("Was du mitbringst: Fähigkeiten, hart und weich", "What you bring: skills, hard and soft")],
@@ -128,7 +128,7 @@ export async function Langbericht(props: LangberichtProps) {
       {/* 1 SO LIEST DU DIESEN BERICHT */}
       <section className="lb-page" id="s1">
         <p className="lb-kick">{r("Kapitel 1", "Chapter 1")}</p>
-        <h2>{r("So liest du diesen Bericht", "How to read this report")}</h2>
+        <h2>{r("Was in diesem Bericht steht", "What this report covers")}</h2>
         <p className="lb-lead">
           {r(
             "Das ist kein Test mit richtig oder falsch und keine Typologie. Es ist ein Bild aus deinen eigenen Antworten, über das du nachdenken und mit anderen sprechen kannst.",
@@ -468,7 +468,7 @@ export async function Langbericht(props: LangberichtProps) {
           <p className="lb-body">{r("Sobald du Fähigkeitsbereiche beschrieben hast, siehst du sie hier nach KI-Stufe.", "Once you have described skill areas, you will see them here by AI level.")}</p>
         )}
         <div className="lb-callout">
-          <b>{r("Wie du das liest", "How to read this")}</b>
+          <b>{r("Was das heißt", "What this means")}</b>
           {r(
             "Die Einstufung ist eine redaktionelle Einschätzung (Fassung 1, Stand November 2026, noch nicht von Fachleuten geprüft), kein Messwert und kein Versprechen. Sie ist ein Anlass zum Gespräch: Was davon wollt ihr früh an Werkzeuge geben, und wo bleibt ihr bewusst selbst dran? Sie löst nie von selbst etwas aus. In der KI-Checkliste eures Teams haltet ihr Werkzeuge und Abläufe fest.",
             "The rating is an editorial assessment (version 1, November 2026, not yet reviewed by experts), not a measurement and not a promise. It is a prompt for a conversation: what do you want to hand to tools early, and where do you deliberately stay involved? It never triggers anything by itself. Your team's AI checklist is where you record tools and processes.",

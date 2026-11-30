@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { FounderTeamNavigation } from "@/features/teams/FounderTeamNavigation";
 
-type NavigationKey = "overview" | "workstyle" | "roles" | "setup" | "library" | "strengths" | "checkin" | "venture" | "tradeoffs";
+type NavigationKey = "overview" | "workstyle" | "roles" | "values" | "setup" | "library" | "strengths" | "checkin" | "venture" | "tradeoffs" | "financing" | "testproject";
 
 /** "Maria + FotoMia" (wie in Verbindungen und Dashboard) - oder der Teamname, wenn das Team einen hat. */
 export async function getTeamLabel(client: SupabaseClient, teamId: string): Promise<string | null> {
@@ -73,11 +73,13 @@ export async function TeamPageHeader({
           roles: navigationT("roles"),
           venture: navigationT("venture"),
           tradeoffs: navigationT("tradeoffs"),
+          values: navigationT("values"),
+          financing: navigationT("financing"),
+          testproject: navigationT("testproject"),
           strengths: navigationT("strengths"),
           checkin: navigationT("checkin"),
           setup: navigationT("setup"),
           library: navigationT("library"),
-          more: navigationT("more"),
         }}
       />
       {children ? <div className="ws-no-print mt-4 flex flex-wrap items-center gap-3">{children}</div> : null}

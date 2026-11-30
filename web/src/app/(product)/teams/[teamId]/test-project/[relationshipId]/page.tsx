@@ -195,7 +195,7 @@ export default async function TestProjectPage({ params, searchParams }: Props) {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
-      <TeamPageHeader teamId={teamId} active="overview" title={t("title")} teamLabel={teamLabel} hideTitle />
+      <TeamPageHeader teamId={teamId} active="testproject" title={t("title")} teamLabel={teamLabel} hideTitle />
       <section className="brand-panel relative mt-5 overflow-hidden rounded-[28px] px-6 py-8 sm:px-9">
         <span aria-hidden="true" className="orb -top-14 right-10 hidden h-40 w-40 md:block" />
         <div className="relative flex items-center gap-[18px]">

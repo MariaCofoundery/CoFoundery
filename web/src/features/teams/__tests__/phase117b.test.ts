@@ -144,9 +144,10 @@ test("Navigation: Teamseiten ohne Brotkrume und ohne „Zum Team“, ruhige Reit
   const nav = code("src/features/teams/FounderTeamNavigation.tsx");
   assert.doesNotMatch(nav, /bg-slate-900|#team-alignment/);
   assert.match(nav, /border-b-2/);
-  // Seit 04.11.2026 drei Reiter und "Mehr" - die Leiste bricht um statt zu scrollen.
-  assert.match(nav, /flex flex-wrap/);
-  assert.match(nav, /<details className="team-more relative">/);
+  // Seit 30.11.2026 Reiter je Raum (Wir / Unser Vorhaben), kein "Mehr" mehr; die Leiste scrollt am Handy waagerecht.
+  assert.match(nav, /overflow-x-auto/);
+  assert.doesNotMatch(nav, /<details/);
+  assert.match(nav, /WIR_TABS[\s\S]*VORHABEN_TABS/);
   assert.match(nav, /ws-no-print/);
   const header = code("src/features/teams/TeamPageHeader.tsx");
   assert.match(header, /href="\/connections"/);

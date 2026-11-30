@@ -246,12 +246,15 @@
     "library": "Library",
     "alignment": "Frühere Auswertungen",
     "roles": "Fähigkeiten & Verantwortung",
-    "venture": "Vorhaben",
+    "venture": "Euer Vorhaben",
     "tradeoffs": "Werte & Zielkonflikte",
     "workstyle": "Zusammenspiel",
     "strengths": "Stärken & Antrieb",
     "checkin": "Check-in",
-    "more": "Mehr"
+    "more": "Mehr",
+    "values": "Werte",
+    "financing": "Finanzierung",
+    "testproject": "Testprojekt"
   },
   "checkIn": {
     "eyebrow": "Check-in",

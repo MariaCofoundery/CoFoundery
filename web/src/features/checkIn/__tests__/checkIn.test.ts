@@ -118,7 +118,7 @@ test("die Migration: Antworten erst nach Abgabe aller, nur Themen der aktuellen 
 });
 
 test("Navigation, Team-Karte und Export kennen den Check-in", () => {
-  assert.match(source("src/features/teams/FounderTeamNavigation.tsx"), /key: "checkin" as const, href: `\/teams\/\$\{team\}\/check-in`/);
+  assert.match(source("src/features/teams/FounderTeamNavigation.tsx"), /checkin: `\/teams\/\$\{team\}\/check-in`/);
   assert.match(source("src/app/(product)/teams/[teamId]/page.tsx"), /checkInHref\(teamId\)/);
   assert.match(source("src/features/account/accountExport.ts"), /team_check_in_answers/);
 });

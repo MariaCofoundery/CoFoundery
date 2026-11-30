@@ -69,7 +69,7 @@ export function stateFromWorkProfile(state: string): AlignPartState {
 // Wo gehoert eine Adresse hin? Das entscheidet, welcher Reiter in der zweiten Reihe leuchtet.
 // ---------------------------------------------------------------------------
 
-const VENTURE_TEAM_PAGES = ["setup", "vorhaben-beta", "finanzierung", "zielkonflikte", "test-project"];
+const VENTURE_TEAM_PAGES = ["setup", "vorhaben-beta", "finanzierung", "zielkonflikte", "test-project", "check-in"];
 
 function startsWithSegment(pathname: string, base: string) {
   return pathname === base || pathname.startsWith(`${base}/`);
@@ -140,7 +140,8 @@ export function alignRoomHref(room: AlignRoom, teamId: string | null): string {
   if (room === "ich") return "/me/profile";
   if (!teamId) return "/connections";
   const base = `/teams/${encodeURIComponent(teamId)}`;
-  return room === "wir" ? base : `${base}/setup`;
+  // "Unser Vorhaben" beginnt mit dem Vorhaben selbst, nicht mit dem Founder Setup (das ist ein Reiter daneben).
+  return room === "wir" ? base : `${base}/vorhaben-beta`;
 }
 
 // ---------------------------------------------------------------------------

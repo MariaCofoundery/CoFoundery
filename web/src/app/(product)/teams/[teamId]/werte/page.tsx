@@ -32,7 +32,7 @@ export default async function TeamValuesPage({ params }: { params: Promise<{ tea
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
-      <TeamPageHeader teamId={teamId} active="overview" title={t("title")} teamLabel={teamLabel} hideTitle />
+      <TeamPageHeader teamId={teamId} active="values" title={t("title")} teamLabel={teamLabel} hideTitle />
       <section className="brand-panel mt-5 rounded-[28px] p-6 sm:p-8" aria-labelledby="team-values-title">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{t("eyebrow")}</p>
         <h1 id="team-values-title" className="mt-2 text-3xl font-semibold leading-tight">{t("title")}</h1>

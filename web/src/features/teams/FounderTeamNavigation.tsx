@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { TeamTabsActiveIntoView } from "@/features/teams/TeamTabsActiveIntoView";
 
-type NavigationKey = "overview" | "workstyle" | "roles" | "setup" | "library" | "alignment" | "venture" | "tradeoffs" | "strengths" | "checkin";
+type NavigationKey =
+  | "overview" | "workstyle" | "roles" | "values" | "strengths" | "library"
+  | "venture" | "setup" | "tradeoffs" | "financing" | "testproject" | "checkin"
+  | "alignment";
 
 type Props = {
   teamId: string;
@@ -11,85 +14,66 @@ type Props = {
     overview: string;
     workstyle: string;
     roles: string;
-    venture: string;
-    tradeoffs: string;
+    values: string;
     strengths: string;
-    checkin: string;
-    setup: string;
     library: string;
-    more: string;
-    /** Nicht mehr in der Leiste (Phase 11.7B) - fruehere Auswertungen stehen auf der Uebersicht. */
+    venture: string;
+    setup: string;
+    tradeoffs: string;
+    financing: string;
+    testproject: string;
+    checkin: string;
+    /** Nicht mehr in der Leiste: das "Mehr" ist seit 30.11.2026 entfallen. Bleibt im Typ, damit alte Aufrufer nicht brechen. */
+    more?: string;
     alignment?: string;
   };
 };
 
 /**
- * Die Arbeitsstruktur eines Teams.
+ * Die Reiter eines Teams - je RAUM nur die seines Raums (seit 30.11.2026, Maria: "zu viele Menüführungen").
  *
- * SEIT 04.11.2026 DREI REITER UND "MEHR" (Raster Kern / Ergaenzung / Hintergrund, Feedback an
- * Maria). Vorn steht, worauf es ankommt: Uebersicht, Zusammenspiel, Founder Setup. Alles andere
- * liegt in "Mehr" - erreichbar, aber nicht gleich laut. Vorher waren es neun Reiter, die auf einem
- * Laptop umbrachen.
- *
- * "Mehr" ist ein <details> ohne Client-JavaScript. Steht man auf einer Seite daraus, traegt der
- * Knopf ihren Namen und die Markierung - sonst wuesste man nicht, wo man ist.
+ * Links in der Seitenleiste steht der Raum: Ich, Wir, Unser Vorhaben. Die Reiter hier gehören jeweils zu dem Raum, in dem man gerade ist:
+ *   Wir              - Übersicht, Zusammenspiel, Fähigkeiten & Verantwortung, Werte, Stärken & Antrieb, Library
+ *   Unser Vorhaben   - Vorhaben, Founder Setup, Werte & Zielkonflikte, Finanzierung, Testprojekt, Check-in
+ * Kein "Mehr", kein Aufklappmenü: alles, was im Raum liegt, steht als Reiter da (am Handy waagerecht scrollbar). Welche Seite zu welchem
+ * Raum gehört, steht in `alignRoomOfPath` - die Leiste und die Seitenleiste sagen damit dasselbe.
  */
+export const WIR_TABS = ["overview", "workstyle", "roles", "values", "strengths", "library"] as const;
+export const VORHABEN_TABS = ["venture", "setup", "tradeoffs", "financing", "testproject", "checkin"] as const;
+
 export function FounderTeamNavigation({ teamId, active, labels }: Props) {
   const team = encodeURIComponent(teamId);
-  // SEIT 30.11.2026 fuenf sichtbare Reiter (Maria: "Mehr" war schwer zu finden): Uebersicht, Zusammenspiel, Faehigkeiten, Vorhaben,
-  // Founder Setup. Nur das Seltenere liegt noch unter "Mehr".
-  const primary = [
-    { key: "overview" as const, href: `/teams/${team}` },
-    { key: "workstyle" as const, href: `/teams/${team}/workstyle` },
-    { key: "roles" as const, href: `/teams/${team}/roles` },
-    { key: "venture" as const, href: `/teams/${team}/vorhaben-beta` },
-    { key: "setup" as const, href: `/teams/${team}/setup` },
-  ];
-  const more = [
-    { key: "tradeoffs" as const, href: `/teams/${team}/zielkonflikte` },
-    { key: "strengths" as const, href: `/teams/${team}/staerken` },
-    { key: "checkin" as const, href: `/teams/${team}/check-in` },
-    { key: "library" as const, href: `/teams/${team}/founder-library` },
-  ];
-  const activeMore = more.find((item) => item.key === active) ?? null;
+  const hrefs: Record<string, string> = {
+    overview: `/teams/${team}`,
+    workstyle: `/teams/${team}/workstyle`,
+    roles: `/teams/${team}/roles`,
+    values: `/teams/${team}/werte`,
+    strengths: `/teams/${team}/staerken`,
+    library: `/teams/${team}/founder-library`,
+    venture: `/teams/${team}/vorhaben-beta`,
+    setup: `/teams/${team}/setup`,
+    tradeoffs: `/teams/${team}/zielkonflikte`,
+    financing: `/teams/${team}/finanzierung`,
+    testproject: `/teams/${team}/test-project`,
+    checkin: `/teams/${team}/check-in`,
+  };
+  const inVorhaben = (VORHABEN_TABS as readonly string[]).includes(active);
+  const tabs = (inVorhaben ? VORHABEN_TABS : WIR_TABS) as readonly (keyof typeof hrefs)[];
   const tab = (on: boolean) =>
-    `-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2 sm:px-3 ${
+    `-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-1 ${
       on ? "border-violet-500 font-semibold text-slate-950" : "border-transparent font-medium text-slate-500 hover:border-slate-300 hover:text-slate-900"
     }`;
 
   return (
-    <nav aria-label={labels.ariaLabel} className="ws-no-print team-tabs mt-4 border-b border-slate-200">
-      <ul className="flex flex-wrap items-end gap-x-1 sm:gap-x-2">
-        {primary.map((item) => (
-          <li key={item.key}>
-            <Link href={item.href} aria-current={active === item.key ? "page" : undefined} className={tab(active === item.key)}>
-              {labels[item.key]}
+    <nav aria-label={labels.ariaLabel} className="ws-no-print team-tabs mt-4 overflow-x-auto border-b border-slate-200">
+      <ul className="flex min-w-max items-end gap-x-1 sm:gap-x-2">
+        {tabs.map((key) => (
+          <li key={key}>
+            <Link href={hrefs[key]!} aria-current={active === key ? "page" : undefined} className={tab(active === key)}>
+              {labels[key as keyof typeof labels] as string}
             </Link>
           </li>
         ))}
-        <li>
-          <details className="team-more relative">
-            <summary className={`${tab(Boolean(activeMore))} cursor-pointer list-none gap-1.5 [&::-webkit-details-marker]:hidden`}>
-              {activeMore ? `${labels.more}: ${labels[activeMore.key]}` : labels.more}
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-            </summary>
-            <ul className="absolute left-0 z-30 mt-2 w-64 rounded-2xl border border-[#e4e2f0] bg-white p-2 shadow-[0_16px_36px_rgba(11,31,58,0.12)]">
-              {more.map((item) => (
-                <li key={item.key}>
-                  <Link
-                    href={item.href}
-                    aria-current={active === item.key ? "page" : undefined}
-                    className={`flex min-h-11 items-center rounded-xl px-3 text-[15px] transition hover:bg-[#f5f3ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] ${
-                      active === item.key ? "bg-[#f5f3ff] font-semibold text-[#0b1f3a]" : "text-[#33325e]"
-                    }`}
-                  >
-                    {labels[item.key]}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </li>
       </ul>
       <TeamTabsActiveIntoView />
     </nav>

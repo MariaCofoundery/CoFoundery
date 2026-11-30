@@ -65,7 +65,8 @@ test("Menueziele: ohne Team zur Teamliste, mit Team zur Teamseite und zum Setup"
   assert.equal(alignRoomHref("wir", null), "/connections");
   assert.equal(alignRoomHref("vorhaben", null), "/connections");
   assert.equal(alignRoomHref("wir", TEAM), `/teams/${TEAM}`);
-  assert.equal(alignRoomHref("vorhaben", TEAM), `/teams/${TEAM}/setup`);
+  // SEIT 30.11.2026 beginnt "Unser Vorhaben" mit dem Vorhaben selbst; das Founder Setup ist ein Reiter daneben.
+  assert.equal(alignRoomHref("vorhaben", TEAM), `/teams/${TEAM}/vorhaben-beta`);
 });
 
 test("Teamkarte: nur Besetztes und Freies; Ungesprochenes erscheint nicht als Luecke", () => {
