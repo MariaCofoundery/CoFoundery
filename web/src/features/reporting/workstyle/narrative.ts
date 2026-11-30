@@ -55,7 +55,7 @@ export type Band = "lower" | "middle" | "upper";
 export type MixedVariant = "both" | "upper" | "lower";
 export type AreaPattern =
   | { kind: "insufficient"; answered: number; required: number }
-  | { kind: "direction"; band: Band; strength: "all" | "most"; exception: string | null }
+  | { kind: "direction"; band: Band; strength: "all" | "most"; exception: string | null; exceptionSide?: "upper" | "lower" }
   | { kind: "mixed"; upper: string[]; middle: string[]; lower: string[] };
 
 /** Kurze Situationsbeschreibungen fuer jedes ordinale Core-Item - nah am Wortlaut, ohne Deutung. */
@@ -338,6 +338,12 @@ export function areaPattern(profile: ProductProfile, area: AreaKey): AreaPattern
       return { kind: "direction", band, strength: "most", exception: bands.find((x) => x.band === "middle")!.key };
     }
   }
+  // "Meist in der Mitte, in einer Situation klarer": Eine einzelne Ausnahme macht noch kein "mal so, mal so". Die Richtung ist die Mitte,
+  // die eine Situation steht als Ausnahme daneben (mit ihrer Seite). Zwei oder mehr Ausnahmen, oder Ausnahmen auf beiden Seiten, bleiben gemischt.
+  if (bands.length >= 3 && count("middle") === bands.length - 1) {
+    const outlier = bands.find((x) => x.band !== "middle")!;
+    return { kind: "direction", band: "middle", strength: "most", exception: outlier.key, exceptionSide: outlier.band as "upper" | "lower" };
+  }
   return {
     kind: "mixed",
     upper: bands.filter((x) => x.band === "upper").map((x) => x.key),
@@ -426,12 +432,18 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
     claim: `${area}.DIRECTION.${pattern.band.toUpperCase()}.${pattern.strength.toUpperCase()}`,
     core: area === "EVI" && workstyleGeneration(profile) === "v3" ? (locale === "en" ? EVI_DIRECTION_V3_EN : EVI_DIRECTION_V3)[pattern.band] : copy.direction[pattern.band],
     exception: pattern.exception
-      ? locale === "en" ? `In one situation you are less definite: ${SITUATIONS_EN[pattern.exception]}.` : `Nur in einer Situation legst du dich weniger fest: ${SITUATIONS[pattern.exception]}.`
+      ? pattern.exceptionSide
+        ? locale === "en"
+          ? `Only in one situation is it clearer (${lcFirst(copy.bands[pattern.exceptionSide])}): ${SITUATIONS_EN[pattern.exception]}.`
+          : `Nur in einer Situation ist es klarer (${lcFirst(copy.bands[pattern.exceptionSide])}): ${SITUATIONS[pattern.exception]}.`
+        : locale === "en" ? `In one situation you are less definite: ${SITUATIONS_EN[pattern.exception]}.` : `Nur in einer Situation legst du dich weniger fest: ${SITUATIONS[pattern.exception]}.`
       : null,
     note: copy.note ?? null,
     question: side ? copy.question[side] : copy.question.open,
   };
 }
+
+const lcFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** Ein kurzer Satz fuer die Bereichskarte - nie staerker als die Kernaussage. */
 export function glanceSentence(profile: ProductProfile, area: AreaKey, locale: AppLocale = "de"): string {

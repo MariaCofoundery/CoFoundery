@@ -90,6 +90,36 @@ test("eine getragene Richtung braucht mehrere gleichgerichtete Antworten", () =>
   assert.equal(areaPattern(opposite, "EVI").kind, "mixed");
 });
 
+test("meist in der Mitte mit EINER Ausnahme ist kein 'mal so, mal so' - die Mitte ist die Richtung, die Ausnahme steht daneben", () => {
+  for (const a of AREAS) {
+    const keys = patternItems(a.key).map((i) => i.item_key);
+    // Bei v5 tragen Zweierwahlen ihre Seite (links/rechts) statt einer Mitte; Mitte gibt es nur bei Skalenfragen. Gepr\u00fcft wird dort, wo es sie gibt.
+    const p = profile("1", 3, { [keys[0]]: 5 });
+    const pattern = areaPattern(p, a.key);
+    if (pattern.kind !== "direction" || pattern.band !== "middle") continue;
+    assert.equal(pattern.strength, "most", a.key);
+    assert.equal(pattern.exception, keys[0], a.key);
+    assert.ok(pattern.exceptionSide === "upper" || pattern.exceptionSide === "lower", a.key);
+    const n = individualNarratives(p).find((x) => x.area.key === a.key)!.narrative;
+    assert.match(n.exception ?? "", /Nur in einer Situation ist es klarer/, a.key);
+  }
+  // Mindestens ein Bereich mit Skalenfragen muss diese Regel zeigen - sonst pr\u00fcft der Test nichts.
+  const hit = AREAS.some((a) => {
+    const keys = patternItems(a.key).map((i) => i.item_key);
+    const pattern = areaPattern(profile("1", 3, { [keys[0]]: 5 }), a.key);
+    return pattern.kind === "direction" && pattern.band === "middle";
+  });
+  assert.ok(hit, "keine Regel f\u00fcr 'Mitte mit einer Ausnahme' greift");
+});
+
+test("zwei Ausnahmen oder Ausnahmen auf beiden Seiten bleiben gemischt", () => {
+  const exp = patternItems("EXP").map((i) => i.item_key);
+  const two = profile("2", 3, { [exp[0]]: 5, [exp[1]]: 5 });
+  assert.equal(areaPattern(two, "EXP").kind, "mixed");
+  const both = profile("3", 3, { [exp[0]]: 5, [exp[1]]: 1 });
+  assert.equal(areaPattern(both, "EXP").kind, "mixed");
+});
+
 test("Interaktionshypothesen nur bei echten Gegenpolen - und immer als Moeglichkeit", () => {
   const similar = [person("1", "Anna", profile("1", 4)), person("2", "Ben", profile("2", 5))];
   for (const a of AREAS) assert.notEqual(teamAreaFinding(similar, a.key).kind, "opposite");
