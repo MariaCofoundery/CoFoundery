@@ -40,6 +40,7 @@ export default async function TradeoffsTeamPage({ params }: { params: Promise<{ 
   if (!readiness) return <TeamUnavailable teamId={teamId} />;
 
   const t = await getTranslations("ventureTradeoffs");
+  const tc = await getTranslations("teams.comparison");
   const comparison = readiness.status === "ready" ? await loadTradeoffsComparison(client, teamId) : null;
   const rows = comparison?.status === "ready" ? compareTradeoffs(tradeoffItems(), comparison.people) : null;
 
@@ -57,6 +58,7 @@ export default async function TradeoffsTeamPage({ params }: { params: Promise<{ 
         active="tradeoffs"
         members={teamBase?.members ?? []}
         allShared={Boolean(rows)}
+        intro={tc("intro.tradeoffs")}
       />
 
       {rows ? (

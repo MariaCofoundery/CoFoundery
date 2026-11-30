@@ -1199,6 +1199,10 @@
       "workstyle": "Arbeitsweise",
       "tradeoffs": "Werte & Zielkonflikte",
       "setup": "Founder Setup"
+    },
+    "intro": {
+      "tradeoffs": "Vier Situationen, in denen zwei wichtige Dinge gleichzeitig richtig sein können – und was jeder von euch bei diesem Vorhaben wichtiger fände. Beschreibend: keine Bewertung, kein „passt“ oder „passt nicht“.",
+      "venture": "Eure Wünsche und Erwartungen an dieses konkrete Vorhaben nebeneinander: Zeit, Geld, Entscheiden, Ziele und Grenzen. Kein beobachtetes Verhalten und noch keine Vereinbarung."
     }
   },
   "strengthsShare": {

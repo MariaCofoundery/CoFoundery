@@ -235,7 +235,7 @@ export function TeamLangbericht({
         <p className="lb-lead">
           {r(
             "Getrennt von euren Arbeitsweisen: eure Wünsche und Erwartungen an dieses konkrete Vorhaben – kein beobachtetes Verhalten und noch keine Vereinbarung.",
-            "Separate from your workstyles: your wishes and expectations for this specific venture – not observed behaviour and not yet an agreement.",
+            "Separate from your workstyles: your wishes and expectations for this specific venture – not observed behavior and not yet an agreement.",
           )}
         </p>
         {patterns.length === 0 ? (

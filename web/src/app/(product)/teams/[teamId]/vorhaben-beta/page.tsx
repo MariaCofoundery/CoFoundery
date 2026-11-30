@@ -36,6 +36,7 @@ export default async function BetaTeamPage({ params }: { params: Promise<{ teamI
   if (!readiness) return <TeamUnavailable teamId={teamId} />;
 
   const t = await getTranslations("ventureBeta");
+  const tc = await getTranslations("teams.comparison");
   const comparison = readiness.status === "ready" ? await loadBetaComparison(client, teamId) : null;
   const results = comparison?.status === "ready" ? compareBeta(comparison.people) : null;
 
@@ -66,6 +67,7 @@ export default async function BetaTeamPage({ params }: { params: Promise<{ teamI
         members={teamBase?.members ?? []}
         allShared={Boolean(results)}
         badge={t("badge")}
+        intro={tc("intro.venture")}
       />
 
       {results ? (

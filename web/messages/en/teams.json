@@ -1199,6 +1199,10 @@
       "workstyle": "Working style",
       "tradeoffs": "Values & trade-offs",
       "setup": "Founder Setup"
+    },
+    "intro": {
+      "tradeoffs": "Four situations where two important things can both be right – and which one each of you would put first for this venture. Descriptive only: no rating, no “fits” or “does not fit”.",
+      "venture": "Your wishes and expectations for this specific venture side by side: time, money, decisions, goals and limits. Not observed behavior and not yet an agreement."
     }
   },
   "strengthsShare": {
