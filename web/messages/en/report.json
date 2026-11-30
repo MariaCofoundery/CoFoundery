@@ -182,6 +182,7 @@
       "title": "Earlier version",
       "body": "This report is based on the earlier version of the workstyle profile. It stays visible to you and to no one else. For your team, sharing, and FIND, only the new version with revised questions counts.",
       "cta": "Answer the new version"
-    }
+    },
+    "longReport": "Read as full report"
   }
 }

@@ -74,6 +74,12 @@ export default async function Page({
       {full ? t("compactVersion") : t("fullVersion")}
     </Link>
   );
+  // Der Langbericht liegt auf einer eigenen Seite und gilt nur fuer den aktuellen Stand (nicht fuer einen gespeicherten Snapshot).
+  const longLink = !snapshot && membership ? (
+    <Link className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-950" href={`/teams/${teamId}/langbericht`}>
+      {t("longReport")}
+    </Link>
+  ) : null;
   const snapshotForm = !snapshot ? (
     <form action={saveProductSnapshot.bind(null, teamId)}>
       <button className="min-h-11 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50">
@@ -89,6 +95,7 @@ export default async function Page({
       <>
         <div className="hidden flex-wrap items-center gap-3 sm:flex">
           <PrintReportButton label={t("print")} />
+          {longLink}
           {fullLink}
           {snapshotForm}
         </div>
@@ -99,6 +106,7 @@ export default async function Page({
               {t("moreActions")}
             </summary>
             <div className="absolute right-0 z-20 mt-2 grid w-64 gap-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
+              {longLink}
               {fullLink}
               {snapshotForm}
             </div>
