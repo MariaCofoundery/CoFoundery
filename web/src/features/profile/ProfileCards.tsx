@@ -43,6 +43,7 @@ export type ProfileCardsProps = {
     figures: { id: string; value: string; unit: string | null }[];
     chips: { id: string; text: string; count: number }[];
   } | null;
+  /** null = es gibt (noch) kein Vorhaben, also kein Team: dann fuehrt die Karte zum Einladen statt in einen Fragebogen, der sofort zuruecklenkt. */
   ventureName: string | null;
   values: PersonValue[];
   valuesShared: boolean;
@@ -359,8 +360,8 @@ export async function ProfileCards(props: ProfileCardsProps) {
               </>
             ) : (
               <div className="pc-empty">
-                <p className="pc-muted">{t("venture.empty")}</p>
-                <Link href={hrefs.venture}>{t("venture.cta")}</Link>
+                <p className="pc-muted">{props.ventureName === null ? t("venture.noTeam") : t("venture.empty")}</p>
+                <Link href={hrefs.venture}>{props.ventureName === null ? t("venture.noTeamCta") : t("venture.cta")}</Link>
               </div>
             )}
           </div>

@@ -363,6 +363,10 @@
       "draft": "Noch nicht abgegeben – das sind deine bisherigen Angaben.",
       "allAnswers": "Alle Antworten ansehen",
       "continue": "Weiter ausfüllen",
+      "noTeam": "Noch kein Vorhaben",
+      "noTeamText": "Ein Vorhaben entsteht mit deinem Team. Sobald du in einem Team bist, beschreibst du hier, wie du es aufbauen möchtest: Zeit, Geld, Entscheidungen, Ziele und Grenzen.",
+      "noTeamCta": "Co-Founder einladen",
+      "restart": "Neu beantworten",
       "cards": {
         "time": "Zeit & Einsatz",
         "money": "Geld & Horizont",
@@ -1047,6 +1051,8 @@
       "open": "Alle Antworten ansehen →",
       "empty": "Noch keine Sicht auf ein Vorhaben beschrieben: Zeit, Geld, Entscheidungen, Ziele und Grenzen.",
       "cta": "Deine Sicht beschreiben",
+      "noTeam": "Ein Vorhaben entsteht mit deinem Team. Sobald du in einem Team bist, beschreibst du hier deine Sicht darauf.",
+      "noTeamCta": "Co-Founder einladen",
       "draft": "Entwurf – noch nicht abgegeben",
       "betaFacts": {
         "C01": "pro Woche einplanbar",

@@ -136,7 +136,9 @@ export function TeamGlance({
             {data.capability.state === "ready" ? (
               <>
                 <p className="pc-muted">
-                  {r(`${data.capability.contributing} von ${data.capability.memberCount} haben Angaben geteilt.`, `${data.capability.contributing} of ${data.capability.memberCount} have shared entries.`)}
+                  {data.capability.contributing === 1
+                    ? r(`1 von ${data.capability.memberCount} hat Angaben geteilt.`, `1 of ${data.capability.memberCount} has shared entries.`)
+                    : r(`${data.capability.contributing} von ${data.capability.memberCount} haben Angaben geteilt.`, `${data.capability.contributing} of ${data.capability.memberCount} have shared entries.`)}
                 </p>
                 {data.capability.open.length > 0 ? (
                   <>

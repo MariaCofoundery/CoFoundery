@@ -57,3 +57,21 @@ test("Einordnung je Art: Kernbereiche liegen im Team, Einträge kennen nur bekan
   assert.equal(effectiveSourcing("fundraising", "internal_only", startupTypesFromParam("software,deeptech")), "internal_only");
   assert.equal(effectiveSourcing("ip", "component", startupTypesFromParam("software,hardware")), "depends");
 });
+
+test("die Fassung der Einordnung steht in allen Berichten gleich (Deutsch und Englisch)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { AREA_ASSESSMENT_VERSION } = await import("@/features/capability/areaAssessments");
+  const de = `Fassung ${AREA_ASSESSMENT_VERSION.version}, Stand 30. November 2026`;
+  const en = `version ${AREA_ASSESSMENT_VERSION.version}, 30 November 2026`;
+  assert.equal(AREA_ASSESSMENT_VERSION.asOf, "2026-11-30", "Stand geaendert: Texte in allen drei Berichten mitziehen");
+  for (const file of [
+    "src/features/reporting/langbericht/Langbericht.tsx",
+    "src/features/reporting/langbericht/ComponentTable.tsx",
+    "src/features/reporting/workstyle/ComponentMatrix.tsx",
+  ]) {
+    const code = readFileSync(file, "utf8");
+    assert.ok(code.includes(de), `${file}: deutsche Fassungsangabe fehlt`);
+    assert.ok(code.includes(en), `${file}: englische Fassungsangabe fehlt oder veraltet`);
+    assert.doesNotMatch(code, /version 1, November 2026|Fassung 1,/, file);
+  }
+});

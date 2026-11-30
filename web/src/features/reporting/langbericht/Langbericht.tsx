@@ -82,8 +82,8 @@ export async function Langbericht(props: LangberichtProps) {
 
   const byAi = (level: AiLevel) => rows.filter((row) => AI_LEVEL[row.areaId] === level).map((row) => props.areaLabel(row.areaId));
   const aiGroups: { level: AiLevel; title: string; text: string; areas: string[] }[] = [
-    { level: "takeover", title: r("KI übernimmt vieles", "AI takes over much"), text: r("Wiederkehrende, regelbasierte Arbeit mit klaren Eingaben und digitalem Ergebnis. Ihr prüft Stichproben und entscheidet Ausnahmen.", "Recurring, rule-based work with clear inputs and a digital result. You check samples and decide exceptions."), areas: byAi("takeover") },
-    { level: "support", title: r("KI unterstützt", "AI supports"), text: r("Die Maschine bereitet vor, entwirft und wertet aus. Ihr entscheidet und verantwortet das Ergebnis.", "The machine prepares, drafts and analyses. You decide and answer for the result."), areas: byAi("support") },
+    { level: "takeover", title: r("KI übernimmt vieles", "AI can take over a lot"), text: r("Wiederkehrende, regelbasierte Arbeit mit klaren Eingaben und digitalem Ergebnis. Du prüfst Stichproben und entscheidest über Ausnahmen.", "Recurring, rule-based work with clear inputs and a digital result. You check samples and decide exceptions."), areas: byAi("takeover") },
+    { level: "support", title: r("KI unterstützt", "AI supports"), text: r("Die Maschine bereitet vor, entwirft und wertet aus. Du entscheidest und verantwortest das Ergebnis.", "The machine prepares, drafts and analyses. You decide and answer for the result."), areas: byAi("support") },
     { level: "human", title: r("Mensch bleibt zentral", "People stay central"), text: r("Beziehung, Urteil, Verantwortung oder körperliche Arbeit. KI kann sparren, aber nicht tragen.", "Relationships, judgement, responsibility or physical work. AI can be a sparring partner, but it cannot carry it."), areas: byAi("human") },
   ];
   const consistent = narratives.filter(({ narrative }) => narrative.pattern.kind === "direction").map(({ area }) => nameOf(area.key));
@@ -482,8 +482,8 @@ export async function Langbericht(props: LangberichtProps) {
         <div className="lb-callout">
           <b>{r("Was das heißt", "What this means")}</b>
           {r(
-            "Die Einstufung ist eine redaktionelle Einschätzung (Fassung 2, Stand 30. November 2026, noch nicht von Fachleuten geprüft), kein Messwert und kein Versprechen. Sie ist ein Anlass zum Gespräch: Was davon wollt ihr früh an Werkzeuge geben, und wo bleibt ihr bewusst selbst dran? Sie löst nie von selbst etwas aus. In der KI-Checkliste eures Teams haltet ihr Werkzeuge und Abläufe fest.",
-            "The rating is an editorial assessment (version 1, November 2026, not yet reviewed by experts), not a measurement and not a promise. It is a prompt for a conversation: what do you want to hand to tools early, and where do you deliberately stay involved? It never triggers anything by itself. Your team's AI checklist is where you record tools and processes.",
+            "Die Einstufung ist eine redaktionelle Einschätzung (Fassung 2, Stand 30. November 2026, noch nicht von Fachleuten geprüft), kein Messwert und kein Versprechen. Sie ist ein Anlass zum Nachdenken: Was davon willst du früh an Werkzeuge geben, und wo bleibst du bewusst selbst dran? Sie löst nie von selbst etwas aus. In der KI-Checkliste deines Teams haltet ihr Werkzeuge und Abläufe gemeinsam fest.",
+            "The rating is an editorial assessment (version 2, 30 November 2026, not yet reviewed by experts), not a measurement and not a promise. It is a prompt to think about: what do you want to hand to tools early, and where do you deliberately stay involved? It never triggers anything by itself. Your team's AI checklist is where you record tools and processes.",
           )}
         </div>
       </section>

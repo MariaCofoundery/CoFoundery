@@ -29,7 +29,6 @@ import { workDirectionBars } from "@/features/reporting/profileGlanceLines";
 import { ProfileDetails } from "@/features/reporting/ProfileDetails";
 import { ProfilePillar, type PillarTone } from "@/features/reporting/ProfilePillar";
 import { SelfReportView } from "@/features/reporting/SelfReportView";
-import { BetaProfileCard } from "@/features/modules/ui/BetaProfileCard";
 import { ProfileDeepenings } from "@/features/modules/ui/ProfileDeepenings";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current";
@@ -235,7 +234,8 @@ export default async function FounderProfilePage({
     : null;
   const fragebogenHref = aktuellesVorhaben
     ? `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(aktuellesVorhaben.id)}`
-    : "/founder-alignment/vorhaben/beta";
+    : // Ohne Vorhaben (kein Team) gibt es keinen Fragebogen - die Seite lenkt sofort zurueck. Der Weg fuehrt zum Einladen.
+      "/invite/new";
 
   // Fuer die Kartenuebersicht: die Werte (mit ihrer Team-Freigabe) und das Kurzprofil. Beides nur die eigenen Zeilen.
   const [ownValues, shortProfile] = await Promise.all([getOwnValues(supabase), getShortProfile(supabase, user.id)]);
@@ -564,25 +564,18 @@ export default async function FounderProfilePage({
                       href={fragebogenHref}
                       className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-2"
                     >
-                      {t("venture.continue")}
+                      {t("venture.restart")}
                     </Link>
                   ) : null}
                 </p>
               </>
             ) : (
               <MissingSection
-                title={t("venture.empty")}
-                text={t("venture.emptyText")}
+                title={aktuellesVorhaben ? t("venture.empty") : t("venture.noTeam")}
+                text={aktuellesVorhaben ? t("venture.emptyText") : t("venture.noTeamText")}
                 href={fragebogenHref}
-                cta={t("venture.emptyCta")}
+                cta={aktuellesVorhaben ? t("venture.emptyCta") : t("venture.noTeamCta")}
               />
-            )}
-            {/* Die Beta ist die einzige Fassung; ihre Einladung steht nur, solange es dort noch keine Antworten gibt. */}
-            {ventureBeta ? null : (
-            <BetaProfileCard
-              userId={user.id}
-              ventureId={aktuellesVorhaben?.id ?? null}
-            />
             )}
             {/* Phase C: Vorhaben-Vertiefungen nur hier, nie bei Person-Bereichen. */}
             <ProfileDeepenings

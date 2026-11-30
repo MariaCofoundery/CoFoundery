@@ -10,8 +10,7 @@
       "ich": {
         "title": "Ich",
         "text": "Wie du arbeitest, was du kannst und was dich antreibt. Das gehört dir, egal mit wem du gründest.",
-        "footer": "Dein Profil ansehen",
-        "progress": "{done} von {total} fertig"
+        "footer": "Dein Profil ansehen"
       },
       "wir": {
         "title": "Wir",
@@ -143,7 +142,7 @@
       },
       "vorhaben": {
         "title": "Unser Vorhaben",
-        "text": "Alle im Team. Advisor nur mit eigener Freigabe."
+        "text": "Das Founder Setup sieht das ganze Team. Deine Antworten zum Vorhaben und zu Zielkonflikten sieht das Team erst, wenn du sie freigibst. Advisor nur mit eigener Freigabe."
       }
     },
     "gesamtbild": {

@@ -36,7 +36,8 @@ test("die Profilseite nimmt die Beta zuerst, fällt nur ohne Beta auf frühere A
   const page = readFileSync("src/app/me/profile/page.tsx", "utf8");
   assert.match(page, /loadBetaPageState\(supabase, user\.id, aktuellesVorhaben\.id\)/);
   assert.match(page, /betaState\?\.submitted\?\.answers \?\? betaState\?\.draft\?\.answers/);
-  assert.match(page, /ventureBeta \? null : \(/);
+  // Seit der Durchsicht 30.11.2026 gibt es keine eigene Einladungskarte mehr - nur noch einen Einstieg.
+  assert.doesNotMatch(page, /BetaProfileCard/);
   const cards = readFileSync("src/features/profile/ProfileCards.tsx", "utf8");
   assert.match(cards, /props\.ventureBeta && props\.ventureBeta\.blocks\.length > 0/);
 });

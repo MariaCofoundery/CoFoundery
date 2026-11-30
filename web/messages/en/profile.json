@@ -363,6 +363,10 @@
       "draft": "Not submitted yet – these are your answers so far.",
       "allAnswers": "See all answers",
       "continue": "Continue",
+      "noTeam": "No venture yet",
+      "noTeamText": "A venture starts with your team. Once you are on a team, you describe here how you want to build it: time, money, decisions, goals and limits.",
+      "noTeamCta": "Invite a co-founder",
+      "restart": "Answer again",
       "cards": {
         "time": "Time & commitment",
         "money": "Money & horizon",
@@ -1047,6 +1051,8 @@
       "open": "See all answers →",
       "empty": "No view of a venture described yet: time, money, decisions, goals and limits.",
       "cta": "Describe your view",
+      "noTeam": "A venture starts with your team. Once you are on a team, you describe your view of it here.",
+      "noTeamCta": "Invite a co-founder",
       "draft": "Draft – not submitted yet",
       "betaFacts": {
         "C01": "per week you can plan",

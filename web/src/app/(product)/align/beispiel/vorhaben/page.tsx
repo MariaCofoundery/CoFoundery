@@ -21,7 +21,7 @@ export default async function ExampleVentureReportPage() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-5xl px-4 py-8 sm:px-6">
       <ExampleBanner kind="venture" locale={locale} />
-      <BetaTeamReport results={results} teamId="example" links={{ setup: "/align", commitment: "/align", exercises: "/align" }} />
+      <BetaTeamReport results={results} teamId="example" links={null} example />
     </main>
   );
 }

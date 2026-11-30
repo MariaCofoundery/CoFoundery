@@ -211,9 +211,6 @@ export default async function QuestionnairesPage({ searchParams }: { searchParam
                     <IconTile name={MODULE_ICON[def.moduleId]?.icon ?? "check"} tone={MODULE_ICON[def.moduleId]?.tone ?? "violet"} />
                     <div className="flex flex-wrap justify-end gap-1.5">
                       <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${STATE_CLASS[state]}`}>{t(`state.${state}`)}</span>
-                      {def.moduleId === "venture_core_beta" ? (
-                        <span className="rounded-full bg-[#fdecc8] px-2.5 py-0.5 text-[13px] font-semibold text-[#7a4300]">{t("beta")}</span>
-                      ) : null}
                     </div>
                   </div>
                   <h3 className="text-xl font-semibold leading-tight text-[#0b1f3a]">{tModules(`${def.moduleId}.title`)}</h3>

@@ -66,7 +66,6 @@ export default async function BetaTeamPage({ params }: { params: Promise<{ teamI
         active="venture"
         members={teamBase?.members ?? []}
         allShared={Boolean(results)}
-        badge={t("badge")}
         intro={tc("intro.venture")}
       />
 

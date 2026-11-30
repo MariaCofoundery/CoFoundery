@@ -39,10 +39,7 @@ export async function BetaTeamCard({
 
   return (
     <article className="card-lift flex h-full flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" data-beta-team-card={state}>
-      <div className="flex items-center justify-between gap-2">
-        <IconTile name="rocket" tone="violet" />
-        <span className="rounded-full bg-[#fdecc8] px-2.5 py-0.5 text-[13px] font-semibold text-[#7a4300]">{t("badge")}</span>
-      </div>
+      <IconTile name="rocket" tone="violet" />
       <h3 className="text-xl font-semibold leading-tight text-[#0b1f3a]">{tModules("venture_core_beta.title")}</h3>
       <p className="text-sm leading-[1.55] text-[#5f5e7a]">{tModules("venture_core_beta.summary")}</p>
       <span className="self-start rounded-full bg-[#f1f0f7] px-2.5 py-0.5 text-[13px] font-semibold text-[#33325e]">{view.status}</span>

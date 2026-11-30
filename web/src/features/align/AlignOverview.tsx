@@ -6,7 +6,6 @@ import {
   ALIGN_PART_KEYS,
   initialOf,
   nextOwnPart,
-  ownPartsDone,
   type AlignPartKey,
   type AlignPartState,
 } from "@/features/align/alignModel";
@@ -53,7 +52,6 @@ export async function AlignOverview({
   // Das Gesamtbild gibt es fuer ein Team; ohne Team erscheint das Band nicht - kein Knopf ins Leere.
   const gesamtbildHref = team ? `/teams/${encodeURIComponent(team.id)}#blick` : null;
 
-  const ownDone = ownPartsDone(data.own);
   const ownRows: Row[] = ALIGN_PART_KEYS.map((key) => ({
     key,
     name: t(`parts.${key}`),
@@ -116,9 +114,9 @@ export async function AlignOverview({
         : nextText(t, "setupStart", `${teamBase}/setup`);
 
   const rooms = [
-    { key: "ich" as const, num: "01", level: 1, rows: ownRows, next: ownNext, footer: { label: t("rooms.ich.footer"), href: "/me/profile" }, progress: t("rooms.ich.progress", { done: ownDone, total: ALIGN_PART_KEYS.length }) },
-    { key: "wir" as const, num: "02", level: 2, rows: wirRows, next: wirNext, footer: { label: t("rooms.wir.footer"), href: teamBase ?? "/connections" }, progress: null },
-    { key: "vorhaben" as const, num: "03", level: 3, rows: vorhabenRows, next: vorhabenNext, footer: { label: t("rooms.vorhaben.footer"), href: teamBase ? `${teamBase}/setup` : "/connections" }, progress: null },
+    { key: "ich" as const, num: "01", level: 1, rows: ownRows, next: ownNext, footer: { label: t("rooms.ich.footer"), href: "/me/profile" } },
+    { key: "wir" as const, num: "02", level: 2, rows: wirRows, next: wirNext, footer: { label: t("rooms.wir.footer"), href: teamBase ?? "/connections" } },
+    { key: "vorhaben" as const, num: "03", level: 3, rows: vorhabenRows, next: vorhabenNext, footer: { label: t("rooms.vorhaben.footer"), href: teamBase ? `${teamBase}/setup` : "/connections" } },
   ];
 
   return (
@@ -170,7 +168,6 @@ export async function AlignOverview({
                 <div className="flex flex-col gap-1.5">
                   <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                     <h2 className="font-brand text-4xl font-normal leading-[1.05]">{t(`rooms.${room.key}.title`)}</h2>
-                    {room.key === "ich" && room.progress ? <span className="ml-auto text-[13px] text-[#4a4d68]">{room.progress}</span> : null}
                     {room.key === "wir" && team ? <TeamSwitcher team={team} others={data.otherTeams} label={t("rooms.wir.switchTeam")} /> : null}
                   </div>
                   <p className="text-[15px] leading-relaxed text-[#4a4d68]">{t(`rooms.${room.key}.text`)}</p>

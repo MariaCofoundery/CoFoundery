@@ -82,8 +82,8 @@ export function KlaerBlatt({
   const settled = setup?.started ? setup.items.length - open.length : 0;
 
   const groups: { id: string; title: string; text: string; items: Item[]; link: string }[] = [
-    { id: "work", title: r("Eure Arbeitsweise: wo ihr in entgegengesetzte Richtungen zieht", "Your workstyle: where you pull in opposite directions"), text: r("Sprecht darüber, bevor etwas entschieden wird, bei dem es auftreten kann.", "Talk about these before you decide something where they can show up."), items: work, link: r("Im Founder Setup festhalten", "Record in Founder Setup") },
-    { id: "duties", title: r("Verantwortung: wo noch offen ist, wer sich kümmert", "Responsibility: where it is still open who takes care"), text: r("Nach eigener Angabe der Einzelnen. Erfahrung ist kein Verantwortungswunsch.", "As stated by each person. Experience is not a wish to take responsibility."), items: duties, link: r("Verantwortung im Founder Setup klären", "Clarify responsibility in Founder Setup") },
+    { id: "work", title: r("Eure Arbeitsweise: wo ihr in entgegengesetzte Richtungen zieht", "Your workstyle: where you pull in opposite directions"), text: r("Sprecht darüber, bevor ihr etwas entscheidet, das diese Bereiche berührt.", "Talk about these before you decide anything that touches them."), items: work, link: r("Im Founder Setup festhalten", "Record in Founder Setup") },
+    { id: "duties", title: r("Verantwortung: wo noch offen ist, wer sich kümmert", "Responsibility: where nobody has taken it on yet"), text: r("Nach eigener Angabe der Einzelnen. Erfahrung ist kein Verantwortungswunsch.", "As stated by each person. Experience is not a wish to take responsibility."), items: duties, link: r("Verantwortung im Founder Setup klären", "Clarify responsibility in Founder Setup") },
     { id: "venture", title: r("Euer Vorhaben: wo eure Erwartungen auseinandergehen", "Your venture: where your expectations differ"), text: r("Wünsche an das Vorhaben, kein beobachtetes Verhalten und noch keine Vereinbarung.", "Wishes for the venture, not observed behavior and not yet an agreement."), items: venture, link: r("Zum Vergleich", "To the comparison") },
     { id: "setup", title: r("Founder Setup: Themen, die noch offen sind", "Founder Setup: topics that are still open"), text: setup?.started ? r("Themen, bei denen noch nicht alle zugestimmt haben.", "Topics where not everyone has agreed yet.") : r("Das Founder Setup ist noch nicht begonnen. Es ist der Ort, an dem eure Absprachen gelten.", "Founder Setup has not been started yet. It is where your agreements count."), items: setupItems, link: r("Thema öffnen", "Open topic") },
   ];
@@ -107,10 +107,14 @@ export function KlaerBlatt({
           )}
         </p>
         {!ready ? (
-          <p className="lb-muted">{r("Der gemeinsame Teambericht ist noch nicht verfügbar (es haben noch nicht alle geteilt). Hier steht deshalb nur das Founder Setup.", "The shared team report is not available yet (not everyone has shared). Only Founder Setup is listed here.")}</p>
+          <p className="lb-muted">{venture.length > 0
+            ? r("Der Vergleich eurer Arbeitsweise und Fähigkeiten ist noch nicht verfügbar, weil noch nicht alle geteilt haben. Hier stehen deshalb nur Vorhaben und Founder Setup.", "The comparison of your work styles and skills is not available yet because not everyone has shared. Only your venture and Founder Setup are listed here.")
+            : r("Der Vergleich eurer Arbeitsweise und Fähigkeiten ist noch nicht verfügbar, weil noch nicht alle geteilt haben. Hier steht deshalb nur das Founder Setup.", "The comparison of your work styles and skills is not available yet because not everyone has shared. Only Founder Setup is listed here.")}</p>
         ) : null}
         {total === 0 && ready ? <p className="lb-body">{r("Aus dem Bericht ergibt sich gerade nichts, was ihr unbedingt vorher klären müsstet. Das heißt nicht, dass alles geklärt ist – schaut ins Founder Setup.", "Nothing in the report currently calls for clarifying first. That does not mean everything is settled – look at Founder Setup.")}</p> : null}
-        {settled > 0 ? <p className="lb-muted">{r(`Im Founder Setup sind ${settled} Themen bereits abgeschlossen.`, `${settled} topics in Founder Setup are already settled.`)}</p> : null}
+        {settled > 0 ? <p className="lb-muted">{settled === 1
+              ? r("Ein Thema ist im Founder Setup schon abgeschlossen.", "One topic in Founder Setup is already settled.")
+              : r(`Im Founder Setup sind ${settled} Themen schon abgeschlossen.`, `${settled} topics in Founder Setup are already settled.`)}</p> : null}
       </section>
 
       {groups.filter((g) => g.items.length > 0 || (g.id === "setup" && !setup?.started)).map((group) => (

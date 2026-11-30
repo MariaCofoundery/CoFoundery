@@ -109,10 +109,7 @@ export default async function BetaPage({
       >
         ← {t("backToProfile")}
       </Link>
-      <p className="mt-3 flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-slate-500">
-        {t("eyebrow")}
-        <span className="rounded-full border border-slate-300 px-2 py-0.5 text-[10px] tracking-normal text-slate-600">{t("badge")}</span>
-      </p>
+      <p className="mt-3 text-xs uppercase tracking-[0.18em] text-slate-500">{t("eyebrow")}</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{t("title")}</h1>
       {venture.name ? <p className="mt-1 text-sm text-slate-500">{venture.name}</p> : null}
 
@@ -176,7 +173,6 @@ export default async function BetaPage({
             <li>{t("points.noRight")}</li>
             <li>{t("points.thisVenture")}</li>
             <li>{t("points.privateFirst")}</li>
-            <li>{t("points.beta")}</li>
           </ul>
 
           {/* Ein anderes Vorhaben (zweites Team): die letzte Abgabe dort als Ausgangspunkt - nie automatisch, immer prüfen und selbst abgeben. */}

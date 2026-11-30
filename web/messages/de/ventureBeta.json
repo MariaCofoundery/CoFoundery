@@ -1,20 +1,18 @@
 {
-  "badge": "Beta",
   "backToProfile": "Zurück zu „So willst du gründen“",
-  "eyebrow": "Venture Alignment · Beta",
+  "eyebrow": "So willst du gründen",
   "title": "Wie möchtest du dieses Vorhaben aufbauen?",
   "intro": "19 kurze Fragen dazu, wie du dieses konkrete Vorhaben aufbauen möchtest. Es geht darum, Erwartungen sichtbar zu machen – nicht darum, richtig oder falsch zu antworten.",
   "points": {
     "noRight": "Es gibt keine richtigen oder falschen Antworten.",
     "thisVenture": "Deine Antworten gelten für dieses Vorhaben und diesen Zeitraum.",
-    "privateFirst": "Nach dem Abgeben sind deine Antworten zunächst nur für dich. Mit dem Team teilst du sie später ausdrücklich.",
-    "beta": "Das ist eine Beta-Fassung: Wortlaut und Auswertung können sich nach der Erprobung noch ändern."
+    "privateFirst": "Nach dem Abgeben sind deine Antworten zunächst nur für dich. Mit dem Team teilst du sie später ausdrücklich."
   },
   "start": "Beginnen",
   "startPending": "Wird vorbereitet …",
   "takeover": {
     "title": "Einige deiner bisherigen Antworten können als Ausgangspunkt übernommen werden.",
-    "text": "Das betrifft Fragen, die in der bisherigen Fassung genau so gestellt wurden. Du kannst sie prüfen und ändern. Die Beta bestätigst und gibst du ganz neu selbst ab.",
+    "text": "Das betrifft Fragen, die in der bisherigen Fassung genau so gestellt wurden. Du kannst sie prüfen und ändern. Abgeben musst du selbst.",
     "take": "Bisherige Antworten als Ausgangspunkt übernehmen",
     "fresh": "Neu beginnen"
   },
@@ -135,13 +133,13 @@
     "olderActive": "Eine frühere Fassung von dir ist weiterhin für den Teamvergleich freigegeben. Diese neuere Fassung ist nur für dich, bis du sie ausdrücklich freigibst."
   },
   "team": {
-    "title": "Venture Alignment (Beta)",
+    "title": "Euer Vorhaben",
     "text": "Euer gemeinsamer Vergleich erscheint erst, wenn alle aktuellen Mitglieder abgegeben und freigegeben haben – vorher sieht niemand etwas von den anderen.",
-    "not_started": "Du hast die Beta noch nicht begonnen.",
+    "not_started": "Du hast noch nicht angefangen.",
     "in_progress": "Du hast begonnen.",
     "completed": "Du hast abgegeben. Dein Durchlauf ist nur für dich sichtbar.",
     "shared": "Du hast deinen Durchlauf freigegeben.",
-    "start": "Beta beginnen",
+    "start": "Fragen beantworten",
     "continue": "Weitermachen",
     "share": "Für Teamvergleich freigeben",
     "manage": "Freigabe verwalten",
@@ -149,10 +147,10 @@
   },
   "report": {
     "back": "Zurück zum Team",
-    "eyebrow": "Venture Alignment · Beta",
+    "eyebrow": "Vorhaben-Vergleich",
     "title": "Wie ihr dieses Vorhaben aufbauen wollt",
     "intro": "So haben alle aktuellen Mitglieder angegeben, wie sie dieses Vorhaben aufbauen möchten. Unterschiede sind Gesprächsanlässe, Übereinstimmung ist keine Bewertung. Alle aktuellen Mitglieder sehen denselben Bericht.",
-    "notReadyTitle": "Der gemeinsame Vergleich ist gerade nicht verfügbar",
+    "notReadyTitle": "Euer Vorhaben-Vergleich wartet noch",
     "notReady": "Für den gemeinsamen Vergleich fehlen noch Voraussetzungen.",
     "yourPart": "Dein Teil: ",
     "you": "Du",
@@ -246,6 +244,7 @@
     "next": {
       "title": "Als Nächstes",
       "lead": "Aus dem Vergleich wird eine Verabredung. Starte dort, wo ihr „abstimmen“ gesehen habt.",
+      "exampleNote": "Im echten Bericht führen diese Wege direkt in euer Founder Setup.",
       "setup": {
         "title": "Founder Setup",
         "text": "Zeit, Vergütung, Entscheidungsrechte, Kommunikation, Beteiligung – schriftlich und gemeinsam.",
@@ -263,18 +262,8 @@
       }
     }
   },
-  "profile": {
-    "title": "Venture Alignment (Beta)",
-    "summary": "Wie möchtest du dieses Vorhaben aufbauen? 19 kurze Fragen – die neue Fassung, die live erprobt wird.",
-    "not_started": "Zum Ausprobieren: Die Beta ersetzt deine bisherigen Antworten nicht.",
-    "in_progress": "Du hast begonnen.",
-    "completed": "Du hast abgegeben.",
-    "start": "Beta ansehen",
-    "continue": "Weitermachen",
-    "view": "Zusammenfassung ansehen"
-  },
   "errors": {
-    "setup_missing": "Das Instrument ist hier noch nicht eingerichtet.",
+    "setup_missing": "Die Fragen sind hier noch nicht verfügbar.",
     "no_permission": "Dafür fehlt dir gerade die Berechtigung.",
     "draft_create_failed": "Der Entwurf konnte nicht angelegt werden. Versuch es gleich noch einmal.",
     "value_rejected": "Eine Antwort wurde abgelehnt.",

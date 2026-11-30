@@ -396,7 +396,7 @@
 }
 
 /* Faehigkeiten & Verantwortung im Teambericht (Komponenten-Aufstellung, 11/2026): Einordnung, Zustand in Worten, "Moegliche Wege". */
-.rp-cm { --cm-in: #e11d48; --cm-in-t: #fde6ec; --cm-co: #059669; --cm-co-t: #e3f6ee; --cm-de: #b45309; --cm-de-t: #fdf1dc; }
+.rp-cm { --cm-in: #86198f; --cm-in-t: #f8e8fa; --cm-co: #1d4ed8; --cm-co-t: #e6edfd; --cm-de: #57534e; --cm-de-t: #efedea; } /* kein Rot/Gelb/Gruen: keine Ampel */
 .rp-cm-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font: 13px/1.4 var(--rp-sans); color: var(--rp-ink2); }
 .rp-cm-legend > span { display: inline-flex; align-items: center; gap: 8px; }
 .rp-cm-fine { margin-top: 10px; font: 12.5px/1.5 var(--rp-sans); color: var(--rp-mut); max-width: 60ch; }

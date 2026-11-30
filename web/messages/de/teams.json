@@ -117,7 +117,7 @@
         "title": "Wenn ihr mögt",
         "text": "Ergänzungen. Sie helfen bei einzelnen Fragen, ihr müsst sie nicht machen.",
         "moreSummary": "Weitere Vertiefungen und Hilfen",
-        "moreHint": "Werte & Zielkonflikte, Venture Alignment, Finanzierung, Founder Library, KI-Start, Programm"
+        "moreHint": "Werte & Zielkonflikte, Vorhaben, Finanzierung, Founder Library, KI-Start, Programm"
       }
     },
     "header": {
@@ -1173,7 +1173,7 @@
     "action": "Für dieses Team freigeben",
     "activeTitle": "Für dieses Team freigegeben",
     "activeBody": "Die Mitglieder dieses Teams – auch Personen, die später dazukommen – sehen deine Arbeitsweise und deine Angaben zu Fähigkeiten und Verantwortung, bis du die Freigabe zurücknimmst. Forschungsantworten, FIND und Advisor-Zugänge sind davon nicht betroffen.",
-    "ventureNote": "Deine Antworten zum Vorhaben sehen die Mitglieder, sobald du sie abgibst – dafür braucht es keine eigene Freigabe.",
+    "ventureNote": "Deine Antworten zum Vorhaben gehören nicht dazu. Die gibst du nach dem Abgeben eigens für den Vorhaben-Vergleich frei.",
     "legacy": "Du hast deine Arbeitsweise bisher einzeln mit allen Mitgliedern geteilt. Mit der Teamfreigabe gilt das auch für deine Angaben zu Fähigkeiten und Verantwortung und für Personen, die später dazukommen.",
     "revoke": "Freigabe zurücknehmen",
     "revokeExplain": "Wenn du die Freigabe zurücknimmst, ist euer aktueller Teambericht für alle nicht mehr verfügbar, bis du wieder teilst. Was die anderen schon gesehen haben, lässt sich nicht zurückholen.",
@@ -1205,7 +1205,7 @@
     "sameReport": "Alle sehen denselben Bericht.",
     "tabsLabel": "Ansichten des Teamvergleichs",
     "tabs": {
-      "venture": "Venture Alignment",
+      "venture": "Vorhaben",
       "workstyle": "Arbeitsweise",
       "tradeoffs": "Werte & Zielkonflikte",
       "setup": "Founder Setup"

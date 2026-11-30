@@ -49,11 +49,14 @@ export async function BetaTeamReport({
   results,
   teamId,
   links,
+  example = false,
 }: {
   results: readonly ItemResult[];
   teamId: string;
-  /** Wohin „Als Nächstes" fuehrt - vom Aufrufer aufgeloest (z. B. das einzige Paar), nie geraten. */
-  links: BetaReportLinks;
+  /** Wohin „Als Nächstes" fuehrt - vom Aufrufer aufgeloest (z. B. das einzige Paar), nie geraten. Im Beispiel ungenutzt. */
+  links: BetaReportLinks | null;
+  /** Beispielbericht: kein Team dahinter, also keine Wege ins Founder Setup (sie fuehrten ins Leere). */
+  example?: boolean;
 }) {
   const [t, localeRaw] = await Promise.all([getTranslations("ventureBeta"), getLocale()]);
   const locale = localeRaw as AppLocale;
@@ -72,7 +75,7 @@ export async function BetaTeamReport({
   const names = (ids: readonly string[]) => ids.map(label).join(" · ");
 
   const topicLink = (itemId: string) => {
-    const topic = setupTopicFor(itemId, true);
+    const topic = example ? null : setupTopicFor(itemId, true);
     return topic ? (
       <Link
         href={`/teams/${encodeURIComponent(teamId)}/setup/${topic}`}
@@ -273,21 +276,24 @@ export async function BetaTeamReport({
       <section className="brand-panel mt-12 rounded-[28px] p-6 sm:p-8" aria-labelledby="report-next-title" data-report-next>
         <h2 id="report-next-title" className="text-2xl font-semibold">{t("report.next.title")}</h2>
         <p className="mt-2 max-w-xl text-sm leading-7 text-white">{t("report.next.lead")}</p>
+        {example ? <p className="mt-2 max-w-xl text-sm leading-7 text-white">{t("report.next.exampleNote")}</p> : null}
         <div className="mt-5 grid gap-3 md:grid-cols-3">
           {([
-            { key: "setup", href: links.setup, primary: true },
-            { key: "commitment", href: links.commitment, primary: false },
-            { key: "exercises", href: links.exercises, primary: false },
+            { key: "setup", href: example ? null : links?.setup ?? null, primary: true },
+            { key: "commitment", href: example ? null : links?.commitment ?? null, primary: false },
+            { key: "exercises", href: example ? null : links?.exercises ?? null, primary: false },
           ] as const).map((entry) => (
             <div key={entry.key} className="flex flex-col gap-2 rounded-2xl bg-white/15 p-4">
               <p className="text-base font-semibold">{t(`report.next.${entry.key}.title`)}</p>
               <p className="text-sm leading-6 text-white">{t(`report.next.${entry.key}.text`)}</p>
+              {entry.href ? (
               <Link
                 href={entry.href}
                 className={`mt-auto inline-flex min-h-11 items-center self-start rounded-xl px-4 text-sm font-semibold ${entry.primary ? "bg-white text-violet-800" : "border border-white/60 text-white"}`}
               >
                 {t(`report.next.${entry.key}.cta`)}
               </Link>
+              ) : null}
             </div>
           ))}
         </div>

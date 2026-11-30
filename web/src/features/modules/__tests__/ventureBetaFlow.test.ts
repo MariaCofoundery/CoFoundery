@@ -66,7 +66,7 @@ test("v1-Uebernahme nur auf ausdrueckliche Aktion - nie automatisch, nie in eine
   assert.match(code(join(UI, "BetaFlow.tsx")), /same\.\$\{earlierSource\}|t\(`same\./);
   const de = JSON.parse(read("messages/de/ventureBeta.json"));
   assert.match(de.takeover.title, /können als Ausgangspunkt übernommen werden/);
-  assert.match(de.takeover.text, /ganz neu selbst ab/);
+  assert.match(de.takeover.text, /Abgeben musst du selbst/);
 });
 
 test("Flow: Autosave je Frage, Abgabe nur mit allen 19, kein Fortschritt in Zahlen", () => {
@@ -169,15 +169,12 @@ test("private Felder (GR01P/GR02P) erreichen nie den Team-Pfad, den Report oder 
   assert.doesNotMatch(sql.replace(/--.*$/gm, ""), /select \*[^;]*alignment_answers[^;]*jsonb_agg|to_jsonb\(r\)/);
 });
 
-test("Profil und Team: Beta-Karte vor den Vertiefungen, keine Prozente; v1 unveraendert; Advisor ohne Zugriff", () => {
+test("Profil und Team: keine eigene Probelauf-Karte im Profil (einzige Fassung seit 12.11.); v1 unveraendert; Advisor ohne Zugriff", () => {
   const profile = code(join("src", "app", "me", "profile", "page.tsx"));
-  const card = profile.indexOf("<BetaProfileCard");
-  const deepenings = profile.indexOf('anchorModuleId="venture_core"');
-  assert.ok(card > 0 && deepenings > card, "Beta-Karte steht vor den Vertiefungen");
+  // Durchsicht 30.11.2026: Die Karte "Venture Alignment (Beta)" war ein zweiter Einstieg zum selben Ziel und ist entfallen.
+  assert.doesNotMatch(profile, /BetaProfileCard/);
+  assert.ok(profile.indexOf('anchorModuleId="venture_core"') > 0, "Vertiefungen bleiben");
   assert.doesNotMatch(profile, /isVentureBetaEnabled/);
-  const profileCard = code(join(UI, "BetaProfileCard.tsx"));
-  assert.match(profileCard, /getModuleAdapter\("venture_core_beta"\)/);
-  assert.doesNotMatch(profileCard, /%|percent|von\s+\d/i);
   // Die Team-Seite: eigene Karte, keine neue Hauptnavigation.
   const team = code(join("src", "app", "(product)", "teams", "[teamId]", "page.tsx"));
   assert.match(team, /<BetaTeamCard client=\{supabase\}/);
@@ -228,8 +225,9 @@ test("Als Nächstes: echte Ziele - das einzige Paar fuer das Commitment Lab, son
   // Nur gelesen: kein Schreiben auf der Seite.
   assert.doesNotMatch(page, /\.(insert|update|upsert|delete)\(|\.rpc\(/);
   const report = code(join(UI, "BetaTeamReport.tsx"));
-  assert.match(report, /links: BetaReportLinks/);
-  assert.match(report, /href: links\.setup/);
+  assert.match(report, /links: BetaReportLinks \| null/);
+  // Im echten Bericht fuehren die Wege ins Team; nur das Beispiel (ohne Team dahinter) laesst sie weg.
+  assert.match(report, /href: example \? null : links\?\.setup/);
   // Handy: Rasterkinder duerfen schrumpfen, sonst sprengt die Matrix die Seite.
   assert.match(report, /min-w-0 rounded-2xl/);
 });

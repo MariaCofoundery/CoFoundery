@@ -117,7 +117,7 @@
         "title": "If you like",
         "text": "Additions. They help with particular questions; you don't have to do them.",
         "moreSummary": "More deep dives and helpers",
-        "moreHint": "Values & trade-offs, Venture Alignment, financing, Founder Library, AI start, program"
+        "moreHint": "Values & trade-offs, venture, financing, Founder Library, AI start, program"
       }
     },
     "header": {
@@ -1173,7 +1173,7 @@
     "action": "Share with this team",
     "activeTitle": "Shared with this team",
     "activeBody": "The members of this team – including people who join later – see how you work and what you said about skills and responsibility until you withdraw the share. Research answers, FIND and advisor access are not affected.",
-    "ventureNote": "Members see your venture answers as soon as you submit them – no separate share needed.",
+    "ventureNote": "Your venture answers are not part of this. After submitting them, you share them separately for the venture comparison.",
     "legacy": "So far you shared how you work with each member individually. The team share also covers skills and responsibility and people who join later.",
     "revoke": "Withdraw share",
     "revokeExplain": "If you withdraw the share, your current team report is unavailable for everyone until you share again. What others have already seen cannot be taken back.",
@@ -1205,7 +1205,7 @@
     "sameReport": "Everyone sees the same report.",
     "tabsLabel": "Views of the team comparison",
     "tabs": {
-      "venture": "Venture Alignment",
+      "venture": "Venture",
       "workstyle": "Working style",
       "tradeoffs": "Values & trade-offs",
       "setup": "Founder Setup"

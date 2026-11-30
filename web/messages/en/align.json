@@ -3,15 +3,14 @@
     "pageTitle": "Align",
     "eyebrow": "Align",
     "title": "Who you are and how you work together",
-    "text": "Three rooms that build on each other: first you, then the two of you, then your venture. Nothing here is graded. There are no scores and no types. What others see is your decision, part by part.",
+    "text": "Three rooms that build on each other: first you, then your team, then your venture. Nothing here is graded. There are no scores and no types. What others see is your decision, part by part.",
     "ringsLabel": "Three rooms as circles: Me in the center, around it We, outside Our venture",
     "next": "Up next",
     "rooms": {
       "ich": {
         "title": "Me",
         "text": "How you work, what you can do and what drives you. This belongs to you, no matter who you found with.",
-        "footer": "View your profile",
-        "progress": "{done} of {total} done"
+        "footer": "View your profile"
       },
       "wir": {
         "title": "We",
@@ -88,7 +87,7 @@
       },
       "invite": {
         "title": "Invite a co-founder",
-        "text": "We starts with a second person. An invitation goes out as a link.",
+        "text": "The We space starts once a second person joins. You invite them with a link.",
         "start": "Invite"
       },
       "reportReady": {
@@ -143,7 +142,7 @@
       },
       "vorhaben": {
         "title": "Our venture",
-        "text": "Everyone on the team. Advisors only with their own permission."
+        "text": "The whole team sees Founder Setup. Your venture and trade-off answers reach the team only once you share them. Advisors only with their own permission."
       }
     },
     "gesamtbild": {

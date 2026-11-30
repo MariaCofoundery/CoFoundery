@@ -1,20 +1,18 @@
 {
-  "badge": "Beta",
   "backToProfile": "Back to “How you want to found”",
-  "eyebrow": "Venture Alignment · Beta",
+  "eyebrow": "How you want to build",
   "title": "How do you want to build this venture?",
   "intro": "19 short questions about how you want to build this specific venture. The point is to make expectations visible – not to answer right or wrong.",
   "points": {
     "noRight": "There are no right or wrong answers.",
     "thisVenture": "Your answers apply to this venture and this period.",
-    "privateFirst": "After you submit, your answers are only for you at first. You share them with the team later, explicitly.",
-    "beta": "This is a beta version: wording and evaluation may still change after testing."
+    "privateFirst": "After you submit, your answers are only for you at first. You share them with the team later, explicitly."
   },
   "start": "Begin",
   "startPending": "Preparing …",
   "takeover": {
     "title": "Some of your earlier answers can be taken over as a starting point.",
-    "text": "This applies to questions that were asked in exactly this way in the earlier version. You can review and change them. You confirm and submit the beta entirely anew yourself.",
+    "text": "This applies to questions that were asked in exactly this way in the earlier version. You can review and change them. Submitting is up to you.",
     "take": "Take earlier answers over as a starting point",
     "fresh": "Start fresh"
   },
@@ -135,13 +133,13 @@
     "olderActive": "An earlier version of yours is still shared for the team comparison. This newer version is only yours until you explicitly share it."
   },
   "team": {
-    "title": "Venture Alignment (Beta)",
+    "title": "Your venture",
     "text": "Your joint comparison only appears once all current members have submitted and shared – until then nobody sees anything from the others.",
-    "not_started": "You have not started the beta yet.",
+    "not_started": "You have not started yet.",
     "in_progress": "You have started.",
     "completed": "You have submitted. Your run is visible only to you.",
     "shared": "You have shared your run.",
-    "start": "Begin the beta",
+    "start": "Answer the questions",
     "continue": "Continue",
     "share": "Share for team comparison",
     "manage": "Manage sharing",
@@ -149,10 +147,10 @@
   },
   "report": {
     "back": "Back to the team",
-    "eyebrow": "Venture Alignment · Beta",
+    "eyebrow": "Venture comparison",
     "title": "How you want to build this venture",
     "intro": "This is how all current members said they want to build this venture. Differences are conversation starters; agreement is not an assessment. All current members see the same report.",
-    "notReadyTitle": "The joint comparison is not available right now",
+    "notReadyTitle": "Your venture comparison is still waiting",
     "notReady": "Some requirements for the joint comparison are still missing.",
     "yourPart": "Your part: ",
     "you": "You",
@@ -246,6 +244,7 @@
     "next": {
       "title": "Next",
       "lead": "The comparison becomes an agreement. Start where you saw “please agree”.",
+      "exampleNote": "In your real report, these lead straight into your Founder Setup.",
       "setup": {
         "title": "Founder Setup",
         "text": "Time, compensation, decision rights, communication, ownership – in writing, together.",
@@ -263,18 +262,8 @@
       }
     }
   },
-  "profile": {
-    "title": "Venture Alignment (Beta)",
-    "summary": "How do you want to build this venture? 19 short questions – the new version being tested live.",
-    "not_started": "To try out: the beta does not replace your earlier answers.",
-    "in_progress": "You have started.",
-    "completed": "You have submitted.",
-    "start": "Look at the beta",
-    "continue": "Continue",
-    "view": "View summary"
-  },
   "errors": {
-    "setup_missing": "The instrument is not set up here yet.",
+    "setup_missing": "The questions are not available here yet.",
     "no_permission": "You do not have permission for that right now.",
     "draft_create_failed": "The draft could not be created. Please try again shortly.",
     "value_rejected": "An answer was rejected.",

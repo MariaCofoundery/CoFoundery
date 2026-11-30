@@ -81,8 +81,9 @@
 @media (min-width: 1100px) { .lb-shell .lb-toc { display: none; } }
 @media print { .lb-shell .lb-toc { display: grid !important; } .lb-shell { display: block; } .lb-side { display: none !important; } }
 
-/* Euer Team als Komponenten: Tabelle nach Familien, Zeile aufklappbar (Vorschau 30.11.2026). Kein Ampelsystem: die Lage steht in Worten. */
-.lbc { display: grid; gap: 16px; --lbc-in: #e11d48; --lbc-in-t: #fde6ec; --lbc-co: #059669; --lbc-co-t: #e3f6ee; --lbc-de: #b45309; --lbc-de-t: #fdf1dc; }
+/* Euer Team als Komponenten: Tabelle nach Familien, Zeile aufklappbar (Vorschau 30.11.2026). Kein Ampelsystem: die Lage steht in Worten,
+   die Einordnung hat bewusst KEIN Rot/Gelb/Gruen (Durchsicht 30.11.: las sich als Ampel), sondern Pflaume, Blau, Stein. */
+.lbc { display: grid; gap: 16px; --lbc-in: #86198f; --lbc-in-t: #f8e8fa; --lbc-co: #1d4ed8; --lbc-co-t: #e6edfd; --lbc-de: #57534e; --lbc-de-t: #efedea; }
 .lbc-types { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .lbc-types > span { font: 600 12px/1 var(--font-inter, ui-sans-serif), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--lb-mut); margin-right: 4px; }
 .lbc-types a { font: 500 13px/1 var(--font-inter, ui-sans-serif), sans-serif; padding: 0 14px; min-height: 38px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--lb-line); background: #fff; color: var(--lb-ink2); text-decoration: none; }
