@@ -391,7 +391,7 @@ export async function Langbericht(props: LangberichtProps) {
           <>
             <p className="lb-lead">
               {props.ventureName
-                ? r(`Deine Sicht auf das Vorhaben „${props.ventureName}“. Erst der Teamvergleich stellt die Sichten nebeneinander.`, `Your view of the venture “${props.ventureName}”. Only the team comparison puts the views side by side.`)
+                ? r(`Deine Sicht auf das Vorhaben „${props.ventureName}“. Erst der Vorhaben-Vergleich stellt die Sichten nebeneinander.`, `Your view of the venture “${props.ventureName}”. Only the venture comparison puts the views side by side.`)
                 : tf("venture.text")}
               {props.ventureBeta.state === "draft" ? r(" Noch ein Entwurf, nicht abgegeben.", " Still a draft, not submitted.") : ""}
             </p>
@@ -419,7 +419,7 @@ export async function Langbericht(props: LangberichtProps) {
           <>
             <p className="lb-lead">
               {props.ventureName
-                ? r(`Deine Sicht auf das Vorhaben „${props.ventureName}“: Zeit, Geld, Entscheidungen, Ziele und Grenzen. Erst der Teamvergleich stellt die Sichten nebeneinander.`, `Your view of the venture “${props.ventureName}”: time, money, decisions, goals and limits. Only the team comparison puts the views side by side.`)
+                ? r(`Deine Sicht auf das Vorhaben „${props.ventureName}“: Zeit, Geld, Entscheidungen, Ziele und Grenzen. Erst der Vorhaben-Vergleich stellt die Sichten nebeneinander.`, `Your view of the venture “${props.ventureName}”: time, money, decisions, goals and limits. Only the venture comparison puts the views side by side.`)
                 : tf("venture.text")}
             </p>
             <VentureSnapshotView

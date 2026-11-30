@@ -6,7 +6,10 @@ import type { PersonStrength } from "@/features/capability/strengthData";
 import type { DirectionStatement } from "@/features/direction/directionStatementData";
 import type { PersonValue } from "@/features/values/valuesModel";
 import type { TradeoffsComparisonPerson } from "@/features/modules/tradeoffs/teamParse";
-import { BETA_CORE_ITEM_IDS, findBetaItem } from "@/features/modules/ventureBeta/registry";
+import { BETA_BLOCKS, BETA_CORE_ITEM_IDS, findBetaItem } from "@/features/modules/ventureBeta/registry";
+import { clarifyFromPeople } from "@/features/modules/ventureBeta/clarifyModel";
+import ventureBetaDe from "../../../messages/de/ventureBeta.json";
+import ventureBetaEn from "../../../messages/en/ventureBeta.json";
 
 /**
  * Der Beispielbericht (30.11.2026): ein erfundenes Team aus drei Personen, mit denselben Bauteilen gezeichnet wie ein echter Bericht.
@@ -148,43 +151,21 @@ export function exampleOwn(locale: "de" | "en" = "de") {
   return { name: "Anna", workstyle: anna.workstyle, capabilityMap: buildCapabilityMap(entries, EXAMPLE_AREAS, FAMILIES), strengths, direction, values };
 }
 
-/** Der Vorhaben-Vergleich des Beispielteams: drei erfundene Themen, bei denen ein Gespräch lohnt. */
+/**
+ * Der Vorhaben-Vergleich des Beispielteams - seit der Durchsicht 30.11.2026 aus denselben erfundenen Antworten wie der Beispiel-Vergleich und
+ * Annas Ich-Beispiel, mit derselben Rechnung wie der echte Bericht (`clarifyFromPeople`). Vorher stand hier etwas von Hand, das Annas
+ * eigenen Antworten widersprach.
+ */
 export function exampleVenture(locale: "de" | "en" = "de") {
-  const en = locale === "en";
+  const blocksCopy = (locale === "en" ? ventureBetaEn : ventureBetaDe).blocks as Record<string, { title: string }>;
+  const { items, hours } = clarifyFromPeople(exampleVenturePeople(), locale);
   return {
     status: "ready" as const,
-    blocks: [
-      {
-        key: "time",
-        title: en ? "Time and commitment" : "Zeit und Commitment",
-        items: [
-          {
-            itemId: "C01",
-            prompt: en ? "How many hours per week can you realistically and reliably plan over the next twelve weeks?" : "Wie viele Stunden pro Woche kannst du in den nächsten zwölf Wochen realistisch und verlässlich einplanen?",
-            answers: [
-              { name: "Anna", text: en ? "30 hours per week" : "30 Stunden pro Woche" },
-              { name: "Ben", text: en ? "12 hours per week" : "12 Stunden pro Woche" },
-              { name: "Carla", text: en ? "20 hours per week" : "20 Stunden pro Woche" },
-            ],
-          },
-        ],
-      },
-      {
-        key: "money",
-        title: en ? "Money and risk" : "Geld und Risiko",
-        items: [
-          {
-            itemId: "M02",
-            prompt: en ? "How much of your own money would you be willing to put into the venture?" : "Wie viel eigenes Geld wärst du bereit, zusätzlich in das Vorhaben zu stecken?",
-            answers: [
-              { name: "Anna", text: en ? "Up to €2,000" : "Bis 2.000 €" },
-              { name: "Ben", text: en ? "No additional own money" : "Kein zusätzliches eigenes Geld" },
-              { name: "Carla", text: en ? "Over €2,000 up to €10,000" : "Über 2.000 € bis 10.000 €" },
-            ],
-          },
-        ],
-      },
-    ],
+    hours,
+    blocks: BETA_BLOCKS.flatMap((block) => {
+      const inBlock = items.filter((item) => item.blockKey === block.key);
+      return inBlock.length ? [{ key: block.key, title: blocksCopy[block.key]?.title ?? block.key, items: inBlock }] : [];
+    }),
   };
 }
 export const EXAMPLE_VENTURE = exampleVenture("de");

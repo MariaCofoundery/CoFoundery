@@ -11,6 +11,7 @@ import { BETA_BLOCKS } from "@/features/modules/ventureBeta/registry";
 import { getTranslations } from "next-intl/server";
 import type { AppLocale } from "@/i18n/config";
 import { getTeamLabel } from "@/features/teams/TeamPageHeader";
+import { getTeamCapabilityForTeam } from "@/features/capability/capabilityTeamData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -36,11 +37,13 @@ export default async function KlaerenPage({ params }: { params: Promise<{ teamId
     getFounderTeamHomebase(teamId, user.id, client).catch(() => null),
   ]);
   if (!home) return <TeamUnavailable teamId={teamId} />;
-  const [setup, teamLabel, clarify, tBeta] = await Promise.all([
+  const [setup, teamLabel, clarify, tBeta, capability] = await Promise.all([
     getFounderSetup(teamId, user.id, client).catch(() => null),
     getTeamLabel(client, teamId).catch(() => null),
     loadBetaClarifyItems(client, teamId, locale as AppLocale).catch(() => ({ status: "waiting" as const })),
     getTranslations("ventureBeta"),
+    // Dieselbe Quelle wie die Team-Startseite: was Mitglieder bisher mit dem Team geteilt haben (Durchsicht 30.11.2026).
+    getTeamCapabilityForTeam(client, teamId, user.id, "–").catch(() => null),
   ]);
   // Je Block ein Punkt, mit der ersten Frage, die der Vergleich zum Klären oder Besprechen einstuft (nie mehr als sechs Blöcke).
   const ventureItems =
@@ -61,6 +64,7 @@ export default async function KlaerenPage({ params }: { params: Promise<{ teamId
         teamLabel={teamLabel}
         locale={locale}
         backHref={base}
+        capability={capability ? { people: capability.people, areas: capability.areas, contributing: capability.contributing, memberCount: capability.memberCount } : null}
       />
     </main>
   );

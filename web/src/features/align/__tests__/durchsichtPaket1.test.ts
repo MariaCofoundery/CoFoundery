@@ -75,7 +75,9 @@ test("D4: die Komponenten-Einordnung hat keine Ampelfarben", () => {
 
 test("C5/C6: Klärblatt widerspricht sich nicht, Mehrzahl stimmt, Englisch kennt Teams mit mehr als zwei", () => {
   const sheet = read("src/features/teams/KlaerBlatt.tsx");
-  assert.match(sheet, /venture\.length > 0\s*\? r\("Der Vergleich eurer Arbeitsweise/);
+  // Seit den Restpunkten (30.11.2026) steht ohne Teambericht auch das bisher Geteilte da - der Satz behauptet deshalb kein "nur".
+  assert.match(sheet, /Was schon geteilt ist, steht hier trotzdem/);
+  assert.doesNotMatch(sheet, /Hier steht deshalb nur das Founder Setup/);
   assert.match(sheet, /settled === 1/);
   assert.match(read("src/features/teams/TeamGlance.tsx"), /contributing === 1/);
   const en = json("messages/en/align.json");

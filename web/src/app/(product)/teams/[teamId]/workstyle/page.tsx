@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WaitingNotice } from "@/features/ui/WaitingNotice";
 import { FeedbackMoment } from "@/features/feedback/FeedbackMoment";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { TeamUnavailable } from "@/features/access/TeamUnavailable";
@@ -168,18 +169,9 @@ export default async function Page({
         ) : team === "not_ready" && !membership ? (
           // Advisors sehen den gemeinsamen Bericht nicht frueher als das Team -
           // und hier keine Details darueber, wer was geteilt hat.
-          <section aria-labelledby="advisor-not-ready-title" className="rounded-3xl border border-slate-200 bg-white p-5 md:p-6">
-            <h2 id="advisor-not-ready-title" className="text-xl font-semibold">{t("advisorNotReady.title")}</h2>
-            <p className="mt-3 max-w-2xl leading-7 text-slate-700">{t("advisorNotReady.body")}</p>
-          </section>
+          <WaitingNotice id="advisor-not-ready-title" title={t("advisorNotReady.title")} text={t("advisorNotReady.body")} />
         ) : team === "not_ready" ? (
-          <section>
-            <h2 className="text-xl font-semibold">{t("notReadyTitle")}</h2>
-            <p className="mt-3 leading-7">{t("notReadyBody")}</p>
-            <Link href="/me/profile/workstyle" className="mt-4 inline-block underline">
-              {t("notReadyCta")}
-            </Link>
-          </section>
+          <WaitingNotice id="team-not-ready-title" title={t("notReadyTitle")} text={t("notReadyBody")} action={{ href: "/me/profile/workstyle", label: t("notReadyCta") }} />
         ) : (
           <>
             <TeamWorkstyleReport locale={locale}

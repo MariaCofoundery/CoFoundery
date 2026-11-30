@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { AppLocale } from "@/i18n/config";
 import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
-import { openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
+import { openResponsibilityList } from "@/features/reporting/workstyle/ComponentMatrix";
 import { areasForTypes, startupTypesFromParam } from "@/features/capability/areaAssessments";
 import { ComponentTable } from "@/features/reporting/langbericht/ComponentTable";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
@@ -102,7 +102,8 @@ export function TeamLangbericht({
   // Wie in Kapitel 5: wer geteilt, aber weder Stärken noch Antrieb festgehalten hat, wird nicht genannt.
   const strengthPeople = (strengths?.people ?? []).filter((person) => person.strengths.length > 0 || person.direction.length > 0);
   const byKind = (kind: string) => findings.filter(({ finding }) => finding.kind === kind).map(({ area }) => area.team);
-  const openAreas = openResponsibilityRows(team.people, areasForTypes(team.taxonomy.areas, startupTypesFromParam(startupType))).map((row) => row.area.area_id);
+  const typeFilter = startupTypesFromParam(startupType);
+  const openAreas = openResponsibilityList(team.people, areasForTypes(team.taxonomy.areas, typeFilter)).map((row) => row.area.area_id);
   return (
     <div className="lb-shell">
       <nav className="lb-side no-print" aria-label={r("Inhalt", "Contents")}>
@@ -190,7 +191,7 @@ export function TeamLangbericht({
           <div className="lb-callout">
             <b>{r("Fähigkeiten & Verantwortung", "Skills & responsibility")}</b>
             {openAreas.length > 0
-              ? r(`Hier ist Verantwortung noch zu klären: ${list(openAreas.slice(0, 5).map((id) => areaLabel(id)))}.`, `Responsibility is still to be clarified here: ${list(openAreas.slice(0, 5).map((id) => areaLabel(id)))}.`)
+              ? r(`Hier ist Verantwortung noch zu klären${typeFilter.length > 0 ? " (für die gewählte Art)" : ""}: ${list(openAreas.map((id) => areaLabel(id)))}.`, `Responsibility is still to be clarified here${typeFilter.length > 0 ? " (for the selected type)" : ""}: ${list(openAreas.map((id) => areaLabel(id)))}.`)
               : r("In den Bereichen mit Angaben ist keine Verantwortung offen.", "No responsibility is open in the areas with entries.")}
           </div>
           <div className="lb-callout">

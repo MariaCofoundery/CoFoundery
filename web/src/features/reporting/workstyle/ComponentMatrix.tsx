@@ -48,6 +48,14 @@ export function openResponsibilityRows(people: CapabilityPerson[], areas: Capabi
   );
 }
 
+/** Wie viele offene Bereiche Startseite, Klärblatt und Langbericht nennen - überall gleich (Durchsicht 30.11.2026). */
+export const OPEN_RESPONSIBILITY_LIMIT = 6;
+
+/** Die offenen Bereiche in der Kurzfassung: dieselbe Regel, dieselbe Reihenfolge, dieselbe Anzahl an allen drei Stellen. */
+export function openResponsibilityList(people: CapabilityPerson[], areas: CapabilityArea[]) {
+  return openResponsibilityRows(people, areas).slice(0, OPEN_RESPONSIBILITY_LIMIT);
+}
+
 /** Die Einordnung des Bereichs (redaktionell, je Bereich - nicht je Person): ob er im Team liegen muss oder zukaufbar ist. */
 export const SOURCING_CHIP: Record<string, { de: string; en: string; tone: "in" | "co" | "de" }> = {
   internal_only: { de: "muss im Team sein", en: "has to be in the team", tone: "in" },

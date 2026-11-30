@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WaitingNotice } from "@/features/ui/WaitingNotice";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -72,39 +73,42 @@ export default async function BetaTeamPage({ params }: { params: Promise<{ teamI
       {results ? (
         <BetaTeamReport results={results} teamId={teamId} links={links} />
       ) : (
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
-          <h2 className="text-base font-semibold text-slate-900">{t("report.notReadyTitle")}</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-700">{t("report.notReady")}</p>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
-            {t("report.yourPart")}
-            {readiness.own.state === "not_started"
-              ? t("team.not_started")
-              : readiness.own.state === "in_progress"
-                ? t("team.in_progress")
-                : readiness.own.shared
-                  ? t("team.shared")
-                  : t("team.completed")}
-          </p>
-          <Link
-            href={`/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(teamId)}${readiness.own.state === "completed" ? "#teilen" : ""}`}
-            className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+        <div className="mt-6">
+          <WaitingNotice
+            id="venture-waiting-title"
+            title={t("report.notReadyTitle")}
+            text={t("report.notReady")}
+            yourPartLabel={t("report.yourPart")}
+            yourPart={
+              readiness.own.state === "not_started"
+                ? t("team.not_started")
+                : readiness.own.state === "in_progress"
+                  ? t("team.in_progress")
+                  : readiness.own.shared
+                    ? t("team.shared")
+                    : t("team.completed")
+            }
+            action={{
+              href: `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(teamId)}${readiness.own.state === "completed" ? "#teilen" : ""}`,
+              label:
+                readiness.own.state === "completed"
+                  ? readiness.own.shared
+                    ? t("team.manage")
+                    : t("team.share")
+                  : readiness.own.state === "in_progress"
+                    ? t("team.continue")
+                    : t("team.start"),
+            }}
           >
-            {readiness.own.state === "completed"
-              ? readiness.own.shared
-                ? t("team.manage")
-                : t("team.share")
-              : readiness.own.state === "in_progress"
-                ? t("team.continue")
-                : t("team.start")}
-          </Link>
-          <div className="mt-5 rounded-xl border border-[#cfe8f0] bg-[#f1fafc] p-4">
-            <p className="text-sm font-semibold text-[#0b1f3a]">{t("exampleTitle")}</p>
-            <p className="mt-1 text-sm leading-6 text-slate-700">{t("exampleText")}</p>
-            <Link href="/align/beispiel/vorhaben" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
-              {t("exampleCta")} →
-            </Link>
-          </div>
-        </section>
+            <div className="rounded-xl border border-[#cfe8f0] bg-[#f1fafc] p-4">
+              <p className="text-sm font-semibold text-[#0b1f3a]">{t("exampleTitle")}</p>
+              <p className="mt-1 text-sm leading-6 text-slate-700">{t("exampleText")}</p>
+              <Link href="/align/beispiel/vorhaben" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+                {t("exampleCta")} →
+              </Link>
+            </div>
+          </WaitingNotice>
+        </div>
       )}
     </main>
   );

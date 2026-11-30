@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { AppLocale } from "@/i18n/config";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
-import { openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
+import { openResponsibilityList } from "@/features/reporting/workstyle/ComponentMatrix";
+import type { CapabilityPerson } from "@/features/reporting/workstyle/componentsModel";
+import type { CapabilityArea } from "@/features/capability/capabilityTypes";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
 import { distinctNames, firstNames, validProductTeam, type ProductTeam } from "@/features/reporting/workstyle/model";
 import { teamAreaFinding } from "@/features/reporting/workstyle/narrative";
@@ -31,6 +33,7 @@ export function KlaerBlatt({
   teamLabel,
   locale,
   backHref,
+  capability = null,
 }: {
   /** `null`, solange noch nicht alle geteilt haben - dann steht nur der Founder-Setup-Teil. */
   team: ProductTeam | null;
@@ -41,6 +44,9 @@ export function KlaerBlatt({
   teamLabel: string | null;
   locale: AppLocale;
   backHref: string;
+  /** Fähigkeiten, die Mitglieder mit dem Team geteilt haben - auch wenn noch nicht alle geteilt haben (dieselbe Quelle wie die
+   *  Team-Startseite, Durchsicht 30.11.2026). Nur genutzt, solange der gemeinsame Teambericht noch fehlt. */
+  capability?: { people: CapabilityPerson[]; areas: CapabilityArea[]; contributing: number; memberCount: number } | null;
 }) {
   const r = (de: string, en: string) => reportText(locale, de, en);
   const base = `/teams/${encodeURIComponent(teamId)}`;
@@ -58,7 +64,11 @@ export function KlaerBlatt({
       const finding = teamAreaFinding(members, area.key, locale);
       if (finding.kind === "opposite") work.push({ key: area.key, title: area.team, question: finding.question, href: workstyleSetupHref(ready.team_id, area.key) });
     }
-    for (const row of openResponsibilityRows(ready.people, ready.taxonomy.areas).slice(0, 6)) {
+  }
+  // Offene Verantwortung: aus dem Teambericht, sonst aus dem, was bisher geteilt ist - dieselbe Regel und Anzahl wie auf der Startseite.
+  const dutySource = ready ? { people: ready.people as CapabilityPerson[], areas: ready.taxonomy.areas } : capability && capability.contributing > 0 ? capability : null;
+  if (dutySource) {
+    for (const row of openResponsibilityList(dutySource.people, dutySource.areas)) {
       const name = areaName(row.area.area_id);
       duties.push({
         key: row.area.area_id,
@@ -83,7 +93,9 @@ export function KlaerBlatt({
 
   const groups: { id: string; title: string; text: string; items: Item[]; link: string }[] = [
     { id: "work", title: r("Eure Arbeitsweise: wo ihr in entgegengesetzte Richtungen zieht", "Your work styles: where you pull in opposite directions"), text: r("Sprecht darüber, bevor ihr etwas entscheidet, das diese Bereiche berührt.", "Talk about these before you decide anything that touches them."), items: work, link: r("Im Founder Setup festhalten", "Record in Founder Setup") },
-    { id: "duties", title: r("Verantwortung: wo noch offen ist, wer sich kümmert", "Responsibility: where nobody has taken it on yet"), text: r("Nach eigener Angabe der Einzelnen. Erfahrung ist kein Verantwortungswunsch.", "As stated by each person. Experience is not a wish to take responsibility."), items: duties, link: r("Verantwortung im Founder Setup klären", "Clarify responsibility in Founder Setup") },
+    { id: "duties", title: r("Verantwortung: wo noch offen ist, wer sich kümmert", "Responsibility: where nobody has taken it on yet"), text: !ready && capability
+      ? r(`Nach eigener Angabe der Einzelnen, bisher von ${capability.contributing} von ${capability.memberCount} geteilt. Erfahrung ist kein Verantwortungswunsch.`, `As stated by each person, so far shared by ${capability.contributing} of ${capability.memberCount}. Experience is not a wish to take responsibility.`)
+      : r("Nach eigener Angabe der Einzelnen. Erfahrung ist kein Verantwortungswunsch.", "As stated by each person. Experience is not a wish to take responsibility."), items: duties, link: r("Verantwortung im Founder Setup klären", "Clarify responsibility in Founder Setup") },
     { id: "venture", title: r("Euer Vorhaben: wo eure Erwartungen auseinandergehen", "Your venture: where your expectations differ"), text: r("Wünsche an das Vorhaben, kein beobachtetes Verhalten und noch keine Vereinbarung.", "Wishes for the venture, not observed behavior and not yet an agreement."), items: venture, link: r("Zum Vergleich", "To the comparison") },
     { id: "setup", title: r("Founder Setup: Themen, die noch offen sind", "Founder Setup: topics that are still open"), text: setup?.started ? r("Themen, bei denen noch nicht alle zugestimmt haben.", "Topics where not everyone has agreed yet.") : r("Das Founder Setup ist noch nicht begonnen. Es ist der Ort, an dem eure Absprachen gelten.", "Founder Setup has not been started yet. It is where your agreements count."), items: setupItems, link: r("Thema öffnen", "Open topic") },
   ];
@@ -107,9 +119,7 @@ export function KlaerBlatt({
           )}
         </p>
         {!ready ? (
-          <p className="lb-muted">{venture.length > 0
-            ? r("Der Vergleich eurer Arbeitsweise und Fähigkeiten ist noch nicht verfügbar, weil noch nicht alle geteilt haben. Hier stehen deshalb nur Vorhaben und Founder Setup.", "The comparison of your work styles and skills is not available yet because not everyone has shared. Only your venture and Founder Setup are listed here.")
-            : r("Der Vergleich eurer Arbeitsweise und Fähigkeiten ist noch nicht verfügbar, weil noch nicht alle geteilt haben. Hier steht deshalb nur das Founder Setup.", "The comparison of your work styles and skills is not available yet because not everyone has shared. Only Founder Setup is listed here.")}</p>
+          <p className="lb-muted">{r("Der Vergleich eurer Arbeitsweisen ist noch nicht verfügbar, weil noch nicht alle geteilt haben. Was schon geteilt ist, steht hier trotzdem.", "The comparison of your work styles is not available yet because not everyone has shared. What has been shared is listed here anyway.")}</p>
         ) : null}
         {total === 0 && ready ? <p className="lb-body">{r("Aus dem Bericht ergibt sich gerade nichts, was ihr unbedingt vorher klären müsstet. Das heißt nicht, dass alles geklärt ist – schaut ins Founder Setup.", "Nothing in the report currently calls for clarifying first. That does not mean everything is settled – look at Founder Setup.")}</p> : null}
         {settled > 0 ? <p className="lb-muted">{settled === 1

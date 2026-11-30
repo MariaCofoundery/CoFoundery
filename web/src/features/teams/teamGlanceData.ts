@@ -11,7 +11,7 @@ import { workstyleAreas } from "@/features/reporting/workstyle/display";
 import { getProductTeam } from "@/features/reporting/workstyle/data";
 import { distinctNames, firstNames, validProductTeam } from "@/features/reporting/workstyle/model";
 import { teamAreaFinding } from "@/features/reporting/workstyle/narrative";
-import { openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
+import { openResponsibilityList } from "@/features/reporting/workstyle/ComponentMatrix";
 import { parseTeamReadiness } from "@/features/reporting/workstyle/teamReadiness";
 import { getTeamStrengthsOverview } from "@/features/teams/teamStrengthsData";
 import { getTeamValues } from "@/features/values/valuesData";
@@ -94,8 +94,7 @@ export async function loadTeamGlance(params: { client: SupabaseClient; teamId: s
             state: "ready",
             contributing: capability.contributing,
             memberCount: capability.memberCount,
-            open: openResponsibilityRows(capability.people, capability.areas)
-              .slice(0, 6)
+            open: openResponsibilityList(capability.people, capability.areas)
               .map((row) => ({ areaId: row.area.area_id, name: areaLabels[row.area.area_id] ?? row.area.area_id, several: row.states.includes("MULTI_COVERED") && !row.states.includes("OPEN_INTERNAL") })),
           };
   }

@@ -127,7 +127,7 @@
     "germanOnly": "This report is currently available in German only, because the workstyle instrument exists in German only.",
     "emptyIndividual": "You have not yet described how you work. Your report is built from your answers about concrete work situations.",
     "emptyIndividualCta": "Describe how you work",
-    "notReadyTitle": "The team report is not available yet",
+    "notReadyTitle": "Your team report is still waiting",
     "shareMissingTitle": "Not shared yet",
     "notReadyBody": "Every member needs a completed workstyle profile in the current version and has to share it with this team. Joining the team does not share anything.",
     "notReadyCta": "Open your workstyle profile",
