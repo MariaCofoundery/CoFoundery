@@ -104,7 +104,7 @@ test("D/E/F: Annahme nur nach Klick auf das eine Ja, ohne Vorauswahl", () => {
 
 test("G: abgelaufene, widerrufene und fremde Einladungen erklaeren sich im Dialog", () => {
   const client = codeOnly(JOIN_CLIENT);
-  assert.match(client, /state === "expired" \|\| state === "revoked" \|\| state === "unavailable"/);
+  assert.match(client, /state === "expired" \|\| state === "revoked" \|\| state === "declined" \|\| state === "unavailable"/);
   assert.match(client, /resolveInviteError\(state === "unavailable" \? "invalid_token" : state, t\)/);
 });
 
@@ -182,5 +182,23 @@ test("Migration 12C.0b: bestaetigte Adresse fuer jede Annahme, keine stille Hera
     const fnBody = body.slice(0, body.indexOf("$$;", body.indexOf("$$") + 2));
     assert.match(fnBody, /stable security definer/);
     assert.ok(!/\b(insert|update|delete)\b/i.test(fnBody.replace(/--.*$/gm, "")), `${fn} schreibt`);
+  }
+});
+
+test("Einladung ablehnen: eigener Weg, gibt nichts frei, ist endgültig und in beiden Sprachen da", () => {
+  const client = readFileSync("src/app/join/JoinClient.tsx", "utf8");
+  // Beide Wege (Link und Konto) kennen das Ablehnen; es ruft nur die Ablehnen-Funktionen, nie die Annahme oder ein Setzen von Freigaben.
+  const decline = client.slice(client.indexOf("async function declineInvitation"), client.indexOf("async function acceptWithChoice"));
+  assert.match(decline, /decline_invitation_with_token/);
+  assert.match(decline, /decline_invitation"/);
+  assert.doesNotMatch(decline, /accept_invitation|set_team_share|consent_team_share_on_join/);
+  assert.match(client, /choice\.decline/);
+  assert.match(client, /state === "declined"/);
+  for (const locale of ["de", "en"]) {
+    const join = JSON.parse(readFileSync(`messages/${locale}/invite.json`, "utf8")).join;
+    for (const key of ["declinedTitle", "declinedDescription"]) assert.ok(join[key], `${locale}: ${key}`);
+    assert.ok(join.choice.decline, `${locale}: choice.decline`);
+    // Das Ja gilt auch fuer spaeter Ergaenztes - ehrlich gesagt.
+    assert.match(join.choice.note, locale === "de" ? /später in diesen Bereichen ergänzt/ : /add later in these areas/);
   }
 });

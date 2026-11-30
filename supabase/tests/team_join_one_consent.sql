@@ -2,9 +2,9 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(8);
+select extensions.plan(9);
 
--- Ein Ja beim Beitritt: Teamfreigabe, Staerken/Richtung und (falls vorhanden) Werte in einem Schritt, protokolliert,
+-- Ein Ja beim Beitritt: Teamfreigabe, Staerken/Richtung und Werte (auch noch ohne gespeicherte Werte) in einem Schritt, protokolliert,
 -- nur fuer das eigene Team.
 insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values
 ('00000000-0000-0000-0000-000000000000','d3000000-0000-4000-8000-000000000001','authenticated','authenticated','join1@example.com','',now(),'{}','{}',now(),now()),
@@ -33,8 +33,8 @@ set local request.jwt.claims = '{"sub":"d3000000-0000-4000-8000-000000000001","r
 
 select extensions.is(
   (public.consent_team_share_on_join('d3001000-0000-4000-8000-000000000001','join-2026-11') -> 'shared'),
-  '["workstyle_capability","strengths_direction"]'::jsonb,
-  'one yes shares workstyle, capability, strengths and direction'
+  '["workstyle_capability","strengths_direction","values"]'::jsonb,
+  'one yes shares workstyle, capability, strengths, direction and values'
 );
 select extensions.is(
   (select count(*)::int from public.team_shares where team_id='d3001000-0000-4000-8000-000000000001' and owner_user_id='d3000000-0000-4000-8000-000000000001' and revoked_at is null),
@@ -46,7 +46,11 @@ select extensions.is(
 );
 select extensions.is(
   (select count(*)::int from public.person_value_team_shares where user_id='d3000000-0000-4000-8000-000000000001'),
-  0, 'without stored values nothing is shared for values'
+  1, 'the values share exists for the area even before values are stored'
+);
+select extensions.is(
+  (select count(*)::int from public.get_team_values('d3001000-0000-4000-8000-000000000001') where user_id='d3000000-0000-4000-8000-000000000001'),
+  0, 'but the team sees no values until the person has stored some'
 );
 
 set local request.jwt.claims = '{"sub":"d3000000-0000-4000-8000-000000000002","role":"authenticated"}';

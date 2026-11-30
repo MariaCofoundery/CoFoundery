@@ -36,10 +36,13 @@
       },
       "yes": "Beitreten und mit dem Team vergleichen",
       "notNow": "Nicht jetzt",
-      "note": "Das gilt für die aktuellen und später hinzukommenden Mitglieder, bis du es zurücknimmst, einzeln auf der Teamseite. Forschungsantworten, FIND, Programme und Advisor-Zugänge sind davon nicht betroffen. Deine Antworten zum Vorhaben sehen die Mitglieder erst, wenn du sie abgibst."
+      "note": "Das gilt für die aktuellen und später hinzukommenden Mitglieder, bis du es zurücknimmst, einzeln auf der Teamseite. Auch was du später in diesen Bereichen ergänzt, sehen die Mitglieder dieses Teams. Forschungsantworten, FIND, Programme und Advisor-Zugänge sind davon nicht betroffen. Deine Antworten zum Vorhaben sehen die Mitglieder erst, wenn du sie abgibst.",
+      "decline": "Einladung ablehnen"
     },
     "unverifiedTitle": "Bitte zuerst die E-Mail-Adresse bestätigen",
-    "unverifiedDescription": "Eine Einladung lässt sich erst annehmen, wenn deine E-Mail-Adresse bestätigt ist. Melde dich einmal über den Link in deiner Mail an und öffne die Einladung danach erneut."
+    "unverifiedDescription": "Eine Einladung lässt sich erst annehmen, wenn deine E-Mail-Adresse bestätigt ist. Melde dich einmal über den Link in deiner Mail an und öffne die Einladung danach erneut.",
+    "declinedTitle": "Einladung abgelehnt",
+    "declinedDescription": "Du hast diese Einladung abgelehnt. Es wurde nichts geteilt und du bist dem Team nicht beigetreten. Wenn du es dir anders überlegst, bitte die Person um eine neue Einladung."
   },
   "welcome": {
     "errors": {

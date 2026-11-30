@@ -36,10 +36,13 @@
       },
       "yes": "Join and compare with the team",
       "notNow": "Not now",
-      "note": "This applies to current and later members until you withdraw it, item by item on the team page. Research answers, FIND, programmes and advisor access are not affected. Members only see your answers about the venture once you submit them."
+      "note": "This applies to current and later members until you withdraw it, item by item on the team page. What you add later in these areas is also visible to the members of this team. Research answers, FIND, programs and advisor access are not affected. Members only see your answers about the venture once you submit them.",
+      "decline": "Decline invitation"
     },
     "unverifiedTitle": "Please confirm your email address first",
-    "unverifiedDescription": "You can accept an invitation once your email address is confirmed. Sign in once via the link in your email, then open the invitation again."
+    "unverifiedDescription": "You can accept an invitation once your email address is confirmed. Sign in once via the link in your email, then open the invitation again.",
+    "declinedTitle": "Invitation declined",
+    "declinedDescription": "You declined this invitation. Nothing was shared and you did not join the team. If you change your mind, ask the person for a new invitation."
   },
   "welcome": {
     "errors": {

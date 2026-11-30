@@ -45,6 +45,10 @@ function resolveInviteError(message: string, t: ReturnType<typeof useTranslation
     };
   }
 
+  if (normalized === "declined") {
+    return { title: t("declinedTitle"), description: t("declinedDescription") };
+  }
+
   if (normalized.includes("revoked")) {
     return {
       title: t("revokedTitle"),
@@ -101,7 +105,7 @@ function extractInvitationIdFromAcceptPayload(payload: unknown): string | null {
 }
 
 /** Wortlaut-Stand des Beitrittstexts (`consent_events.text_version`). Bei geändertem Text hochzählen. */
-const JOIN_CONSENT_TEXT_VERSION = "team-join-2026-11-v1";
+const JOIN_CONSENT_TEXT_VERSION = "team-join-2026-11-v2";
 
 function extractTeamIdFromAcceptPayload(payload: unknown): string | null {
   const row = Array.isArray(payload) ? payload[0] : payload;
@@ -129,6 +133,21 @@ export default function JoinClient() {
   // dem Klick auf "Beitreten und mit dem Team vergleichen". Der Satz davor nennt, was das Team sieht; der Klick ist die
   // Zustimmung und wird mit dem Wortlaut-Stand protokolliert. Es gibt kein "nur beitreten": wer nicht vergleichen will,
   // tritt nicht jetzt bei ("Nicht jetzt").
+  // Ablehnen beendet die Einladung. Es gibt nichts frei und macht niemanden zum Mitglied; eine abgelehnte Einladung wird nie von selbst
+  // wieder offen. Ohne Anmeldung ist die Einladung noch nicht der Person zugeordnet - dann geht es erst zur Anmeldung.
+  async function declineInvitation(token: string | null, invitationIdFromUrl: string) {
+    setUiState({ type: "choice", token, invitationId: invitationIdFromUrl, busy: true });
+    const { error } = token
+      ? await supabase.rpc("decline_invitation_with_token", { p_token: token })
+      : await supabase.rpc("decline_invitation", { p_invitation_id: invitationIdFromUrl });
+    if (error) {
+      const mapped = resolveInviteError(error.message, t);
+      setUiState({ type: "error", title: mapped.title, description: mapped.description, technicalError: error.message });
+      return;
+    }
+    setUiState({ type: "error", title: t("declinedTitle"), description: t("declinedDescription"), technicalError: "declined" });
+  }
+
   async function acceptWithChoice(token: string | null, invitationIdFromUrl: string, share: boolean) {
     setUiState({ type: "choice", token, invitationId: invitationIdFromUrl, busy: true });
     logInviteFlowDebug("JoinClient:accept_invitation_attempt", { invitationIdFromUrl, tokenPresent: Boolean(token), share });
@@ -251,7 +270,7 @@ export default function JoinClient() {
           setUiState({ type: "choice", token: null, invitationId: resolvedInvitationId, busy: false });
           return;
         }
-        if (state === "expired" || state === "revoked" || state === "unavailable" || state === "unverified") {
+        if (state === "expired" || state === "revoked" || state === "declined" || state === "unavailable" || state === "unverified") {
           const mapped = resolveInviteError(state === "unavailable" ? "invalid_token" : state, t);
           setUiState({ type: "error", title: mapped.title, description: mapped.description, technicalError: String(state) });
           return;
@@ -320,6 +339,16 @@ export default function JoinClient() {
               {t("choice.yes")}
             </button>
             <a href="/dashboard" className="text-sm font-medium text-slate-600 underline underline-offset-2">{t("choice.notNow")}</a>
+            {uiState.token || uiState.invitationId ? (
+              <button
+                type="button"
+                className="text-sm font-medium text-slate-600 underline underline-offset-2 disabled:opacity-60"
+                disabled={uiState.busy}
+                onClick={() => void declineInvitation(uiState.token, uiState.invitationId)}
+              >
+                {t("choice.decline")}
+              </button>
+            ) : null}
           </div>
           <p className="mt-4 text-xs leading-5 text-slate-500">{t("choice.note")}</p>
         </section>
