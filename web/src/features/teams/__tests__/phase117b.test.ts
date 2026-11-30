@@ -165,7 +165,12 @@ test("Navigation: Teamseiten ohne Brotkrume und ohne „Zum Team“, ruhige Reit
   }
   const comparison = code("src/features/teams/TeamComparisonHeader.tsx");
   assert.match(comparison, /ws-no-print/);
-  assert.match(comparison, /vorhaben-beta[\s\S]*workstyle[\s\S]*zielkonflikte[\s\S]*setup/);
+  // SEIT 30.11.2026 keine eigene zweite Leiste mehr: die Vergleichsseiten benutzen den gemeinsamen Teamkopf
+  // (Zurueck, Uebersicht / Zusammenspiel / Founder Setup / Mehr), in dem Vorhaben und Werte & Zielkonflikte unter "Mehr" stehen.
+  assert.match(comparison, /<TeamPageHeader teamId=\{teamId\} active=\{active\}/);
+  assert.doesNotMatch(comparison, /tabsLabel|const tabs/);
+  const navigation = code("src/features/teams/FounderTeamNavigation.tsx");
+  assert.match(navigation, /vorhaben-beta[\s\S]*zielkonflikte/);
   assert.match(code("src/app/(product)/teams/[teamId]/page.tsx"), /<TeamPageHeader/);
 });
 

@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
+import { TeamPageHeader } from "@/features/teams/TeamPageHeader";
 import type { FounderTeamMemberSummary } from "@/features/teams/founderTeamHomebaseModel";
 
 type Active = "venture" | "workstyle" | "tradeoffs";
@@ -43,45 +43,12 @@ export async function TeamComparisonHeader({
   children?: React.ReactNode;
 }) {
   const t = await getTranslations("teams.comparison");
-  const id = encodeURIComponent(teamId);
-  const tabs: { key: string; href: string; active: boolean }[] = [
-    { key: "venture", href: `/teams/${id}/vorhaben-beta`, active: active === "venture" },
-    { key: "workstyle", href: `/teams/${id}/workstyle`, active: active === "workstyle" },
-    { key: "tradeoffs", href: `/teams/${id}/zielkonflikte`, active: active === "tradeoffs" },
-    { key: "setup", href: `/teams/${id}/setup`, active: false },
-  ];
-  const navNode = (
-      <nav aria-label={t("tabsLabel")} className="ws-no-print -mx-4 mt-5 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0">
-        <ul className="flex min-w-max items-end gap-1">
-          {tabs.map((tab) => (
-            <li key={tab.key}>
-              <Link
-                href={tab.href}
-                aria-current={tab.active ? "page" : undefined}
-                className={`-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2 sm:px-4 ${
-                  tab.active
-                    ? "border-violet-500 font-semibold text-slate-950"
-                    : "border-transparent font-medium text-slate-500 hover:border-slate-300 hover:text-slate-900"
-                }`}
-              >
-                {t(`tabs.${tab.key}`)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-  );
   return (
     <header>
-      <Link
-        href={`/teams/${id}`}
-        className="ws-no-print inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline"
-      >
-        ← {t("back")}
-      </Link>
+      {/* Dieselbe Kopfleiste wie auf allen Teamseiten: Zurueck, Teamreiter, "Mehr" - nicht mehr eine eigene zweite Leiste. */}
+      <TeamPageHeader teamId={teamId} active={active} title={title} teamLabel={teamLabel} hideTitle />
       {intro ? (
         <>
-          {navNode}
           <section className="brand-panel mt-5 rounded-[28px] p-6 sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">
               {teamLabel ? `${teamLabel} · ` : ""}
@@ -127,7 +94,6 @@ export async function TeamComparisonHeader({
           </div>
         ) : null}
       </div>
-      {intro ? null : navNode}
       {children ? <div className="ws-no-print mt-4 flex flex-wrap items-center gap-3">{children}</div> : null}
     </header>
   );

@@ -45,3 +45,12 @@ test("der Weg zum Blatt steht im Teambericht und im Team-Langbericht, in beiden 
     assert.ok(JSON.parse(source(`messages/${locale}/report.json`)).workstyle.clarifySheet, locale);
   }
 });
+
+test("'Meinen Bericht öffnen' führt zum eigenen Bericht, nicht in den Fragebogen", () => {
+  const panel = codeOnly("src/features/reporting/workstyle/TeamReadinessPanel.tsx");
+  const own = panel.slice(panel.indexOf("team-your-part-title"), panel.indexOf("team-readiness-title"));
+  assert.match(own, /href=\{CURRENT_WORKSTYLE_REPORT_HREF\}/);
+  assert.doesNotMatch(own, /CURRENT_WORKSTYLE_HREF\b/);
+  // Wer noch kein Arbeitsprofil hat, geht weiterhin in den Fragebogen.
+  assert.match(panel, /completeWorkstyle[\s\S]*|CURRENT_WORKSTYLE_HREF/);
+});

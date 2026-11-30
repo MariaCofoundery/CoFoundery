@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current";
+import { CURRENT_WORKSTYLE_HREF, CURRENT_WORKSTYLE_REPORT_HREF } from "@/features/instruments/workstyle/current";
 import { memberReady, memberShared, readinessState, type TeamReadiness } from "@/features/reporting/workstyle/teamReadiness";
 import { TeamShareCard } from "@/features/teams/TeamShareCard";
 
@@ -24,7 +24,7 @@ export async function TeamReadinessPanel({ readiness, teamId, status = null }: {
             {t("yourPart.title")}
           </h2>
           <p className="mt-2 max-w-2xl leading-7 text-slate-700">{t("yourPart.body")}</p>
-          <Link href={CURRENT_WORKSTYLE_HREF} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold text-slate-950">
+          <Link href={CURRENT_WORKSTYLE_REPORT_HREF} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold text-slate-950">
             {t("yourPart.cta")}
           </Link>
         </section>
