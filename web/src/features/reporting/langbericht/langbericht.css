@@ -139,8 +139,8 @@
   .lbc-row > summary > .lbc-src { justify-self: start; }
   .lbc-row > summary > .lbc-st { justify-items: start; text-align: left; }
 }
-/* Druck: alle Zeilen offen zeigen, Filter und Auswahl weg */
-@media print { .lbc-row > .lbc-way { display: grid !important; } .lbc-chev, .lbc-tog, .lbc-gaps-box, .lbc-types { display: none !important; } .lbc-row { break-inside: avoid; } .lbc-k, .lbc-ai, .lbc-chip, .lbc-grp, .lbc-dots i { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+/* Druck: nur die Zeilen (Einordnung, Angaben, Lage); die Wege zum Aufklappen bleiben am Bildschirm. Filter und Auswahl weg. */
+@media print { .lbc-row > .lbc-way { display: none !important; } .lbc-chev, .lbc-tog, .lbc-gaps-box, .lbc-types { display: none !important; } .lbc-row { break-inside: avoid; } .lbc-k, .lbc-ai, .lbc-chip, .lbc-grp, .lbc-dots i { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .lbc-hours { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .lbc-hours > div { border: 1px solid var(--lb-line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; font-size: 13px; color: var(--lb-ink2); }
 .lbc-hours b { font-size: 14px; color: var(--lb-ink); }
@@ -167,3 +167,12 @@
 .lbs-drive { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .lbs-drive li { display: grid; gap: 2px; font-size: 14px; line-height: 1.5; color: var(--lb-ink2); border: 1px solid var(--lb-line); border-radius: 10px; padding: 9px 12px; }
 .lbs-drive li b { color: var(--lb-ink); font-weight: 600; font-size: 13px; }
+
+/* Eure Staerken beginnt im Druck immer auf einer neuen Seite (die Komponenten-Tabelle darf davor ueber Seiten laufen). */
+@media print { #s4s { break-before: page; page-break-before: always; } }
+@media print { .lb-callout, .lb-qs li, .lbs-card, .lb-fam { break-inside: avoid; page-break-inside: avoid; } }
+@media print {
+  .lbs-grid { gap: 8px; } .lbs-card { padding: 9px 10px; gap: 6px; }
+  .lbs-card ul, .lbs-drive { gap: 5px; } .lbs-card li, .lbs-drive li { padding: 5px 8px; font-size: 11.5px; line-height: 1.4; }
+  #s4s { gap: 12px; }
+}
