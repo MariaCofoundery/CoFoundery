@@ -1046,7 +1046,19 @@
       "open": "See all answers →",
       "empty": "No view of a venture described yet: time, money, decisions, goals and limits.",
       "cta": "Describe your view",
-      "draft": "Draft – not submitted yet"
+      "draft": "Draft – not submitted yet",
+      "betaFacts": {
+        "C01": "per week you can plan",
+        "C02": "you expect from others",
+        "M03": "of costs covered before you invest more"
+      },
+      "betaChips": {
+        "Z01": "In three years: {text}",
+        "F02": "External capital: {text}",
+        "O01": "Role: {text}",
+        "M01": "Money from the venture: {text}",
+        "M02": "Own money, at most: {text}"
+      }
     },
     "direction": {
       "title": "What drives you",

@@ -40,3 +40,20 @@ test("die Profilseite nimmt die Beta zuerst, fällt nur ohne Beta auf frühere A
   const cards = readFileSync("src/features/profile/ProfileCards.tsx", "utf8");
   assert.match(cards, /props\.ventureBeta && props\.ventureBeta\.blocks\.length > 0/);
 });
+
+test("Zahlen werden Kacheln, Wahlantworten kurze Sätze (bei langen Beschriftungen bis zum Doppelpunkt) - und private Beträge fehlen", async () => {
+  const { betaCardFacts } = await import("@/features/modules/ventureBeta/cardBlocks");
+  const facts = betaCardFacts(
+    [
+      { block_id: "C01", value: { number: 25, unit: "Stunden pro Woche" }, missing_code: null },
+      { block_id: "M03", value: { number: 6, unit: "Monate" }, missing_code: null },
+      { block_id: "Z01", value: { optionId: "Z01_o1" }, missing_code: null },
+      { block_id: "M02p", value: { amount: 15000, currency: "EUR" }, missing_code: null },
+    ],
+    "de",
+  );
+  assert.deepEqual(facts.figures.map((f) => [f.id, f.value]), [["C01", "25"], ["M03", "6"]]);
+  assert.equal(facts.chips[0]?.id, "Z01");
+  assert.equal(facts.chips[0]?.text, "Bewusst klein bleiben");
+  assert.ok(!JSON.stringify(facts).includes("15000"));
+});

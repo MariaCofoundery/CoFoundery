@@ -201,7 +201,7 @@ export function ComponentMatrix({
     (r) => open.includes(r) || r.owners.length > 0 || r.cells.some((c) => (c.entry?.application_level ?? 0) >= EXPERIENCED),
   );
   const further = rows.filter((r) => !relevant.includes(r));
-  const families = (list: Row[]) => [...new Set(list.map((r) => r.area.family_id))].flatMap((f) => list.filter((r) => r.area.family_id === f));
+  const familyGroups = (list: Row[]) => [...new Set(list.map((r) => r.area.family_id))].map((id) => ({ id, rows: list.filter((r) => r.area.family_id === id) }));
   const empty = allRows.length - rows.length;
   const unknownCore = type ? allRows.filter((r) => coreIds.has(r.area.area_id) && !r.cells.some((c) => c.entry)).map((r) => areaName(r.area.area_id, locale)) : [];
   return (
@@ -220,6 +220,8 @@ export function ComponentMatrix({
           <span><span className="rp-cm-src rp-cm-co">{text(locale, "lässt sich zukaufen", "can be sourced")}</span> {text(locale, "als Komponente einbinden", "bring in as a component")}</span>
           <span><span className="rp-cm-src rp-cm-de">{text(locale, "kommt aufs Vorhaben an", "depends on the venture")}</span> {text(locale, "im Gespräch klären", "talk it through")}</span>
         </div>
+        <details className="rp-cm-how ws-details">
+          <summary>{text(locale, "Wie diese Übersicht entsteht", "How this overview comes about")}</summary>
         <p className="rp-cm-fine">
           {text(locale,
             "Der Gedanke, Teile eines Startups als fertige Komponenten einzubinden, geht auf Günter Faltin zurück (Kopf schlägt Kapital). Die Einordnung der einzelnen Bereiche ist unsere, redaktionell und je Bereich, nicht je Person.",
@@ -230,6 +232,7 @@ export function ComponentMatrix({
             "Die KI-Einstufung je Bereich ist eine redaktionelle Einschätzung (Fassung 1, Stand November 2026, noch nicht von Fachleuten geprüft). Sie ist ein Anlass zum Gespräch, kein Messwert und löst nie von selbst etwas aus.",
             "The AI rating per area is an editorial assessment (version 1, November 2026, not yet reviewed by experts). It is a prompt for a conversation, not a measurement, and never triggers anything by itself.")}
         </p>
+        </details>
         {typeHref ? (
           <nav className="rp-cm-types ws-no-print" aria-label={text(locale, "Art des Vorhabens", "Type of venture")}>
             <span className="rp-cm-types-label">{text(locale, "Art des Vorhabens", "Type of venture")}</span>
@@ -283,9 +286,22 @@ export function ComponentMatrix({
           {relevant.length > 0 && (
             <div>
               <h3 className="text-lg font-semibold text-slate-950">{text(locale, "Wer was mitbringt", "What each person brings")}</h3>
-              <div className="rp-cm-grid mt-3">
-                {families(relevant).map((row) => (
-                  <AreaBlock key={row.area.area_id} row={row} locale={locale} core={coreIds.has(row.area.area_id)} />
+              <div className="rp-cm-fams mt-3">
+                {familyGroups(relevant).map((group) => (
+                  <details key={group.id} className="rp-cm-fam" open={group.rows.some((row) => open.includes(row))}>
+                    <summary>
+                      <b>{familyName(group.id, locale)}</b>
+                      <span>
+                        {locale === "en" ? `${group.rows.length} ${group.rows.length === 1 ? "area" : "areas"}` : `${group.rows.length} ${group.rows.length === 1 ? "Bereich" : "Bereiche"}`}
+                        {group.rows.some((row) => open.includes(row)) ? text(locale, " · hier ist etwas offen", " · something is open here") : ""}
+                      </span>
+                    </summary>
+                    <div className="rp-cm-grid mt-3">
+                      {group.rows.map((row) => (
+                        <AreaBlock key={row.area.area_id} row={row} locale={locale} core={coreIds.has(row.area.area_id)} />
+                      ))}
+                    </div>
+                  </details>
                 ))}
               </div>
             </div>
@@ -296,9 +312,19 @@ export function ComponentMatrix({
               <summary className="cursor-pointer text-sm font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2">
                 {text(locale, "Weitere Bereiche mit Angaben", "More areas with entries")} ({further.length})
               </summary>
-              <div className="rp-cm-grid mt-4">
-                {families(further).map((row) => (
-                  <AreaBlock key={row.area.area_id} row={row} locale={locale} core={coreIds.has(row.area.area_id)} />
+              <div className="rp-cm-fams mt-4">
+                {familyGroups(further).map((group) => (
+                  <details key={group.id} className="rp-cm-fam">
+                    <summary>
+                      <b>{familyName(group.id, locale)}</b>
+                      <span>{locale === "en" ? `${group.rows.length} ${group.rows.length === 1 ? "area" : "areas"}` : `${group.rows.length} ${group.rows.length === 1 ? "Bereich" : "Bereiche"}`}</span>
+                    </summary>
+                    <div className="rp-cm-grid mt-3">
+                      {group.rows.map((row) => (
+                        <AreaBlock key={row.area.area_id} row={row} locale={locale} core={coreIds.has(row.area.area_id)} />
+                      ))}
+                    </div>
+                  </details>
                 ))}
               </div>
             </details>

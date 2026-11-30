@@ -1046,7 +1046,19 @@
       "open": "Alle Antworten ansehen →",
       "empty": "Noch keine Sicht auf ein Vorhaben beschrieben: Zeit, Geld, Entscheidungen, Ziele und Grenzen.",
       "cta": "Deine Sicht beschreiben",
-      "draft": "Entwurf – noch nicht abgegeben"
+      "draft": "Entwurf – noch nicht abgegeben",
+      "betaFacts": {
+        "C01": "pro Woche einplanbar",
+        "C02": "erwartest du von anderen",
+        "M03": "Kosten gedeckt, bevor ihr mehr investiert"
+      },
+      "betaChips": {
+        "Z01": "In drei Jahren: {text}",
+        "F02": "Externes Kapital: {text}",
+        "O01": "Rolle: {text}",
+        "M01": "Geld aus dem Vorhaben: {text}",
+        "M02": "Eigenes Geld, höchstens: {text}"
+      }
     },
     "direction": {
       "title": "Was dich antreibt",

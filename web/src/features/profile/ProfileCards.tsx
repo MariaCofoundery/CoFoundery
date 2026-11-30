@@ -37,7 +37,12 @@ export type ProfileCardsProps = {
   direction: DirectionStatement[];
   snapshot: VentureSnapshot;
   /** Die eigenen Antworten der Beta (die einzige Fassung seit 12.11.2026); hat Vorrang vor den früheren Antworten (`snapshot`, v1). */
-  ventureBeta: { state: "draft" | "submitted"; blocks: { key: string; title: string; lines: string[] }[] } | null;
+  ventureBeta: {
+    state: "draft" | "submitted";
+    blocks: { key: string; title: string; lines: string[] }[];
+    figures: { id: string; value: string; unit: string | null }[];
+    chips: { id: string; text: string }[];
+  } | null;
   ventureName: string | null;
   values: PersonValue[];
   valuesShared: boolean;
@@ -132,11 +137,9 @@ export async function ProfileCards(props: ProfileCardsProps) {
     const value = figure(id);
     return value ? [{ id, value, unit: unitOf(id) }] : [];
   });
-  // Beta: drei Blöcke vorn (Zeit, Geld, Zielbild), der Rest unter "mehr" - dieselbe Reihenfolge wie die eigene Zusammenfassung.
+  // Beta: Kacheln und Kurzsätze vorn, alle Blöcke als ganze Sätze unter "mehr" (dieselben Sätze wie die eigene Zusammenfassung).
   const betaBlocks = props.ventureBeta?.blocks ?? [];
-  const headKeys = ["time", "money", "vision"];
-  const betaHead = headKeys.flatMap((key) => betaBlocks.filter((block) => block.key === key));
-  const betaMore = betaBlocks.filter((block) => !headKeys.includes(block.key) || block.lines.length > 2);
+  const betaMore = betaBlocks;
   const limits = factOf(snapshot, "L01");
   const goals = factOf(snapshot, "S01_top");
   const vision = factOf(snapshot, "S04");
@@ -318,16 +321,25 @@ export async function ProfileCards(props: ProfileCardsProps) {
               <>
                 {props.ventureName ? <p className="pc-muted">{t("venture.about", { name: props.ventureName })}</p> : null}
                 {props.ventureBeta.state === "draft" ? <p className="pc-chip pc-line">{t("venture.draft")}</p> : null}
-                {betaHead.map((block) => (
-                  <div className="pc-blk" key={block.key}>
-                    <h4>{block.title}</h4>
-                    <ul>
-                      {block.lines.slice(0, 2).map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ul>
+                {props.ventureBeta.figures.length > 0 ? (
+                  <div className="pc-facts">
+                    {props.ventureBeta.figures.map((figure) => (
+                      <div className="pc-fact" key={figure.id}>
+                        <strong>{figure.unit ? `${figure.value} ${shortUnit(figure.unit)}` : figure.value}</strong>
+                        <span>{t(`venture.betaFacts.${figure.id}`)}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                ) : null}
+                {props.ventureBeta.chips.length > 0 ? (
+                  <ul className="pc-chips">
+                    {props.ventureBeta.chips.map((chip) => (
+                      <li className="pc-chip pc-line" key={chip.id}>
+                        {t(`venture.betaChips.${chip.id}`, { text: chip.text })}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </>
             ) : snapshot.status !== "none" && ventureFacts.length > 0 ? (
               <>

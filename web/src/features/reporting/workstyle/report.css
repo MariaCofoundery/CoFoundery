@@ -438,3 +438,16 @@
 .rp-cm-type:hover { border-color: var(--rp-c0); }
 .rp-cm-type-on { background: var(--rp-c0); border-color: var(--rp-c0); color: #fff; }
 @media print { .rp-cm-types { display: none; } }
+
+/* Faehigkeiten & Verantwortung: je Familie ein Aufklapper, die Herleitung ein eigener Aufklapper. */
+.rp-cm-fams { display: grid; gap: 10px; }
+.rp-cm-fam { border: 1px solid var(--rp-line, #e3e8f2); border-radius: 16px; background: #fff; padding: 4px 16px; }
+.rp-cm-fam > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; min-height: 48px; padding: 10px 0; cursor: pointer; list-style: none; }
+.rp-cm-fam > summary::-webkit-details-marker { display: none; }
+.rp-cm-fam > summary b { font-weight: 600; color: var(--rp-ink, #101a2a); }
+.rp-cm-fam > summary span { font-size: 13px; color: var(--rp-mut, #64748b); }
+.rp-cm-fam[open] > summary { border-bottom: 1px solid var(--rp-line, #e3e8f2); margin-bottom: 4px; }
+.rp-cm-fam > .rp-cm-grid { padding-bottom: 14px; }
+.rp-cm-how { margin-top: 10px; }
+.rp-cm-how > summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--rp-mut, #64748b); min-height: 36px; display: flex; align-items: center; }
+@media print { .rp-cm-fam, .rp-cm-how { display: block; } .rp-cm-fam > summary { pointer-events: none; } }

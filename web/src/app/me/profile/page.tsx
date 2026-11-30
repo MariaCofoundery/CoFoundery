@@ -21,7 +21,7 @@ import { ProfileArchive } from "@/features/profile/ProfileArchive";
 import { ProfilePdfChoice } from "@/features/reporting/ProfilePdfChoice";
 import { ProfileCards } from "@/features/profile/ProfileCards";
 import { loadBetaPageState } from "@/features/modules/ventureBeta/data";
-import { betaCardBlocks } from "@/features/modules/ventureBeta/cardBlocks";
+import { betaCardBlocks, betaCardFacts } from "@/features/modules/ventureBeta/cardBlocks";
 import { getOwnValues } from "@/features/values/valuesData";
 import { getShortProfile } from "@/features/strengths/shortProfileData";
 import { ProfileOverview, ProfileShareOverview, type OverviewWorkBar } from "@/features/reporting/ProfileOverview";
@@ -230,6 +230,7 @@ export default async function FounderProfilePage({
     ? {
         state: betaState?.submitted ? ("submitted" as const) : ("draft" as const),
         blocks: betaCardBlocks(betaRows, (key, values) => (tBeta as unknown as (k: string, v?: Record<string, string>) => string)(key, values), locale as AppLocale),
+        ...betaCardFacts(betaRows, locale as AppLocale),
       }
     : null;
   const fragebogenHref = aktuellesVorhaben

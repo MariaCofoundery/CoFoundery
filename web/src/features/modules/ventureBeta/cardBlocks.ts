@@ -33,3 +33,61 @@ export function betaCardBlocks(
     return lines.length > 0 ? [{ key: block.key, title: translate(`blocks.${block.key}.title`), lines }] : [];
   });
 }
+
+/**
+ * Die wichtigsten Angaben der Beta als Kacheln und Kurzsätze für die Karte "So willst du gründen": Zahlen und Beträge als Kachel, Wahlantworten
+ * als kurzer Satz (bei langen Beschriftungen bis zum Doppelpunkt). Dieselben eigenen Antworten wie die Blöcke, nichts verrechnet, kein Wert.
+ * Die privaten Betragsfelder (M01p, M02p) kommen nicht vor.
+ */
+export type BetaCardFigure = { id: string; value: string; unit: string | null };
+export type BetaCardChip = { id: string; text: string };
+
+const FIGURE_IDS = ["C01", "C02", "M03"] as const;
+const CHIP_IDS = ["Z01", "F02", "O01", "M01", "M02"] as const;
+
+export function betaCardFacts(rows: readonly Row[], locale: AppLocale): { figures: BetaCardFigure[]; chips: BetaCardChip[] } {
+  const ctx = answerContextFor(locale);
+  const parsed = (itemId: string) => {
+    const item = findBetaItem(itemId);
+    const row = rows.find((candidate) => candidate.block_id === itemId);
+    if (!item || !row) return null;
+    return { item, answer: parseAnswer({ value: row.value, missing_reason: row.missing_code }) };
+  };
+  const short = (text: string) => {
+    const head = text.split(":")[0]!.trim();
+    return head.length > 3 ? head : text;
+  };
+  const figures = FIGURE_IDS.flatMap((id) => {
+    const entry = parsed(id);
+    if (!entry) return [];
+    const { item, answer } = entry;
+    if (answer.kind === "number") {
+      const value = answer.to !== undefined && answer.to !== answer.number ? `${answer.number}–${answer.to}` : String(answer.number);
+      return [{ id, value, unit: answer.unit || null }];
+    }
+    if (answer.kind === "option") {
+      const text = answerText(item, answer, ctx);
+      return text ? [{ id, value: short(text), unit: null }] : [];
+    }
+    return [];
+  });
+  const chips = CHIP_IDS.flatMap((id) => {
+    const entry = parsed(id);
+    if (!entry) return [];
+    const { item, answer } = entry;
+    if (answer.kind === "options") {
+      const labels = answer.optionIds
+        .slice(0, 2)
+        .map((optionId) => item.options.find((option) => option.optionId === optionId)?.label)
+        .filter((label): label is string => Boolean(label))
+        .map((label) => short(ctx.show(label)));
+      return labels.length ? [{ id, text: labels.join(" · ") }] : [];
+    }
+    if (answer.kind === "option") {
+      const text = answerText(item, answer, ctx);
+      return text ? [{ id, text: short(text) }] : [];
+    }
+    return [];
+  });
+  return { figures, chips };
+}
