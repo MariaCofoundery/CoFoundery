@@ -227,12 +227,12 @@
     "back": "Zurück"
   },
   "levels": {
-    "label": "Erfahrung",
     "1": "Keine praktische Erfahrung",
     "2": "Mit Unterstützung ausprobiert",
     "3": "Selbstständig angewandt",
     "4": "Wiederholt angewandt",
     "5": "Auch in schwierigen Situationen angewandt, kann andere unterstützen",
+    "label": "Erfahrung",
     "unset": "Noch nicht eingestuft"
   },
   "ownershipWishes": {
@@ -946,9 +946,9 @@
     "sub": {
       "identity": "Angaben & Foto",
       "resources": "Ressourcen",
-      "capability": "Können",
+      "capability": "Fähigkeiten",
       "strengths": "Stärken",
-      "direction": "Richtung"
+      "direction": "Antrieb"
     }
   },
   "areaHints": {

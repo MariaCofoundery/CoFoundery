@@ -1,5 +1,5 @@
 {
-  "backToProfile": "Back to “How you want to found”",
+  "backToProfile": "Back to “How you want to build”",
   "eyebrow": "How you want to build",
   "title": "How do you want to build this venture?",
   "intro": "19 short questions about how you want to build this specific venture. The point is to make expectations visible – not to answer right or wrong.",
@@ -67,18 +67,18 @@
     "submitPending": "Submitting …",
     "submitHint": "When all questions are answered you can submit. “I haven't decided yet” is a valid answer.",
     "submitDoesNotShare": "Submitting shares nothing: afterwards your answers are visible only to you at first.",
-    "privateBadge": "Only for you – never appears in the team comparison",
+    "privateBadge": "Only for you – never appears in the venture comparison",
     "errors": {
       "incomplete": "A question is still open.",
       "generic": "That could not be submitted. Your answers are saved – please try again shortly."
     },
-    "privacyNote": "Only for you. Submitting shares nothing. Only afterwards you decide whether your team may see this run in the comparison. Amounts you optionally enter here never appear in the team comparison."
+    "privacyNote": "Only for you. Submitting shares nothing. Only afterwards you decide whether your team may see this run in the comparison. Amounts you optionally enter here never appear in the venture comparison."
   },
   "result": {
     "title": "Your summary",
     "intro": "This is how you said you want to build this venture – briefly summarised. It is a basis for conversation, not an assessment.",
     "submittedOn": "Submitted on {date}",
-    "private": "Visible to you – in the team comparison only if you share it.",
+    "private": "Visible to you – in the venture comparison only if you share it.",
     "update": "Look at it again",
     "updateHint": "Your last submission stays valid until you submit and share a new version.",
     "draftText": "A new run is in progress. Your last submission stays valid until you submit the new one.",
@@ -109,28 +109,28 @@
     "N01": "You want to hear about changes elsewhere: {answer}"
   },
   "share": {
-    "title": "Team comparison",
+    "title": "Venture comparison",
     "private": "Only you",
-    "shared": "Shared for the team comparison",
+    "shared": "Shared for the venture comparison",
     "explainTitle": "Before you share",
     "explain": {
       "p1": "Your shared run can only appear in the joint comparison once all current team members have also submitted and shared their run.",
-      "p2": "Until then nobody sees your answers in the team comparison.",
+      "p2": "Until then nobody sees your answers in the venture comparison.",
       "p3": "You can withdraw the sharing at any time.",
-      "p4": "Sharing applies to this run only. If you answer again later, you decide again. Amount fields “only for you” never appear in the team comparison."
+      "p4": "Sharing applies to this run only. If you answer again later, you decide again. Amount fields “only for you” never appear in the venture comparison."
     },
-    "action": "Share for the team comparison",
+    "action": "Share for the venture comparison",
     "actionPending": "Sharing …",
     "revokeSummary": "Withdraw sharing",
     "revokeConfirm": "If you withdraw the sharing, the joint comparison may temporarily disappear for the team. Your own answers stay visible to you.",
     "revokeAction": "Yes, withdraw sharing",
     "revokePending": "Withdrawing …",
-    "on": "You have shared this run for the team comparison.",
+    "on": "You have shared this run for the venture comparison.",
     "off": "Sharing is withdrawn. Your run is private again.",
     "missing": "Some requirements for the joint comparison are still missing.",
     "ready": "The joint comparison is ready.",
     "openCompare": "View the joint comparison",
-    "olderActive": "An earlier version of yours is still shared for the team comparison. This newer version is only yours until you explicitly share it."
+    "olderActive": "An earlier version of yours is still shared for the venture comparison. This newer version is only yours until you explicitly share it."
   },
   "team": {
     "title": "Your venture",
@@ -141,7 +141,7 @@
     "shared": "You have shared your run.",
     "start": "Answer the questions",
     "continue": "Continue",
-    "share": "Share for team comparison",
+    "share": "Share for the venture comparison",
     "manage": "Manage sharing",
     "view": "View the joint comparison"
   },
@@ -149,7 +149,7 @@
     "back": "Back to the team",
     "eyebrow": "Venture comparison",
     "title": "How you want to build this venture",
-    "intro": "This is how all current members said they want to build this venture. Differences are conversation starters; agreement is not an assessment. All current members see the same report.",
+    "intro": "This is how all current members said they want to build this venture. Differences are starting points for a conversation.",
     "notReadyTitle": "Your venture comparison is still waiting",
     "notReady": "Some requirements for the joint comparison are still missing.",
     "yourPart": "Your part: ",
@@ -236,14 +236,14 @@
     },
     "map": {
       "title": "Where you stand",
-      "lead": "Each dot is a question – for orientation only, without assessment. It shows where a conversation is worthwhile.",
+      "lead": "Each dot is a question. It shows where a conversation is worthwhile.",
       "agreed": "agreed",
       "different": "different, nothing to do",
       "talk": "conversation or agreement worthwhile"
     },
     "next": {
       "title": "Next",
-      "lead": "The comparison becomes an agreement. Start where you saw “please agree”.",
+      "lead": "An agreement only exists once you make it in Founder Setup. Start with the points marked “Please agree”.",
       "exampleNote": "In your real report, these lead straight into your Founder Setup.",
       "setup": {
         "title": "Founder Setup",

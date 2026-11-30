@@ -61,8 +61,12 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mÃ¶gt, dann eingeklappt Ã
   for (const card of ['aria-labelledby="test-project-title"', 'aria-labelledby="team-check-in-title"']) {
     assert.ok(at(card) > everyday && at(card) < extras, `${card} steht nicht im Alltag`);
   }
-  // Ergaenzungen als kleine Karten.
-  for (const card of ["<TeamStrengthsCard", "<TradeoffsTeamCard", "<BetaTeamCard", 'aria-labelledby="team-roles-title"', 'aria-labelledby="team-financing-title"', "<FounderLibraryHomebaseCard", 'aria-labelledby="team-program-title"']) {
+  // Ergaenzungen als kleine Karten. Seit der Durchsicht 30.11.2026 ohne Werte, Staerken, Faehigkeiten und Vorhaben - die stehen oben in
+  // "Wir auf einen Blick" und hier nicht ein zweites Mal.
+  for (const gone of ["<TeamStrengthsCard", "<BetaTeamCard", 'aria-labelledby="team-roles-title"', 'aria-labelledby="team-values-title"']) {
+    assert.ok(!page.includes(gone), `${gone} steht doppelt auf der Seite`);
+  }
+  for (const card of ["<TradeoffsTeamCard", 'aria-labelledby="team-financing-title"', "<FounderLibraryHomebaseCard", 'aria-labelledby="team-ai-start-title"', 'aria-labelledby="team-program-title"']) {
     assert.ok(at(card) > extras && at(card) < deepen, `${card} steht nicht unter Wenn ihr mÃ¶gt`);
   }
   // Die Uebungen zu zweit sind eingeklappt und stehen nach den Ergaenzungen.
@@ -77,9 +81,8 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mÃ¶gt, dann eingeklappt Ã
   assert.match(source("src/features/teams/TeamOverview.tsx"), /export function teamFocus\(journey: TeamJourneyState\)/);
   // SEIT 30.11.2026 gibt es kein "Euer Weg" mehr: Kopf mit naechstem Schritt und die drei Grundlagen tragen dieselbe Auskunft einmal.
   assert.doesNotMatch(source("src/features/teams/TeamOverview.tsx"), /team-journey-title|stations\.map/);
-  // Wenn ihr moegt: drei Vorschlaege vorn, der Rest in einem Aufklapper.
-  assert.match(page, /id="team-more-helps"/);
-  assert.ok(page.indexOf('aria-labelledby="team-roles-title"') < page.indexOf('id="team-more-helps"'), "die drei Vorschlaege stehen nicht vor dem Aufklapper");
+  // Wenn ihr moegt: seit 30.11.2026 nur noch fuenf kleine Karten, ohne Aufklapper.
+  assert.doesNotMatch(page, /id="team-more-helps"/);
 
   const overview = source("src/features/teams/TeamOverview.tsx");
   for (const entry of ["/me/profile/workstyle", "ventureHref(teamId, journey.venture)", "/workstyle`", "/setup`"]) {

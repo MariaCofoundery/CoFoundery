@@ -67,18 +67,18 @@
     "submitPending": "Wird abgegeben …",
     "submitHint": "Wenn alle Fragen beantwortet sind, kannst du abgeben. „Habe ich noch nicht entschieden“ ist eine gültige Antwort.",
     "submitDoesNotShare": "Abgeben teilt nichts: Danach sind deine Antworten zunächst nur für dich sichtbar.",
-    "privateBadge": "Nur für dich – erscheint nie im Teamvergleich",
+    "privateBadge": "Nur für dich – erscheint nie im Vorhaben-Vergleich",
     "errors": {
       "incomplete": "Eine Frage ist noch offen.",
       "generic": "Das konnte nicht abgegeben werden. Deine Antworten sind gespeichert – versuch es gleich noch einmal."
     },
-    "privacyNote": "Nur für dich. Beim Abgeben wird nichts geteilt. Erst danach entscheidest du, ob dein Team diesen Durchlauf im Vergleich sehen darf. Beträge, die du hier optional einträgst, erscheinen nie im Teamvergleich."
+    "privacyNote": "Nur für dich. Beim Abgeben wird nichts geteilt. Erst danach entscheidest du, ob dein Team diesen Durchlauf im Vergleich sehen darf. Beträge, die du hier optional einträgst, erscheinen nie im Vorhaben-Vergleich."
   },
   "result": {
     "title": "Deine Zusammenfassung",
     "intro": "So hast du angegeben, wie du dieses Vorhaben aufbauen möchtest – kurz zusammengefasst. Es sind Gesprächsgrundlagen, keine Bewertung.",
     "submittedOn": "Abgegeben am {date}",
-    "private": "Sichtbar für dich – im Teamvergleich nur, wenn du es freigibst.",
+    "private": "Sichtbar für dich – im Vorhaben-Vergleich nur, wenn du es freigibst.",
     "update": "Noch einmal ansehen",
     "updateHint": "Deine letzte Abgabe bleibt gültig, bis du eine neue Fassung abgibst und freigibst.",
     "draftText": "Ein neuer Durchlauf läuft. Deine letzte Abgabe bleibt gültig, bis du die neue abgibst.",
@@ -109,28 +109,28 @@
     "N01": "Von Änderungen anderswo möchtest du erfahren: {answer}"
   },
   "share": {
-    "title": "Teamvergleich",
+    "title": "Vorhaben-Vergleich",
     "private": "Nur für dich",
-    "shared": "Für den Teamvergleich freigegeben",
+    "shared": "Für den Vorhaben-Vergleich freigegeben",
     "explainTitle": "Bevor du freigibst",
     "explain": {
       "p1": "Dein freigegebener Durchlauf kann erst im gemeinsamen Vergleich erscheinen, wenn alle aktuellen Teammitglieder ihren Durchlauf ebenfalls abgegeben und freigegeben haben.",
-      "p2": "Vorher sieht niemand deine Antworten im Teamvergleich.",
+      "p2": "Vorher sieht niemand deine Antworten im Vorhaben-Vergleich.",
       "p3": "Du kannst die Freigabe jederzeit zurücknehmen.",
-      "p4": "Die Freigabe gilt nur für diesen Durchlauf. Wenn du später neu antwortest, entscheidest du neu. Betragsfelder „nur für dich“ erscheinen nie im Teamvergleich."
+      "p4": "Die Freigabe gilt nur für diesen Durchlauf. Wenn du später neu antwortest, entscheidest du neu. Betragsfelder „nur für dich“ erscheinen nie im Vorhaben-Vergleich."
     },
-    "action": "Für den Teamvergleich freigeben",
+    "action": "Für den Vorhaben-Vergleich freigeben",
     "actionPending": "Wird freigegeben …",
     "revokeSummary": "Freigabe zurücknehmen",
     "revokeConfirm": "Wenn du die Freigabe zurücknimmst, kann der gemeinsame Vergleich für das Team vorübergehend nicht mehr angezeigt werden. Deine eigenen Antworten bleiben für dich sichtbar.",
     "revokeAction": "Ja, Freigabe zurücknehmen",
     "revokePending": "Wird zurückgenommen …",
-    "on": "Du hast diesen Durchlauf für den Teamvergleich freigegeben.",
+    "on": "Du hast diesen Durchlauf für den Vorhaben-Vergleich freigegeben.",
     "off": "Die Freigabe ist zurückgenommen. Dein Durchlauf ist wieder nur für dich.",
     "missing": "Für den gemeinsamen Vergleich fehlen noch Voraussetzungen.",
     "ready": "Der gemeinsame Vergleich ist bereit.",
     "openCompare": "Gemeinsamen Vergleich ansehen",
-    "olderActive": "Eine frühere Fassung von dir ist weiterhin für den Teamvergleich freigegeben. Diese neuere Fassung ist nur für dich, bis du sie ausdrücklich freigibst."
+    "olderActive": "Eine frühere Fassung von dir ist weiterhin für den Vorhaben-Vergleich freigegeben. Diese neuere Fassung ist nur für dich, bis du sie ausdrücklich freigibst."
   },
   "team": {
     "title": "Euer Vorhaben",
@@ -141,7 +141,7 @@
     "shared": "Du hast deinen Durchlauf freigegeben.",
     "start": "Fragen beantworten",
     "continue": "Weitermachen",
-    "share": "Für Teamvergleich freigeben",
+    "share": "Für den Vorhaben-Vergleich freigeben",
     "manage": "Freigabe verwalten",
     "view": "Gemeinsamen Vergleich ansehen"
   },
@@ -149,7 +149,7 @@
     "back": "Zurück zum Team",
     "eyebrow": "Vorhaben-Vergleich",
     "title": "Wie ihr dieses Vorhaben aufbauen wollt",
-    "intro": "So haben alle aktuellen Mitglieder angegeben, wie sie dieses Vorhaben aufbauen möchten. Unterschiede sind Gesprächsanlässe, Übereinstimmung ist keine Bewertung. Alle aktuellen Mitglieder sehen denselben Bericht.",
+    "intro": "So haben alle aktuellen Mitglieder angegeben, wie sie dieses Vorhaben aufbauen möchten. Unterschiede sind Anlässe für ein Gespräch.",
     "notReadyTitle": "Euer Vorhaben-Vergleich wartet noch",
     "notReady": "Für den gemeinsamen Vergleich fehlen noch Voraussetzungen.",
     "yourPart": "Dein Teil: ",
@@ -236,14 +236,14 @@
     },
     "map": {
       "title": "Wo ihr steht",
-      "lead": "Jeder Punkt ist eine Frage – nur zur Orientierung, ohne Bewertung. Er zeigt, wo ein Gespräch lohnt.",
+      "lead": "Jeder Punkt ist eine Frage. Er zeigt, wo sich ein Gespräch lohnt.",
       "agreed": "einig",
       "different": "unterschiedlich, kein Handlungsbedarf",
       "talk": "Gespräch oder Abstimmung lohnt"
     },
     "next": {
       "title": "Als Nächstes",
-      "lead": "Aus dem Vergleich wird eine Verabredung. Starte dort, wo ihr „abstimmen“ gesehen habt.",
+      "lead": "Eine Vereinbarung entsteht erst im Founder Setup. Fangt bei den Punkten an, die mit „Bitte abstimmen“ markiert sind.",
       "exampleNote": "Im echten Bericht führen diese Wege direkt in euer Founder Setup.",
       "setup": {
         "title": "Founder Setup",

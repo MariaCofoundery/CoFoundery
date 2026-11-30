@@ -115,9 +115,7 @@
       },
       "extras": {
         "title": "If you like",
-        "text": "Additions. They help with particular questions; you don't have to do them.",
-        "moreSummary": "More deep dives and helpers",
-        "moreHint": "Values & trade-offs, venture, financing, Founder Library, AI start, program"
+        "text": "Additions. They help with particular questions; you don't have to do them."
       }
     },
     "header": {
@@ -211,11 +209,6 @@
       }
     },
     "extras": {
-      "roles": {
-        "title": "Skills & responsibility",
-        "text": "Who in the team can do what and wants to own what.",
-        "open": "View"
-      },
       "program": {
         "title": "Program",
         "text": "Enter a program code or see which program you are in and who reads along.",
@@ -225,17 +218,12 @@
         "title": "How to start AI-native",
         "text": "Eight questions for the start, your tools and workflows: who does what, what runs by itself.",
         "open": "Open the checklist"
-      },
-      "values": {
-        "title": "Your values",
-        "text": "What matters to each of you, side by side – without rating, with questions for conversation.",
-        "open": "View values"
       }
     },
     "shareDetails": "Team sharing",
     "glance": {
       "title": "We at a glance",
-      "text": "The most important of everything you have shared. Each card shows its essentials; the details open up.",
+      "text": "Everything you have shared, in short. Open any card for the details.",
       "unnamed": "Unnamed"
     }
   },
@@ -247,7 +235,7 @@
     "alignment": "Earlier results",
     "roles": "Skills & responsibility",
     "venture": "Your venture",
-    "tradeoffs": "Values & trade-offs",
+    "tradeoffs": "Trade-offs",
     "workstyle": "Working together",
     "strengths": "Strengths & drive",
     "checkin": "Check-in",
@@ -1206,8 +1194,8 @@
     "tabsLabel": "Views of the team comparison",
     "tabs": {
       "venture": "Venture",
-      "workstyle": "Working style",
-      "tradeoffs": "Values & trade-offs",
+      "workstyle": "Working together",
+      "tradeoffs": "Trade-offs",
       "setup": "Founder Setup"
     },
     "intro": {
@@ -1235,7 +1223,6 @@
     "strengths": "Strengths",
     "direction": "Drive",
     "noneYet": "Nothing confirmed yet.",
-    "cardText": "What each person shares, side by side.",
     "cardCta": "View"
   },
   "departure": {

@@ -168,7 +168,7 @@ test("das Gespräch läuft auch ohne Modell, und die Seite sagt es", () => {
     // trotzdem offen steht: selbst aufschreiben.
     assert.match(
       done.withoutAi,
-      /Meine Richtung|My direction/,
+      /Mein Antrieb|My drive/, // seit 30.11.2026 heisst die Ueberschrift "Mein Antrieb"
       `${locale}: der Satz nennt den Weg ohne Modell nicht`
     );
   }

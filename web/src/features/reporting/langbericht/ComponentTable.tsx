@@ -203,7 +203,7 @@ export function ComponentTable({
       )}
 
       <div className="lb-callout">
-        <b>{text(locale, "So liest du die Tabelle", "How to read the table")}</b>
+        <b>{text(locale, "So lest ihr die Tabelle", "How to read the table")}</b>
         {text(
           locale,
           "Die Punkte zeigen die eigene Erfahrung nach Selbstauskunft, das ◆ steht bei jedem, der den Bereich verantworten möchte. Erfahrung, Wunsch und Einordnung sind drei getrennte Angaben. Die Lage steht in Worten und entsteht nur aus den Angaben eures Teams, ohne Gesamtnote. Klappt eine Zeile auf, seht ihr mögliche Wege. Wer einen Bereich zukauft, verantwortet ihn trotzdem: Das Team bleibt für Qualität und Auswahl zuständig. Vereinbart wird im Founder Setup.",

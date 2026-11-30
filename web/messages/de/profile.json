@@ -220,11 +220,6 @@
       "answered": "{answered} von {of} Fragen beantwortet",
       "detailsSummary": "Deine Antworten"
     },
-    "missingWorkProfile": {
-      "title": "Du hast dein Founder-Arbeitsprofil noch nicht ausgefüllt.",
-      "text": "Sechzehn Fragen dazu, wie du entscheidest, erprobst und Unterschiede ansprichst. Keine Punktzahl — am Ende stehen deine Antworten, und die kannst du jederzeit ändern.",
-      "cta": "Wie du arbeitest starten"
-    },
     "legacyReport": {
       "title": "Deine frühere Auswertung",
       "dated": "Stand: {date}",
@@ -245,7 +240,7 @@
       "intro": "Aus dem Richtungs-Gespräch — nur das, was du selbst bestätigt hast. Die Geschichten dahinter bleiben bei dir."
     },
     "missingDirection": {
-      "title": "Deine Richtung fehlt noch",
+      "title": "Dein Antrieb fehlt noch",
       "text": "Sechs Fragen nach echten Situationen zeigen, welche Themen und Veränderungen dich immer wieder anziehen. Das ist der Teil, den ein Lebenslauf nicht hergibt.",
       "cta": "Gespräch beginnen"
     },
@@ -282,7 +277,7 @@
       "three": "Teil III",
       "oneTitle": "Wie du arbeitest",
       "twoTitle": "Was du mitbringst",
-      "threeTitle": "Wohin du willst"
+      "threeTitle": "Was dich antreibt"
     },
     "sections": {
       "step": "Abschnitt {index}",
@@ -418,19 +413,19 @@
     "edit": "Bearbeiten",
     "print": {
       "chooseTitle": "PDF erstellen",
-      "badgeShort": "Kurzprofil",
-      "badgeFull": "Ausführliches Profil",
+      "badgeShort": "Kurzfassung",
+      "badgeFull": "Ausführliche Fassung",
       "shortText": "Kompakte Übersicht für ein erstes Gespräch oder zum Weitergeben.",
       "fullText": "Dein vollständigeres Founder-Dossier für Accelerator, Advisor oder vertiefte Gespräche.",
       "back": "← Zurück zu „Das bist du“",
       "cta": "Drucken oder als PDF sichern",
-      "switchToShort": "Stattdessen das Kurzprofil",
-      "switchToFull": "Stattdessen das ausführliche Profil",
-      "privacy": "Das ausführliche Profil enthält mehr persönliche Angaben zu deiner Arbeitsweise, deinen Fähigkeiten und deinen Zielen. Prüfe vor dem Weitergeben, ob du diese Inhalte mit der anderen Person oder Organisation teilen möchtest.",
+      "switchToShort": "Stattdessen die Kurzfassung",
+      "switchToFull": "Stattdessen die ausführliche Fassung",
+      "privacy": "Die ausführliche Fassung enthält mehr persönliche Angaben zu deiner Arbeitsweise, deinen Fähigkeiten und deinen Zielen. Prüfe vor dem Weitergeben, ob du diese Inhalte mit der anderen Person oder Organisation teilen möchtest.",
       "legacyLabel": "Frühere Auswertung mit aufnehmen",
       "legacyApply": "Übernehmen",
       "workAnswers": "Deine Antworten",
-      "more": "{count, plural, =1 {Ein weiterer Eintrag steht im ausführlichen Profil} other {# weitere Einträge stehen im ausführlichen Profil}}.",
+      "more": "{count, plural, =1 {Ein weiterer Eintrag steht in der ausführlichen Fassung} other {# weitere Einträge stehen in der ausführlichen Fassung}}.",
       "footer": "Erstellt mit {brand} · {date}",
       "archiveNote": "Frühere Auswertung aus einer älteren Fassung – nur zum Nachlesen und nicht Teil dieses Profils. Vollständig druckst du sie mit „Frühere Auswertung mit aufnehmen“."
     },
@@ -477,7 +472,7 @@
         "cta": "Gespräch starten"
       },
       "direction": {
-        "title": "Wohin du willst",
+        "title": "Was dich antreibt",
         "empty": "Hier stehen die Themen und die Wirkung, die dir wichtig sind – in deinen Worten.",
         "cta": "Ergänzen"
       }
@@ -1071,7 +1066,7 @@
       "title": "Was dich antreibt",
       "more": "Alle {count, plural, =1 {Aussage} other {# Aussagen}}",
       "empty": "Hier stehen die Themen und die Wirkung, die dir wichtig sind, in deinen Worten.",
-      "cta": "Richtung festhalten"
+      "cta": "Antrieb festhalten"
     },
     "values": {
       "title": "Was dir wichtig ist",

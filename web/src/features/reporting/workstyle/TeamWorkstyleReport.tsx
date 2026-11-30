@@ -75,7 +75,7 @@ export function TeamWorkstyleReport({
   // --- Weitere Gespraechsanlaesse: Verantwortung und Vorhaben, feste Reihenfolge, keine Rangliste ---
   const otherCards: ConversationCard[] = [
     ...openResponsibilityRows(team.people, team.taxonomy.areas).slice(0, 2).map((row) => ({
-      label: reportText(locale, "Verantwortung", "Responsibilities"),
+      label: reportText(locale, "Fähigkeiten & Verantwortung", "Skills & responsibility"),
       question: row.states.includes("OPEN_INTERNAL")
         ? locale === "en" ? `No one has indicated that they want responsibility for ${areaName(row.area.area_id, locale)} yet. Who will take it on, or will we use external support?` : `Für ${areaName(row.area.area_id, locale)} möchte bisher niemand Verantwortung übernehmen. Wer kümmert sich – oder lösen wir es extern?`
         : locale === "en" ? `Several people would like to take responsibility for ${areaName(row.area.area_id, locale)}. Who will take responsibility, and who will support them?` : `Für ${areaName(row.area.area_id, locale)} möchten mehrere Verantwortung übernehmen. Wer verantwortet es, und wer unterstützt?`,
@@ -171,7 +171,7 @@ export function TeamWorkstyleReport({
           },
           {
             id: "verantwortung",
-            label: reportText(locale, "Verantwortung", "Responsibilities"),
+            label: reportText(locale, "Fähigkeiten & Verantwortung", "Skills & responsibility"),
             children: (
               <>
       <ComponentMatrix locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} />

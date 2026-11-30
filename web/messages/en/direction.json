@@ -1,5 +1,5 @@
 {
-  "eyebrow": "Direction",
+  "eyebrow": "Drive",
   "title": "What keeps pulling you in",
   "text": "Six questions about real situations. Not “what is your why” — but what you worked on, what annoys you and what you changed. What repeats in those stories is the direction.",
   "start": "Start the conversation",
@@ -120,7 +120,7 @@
     }
   },
   "statements": {
-    "title": "My direction",
+    "title": "My drive",
     "text": "What you keep here belongs to you — in your words. It is visible only to you, and no number comes out of it.",
     "empty": "Nothing kept yet. Write down what struck you while reading your answers.",
     "addTitle": "Keep something",
@@ -182,7 +182,7 @@
     "text": "{count} of {total} questions answered. What happens next is your call.",
     "withAi": "Optional: you can have your answers read by an AI model. One click reads all the answers you've given. The model runs on a Made2Found machine — not an outside service. Out come proposals with the passage they rely on; they may be wrong or incomplete. The model doesn't rate or decide anything, and none of it counts until you confirm it. It works just as well without AI: you write down yourself what stands out to you.",
     "askAll": "Have the answers read",
-    "withoutAi": "No model is reading along right now — that is fine. Under “My direction” you write down yourself what strikes you when reading your answers. That is the result; the model only turns it into proposals.",
+    "withoutAi": "No model is reading along right now — that is fine. Under “My drive” you write down yourself what strikes you when reading your answers. That is the result; the model only turns it into proposals.",
     "readWithoutAi": "Look through the answers",
     "withoutAiOffer": "Without a model you can still have the answers looked through: we find the passages where you said yourself what mattered to you and put them in front of you, word for word. That is not an interpretation — and you still have to check it."
   },

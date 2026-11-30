@@ -158,7 +158,7 @@ test("Teamreport: fuenf Gruppen, Gespraechsanlaesse zuerst, needs_clarification 
 });
 
 test("private Felder (GR01P/GR02P) erreichen nie den Team-Pfad, den Report oder den Vergleich", () => {
-  for (const file of [join(BETA, "compare.ts"), join(BETA, "teamData.ts"), join(BETA, "compareConfig.ts"), join(UI, "BetaTeamReport.tsx"), join(UI, "BetaTeamCard.tsx")]) {
+  for (const file of [join(BETA, "compare.ts"), join(BETA, "teamData.ts"), join(BETA, "compareConfig.ts"), join(UI, "BetaTeamReport.tsx"), join("src", "features", "teams", "TeamGlance.tsx")]) {
     assert.doesNotMatch(code(file), /M01p|M02p|BETA_PRIVATE_BLOCK_IDS|isBetaPrivateBlock/, file);
   }
   // Der Team-Report kennt nur die 19 Core-Items: die Engine iteriert ueber `betaCoreItems()`.
@@ -175,11 +175,10 @@ test("Profil und Team: keine eigene Probelauf-Karte im Profil (einzige Fassung s
   assert.doesNotMatch(profile, /BetaProfileCard/);
   assert.ok(profile.indexOf('anchorModuleId="venture_core"') > 0, "Vertiefungen bleiben");
   assert.doesNotMatch(profile, /isVentureBetaEnabled/);
-  // Die Team-Seite: eigene Karte, keine neue Hauptnavigation.
-  const team = code(join("src", "app", "(product)", "teams", "[teamId]", "page.tsx"));
-  assert.match(team, /<BetaTeamCard client=\{supabase\}/);
+  // Die Team-Seite: seit 30.11.2026 der Einstieg ueber die Vorhaben-Karte in "Wir auf einen Blick" (keine eigene Extra-Karte mehr).
+  assert.match(code(join("src", "features", "teams", "TeamGlance.tsx")), /\/founder-alignment\/vorhaben\/beta\?venture=/);
   // Advisor: nirgends in der Beta.
-  for (const file of [join(BETA, "actions.ts"), join(BETA, "shareActions.ts"), join(BETA, "teamData.ts"), join(UI, "BetaTeamReport.tsx"), join(UI, "BetaTeamCard.tsx"), PAGE]) {
+  for (const file of [join(BETA, "actions.ts"), join(BETA, "shareActions.ts"), join(BETA, "teamData.ts"), join(UI, "BetaTeamReport.tsx"), PAGE]) {
     assert.doesNotMatch(code(file), /advisor|discovery|connect|network/i, file);
   }
   // v1 bleibt unveraendert: kein Beta-Code in den v1-Dateien.

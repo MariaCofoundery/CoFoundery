@@ -83,7 +83,7 @@ export function TeamGlance({
           <div className="pc-in">
             <div className="pc-head">
               <span className="pc-ico">{ICONS.together}</span>
-              <h3 id="blick-zusammenspiel-titel">{r("Euer Zusammenspiel", "Your working together")}</h3>
+              <h3 id="blick-zusammenspiel-titel">{r("Euer Zusammenspiel", "How you work together")}</h3>
             </div>
             {data.workstyle.state === "ready" ? (
               <ul className="pc-chips">
@@ -95,7 +95,7 @@ export function TeamGlance({
               </ul>
             ) : data.workstyle.state === "waiting" ? (
               <>
-                <p className="pc-muted">{r("Der Vergleich erscheint, sobald alle ihre Arbeitsweise mit dem Team geteilt haben.", "The comparison appears once everyone has shared their workstyle with the team.")}</p>
+                <p className="pc-muted">{r("Der Vergleich erscheint, sobald alle ihre Arbeitsweise mit dem Team geteilt haben.", "The comparison appears once everyone has shared their work style with the team.")}</p>
                 <ul className="pc-chips">
                   {data.workstyle.members.map((member) => (
                     <li key={`${member.name}-${member.isViewer}`} className={`pc-chip ${member.shared ? "" : "pc-line"}`}>
@@ -109,7 +109,7 @@ export function TeamGlance({
             )}
           </div>
           {data.workstyle.state === "ready" ? (
-            <More label={r("Was jeder Bereich heißt", "What each area means")}>
+            <More label={r("Was das bei euch heißt", "What this looks like for you")}>
               {data.workstyle.areas.map((area) => (
                 <div key={area.key}>
                   <h4>{area.name}</h4>
@@ -121,7 +121,7 @@ export function TeamGlance({
           <div className="pc-foot">
             <span className="pc-muted">{r("Nur, was alle geteilt haben.", "Only what everyone has shared.")}</span>
             <Link href={data.workstyle.state === "waiting" && !data.workstyle.viewerShared ? nextHref : `${base}/workstyle`}>
-              {data.workstyle.state === "ready" ? r("Bericht lesen →", "Read the report →") : data.workstyle.state === "waiting" && !data.workstyle.viewerShared ? r("Meine Arbeitsweise teilen →", "Share my workstyle →") : r("Zum Bericht →", "To the report →")}
+              {data.workstyle.state === "ready" ? r("Bericht lesen →", "Read the report →") : data.workstyle.state === "waiting" && !data.workstyle.viewerShared ? r("Meine Arbeitsweise teilen →", "Share my work style →") : r("Zum Bericht →", "To the report →")}
             </Link>
           </div>
         </article>
@@ -146,7 +146,7 @@ export function TeamGlance({
                     <ul className="pc-chips">
                       {data.capability.open.map((area) => (
                         <li key={area.areaId} className="pc-chip">
-                          {area.name} · <b>{area.several ? r("mehrere möchten", "several would like to") : r("niemand bisher", "nobody yet")}</b>
+                          {area.name} · <b>{area.several ? r("mehrere möchten das übernehmen", "several want to own it") : r("niemand bisher", "nobody yet")}</b>
                         </li>
                       ))}
                     </ul>
@@ -163,7 +163,7 @@ export function TeamGlance({
           </div>
           <div className="pc-foot">
             <span />
-            <Link href={`${base}/roles`}>{r("Aufstellung ansehen →", "See the line-up →")}</Link>
+            <Link href={`${base}/roles`}>{r("Ansehen →", "View →")}</Link>
           </div>
         </article>
 
@@ -202,8 +202,9 @@ export function TeamGlance({
           </div>
           <div className="pc-foot">
             <span className="pc-muted">{r("Eure Wünsche und Erwartungen, keine Vereinbarung.", "Your wishes and expectations, not an agreement.")}</span>
-            <Link href={`${base}/vorhaben-beta`}>
-              {data.venture.state === "waiting" && data.venture.own !== "completed" ? r("Meine Angaben machen →", "Enter my answers →") : data.venture.state === "waiting" && !data.venture.ownShared ? r("Mit dem Team teilen →", "Share with the team →") : r("Zum Vergleich →", "To the comparison →")}
+            {/* Durchsicht 30.11.2026: Seit die Extra-Karte entfallen ist, ist das hier der Einstieg - direkt in die Fragen bzw. zur Freigabe, ohne Umweg. */}
+            <Link href={data.venture.state === "waiting" && (data.venture.own !== "completed" || !data.venture.ownShared) ? `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(teamId)}${data.venture.own === "completed" ? "#teilen" : ""}` : `${base}/vorhaben-beta`}>
+              {data.venture.state === "waiting" && data.venture.own !== "completed" ? r("Meine Angaben machen →", "Enter my answers →") : data.venture.state === "waiting" && !data.venture.ownShared ? r("Für den Vergleich freigeben →", "Share for the comparison →") : r("Zum Vergleich →", "To the comparison →")}
             </Link>
           </div>
         </article>

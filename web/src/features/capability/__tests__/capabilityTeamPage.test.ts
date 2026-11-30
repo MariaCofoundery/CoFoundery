@@ -216,9 +216,9 @@ test("die Seite ist nur fuer Mitglieder des Teams", () => {
 test("der Reiter steht in der Team-Navigation", () => {
   // Eine Seite, die niemand findet, ist keine.
   const nav = source("src/features/teams/FounderTeamNavigation.tsx");
-  // Seit 04.11.2026 unter "Mehr" - und als Karte auf der Teamseite.
+  // Seit 04.11.2026 unter "Mehr"; auf der Teamseite seit 30.11.2026 als Karte in "Wir auf einen Blick" (nicht mehr doppelt bei den Ergaenzungen).
   assert.match(nav, /roles: `\/teams\/\$\{team\}\/roles`/);
-  assert.match(source("src/app/(product)/teams/[teamId]/page.tsx"), /href=\{`\/teams\/\$\{team64\}\/roles`\}/);
+  assert.match(source("src/features/teams/TeamGlance.tsx"), /href=\{`\$\{base\}\/roles`\}/);
 
   for (const locale of ["de", "en"]) {
     const navigation = (

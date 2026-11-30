@@ -33,7 +33,6 @@ test("C1: das Vorhaben heisst nirgends mehr Beta, Probelauf oder Instrument", ()
     }
   }
   for (const file of [
-    "src/features/modules/ui/BetaTeamCard.tsx",
     "src/app/(product)/founder-alignment/vorhaben/beta/page.tsx",
     "src/app/(product)/teams/[teamId]/vorhaben-beta/page.tsx",
     "src/app/(product)/fragebogen/page.tsx",

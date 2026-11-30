@@ -227,12 +227,12 @@
     "back": "Back"
   },
   "levels": {
-    "label": "Experience",
     "1": "No practical experience",
     "2": "Tried with support",
     "3": "Applied independently",
     "4": "Applied repeatedly",
     "5": "Applied even in difficult situations; can support others",
+    "label": "Experience",
     "unset": "No level yet"
   },
   "ownershipWishes": {
@@ -946,9 +946,9 @@
     "sub": {
       "identity": "Details & photo",
       "resources": "Resources",
-      "capability": "Capabilities",
+      "capability": "Skills",
       "strengths": "Strengths",
-      "direction": "Direction"
+      "direction": "Drive"
     }
   },
   "areaHints": {

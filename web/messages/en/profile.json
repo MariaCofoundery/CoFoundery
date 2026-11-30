@@ -220,11 +220,6 @@
       "answered": "{answered} of {of} questions answered",
       "detailsSummary": "Your answers"
     },
-    "missingWorkProfile": {
-      "title": "You haven't filled in your founder workstyle profile yet.",
-      "text": "Sixteen questions about how you decide, test and raise differences. No score — what you get are your answers, and you can change them at any time.",
-      "cta": "Start How you work"
-    },
     "legacyReport": {
       "title": "Your earlier evaluation",
       "dated": "As of: {date}",
@@ -245,7 +240,7 @@
       "intro": "From the direction conversation — only what you confirmed yourself. The stories behind it stay with you."
     },
     "missingDirection": {
-      "title": "Your direction is still missing",
+      "title": "Your drive is still missing",
       "text": "Six questions about real situations show which themes and changes keep pulling you in. That is the part a CV cannot give.",
       "cta": "Start the conversation"
     },
@@ -282,7 +277,7 @@
       "three": "Part III",
       "oneTitle": "How you work",
       "twoTitle": "What you bring",
-      "threeTitle": "Where you want to go"
+      "threeTitle": "What drives you"
     },
     "sections": {
       "step": "Section {index}",
@@ -418,19 +413,19 @@
     "edit": "Edit",
     "print": {
       "chooseTitle": "Create a PDF",
-      "badgeShort": "Short profile",
-      "badgeFull": "Full profile",
+      "badgeShort": "Short version",
+      "badgeFull": "Full version",
       "shortText": "A compact overview for a first conversation or to pass on.",
       "fullText": "Your fuller founder dossier for an accelerator, an advisor or deeper conversations.",
       "back": "← Back to “This is you”",
       "cta": "Print or save as PDF",
-      "switchToShort": "The short profile instead",
-      "switchToFull": "The full profile instead",
-      "privacy": "The full profile contains more personal detail about how you work, what you can do and what you are after. Before you pass it on, check whether you want to share these contents with that person or organization.",
+      "switchToShort": "The short version instead",
+      "switchToFull": "The full version instead",
+      "privacy": "The full version contains more personal detail about how you work, what you can do and what you are after. Before you pass it on, check whether you want to share these contents with that person or organization.",
       "legacyLabel": "Include the earlier evaluation",
       "legacyApply": "Apply",
       "workAnswers": "Your answers",
-      "more": "{count, plural, =1 {One further entry is in the full profile} other {# further entries are in the full profile}}.",
+      "more": "{count, plural, =1 {One further entry is in the full version} other {# further entries are in the full version}}.",
       "footer": "Created with {brand} · {date}",
       "archiveNote": "Earlier evaluation from an older version – for reference only and not part of this profile. To print it in full, choose “Include the earlier evaluation”."
     },
@@ -477,7 +472,7 @@
         "cta": "Start conversation"
       },
       "direction": {
-        "title": "Where you want to go",
+        "title": "What drives you",
         "empty": "Here are the themes and impact that matter to you – in your words.",
         "cta": "Add"
       }
@@ -1035,7 +1030,7 @@
       "cta": "Describe areas"
     },
     "venture": {
-      "title": "How you want to found",
+      "title": "How you want to build",
       "about": "Your view of the venture “{name}”",
       "facts": {
         "R01": "per week you can plan",
@@ -1071,7 +1066,7 @@
       "title": "What drives you",
       "more": "All {count, plural, =1 {statement} other {# statements}}",
       "empty": "Here are the themes and the impact that matter to you, in your words.",
-      "cta": "Record your direction"
+      "cta": "Record your drive"
     },
     "values": {
       "title": "What matters to you",

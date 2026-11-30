@@ -49,7 +49,7 @@ export function IndividualWorkstyle({
     <div className={`ws-report ${sheet ? "rp-sheet" : "space-y-10"} ${full ? "ws-print-full" : ""}`} lang={locale}>
       <header className="rp-cover">
         <div>
-          <p className="rp-eyebrow">{other ? reportText(locale, "Arbeitsweise", "Workstyle") : reportText(locale, "Dein Gründerprofil · Arbeitsweise", "Your founder profile · workstyle")}</p>
+          <p className="rp-eyebrow">{other ? reportText(locale, "Arbeitsweise", "Work style") : reportText(locale, "Das bist du · Arbeitsweise", "This is you · work style")}</p>
           <h2 className="rp-title">{other ? reportText(locale, "So arbeitet diese Person", "How this person works") : reportText(locale, "So arbeitest du", "How you work")}</h2>
         </div>
         <svg className="rp-cover-deco" viewBox="0 0 220 120" aria-hidden="true">

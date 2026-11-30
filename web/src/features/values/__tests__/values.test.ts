@@ -59,7 +59,8 @@ test("Oberflaeche: sortieren per Maus und Tastatur, Verlinkung im Profil, im Tea
   assert.match(editor, /onDrop=/);
   assert.match(editor, /move\(index, index - 1\)/);
   assert.match(read("src/app/me/profile/page.tsx"), /"\/me\/profile\/werte"/);
-  assert.match(read("src/app/(product)/teams/[teamId]/page.tsx"), /\/werte`/);
+  // Im Team seit 30.11.2026 ueber die Werte-Karte in "Wir auf einen Blick".
+  assert.match(read("src/features/teams/TeamGlance.tsx"), /\$\{base\}\/werte`/);
   assert.match(read("src/app/(product)/connect/people/[userId]/page.tsx"), /getConnectValues\(client, userId\)/);
 });
 

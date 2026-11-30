@@ -126,7 +126,7 @@ export async function Langbericht(props: LangberichtProps) {
 
       {/* DECKBLATT */}
       <section className="lb-page lb-cover" aria-label={r("Deckblatt", "Cover")}>
-        <p className="lb-kick">{r("Dein Gründerprofil · ausführlicher Bericht", "Your founder profile · full report")}</p>
+        <p className="lb-kick">{r("Das bist du · ausführlicher Bericht", "This is you · full report")}</p>
         <div style={{ display: "grid", gap: 18 }}>
           <h1>{r("Wie du arbeitest, was du mitbringst und wohin du willst", "How you work, what you bring and where you are going")}</h1>
           <p>{r("Ein Bericht über dich, geschrieben aus deinen eigenen Antworten. Zum Nachlesen, zum Nachdenken und als Grundlage für das Gespräch im Team.", "A report about you, written from your own answers. To read, to reflect on and as a basis for a conversation in your team.")}</p>
@@ -452,8 +452,8 @@ export async function Langbericht(props: LangberichtProps) {
         <h2>{r("KI im Startup", "AI in a startup")}</h2>
         <p className="lb-lead">
           {r(
-            "Wir leben in 2026: Immer mehr Abläufe lassen sich mit KI übernehmen oder gestalten. Das verändert, was du selbst können musst und was du automatisieren kannst. Hier siehst du deine Bereiche nach dem, was Maschinen heute übernehmen können.",
-            "We live in 2026: more and more processes can be taken over or shaped with AI. That changes what you have to be able to do yourself and what you can automate. Here you see your areas by what machines can take over today.",
+            "Immer mehr Abläufe lassen sich mit KI übernehmen oder gestalten. Das verändert, was du selbst können musst und was du automatisieren kannst. Hier siehst du deine Bereiche danach, was Maschinen heute übernehmen können.",
+            "More and more processes can be taken over or shaped with AI. That changes what you have to be able to do yourself and what you can automate. Here you see your areas by what machines can take over today.",
           )}
         </p>
         {rows.length ? (
@@ -536,8 +536,8 @@ export async function Langbericht(props: LangberichtProps) {
           <div className="lb-callout">
             <b>{r("Methodik", "Method")}</b>
             {r(
-              "Die Arbeitsweise stammt aus 29 Situationen mit zwei Polen. Fähigkeiten, Stärken, Werte und Vorhaben stammen aus deinen eigenen Angaben. Das Instrument ist in Entwicklung und nicht validiert. Es misst Selbstauskunft, nicht Verhalten.",
-              "The way of working comes from 29 situations with two poles. Skills, strengths, values and venture come from your own entries. The instrument is still in development and has not been validated. It measures self-report, not behavior.",
+              "Die Arbeitsweise stammt aus 29 Situationen mit zwei Polen. Fähigkeiten, Stärken, Werte und Vorhaben stammen aus deinen eigenen Angaben. Die Fragen sind noch in Entwicklung und nicht wissenschaftlich geprüft. Sie zeigen, wie du dich selbst einschätzt, nicht, wie du dich verhältst.",
+              "Your work style comes from 29 situations with two poles. Skills, strengths, values and venture come from your own entries. The questions are still in development and have not been scientifically tested. They show how you see yourself, not how you behave.",
             )}
           </div>
           <div className="lb-callout">
@@ -550,8 +550,8 @@ export async function Langbericht(props: LangberichtProps) {
           <div className="lb-callout">
             <b>{r("Zu den Stärken", "On strengths")}</b>
             {r(
-              "Stärken sind hier beobachtbare Arbeitsweisen aus Situationen, die du erzählt hast, keine Persönlichkeitseigenschaften und keine Punkte. „Wie oft“ ist deine eigene Einschätzung, daneben steht, was andere sagen würden. Die Forschung zu Gründungsteams stützt vor allem, dass Entscheiden unter Unsicherheit, sachlicher Umgang mit Konflikten und das Zusammenführen unterschiedlichen Wissens zählen. Eine ideale Mischung oder ein Wert für „Durchhaltevermögen“ lässt sich daraus nicht ableiten.",
-              "Strengths here are observable ways of working from situations you described, not personality traits and not points. “How often” is your own estimate, with what others would say next to it. Research on founding teams mainly supports that deciding under uncertainty, handling conflict factually and bringing together different knowledge matter. It does not support an ideal mix or a single number for “perseverance”.",
+              "Stärken sind hier beobachtbare Arbeitsweisen aus Situationen, die du erzählt hast, keine Persönlichkeitseigenschaften und keine Punkte. „Wie oft“ ist deine eigene Einschätzung, daneben steht, was andere sagen würden. Aus der Forschung zu Gründungsteams wissen wir vor allem, dass Entscheiden unter Unsicherheit, sachlicher Umgang mit Konflikten und das Zusammenführen unterschiedlichen Wissens zählen. Eine ideale Mischung oder ein Wert für „Durchhaltevermögen“ lässt sich daraus nicht ableiten.",
+              "Strengths here are observable ways of working from situations you described, not personality traits and not points. “How often” is your own estimate, with what others would say next to it. Research on founding teams mainly suggests that what matters is deciding under uncertainty, handling conflict factually and bringing together different knowledge. It does not support an ideal mix or a single number for “perseverance”.",
             )}
           </div>
         </div>

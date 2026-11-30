@@ -1,5 +1,5 @@
 {
-  "eyebrow": "Richtung",
+  "eyebrow": "Antrieb",
   "title": "Was dich immer wieder anzieht",
   "text": "Sechs Fragen nach echten Situationen. Nicht „was ist dein Why“ — sondern woran du gearbeitet hast, was dich aufregt und was du verändert hast. Was sich darin wiederholt, ist die Richtung.",
   "start": "Gespräch beginnen",
@@ -120,7 +120,7 @@
     }
   },
   "statements": {
-    "title": "Meine Richtung",
+    "title": "Mein Antrieb",
     "text": "Was du hier festhältst, gehört dir — in deinen Worten. Es ist nur für dich sichtbar, und es entsteht keine Zahl daraus.",
     "empty": "Noch nichts festgehalten. Schreib auf, was dir beim Lesen deiner Antworten aufgefallen ist.",
     "addTitle": "Etwas festhalten",
@@ -182,7 +182,7 @@
     "text": "{count} von {total} Fragen beantwortet. Was jetzt kommt, entscheidest du.",
     "withAi": "Freiwillig: Du kannst deine Antworten von einem KI-Modell lesen lassen. Mit einem Klick werden alle beantworteten Antworten gelesen. Das Modell läuft auf einem Rechner von Made2Found — nicht bei einem fremden Dienst. Heraus kommen Vorschläge mit der Stelle, auf die sie sich berufen; sie können falsch oder unvollständig sein. Das Modell bewertet und entscheidet nichts, und nichts davon gilt, bis du es bestätigst. Ohne KI geht es genauso: Du schreibst selbst auf, was dir auffällt.",
     "askAll": "Antworten lesen lassen",
-    "withoutAi": "Gerade liest kein Modell mit — das macht nichts. Unter „Meine Richtung“ schreibst du selbst auf, was dir beim Lesen deiner Antworten auffällt. Genau das ist das Ergebnis; das Modell macht daraus nur Vorschläge.",
+    "withoutAi": "Gerade liest kein Modell mit — das macht nichts. Unter „Mein Antrieb“ schreibst du selbst auf, was dir beim Lesen deiner Antworten auffällt. Genau das ist das Ergebnis; das Modell macht daraus nur Vorschläge.",
     "readWithoutAi": "Antworten durchsehen",
     "withoutAiOffer": "Ohne Modell kannst du die Antworten trotzdem durchsehen lassen: Wir suchen die Stellen, an denen du selbst gesagt hast, was dir wichtig war, und legen sie dir woertlich vor. Das ist keine Deutung — und pruefen musst du es trotzdem."
   },

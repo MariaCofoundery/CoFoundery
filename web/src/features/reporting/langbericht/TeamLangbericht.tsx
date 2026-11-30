@@ -65,7 +65,7 @@ export function TeamLangbericht({
 }) {
   const r = (de: string, en: string) => reportText(locale, de, en);
   if (!validProductTeam(input)) {
-    return <p>{r("Die geteilten Arbeitsprofile sind noch nicht gemeinsam auswertbar.", "The shared workstyle profiles cannot be summarized together yet.")}</p>;
+    return <p>{r("Die geteilten Arbeitsprofile sind noch nicht gemeinsam auswertbar.", "The shared work style profiles cannot be summarized together yet.")}</p>;
   }
   const team = { ...input, people: distinctNames(firstNames(input.people)) };
   const members = team.people.map((p) => ({ person_id: p.person_id, name: p.name, profile: p.workstyle }));
@@ -83,7 +83,7 @@ export function TeamLangbericht({
   const chapters: [string, string][] = [
     ["s1", r("Was in diesem Bericht steht", "What this report covers")],
     ["s2", r("Auf einen Blick", "At a glance")],
-    ["s3", r("Eure Arbeitsweise: sechs Bereiche, je eine Seite", "Your workstyle: six areas, one page each")],
+    ["s3", r("Eure Arbeitsweise: sechs Bereiche, je eine Seite", "Your work styles: six areas, one page each")],
     ["s4", r("Euer Team als Komponenten", "Your team as components")],
     ["s4s", r("Eure Stärken und euer Antrieb", "Your strengths and drive")],
     ["s5", r("Euer Vorhaben", "Your venture")],
@@ -117,7 +117,7 @@ export function TeamLangbericht({
 
       {/* DECKBLATT */}
       <section className="lb-page lb-cover" aria-label={r("Deckblatt", "Cover")}>
-        <p className="lb-kick">{r("Euer Zusammenspiel · ausführlicher Bericht", "Your working together · full report")}</p>
+        <p className="lb-kick">{r("Euer Zusammenspiel · ausführlicher Bericht", "How you work together · full report")}</p>
         <div style={{ display: "grid", gap: 18 }}>
           <h1>{r("Wie ihr arbeitet, wo ihr ähnlich seid und worüber ihr sprechen solltet", "How you work, where you are alike and what to talk about")}</h1>
           <p>
@@ -157,7 +157,7 @@ export function TeamLangbericht({
             {r("Eure Antworten auf 29 kurze Situationen, je Bereich als Linie mit einem Punkt pro Situation. Die Wörter „ähnlich“, „etwas verschieden“ und „entgegengesetzt“ beschreiben nur, wie nah die Linien beieinander liegen.", "Your answers to 29 short situations, one line per area with a dot per situation. The words “similar”, “a bit different” and “opposite” only describe how close the lines are.")}
           </div>
           <div className="lb-callout">
-            <b>{r("Was nicht", "What you do not")}</b>
+            <b>{r("Was ihr hier nicht seht", "What you won’t find here")}</b>
             {r("Keine Punktzahl, kein Typ, keine Rangfolge. Eine Absprache gilt erst, wenn alle sie im Founder Setup bestätigt haben.", "No score, no type, no ranking. An agreement only counts once everyone has confirmed it in Founder Setup.")}
           </div>
         </div>
@@ -329,8 +329,8 @@ export function TeamLangbericht({
         <div className="lb-callout">
           <b>{r("So lest ihr das", "How to read this")}</b>
           {r(
-            "Fragt euch: Wo ergänzt ihr euch, wo steht dieselbe Stärke mehrfach da, und was kommt gar nicht vor? Das Fehlen einer Angabe heißt nicht, dass es im Team fehlt: Wer nichts freigegeben hat, ist hier nicht zu sehen. Die Forschung stützt, dass es auf die Verteilung und das Zusammenführen von Wissen ankommt, nicht auf eine ideale Mischung.",
-            "Ask yourselves: where do you complement each other, which strength appears several times, and what does not appear at all? Something not showing up does not mean the team lacks it: whoever shared nothing is not visible here. Research supports that distribution and bringing knowledge together matter, not an ideal mix.",
+            "Fragt euch: Wo ergänzt ihr euch, wo steht dieselbe Stärke mehrfach da, und was kommt gar nicht vor? Das Fehlen einer Angabe heißt nicht, dass es im Team fehlt: Wer nichts freigegeben hat, ist hier nicht zu sehen. Aus der Forschung wissen wir: Es kommt weniger auf die perfekte Mischung an als darauf, dass ihr euer Wissen zusammenbringt.",
+            "Ask yourselves: where do you complement each other, which strength appears several times, and what does not appear at all? Something not showing up does not mean the team lacks it: whoever shared nothing is not visible here. Research suggests the perfect mix matters less than how well you pool what you know.",
           )}
         </div>
         <p className={example ? "hidden" : "no-print"}>
@@ -350,7 +350,7 @@ export function TeamLangbericht({
         <p className="lb-lead">
           {r(
             "Getrennt von euren Arbeitsweisen: eure Wünsche und Erwartungen an dieses konkrete Vorhaben – kein beobachtetes Verhalten und noch keine Vereinbarung.",
-            "Separate from your workstyles: your wishes and expectations for this specific venture – not observed behavior and not yet an agreement.",
+            "Separate from your work styles: your wishes and expectations for this specific venture – not observed behavior and not yet an agreement.",
           )}
         </p>
         {venture.status === "waiting" ? (

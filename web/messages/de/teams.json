@@ -115,9 +115,7 @@
       },
       "extras": {
         "title": "Wenn ihr mögt",
-        "text": "Ergänzungen. Sie helfen bei einzelnen Fragen, ihr müsst sie nicht machen.",
-        "moreSummary": "Weitere Vertiefungen und Hilfen",
-        "moreHint": "Werte & Zielkonflikte, Vorhaben, Finanzierung, Founder Library, KI-Start, Programm"
+        "text": "Ergänzungen. Sie helfen bei einzelnen Fragen, ihr müsst sie nicht machen."
       }
     },
     "header": {
@@ -211,11 +209,6 @@
       }
     },
     "extras": {
-      "roles": {
-        "title": "Fähigkeiten & Verantwortung",
-        "text": "Wer im Team was kann und was verantworten will.",
-        "open": "Ansehen"
-      },
       "program": {
         "title": "Programm",
         "text": "Einen Programmcode eintragen oder sehen, in welchem Programm ihr seid und wer mitliest.",
@@ -225,17 +218,12 @@
         "title": "So startet ihr KI-nativ",
         "text": "Acht Fragen zum Start, eure Werkzeuge und Abläufe: wer macht was, was läuft von allein.",
         "open": "Checkliste öffnen"
-      },
-      "values": {
-        "title": "Eure Werte",
-        "text": "Was jedem wichtig ist, nebeneinander – ohne Wertung, mit Fragen fürs Gespräch.",
-        "open": "Werte ansehen"
       }
     },
     "shareDetails": "Teamfreigabe",
     "glance": {
       "title": "Wir auf einen Blick",
-      "text": "Das Wichtigste aus allem, was ihr geteilt habt. Jede Karte zeigt ihr Wichtigstes, das Ausführliche klappt auf.",
+      "text": "Alles, was ihr geteilt habt, kurz zusammengefasst. Details klappt ihr bei jeder Karte auf.",
       "unnamed": "Ohne Namen"
     }
   },
@@ -247,7 +235,7 @@
     "alignment": "Frühere Auswertungen",
     "roles": "Fähigkeiten & Verantwortung",
     "venture": "Euer Vorhaben",
-    "tradeoffs": "Werte & Zielkonflikte",
+    "tradeoffs": "Zielkonflikte",
     "workstyle": "Zusammenspiel",
     "strengths": "Stärken & Antrieb",
     "checkin": "Check-in",
@@ -1206,8 +1194,8 @@
     "tabsLabel": "Ansichten des Teamvergleichs",
     "tabs": {
       "venture": "Vorhaben",
-      "workstyle": "Arbeitsweise",
-      "tradeoffs": "Werte & Zielkonflikte",
+      "workstyle": "Zusammenspiel",
+      "tradeoffs": "Zielkonflikte",
       "setup": "Founder Setup"
     },
     "intro": {
@@ -1235,7 +1223,6 @@
     "strengths": "Stärken",
     "direction": "Antrieb",
     "noneYet": "Noch nichts bestätigt.",
-    "cardText": "Was jede Person freigibt, nebeneinander.",
     "cardCta": "Ansehen"
   },
   "departure": {
