@@ -1,0 +1,52 @@
+import { redirect } from "next/navigation";
+import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
+import { TeamUnavailable } from "@/features/access/TeamUnavailable";
+import { getRequestLocale } from "@/i18n/getLocale";
+import { getProductTeam } from "@/features/reporting/workstyle/data";
+import { getFounderTeamHomebase } from "@/features/teams/founderTeamHomebaseData";
+import { getFounderSetup } from "@/features/teams/founderSetupData";
+import { KlaerBlatt } from "@/features/teams/KlaerBlatt";
+import { getTeamLabel } from "@/features/teams/TeamPageHeader";
+import { createClient, getRequestUser } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * "Vor dem Gründen klären": ein druckbares Blatt aus dem Teambericht (nur was alle geteilt haben, `getProductTeam`) und dem Founder Setup.
+ * Nur für Mitglieder. Ist der Teambericht noch nicht bereit, steht hier nur der Founder-Setup-Teil.
+ */
+export const metadata = { robots: { index: false, follow: false } };
+
+export default async function KlaerenPage({ params }: { params: Promise<{ teamId: string }> }) {
+  const { teamId } = await params;
+  const base = `/teams/${encodeURIComponent(teamId)}`;
+  const {
+    data: { user },
+  } = await getRequestUser();
+  if (!user) redirect(buildLoginRedirectPath(`${base}/klaeren`, {}));
+
+  const client = await createClient();
+  const [team, locale, home] = await Promise.all([
+    getProductTeam(client, teamId),
+    getRequestLocale(),
+    getFounderTeamHomebase(teamId, user.id, client).catch(() => null),
+  ]);
+  if (!home) return <TeamUnavailable teamId={teamId} />;
+  const [setup, teamLabel] = await Promise.all([
+    getFounderSetup(teamId, user.id, client).catch(() => null),
+    getTeamLabel(client, teamId).catch(() => null),
+  ]);
+
+  return (
+    <main className="report-print-root mx-auto min-h-screen w-full max-w-4xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
+      <KlaerBlatt
+        team={team && team !== "not_ready" ? team : null}
+        setup={setup}
+        teamId={teamId}
+        teamLabel={teamLabel}
+        locale={locale}
+        backHref={base}
+      />
+    </main>
+  );
+}

@@ -320,6 +320,9 @@ export function TeamLangbericht({
           </Link>{" "}
           <Link href={reportHref} className="ml-2 text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
             {r("Zum Teambericht", "To the team report")}
+          </Link>{" "}
+          <Link href={`/teams/${encodeURIComponent(team.team_id)}/klaeren`} className="ml-2 text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+            {r("Vor dem Gründen klären", "Clarify before you found")}
           </Link>
         </p>
         <p className="lb-muted">{r("Dieser Bericht beschreibt eure Selbstauskünfte. Er bewertet weder Personen noch das Team.", "This report describes your self-reports. It does not rate people or the team.")}</p>

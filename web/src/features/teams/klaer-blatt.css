@@ -1,0 +1,13 @@
+/* "Vor dem Gründen klären": ein Blatt zum Abhaken und Ausfuellen; im Druck A4, Punkte nicht zerreissen. */
+.klb-h1 { font: 500 clamp(24px, 3.6vw, 34px)/1.2 var(--font-display), var(--font-display-fallback); margin: 0; text-wrap: balance; }
+.klb-list { display: grid; gap: 14px; padding: 0; margin: 0; list-style: none; }
+.klb-item { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; border: 1px solid var(--lb-line); border-radius: 14px; padding: 14px 16px; }
+.klb-box { width: 18px; height: 18px; border: 1.5px solid var(--lb-mut); border-radius: 5px; margin-top: 3px; display: block; }
+.klb-body { display: grid; gap: 6px; min-width: 0; }
+.klb-body h3 { font: 600 16px/1.3 var(--font-inter, ui-sans-serif), sans-serif; margin: 0; }
+.klb-body p { margin: 0; font: 400 15.5px/1.55 var(--font-body, Georgia), Georgia, serif; color: var(--lb-ink2); }
+.klb-body .klb-write { font: 500 12.5px/1.3 var(--font-inter, ui-sans-serif), sans-serif; color: var(--lb-mut); margin-top: 4px; }
+.klb-line { display: block; height: 24px; border-bottom: 1px solid var(--lb-line); }
+.klb-link { color: #5b21b6; font: 600 14px/1.4 var(--font-inter, ui-sans-serif), sans-serif; text-decoration: none; }
+.klb-link:hover { text-decoration: underline; }
+@media print { .klb-item { break-inside: avoid; } .klb-group { break-after: auto; page-break-after: auto; } .klb-line { border-bottom-color: #94a3b8; } }
