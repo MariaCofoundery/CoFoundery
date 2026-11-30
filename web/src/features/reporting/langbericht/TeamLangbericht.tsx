@@ -261,7 +261,7 @@ export function TeamLangbericht({
       <section className="lb-page lb-e lbt-wide" id="s4">
         <p className="lb-kick">{r("Kapitel 4 · für euer Team", "Chapter 4 · for your team")}</p>
         <h2>{r("Euer Team als Komponenten", "Your team as components")}</h2>
-        <ComponentTable locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} example={example} />
+        <ComponentTable hours={venture.status === "ready" ? venture.blocks.flatMap((b) => b.items).find((i) => i.itemId === "C01")?.answers ?? null : null} locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} example={example} />
       </section>
 
       {/* 5 VORHABEN */}

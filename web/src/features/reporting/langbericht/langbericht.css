@@ -141,3 +141,7 @@
 }
 /* Druck: alle Zeilen offen zeigen, Filter und Auswahl weg */
 @media print { .lbc-row > .lbc-way { display: grid !important; } .lbc-chev, .lbc-tog, .lbc-gaps-box, .lbc-types { display: none !important; } .lbc-row { break-inside: avoid; } .lbc-k, .lbc-ai, .lbc-chip, .lbc-grp, .lbc-dots i { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.lbc-hours { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.lbc-hours > div { border: 1px solid var(--lb-line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; font-size: 13px; color: var(--lb-ink2); }
+.lbc-hours b { font-size: 14px; color: var(--lb-ink); }
+.lbc-hours > p { grid-column: 1 / -1; }

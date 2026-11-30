@@ -41,6 +41,7 @@ export function ComponentTable({
   startupType,
   typeHref,
   example = false,
+  hours = null,
 }: {
   people: CapabilityPerson[];
   areas: CapabilityArea[];
@@ -48,6 +49,8 @@ export function ComponentTable({
   startupType: string | null;
   typeHref?: (id: string | null) => string;
   example?: boolean;
+  /** Stundenangaben je Person aus dem Vorhaben-Vergleich (Frage C01); nur wenn alle abgegeben und geteilt haben. */
+  hours?: { name: string; text: string }[] | null;
 }) {
   const type = startupTypeById(startupType);
   const coreIds = new Set<string>(type?.core ?? []);
@@ -78,6 +81,18 @@ export function ComponentTable({
           "goes back to Günter Faltin (“Kopf schlägt Kapital”): founding from components, with a good concept instead of a lot of capital. The classification of each area (has to be in the team, can be sourced, depends) is our own, editorial and per area, not per person.",
         )}
       </div>
+
+      {hours && hours.length > 0 ? (
+        <div className="lbc-hours" role="group" aria-label={text(locale, "Zeit im Team", "Time in the team")}>
+          {hours.map((h) => (
+            <div key={h.name}>
+              <b>{h.name}</b>
+              {h.text}
+            </div>
+          ))}
+          <p className="lb-muted">{text(locale, "Eigene Angabe aus „Euer Vorhaben“: so viel Zeit pro Woche kann jede:r in den nächsten zwölf Wochen verlässlich einplanen.", "Self-reported in “Your venture”: the time each person can reliably plan per week over the next twelve weeks.")}</p>
+        </div>
+      ) : null}
 
       {typeHref && !example ? (
         <nav className="lbc-types no-print" aria-label={text(locale, "Art des Vorhabens", "Type of venture")}>
