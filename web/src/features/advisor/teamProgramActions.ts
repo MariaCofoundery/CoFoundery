@@ -896,3 +896,47 @@ export async function saveCheckInAction(formData: FormData) {
   revalidatePath("/advisor/programm");
   redirect(back);
 }
+
+// ---------------------------------------------------------------------------
+// Programm verlängern (Migration 20270523120000). Die Regeln stehen in der Datenbank; hier steht nur der Aufruf.
+// ---------------------------------------------------------------------------
+
+export async function proposeProgramExtensionAction(formData: FormData) {
+  const programId = String(formData.get("programId") ?? "");
+  const back = `/advisor/programm/${encodeURIComponent(programId)}`;
+  if (!UUID_RE.test(programId)) redirect(back);
+  const client = await requireUser(back);
+  const endDate = String(formData.get("newEnd") ?? "");
+  // Das Datum gilt als Ende des Tages in Berlin; die Datenbank prüft Mindest- und Höchstabstand.
+  const newEnd = /^\d{4}-\d{2}-\d{2}$/.test(endDate) ? berlinLocalToIso(`${endDate}T23:59`) : null;
+  if (!newEnd) redirect(`${back}?extension=invalid`);
+  const { error } = await client.rpc("propose_program_extension", {
+    p_program_id: programId,
+    p_new_end: newEnd,
+    p_note: String(formData.get("note") ?? "").slice(0, 400) || null,
+  });
+  revalidatePath(back);
+  revalidatePath("/programm");
+  redirect(`${back}?extension=${error ? (error.code === "22023" ? "invalid" : "failed") : "proposed"}`);
+}
+
+export async function withdrawProgramExtensionAction(formData: FormData) {
+  const programId = String(formData.get("programId") ?? "");
+  const extensionId = String(formData.get("extensionId") ?? "");
+  const back = `/advisor/programm/${encodeURIComponent(programId)}`;
+  if (!UUID_RE.test(programId) || !UUID_RE.test(extensionId)) redirect(back);
+  const client = await requireUser(back);
+  await client.rpc("withdraw_program_extension", { p_extension_id: extensionId });
+  revalidatePath(back);
+  revalidatePath("/programm");
+  redirect(`${back}?extension=withdrawn`);
+}
+
+export async function decideProgramExtensionAction(formData: FormData) {
+  const extensionId = String(formData.get("extensionId") ?? "");
+  if (!UUID_RE.test(extensionId)) redirect("/programm");
+  const client = await requireUser("/programm");
+  await client.rpc("decide_program_extension", { p_extension_id: extensionId, p_approve: formData.get("intent") === "approve" });
+  revalidatePath("/programm");
+  redirect("/programm");
+}

@@ -54,6 +54,8 @@ const KIND_LABELS: Record<string, { de: [string, string]; en: [string, string] }
   program_update_due: { de: ["fälliges Update im Programm", "fällige Updates im Programm"], en: ["programme update due", "programme updates due"] },
   program_invited: { de: ["Einladung in ein Programm", "Einladungen in Programme"], en: ["programme invitation", "programme invitations"] },
   program_review_requested: { de: ["Bitte um Durchsicht", "Bitten um Durchsicht"], en: ["review request", "review requests"] },
+  program_extension_requested: { de: ["Bitte um Verlängerung des Programms", "Bitten um Verlängerung des Programms"], en: ["request to extend the program", "requests to extend the program"] },
+  program_ending: { de: ["bald endendes Programm", "bald endende Programme"], en: ["program ending soon", "programs ending soon"] },
   program_removed: { de: ["Änderung an deinem Programm", "Änderungen an deinen Programmen"], en: ["change to your programme", "changes to your programmes"] },
   program_reward_unlocked: { de: ["freigeschaltete Auszeichnung", "freigeschaltete Auszeichnungen"], en: ["unlocked reward", "unlocked rewards"] },
   advisor_org_invited: { de: ["Einladung einer Organisation", "Einladungen von Organisationen"], en: ["organisation invitation", "organisation invitations"] },

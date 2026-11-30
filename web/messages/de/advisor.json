@@ -2947,5 +2947,31 @@
     "hiddenEvent": "Event",
     "ownerLine": "Kümmert sich: {name}",
     "footnote": "Kein Verlauf, keine Bewertung, keine Rangfolge. Hier stehen Daten von Dritten, die kein Konto bei Made2Found haben. Für diese Daten seid ihr als Organisation selbst verantwortlich: Informiert die Personen, haltet eure Datenschutzerklärung aktuell und löscht Angaben auf Wunsch. Tragt nur ein, was ihr braucht, und keine Preise oder Rechnungen, nur den Link zur Ablage."
+  },
+  "programExtension": {
+    "teamTitle": "Programm verlängern?",
+    "teamText": "{org} schlägt vor, euer Programm zu verlängern: vom {from} bis zum {to}.",
+    "theOrganization": "Die Organisation",
+    "teamRule": "Das Ende ändert sich nur, wenn jede Person im Team zustimmt. Ohne Zustimmung aller bleibt es beim bisherigen Ende. Du kannst jederzeit anders entscheiden, solange der Vorschlag offen ist, und das Programm jederzeit selbst beenden.",
+    "approve": "Zustimmen",
+    "decline": "Nicht verlängern",
+    "iApproved": "Du hast zugestimmt.",
+    "stillMissing": "Es fehlen noch {count, plural, one {# Zustimmung} other {# Zustimmungen}}.",
+    "orgTitle": "Programm verlängern",
+    "orgCurrent": "Das Programm endet am {date}.",
+    "orgRule": "Eine Verlängerung gilt erst, wenn jede Person im Team zustimmt; ein Nein beendet den Vorschlag. Wie lange, entscheidet ihr nicht allein.",
+    "newEnd": "Neues Ende",
+    "note": "Kurze Begründung (freiwillig)",
+    "propose": "Verlängerung vorschlagen",
+    "withdraw": "Vorschlag zurückziehen",
+    "orgOpen": "Offener Vorschlag bis {date}. Es fehlen noch {count, plural, one {# Zustimmung} other {# Zustimmungen}}.",
+    "orgLastApproved": "Der letzte Vorschlag (bis {date}) wurde angenommen.",
+    "orgLastDeclined": "Der letzte Vorschlag (bis {date}) wurde abgelehnt. Das Ende ist unverändert.",
+    "orgStatus": {
+      "proposed": "Der Vorschlag ist beim Team. Es sieht ihn unter Programm.",
+      "withdrawn": "Der Vorschlag wurde zurückgezogen.",
+      "invalid": "Das neue Ende muss nach dem heutigen liegen und höchstens 36 Monate in der Zukunft.",
+      "failed": "Das hat nicht geklappt."
+    }
   }
 }

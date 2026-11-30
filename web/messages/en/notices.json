@@ -29,7 +29,9 @@
     "founder_invited": "A co-founder has invited you. You decide on your dashboard.",
     "program_task_assigned": "A task in the program was assigned to you. Check the shared task list.",
     "connect_thanks": "Someone thanked you. Take a look at your contacts.",
-    "program_task_comment": "New comment on a task in the program."
+    "program_task_comment": "New comment on a task in the program.",
+    "program_extension_requested": "The organization of your program suggests extending the program. You decide under Program whether you agree – without everyone's consent the end stays as it is.",
+    "program_ending": "The program ends in seven days. After that the organization no longer has access unless the program is extended."
   },
   "announcements": {
     "eyebrow": "Announcement",

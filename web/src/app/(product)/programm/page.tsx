@@ -34,6 +34,8 @@ import { ProgramEventRsvp } from "@/features/advisor/ProgramEventRsvp";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 import { UserText } from "@/features/ui/UserText";
+import { ProgramExtensionForTeam } from "@/features/advisor/ProgramExtension";
+import { getMyProgramExtensions } from "@/features/advisor/programExtensionData";
 
 /**
  * Programm: in welchen Programmen ist mein Team, und wer liest mit? Die
@@ -49,6 +51,7 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
   if (!user) redirect(buildLoginRedirectPath("/programm"));
   const client = await createClient();
   const programs = await getMyTeamPrograms(client);
+  const programExtensions = await getMyProgramExtensions(client);
   const planEvents = await getMyProgramEvents(client);
   const rsvps = planEvents.length > 0 ? await getMyProgramEventRsvps(client) : [];
   const now = Date.now();
@@ -118,6 +121,8 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
         {query.code === "invalid" ? <p role="alert" className="text-xs text-rose-800">{t("codeEntryInvalid")}</p> : null}
         <SubmitButton label={t("codeEntryGo")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white" />
       </form>
+
+      <ProgramExtensionForTeam extensions={programExtensions} />
 
       {planEvents.length > 0 ? (
         <section aria-labelledby="my-plan-title" className="mt-6 rounded-3xl border border-slate-200 bg-white p-5">

@@ -2947,5 +2947,31 @@
     "hiddenEvent": "Event",
     "ownerLine": "Looked after by: {name}",
     "footnote": "No history, no rating, no ranking. This holds data of third parties who have no Made2Found account. As an organization you are responsible for this data yourselves: inform the people, keep your privacy policy up to date and delete entries on request. Enter only what you need, and no prices or invoices, only the link to your storage."
+  },
+  "programExtension": {
+    "teamTitle": "Extend the program?",
+    "teamText": "{org} suggests extending your program: from {from} until {to}.",
+    "theOrganization": "The organization",
+    "teamRule": "The end only changes if everyone on the team agrees. Without everyone's consent the current end stays. You can change your mind while the suggestion is open, and you can end the program yourselves at any time.",
+    "approve": "Agree",
+    "decline": "Do not extend",
+    "iApproved": "You agreed.",
+    "stillMissing": "{count, plural, one {# agreement is} other {# agreements are}} still missing.",
+    "orgTitle": "Extend the program",
+    "orgCurrent": "The program ends on {date}.",
+    "orgRule": "An extension only applies once everyone on the team agrees; a single no ends the suggestion. You do not decide the length alone.",
+    "newEnd": "New end",
+    "note": "Short reason (optional)",
+    "propose": "Suggest extension",
+    "withdraw": "Withdraw suggestion",
+    "orgOpen": "Open suggestion until {date}. {count, plural, one {# agreement is} other {# agreements are}} still missing.",
+    "orgLastApproved": "The last suggestion (until {date}) was accepted.",
+    "orgLastDeclined": "The last suggestion (until {date}) was declined. The end is unchanged.",
+    "orgStatus": {
+      "proposed": "The suggestion is with the team. They see it under Program.",
+      "withdrawn": "The suggestion was withdrawn.",
+      "invalid": "The new end must be after the current one and at most 36 months ahead.",
+      "failed": "That did not work."
+    }
   }
 }

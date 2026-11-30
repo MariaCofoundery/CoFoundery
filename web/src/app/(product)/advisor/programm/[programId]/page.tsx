@@ -1,3 +1,5 @@
+import { ProgramExtensionForOrg } from "@/features/advisor/ProgramExtension";
+import { getOrgProgramEnd, getOrgProgramExtension } from "@/features/advisor/programExtensionData";
 import Link from "next/link";
 import { berlinToday } from "@/lib/berlinTime";
 import { notFound, redirect } from "next/navigation";
@@ -54,7 +56,7 @@ export default async function AdvisorProgramTeamPage({
   searchParams,
 }: {
   params: Promise<{ programId: string }>;
-  searchParams?: Promise<{ tab?: string; saved?: string; error?: string; taskSaved?: string; taskError?: string; goalSaved?: string; goalError?: string }>;
+  searchParams?: Promise<{ extension?: string; tab?: string; saved?: string; error?: string; taskSaved?: string; taskError?: string; goalSaved?: string; goalError?: string }>;
 }) {
   const { programId } = await params;
   if (!/^[0-9a-f-]{36}$/.test(programId)) notFound();
@@ -172,6 +174,7 @@ export default async function AdvisorProgramTeamPage({
           </p>
         ) : tab === "overview" ? (
           <div className="grid gap-4">
+            <ProgramExtensionForOrg programId={programId} currentEnd={await getOrgProgramEnd(client, programId)} extension={await getOrgProgramExtension(client, programId)} status={query.extension} />
             <ProgramOverviewTiles memberCount={program.memberCount} openMilestones={openMilestones} contactCount={program.contactUserIds.length} due={due} />
             {/* Gespraech zum Stand: im Ueberblick und unabhaengig von Erfolgen (seit 05.11.2026). */}
             <ProgramCheckIn programId={programId} checkIns={checkIns} returnTo={base} />

@@ -68,6 +68,9 @@ export const IN_APP_NOTICE_KINDS = [
   "program_task_comment",
   // Danke in Connect (20270424120000): entsteht in der Datenbank.
   "connect_thanks",
+  // Programm verlaengern und Erinnerung vor dem Ende (20270523120000): entstehen in der Datenbank.
+  "program_extension_requested",
+  "program_ending",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

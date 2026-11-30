@@ -29,7 +29,9 @@
     "founder_invited": "Eine Mitgründerin oder ein Mitgründer hat dich eingeladen. Du entscheidest auf deinem Dashboard.",
     "program_task_assigned": "Dir wurde im Programm eine Aufgabe zugewiesen. Schau in die gemeinsame Aufgabenliste.",
     "connect_thanks": "Jemand hat sich bei dir bedankt. Schau in deine Kontakte.",
-    "program_task_comment": "Neuer Kommentar zu einer Aufgabe im Programm."
+    "program_task_comment": "Neuer Kommentar zu einer Aufgabe im Programm.",
+    "program_extension_requested": "Die Organisation eures Programms schlägt vor, das Programm zu verlängern. Unter Programm entscheidet ihr, ob ihr zustimmt – ohne Zustimmung aller bleibt das Ende, wie es ist.",
+    "program_ending": "Das Programm endet in sieben Tagen. Danach hat die Organisation keinen Zugriff mehr, außer das Programm wird verlängert."
   },
   "announcements": {
     "eyebrow": "Mitteilung",
