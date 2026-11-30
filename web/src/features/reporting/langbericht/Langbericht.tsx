@@ -537,7 +537,7 @@ export async function Langbericht(props: LangberichtProps) {
             <b>{r("Methodik", "Method")}</b>
             {r(
               "Die Arbeitsweise stammt aus 29 Situationen mit zwei Polen. Fähigkeiten, Stärken, Werte und Vorhaben stammen aus deinen eigenen Angaben. Das Instrument ist in Entwicklung und nicht validiert. Es misst Selbstauskunft, nicht Verhalten.",
-              "The way of working comes from 29 situations with two poles. Skills, strengths, values and venture come from your own entries. The instrument is still in development and has not been validated. It measures self-report, not behaviour.",
+              "The way of working comes from 29 situations with two poles. Skills, strengths, values and venture come from your own entries. The instrument is still in development and has not been validated. It measures self-report, not behavior.",
             )}
           </div>
           <div className="lb-callout">
@@ -545,6 +545,13 @@ export async function Langbericht(props: LangberichtProps) {
             {r(
               "Alles ist zuerst nur für dich. Dein Team sieht, was du beim Beitritt freigegeben hast. Advisor und Programme sehen nur, was du ihnen ausdrücklich freigibst, mit Frist. Jede Freigabe nimmst du einzeln zurück.",
               "Everything is first only for you. Your team sees what you shared when you joined. Advisors and programmes only see what you explicitly share with them, with an end date. You can withdraw each share on its own.",
+            )}
+          </div>
+          <div className="lb-callout">
+            <b>{r("Zu den Stärken", "On strengths")}</b>
+            {r(
+              "Stärken sind hier beobachtbare Arbeitsweisen aus Situationen, die du erzählt hast, keine Persönlichkeitseigenschaften und keine Punkte. „Wie oft“ ist deine eigene Einschätzung, daneben steht, was andere sagen würden. Die Forschung zu Gründungsteams stützt vor allem, dass Entscheiden unter Unsicherheit, sachlicher Umgang mit Konflikten und das Zusammenführen unterschiedlichen Wissens zählen. Eine ideale Mischung oder ein Wert für „Durchhaltevermögen“ lässt sich daraus nicht ableiten.",
+              "Strengths here are observable ways of working from situations you described, not personality traits and not points. “How often” is your own estimate, with what others would say next to it. Research on founding teams mainly supports that deciding under uncertainty, handling conflict factually and bringing together different knowledge matter. It does not support an ideal mix or a single number for “perseverance”.",
             )}
           </div>
         </div>
