@@ -18,7 +18,7 @@ export default async function ExampleTeamReportPage({ searchParams }: { searchPa
   if (!user) redirect("/login?next=/align/beispiel/team");
   const [locale, query] = await Promise.all([getRequestLocale(), searchParams]);
   return (
-    <main className="report-print-root mx-auto min-h-screen w-full max-w-5xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
+    <main className="report-print-root mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
       <ExampleBanner kind="team" locale={locale} />
       <TeamLangbericht
         team={exampleTeam()}

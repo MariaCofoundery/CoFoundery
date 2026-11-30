@@ -642,6 +642,9 @@ test("das Produkt benutzt die Modulschicht nur an wenigen, bewussten Stellen: de
     join("src", "app", "me", "profile", "langbericht", "page.tsx"),
     // 30.11.2026: "Wir auf einen Blick" liest den Vorhaben-Vergleich der Beta.
     join("src", "features", "teams", "teamGlanceData.ts"),
+    // 30.11.2026: Beispielberichte (erfundene Personen) benutzen den Vorhaben-Vergleich der Beta mit festen Daten.
+    join("src", "app", "(product)", "align", "beispiel", "vorhaben", "page.tsx"),
+    join("src", "features", "examples", "exampleReport.ts"),
     // Gesamtbild (12.11.2026): liest NUR den Stand des Vorhaben-Vergleichs (`loadBetaReadiness`: bereit oder nicht,
     // keine Namen, keine Antworten) und verlinkt auf die Seite des Vergleichs.
     join("src", "features", "gesamtbild", "gesamtbildData.ts"),

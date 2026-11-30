@@ -281,5 +281,8 @@
     "not_submitted": "Sharing is possible only after you have submitted.",
     "share_rejected": "This sharing is not possible.",
     "share_failed": "That did not work just now. Please try again shortly."
-  }
+  },
+  "exampleTitle": "What the comparison looks like",
+  "exampleText": "An example with made-up people: where you agree, what you should clarify first and where you simply differ.",
+  "exampleCta": "See the example"
 }

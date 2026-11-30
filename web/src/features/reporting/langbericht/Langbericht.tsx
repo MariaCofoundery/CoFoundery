@@ -104,6 +104,18 @@ export async function Langbericht(props: LangberichtProps) {
   ];
 
   return (
+    <div className="lb-shell">
+      <nav className="lb-side no-print" aria-label={r("Inhalt", "Contents")}>
+        <p>{r("Inhalt", "Contents")}</p>
+        <ol>
+          {chapters.map(([number, id, title]) => (
+            <li key={id}>
+              <span>{number}</span>
+              <a href={`#${id}`}>{title}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
     <div className="lb" id="langbericht">
       <div className="lb-bar no-print">
         <Link href={props.backHref} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700">
@@ -538,6 +550,7 @@ export async function Langbericht(props: LangberichtProps) {
         </div>
         <p className="lb-muted">{props.asOf ? props.asOf : ""}</p>
       </section>
+    </div>
     </div>
   );
 }

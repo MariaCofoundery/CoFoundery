@@ -98,6 +98,13 @@ export default async function BetaTeamPage({ params }: { params: Promise<{ teamI
                 ? t("team.continue")
                 : t("team.start")}
           </Link>
+          <div className="mt-5 rounded-xl border border-[#cfe8f0] bg-[#f1fafc] p-4">
+            <p className="text-sm font-semibold text-[#0b1f3a]">{t("exampleTitle")}</p>
+            <p className="mt-1 text-sm leading-6 text-slate-700">{t("exampleText")}</p>
+            <Link href="/align/beispiel/vorhaben" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+              {t("exampleCta")} →
+            </Link>
+          </div>
         </section>
       )}
     </main>

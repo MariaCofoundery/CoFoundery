@@ -54,7 +54,7 @@ export default async function LangberichtPage() {
   const asOf = freshness ? t("head.asOf", { date: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(freshness)) }) : null;
 
   return (
-    <main className="report-print-root mx-auto min-h-screen w-full max-w-5xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
+    <main className="report-print-root mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
       <Langbericht
         locale={locale as AppLocale}
         name={core?.display_name?.trim() || t("unnamed")}

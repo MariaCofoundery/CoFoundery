@@ -2,13 +2,15 @@ import Link from "next/link";
 import type { AppLocale } from "@/i18n/config";
 import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
-import { ComponentMatrix } from "@/features/reporting/workstyle/ComponentMatrix";
+import { ComponentMatrix, openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
 import { distinctNames, firstNames, validProductTeam, type ProductTeam } from "@/features/reporting/workstyle/model";
 import { teamAreaFinding, teamLead } from "@/features/reporting/workstyle/narrative";
 import { workstyleSetupHref } from "@/features/reporting/workstyle/setupHandoff";
 import { UserText } from "@/features/ui/UserText";
 import setupDe from "../../../../messages/de/teams.json";
+import capabilityDe from "../../../../messages/de/capability.json";
+import capabilityEn from "../../../../messages/en/capability.json";
 import setupEn from "../../../../messages/en/teams.json";
 import "@/features/profile/profile-cards.css";
 import "@/features/reporting/workstyle/report.css";
@@ -65,6 +67,7 @@ export function TeamLangbericht({
   const names = new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(team.people.map((p) => p.name));
   const setupCopy = locale === "en" ? setupEn : setupDe;
   const teamName = team.team_name?.trim() || r("Euer Team", "Your team");
+  const areaLabel = (id: string) => ((locale === "en" ? capabilityEn : capabilityDe).areaLabels as Record<string, string>)[id] ?? id;
 
 
   const chapters: [string, string][] = [
@@ -77,7 +80,22 @@ export function TeamLangbericht({
     ["s7", r("Nächste Schritte", "Next steps")],
   ];
 
+  const list = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
+  const byKind = (kind: string) => findings.filter(({ finding }) => finding.kind === kind).map(({ area }) => area.team);
+  const openAreas = openResponsibilityRows(team.people, team.taxonomy.areas).map((row) => row.area.area_id);
   return (
+    <div className="lb-shell">
+      <nav className="lb-side no-print" aria-label={r("Inhalt", "Contents")}>
+        <p>{r("Inhalt", "Contents")}</p>
+        <ol>
+          {chapters.map(([id, title], index) => (
+            <li key={id}>
+              <span>{index + 1}</span>
+              <a href={`#${id}`}>{title}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
     <div className="lb lb-team" id="team-langbericht" lang={locale}>
       <div className="lb-bar no-print">
         <Link href={backHref} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700">
@@ -140,17 +158,36 @@ export function TeamLangbericht({
         <p className="lb-kick">{r("Kapitel 2", "Chapter 2")}</p>
         <h2>{r("Auf einen Blick", "At a glance")}</h2>
         {lead ? <p className="lb-lead">{lead}</p> : null}
-        <ul className="lb-list" aria-label={r("Sechs Bereiche", "Six areas")}>
-          {findings.map(({ area, finding }) => (
-            <li key={area.key}>
-              <span className="lb-row">
-                <b>{area.team}</b>
-                <span>{states[finding.kind]}</span>
-              </span>
-              <small>{finding.summary.split(/(?<=[.!?])\s+/)[0]}</small>
-            </li>
-          ))}
-        </ul>
+        <div className="lb-two">
+          <div className="lb-callout">
+            <b>{r("Zusammenspiel", "Working together")}</b>
+            {[
+              byKind("opposite").length ? r(`Entgegengesetzt: ${list(byKind("opposite"))}.`, `Opposite: ${list(byKind("opposite"))}.`) : "",
+              byKind("nuance").length ? r(`Etwas verschieden: ${list(byKind("nuance"))}.`, `A bit different: ${list(byKind("nuance"))}.`) : "",
+              byKind("similar").length ? r(`Ähnlich: ${list(byKind("similar"))}.`, `Similar: ${list(byKind("similar"))}.`) : "",
+            ].filter(Boolean).join(" ")}
+          </div>
+          <div className="lb-callout">
+            <b>{r("Fähigkeiten & Verantwortung", "Skills & responsibility")}</b>
+            {openAreas.length > 0
+              ? r(`Hier ist Verantwortung noch zu klären: ${list(openAreas.slice(0, 5).map((id) => areaLabel(id)))}.`, `Responsibility is still to be clarified here: ${list(openAreas.slice(0, 5).map((id) => areaLabel(id)))}.`)
+              : r("In den Bereichen mit Angaben ist keine Verantwortung offen.", "No responsibility is open in the areas with entries.")}
+          </div>
+          <div className="lb-callout">
+            <b>{r("Vorhaben", "Venture")}</b>
+            {venture.status === "ready"
+              ? venture.blocks.length > 0
+                ? r(`Hier lohnt ein Gespräch: ${list(venture.blocks.map((block) => block.title))}.`, `Worth a conversation: ${list(venture.blocks.map((block) => block.title))}.`)
+                : r("Nichts, das ihr unbedingt vorher klären müsstet.", "Nothing you absolutely have to clarify first.")
+              : r("Der Vergleich erscheint, sobald alle abgegeben und geteilt haben.", "The comparison appears once everyone has submitted and shared.")}
+          </div>
+          <div className="lb-callout">
+            <b>{r("Vereinbarungen", "Agreements")}</b>
+            {team.setup.length > 0
+              ? r(`${team.setup.length} ${team.setup.length === 1 ? "Thema ist" : "Themen sind"} von allen bestätigt.`, `${team.setup.length} ${team.setup.length === 1 ? "topic is" : "topics are"} confirmed by everyone.`)
+              : r("Noch nichts ist von allen bestätigt.", "Nothing is confirmed by everyone yet.")}
+          </div>
+        </div>
       </section>
 
       {/* 3 SECHS BEREICHE */}
@@ -328,6 +365,7 @@ export function TeamLangbericht({
         </p>
         <p className="lb-muted">{r("Dieser Bericht beschreibt eure Selbstauskünfte. Er bewertet weder Personen noch das Team.", "This report describes your self-reports. It does not rate people or the team.")}</p>
       </section>
+    </div>
     </div>
   );
 }

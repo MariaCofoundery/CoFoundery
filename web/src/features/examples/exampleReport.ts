@@ -5,6 +5,8 @@ import { WORKSTYLE_PRETEST_V5, type WorkstyleItem } from "@/features/instruments
 import type { PersonStrength } from "@/features/capability/strengthData";
 import type { DirectionStatement } from "@/features/direction/directionStatementData";
 import type { PersonValue } from "@/features/values/valuesModel";
+import type { TradeoffsComparisonPerson } from "@/features/modules/tradeoffs/teamParse";
+import { BETA_CORE_ITEM_IDS, findBetaItem } from "@/features/modules/ventureBeta/registry";
 
 /**
  * Der Beispielbericht (30.11.2026): ein erfundenes Team aus drei Personen, mit denselben Bauteilen gezeichnet wie ein echter Bericht.
@@ -177,3 +179,33 @@ export const EXAMPLE_VENTURE = {
     },
   ],
 };
+
+/**
+ * Die erfundenen Antworten von Anna, Ben und Carla auf die Fragen zum Vorhaben (Beta) - für den Beispiel-Vergleich. Je Frage eine andere,
+ * aber gültige Wahl (ohne Freitext- und Datumsoptionen), Zahlen für Stunden und Monate; so kommen Übereinstimmungen und Unterschiede vor.
+ */
+export function exampleVenturePeople(): TradeoffsComparisonPerson[] {
+  const picks: Record<string, [number, number, number]> = {};
+  const numbers: Record<string, [number, number, number]> = { C01: [30, 12, 20], C02: [30, 25, 20], M03: [6, 3, 6] };
+  const plain = (itemId: string) => (findBetaItem(itemId)?.options ?? []).filter((option) => !option.requiresText && !(option as { requiresDate?: boolean }).requiresDate);
+  const answersFor = (index: number) =>
+    BETA_CORE_ITEM_IDS.flatMap((itemId) => {
+      const item = findBetaItem(itemId);
+      if (!item) return [];
+      if (numbers[itemId]) {
+        return [{ item_key: itemId, value: { number: numbers[itemId]![index]!, unit: item.unit ?? "" } as Record<string, unknown>, missing_reason: null }];
+      }
+      const options = plain(itemId);
+      if (options.length === 0) return [];
+      const base = picks[itemId] ?? [0, Math.min(1, options.length - 1), 0];
+      const option = options[Math.min(base[index]!, options.length - 1)]!;
+      return [
+        {
+          item_key: itemId,
+          value: (item.answerFormat === "multi_choice" ? { optionIds: [option.optionId] } : { optionId: option.optionId }) as Record<string, unknown>,
+          missing_reason: null,
+        },
+      ];
+    });
+  return EXAMPLE_PEOPLE.map((name, index) => ({ personId: `example-${name.toLowerCase()}`, name, isViewer: index === 0, answers: answersFor(index) }));
+}

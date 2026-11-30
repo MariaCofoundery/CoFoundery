@@ -52,3 +52,15 @@ test("die Seiten sind nur für Angemeldete, ohne Datenbankzugriff auf Berichte u
   assert.match(read("src/app/(product)/teams/[teamId]/roles/page.tsx"), /\/align\/beispiel\/team/);
   assert.match(read("src/app/me/profile/page.tsx"), /\/align\/beispiel\/ich/);
 });
+
+test("der Vorhaben-Vergleich im Beispiel hat Antworten aller drei Personen und zeigt Einigkeit und Unterschiede", async () => {
+  const { exampleVenturePeople } = await import("@/features/examples/exampleReport");
+  const { compareBeta } = await import("@/features/modules/ventureBeta/compare");
+  const people = exampleVenturePeople();
+  assert.equal(people.length, 3);
+  assert.ok(people.every((person) => person.answers.length >= 10));
+  const signals = new Set(compareBeta(people).map((result) => result.signal));
+  assert.ok(signals.size >= 2, `nur ein Signal: ${[...signals].join(",")}`);
+  // Der Weg zum Beispiel steht auf der Vorhaben-Seite des Teams.
+  assert.match(read("src/app/(product)/teams/[teamId]/vorhaben-beta/page.tsx"), /\/align\/beispiel\/vorhaben/);
+});

@@ -60,7 +60,23 @@
   .lb-bar { display: none; }
 }
 /* Team-Langbericht: je Person eine Linie untereinander; die Komponenten-Aufstellung darf im Druck ueber mehrere Seiten laufen. */
-.lbt-person { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--lb-line2); }
+.lbt-person { display: grid; gap: 2px; padding: 4px 0; border-bottom: 1px solid var(--lb-line2); }
 .lbt-person:last-child { border-bottom: 0; }
 .lbt-name { font: 600 14px/1.3 var(--font-inter, ui-sans-serif), sans-serif; color: var(--lb-ink); }
 @media print { .lbt-wide { break-after: auto; page-break-after: auto; } .lbt-person { break-inside: avoid; } }
+
+/* Inhaltsverzeichnis am Rand (Bildschirm, ab 1100 px): bleibt beim Lesen stehen; im Druck und am Handy entfaellt es. */
+.lb-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.lb-side { display: none; }
+@media (min-width: 1100px) {
+  .lb-shell { grid-template-columns: 200px minmax(0, 1fr); }
+  .lb-side { display: block; position: sticky; top: 16px; background: #fff; border: 1px solid var(--lb-line, #e3e8f2); border-radius: 16px; padding: 16px 14px; box-shadow: 0 2px 6px rgba(16,26,42,.05); }
+  .lb-side p { font: 600 11px/1 var(--font-inter, ui-sans-serif), sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #64748b; margin: 0 0 10px; }
+  .lb-side ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .lb-side li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; align-items: baseline; font: 400 13.5px/1.35 var(--font-inter, ui-sans-serif), sans-serif; }
+  .lb-side li span { color: #94a3b8; font-size: 12px; }
+  .lb-side a { color: #34465f; text-decoration: none; padding: 5px 6px; border-radius: 8px; }
+  .lb-side a:hover { background: #f1ebfe; color: #101a2a; }
+}
+@media (min-width: 1100px) { .lb-shell .lb-toc { display: none; } }
+@media print { .lb-shell .lb-toc { display: grid !important; } .lb-shell { display: block; } .lb-side { display: none !important; } }

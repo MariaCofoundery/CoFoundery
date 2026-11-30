@@ -281,5 +281,8 @@
     "not_submitted": "Freigeben geht erst nach der Abgabe.",
     "share_rejected": "Diese Freigabe ist nicht möglich.",
     "share_failed": "Das hat gerade nicht geklappt. Versuch es gleich noch einmal."
-  }
+  },
+  "exampleTitle": "So sieht der Vergleich aus",
+  "exampleText": "Ein Beispiel mit erfundenen Personen: wo ihr euch einig seid, was ihr vorher klären solltet und wo ihr nur verschieden seid.",
+  "exampleCta": "Beispiel ansehen"
 }

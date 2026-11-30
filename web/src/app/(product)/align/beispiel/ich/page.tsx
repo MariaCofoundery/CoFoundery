@@ -21,7 +21,7 @@ export default async function ExampleOwnReportPage() {
   const tCapability = await getTranslations("capability");
   const own = exampleOwn();
   return (
-    <main className="report-print-root mx-auto min-h-screen w-full max-w-5xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
+    <main className="report-print-root mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
       <ExampleBanner kind="own" locale={locale as AppLocale} />
       <Langbericht
         locale={locale as AppLocale}
