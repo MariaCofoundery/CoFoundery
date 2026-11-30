@@ -1,9 +1,7 @@
 import Link from "next/link";
 import type { AppLocale } from "@/i18n/config";
-import { alignmentDisplayItem, alignmentSectionTitle } from "@/features/instruments/align/display";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import { openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
-import { alignmentPatterns } from "@/features/reporting/workstyle/alignmentModel";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
 import { distinctNames, firstNames, validProductTeam, type ProductTeam } from "@/features/reporting/workstyle/model";
 import { teamAreaFinding } from "@/features/reporting/workstyle/narrative";
@@ -28,6 +26,7 @@ type Item = { key: string; title: string; question: string | null; href: string 
 export function KlaerBlatt({
   team: input,
   setup,
+  venture: ventureItems,
   teamId,
   teamLabel,
   locale,
@@ -36,6 +35,8 @@ export function KlaerBlatt({
   /** `null`, solange noch nicht alle geteilt haben - dann steht nur der Founder-Setup-Teil. */
   team: ProductTeam | null;
   setup: FounderSetupReadModel | null;
+  /** Aus dem Teamvergleich der Beta (die einzige Fassung seit 12.11.2026); `null`, solange nicht alle abgegeben und geteilt haben. */
+  venture: { key: string; title: string; question: string | null }[] | null;
   teamId: string;
   teamLabel: string | null;
   locale: AppLocale;
@@ -68,17 +69,9 @@ export function KlaerBlatt({
         href: `${base}/setup/roles_responsibilities`,
       });
     }
-    const differing = alignmentPatterns(ready.people).filter((a) => a.entries.some((e) => e.entry) && (a.different || a.ambiguous));
-    for (const section of [...new Set(differing.map((a) => a.item.section))].slice(0, 6)) {
-      const first = differing.find((a) => a.item.section === section)!;
-      venture.push({
-        key: section,
-        title: alignmentSectionTitle(section, locale),
-        question: alignmentDisplayItem(first.item, locale).prompt,
-        href: `${base}/vorhaben-beta`,
-      });
-    }
   }
+  // Das Vorhaben kommt aus dem Teamvergleich der Beta und haengt nicht am Arbeitsweise-Bericht.
+  for (const item of ventureItems ?? []) venture.push({ key: item.key, title: item.title, question: item.question, href: `${base}/vorhaben-beta` });
   const open = (setup?.started ? setup.items : []).filter((item) => item.displayStatus === "open" || item.displayStatus === "discussing" || item.displayStatus === "confirmation_pending");
   const setupItems: Item[] = open.map((item) => ({
     key: item.key,

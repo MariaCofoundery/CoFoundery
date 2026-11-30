@@ -212,7 +212,6 @@ test("Abschnittstitel ohne U/K-, S-, R- … Kuerzel - DE und EN; die Schluessel 
     ["src", "features", "instruments", "v21", "ReportViewV21.tsx"],
     ["src", "features", "instruments", "v21", "ComparisonViewV21.tsx"],
     ["src", "features", "instruments", "align", "AlignMaps.tsx"],
-    ["src", "features", "reporting", "workstyle", "TeamWorkstyleReport.tsx"],
   ]) {
     const source = read(...path);
     assert.match(source, /alignmentSectionTitle\(/, path.at(-1));

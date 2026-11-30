@@ -11,6 +11,7 @@ import {
   MODULE_ADAPTERS,
   strengthsAdapter,
   ventureCoreAdapter,
+  ventureCoreBetaAdapter,
   workstyleAdapter,
 } from "@/features/modules/adapters";
 import { loadModuleContext } from "@/features/modules/loadModuleContext";
@@ -233,26 +234,40 @@ const venture = (rows: readonly AssessmentRow[] | null | undefined, ventureId: s
   ventureAssessments: rows,
 });
 
-test("die Regel der Teamseite steht im Quelltext, wie die Referenz sie annimmt", () => {
-  const quelle = read("src/features/teams/TeamJourneyStatus.tsx");
-  assert.ok(quelle.includes('result.data?.submitted_at ? "present" : result.data ? "inProgress" : "open"'));
-  assert.ok(
-    quelle.includes('.eq("instrument_id", "venture-alignment-v1").eq("venture_id", teamId).order("created_at", { ascending: false }).limit(1)'),
-    "neueste Zeile je Vorhaben und Instrument"
-  );
-  assert.ok(quelle.includes("`/founder-alignment/vorhaben/antworten?venture=${venture}`"));
-  assert.ok(quelle.includes("`/founder-alignment/vorhaben/beta?venture=${venture}`"));
+const betaZeile = (teil: Partial<AssessmentRow> = {}): AssessmentRow => zeile({ instrument_id: "venture-alignment-v2-beta1", ...teil });
+const ventureBeta = (rows: readonly AssessmentRow[] | null | undefined, ventureId: string | null = "v-1"): ModuleContext => ({
+  ventureId,
+  betaAssessments: rows,
 });
 
-test("Venture: Status je Vorhaben folgt der Teamseite", () => {
+test("die Regel der Teamseite steht im Quelltext, wie die Referenz sie annimmt (seit 30.11.2026 die Beta, die einzige Fassung)", () => {
+  const quelle = read("src/features/teams/TeamJourneyStatus.tsx");
+  assert.ok(quelle.includes('result.data?.submitted_at ? "present" : result.data ? "inProgress" : "open"'));
+  assert.ok(quelle.includes("VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID"), "das Vorhaben liest die Beta");
+  assert.ok(!quelle.includes('"venture-alignment-v1"'), "die fruehere Fassung zaehlt hier nicht mehr");
+  // Je abgegeben zaehlt, auch neben einem neuen Entwurf; sonst ein Entwurf = in Arbeit.
+  assert.ok(quelle.includes('.not("submitted_at", "is", null)'));
+  assert.ok(quelle.includes('.is("submitted_at", null)'));
+  assert.ok(quelle.includes("`/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(teamId)}`"));
+  assert.ok(!quelle.includes("/founder-alignment/vorhaben/antworten"));
+});
+
+test("Venture (Beta): Status je Vorhaben folgt der Teamseite", () => {
+  const abgegeben = betaZeile({ submitted_at: "2026-10-02T10:00:00Z" });
   const faelle: { rows: AssessmentRow[]; row: AssessmentRow | null }[] = [
     { rows: [], row: null },
-    { rows: [zeile()], row: zeile() },
-    { rows: [zeile({ submitted_at: "2026-10-02T10:00:00Z" })], row: zeile({ submitted_at: "2026-10-02T10:00:00Z" }) },
+    { rows: [betaZeile()], row: betaZeile() },
+    { rows: [abgegeben], row: abgegeben },
+    // Je abgegeben gilt auch neben einem neueren Entwurf: die Teamseite sucht die neueste ABGEGEBENE Zeile zuerst.
+    { rows: [abgegeben, betaZeile({ created_at: "2026-10-05T10:00:00Z" })], row: abgegeben },
   ];
   for (const { rows, row } of faelle) {
-    assert.equal(ventureCoreAdapter.status(user, venture(rows)).state, ausTeamseite[teamseite(row)!]);
+    assert.equal(ventureCoreBetaAdapter.status(user, ventureBeta(rows)).state, ausTeamseite[teamseite(row)!]);
   }
+  assert.deepEqual(ventureCoreBetaAdapter.status(user, ventureBeta([])), { state: "not_started", completedVersion: null });
+});
+
+test("Venture v1: der Adapter bleibt unveraendert - die fruehere Fassung ist nur noch lesbar", () => {
   assert.deepEqual(ventureCoreAdapter.status(user, venture([])), { state: "not_started", completedVersion: null });
   assert.deepEqual(ventureCoreAdapter.status(user, venture([zeile()])), { state: "in_progress", completedVersion: null });
   assert.deepEqual(
@@ -614,12 +629,17 @@ test("das Produkt benutzt die Modulschicht nur an wenigen, bewussten Stellen: de
     // Phase E: die Teamseite (Karte „Gemeinsam vertiefen") und der gemeinsame Vergleich.
     join("src", "app", "(product)", "teams", "[teamId]", "page.tsx"),
     join("src", "app", "(product)", "teams", "[teamId]", "zielkonflikte", "page.tsx"),
+    // 30.11.2026: Klaerblatt und Team-Langbericht lesen den Vorhaben-Vergleich der Beta (die einzige Fassung).
+    join("src", "app", "(product)", "teams", "[teamId]", "klaeren", "page.tsx"),
+    join("src", "app", "(product)", "teams", "[teamId]", "langbericht", "page.tsx"),
     // Venture Alignment (Beta, nur fuer freigeschaltete Konten): Flow-Seite und Teamreport.
     join("src", "app", "(product)", "founder-alignment", "vorhaben", "beta", "page.tsx"),
     join("src", "app", "(product)", "teams", "[teamId]", "vorhaben-beta", "page.tsx"),
     // Die Fragebogen-Bibliothek (Align) listet die Module aus der Registry.
     join("src", "app", "(product)", "fragebogen", "page.tsx"),
     join("src", "app", "me", "profile", "page.tsx"),
+    // 30.11.2026: der Langbericht liest die eigenen Beta-Antworten wie die Profilkarte.
+    join("src", "app", "me", "profile", "langbericht", "page.tsx"),
     // Gesamtbild (12.11.2026): liest NUR den Stand des Vorhaben-Vergleichs (`loadBetaReadiness`: bereit oder nicht,
     // keine Namen, keine Antworten) und verlinkt auf die Seite des Vergleichs.
     join("src", "features", "gesamtbild", "gesamtbildData.ts"),

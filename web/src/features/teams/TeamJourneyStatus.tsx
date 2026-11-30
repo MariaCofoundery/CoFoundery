@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { createClient } from "@/lib/supabase/server";
 import type { FounderSetupReadModel } from "@/features/teams/founderSetupModel";
 import { CURRENT_WORKSTYLE_INSTRUMENT } from "@/features/instruments/workstyle/current";
+import { VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID } from "@/features/instruments/instruments";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -28,11 +29,16 @@ export async function loadTeamJourneyStatus(params: {
   setup: FounderSetupReadModel | null;
 }): Promise<TeamJourneyState> {
   const { client, teamId, userId, setup } = params;
-  const [work, venture, report] = await Promise.all([
+  // Seit 30.11.2026 zaehlt fuer das Vorhaben die Beta (`venture-alignment-v2-beta1`), die einzige Fassung seit 12.11.2026. "Abgegeben" gilt, sobald
+  // je ein Durchlauf abgegeben wurde - auch neben einem neuen Entwurf (wie `ventureCoreBetaAdapter`); sonst "in Arbeit" bei einem Entwurf.
+  // Die fruehere Fassung (v1) bleibt lesbar, zaehlt hier aber nicht mehr.
+  const [work, ventureSubmitted, ventureDraft, report] = await Promise.all([
     client.from("assessments").select("submitted_at").eq("user_id", userId).eq("instrument_id", CURRENT_WORKSTYLE_INSTRUMENT).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    client.from("assessments").select("submitted_at").eq("user_id", userId).eq("instrument_id", "venture-alignment-v1").eq("venture_id", teamId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    client.from("assessments").select("submitted_at").eq("user_id", userId).eq("instrument_id", VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID).eq("venture_id", teamId).not("submitted_at", "is", null).order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
+    client.from("assessments").select("submitted_at").eq("user_id", userId).eq("instrument_id", VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID).eq("venture_id", teamId).is("submitted_at", null).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     client.rpc("get_workstyle_product_team_status", { p_team_id: teamId }),
   ]);
+  const venture = ventureSubmitted.error || ventureDraft.error ? ventureSubmitted : ventureSubmitted.data ? ventureSubmitted : ventureDraft;
   const status = (result: typeof work): AssessmentState =>
     result.error ? "unavailable" : result.data?.submitted_at ? "present" : result.data ? "inProgress" : "open";
   return {
@@ -63,11 +69,9 @@ export async function loadTeamJourneyStatus(params: {
   };
 }
 
-export function ventureHref(teamId: string, state: AssessmentState) {
-  const venture = encodeURIComponent(teamId);
-  return state === "present"
-    ? `/founder-alignment/vorhaben/antworten?venture=${venture}`
-    : `/founder-alignment/vorhaben/beta?venture=${venture}`;
+/** Die Beta ist die einzige Fassung: Weiter, Ansehen und Neubeginn liegen auf derselben Seite (Entwurf, Zusammenfassung, Freigabe). */
+export function ventureHref(teamId: string, _state?: AssessmentState) {
+  return `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(teamId)}`;
 }
 
 /** Kompakte Statuszeile: Name, Zustand als Text (nie nur Farbe), ein Link. */

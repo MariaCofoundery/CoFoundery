@@ -4,6 +4,9 @@ import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { TeamUnavailable } from "@/features/access/TeamUnavailable";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { TeamLangbericht } from "@/features/reporting/langbericht/TeamLangbericht";
+import { loadBetaClarifyItems } from "@/features/modules/ventureBeta/clarify";
+import { BETA_BLOCKS } from "@/features/modules/ventureBeta/registry";
+import type { AppLocale } from "@/i18n/config";
 import { getProductTeam } from "@/features/reporting/workstyle/data";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
@@ -44,6 +47,19 @@ export default async function TeamLangberichtPage({
   // Nicht-Mitglieder und ein noch nicht gemeinsam auswertbares Team landen im Teambericht, der den Grund erklaert.
   if (!membership || current === "not_ready") redirect(`${base}/workstyle`);
 
+  const tBeta = await getTranslations("ventureBeta");
+  const clarify = await loadBetaClarifyItems(client, teamId, locale as AppLocale).catch(() => ({ status: "waiting" as const }));
+  const venture =
+    clarify.status === "ready"
+      ? {
+          status: "ready" as const,
+          blocks: BETA_BLOCKS.flatMap((block) => {
+            const items = clarify.items.filter((item) => item.blockKey === block.key);
+            return items.length ? [{ key: block.key, title: (tBeta as unknown as (k: string) => string)(`blocks.${block.key}.title`), items }] : [];
+          }),
+        }
+      : { status: "waiting" as const };
+
   const latest = current.people.map((person) => person.workstyle.completed_at).sort().at(-1) ?? null;
   const asOf = latest
     ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(latest))
@@ -59,6 +75,8 @@ export default async function TeamLangberichtPage({
         typeHref={(id) => `${base}/langbericht${id ? `?art=${encodeURIComponent(id)}` : ""}#s4`}
         backHref={`${base}/workstyle`}
         reportHref={`${base}/workstyle`}
+        venture={venture}
+        ventureHref={`${base}/vorhaben-beta`}
       />
     </main>
   );

@@ -1,10 +1,8 @@
 import Link from "next/link";
 import type { AppLocale } from "@/i18n/config";
-import { alignmentDisplayEntry, alignmentDisplayItem, alignmentSectionTitle } from "@/features/instruments/align/display";
 import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import { ComponentMatrix } from "@/features/reporting/workstyle/ComponentMatrix";
-import { alignmentPatterns, readoutText } from "@/features/reporting/workstyle/alignmentModel";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
 import { distinctNames, firstNames, validProductTeam, type ProductTeam } from "@/features/reporting/workstyle/model";
 import { teamAreaFinding, teamLead } from "@/features/reporting/workstyle/narrative";
@@ -20,7 +18,7 @@ import "@/features/reporting/langbericht/langbericht.css";
  * Der Team-Langbericht (30.11.2026): "Euer Zusammenspiel" als ausfuehrliches Dokument - Deckblatt, Kapitel, je Arbeitsbereich eine Seite
  * mit allen Linien nebeneinander, Aufstellung nach Komponenten, Vorhaben, Vereinbarungen, naechste Schritte. Keine Zahl, kein
  * Gesamtwert, kein "passt/passt nicht": die Selbstauskuenfte stehen nebeneinander, die Zustandswoerter beschreiben nur.
- * Dieselbe Auswertung wie der Teambericht (`teamAreaFinding`, `alignmentPatterns`, `ComponentMatrix`); diese Datei rechnet nichts neu.
+ * Dieselbe Auswertung wie der Teambericht (`teamAreaFinding`, der Vorhaben-Vergleich der Beta, `ComponentMatrix`); diese Datei rechnet nichts neu.
  * Auf dem Bildschirm Blaetter, im Druck eine Seite je Blatt (A4) - "Als PDF speichern" ist der Druckdialog.
  */
 const STATE = {
@@ -36,6 +34,8 @@ export function TeamLangbericht({
   typeHref,
   backHref,
   reportHref,
+  venture,
+  ventureHref,
 }: {
   team: ProductTeam;
   locale: AppLocale;
@@ -44,6 +44,9 @@ export function TeamLangbericht({
   typeHref: (id: string | null) => string;
   backHref: string;
   reportHref: string;
+  /** Aus dem Teamvergleich der Beta (die einzige Fassung seit 12.11.2026); `waiting`, solange nicht alle abgegeben und geteilt haben. */
+  venture: { status: "waiting" } | { status: "ready"; blocks: { key: string; title: string; items: { itemId: string; prompt: string; answers: { name: string; text: string }[] }[] }[] };
+  ventureHref: string;
 }) {
   const r = (de: string, en: string) => reportText(locale, de, en);
   if (!validProductTeam(input)) {
@@ -60,12 +63,6 @@ export function TeamLangbericht({
   const setupCopy = locale === "en" ? setupEn : setupDe;
   const teamName = team.team_name?.trim() || r("Euer Team", "Your team");
 
-  const patterns = alignmentPatterns(team.people).filter((a) => a.entries.some((e) => e.entry));
-  const differing = patterns.filter((a) => a.different || a.ambiguous);
-  const similarCount = patterns.length - differing.length;
-  const sections = [...new Set(differing.map((a) => a.item.section))];
-
-  const answerOf = (entry: Parameters<typeof readoutText>[0]) => readoutText(entry ? alignmentDisplayEntry(entry, locale) : null, locale) ?? r("Keine Antwort sichtbar", "No response visible");
 
   const chapters: [string, string][] = [
     ["s1", r("So lest ihr diesen Bericht", "How to read this report")],
@@ -238,43 +235,44 @@ export function TeamLangbericht({
             "Separate from your workstyles: your wishes and expectations for this specific venture – not observed behavior and not yet an agreement.",
           )}
         </p>
-        {patterns.length === 0 ? (
-          <p className="lb-body">{r("Für dieses Vorhaben hat noch niemand Antworten abgegeben.", "No one has submitted answers for this venture yet.")}</p>
-        ) : differing.length === 0 ? (
-          <p className="lb-body">{r("In den gemeinsam beantworteten Fragen habt ihr ähnliche Erwartungen.", "In the questions you have answered together, your expectations are similar.")}</p>
+        {venture.status === "waiting" ? (
+          <p className="lb-body">
+            {r(
+              "Der gemeinsame Vorhaben-Vergleich erscheint, sobald alle aktuellen Mitglieder abgegeben und mit dem Team geteilt haben.",
+              "The shared venture comparison appears once all current members have submitted and shared with the team.",
+            )}
+          </p>
+        ) : venture.blocks.length === 0 ? (
+          <p className="lb-body">{r("In den Fragen zum Vorhaben gibt es nichts, das ihr unbedingt vorher klären müsstet. Das heißt nicht, dass alles geklärt ist.", "Nothing in the venture questions calls for clarifying first. That does not mean everything is settled.")}</p>
         ) : (
           <>
-            {sections.map((section) => (
-              <div key={section} className="lb-fam">
-                <h3>{alignmentSectionTitle(section, locale)}</h3>
-                {differing
-                  .filter((a) => a.item.section === section)
-                  .map((a) => (
-                    <div key={a.item.itemId} style={{ display: "grid", gap: 4 }}>
-                      <p className="lb-body" style={{ fontSize: 15, fontWeight: 600 }}>{alignmentDisplayItem(a.item, locale).prompt}</p>
-                      {a.ambiguous ? (
-                        <p className="lb-muted">{r("Diese Frage bezieht sich auf eine einzelne andere Person; bei mehr als zwei Foundern ist nicht eindeutig, wer gemeint war.", "This question refers to one other person; with more than two founders it is not clear who was meant.")}</p>
-                      ) : (
-                        <ul className="lb-list">
-                          {a.entries.map((entry) => (
-                            <li key={entry.personId}>
-                              <span className="lb-row">
-                                <b>{entry.name}</b>
-                              </span>
-                              <small>{answerOf(entry.entry)}</small>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ))}
+            {venture.blocks.map((block) => (
+              <div key={block.key} className="lb-fam">
+                <h3>{block.title}</h3>
+                {block.items.map((item) => (
+                  <div key={item.itemId} style={{ display: "grid", gap: 4 }}>
+                    <p className="lb-body" style={{ fontSize: 15, fontWeight: 600 }}>{item.prompt}</p>
+                    <ul className="lb-list">
+                      {item.answers.map((answer) => (
+                        <li key={answer.name}>
+                          <span className="lb-row">
+                            <b>{answer.name}</b>
+                          </span>
+                          <small>{answer.text}</small>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             ))}
           </>
         )}
-        {patterns.length > 0 && similarCount > 0 ? (
-          <p className="lb-muted">{r(`${similarCount} weitere Fragen habt ihr ähnlich beantwortet.`, `You answered ${similarCount} further questions similarly.`)}</p>
-        ) : null}
+        <p className="no-print">
+          <Link href={ventureHref} className="text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+            {r("Zum Vorhaben-Vergleich", "To the venture comparison")} →
+          </Link>
+        </p>
       </section>
 
       {/* 6 VEREINBARUNGEN */}

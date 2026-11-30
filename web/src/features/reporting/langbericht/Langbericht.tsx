@@ -41,6 +41,8 @@ export type LangberichtProps = {
   snapshot: VentureSnapshot;
   ventureName: string | null;
   ventureAnswersHref: string | null;
+  /** Die eigenen Antworten der Beta (die einzige Fassung seit 12.11.2026); hat Vorrang vor den früheren Antworten (`snapshot`, v1). */
+  ventureBeta?: { state: "draft" | "submitted"; blocks: { key: string; title: string; lines: string[] }[] } | null;
   backHref: string;
 };
 
@@ -371,7 +373,35 @@ export async function Langbericht(props: LangberichtProps) {
       <section className="lb-page lb-r" id="s7">
         <p className="lb-kick">{r("Kapitel 7", "Chapter 7")}</p>
         <h2>{r("So willst du gründen", "How you want to found")}</h2>
-        {snapshot.status !== "none" ? (
+        {props.ventureBeta && props.ventureBeta.blocks.length > 0 ? (
+          <>
+            <p className="lb-lead">
+              {props.ventureName
+                ? r(`Deine Sicht auf das Vorhaben „${props.ventureName}“. Erst der Teamvergleich stellt die Sichten nebeneinander.`, `Your view of the venture “${props.ventureName}”. Only the team comparison puts the views side by side.`)
+                : tf("venture.text")}
+              {props.ventureBeta.state === "draft" ? r(" Noch ein Entwurf, nicht abgegeben.", " Still a draft, not submitted.") : ""}
+            </p>
+            <div className="lb-famgrid">
+              {props.ventureBeta.blocks.map((block) => (
+                <div key={block.key} className="lb-fam">
+                  <h3>{block.title}</h3>
+                  <ul className="lb-list">
+                    {block.lines.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            {props.ventureAnswersHref ? (
+              <p className="no-print">
+                <Link href={props.ventureAnswersHref} className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-2">
+                  {tf("venture.allAnswers")}
+                </Link>
+              </p>
+            ) : null}
+          </>
+        ) : snapshot.status !== "none" ? (
           <>
             <p className="lb-lead">
               {props.ventureName

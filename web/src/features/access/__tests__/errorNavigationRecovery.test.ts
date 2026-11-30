@@ -168,9 +168,9 @@ test("H/J: Review-Seite zeigt ihren Zustand und nur das eigene Team", () => {
   assert.equal(isActiveReviewState({ state: "ended" }), false);
 });
 
-test("I: Advisors sehen im Teambericht keinen Fragebogen-CTA", () => {
+test("I: Advisors sehen im Teambericht keinen Link in den Vorhaben-Vergleich des Teams", () => {
   const report = read("src/features/reporting/workstyle/TeamWorkstyleReport.tsx");
-  const cta = report.indexOf("Zum Fragebogen");
+  const cta = report.indexOf("Zum Vorhaben-Vergleich");
   assert.ok(cta > 0);
   const guard = report.lastIndexOf("{canDiscuss ? (", cta);
   assert.ok(guard > 0 && cta - guard < 400, "CTA steht hinter canDiscuss");

@@ -1,4 +1,3 @@
-import { alignmentDisplayEntry, alignmentDisplayItem, alignmentDisplayText, alignmentSectionTitle } from "@/features/instruments/align/display";
 import type { AppLocale } from "@/i18n/config";
 import { workstyleAreas, reportText } from "./display";
 import capabilityEn from "../../../../messages/en/capability.json";
@@ -17,7 +16,6 @@ import { ReportTabs } from "@/features/reporting/workstyle/ReportTabs";
 import { TeamWorkstyleSummary } from "@/features/reporting/workstyle/TeamWorkstyleSummary";
 import { WorkstyleSignature } from "@/features/reporting/workstyle/WorkstyleSignature";
 import { ComponentMatrix, openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
-import { alignmentPatterns, readoutText } from "@/features/reporting/workstyle/alignmentModel";
 import capabilityDe from "../../../../messages/de/capability.json";
 import setupDe from "../../../../messages/de/teams.json";
 import "@/features/reporting/workstyle/report.css";
@@ -27,8 +25,6 @@ type ConversationCard = { label: string; question: string; context: string | nul
 
 const areaName = (key: string, locale: AppLocale) => ((locale === "en" ? capabilityEn : capabilityDe).areaLabels as Record<string, string>)[key] ?? key;
 
-const DETAILS_SUMMARY_CLASS =
-  "cursor-pointer text-sm font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2";
 
 /**
  * Der Teamreport (workstyle-report/1.0.0) fuer 2-4 Founder.
@@ -70,11 +66,6 @@ export function TeamWorkstyleReport({
   const members = team.people.map((p) => ({ person_id: p.person_id, name: p.name, profile: p.workstyle }));
   const people = members.map((m) => ({ id: m.person_id, name: m.name, profile: m.profile }));
   const findings = workstyleAreas(locale).map((area) => ({ area, finding: teamAreaFinding(members, area.key, locale) }));
-  const alignment = alignmentPatterns(team.people);
-  const answered = alignment.filter((a) => a.entries.some((e) => e.entry));
-  const differing = answered.filter((a) => a.different || a.ambiguous);
-  const similarVenture = answered.filter((a) => !a.different && !a.ambiguous && a.status === "Ähnliche Erwartungen");
-  const incomplete = answered.filter((a) => a.status === "Noch offen");
   const setupHref = (area: AreaKey) => (canDiscuss ? workstyleSetupHref(team.team_id, area) : null);
   const rolesHref = canDiscuss ? `/teams/${encodeURIComponent(team.team_id)}/setup/roles_responsibilities` : null;
 
@@ -91,13 +82,6 @@ export function TeamWorkstyleReport({
       context: null,
       href: rolesHref,
       claim: row.states.includes("OPEN_INTERNAL") ? "CAPABILITY.OPEN_INTERNAL" : "CAPABILITY.MULTI_COVERED",
-    })),
-    ...[...new Set(differing.filter((a) => a.different).map((a) => a.item.section))].slice(0, 2).map((section) => ({
-      label: reportText(locale, "Vorhaben", "Venture"),
-      question: locale === "en" ? `Your expectations for “${alignmentSectionTitle(section, locale)}” differ. What should apply to your venture?` : `Ihr erwartet bei „${alignmentSectionTitle(section, locale)}“ Unterschiedliches. Was soll für euer Vorhaben gelten?`,
-      context: null,
-      href: null,
-      claim: `VENTURE.DIFFERENT.${section}`,
     })),
   ];
   const shownCards = otherCards.slice(0, 6);
@@ -199,78 +183,17 @@ export function TeamWorkstyleReport({
             id: "vorhaben",
             label: reportText(locale, "Vorhaben", "Venture"),
             children: (
-              <>
-      <section id="venture" aria-labelledby="ws-venture-title">
-        <h2 id="ws-venture-title" className="text-2xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Was ihr aufbauen wollt", "What you want to build")}</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          {reportText(locale, "Getrennt von euren Arbeitsweisen: eure Wünsche und Erwartungen an dieses konkrete Vorhaben – kein beobachtetes Verhalten und noch keine Vereinbarung. Fehlende Antworten sind keine Aussage über eine Person.", "Separate from workstyle: your wishes and expectations for this specific venture, not observed behavior or an agreement. Missing responses say nothing about a person.")}
-        </p>
-        {!answered.length ? (
-          <p className="mt-4 text-sm">
-            {reportText(locale, "Für dieses Vorhaben hat noch niemand Antworten abgegeben. Abgegebene Antworten sehen alle im Team.", "No one has submitted responses for this venture yet. Everyone on the team can see submitted responses.")}
-            {/* Phase 12C.1C: Der Fragebogen ist ein Founder-Weg - Advisors (canDiscuss=false) sehen keinen CTA. */}
-            {canDiscuss ? (
-              <>
-                {" "}
-                <Link className="underline" href={`/founder-alignment/vorhaben/beta?venture=${team.team_id}`}>
-                  {reportText(locale, "Zum Fragebogen", "Go to questionnaire")}
-                </Link>
-              </>
-            ) : null}
-          </p>
-        ) : (
-          <>
-            {differing.length > 0 ? (
-              [...new Set(differing.map((a) => a.item.section))].map((section) => (
-                <section key={section} className="mt-6">
-                  <h3 className="text-lg font-semibold">{alignmentSectionTitle(section, locale)}</h3>
-                  {differing
-                    .filter((a) => a.item.section === section)
-                    .map((a) => (
-                      <article key={a.item.itemId} className="ws-text-card mt-3 rounded-xl border border-slate-200 bg-white p-4">
-                        <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-500">{alignmentDisplayText(a.status, locale)}</p>
-                        <p className="mt-1 text-sm font-medium leading-6">{alignmentDisplayItem(a.item, locale).prompt}</p>
-                        {a.ambiguous && (
-                          <p className="mt-2 text-sm leading-6">
-                            {reportText(locale, "Diese Frage bezieht sich auf eine einzelne andere Person. Bei mehr als zwei Foundern ist nicht eindeutig, wer gemeint war; deshalb wird daraus kein Teamvergleich abgeleitet.", "This question refers to one other person. With more than two founders, it is unclear who was meant, so no team comparison is drawn from it.")}
-                          </p>
-                        )}
-                        <ul className="mt-2 space-y-1 text-sm leading-6">
-                          {groupedAnswers(a.entries, locale).map((g) => (
-                            <li key={g.names.join()}>
-                              <span className="font-medium">{g.names.join(", ")}:</span> {g.text}
-                            </li>
-                          ))}
-                        </ul>
-                      </article>
-                    ))}
-                </section>
-              ))
-            ) : (
-              <p className="mt-4 text-sm">{reportText(locale, "In den gemeinsam beantworteten Fragen habt ihr ähnliche Erwartungen.", "You have similar expectations in the questions you have all answered.")}</p>
-            )}
-            {incomplete.length > 0 && (
-              <p className="mt-4 text-sm text-slate-600">
-                {locale === "en" ? `${incomplete.length} ${incomplete.length === 1 ? "question is" : "questions are"} still awaiting responses from some team members.` : <>Zu {incomplete.length === 1 ? "einer Frage" : `${incomplete.length} Fragen`} liegen noch nicht von allen Antworten vor.</>}
-              </p>
-            )}
-            {similarVenture.length > 0 && (
-              <details className="ws-appendix mt-4 rounded-2xl border border-slate-200 bg-white/70 p-4" open={full}>
-                <summary className={DETAILS_SUMMARY_CLASS}>{reportText(locale, "Ähnlich beantwortete Fragen", "Questions answered similarly")} ({similarVenture.length})</summary>
-                <ul className="mt-4 space-y-2 text-sm leading-6">
-                  {similarVenture.map((a) => (
-                    <li key={a.item.itemId}>
-                      {alignmentDisplayItem(a.item, locale).prompt} <span className="text-slate-600">– {readoutText(a.entries[0].entry ? alignmentDisplayEntry(a.entries[0].entry, locale) : null, locale)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          </>
-        )}
-      </section>
-
-              </>
+              <section id="venture" aria-labelledby="ws-venture-title">
+                <h2 id="ws-venture-title" className="text-2xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Was ihr aufbauen wollt", "What you want to build")}</h2>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+                  {reportText(locale, "Getrennt von euren Arbeitsweisen: eure Wünsche und Erwartungen an dieses konkrete Vorhaben – kein beobachtetes Verhalten und noch keine Vereinbarung. Den Vergleich gibt es für das Team auf einer eigenen Seite: Er erscheint, sobald alle abgegeben und geteilt haben.", "Separate from your workstyles: your wishes and expectations for this specific venture – not observed behavior and not yet an agreement. The comparison has its own page for the team: it appears once everyone has submitted and shared.")}
+                </p>
+                {canDiscuss ? (
+                  <Link className="ws-no-print mt-4 inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-5 text-[15px] font-semibold text-white hover:opacity-90" href={`/teams/${encodeURIComponent(team.team_id)}/vorhaben-beta`}>
+                    {reportText(locale, "Zum Vorhaben-Vergleich", "To the venture comparison")}
+                  </Link>
+                ) : null}
+              </section>
             ),
           },
           {
@@ -322,20 +245,4 @@ export function TeamWorkstyleReport({
       </section>
     </div>
   );
-}
-
-/**
- * Gleiche Antworten zusammengefasst, in der Reihenfolge der Personen - nicht
- * nach Gruppengroesse. Eine einzelne Antwort steht gleichwertig neben einer
- * Gruppe; es gibt keine Mehrheit.
- */
-function groupedAnswers(entries: { personId: string; name: string; entry: Parameters<typeof readoutText>[0] }[], locale: AppLocale) {
-  const groups: { names: string[]; text: string }[] = [];
-  for (const e of entries) {
-    const text = readoutText(e.entry ? alignmentDisplayEntry(e.entry, locale) : null, locale) ?? reportText(locale, "Keine Antwort sichtbar", "No response visible");
-    const group = groups.find((g) => g.text === text);
-    if (group) group.names.push(e.name);
-    else groups.push({ names: [e.name], text });
-  }
-  return groups;
 }

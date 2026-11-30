@@ -6,6 +6,8 @@ import { Langbericht } from "@/features/reporting/langbericht/Langbericht";
 import { getProfileReadModel } from "@/features/reporting/profileReadModel";
 import { getVentureSnapshot, type VentureSnapshot } from "@/features/reporting/ventureSnapshotData";
 import { getOwnValues } from "@/features/values/valuesData";
+import { loadBetaPageState } from "@/features/modules/ventureBeta/data";
+import { betaCardBlocks } from "@/features/modules/ventureBeta/cardBlocks";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +41,16 @@ export default async function LangberichtPage() {
   // Das aktuelle Vorhaben wie auf der Profilseite: das zuletzt geänderte, archivierte kommen gar nicht vor.
   const venture = visibleVentures[0] ?? null;
   const snapshot: VentureSnapshot = venture ? await getVentureSnapshot(supabase, user.id, venture.id, locale as AppLocale) : { status: "none" };
+  // Die Beta ist die einzige Fassung des Vorhaben-Abgleichs: Was dort steht, steht hier; nur ohne Beta bleiben die früheren Antworten (v1).
+  const betaState = venture ? await loadBetaPageState(supabase, user.id, venture.id) : null;
+  const betaRows = betaState?.submitted?.answers ?? betaState?.draft?.answers ?? null;
+  const tBeta = await getTranslations("ventureBeta");
+  const ventureBeta = betaRows
+    ? {
+        state: betaState?.submitted ? ("submitted" as const) : ("draft" as const),
+        blocks: betaCardBlocks(betaRows, (key, values) => (tBeta as unknown as (k: string, v?: Record<string, string>) => string)(key, values), locale as AppLocale),
+      }
+    : null;
   const asOf = freshness ? t("head.asOf", { date: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(freshness)) }) : null;
 
   return (
@@ -55,7 +67,8 @@ export default async function LangberichtPage() {
         values={own.values}
         snapshot={snapshot}
         ventureName={venture?.name ?? null}
-        ventureAnswersHref={venture ? `/founder-alignment/vorhaben/antworten?venture=${encodeURIComponent(venture.id)}` : null}
+        ventureBeta={ventureBeta}
+        ventureAnswersHref={venture ? `/founder-alignment/vorhaben/${ventureBeta ? "beta" : "antworten"}?venture=${encodeURIComponent(venture.id)}` : null}
         backHref="/me/profile"
       />
     </main>
