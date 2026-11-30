@@ -278,6 +278,8 @@ export function TeamGlance({
         <Link href={`${base}/klaeren`}>{r("Vor dem Gründen klären →", "Clarify before you found →")}</Link>
         {" · "}
         <Link href={`${base}/langbericht`}>{r("Ausführlicher Bericht →", "Full report →")}</Link>
+        {" · "}
+        <Link href="/align/beispiel/team">{r("Beispielbericht ansehen →", "See an example report →")}</Link>
       </p>
     </div>
   );

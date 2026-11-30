@@ -455,6 +455,9 @@ export default async function FounderProfilePage({
         >
           {t("report.long")}
         </Link>
+        <Link href="/align/beispiel/ich" className="mt-4 ml-3 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+          {t("report.example")}
+        </Link>
       </section>
 
       {/* DER EINE BEFUND, DER MEHR SAGT ALS DIE ZEILEN: kann, gibt aber ab (frueher im Abschnitt Fähigkeiten). */}

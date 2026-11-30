@@ -86,6 +86,7 @@ export default async function TeamRolesPage({
             people={data.people}
             areas={data.areas}
             locale={locale}
+            exampleHref="/align/beispiel/team"
             matrix={
               <div className="ws-report">
                 <p className="max-w-3xl text-sm leading-6 text-slate-600">

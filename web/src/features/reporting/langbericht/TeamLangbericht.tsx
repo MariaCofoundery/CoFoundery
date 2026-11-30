@@ -36,6 +36,7 @@ export function TeamLangbericht({
   reportHref,
   venture,
   ventureHref,
+  example = false,
 }: {
   team: ProductTeam;
   locale: AppLocale;
@@ -47,6 +48,8 @@ export function TeamLangbericht({
   /** Aus dem Teamvergleich der Beta (die einzige Fassung seit 12.11.2026); `waiting`, solange nicht alle abgegeben und geteilt haben. */
   venture: { status: "waiting" } | { status: "ready"; blocks: { key: string; title: string; items: { itemId: string; prompt: string; answers: { name: string; text: string }[] }[] }[] };
   ventureHref: string;
+  /** Beispielbericht (erfundene Personen): keine Wege in ein echtes Team. */
+  example?: boolean;
 }) {
   const r = (de: string, en: string) => reportText(locale, de, en);
   if (!validProductTeam(input)) {
@@ -78,7 +81,7 @@ export function TeamLangbericht({
     <div className="lb lb-team" id="team-langbericht" lang={locale}>
       <div className="lb-bar no-print">
         <Link href={backHref} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700">
-          {r("Zurück zum Teambericht", "Back to the team report")}
+          {example ? r("Zurück zu Align", "Back to Align") : r("Zurück zum Teambericht", "Back to the team report")}
         </Link>
         <PrintReportButton label={r("Als PDF speichern", "Save as PDF")} eventName={null} module="base" />
       </div>
@@ -205,7 +208,7 @@ export function TeamLangbericht({
                 </ul>
               </>
             ) : null}
-            {finding.kind !== "insufficient" ? (
+            {finding.kind !== "insufficient" && !example ? (
               <p className="no-print">
                 <Link href={setupHref} className="text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
                   {r("Im Founder Setup festhalten", "Record in Founder Setup")} →
@@ -268,7 +271,7 @@ export function TeamLangbericht({
             ))}
           </>
         )}
-        <p className="no-print">
+        <p className={example ? "hidden" : "no-print"}>
           <Link href={ventureHref} className="text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
             {r("Zum Vorhaben-Vergleich", "To the venture comparison")} →
           </Link>
@@ -312,7 +315,7 @@ export function TeamLangbericht({
           <li>{r("Haltet im Founder Setup fest, welche Absprache ihr ausprobiert und wann ihr sie gemeinsam überprüft.", "Record in Founder Setup which agreement you will try and when you will review it together.")}</li>
           <li>{r("Klärt, wer welche Komponente verantworten will, und was ihr einkaufen oder ausbilden wollt.", "Clarify who wants to take responsibility for which component, and what you want to buy in or train for.")}</li>
         </ul>
-        <p className="no-print">
+        <p className={example ? "hidden" : "no-print"}>
           <Link href={`/teams/${encodeURIComponent(team.team_id)}/setup`} className="inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-5 text-[15px] font-semibold text-white hover:opacity-90">
             {r("Founder Setup öffnen", "Open Founder Setup")}
           </Link>{" "}

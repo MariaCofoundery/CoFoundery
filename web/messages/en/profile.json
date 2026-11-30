@@ -643,7 +643,8 @@
       "moreTitle": "More about your profile",
       "moreIntro": "The full report is available as the long report. Here you find your venture, who sees what, details and earlier versions.",
       "longTitle": "The long report",
-      "longText": "Your profile as a full document: chapters on work style, skills, strengths, values and venture, with questions to reflect on. You can save it as a PDF on that page."
+      "longText": "Your profile as a full document: chapters on work style, skills, strengths, values and venture, with questions to reflect on. You can save it as a PDF on that page.",
+      "example": "See an example report"
     }
   },
   "welcomeLetter": {

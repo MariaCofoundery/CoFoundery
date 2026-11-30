@@ -42,6 +42,8 @@ export type LangberichtProps = {
   ventureName: string | null;
   ventureAnswersHref: string | null;
   /** Die eigenen Antworten der Beta (die einzige Fassung seit 12.11.2026); hat Vorrang vor den früheren Antworten (`snapshot`, v1). */
+  /** Beispielbericht (erfundene Person): keine Wege in ein echtes Konto. */
+  example?: boolean;
   ventureBeta?: { state: "draft" | "submitted"; blocks: { key: string; title: string; lines: string[] }[] } | null;
   backHref: string;
 };
@@ -105,7 +107,7 @@ export async function Langbericht(props: LangberichtProps) {
     <div className="lb" id="langbericht">
       <div className="lb-bar no-print">
         <Link href={props.backHref} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700">
-          {r("Zurück zum Profil", "Back to profile")}
+          {props.example ? r("Zurück zu Align", "Back to Align") : r("Zurück zum Profil", "Back to profile")}
         </Link>
         <PrintReportButton label={r("Als PDF speichern", "Save as PDF")} eventName="founder_profile_print_clicked" module="base" />
       </div>
@@ -511,7 +513,7 @@ export async function Langbericht(props: LangberichtProps) {
             <small>{r("Such dir zwei oder drei der Fragen zum Nachdenken aus Kapitel 3 und besprich sie bei eurem nächsten Treffen.", "Pick two or three of the questions to reflect on from chapter 3 and discuss them at your next meeting.")}</small>
           </li>
         </ul>
-        <p className="no-print">
+        <p className={props.example ? "hidden" : "no-print"}>
           <Link href="/invite/new" className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline underline-offset-4">
             {r("Mitgründer:in einladen →", "Invite a co-founder →")}
           </Link>
