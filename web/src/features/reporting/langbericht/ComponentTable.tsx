@@ -77,8 +77,8 @@ export function ComponentTable({
         <b>{text(locale, "Der Gedanke dahinter", "The idea behind it")}</b>
         {text(
           locale,
-          "stammt von Günter Faltin („Kopf schlägt Kapital“): Gründen aus Komponenten, mit einem guten Konzept statt viel Kapital. Die Einordnung der einzelnen Bereiche (muss im Team sein, zukaufbar, kommt darauf an) ist unsere eigene, redaktionell und je Bereich, nicht je Person.",
-          "goes back to Günter Faltin (“Kopf schlägt Kapital”): founding from components, with a good concept instead of a lot of capital. The classification of each area (has to be in the team, can be sourced, depends) is our own, editorial and per area, not per person.",
+          "stammt von Günter Faltin („Kopf schlägt Kapital“): Gründen aus Komponenten, mit einem guten Konzept statt viel Kapital. Die Einordnung der einzelnen Bereiche (muss im Team sein, zukaufbar, kommt darauf an) ist unsere eigene, redaktionell und je Bereich, nicht je Person. Die Forschung belegt keine feste Besetzung für Gründungsteams, und Faltins Modell ist ein Gestaltungsprinzip, kein getestetes Erfolgsrezept.",
+          "goes back to Günter Faltin (“Kopf schlägt Kapital”): founding from components, with a good concept instead of a lot of capital. The classification of each area (has to be in the team, can be sourced, depends) is our own, editorial and per area, not per person. Research does not establish a fixed line-up for founding teams, and Faltin’s model is a design principle, not a tested recipe for success.",
         )}
       </div>
 
@@ -109,7 +109,7 @@ export function ComponentTable({
       ) : null}
       {type ? (
         <p className="lb-muted">
-          {text(locale, `Kernbereiche bei „${type.de}“ sind Vorschläge, welche Bereiche für diese Art von Vorhaben typischerweise zum Kern gehören.`, `Core areas for “${type.en}” are suggestions of which areas typically belong to the core of this type of venture.`)}
+          {text(locale, `Kernbereiche bei „${type.de}“ sind Vorschläge, in welchen Bereichen bei dieser Art von Vorhaben die Verantwortung im Team liegen sollte. Das heißt nicht, dass ihr die Arbeit selbst machen müsst. Mischformen sind normal, wählt, was am ehesten passt.`, `Core areas for “${type.en}” are suggestions of the areas where responsibility should sit in the team for this type of venture. That does not mean you have to do the work yourselves. Hybrids are normal; pick the closest fit.`)}
           {unknownCore.length > 0
             ? " " + text(locale, `Dazu hat bisher niemand etwas angegeben: ${unknownCore.join(", ")}. Das heißt nicht, dass etwas fehlt, es ist unbekannt.`, `Nobody has entered anything for these yet: ${unknownCore.join(", ")}. That does not mean anything is missing; it is unknown.`)
             : ""}
@@ -213,8 +213,8 @@ export function ComponentTable({
         {empty > 0 ? text(locale, `Zu ${empty} weiteren Bereichen hat niemand etwas angegeben, das heißt nicht, dass etwas fehlt. `, `Nobody has entered anything for ${empty} other areas; that does not mean anything is missing. `) : ""}
         {text(
           locale,
-          "Die KI-Einstufung je Bereich ist eine redaktionelle Einschätzung (Fassung 1, Stand November 2026, noch nicht von Fachleuten geprüft), kein Messwert und kein Versprechen. Sie ist ein Anlass, über Automatisierung zu sprechen, und löst nie von selbst etwas aus.",
-          "The AI rating per area is an editorial assessment (version 1, November 2026, not yet reviewed by experts), not a measurement or a promise. It is a prompt to talk about automation and never triggers anything by itself.",
+          "Die KI-Einstufung je Bereich ist eine redaktionelle Einschätzung (Fassung 2, Stand 30. November 2026, noch nicht von Fachleuten geprüft), kein Messwert und kein Versprechen. Sie ist ein Anlass, über Automatisierung zu sprechen, und löst nie von selbst etwas aus.",
+          "The AI rating per area is an editorial assessment (version 2, 30 November 2026, not yet reviewed by experts), not a measurement or a promise. It is a prompt to talk about automation and never triggers anything by itself.",
         )}
       </p>
     </div>

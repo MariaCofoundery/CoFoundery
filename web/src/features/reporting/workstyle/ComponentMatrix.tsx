@@ -229,8 +229,8 @@ export function ComponentMatrix({
         </p>
         <p className="rp-cm-fine">
           {text(locale,
-            "Die KI-Einstufung je Bereich ist eine redaktionelle Einschätzung (Fassung 1, Stand November 2026, noch nicht von Fachleuten geprüft). Sie ist ein Anlass zum Gespräch, kein Messwert und löst nie von selbst etwas aus.",
-            "The AI rating per area is an editorial assessment (version 1, November 2026, not yet reviewed by experts). It is a prompt for a conversation, not a measurement, and never triggers anything by itself.")}
+            "Die KI-Einstufung je Bereich ist eine redaktionelle Einschätzung (Fassung 2, Stand 30. November 2026, noch nicht von Fachleuten geprüft). Sie ist ein Anlass zum Gespräch, kein Messwert und löst nie von selbst etwas aus.",
+            "The AI rating per area is an editorial assessment (version 2, 30 November 2026, not yet reviewed by experts). It is a prompt for a conversation, not a measurement, and never triggers anything by itself.")}
         </p>
         </details>
         {typeHref ? (

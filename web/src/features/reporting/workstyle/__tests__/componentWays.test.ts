@@ -35,9 +35,9 @@ test("Mögliche Wege: je Einordnung drei Vorschläge zum Besprechen, zukaufen he
   assert.match(matrix, /Prof\. Faltin's work on entrepreneurial design/);
 });
 
-test("KI-Chip und Art des Vorhabens: ungeprüfte Fassung 1, nur eine Ansicht, ein Bereich ohne Angabe bleibt unbekannt", () => {
+test("KI-Chip und Art des Vorhabens: ungeprüfte Fassung 2, nur eine Ansicht, ein Bereich ohne Angabe bleibt unbekannt", () => {
   assert.match(matrix, /AI_LEVEL\[row\.area\.area_id\]/);
-  assert.match(matrix, /Fassung 1, Stand November 2026, noch nicht von Fachleuten geprüft/);
+  assert.match(matrix, /Fassung 2, Stand 30. November 2026, noch nicht von Fachleuten geprüft/);
   assert.match(matrix, /löst nie von selbst etwas aus/);
   // Die Auswahl ist ein Adressparameter, keine gespeicherte Angabe; ohne Adresse gibt es keine Auswahl.
   assert.match(matrix, /typeHref \? \(/);

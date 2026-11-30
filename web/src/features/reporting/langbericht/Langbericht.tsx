@@ -482,7 +482,7 @@ export async function Langbericht(props: LangberichtProps) {
         <div className="lb-callout">
           <b>{r("Was das heißt", "What this means")}</b>
           {r(
-            "Die Einstufung ist eine redaktionelle Einschätzung (Fassung 1, Stand November 2026, noch nicht von Fachleuten geprüft), kein Messwert und kein Versprechen. Sie ist ein Anlass zum Gespräch: Was davon wollt ihr früh an Werkzeuge geben, und wo bleibt ihr bewusst selbst dran? Sie löst nie von selbst etwas aus. In der KI-Checkliste eures Teams haltet ihr Werkzeuge und Abläufe fest.",
+            "Die Einstufung ist eine redaktionelle Einschätzung (Fassung 2, Stand 30. November 2026, noch nicht von Fachleuten geprüft), kein Messwert und kein Versprechen. Sie ist ein Anlass zum Gespräch: Was davon wollt ihr früh an Werkzeuge geben, und wo bleibt ihr bewusst selbst dran? Sie löst nie von selbst etwas aus. In der KI-Checkliste eures Teams haltet ihr Werkzeuge und Abläufe fest.",
             "The rating is an editorial assessment (version 1, November 2026, not yet reviewed by experts), not a measurement and not a promise. It is a prompt for a conversation: what do you want to hand to tools early, and where do you deliberately stay involved? It never triggers anything by itself. Your team's AI checklist is where you record tools and processes.",
           )}
         </div>
