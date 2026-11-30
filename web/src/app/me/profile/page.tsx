@@ -20,6 +20,8 @@ import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
 import { ProfileArchive } from "@/features/profile/ProfileArchive";
 import { ProfilePdfChoice } from "@/features/reporting/ProfilePdfChoice";
 import { ProfileCards } from "@/features/profile/ProfileCards";
+import { loadBetaPageState } from "@/features/modules/ventureBeta/data";
+import { betaCardBlocks } from "@/features/modules/ventureBeta/cardBlocks";
 import { getOwnValues } from "@/features/values/valuesData";
 import { getShortProfile } from "@/features/strengths/shortProfileData";
 import { ProfileOverview, ProfileShareOverview, type OverviewWorkBar } from "@/features/reporting/ProfileOverview";
@@ -219,6 +221,17 @@ export default async function FounderProfilePage({
   const snapshot: VentureSnapshotData = aktuellesVorhaben
     ? await getVentureSnapshot(supabase, user.id, aktuellesVorhaben.id, locale as AppLocale)
     : { status: "none" };
+  // Die Beta ist seit 12.11.2026 die einzige Fassung des Vorhaben-Abgleichs (`/founder-alignment/vorhaben` leitet dorthin): Was dort
+  // eingetragen ist, steht auf der Karte. Nur wenn es dort nichts gibt, bleibt die Karte bei den früheren Antworten (v1) - ohne Vermischung.
+  const betaState = aktuellesVorhaben ? await loadBetaPageState(supabase, user.id, aktuellesVorhaben.id) : null;
+  const betaRows = betaState?.submitted?.answers ?? betaState?.draft?.answers ?? null;
+  const tBeta = await getTranslations("ventureBeta");
+  const ventureBeta = betaRows
+    ? {
+        state: betaState?.submitted ? ("submitted" as const) : ("draft" as const),
+        blocks: betaCardBlocks(betaRows, (key, values) => (tBeta as unknown as (k: string, v?: Record<string, string>) => string)(key, values), locale as AppLocale),
+      }
+    : null;
   const fragebogenHref = aktuellesVorhaben
     ? `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(aktuellesVorhaben.id)}`
     : "/founder-alignment/vorhaben/beta";
@@ -355,6 +368,7 @@ export default async function FounderProfilePage({
             areaLabel={areaLabel}
             direction={directionStatements}
             snapshot={snapshot}
+            ventureBeta={ventureBeta}
             ventureName={aktuellesVorhaben ? ventureLabel(aktuellesVorhaben) : null}
             values={ownValues.values}
             valuesShared={ownValues.sharedTeamIds.length > 0}
@@ -523,7 +537,13 @@ export default async function FounderProfilePage({
               <p className="mt-3 text-sm text-slate-500">{t("venture.current", { name: ventureLabel(aktuellesVorhaben) })}</p>
             ) : null}
 
-            {snapshot.status !== "none" && snapshot.cards.length > 0 ? (
+            {ventureBeta ? (
+              <p className="no-print mt-4 flex flex-wrap gap-x-5">
+                <Link href={fragebogenHref} className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-2">
+                  {ventureBeta.state === "draft" ? t("venture.continue") : t("venture.allAnswers")}
+                </Link>
+              </p>
+            ) : snapshot.status !== "none" && snapshot.cards.length > 0 ? (
               <>
                 {snapshot.status === "draft" ? (
                   <p className="mt-3 text-xs leading-5 text-slate-500">{t("venture.draft")}</p>
@@ -553,11 +573,13 @@ export default async function FounderProfilePage({
                 cta={t("venture.emptyCta")}
               />
             )}
-            {/* Venture Alignment (Beta): ersetzt v1 nicht. */}
+            {/* Die Beta ist die einzige Fassung; ihre Einladung steht nur, solange es dort noch keine Antworten gibt. */}
+            {ventureBeta ? null : (
             <BetaProfileCard
               userId={user.id}
               ventureId={aktuellesVorhaben?.id ?? null}
             />
+            )}
             {/* Phase C: Vorhaben-Vertiefungen nur hier, nie bei Person-Bereichen. */}
             <ProfileDeepenings
               anchorModuleId="venture_core"

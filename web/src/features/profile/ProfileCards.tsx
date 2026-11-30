@@ -36,6 +36,8 @@ export type ProfileCardsProps = {
   areaLabel: (areaId: string) => string;
   direction: DirectionStatement[];
   snapshot: VentureSnapshot;
+  /** Die eigenen Antworten der Beta (die einzige Fassung seit 12.11.2026); hat Vorrang vor den früheren Antworten (`snapshot`, v1). */
+  ventureBeta: { state: "draft" | "submitted"; blocks: { key: string; title: string; lines: string[] }[] } | null;
   ventureName: string | null;
   values: PersonValue[];
   valuesShared: boolean;
@@ -130,6 +132,11 @@ export async function ProfileCards(props: ProfileCardsProps) {
     const value = figure(id);
     return value ? [{ id, value, unit: unitOf(id) }] : [];
   });
+  // Beta: drei Blöcke vorn (Zeit, Geld, Zielbild), der Rest unter "mehr" - dieselbe Reihenfolge wie die eigene Zusammenfassung.
+  const betaBlocks = props.ventureBeta?.blocks ?? [];
+  const headKeys = ["time", "money", "vision"];
+  const betaHead = headKeys.flatMap((key) => betaBlocks.filter((block) => block.key === key));
+  const betaMore = betaBlocks.filter((block) => !headKeys.includes(block.key) || block.lines.length > 2);
   const limits = factOf(snapshot, "L01");
   const goals = factOf(snapshot, "S01_top");
   const vision = factOf(snapshot, "S04");
@@ -307,7 +314,22 @@ export async function ProfileCards(props: ProfileCardsProps) {
               <span className="pc-ico">{ICONS.venture}</span>
               <h3 id="karte-vorhaben-titel">{t("venture.title")}</h3>
             </div>
-            {snapshot.status !== "none" && ventureFacts.length > 0 ? (
+            {props.ventureBeta && props.ventureBeta.blocks.length > 0 ? (
+              <>
+                {props.ventureName ? <p className="pc-muted">{t("venture.about", { name: props.ventureName })}</p> : null}
+                {props.ventureBeta.state === "draft" ? <p className="pc-chip pc-line">{t("venture.draft")}</p> : null}
+                {betaHead.map((block) => (
+                  <div className="pc-blk" key={block.key}>
+                    <h4>{block.title}</h4>
+                    <ul>
+                      {block.lines.slice(0, 2).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </>
+            ) : snapshot.status !== "none" && ventureFacts.length > 0 ? (
               <>
                 {props.ventureName ? <p className="pc-muted">{t("venture.about", { name: props.ventureName })}</p> : null}
                 <div className="pc-facts">
@@ -335,7 +357,18 @@ export async function ProfileCards(props: ProfileCardsProps) {
               </div>
             )}
           </div>
-          {snapshot.status !== "none" && (goals || vision) ? (
+          {props.ventureBeta && props.ventureBeta.blocks.length > 0 ? (
+            betaMore.length > 0 ? (
+            <More label={t("venture.more")}>
+              {betaMore.map((block) => (
+                <div key={block.key}>
+                  <h4>{block.title}</h4>
+                  <p>{block.lines.join(" ")}</p>
+                </div>
+              ))}
+            </More>
+            ) : null
+          ) : snapshot.status !== "none" && (goals || vision) ? (
             <More label={t("venture.more")}>
               {goals?.kind === "chips" ? (
                 <div>
@@ -353,7 +386,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
           ) : null}
           <div className="pc-foot">
             <span className="pc-muted">{t("venture.note")}</span>
-            <Link href={snapshot.status === "none" ? hrefs.venture : "#vorhaben"}>{t("venture.open")}</Link>
+            <Link href={props.ventureBeta || snapshot.status === "none" ? hrefs.venture : "#vorhaben"}>{t("venture.open")}</Link>
           </div>
         </article>
 

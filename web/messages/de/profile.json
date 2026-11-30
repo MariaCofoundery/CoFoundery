@@ -1045,7 +1045,8 @@
       "note": "Nur dir sichtbar, bis du es teilst",
       "open": "Alle Antworten ansehen →",
       "empty": "Noch keine Sicht auf ein Vorhaben beschrieben: Zeit, Geld, Entscheidungen, Ziele und Grenzen.",
-      "cta": "Deine Sicht beschreiben"
+      "cta": "Deine Sicht beschreiben",
+      "draft": "Entwurf – noch nicht abgegeben"
     },
     "direction": {
       "title": "Was dich antreibt",

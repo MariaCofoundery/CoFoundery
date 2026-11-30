@@ -1045,7 +1045,8 @@
       "note": "Only visible to you until you share it",
       "open": "See all answers →",
       "empty": "No view of a venture described yet: time, money, decisions, goals and limits.",
-      "cta": "Describe your view"
+      "cta": "Describe your view",
+      "draft": "Draft – not submitted yet"
     },
     "direction": {
       "title": "What drives you",
