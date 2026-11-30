@@ -84,3 +84,5 @@
 .pc-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pc-lines li { font-size: 14.5px; line-height: 1.5; color: var(--pc-ink2, #34465f); }
 .pc-lines b { color: var(--pc-ink, #101a2a); font-weight: 600; }
+
+.pc-s12 { grid-column: span 12; }

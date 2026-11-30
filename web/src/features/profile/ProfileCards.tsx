@@ -121,7 +121,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
 
   // ---------------------------------------------------------------- Faehigkeiten
   const rows = capabilityMap.families.flatMap((family) => family.rows);
-  const ownCount = rows.filter((row) => row.role === "own").length;
   const roleLabel = (role: string) => tf(`bring.roles.${role}`);
 
   // ---------------------------------------------------------------- Vorhaben
@@ -221,7 +220,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
                     </li>
                   ))}
                 </ul>
-                <p className="pc-muted">{t("strengths.hint")}</p>
               </>
             ) : (
               <div className="pc-empty">
@@ -262,7 +260,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
             </div>
             {rows.length > 0 ? (
               <>
-                <p className="pc-lead">{t("capability.lead", { areas: capabilityMap.counts.areas, own: ownCount })}</p>
                 <ul className="pc-chips">
                   {rows.slice(0, 4).map((row) => (
                     <li className="pc-chip" key={row.areaId}>
@@ -319,7 +316,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
             </div>
             {props.ventureBeta && props.ventureBeta.blocks.length > 0 ? (
               <>
-                {props.ventureName ? <p className="pc-muted">{t("venture.about", { name: props.ventureName })}</p> : null}
                 {props.ventureBeta.state === "draft" ? <p className="pc-chip pc-line">{t("venture.draft")}</p> : null}
                 {props.ventureBeta.figures.length > 0 ? (
                   <div className="pc-facts">
@@ -343,7 +339,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
               </>
             ) : snapshot.status !== "none" && ventureFacts.length > 0 ? (
               <>
-                {props.ventureName ? <p className="pc-muted">{t("venture.about", { name: props.ventureName })}</p> : null}
                 <div className="pc-facts">
                   {ventureFacts.map((fact) => (
                     <div className="pc-fact" key={fact.id}>
@@ -451,7 +446,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
                     </li>
                   ))}
                 </ol>
-                <p className="pc-muted">{props.valuesShared ? t("values.sharedNote") : t("values.note")}</p>
               </>
             ) : (
               <div className="pc-empty">

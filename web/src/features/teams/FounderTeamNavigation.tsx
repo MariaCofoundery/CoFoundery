@@ -36,14 +36,16 @@ type Props = {
  */
 export function FounderTeamNavigation({ teamId, active, labels }: Props) {
   const team = encodeURIComponent(teamId);
+  // SEIT 30.11.2026 fuenf sichtbare Reiter (Maria: "Mehr" war schwer zu finden): Uebersicht, Zusammenspiel, Faehigkeiten, Vorhaben,
+  // Founder Setup. Nur das Seltenere liegt noch unter "Mehr".
   const primary = [
     { key: "overview" as const, href: `/teams/${team}` },
     { key: "workstyle" as const, href: `/teams/${team}/workstyle` },
+    { key: "roles" as const, href: `/teams/${team}/roles` },
+    { key: "venture" as const, href: `/teams/${team}/vorhaben-beta` },
     { key: "setup" as const, href: `/teams/${team}/setup` },
   ];
   const more = [
-    { key: "venture" as const, href: `/teams/${team}/vorhaben-beta` },
-    { key: "roles" as const, href: `/teams/${team}/roles` },
     { key: "tradeoffs" as const, href: `/teams/${team}/zielkonflikte` },
     { key: "strengths" as const, href: `/teams/${team}/staerken` },
     { key: "checkin" as const, href: `/teams/${team}/check-in` },

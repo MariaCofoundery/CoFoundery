@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ComponentMatrix } from "@/features/reporting/workstyle/ComponentMatrix";
+import { TeamCapabilityCards } from "@/features/capability/TeamCapabilityCards";
 import "@/features/reporting/workstyle/report.css";
 import { getTeamCapabilityForTeam } from "@/features/capability/capabilityTeamData";
 import { TeamPageHeader, getTeamLabel } from "@/features/teams/TeamPageHeader";
@@ -43,6 +44,7 @@ export default async function TeamRolesPage({
   const team = await getFounderTeamHomebase(teamId, user.id, supabase);
   if (!team) return <TeamUnavailable teamId={teamId} />;
 
+  const locale = await getDisplayLocale();
   const t = await getTranslations("capability");
   const [data, teamLabel] = await Promise.all([
     getTeamCapabilityForTeam(supabase, teamId, user.id, t("team.unnamedMember")),
@@ -52,11 +54,8 @@ export default async function TeamRolesPage({
   return (
     <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       <TeamPageHeader teamId={teamId} active="roles" title={t("team.title")} teamLabel={teamLabel} hideTitle />
-      <section className="brand-panel mt-5 rounded-[28px] p-6 sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{teamLabel}</p>
-        <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{t("team.title")}</h1>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-white">{t("team.text")}</p>
-      </section>
+      <h1 className="mt-5 text-2xl font-semibold tracking-tight text-slate-950">{t("team.title")}</h1>
+      <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{t("team.text")}</p>
 
       {!data || data.contributing === 0 ? (
         /* NICHTS GETEILT IST KEIN FEHLER UND KEINE LEERE SEITE. Es ist der
@@ -83,11 +82,19 @@ export default async function TeamRolesPage({
         </section>
       ) : (
         <div className="ws-report mt-6">
-          {/* Phase 11.7B.1: dieselbe Darstellung wie im Teambericht. */}
-          <p className="max-w-3xl text-sm leading-6 text-slate-600">
-            {t("team.teamBasis", { contributing: data.contributing, members: data.memberCount, withDepth: data.withDepth })}
-          </p>
-          <ComponentMatrix locale={await getDisplayLocale()} people={data.people} areas={data.areas} heading={false} />
+          <TeamCapabilityCards
+            people={data.people}
+            areas={data.areas}
+            locale={locale}
+            matrix={
+              <div className="ws-report">
+                <p className="max-w-3xl text-sm leading-6 text-slate-600">
+                  {t("team.teamBasis", { contributing: data.contributing, members: data.memberCount, withDepth: data.withDepth })}
+                </p>
+                <ComponentMatrix locale={locale} people={data.people} areas={data.areas} heading={false} />
+              </div>
+            }
+          />
         </div>
       )}
     </main>
