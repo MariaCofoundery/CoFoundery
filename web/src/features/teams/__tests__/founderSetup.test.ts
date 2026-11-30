@@ -211,7 +211,9 @@ test("routes authorize server-side and homebase links into setup without exposin
   // Mitglieder, sonst 404 (TeamUnavailable). Nie Setup-Inhalte.
   assert.match(listPage, /if \(!setup\) return <TeamUnavailable teamId=\{teamId\} \/>;/);
   assert.match(detailPage, /if \(!setup\) return <TeamUnavailable teamId=\{teamId\} \/>;/);
-  assert.match(homebase, /href=\{`\/teams\/\$\{teamId\}\/setup`\}/);
+  // SEIT 30.11.2026 steht der Weg ins Founder Setup auf der Karte in TeamGlance.
+  assert.match(readFileSync("src/features/teams/TeamGlance.tsx", "utf8"), /\$\{base\}\/setup/);
+  assert.match(homebase, /<TeamGlance/);
   assert.doesNotMatch(`${listPage}${detailPage}`, /\.email\b|user_id/);
 });
 

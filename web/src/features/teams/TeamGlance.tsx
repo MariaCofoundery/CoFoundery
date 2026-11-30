@@ -1,0 +1,284 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { AppLocale } from "@/i18n/config";
+import { reportText } from "@/features/reporting/workstyle/display";
+import { ExpandAllButton } from "@/features/profile/ExpandAllButton";
+import type { TeamGlanceData } from "@/features/teams/teamGlanceData";
+import "@/features/profile/profile-cards.css";
+
+/**
+ * "Wir auf einen Blick" (30.11.2026): die Kurzfassung des Teams im selben Kartenstil wie das Ich-Profil - Zusammenspiel, Fähigkeiten und
+ * Verantwortung, Vorhaben, Werte, Stärken, Vereinbarungen. Jede Karte zeigt ihr Wichtigstes ohne Klick; ist noch nicht alles geteilt, sagt
+ * sie ruhig, wer noch fehlt, und was man selbst tun kann. Alles kommt fertig herein; diese Datei lädt und rechnet nichts.
+ * Keine Zahl über ein Team, keine Wertung, keine Ampel: Zustandswörter beschreiben nur, wie nah die Angaben beieinander liegen.
+ */
+const Svg = ({ children }: { children: ReactNode }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    {children}
+  </svg>
+);
+const ICONS = {
+  together: <Svg><circle cx="9" cy="12" r="5.5" /><circle cx="15" cy="12" r="5.5" /></Svg>,
+  capability: <Svg><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><path d="M14 17.5h7M17.5 14v7" /></Svg>,
+  venture: <Svg><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></Svg>,
+  values: <Svg><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" /></Svg>,
+  strengths: <Svg><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" /></Svg>,
+  setup: <Svg><rect x="5" y="4" width="14" height="17" rx="2.5" /><path d="M9 9.5l1.5 1.5L14 7.5M9 15.5h6" /></Svg>,
+};
+const CHEVRON = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+function More({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <details className="pc-more">
+      <summary>
+        {label}
+        {CHEVRON}
+      </summary>
+      <div className="pc-detail">{children}</div>
+    </details>
+  );
+}
+
+export type TeamGlanceSetup = { started: boolean; summary: string | null; documentHref: string | null };
+
+export function TeamGlance({
+  data,
+  locale,
+  teamId,
+  setup,
+  teamName,
+  nextHref,
+}: {
+  data: TeamGlanceData;
+  locale: AppLocale;
+  teamId: string;
+  setup: TeamGlanceSetup;
+  teamName: string;
+  /** Wohin der Hinweis "noch nicht geteilt" führt (eigene Teamfreigabe). */
+  nextHref: string;
+}) {
+  const r = (de: string, en: string) => reportText(locale, de, en);
+  const base = `/teams/${encodeURIComponent(teamId)}`;
+  const you = r("Du", "You");
+  const nameOf = (person: { name: string; isViewer: boolean }) => (person.isViewer ? you : person.name);
+  const KIND = {
+    similar: r("ähnlich", "similar"),
+    nuance: r("etwas verschieden", "a bit different"),
+    opposite: r("entgegengesetzt", "opposite"),
+    insufficient: r("noch zu wenige Antworten", "not enough answers yet"),
+  };
+
+  return (
+    <div className="pc-root" id="blick" aria-label={r(`${teamName} auf einen Blick`, `${teamName} at a glance`)}>
+      <div className="pc-bar">
+        <ExpandAllButton target="#blick" openLabel={r("Alles aufklappen", "Expand all")} closeLabel={r("Alles zuklappen", "Collapse all")} />
+      </div>
+      <div className="pc-grid">
+        {/* ZUSAMMENSPIEL */}
+        <article className="pc-card pc-v pc-s7" id="blick-zusammenspiel" aria-labelledby="blick-zusammenspiel-titel">
+          <div className="pc-in">
+            <div className="pc-head">
+              <span className="pc-ico">{ICONS.together}</span>
+              <h3 id="blick-zusammenspiel-titel">{r("Euer Zusammenspiel", "Your working together")}</h3>
+            </div>
+            {data.workstyle.state === "ready" ? (
+              <ul className="pc-chips">
+                {data.workstyle.areas.map((area) => (
+                  <li key={area.key} className={`pc-chip ${area.kind === "opposite" ? "" : "pc-line"}`}>
+                    {area.name} · <b>{KIND[area.kind]}</b>
+                  </li>
+                ))}
+              </ul>
+            ) : data.workstyle.state === "waiting" ? (
+              <>
+                <p className="pc-muted">{r("Der Vergleich erscheint, sobald alle ihre Arbeitsweise mit dem Team geteilt haben.", "The comparison appears once everyone has shared their workstyle with the team.")}</p>
+                <ul className="pc-chips">
+                  {data.workstyle.members.map((member) => (
+                    <li key={`${member.name}-${member.isViewer}`} className={`pc-chip ${member.shared ? "" : "pc-line"}`}>
+                      {member.isViewer ? you : member.name} · <b>{member.shared ? r("geteilt", "shared") : r("noch nicht geteilt", "not shared yet")}</b>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="pc-muted">{r("Gerade nicht verfügbar.", "Not available right now.")}</p>
+            )}
+          </div>
+          {data.workstyle.state === "ready" ? (
+            <More label={r("Was jeder Bereich heißt", "What each area means")}>
+              {data.workstyle.areas.map((area) => (
+                <div key={area.key}>
+                  <h4>{area.name}</h4>
+                  <p>{area.summary}</p>
+                </div>
+              ))}
+            </More>
+          ) : null}
+          <div className="pc-foot">
+            <span className="pc-muted">{r("Nur, was alle geteilt haben.", "Only what everyone has shared.")}</span>
+            <Link href={data.workstyle.state === "waiting" && !data.workstyle.viewerShared ? nextHref : `${base}/workstyle`}>
+              {data.workstyle.state === "ready" ? r("Bericht lesen →", "Read the report →") : data.workstyle.state === "waiting" && !data.workstyle.viewerShared ? r("Meine Arbeitsweise teilen →", "Share my workstyle →") : r("Zum Bericht →", "To the report →")}
+            </Link>
+          </div>
+        </article>
+
+        {/* FAEHIGKEITEN & VERANTWORTUNG */}
+        <article className="pc-card pc-e pc-s5" id="blick-faehigkeiten" aria-labelledby="blick-faehigkeiten-titel">
+          <div className="pc-in">
+            <div className="pc-head">
+              <span className="pc-ico">{ICONS.capability}</span>
+              <h3 id="blick-faehigkeiten-titel">{r("Fähigkeiten & Verantwortung", "Skills & responsibility")}</h3>
+            </div>
+            {data.capability.state === "ready" ? (
+              <>
+                <p className="pc-muted">
+                  {r(`${data.capability.contributing} von ${data.capability.memberCount} haben Angaben geteilt.`, `${data.capability.contributing} of ${data.capability.memberCount} have shared entries.`)}
+                </p>
+                {data.capability.open.length > 0 ? (
+                  <>
+                    <p className="pc-muted">{r("Hier ist die Verantwortung noch zu klären:", "Responsibility is still to be clarified here:")}</p>
+                    <ul className="pc-chips">
+                      {data.capability.open.map((area) => (
+                        <li key={area.areaId} className="pc-chip">
+                          {area.name} · <b>{area.several ? r("mehrere möchten", "several would like to") : r("niemand bisher", "nobody yet")}</b>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="pc-muted">{r("In den Bereichen mit Angaben ist keine Verantwortung offen.", "No responsibility is open in the areas with entries.")}</p>
+                )}
+              </>
+            ) : data.capability.state === "empty" ? (
+              <p className="pc-muted">{r("Noch hat niemand Fähigkeiten mit dem Team geteilt.", "Nobody has shared skills with the team yet.")}</p>
+            ) : (
+              <p className="pc-muted">{r("Gerade nicht verfügbar.", "Not available right now.")}</p>
+            )}
+          </div>
+          <div className="pc-foot">
+            <span />
+            <Link href={`${base}/roles`}>{r("Aufstellung ansehen →", "See the line-up →")}</Link>
+          </div>
+        </article>
+
+        {/* VORHABEN */}
+        <article className="pc-card pc-r pc-s7" id="blick-vorhaben" aria-labelledby="blick-vorhaben-titel">
+          <div className="pc-in">
+            <div className="pc-head">
+              <span className="pc-ico">{ICONS.venture}</span>
+              <h3 id="blick-vorhaben-titel">{r("Unser Vorhaben", "Our venture")}</h3>
+            </div>
+            {data.venture.state === "ready" ? (
+              data.venture.blocks.length > 0 ? (
+                <>
+                  <p className="pc-muted">{r("Hier lohnt ein Gespräch, bevor ihr etwas festlegt:", "Worth a conversation before you decide anything:")}</p>
+                  <ul className="pc-chips">
+                    {data.venture.blocks.map((block) => (
+                      <li key={block} className="pc-chip">{block}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="pc-muted">{r("In euren Antworten zum Vorhaben gibt es nichts, das ihr unbedingt vorher klären müsstet. Das heißt nicht, dass alles geklärt ist.", "Nothing in your venture answers calls for clarifying first. That does not mean everything is settled.")}</p>
+              )
+            ) : data.venture.state === "waiting" ? (
+              <>
+                <p className="pc-muted">{r("Der Vergleich erscheint, sobald alle ihre Angaben zum Vorhaben abgegeben und mit dem Team geteilt haben.", "The comparison appears once everyone has submitted their venture answers and shared them with the team.")}</p>
+                <ul className="pc-chips">
+                  <li className="pc-chip pc-line">
+                    {you} · <b>{data.venture.own === "completed" ? (data.venture.ownShared ? r("abgegeben und geteilt", "submitted and shared") : r("abgegeben, noch nicht geteilt", "submitted, not shared yet")) : data.venture.own === "in_progress" ? r("in Arbeit", "in progress") : r("noch nicht begonnen", "not started yet")}</b>
+                  </li>
+                </ul>
+              </>
+            ) : (
+              <p className="pc-muted">{r("Gerade nicht verfügbar.", "Not available right now.")}</p>
+            )}
+          </div>
+          <div className="pc-foot">
+            <span className="pc-muted">{r("Eure Wünsche und Erwartungen, keine Vereinbarung.", "Your wishes and expectations, not an agreement.")}</span>
+            <Link href={`${base}/vorhaben-beta`}>
+              {data.venture.state === "waiting" && data.venture.own !== "completed" ? r("Meine Angaben machen →", "Enter my answers →") : data.venture.state === "waiting" && !data.venture.ownShared ? r("Mit dem Team teilen →", "Share with the team →") : r("Zum Vergleich →", "To the comparison →")}
+            </Link>
+          </div>
+        </article>
+
+        {/* WERTE */}
+        <article className="pc-card pc-i pc-s5" id="blick-werte" aria-labelledby="blick-werte-titel">
+          <div className="pc-in">
+            <div className="pc-head">
+              <span className="pc-ico">{ICONS.values}</span>
+              <h3 id="blick-werte-titel">{r("Eure Werte", "Your values")}</h3>
+            </div>
+            {"people" in data.values ? (
+              <ul className="pc-lines">
+                {data.values.people.map((person) => (
+                  <li key={`${person.name}-${person.isViewer}`}>
+                    <b>{nameOf(person)}</b>{" "}
+                    {person.shared ? (person.values.length > 0 ? person.values.slice(0, 5).join(" · ") : <span className="pc-muted">{r("noch keine Werte festgehalten", "no values recorded yet")}</span>) : <span className="pc-muted">{r("noch nicht geteilt", "not shared yet")}</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pc-muted">{r("Gerade nicht verfügbar.", "Not available right now.")}</p>
+            )}
+          </div>
+          <div className="pc-foot">
+            <span />
+            <Link href={`${base}/werte`}>{r("Mit Fragen fürs Gespräch →", "With questions for your talk →")}</Link>
+          </div>
+        </article>
+
+        {/* STAERKEN */}
+        <article className="pc-card pc-a pc-s6" id="blick-staerken" aria-labelledby="blick-staerken-titel">
+          <div className="pc-in">
+            <div className="pc-head">
+              <span className="pc-ico">{ICONS.strengths}</span>
+              <h3 id="blick-staerken-titel">{r("Stärken und Antrieb", "Strengths and drive")}</h3>
+            </div>
+            {"people" in data.strengths ? (
+              <ul className="pc-lines">
+                {data.strengths.people.map((person) => (
+                  <li key={`${person.name}-${person.isViewer}`}>
+                    <b>{nameOf(person)}</b>{" "}
+                    {person.strengths.length > 0 ? person.strengths.join(" · ") : <span className="pc-muted">{r("noch nichts geteilt", "nothing shared yet")}</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pc-muted">{r("Gerade nicht verfügbar.", "Not available right now.")}</p>
+            )}
+          </div>
+          <div className="pc-foot">
+            <span />
+            <Link href={`${base}/staerken`}>{r("Alles ansehen →", "See everything →")}</Link>
+          </div>
+        </article>
+
+        {/* VEREINBARUNGEN */}
+        <article className="pc-card pc-s pc-s6" id="blick-vereinbarungen" aria-labelledby="blick-vereinbarungen-titel">
+          <div className="pc-in">
+            <div className="pc-head">
+              <span className="pc-ico">{ICONS.setup}</span>
+              <h3 id="blick-vereinbarungen-titel">{r("Founder Setup", "Founder Setup")}</h3>
+            </div>
+            <p className="pc-lead">{setup.started ? setup.summary : r("Noch nicht gestartet. Hier haltet ihr fest, was ihr vereinbart.", "Not started yet. This is where you record what you agree on.")}</p>
+            <p className="pc-muted">{r("Eine Absprache gilt erst, wenn alle sie bestätigt haben.", "An agreement only counts once everyone has confirmed it.")}</p>
+          </div>
+          <div className="pc-foot">
+            {setup.documentHref ? <Link href={setup.documentHref}>{r("Dokument ansehen", "View document")}</Link> : <span />}
+            <Link href={`${base}/setup`}>{setup.started ? r("Founder Setup öffnen →", "Open Founder Setup →") : r("Founder Setup starten →", "Start Founder Setup →")}</Link>
+          </div>
+        </article>
+      </div>
+      <p className="pc-muted">
+        <Link href={`${base}/klaeren`}>{r("Vor dem Gründen klären →", "Clarify before you found →")}</Link>
+        {" · "}
+        <Link href={`${base}/langbericht`}>{r("Ausführlicher Bericht →", "Full report →")}</Link>
+      </p>
+    </div>
+  );
+}

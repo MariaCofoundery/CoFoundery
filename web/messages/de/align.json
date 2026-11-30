@@ -147,10 +147,10 @@
       }
     },
     "gesamtbild": {
-      "eyebrow": "Gesamtbild",
-      "title": "Ich, Du, Unser Startup",
-      "text": "Alles aus den drei Räumen in einem Bericht. Er beschreibt, er bewertet nicht. Zum Lesen am Bildschirm und als PDF.",
-      "open": "Gesamtbild öffnen"
+      "eyebrow": "Überblick",
+      "title": "Wir auf einen Blick",
+      "text": "Zusammenspiel, Fähigkeiten, Vorhaben, Werte, Stärken und Vereinbarungen eures Teams als Kartenübersicht. Er beschreibt, er bewertet nicht.",
+      "open": "Zum Überblick"
     },
     "unnamed": "Founder"
   },

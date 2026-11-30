@@ -117,5 +117,5 @@ test("Beide Sprachen haben dieselben Texte, Englisch ohne deutsche Zeichen", () 
 
 test("Die Seite liegt im Team und ist von Align aus erreichbar", () => {
   assert.ok(existsSync(PAGE));
-  assert.match(code("src/features/align/AlignOverview.tsx"), /\/gesamtbild`/);
+  assert.match(code("src/features/align/AlignOverview.tsx"), /#blick`/);
 });

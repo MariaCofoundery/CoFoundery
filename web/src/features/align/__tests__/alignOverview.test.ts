@@ -39,7 +39,8 @@ test("Die Uebersicht legt nichts an und schreibt nichts", () => {
 test("Kein Knopf ins Leere: das Gesamtbild erscheint nur mit Team und fuehrt zu seiner Seite", () => {
   const view = code(VIEW);
   assert.match(view, /gesamtbildHref \? <GesamtbildBand/);
-  assert.match(view, /\/gesamtbild`/);
+  // SEIT 30.11.2026 fuehrt das Band zur Kartenuebersicht oben auf der Team-Startseite.
+  assert.match(view, /#blick`/);
   assert.ok(existsSync("src/app/(product)/teams/[teamId]/gesamtbild/page.tsx"));
 });
 

@@ -232,7 +232,12 @@
         "open": "Werte ansehen"
       }
     },
-    "shareDetails": "Teamfreigabe"
+    "shareDetails": "Teamfreigabe",
+    "glance": {
+      "title": "Wir auf einen Blick",
+      "text": "Das Wichtigste aus allem, was ihr geteilt habt. Jede Karte zeigt ihr Wichtigstes, das Ausführliche klappt auf.",
+      "unnamed": "Ohne Namen"
+    }
   },
   "teamNavigation": {
     "ariaLabel": "Bereiche des Founder-Teams",

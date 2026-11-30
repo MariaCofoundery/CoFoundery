@@ -38,7 +38,8 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr m√∂gt, dann eingeklappt √
   // Kopf, naechster Schritt und "Euer Weg" stehen in TeamOverview.
   const header = at("<TeamOverview");
   const waiting = at('t("groups.waiting.title")');
-  const core = at('t("groups.core.title")');
+  // SEIT 30.11.2026: "Wir auf einen Blick" (Kartenuebersicht) ersetzt die drei Grundlagen-Karten.
+  const core = at('t("glance.title")');
   const everyday = at('t("groups.everyday.title")');
   const extras = at('t("groups.extras.title")');
   const deepen = at('t("groups.discover.title")');
@@ -50,8 +51,11 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr m√∂gt, dann eingeklappt √
   assert.ok(header < waiting && waiting < core, "Wartet auf euch steht nicht direkt unter dem Kopf");
   assert.ok(core < everyday && everyday < extras && extras < deepen && deepen < history && history < advisor, "die Ebenen stehen nicht in Reihenfolge");
   // Die drei Grundlagen.
-  for (const card of ['aria-labelledby="team-report-title"', 'aria-labelledby="team-venture-title"', 'aria-labelledby="team-setup-title"']) {
-    assert.ok(at(card) > core && at(card) < everyday, `${card} steht nicht unter den Grundlagen`);
+  // Die Karten der Uebersicht stehen in TeamGlance: Zusammenspiel, Faehigkeiten, Vorhaben, Werte, Staerken, Founder Setup.
+  assert.ok(at("<TeamGlance") > core && at("<TeamGlance") < everyday, "die Kartenuebersicht steht nicht unter dem Kopf");
+  const glance = readFileSync("src/features/teams/TeamGlance.tsx", "utf8");
+  for (const card of ["blick-zusammenspiel", "blick-faehigkeiten", "blick-vorhaben", "blick-werte", "blick-staerken", "blick-vereinbarungen"]) {
+    assert.ok(glance.includes(`id="${card}"`), `${card} fehlt in der Kartenuebersicht`);
   }
   // Im Alltag: Testprojekt und Check-in.
   for (const card of ['aria-labelledby="test-project-title"', 'aria-labelledby="team-check-in-title"']) {
@@ -69,7 +73,8 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr m√∂gt, dann eingeklappt √
   }
   assert.ok(at('t("agreements.title")') > history, "historische Notizen stehen ausserhalb des Rueckblicks");
   // Genau eine Grundlage ist hervorgehoben - dieselbe Regel wie der naechste Schritt im Kopf.
-  assert.match(page, /const focus = teamFocus\(journey\)/);
+  // Der Kopf (TeamOverview) bestimmt den naechsten Schritt; die Kartenuebersicht hebt keine Karte mehr hervor.
+  assert.match(source("src/features/teams/TeamOverview.tsx"), /export function teamFocus\(journey: TeamJourneyState\)/);
   // SEIT 30.11.2026 gibt es kein "Euer Weg" mehr: Kopf mit naechstem Schritt und die drei Grundlagen tragen dieselbe Auskunft einmal.
   assert.doesNotMatch(source("src/features/teams/TeamOverview.tsx"), /team-journey-title|stations\.map/);
   // Wenn ihr moegt: drei Vorschlaege vorn, der Rest in einem Aufklapper.
@@ -82,8 +87,8 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr m√∂gt, dann eingeklappt √
   }
   assert.doesNotMatch(overview, /%|percent|von\s+\d|\bscore\b/i);
 
-  // Founder Setup bleibt von oben erreichbar: Weg im Kopf, Karte unter den Grundlagen und Reiter.
-  assert.match(source("src/features/teams/TeamJourneyStatus.tsx"), /href: `\/teams\/\$\{team\}\/setup`/);
+  // Founder Setup bleibt von oben erreichbar: Weg im Kopf, Karte in der Uebersicht und Reiter.
+  assert.match(source("src/features/teams/TeamOverview.tsx"), /setup: `\/teams\/\$\{team\}\/setup`/);
   assert.match(source("src/features/teams/FounderTeamNavigation.tsx"), /key: "setup" as const/);
   assert.match(source("src/features/teams/TeamPageHeader.tsx"), /<FounderTeamNavigation/);
   // Teamfreigabe: fehlt sie, steht sie unter "Wartet auf euch"; steht sie, eingeklappt unten.

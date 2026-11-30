@@ -189,7 +189,7 @@ test("homebase keeps pair Commitment Lab optional in 'Vertiefen', apart from Set
   const page = readFileSync("src/app/(product)/teams/[teamId]/page.tsx", "utf8");
   const deepen = page.indexOf('t("groups.discover.title")');
   const lab = page.indexOf('id="commitment-lab-title"');
-  const setup = page.indexOf('id="team-setup-title"');
+  const setup = page.indexOf('id="team-glance-title"');
   const alignment = page.indexOf('id="team-alignment"');
   // Seit 04.11.2026: Setup ist eine Grundlage (vorn), das Lab eine Uebung zu zweit (eingeklappt
   // danach), dann der Rueckblick.

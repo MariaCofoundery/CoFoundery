@@ -13,8 +13,10 @@ import { ReadMyMindHomebaseCard } from "@/features/collaborationLab/ReadMyMindHo
 import { FounderInTheWildHomebaseCard } from "@/features/founderInTheWild/FounderInTheWildHomebaseCard";
 import { FounderLibraryHomebaseCard } from "@/features/founderLibrary/FounderLibraryHomebaseCard";
 import { TeamPageHeader } from "@/features/teams/TeamPageHeader";
-import { TeamOverview, teamFocus } from "@/features/teams/TeamOverview";
-import { ventureHref } from "@/features/teams/TeamJourneyStatus";
+import { TeamOverview } from "@/features/teams/TeamOverview";
+import { TeamGlance } from "@/features/teams/TeamGlance";
+import { loadTeamGlance } from "@/features/teams/teamGlanceData";
+import type { AppLocale } from "@/i18n/config";
 import { IconTile } from "@/features/ui/Icons";
 import { TeamStrengthsCard } from "@/features/teams/TeamStrengthsCard";
 import { TeamShareCard } from "@/features/teams/TeamShareCard";
@@ -175,6 +177,7 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
   // Dieselbe Zaehlung wie auf der Setup-Seite - keine eigene Ableitung, kein
   // Nenner, kein Prozentwert.
   const setupCounts = setup?.started ? countFounderSetupStatuses(setup) : null;
+  const glance = await loadTeamGlance({ client: supabase, teamId: team.id, userId: user.id, locale: locale as AppLocale, unnamed: t("glance.unnamed") });
   const rosterChanged = Boolean(setup?.items.some((item) => item.rosterConfirmationMissing));
   const isPairTeam = team.members.length === 2;
   // Nur verbundene Begleitung aus dem bestehenden Paar-Reader - keine neue
@@ -187,21 +190,8 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
     ),
   ];
 
-  const focus = teamFocus(journey);
   const team64 = encodeURIComponent(team.id);
   const waitingCount = (teamShareActive ? 0 : 1) + (pendingSetupAdvisorTask ? 1 : 0) + (rosterChanged ? 1 : 0);
-  const coreCard = (on: boolean) =>
-    `card-lift flex h-full flex-col gap-3 rounded-[24px] bg-white p-6 ${
-      on ? "border-2 border-[#6d49e0] shadow-[0_0_0_4px_rgba(109,73,224,0.10)]" : "border border-[#e4e2f0]"
-    }`;
-  const chip = (tone: "done" | "doing" | "open") =>
-    `inline-flex items-center self-start rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
-      tone === "done" ? "bg-[#e3f6ec] text-[#17794a]" : tone === "doing" ? "bg-[#efeafd] text-[#4a2fb8]" : "bg-[#f1f0f7] text-[#33325e]"
-    }`;
-  const reportTone = journey.work !== "present" ? "open" : journey.report === "available" ? "done" : journey.report === "shareMissing" ? "doing" : "open";
-  const ventureTone = journey.venture === "present" ? "done" : journey.venture === "inProgress" ? "doing" : "open";
-  const PRIMARY_LINK =
-    "mt-auto inline-flex min-h-11 items-center justify-center self-start rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-[18px] text-[15px] font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2";
   const QUIET_LINK =
     "mt-auto inline-flex min-h-11 items-center justify-center self-start rounded-xl bg-[#f1f0f7] px-[18px] text-[15px] font-semibold text-[#0b1f3a] transition hover:bg-[#e9e7f4]";
 
@@ -282,70 +272,31 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
       ) : null}
 
       <div className="mt-10 grid gap-12">
-        {/* KERN: die drei Grundlagen. Genau eine Karte ist hervorgehoben - die, an der der naechste
-            Schritt liegt (dieselbe Regel wie im Kopf). */}
-        <section aria-labelledby="team-core-title">
-          <h2 id="team-core-title" className={GROUP_TITLE_CLASS}>{t("groups.core.title")}</h2>
-          <p className={GROUP_TEXT_CLASS}>{t("groups.core.text")}</p>
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            <article className={coreCard(focus === "report")} aria-labelledby="team-report-title">
-              <div className="flex items-center justify-between gap-2">
-                <IconTile name="team" tone={focus === "report" ? "brand" : "violet"} />
-                <span className={chip(reportTone)}>{journey.work !== "present" ? t("journey.workFirst") : t(`journey.report.${journey.report}`)}</span>
-              </div>
-              <h3 id="team-report-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("core.report.title")}</h3>
-              <p className="text-sm leading-6 text-slate-700">{t("core.report.text")}</p>
-              <Link
-                href={journey.work !== "present" ? "/me/profile/workstyle" : journey.report === "shareMissing" ? "#teamfreigabe" : `/teams/${team64}/workstyle`}
-                className={focus === "report" ? PRIMARY_LINK : QUIET_LINK}
-              >
-                {t(journey.work !== "present" ? "core.report.work" : journey.report === "shareMissing" ? "core.report.share" : "core.report.open")}
-              </Link>
-            </article>
-
-            <article className={coreCard(focus === "venture")} aria-labelledby="team-venture-title">
-              <div className="flex items-center justify-between gap-2">
-                <IconTile name="rocket" tone={focus === "venture" ? "brand" : "teal"} />
-                <span className={chip(ventureTone)}>{t(`journey.assessment.${journey.venture}`)}</span>
-              </div>
-              <h3 id="team-venture-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("core.venture.title")}</h3>
-              <p className="text-sm leading-6 text-slate-700">{t("core.venture.text")}</p>
-              <Link href={ventureHref(team.id, journey.venture)} className={focus === "venture" ? PRIMARY_LINK : QUIET_LINK}>
-                {t("core.venture.open")}
-              </Link>
-            </article>
-
-            {/* VEREINBAREN: Founder Setup ist der verbindliche Ort. Zahlen nur aus dem bestehenden
-                Readmodel; bestaetigt ist, was alle AKTUELLEN Mitglieder bestaetigt haben. */}
-            <article className={coreCard(focus === "setup")} aria-labelledby="team-setup-title">
-              <div className="flex items-center justify-between gap-2">
-                <IconTile name="pencil" tone={focus === "setup" ? "brand" : "green"} />
-                <span className={chip(journey.setup === "confirmed" ? "done" : setup?.started ? "doing" : "open")}>{t(`journey.setup.${journey.setup}`)}</span>
-              </div>
-              <h3 id="team-setup-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("setup.title")}</h3>
-              <p className="text-sm font-medium leading-6 text-slate-800">
-                {setupCounts
+        {/* WIR AUF EINEN BLICK (30.11.2026): die Kurzfassung des Teams im Kartenstil des Ich-Profils; ersetzt die drei Grundlagen-Karten und das
+            frühere Gesamtbild. Zusammenspiel, Fähigkeiten, Vorhaben, Werte, Stärken und Founder Setup - nur was alle geteilt haben. */}
+        <section aria-labelledby="team-glance-title">
+          <h2 id="team-glance-title" className={GROUP_TITLE_CLASS}>{t("glance.title")}</h2>
+          <p className={GROUP_TEXT_CLASS}>{t("glance.text")}</p>
+          <div className="mt-5">
+            <TeamGlance
+              data={glance}
+              locale={locale as AppLocale}
+              teamId={team.id}
+              teamName={title}
+              nextHref="#teamfreigabe"
+              setup={{
+                started: Boolean(setup?.started),
+                summary: setupCounts
                   ? setupT("summary", {
                       clarified: setupCounts.clarified + setupCounts.documented + setupCounts.not_relevant,
                       discussing: setupCounts.discussing,
                       open: setupCounts.open,
                       pending: setupCounts.confirmation_pending,
                     })
-                  : setup
-                    ? t("setup.notStarted")
-                    : t("journey.setup.unavailable")}
-              </p>
-              <div className="mt-auto flex flex-wrap items-center gap-3">
-                <Link href={`/teams/${teamId}/setup`} className={focus === "setup" ? PRIMARY_LINK.replace("mt-auto ", "") : QUIET_LINK.replace("mt-auto ", "")}>
-                  {t("setup.open")}
-                </Link>
-                {setup?.started ? (
-                  <Link href={`/teams/${teamId}/setup/document`} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-[#5b21b6] underline-offset-4 hover:underline">
-                    {t("setup.document")}
-                  </Link>
-                ) : null}
-              </div>
-            </article>
+                  : null,
+                documentHref: setup?.started ? `/teams/${teamId}/setup/document` : null,
+              }}
+            />
           </div>
         </section>
 

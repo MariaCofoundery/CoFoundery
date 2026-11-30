@@ -232,7 +232,12 @@
         "open": "View values"
       }
     },
-    "shareDetails": "Team sharing"
+    "shareDetails": "Team sharing",
+    "glance": {
+      "title": "We at a glance",
+      "text": "The most important of everything you have shared. Each card shows its essentials; the details open up.",
+      "unnamed": "Unnamed"
+    }
   },
   "teamNavigation": {
     "ariaLabel": "Founder team areas",

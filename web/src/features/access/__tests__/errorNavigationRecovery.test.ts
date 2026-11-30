@@ -31,7 +31,8 @@ function pagesUnder(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const path = join(dir, entry);
     if (statSync(path).isDirectory()) return pagesUnder(path);
-    return entry === "page.tsx" ? [path] : [];
+    // Das frueher eigene Gesamtbild ist nur noch eine Weiterleitung auf die Team-Startseite (die den Zugriff selbst prueft).
+    return entry === "page.tsx" && !path.includes("gesamtbild") ? [path] : [];
   });
 }
 

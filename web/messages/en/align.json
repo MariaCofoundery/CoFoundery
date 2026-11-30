@@ -147,10 +147,10 @@
       }
     },
     "gesamtbild": {
-      "eyebrow": "Overall picture",
-      "title": "Me, You, Our Startup",
-      "text": "Everything from the three rooms in one report. It describes, it does not grade. To read on screen and as a PDF.",
-      "open": "Open overall picture"
+      "eyebrow": "Overview",
+      "title": "We at a glance",
+      "text": "Your team's working together, skills, venture, values, strengths and agreements as a card overview. It describes, it does not grade.",
+      "open": "To the overview"
     },
     "unnamed": "Founder"
   },

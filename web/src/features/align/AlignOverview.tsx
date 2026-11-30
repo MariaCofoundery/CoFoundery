@@ -51,7 +51,7 @@ export async function AlignOverview({
   const [t, tCapability] = await Promise.all([getTranslations("align.overview"), getTranslations("capability")]);
   const team = data.team;
   // Das Gesamtbild gibt es fuer ein Team; ohne Team erscheint das Band nicht - kein Knopf ins Leere.
-  const gesamtbildHref = team ? `/teams/${encodeURIComponent(team.id)}/gesamtbild` : null;
+  const gesamtbildHref = team ? `/teams/${encodeURIComponent(team.id)}#blick` : null;
 
   const ownDone = ownPartsDone(data.own);
   const ownRows: Row[] = ALIGN_PART_KEYS.map((key) => ({
