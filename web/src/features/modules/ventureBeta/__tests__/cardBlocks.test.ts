@@ -55,5 +55,18 @@ test("Zahlen werden Kacheln, Wahlantworten kurze Sätze (bei langen Beschriftung
   assert.deepEqual(facts.figures.map((f) => [f.id, f.value]), [["C01", "25"], ["M03", "6"]]);
   assert.equal(facts.chips[0]?.id, "Z01");
   assert.equal(facts.chips[0]?.text, "Bewusst klein bleiben");
+  assert.equal(facts.chips[0]?.count, 1);
   assert.ok(!JSON.stringify(facts).includes("15000"));
+});
+
+test("bei zwei gewählten Rollen zählt der Chip zwei (Mehrzahl 'Rollen'), bei einer eins", async () => {
+  const { betaCardFacts } = await import("@/features/modules/ventureBeta/cardBlocks");
+  const two = betaCardFacts([{ block_id: "O01", value: { optionIds: ["O01_o2", "O01_o3"] }, missing_code: null }], "de");
+  assert.equal(two.chips[0]?.count, 2);
+  const one = betaCardFacts([{ block_id: "O01", value: { optionIds: ["O01_o2"] }, missing_code: null }], "de");
+  assert.equal(one.chips[0]?.count, 1);
+  for (const locale of ["de", "en"]) {
+    const label = JSON.parse(readFileSync(`messages/${locale}/profile.json`, "utf8")).cards.venture.betaChips.O01 as string;
+    assert.match(label, /plural, one \{/);
+  }
 });

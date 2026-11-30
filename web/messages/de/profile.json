@@ -1053,11 +1053,11 @@
         "M03": "Kosten gedeckt, bevor ihr mehr investiert"
       },
       "betaChips": {
-        "Z01": "In drei Jahren: {text}",
-        "F02": "Externes Kapital: {text}",
-        "O01": "Rolle: {text}",
-        "M01": "Geld aus dem Vorhaben: {text}",
-        "M02": "Eigenes Geld, höchstens: {text}"
+        "Z01": "In drei Jahren",
+        "F02": "Externes Kapital",
+        "O01": "{count, plural, one {Rolle} other {Rollen}}",
+        "M01": "Geld aus dem Vorhaben",
+        "M02": "Eigenes Geld, höchstens"
       }
     },
     "direction": {

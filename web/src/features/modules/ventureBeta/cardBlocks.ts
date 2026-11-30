@@ -40,7 +40,7 @@ export function betaCardBlocks(
  * Die privaten Betragsfelder (M01p, M02p) kommen nicht vor.
  */
 export type BetaCardFigure = { id: string; value: string; unit: string | null };
-export type BetaCardChip = { id: string; text: string };
+export type BetaCardChip = { id: string; text: string; /** Wie viele Antworten gewaehlt sind (Einzahl/Mehrzahl der Beschriftung). */ count: number };
 
 const FIGURE_IDS = ["C01", "C02", "M03"] as const;
 const CHIP_IDS = ["Z01", "F02", "O01", "M01", "M02"] as const;
@@ -81,11 +81,11 @@ export function betaCardFacts(rows: readonly Row[], locale: AppLocale): { figure
         .map((optionId) => item.options.find((option) => option.optionId === optionId)?.label)
         .filter((label): label is string => Boolean(label))
         .map((label) => short(ctx.show(label)));
-      return labels.length ? [{ id, text: labels.join(" · ") }] : [];
+      return labels.length ? [{ id, text: labels.join(" · "), count: answer.optionIds.length }] : [];
     }
     if (answer.kind === "option") {
       const text = answerText(item, answer, ctx);
-      return text ? [{ id, text: short(text) }] : [];
+      return text ? [{ id, text: short(text), count: 1 }] : [];
     }
     return [];
   });

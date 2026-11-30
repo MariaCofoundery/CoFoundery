@@ -84,8 +84,9 @@ const PATHS: Record<IconName, ReactNode> = {
   chart: <path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6" />,
   tools: (
     <>
-      <path d="M14.5 6.5a4 4 0 0 0 5 5L10 21l-3-3 9.5-9.5" />
-      <path d="M14.5 6.5l3-3" />
+      <rect x="3" y="8" width="18" height="12" rx="3" />
+      <path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8" />
+      <path d="M3 13.5h18M10.5 13.5v1.5h3v-1.5" />
     </>
   ),
   heart: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,

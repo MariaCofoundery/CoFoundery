@@ -41,7 +41,7 @@ export type ProfileCardsProps = {
     state: "draft" | "submitted";
     blocks: { key: string; title: string; lines: string[] }[];
     figures: { id: string; value: string; unit: string | null }[];
-    chips: { id: string; text: string }[];
+    chips: { id: string; text: string; count: number }[];
   } | null;
   ventureName: string | null;
   values: PersonValue[];
@@ -59,7 +59,7 @@ const Svg = ({ children }: { children: ReactNode }) => (
 const ICONS = {
   work: <Svg><path d="M4 18V9M10 18V5M16 18v-7M22 18H2" /></Svg>,
   strengths: <Svg><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" /></Svg>,
-  capability: <Svg><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><path d="M14 17.5h7M17.5 14v7" /></Svg>,
+  capability: <Svg><rect x="3" y="8" width="18" height="12" rx="3" /><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M3 13.5h18M10.5 13.5V15h3v-1.5" /></Svg>,
   venture: <Svg><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></Svg>,
   direction: <Svg><path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.4-7 10-7 10z" /></Svg>,
   values: <Svg><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" /></Svg>,
@@ -335,7 +335,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
                   <ul className="pc-chips">
                     {props.ventureBeta.chips.map((chip) => (
                       <li className="pc-chip pc-line" key={chip.id}>
-                        {t(`venture.betaChips.${chip.id}`, { text: chip.text })}
+                        <b>{t(`venture.betaChips.${chip.id}`, { count: chip.count })}:</b> {chip.text}
                       </li>
                     ))}
                   </ul>
