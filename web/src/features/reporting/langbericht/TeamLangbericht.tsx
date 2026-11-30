@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { AppLocale } from "@/i18n/config";
 import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
-import { ComponentMatrix, openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
+import { openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
+import { ComponentTable } from "@/features/reporting/langbericht/ComponentTable";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
 import { distinctNames, firstNames, validProductTeam, type ProductTeam } from "@/features/reporting/workstyle/model";
 import { teamAreaFinding, teamLead } from "@/features/reporting/workstyle/narrative";
@@ -74,7 +75,7 @@ export function TeamLangbericht({
     ["s1", r("Was in diesem Bericht steht", "What this report covers")],
     ["s2", r("Auf einen Blick", "At a glance")],
     ["s3", r("Eure Arbeitsweise: sechs Bereiche, je eine Seite", "Your workstyle: six areas, one page each")],
-    ["s4", r("Aufstellung nach Komponenten", "Line-up by components")],
+    ["s4", r("Euer Team als Komponenten", "Your team as components")],
     ["s5", r("Euer Vorhaben", "Your venture")],
     ["s6", r("Was ihr schon vereinbart habt", "What you have already agreed")],
     ["s7", r("Nächste Schritte", "Next steps")],
@@ -258,11 +259,9 @@ export function TeamLangbericht({
 
       {/* 4 KOMPONENTEN */}
       <section className="lb-page lb-e lbt-wide" id="s4">
-        <p className="lb-kick">{r("Kapitel 4", "Chapter 4")}</p>
-        <h2>{r("Aufstellung nach Komponenten", "Line-up by components")}</h2>
-        <div className="ws-report">
-          <ComponentMatrix locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} heading={false} />
-        </div>
+        <p className="lb-kick">{r("Kapitel 4 · für euer Team", "Chapter 4 · for your team")}</p>
+        <h2>{r("Euer Team als Komponenten", "Your team as components")}</h2>
+        <ComponentTable locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} example={example} />
       </section>
 
       {/* 5 VORHABEN */}

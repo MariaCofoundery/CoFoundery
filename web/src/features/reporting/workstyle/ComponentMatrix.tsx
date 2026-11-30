@@ -10,22 +10,22 @@ import Link from "next/link";
 import { AI_LEVEL, STARTUP_TYPES, startupTypeById, type AiLevel } from "@/features/capability/areaAssessments";
 import type { CapabilityArea } from "@/features/capability/capabilityTypes";
 
-const areaName = (key: string, locale: AppLocale) =>
+export const areaName = (key: string, locale: AppLocale) =>
   (labels(locale).areaLabels as Record<string, string>)[key] ?? key;
-const familyName = (key: string, locale: AppLocale) =>
+export const familyName = (key: string, locale: AppLocale) =>
   (labels(locale).families as Record<string, string>)[key] ?? key;
 
 /** Ab "Wiederholt angewandt" (Stufe 4) - dieselbe Tiefe wie im Profil (DEPTH_LEVEL). Selbstauskunft, keine Pruefung. */
-const EXPERIENCED = 4;
+export const EXPERIENCED = 4;
 
 /** Erfahrung als Textchip - eigene Angabe (application_level 1-5). */
-function experienceChip(level: number | null, locale: AppLocale): string | null {
+export function experienceChip(level: number | null, locale: AppLocale): string | null {
   if (level === null || level === undefined) return null;
   return level >= EXPERIENCED ? text(locale, "viel Erfahrung", "Extensive experience") : level >= 2 ? text(locale, "etwas Erfahrung", "Some experience") : text(locale, "noch keine Praxis", "No practical experience yet");
 }
 
 /** Verantwortungswunsch als Textchip - nur `own` heisst "moechte verantworten". */
-const WISH: Record<string, string> = {
+export const WISH: Record<string, string> = {
   own: "möchte verantworten",
   contribute: "möchte beitragen",
   grow_into: "möchte hineinwachsen",
@@ -34,7 +34,7 @@ const WISH: Record<string, string> = {
   unclear: "noch offen",
 };
 
-const WISH_EN: Record<string, string> = {
+export const WISH_EN: Record<string, string> = {
   own: "Wants to take responsibility", contribute: "Wants to contribute", grow_into: "Wants to grow into this",
   prefer_other: "Would prefer someone else", prefer_external: "Would prefer external support", unclear: "Still open",
 };
@@ -49,13 +49,13 @@ export function openResponsibilityRows(people: CapabilityPerson[], areas: Capabi
 }
 
 /** Die Einordnung des Bereichs (redaktionell, je Bereich - nicht je Person): ob er im Team liegen muss oder zukaufbar ist. */
-const SOURCING_CHIP: Record<string, { de: string; en: string; tone: "in" | "co" | "de" }> = {
+export const SOURCING_CHIP: Record<string, { de: string; en: string; tone: "in" | "co" | "de" }> = {
   internal_only: { de: "muss im Team sein", en: "has to be in the team", tone: "in" },
   component: { de: "lässt sich zukaufen", en: "can be sourced", tone: "co" },
   depends: { de: "kommt aufs Vorhaben an", en: "depends on the venture", tone: "de" },
 };
 
-const STATE_EN: Record<ComponentState, string> = {
+export const STATE_EN: Record<ComponentState, string> = {
   INTERNALLY_COVERED: "One person wants to take responsibility",
   MULTI_COVERED: "Several want to take responsibility",
   OPEN_INTERNAL: "Important inside the team, but nobody wants to take responsibility",
@@ -65,21 +65,21 @@ const STATE_EN: Record<ComponentState, string> = {
   SINGLE_POINT_OF_FAILURE: "Only one person wants to take responsibility inside",
   INSUFFICIENT_DATA: "Not everyone has entered or shared this",
 };
-const AI_CHIP: Record<AiLevel, { de: string; en: string }> = {
+export const AI_CHIP: Record<AiLevel, { de: string; en: string }> = {
   takeover: { de: "KI übernimmt vieles", en: "AI takes over much" },
   support: { de: "KI unterstützt", en: "AI supports" },
   human: { de: "Mensch bleibt zentral", en: "People stay central" },
 };
 
 /** Was zuerst gesagt wird, wenn mehrere Aussagen zutreffen. */
-const STATE_ORDER: ComponentState[] = ["OPEN_INTERNAL", "SINGLE_POINT_OF_FAILURE", "MULTI_COVERED", "INTERNALLY_COVERED", "GROWTH_AREA", "EXTERNAL_COMPONENT", "DEPENDS", "INSUFFICIENT_DATA"];
+export const STATE_ORDER: ComponentState[] = ["OPEN_INTERNAL", "SINGLE_POINT_OF_FAILURE", "MULTI_COVERED", "INTERNALLY_COVERED", "GROWTH_AREA", "EXTERNAL_COMPONENT", "DEPENDS", "INSUFFICIENT_DATA"];
 
 /**
  * "Mögliche Wege" je Bereich - Vorschläge zum Besprechen. Sie hängen an der Einordnung des Bereichs, nicht an einer Aussage über die
  * Personen: Wer einen Bereich zukauft, verantwortet ihn trotzdem. Der Gedanke, Teile eines Startups als fertige Komponenten einzubinden,
  * geht auf Günter Faltin zurück (Kopf schlägt Kapital); die Einordnung der einzelnen Bereiche ist unsere.
  */
-function waysFor(sourcing: string, locale: AppLocale): { title: string; text: string; first?: boolean }[] {
+export function waysFor(sourcing: string, locale: AppLocale): { title: string; text: string; first?: boolean }[] {
   if (sourcing === "component")
     return [
       { title: text(locale, "Zukaufen", "Source it"), text: text(locale, "Als Dienstleistung oder Werkzeug einbinden, zum Beispiel Freelancer, Agentur, Kanzlei oder Software. Ihr bleibt für Auswahl und Qualität zuständig.", "Bring it in as a service or tool, such as a freelancer, agency, law firm or software. You stay responsible for choice and quality."), first: true },
