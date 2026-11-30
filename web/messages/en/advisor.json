@@ -693,7 +693,7 @@
     "review": {
       "ended": {
         "title": "This joint review is no longer active.",
-        "body": "It has ended. A new review needs new consent from everyone involved."
+        "body": "It has ended or expired after 30 days. A new review needs new consent from everyone involved."
       },
       "requested": {
         "title": "The review is still waiting for answers.",

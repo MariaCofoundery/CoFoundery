@@ -693,7 +693,7 @@
     "review": {
       "ended": {
         "title": "Diese gemeinsame Auswertung ist nicht mehr aktiv.",
-        "body": "Sie wurde beendet. Für eine neue Auswertung braucht es eine neue Zustimmung aller Beteiligten."
+        "body": "Sie wurde beendet oder ist nach 30 Tagen abgelaufen. Für eine neue Auswertung braucht es eine neue Zustimmung aller Beteiligten."
       },
       "requested": {
         "title": "Die Auswertung wartet noch auf Antworten.",

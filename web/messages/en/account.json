@@ -72,6 +72,7 @@
     "pending": "One moment…",
     "stateActive": "running",
     "stateWaiting": "waiting for the others",
-    "revokeMeaning": "You can withdraw at any time, including after agreeing. It ends the joint evaluation for everyone — it consists precisely of your entries coming together. You are not taking away anything anyone is entitled to."
+    "revokeMeaning": "You can withdraw at any time, including after agreeing. It ends the joint evaluation for everyone — it consists precisely of your entries coming together. You are not taking away anything anyone is entitled to.",
+    "stateActiveUntil": "runs until {date}"
   }
 }

@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   decideTeamReviewAction,
   revokeTeamReviewAction,
@@ -27,9 +27,15 @@ import { SubmitButton } from "@/features/ui/SubmitButton";
  */
 export async function TeamReviewSection({ requests }: { requests: TeamReviewRequest[] }) {
   const t = await getTranslations("account.teamReview");
+  const locale = await getLocale();
   const open = requests.filter((request) => request.myDecision === "pending");
+  // Ein abgelaufener Zugang (30 Tage) zeigt dem Advisor nichts mehr und steht deshalb auch hier nicht mehr als laufend.
+  const now = Date.now();
   const running = requests.filter(
-    (request) => request.status === "active" && request.myDecision === "approved"
+    (request) =>
+      request.status === "active" &&
+      request.myDecision === "approved" &&
+      (!request.expiresAt || new Date(request.expiresAt).getTime() > now)
   );
   const waiting = requests.filter(
     (request) => request.status === "requested" && request.myDecision === "approved"
@@ -109,7 +115,11 @@ export async function TeamReviewSection({ requests }: { requests: TeamReviewRequ
                 <span className="mt-0.5 block text-xs text-slate-500">
                   {t("askedByLine", { who: who(request) })}
                   {" · "}
-                  {request.status === "active" ? t("stateActive") : t("stateWaiting")}
+                  {request.status === "active"
+                    ? request.expiresAt
+                      ? t("stateActiveUntil", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Europe/Berlin" }).format(new Date(request.expiresAt)) })
+                      : t("stateActive")
+                    : t("stateWaiting")}
                 </span>
               </span>
               <form action={revokeTeamReviewAction}>

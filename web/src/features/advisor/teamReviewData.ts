@@ -23,6 +23,8 @@ export type TeamReviewRequest = {
   /** Mit wem verglichen würde. Ohne diese Namen ist keine Zustimmung möglich. */
   otherNames: string[];
   createdAt: string | null;
+  /** Ende des Zugangs (30 Tage ab Aktivierung); `null`, solange die Anfrage noch wartet. */
+  expiresAt: string | null;
 };
 
 export type AdvisorTeamReview = {
@@ -33,6 +35,7 @@ export type AdvisorTeamReview = {
   createdAt: string | null;
   subjectUserIds: string[];
   pendingCount: number;
+  expiresAt: string | null;
 };
 
 export async function getMyTeamReviewRequests(
@@ -51,6 +54,7 @@ export async function getMyTeamReviewRequests(
     requestNote: (row.request_note as string) ?? null,
     otherNames: ((row.other_names as string[]) ?? []).filter(Boolean),
     createdAt: (row.created_at as string) ?? null,
+    expiresAt: (row.expires_at as string) ?? null,
   }));
 }
 
@@ -68,5 +72,6 @@ export async function getAdvisorTeamReviews(
     createdAt: (row.created_at as string) ?? null,
     subjectUserIds: ((row.subject_user_ids as string[]) ?? []).filter(Boolean),
     pendingCount: Number(row.pending_count ?? 0),
+    expiresAt: (row.expires_at as string) ?? null,
   }));
 }
