@@ -104,7 +104,7 @@ const CARLA: Cap[] = [
   ["recruiting", 3, "contribute"],
 ];
 
-export function exampleTeam(): ProductTeam {
+export function exampleTeam(locale: "de" | "en" = "de"): ProductTeam {
   const people: ProductMember[] = [
     { person_id: "example-anna", name: "Anna", workstyle: profile("example-anna", { EVI: 5, EXP: 3, EL: 5, VOICE: 5, AMB: 2, ORG: 4 }, {}), capabilities: caps(ANNA), alignment: null },
     { person_id: "example-ben", name: "Ben", workstyle: profile("example-ben", { EVI: 1, EXP: 3, EL: 1, VOICE: 2, AMB: 4, ORG: 2 }), capabilities: caps(BEN), alignment: null },
@@ -113,7 +113,7 @@ export function exampleTeam(): ProductTeam {
   return {
     status: "ready",
     team_id: "example",
-    team_name: "Beispielteam",
+    team_name: locale === "en" ? "Example team" : "Beispielteam",
     team_context: "existing_team",
     people,
     taxonomy: { areas: EXAMPLE_AREAS, families: FAMILIES },
@@ -123,62 +123,67 @@ export function exampleTeam(): ProductTeam {
 }
 
 /** Anna als einzelne Person - für den Beispiel-Langbericht "Dein Gründerprofil". */
-export function exampleOwn() {
-  const anna = exampleTeam().people[0]!;
+export function exampleOwn(locale: "de" | "en" = "de") {
+  const en = locale === "en";
+  const anna = exampleTeam(locale).people[0]!;
   const entries: CapabilityEntry[] = ANNA.map(([area_id, application_level, ownership_wish], index) => ({ id: `example-${index}`, area_id, application_level: application_level as CapabilityEntry["application_level"], ownership_wish, evidence: [] }));
   const strengths: PersonStrength[] = [
-    { id: "s1", label: "Fragt nach, bevor sie eine Lösung vorschlägt", statement: "Ich frage nach, bevor ich etwas vorschlage.", origin: "own_words", selfFrequency: "often", reflectedFrequency: "almost_always", reflectedWho: "current_colleagues" },
-    { id: "s2", label: "Bleibt an einem Thema dran", statement: "Ich bleibe dran, auch wenn es zäh wird.", origin: "own_words", selfFrequency: "almost_always", reflectedFrequency: "often", reflectedWho: "former_colleagues" },
-    { id: "s3", label: "Sagt früh, wenn etwas nicht aufgeht", statement: "Ich sage früh, wenn etwas nicht aufgeht.", origin: "own_words", selfFrequency: "sometimes", reflectedFrequency: "often", reflectedWho: "current_colleagues" },
+    { id: "s1", label: en ? "Asks before proposing a solution" : "Fragt nach, bevor sie eine Lösung vorschlägt", statement: en ? "I ask before I suggest something." : "Ich frage nach, bevor ich etwas vorschlage.", origin: "own_words", selfFrequency: "often", reflectedFrequency: "almost_always", reflectedWho: "current_colleagues" },
+    { id: "s2", label: en ? "Sticks with a topic" : "Bleibt an einem Thema dran", statement: en ? "I stay on it, even when it gets tough." : "Ich bleibe dran, auch wenn es zäh wird.", origin: "own_words", selfFrequency: "almost_always", reflectedFrequency: "often", reflectedWho: "former_colleagues" },
+    { id: "s3", label: en ? "Says early when something does not add up" : "Sagt früh, wenn etwas nicht aufgeht", statement: en ? "I say early when something does not add up." : "Ich sage früh, wenn etwas nicht aufgeht.", origin: "own_words", selfFrequency: "sometimes", reflectedFrequency: "often", reflectedWho: "current_colleagues" },
   ] as PersonStrength[];
   const direction: DirectionStatement[] = [
-    { id: "d1", facet: "problem_cared_about", statement: "Pflegeteams verlieren Zeit an Dokumentation, die niemand liest.", confidence: "stated", origin: "own_words" },
-    { id: "d2", facet: "meaningful_outcome", statement: "Arbeit, die an Menschen hängt, verlässlicher machen.", confidence: "recurring", origin: "own_words" },
+    { id: "d1", facet: "problem_cared_about", statement: en ? "Care teams lose time on documentation nobody reads." : "Pflegeteams verlieren Zeit an Dokumentation, die niemand liest.", confidence: "stated", origin: "own_words" },
+    { id: "d2", facet: "meaningful_outcome", statement: en ? "Make work that depends on people more reliable." : "Arbeit, die an Menschen hängt, verlässlicher machen.", confidence: "recurring", origin: "own_words" },
   ];
   const values: PersonValue[] = [
-    { key: "ehrlichkeit", label: null, meaning: "Auch unbequeme Dinge früh sagen, bevor sie größer werden." },
-    { key: "verantwortung", label: null, meaning: "Was ich zusage, halte ich." },
-    { key: "lernen", label: null, meaning: "Fehler zeigen, daraus etwas machen und nicht nach Schuld suchen." },
+    { key: "ehrlichkeit", label: null, meaning: en ? "Say uncomfortable things early, before they grow." : "Auch unbequeme Dinge früh sagen, bevor sie größer werden." },
+    { key: "verantwortung", label: null, meaning: en ? "I keep what I promise." : "Was ich zusage, halte ich." },
+    { key: "lernen", label: null, meaning: en ? "Show mistakes, make something of them and not look for blame." : "Fehler zeigen, daraus etwas machen und nicht nach Schuld suchen." },
   ];
   return { name: "Anna", workstyle: anna.workstyle, capabilityMap: buildCapabilityMap(entries, EXAMPLE_AREAS, FAMILIES), strengths, direction, values };
 }
 
 /** Der Vorhaben-Vergleich des Beispielteams: drei erfundene Themen, bei denen ein Gespräch lohnt. */
-export const EXAMPLE_VENTURE = {
-  status: "ready" as const,
-  blocks: [
-    {
-      key: "time",
-      title: "Zeit und Commitment",
-      items: [
-        {
-          itemId: "C01",
-          prompt: "Wie viele Stunden pro Woche kannst du in den nächsten zwölf Wochen realistisch und verlässlich einplanen?",
-          answers: [
-            { name: "Anna", text: "30 Stunden pro Woche" },
-            { name: "Ben", text: "12 Stunden pro Woche" },
-            { name: "Carla", text: "20 Stunden pro Woche" },
-          ],
-        },
-      ],
-    },
-    {
-      key: "money",
-      title: "Geld und Risiko",
-      items: [
-        {
-          itemId: "M02",
-          prompt: "Wie viel eigenes Geld wärst du bereit, zusätzlich in das Vorhaben zu stecken?",
-          answers: [
-            { name: "Anna", text: "Bis 2.000 €" },
-            { name: "Ben", text: "Kein zusätzliches eigenes Geld" },
-            { name: "Carla", text: "Über 2.000 € bis 10.000 €" },
-          ],
-        },
-      ],
-    },
-  ],
-};
+export function exampleVenture(locale: "de" | "en" = "de") {
+  const en = locale === "en";
+  return {
+    status: "ready" as const,
+    blocks: [
+      {
+        key: "time",
+        title: en ? "Time and commitment" : "Zeit und Commitment",
+        items: [
+          {
+            itemId: "C01",
+            prompt: en ? "How many hours per week can you realistically and reliably plan over the next twelve weeks?" : "Wie viele Stunden pro Woche kannst du in den nächsten zwölf Wochen realistisch und verlässlich einplanen?",
+            answers: [
+              { name: "Anna", text: en ? "30 hours per week" : "30 Stunden pro Woche" },
+              { name: "Ben", text: en ? "12 hours per week" : "12 Stunden pro Woche" },
+              { name: "Carla", text: en ? "20 hours per week" : "20 Stunden pro Woche" },
+            ],
+          },
+        ],
+      },
+      {
+        key: "money",
+        title: en ? "Money and risk" : "Geld und Risiko",
+        items: [
+          {
+            itemId: "M02",
+            prompt: en ? "How much of your own money would you be willing to put into the venture?" : "Wie viel eigenes Geld wärst du bereit, zusätzlich in das Vorhaben zu stecken?",
+            answers: [
+              { name: "Anna", text: en ? "Up to €2,000" : "Bis 2.000 €" },
+              { name: "Ben", text: en ? "No additional own money" : "Kein zusätzliches eigenes Geld" },
+              { name: "Carla", text: en ? "Over €2,000 up to €10,000" : "Über 2.000 € bis 10.000 €" },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+export const EXAMPLE_VENTURE = exampleVenture("de");
 
 /**
  * Die erfundenen Antworten von Anna, Ben und Carla auf die Fragen zum Vorhaben (Beta) - für den Beispiel-Vergleich. Je Frage eine andere,
@@ -211,8 +216,12 @@ export function exampleVenturePeople(): TradeoffsComparisonPerson[] {
 }
 
 /** Beispiel für "Eure Stärken" im Team-Bericht: erfundene Personen, in ihren Worten, ohne Rangfolge. */
-export const EXAMPLE_TEAM_STRENGTHS = [
-  { personId: "example-anna", name: "Anna", isViewer: false, strengths: [{ label: "Fragt nach", statement: "Ich frage nach, bevor ich eine Lösung vorschlage." }, { label: "Bleibt dran", statement: "Ich bleibe an einem Thema dran, auch wenn es zäh wird." }], direction: [] },
-  { personId: "example-ben", name: "Ben", isViewer: false, strengths: [{ label: "Sagt früh Bescheid", statement: "Ich sage früh, wenn etwas nicht aufgeht." }, { label: "Macht Tempo", statement: "Ich gehe schnell ins Handeln und teste lieber, als lange zu planen." }, { label: "Klärt Streit", statement: "Ich spreche Spannungen an, bevor sie groß werden." }], direction: [] },
-  { personId: "example-carla", name: "Carla", isViewer: false, strengths: [{ label: "Bringt Menschen zusammen", statement: "Ich kenne die richtigen Leute und stelle sie einander vor." }], direction: [] },
-];
+export function exampleTeamStrengths(locale: "de" | "en" = "de") {
+  const en = locale === "en";
+  return [
+    { personId: "example-anna", name: "Anna", isViewer: false, strengths: [{ label: en ? "Asks first" : "Fragt nach", statement: en ? "I ask before I propose a solution." : "Ich frage nach, bevor ich eine Lösung vorschlage." }, { label: en ? "Keeps at it" : "Bleibt dran", statement: en ? "I stay on a topic even when it gets tough." : "Ich bleibe an einem Thema dran, auch wenn es zäh wird." }], direction: [] },
+    { personId: "example-ben", name: "Ben", isViewer: false, strengths: [{ label: en ? "Speaks up early" : "Sagt früh Bescheid", statement: en ? "I say early when something does not add up." : "Ich sage früh, wenn etwas nicht aufgeht." }, { label: en ? "Moves fast" : "Macht Tempo", statement: en ? "I get going quickly and prefer to test rather than plan for long." : "Ich gehe schnell ins Handeln und teste lieber, als lange zu planen." }, { label: en ? "Settles disputes" : "Klärt Streit", statement: en ? "I address tension before it gets big." : "Ich spreche Spannungen an, bevor sie groß werden." }], direction: [] },
+    { personId: "example-carla", name: "Carla", isViewer: false, strengths: [{ label: en ? "Brings people together" : "Bringt Menschen zusammen", statement: en ? "I know the right people and introduce them to each other." : "Ich kenne die richtigen Leute und stelle sie einander vor." }], direction: [{ facet: "desired_change", statement: en ? "Care teams losing less time on documentation." : "Dass Pflegeteams weniger Zeit an Dokumentation verlieren." }] },
+  ];
+}
+export const EXAMPLE_TEAM_STRENGTHS = exampleTeamStrengths("de");

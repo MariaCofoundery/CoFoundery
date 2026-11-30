@@ -163,3 +163,7 @@
 .lbs-card li { display: grid; gap: 2px; font-size: 14px; line-height: 1.5; color: var(--lb-ink2); background: var(--t); border-radius: 10px; padding: 9px 12px; }
 .lbs-card li b { color: var(--lb-ink); font-weight: 600; }
 @media print { .lbs-card { break-inside: avoid; } .lbs-card li { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.lbs-sub { font: 600 11px/1 var(--font-inter, ui-sans-serif), sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--lb-mut); margin: 4px 0 0; }
+.lbs-drive { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lbs-drive li { display: grid; gap: 2px; font-size: 14px; line-height: 1.5; color: var(--lb-ink2); border: 1px solid var(--lb-line); border-radius: 10px; padding: 9px 12px; }
+.lbs-drive li b { color: var(--lb-ink); font-weight: 600; font-size: 13px; }

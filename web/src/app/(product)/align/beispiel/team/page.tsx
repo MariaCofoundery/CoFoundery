@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { ExampleBanner } from "@/features/examples/ExampleBanner";
-import { EXAMPLE_TEAM_STRENGTHS, EXAMPLE_VENTURE, exampleTeam } from "@/features/examples/exampleReport";
+import { exampleTeam, exampleTeamStrengths, exampleVenture } from "@/features/examples/exampleReport";
 import { TeamLangbericht } from "@/features/reporting/langbericht/TeamLangbericht";
 import { getRequestUser } from "@/lib/supabase/server";
 
@@ -21,16 +21,16 @@ export default async function ExampleTeamReportPage({ searchParams }: { searchPa
     <main className="report-print-root mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
       <ExampleBanner kind="team" locale={locale} />
       <TeamLangbericht
-        team={exampleTeam()}
+        team={exampleTeam(locale === "en" ? "en" : "de")}
         locale={locale}
         asOf={null}
         startupType={query.art ?? null}
         typeHref={(id) => `/align/beispiel/team${id ? `?art=${encodeURIComponent(id)}` : ""}#s4`}
         backHref="/align"
         reportHref="/align"
-        venture={EXAMPLE_VENTURE}
+        venture={exampleVenture(locale === "en" ? "en" : "de")}
         ventureHref="/align"
-        strengths={{ people: EXAMPLE_TEAM_STRENGTHS, ownShared: true }}
+        strengths={{ people: exampleTeamStrengths(locale === "en" ? "en" : "de"), ownShared: true }}
         example
       />
     </main>

@@ -11,6 +11,8 @@ import { teamAreaFinding, teamLead } from "@/features/reporting/workstyle/narrat
 import { workstyleSetupHref } from "@/features/reporting/workstyle/setupHandoff";
 import type { TeamStrengthsPerson } from "@/features/teams/teamStrengthsData";
 import { UserText } from "@/features/ui/UserText";
+import directionDe from "../../../../messages/de/direction.json";
+import directionEn from "../../../../messages/en/direction.json";
 import setupDe from "../../../../messages/de/teams.json";
 import capabilityDe from "../../../../messages/de/capability.json";
 import capabilityEn from "../../../../messages/en/capability.json";
@@ -83,7 +85,7 @@ export function TeamLangbericht({
     ["s2", r("Auf einen Blick", "At a glance")],
     ["s3", r("Eure Arbeitsweise: sechs Bereiche, je eine Seite", "Your workstyle: six areas, one page each")],
     ["s4", r("Euer Team als Komponenten", "Your team as components")],
-    ["s4s", r("Eure Stärken", "Your strengths")],
+    ["s4s", r("Eure Stärken und euer Antrieb", "Your strengths and drive")],
     ["s5", r("Euer Vorhaben", "Your venture")],
     ["s6", r("Was ihr schon vereinbart habt", "What you have already agreed")],
     ["s7", r("Nächste Schritte", "Next steps")],
@@ -275,17 +277,17 @@ export function TeamLangbericht({
       {/* 5 STAERKEN (eigene Freigabe) */}
       <section className="lb-page lb-a" id="s4s">
         <p className="lb-kick">{r("Kapitel 5 · für euer Team", "Chapter 5 · for your team")}</p>
-        <h2>{r("Eure Stärken", "Your strengths")}</h2>
+        <h2>{r("Eure Stärken und euer Antrieb", "Your strengths and drive")}</h2>
         <p className="lb-lead">
           {r(
-            "Stärken sind Arbeitsweisen, die in erzählten Situationen sichtbar wurden, in den Worten der Person. Sie stehen nebeneinander, ohne Rangfolge, ohne Punkte und ohne Aussage darüber, wer was „besser“ kann.",
-            "Strengths are ways of working that showed up in situations people described, in their own words. They stand side by side, without ranking, points or any statement about who is “better” at what.",
+            "Stärken sind Arbeitsweisen, die in erzählten Situationen sichtbar wurden, der Antrieb ist das, was die Person bewegt: beides in den Worten der Person. Es steht nebeneinander, ohne Rangfolge, ohne Punkte und ohne Aussage darüber, wer was „besser“ kann.",
+            "Strengths are ways of working that showed up in situations people described, drive is what moves the person: both in their own words. They stand side by side, without ranking, points or any statement about who is “better” at what.",
           )}
         </p>
-        {strengths && strengths.people.some((person) => person.strengths.length > 0) ? (
+        {strengths && strengths.people.some((person) => person.strengths.length > 0 || person.direction.length > 0) ? (
           <div className="lbs-grid">
             {strengths.people
-              .filter((person) => person.strengths.length > 0)
+              .filter((person) => person.strengths.length > 0 || person.direction.length > 0)
               .map((person) => (
                 <div key={person.personId} className="lbs-card">
                   <h3>
@@ -300,32 +302,45 @@ export function TeamLangbericht({
                       </li>
                     ))}
                   </ul>
+                  {person.direction.length > 0 ? (
+                    <>
+                      <p className="lbs-sub">{r("Antrieb", "Drive")}</p>
+                      <ul className="lbs-drive">
+                        {person.direction.map((item, index) => (
+                          <li key={`${person.personId}-d${index}`}>
+                            {item.facet ? <b>{(((locale === "en" ? directionEn : directionDe).statements.facets) as Record<string, string>)[item.facet] ?? item.facet}</b> : null}
+                            <span>{item.statement}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
                 </div>
               ))}
           </div>
         ) : (
           <p className="lb-body">
             {r(
-              "Hier erscheinen Stärken, sobald Mitglieder sie für das Team freigeben. Jede Person entscheidet das für sich.",
-              "Strengths appear here as soon as members share them with the team. Each person decides that for themselves.",
+              "Hier erscheinen Stärken und Antrieb, sobald Mitglieder sie für das Team freigeben. Jede Person entscheidet das für sich.",
+              "Strengths and drive appear here as soon as members share them with the team. Each person decides that for themselves.",
             )}
           </p>
         )}
         <div className="lb-callout">
           <b>{r("So lest ihr das", "How to read this")}</b>
           {r(
-            "Fragt euch: Wo ergänzt ihr euch, wo steht dieselbe Stärke mehrfach da, und was kommt gar nicht vor? Das Fehlen einer Stärke heißt nicht, dass sie im Team fehlt: Wer nichts freigegeben hat, ist hier nicht zu sehen. Die Forschung stützt, dass es auf die Verteilung und das Zusammenführen von Wissen ankommt, nicht auf eine ideale Mischung.",
-            "Ask yourselves: where do you complement each other, which strength appears several times, and what does not appear at all? A strength not showing up does not mean the team lacks it: whoever shared nothing is not visible here. Research supports that distribution and bringing knowledge together matter, not an ideal mix.",
+            "Fragt euch: Wo ergänzt ihr euch, wo steht dieselbe Stärke mehrfach da, und was kommt gar nicht vor? Das Fehlen einer Angabe heißt nicht, dass es im Team fehlt: Wer nichts freigegeben hat, ist hier nicht zu sehen. Die Forschung stützt, dass es auf die Verteilung und das Zusammenführen von Wissen ankommt, nicht auf eine ideale Mischung.",
+            "Ask yourselves: where do you complement each other, which strength appears several times, and what does not appear at all? Something not showing up does not mean the team lacks it: whoever shared nothing is not visible here. Research supports that distribution and bringing knowledge together matter, not an ideal mix.",
           )}
         </div>
         <p className={example ? "hidden" : "no-print"}>
           {strengthsHref ? (
             <Link href={strengthsHref} className="text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
-              {strengths?.ownShared ? r("Eure Stärken im Team ansehen →", "See your team’s strengths →") : r("Deine Stärken für das Team freigeben →", "Share your strengths with the team →")}
+              {strengths?.ownShared ? r("Stärken und Antrieb im Team ansehen →", "See strengths and drive in the team →") : r("Deine Stärken und deinen Antrieb für das Team freigeben →", "Share your strengths and drive with the team →")}
             </Link>
           ) : null}
         </p>
-        <div className="lb-foot"><span>{r("Eure Stärken", "Your strengths")}</span></div>
+        <div className="lb-foot"><span>{r("Eure Stärken und euer Antrieb", "Your strengths and drive")}</span></div>
       </section>
 
       {/* 6 VORHABEN */}

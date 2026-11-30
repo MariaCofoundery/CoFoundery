@@ -19,7 +19,7 @@ export default async function ExampleOwnReportPage() {
   if (!user) redirect("/login?next=/align/beispiel/ich");
   const locale = await getRequestLocale();
   const tCapability = await getTranslations("capability");
-  const own = exampleOwn();
+  const own = exampleOwn(locale === "en" ? "en" : "de");
   return (
     <main className="report-print-root mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
       <ExampleBanner kind="own" locale={locale as AppLocale} />
