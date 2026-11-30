@@ -3,6 +3,7 @@ import type { AppLocale } from "@/i18n/config";
 import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import { openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
+import { areasForTypes, startupTypesFromParam } from "@/features/capability/areaAssessments";
 import { ComponentTable } from "@/features/reporting/langbericht/ComponentTable";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
 import { distinctNames, firstNames, validProductTeam, type ProductTeam } from "@/features/reporting/workstyle/model";
@@ -83,7 +84,7 @@ export function TeamLangbericht({
 
   const list = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
   const byKind = (kind: string) => findings.filter(({ finding }) => finding.kind === kind).map(({ area }) => area.team);
-  const openAreas = openResponsibilityRows(team.people, team.taxonomy.areas).map((row) => row.area.area_id);
+  const openAreas = openResponsibilityRows(team.people, areasForTypes(team.taxonomy.areas, startupTypesFromParam(startupType))).map((row) => row.area.area_id);
   return (
     <div className="lb-shell">
       <nav className="lb-side no-print" aria-label={r("Inhalt", "Contents")}>

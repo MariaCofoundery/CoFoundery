@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { AppLocale } from "@/i18n/config";
-import { AI_LEVEL, STARTUP_TYPES, startupTypeById } from "@/features/capability/areaAssessments";
+import { AI_LEVEL, STARTUP_TYPES, areasForTypes, startupTypesFromParam, toggleStartupType } from "@/features/capability/areaAssessments";
 import type { CapabilityArea } from "@/features/capability/capabilityTypes";
 import { COMPONENT_LABELS, componentRows, type CapabilityPerson } from "@/features/reporting/workstyle/componentsModel";
 import {
@@ -52,9 +52,10 @@ export function ComponentTable({
   /** Stundenangaben je Person aus dem Vorhaben-Vergleich (Frage C01); nur wenn alle abgegeben und geteilt haben. */
   hours?: { name: string; text: string }[] | null;
 }) {
-  const type = startupTypeById(startupType);
-  const coreIds = new Set<string>(type?.core ?? []);
-  const all = componentRows(people, areas);
+  const types = startupTypesFromParam(startupType);
+  const coreIds = new Set<string>(types.flatMap((entry) => entry.core));
+  const typeNames = types.map((entry) => (locale === "en" ? entry.en : entry.de));
+  const all = componentRows(people, areasForTypes(areas, types));
   const rows = all.filter((r) => r.cells.some((c) => c.entry));
   const empty = all.length - rows.length;
   const needsTalk = (r: (typeof rows)[number]) =>
@@ -62,7 +63,7 @@ export function ComponentTable({
     r.states.includes("MULTI_COVERED") ||
     (r.externalPreference.length > 0 && r.sourcing === "internal_only");
   const families = [...new Set(rows.map((r) => r.area.family_id))].map((id) => ({ id, rows: rows.filter((r) => r.area.family_id === id) }));
-  const unknownCore = type ? all.filter((r) => coreIds.has(r.area.area_id) && !r.cells.some((c) => c.entry)).map((r) => areaName(r.area.area_id, locale)) : [];
+  const unknownCore = types.length ? all.filter((r) => coreIds.has(r.area.area_id) && !r.cells.some((c) => c.entry)).map((r) => areaName(r.area.area_id, locale)) : [];
 
   return (
     <div className="lbc">
@@ -96,20 +97,20 @@ export function ComponentTable({
 
       {typeHref && !example ? (
         <nav className="lbc-types no-print" aria-label={text(locale, "Art des Vorhabens", "Type of venture")}>
-          <span>{text(locale, "Euer Vorhaben ist", "Your venture is")}</span>
-          <Link href={typeHref(null)} scroll={false} className={type ? "" : "on"} aria-current={type ? undefined : "true"}>
+          <span>{text(locale, "Euer Vorhaben ist (auch mehrere)", "Your venture is (several allowed)")}</span>
+          <Link href={typeHref(null)} scroll={false} className={types.length ? "" : "on"} aria-current={types.length ? undefined : "true"}>
             {text(locale, "Keine Angabe", "Not specified")}
           </Link>
           {STARTUP_TYPES.map((entry) => (
-            <Link key={entry.id} href={typeHref(entry.id)} scroll={false} className={type?.id === entry.id ? "on" : ""} aria-current={type?.id === entry.id ? "true" : undefined}>
+            <Link key={entry.id} href={typeHref(toggleStartupType(startupType, entry.id))} scroll={false} className={types.some((t) => t.id === entry.id) ? "on" : ""} aria-pressed={types.some((t) => t.id === entry.id)}>
               {locale === "en" ? entry.en : entry.de}
             </Link>
           ))}
         </nav>
       ) : null}
-      {type ? (
+      {types.length ? (
         <p className="lb-muted">
-          {text(locale, `Kernbereiche bei „${type.de}“ sind Vorschläge, in welchen Bereichen bei dieser Art von Vorhaben die Verantwortung im Team liegen sollte. Das heißt nicht, dass ihr die Arbeit selbst machen müsst. Mischformen sind normal, wählt, was am ehesten passt.`, `Core areas for “${type.en}” are suggestions of the areas where responsibility should sit in the team for this type of venture. That does not mean you have to do the work yourselves. Hybrids are normal; pick the closest fit.`)}
+          {text(locale, `Kernbereiche bei „${typeNames.join(" + ")}“ sind Vorschläge, in welchen Bereichen die Verantwortung im Team liegen sollte. Das heißt nicht, dass ihr die Arbeit selbst machen müsst. Auch die Einordnung (im Team, zukaufbar, kommt darauf an) passt sich an. Bei Mischformen gilt die strengere.`, `Core areas for “${typeNames.join(" + ")}” are suggestions of the areas where responsibility should sit in the team. That does not mean you have to do the work yourselves. The classification (in the team, can be sourced, depends) adapts too. For hybrids, the stricter one applies.`)}
           {unknownCore.length > 0
             ? " " + text(locale, `Dazu hat bisher niemand etwas angegeben: ${unknownCore.join(", ")}. Das heißt nicht, dass etwas fehlt, es ist unbekannt.`, `Nobody has entered anything for these yet: ${unknownCore.join(", ")}. That does not mean anything is missing; it is unknown.`)
             : ""}

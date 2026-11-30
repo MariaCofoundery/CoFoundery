@@ -7,7 +7,7 @@ const text = (locale: AppLocale, de: string, en: string) => locale === "en" ? en
 import { componentRows, COMPONENT_LABELS, type CapabilityPerson, type ComponentState } from "@/features/reporting/workstyle/componentsModel";
 import "@/features/reporting/workstyle/report.css";
 import Link from "next/link";
-import { AI_LEVEL, STARTUP_TYPES, startupTypeById, type AiLevel } from "@/features/capability/areaAssessments";
+import { AI_LEVEL, STARTUP_TYPES, areasForTypes, startupTypesFromParam, toggleStartupType, type AiLevel } from "@/features/capability/areaAssessments";
 import type { CapabilityArea } from "@/features/capability/capabilityTypes";
 
 export const areaName = (key: string, locale: AppLocale) =>
@@ -191,9 +191,10 @@ export function ComponentMatrix({
   /** Adresse fuer die Auswahl der Art; ohne sie gibt es keine Auswahl. */
   typeHref?: (id: string | null) => string;
 }) {
-  const type = startupTypeById(startupType);
-  const coreIds = new Set<string>(type?.core ?? []);
-  const allRows = componentRows(people, areas);
+  const types = startupTypesFromParam(startupType);
+  const coreIds = new Set<string>(types.flatMap((entry) => entry.core));
+  const typeNames = types.map((entry) => (locale === "en" ? entry.en : entry.de));
+  const allRows = componentRows(people, areasForTypes(areas, types));
   const rows = allRows.filter((r) => r.cells.some((c) => c.entry));
   const open = rows.filter((r) => r.states.includes("OPEN_INTERNAL") || r.states.includes("MULTI_COVERED") ||
     (r.externalPreference.length > 0 && r.sourcing === "internal_only"));
@@ -203,7 +204,7 @@ export function ComponentMatrix({
   const further = rows.filter((r) => !relevant.includes(r));
   const familyGroups = (list: Row[]) => [...new Set(list.map((r) => r.area.family_id))].map((id) => ({ id, rows: list.filter((r) => r.area.family_id === id) }));
   const empty = allRows.length - rows.length;
-  const unknownCore = type ? allRows.filter((r) => coreIds.has(r.area.area_id) && !r.cells.some((c) => c.entry)).map((r) => areaName(r.area.area_id, locale)) : [];
+  const unknownCore = types.length ? allRows.filter((r) => coreIds.has(r.area.area_id) && !r.cells.some((c) => c.entry)).map((r) => areaName(r.area.area_id, locale)) : [];
   return (
     <section className="rp-cm space-y-6" id="komponenten" aria-labelledby={heading ? "ws-components-title" : undefined}>
       <div>
@@ -235,20 +236,20 @@ export function ComponentMatrix({
         </details>
         {typeHref ? (
           <nav className="rp-cm-types ws-no-print" aria-label={text(locale, "Art des Vorhabens", "Type of venture")}>
-            <span className="rp-cm-types-label">{text(locale, "Art des Vorhabens", "Type of venture")}</span>
-            <Link href={typeHref(null)} scroll={false} className={`rp-cm-type ${type ? "" : "rp-cm-type-on"}`} aria-current={type ? undefined : "true"}>
+            <span className="rp-cm-types-label">{text(locale, "Art des Vorhabens (auch mehrere)", "Type of venture (several allowed)")}</span>
+            <Link href={typeHref(null)} scroll={false} className={`rp-cm-type ${types.length ? "" : "rp-cm-type-on"}`} aria-current={types.length ? undefined : "true"}>
               {text(locale, "Keine Angabe", "Not specified")}
             </Link>
             {STARTUP_TYPES.map((entry) => (
-              <Link key={entry.id} href={typeHref(entry.id)} scroll={false} className={`rp-cm-type ${type?.id === entry.id ? "rp-cm-type-on" : ""}`} aria-current={type?.id === entry.id ? "true" : undefined}>
+              <Link key={entry.id} href={typeHref(toggleStartupType(startupType, entry.id))} scroll={false} className={`rp-cm-type ${types.some((t) => t.id === entry.id) ? "rp-cm-type-on" : ""}`} aria-pressed={types.some((t) => t.id === entry.id)}>
                 {locale === "en" ? entry.en : entry.de}
               </Link>
             ))}
           </nav>
         ) : null}
-        {type ? (
+        {types.length ? (
           <p className="rp-cm-fine">
-            {text(locale, `Kernbereiche bei „${type.de}“ sind Vorschläge, welche Bereiche für diese Art von Vorhaben typischerweise zum Kern gehören.`, `Core areas for “${type.en}” are suggestions of which areas typically belong to the core of this type of venture.`)}
+            {text(locale, `Kernbereiche bei „${typeNames.join(" + ")}“ sind Vorschläge, in welchen Bereichen die Verantwortung im Team liegen sollte. Auch die Einordnung (im Team, zukaufbar, kommt darauf an) passt sich an. Bei Mischformen gilt die strengere.`, `Core areas for “${typeNames.join(" + ")}” are suggestions of the areas where responsibility should sit in the team. The classification (in the team, can be sourced, depends) adapts too. For hybrids, the stricter one applies.`)}
             {unknownCore.length > 0
               ? " " + text(locale, `Zu diesen Kernbereichen hat bisher niemand etwas angegeben: ${unknownCore.join(", ")}. Das heißt nicht, dass etwas fehlt, es ist unbekannt.`, `Nobody has entered anything for these core areas yet: ${unknownCore.join(", ")}. That does not mean anything is missing; it is unknown.`)
               : ""}

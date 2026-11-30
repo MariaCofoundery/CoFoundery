@@ -84,7 +84,7 @@ export const AI_LEVEL: Record<string, AiLevel> = {
 export const STARTUP_TYPES: { id: StartupTypeId; de: string; en: string; core: readonly string[] }[] = [
   { id: "software", de: "Software (B2B)", en: "Software (B2B)", core: ["customer_discovery", "user_research", "product_discovery", "product_management", "b2b_sales", "technical_architecture"] },
   { id: "consumer", de: "Konsumprodukt online", en: "Consumer product online", core: ["customer_discovery", "target_segments", "positioning", "marketing_brand", "b2c_growth"] },
-  { id: "hardware", de: "Hardware-Produkt", en: "Hardware product", core: ["product_strategy", "product_management", "prototyping", "hardware_production", "financial_planning", "compliance_regulatory"] },
+  { id: "hardware", de: "Hardware-Produkt", en: "Hardware product", core: ["product_strategy", "technical_architecture", "product_management", "financial_planning", "compliance_regulatory"] },
   { id: "service", de: "Dienstleistung und Beratung", en: "Services and consulting", core: ["industry_domain", "customer_discovery", "b2b_sales", "networking", "service_delivery", "business_model", "pricing"] },
   { id: "platform", de: "Plattform oder Marktplatz", en: "Platform or marketplace", core: ["business_model", "customer_discovery", "b2c_growth", "partnerships", "community", "pricing"] },
   { id: "deeptech", de: "Deep Tech und Forschung", en: "Deep tech and research", core: ["industry_domain", "market_analysis", "ip", "product_strategy", "partnerships", "fundraising", "strategic_planning"] },
@@ -92,3 +92,59 @@ export const STARTUP_TYPES: { id: StartupTypeId; de: string; en: string; core: r
 ];
 
 export const startupTypeById = (id: string | null | undefined) => STARTUP_TYPES.find((entry) => entry.id === id) ?? null;
+
+/**
+ * Mischformen: die Auswahl ist eine Liste von Arten ("software,platform") im Adressparameter, nichts wird gespeichert. Die Kernbereiche
+ * sind die Vereinigung der gewählten Arten. Unbekannte und doppelte Einträge fallen weg, die Reihenfolge ist die der Liste.
+ */
+export const startupTypesFromParam = (param: string | null | undefined) => {
+  const wanted = new Set(String(param ?? "").split(",").map((part) => part.trim()));
+  return STARTUP_TYPES.filter((entry) => wanted.has(entry.id));
+};
+
+/** Der Parameter nach einem Klick auf eine Art: an- oder abgewählt; `null`, wenn nichts mehr gewählt ist. */
+export const toggleStartupType = (param: string | null | undefined, id: string) => {
+  const current = startupTypesFromParam(param).map((entry) => entry.id as string);
+  const next = current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id];
+  const ordered = STARTUP_TYPES.filter((entry) => next.includes(entry.id)).map((entry) => entry.id);
+  return ordered.length ? ordered.join(",") : null;
+};
+
+/**
+ * Einordnung je Art (Fassung 2): ob ein Bereich im Team liegen muss (`internal_only`), sich zukaufen lässt (`component`) oder es auf das
+ * Vorhaben ankommt (`depends`). Ohne Art gilt die allgemeine Einordnung aus `capability_areas.sourcing`. Mit Art gilt: Kernbereiche der Art
+ * liegen im Team, sonst der Eintrag unten, sonst die allgemeine Einordnung. Bei Mischformen gewinnt die strengere (im Team vor kommt darauf
+ * an vor zukaufbar). Wie die Kernbereiche eine Recherche-gestützte, nicht von Fachleuten geprüfte Meinung - kein Befund, nie ein Muss für
+ * Personen: gemeint ist, wo Verantwortung und Urteil liegen sollten, nicht wer die Arbeit ausführt.
+ */
+export type Sourcing = "internal_only" | "component" | "depends";
+export const SOURCING_BY_TYPE: Record<StartupTypeId, Record<string, Sourcing>> = {
+  software: { software_engineering: "depends", data_protection: "depends", security: "depends", financial_planning: "depends", fundraising: "depends", unit_economics: "depends", accounting_controlling: "component", corporate_legal: "component", ip: "component" },
+  consumer: { performance_marketing: "depends", operations: "depends", ux_design: "component", accounting_controlling: "component", data_protection: "component", corporate_legal: "component", compliance_regulatory: "component", software_engineering: "component", data_analytics: "depends", unit_economics: "depends", fundraising: "depends", financial_planning: "depends" },
+  hardware: { hardware_production: "depends", prototyping: "depends", operations: "depends", ip: "depends", corporate_legal: "component", accounting_controlling: "component", fundraising: "depends", software_engineering: "depends", data_protection: "component" },
+  service: { corporate_legal: "component", data_protection: "component", accounting_controlling: "component", financial_planning: "depends", fundraising: "depends", unit_economics: "depends", process_design: "depends", software_engineering: "component", ux_design: "component" },
+  platform: { software_engineering: "depends", data_protection: "depends", compliance_regulatory: "depends", corporate_legal: "component", accounting_controlling: "component", fundraising: "depends", financial_planning: "depends" },
+  deeptech: { technical_architecture: "internal_only", hardware_production: "depends", prototyping: "depends", compliance_regulatory: "depends", corporate_legal: "component", accounting_controlling: "component", financial_planning: "depends" },
+  lifescience: { hardware_production: "depends", prototyping: "component", corporate_legal: "component", accounting_controlling: "component", data_protection: "depends", operations: "depends", financial_planning: "depends", unit_economics: "depends" },
+};
+
+const STRICTNESS: Record<Sourcing, number> = { component: 0, depends: 1, internal_only: 2 };
+
+/** Die Einordnung eines Bereichs für die gewählten Arten (leer: die allgemeine). */
+export function effectiveSourcing(areaId: string, generic: string | null | undefined, types: readonly { id: StartupTypeId; core: readonly string[] }[]): string | null {
+  const base = generic ?? null;
+  if (types.length === 0) return base;
+  let best: Sourcing | null = null;
+  for (const type of types) {
+    const own: Sourcing | null = type.core.includes(areaId)
+      ? "internal_only"
+      : (SOURCING_BY_TYPE[type.id][areaId] ?? (base === "internal_only" || base === "component" || base === "depends" ? base : null));
+    if (own && (best === null || STRICTNESS[own] > STRICTNESS[best])) best = own;
+  }
+  return best ?? base;
+}
+
+/** Die Bereichsliste mit der Einordnung für die gewählten Arten; sonst unverändert. */
+export function areasForTypes<A extends { area_id: string; sourcing?: string | null }>(areas: A[], types: readonly { id: StartupTypeId; core: readonly string[] }[]): A[] {
+  return types.length === 0 ? areas : areas.map((area) => ({ ...area, sourcing: effectiveSourcing(area.area_id, area.sourcing, types) as unknown as A["sourcing"] }));
+}

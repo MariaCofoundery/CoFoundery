@@ -41,7 +41,7 @@ test("KI-Chip und Art des Vorhabens: ungeprüfte Fassung 2, nur eine Ansicht, ei
   assert.match(matrix, /löst nie von selbst etwas aus/);
   // Die Auswahl ist ein Adressparameter, keine gespeicherte Angabe; ohne Adresse gibt es keine Auswahl.
   assert.match(matrix, /typeHref \? \(/);
-  assert.match(matrix, /startupTypeById\(startupType\)/);
+  assert.match(matrix, /startupTypesFromParam\(startupType\)/);
   // Kernbereiche ohne Angabe: "unbekannt", nie "Lücke".
   assert.match(matrix, /Das heißt nicht, dass etwas fehlt, es ist unbekannt/);
   assert.match(matrix, /Core area|Kernbereich/);
