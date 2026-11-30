@@ -19,7 +19,8 @@ test("P0-01/02/03/04/05/06: real EN components render reports, entry and all ans
 
 test("P0-01/02: profile, advisor, individual/team and print callers explicitly pass request locale", () => {
   for (const page of [
-    "src/app/me/profile/page.tsx", "src/app/me/profile/print/page.tsx",
+    // Die Profilseite bettet den Bericht seit 30.11.2026 nicht mehr ein (eigene Seite /me/profile/workstyle, unten mitgeprueft).
+    "src/app/me/profile/print/page.tsx",
     "src/app/me/profile/workstyle/page.tsx", "src/app/(product)/advisor/person/[userId]/page.tsx",
     "src/app/(product)/teams/[teamId]/workstyle/page.tsx",
   ]) assert.match(source(page), /<(?:IndividualWorkstyle|TeamWorkstyleReport) locale=\{(?:locale|await getDisplayLocale\(\))\}/, page);

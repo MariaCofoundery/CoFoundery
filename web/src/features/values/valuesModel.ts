@@ -58,3 +58,34 @@ export function conversationNames(rows: TeamValueRow[], catalog: (key: ValueKey)
   const shared = groups.filter((group) => new Set(group.rows.map((row) => row.userId)).size >= 2);
   return { shared: shared.map((group) => group.name), single: groups.filter((group) => !shared.includes(group)).map((group) => group.name) };
 }
+
+/** Die Werte eines Teams fuer den Team-Langbericht: nur wer mit diesem Team geteilt hat, je Person in ihrer Reihenfolge, dazu die Gespraechsfragen
+ *  nach denselben Regeln wie die Seite /teams/[id]/werte. Keine Punkte, keine Passung, Plaetze werden nie verglichen. */
+export type TeamValuesReport = {
+  people: { name: string; isViewer: boolean; values: { name: string; meaning: string | null }[] }[];
+  shared: string[];
+  questions: string[];
+};
+
+export function buildTeamValuesReport(
+  data: { rows: TeamValueRow[]; sharing: TeamSharing[] },
+  catalog: (key: ValueKey) => string,
+  copy: { someone: string; questionShared: (value: string) => string; questionSingle: (value: string) => string; questionGeneral: string },
+): TeamValuesReport {
+  const byUser = groupByUser(data.rows);
+  const { shared, single } = conversationNames(data.rows, catalog);
+  const people = [...byUser.entries()].map(([userId, rows]) => {
+    const entry = data.sharing.find((person) => person.userId === userId);
+    return {
+      name: entry?.name || copy.someone,
+      isViewer: entry?.isSelf ?? false,
+      values: rows.map((row) => ({ name: valueName(row, catalog), meaning: row.meaning })),
+    };
+  });
+  const questions = [
+    ...shared.map(copy.questionShared),
+    ...(byUser.size >= 2 ? single.map(copy.questionSingle) : []),
+    copy.questionGeneral,
+  ];
+  return { people, shared, questions };
+}

@@ -92,7 +92,8 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mögt, dann eingeklappt �
 
   // Founder Setup bleibt von oben erreichbar: Weg im Kopf, Karte in der Uebersicht und Reiter.
   assert.match(source("src/features/teams/TeamOverview.tsx"), /setup: `\/teams\/\$\{team\}\/setup`/);
-  assert.match(source("src/features/teams/FounderTeamNavigation.tsx"), /VORHABEN_TABS = \["venture", "setup"/);
+  // Seit der Durchsicht 30.11.2026 steht die Übersicht auch im Vorhaben-Raum vorn (Weg zurück), danach Vorhaben und Setup.
+  assert.match(source("src/features/teams/FounderTeamNavigation.tsx"), /VORHABEN_TABS = \["overview", "venture", "setup"/);
   assert.match(source("src/features/teams/TeamPageHeader.tsx"), /<FounderTeamNavigation/);
   // Teamfreigabe: fehlt sie, steht sie unter "Wartet auf euch"; steht sie, eingeklappt unten.
   assert.ok(page.indexOf("<TeamShareCard") > waiting && page.indexOf("<TeamShareCard") < core, "die fehlende Teamfreigabe steht nicht oben");

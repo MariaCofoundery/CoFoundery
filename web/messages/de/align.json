@@ -49,7 +49,10 @@
       "reportWaiting": "Wartet auf Freigaben",
       "setupSettled": "{count} Themen vereinbart",
       "setupAwaiting": "{count} warten auf Bestätigung",
-      "programHint": "Termine, Aufgaben"
+      "programHint": "Termine, Aufgaben",
+      "ventureReady": "Vergleich bereit",
+      "ventureNotShared": "Noch nicht freigegeben",
+      "ventureWaiting": "Wartet auf die anderen"
     },
     "pair": {
       "title": "Zu zweit",
@@ -104,6 +107,16 @@
         "title": "Zuerst ein Team",
         "text": "Vorhaben und Vereinbarungen entstehen mit deinem Team.",
         "start": "Zu Teams"
+      },
+      "ventureAnswer": {
+        "title": "Deine Sicht aufs Vorhaben",
+        "text": "19 kurze Fragen dazu, wie du dieses Vorhaben aufbauen möchtest: Zeit, Geld, Entscheidungen, Ziele und Grenzen.",
+        "start": "Fragen beantworten"
+      },
+      "ventureShare": {
+        "title": "Für den Vorhaben-Vergleich freigeben",
+        "text": "Du hast abgegeben. Der Vergleich erscheint, sobald alle ihre Antworten freigegeben haben.",
+        "start": "Freigeben"
       },
       "setupConfirm": {
         "title": "Vereinbarungen bestätigen",

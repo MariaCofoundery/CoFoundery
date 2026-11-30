@@ -103,7 +103,8 @@ for (const [name, element] of [
 ]) {
   const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider,
     {locale: 'en', messages, timeZone: 'Europe/Berlin'}, element));
-  noGerman(html.replace(/data-claim="[^"]*"/g, '').replace(/<[^>]*>/g,' '), name);
+  // Eigennamen bleiben, wie sie sind (seit 30.11.2026 steht die Komponenten-Tabelle mit dem Hinweis auf Günter Faltin auch im Teambericht).
+  noGerman(html.replace(/data-claim="[^"]*"/g, '').replace(/<[^>]*>/g,' ').replace(/Günter Faltin|Kopf schlägt Kapital/g, ''), name);
   assert.ok(!html.includes('lang="de"'));
   fs.writeFileSync(`/tmp/localization-${name}-en.html`, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.5 system-ui;max-width:1152px;margin:32px auto;padding:0 24px;overflow-wrap:anywhere}svg{max-width:100%}button,a{font:inherit}</style><style>${fs.readFileSync('web/src/features/reporting/workstyle/report.css','utf8')}</style></head><body>${html}</body></html>`);
   results.push({name, locale: 'en', fixture: true, valid: true, bytes: html.length,

@@ -642,8 +642,12 @@ test("das Produkt benutzt die Modulschicht nur an wenigen, bewussten Stellen: de
     join("src", "app", "me", "profile", "langbericht", "page.tsx"),
     // 30.11.2026: "Wir auf einen Blick" liest den Vorhaben-Vergleich der Beta.
     join("src", "features", "teams", "teamGlanceData.ts"),
+    // Durchsicht 30.11.2026: Align liest NUR den eigenen Stand bei den Vorhaben-Fragen (`loadBetaReadiness`: Zustand, freigegeben, bereit) - keine Antworten.
+    join("src", "features", "align", "alignOverviewData.ts"),
     // 30.11.2026: Beispielberichte (erfundene Personen) benutzen den Vorhaben-Vergleich der Beta mit festen Daten.
     join("src", "app", "(product)", "align", "beispiel", "vorhaben", "page.tsx"),
+    // Durchsicht 30.11.2026: der Ich-Beispielbericht zeigt Annas erfundene Vorhaben-Antworten wie die echte Profilkarte (`betaCardBlocks`).
+    join("src", "app", "(product)", "align", "beispiel", "ich", "page.tsx"),
     join("src", "features", "examples", "exampleReport.ts"),
     // Startseite (12.11.2026): Der Schritt „Vorhaben“ zaehlt nur noch in der Beta und liest deren Stand je Team.
     join("src", "app", "(product)", "dashboard", "page.tsx"),

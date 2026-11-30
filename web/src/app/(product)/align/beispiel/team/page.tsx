@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { ExampleBanner } from "@/features/examples/ExampleBanner";
-import { exampleTeam, exampleTeamStrengths, exampleVenture } from "@/features/examples/exampleReport";
+import { getTranslations } from "next-intl/server";
+import { exampleTeam, exampleTeamStrengths, exampleTeamValues, exampleVenture } from "@/features/examples/exampleReport";
+import { buildTeamValuesReport, type ValueKey } from "@/features/values/valuesModel";
 import { TeamLangbericht } from "@/features/reporting/langbericht/TeamLangbericht";
 import { getRequestUser } from "@/lib/supabase/server";
 
@@ -16,7 +18,13 @@ export const metadata = { robots: { index: false, follow: false } };
 export default async function ExampleTeamReportPage({ searchParams }: { searchParams: Promise<{ art?: string }> }) {
   const { data: { user } } = await getRequestUser();
   if (!user) redirect("/login?next=/align/beispiel/team");
-  const [locale, query] = await Promise.all([getRequestLocale(), searchParams]);
+  const [locale, query, tValues, tValueNames] = await Promise.all([getRequestLocale(), searchParams, getTranslations("teams.values"), getTranslations("profile.values")]);
+  const values = buildTeamValuesReport(exampleTeamValues(locale === "en" ? "en" : "de"), (key: ValueKey) => tValueNames(`names.${key}`), {
+    someone: tValues("someone"),
+    questionShared: (value) => tValues("questionShared", { value }),
+    questionSingle: (value) => tValues("questionSingle", { value }),
+    questionGeneral: tValues("questionGeneral"),
+  });
   return (
     <main className="report-print-root mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
       <ExampleBanner kind="team" locale={locale} />
@@ -31,6 +39,7 @@ export default async function ExampleTeamReportPage({ searchParams }: { searchPa
         venture={exampleVenture(locale === "en" ? "en" : "de")}
         ventureHref="/align"
         strengths={{ people: exampleTeamStrengths(locale === "en" ? "en" : "de"), ownShared: true }}
+        values={values}
         example
       />
     </main>

@@ -13,6 +13,7 @@ import { buildCapabilityTeamReadout } from "@/features/capability/capabilityTeam
 import { getCapabilityVocabulary } from "@/features/capability/capabilityData";
 import { getTeamCapabilityForTeam } from "@/features/capability/capabilityTeamData";
 import { getStartTeamState } from "@/features/dashboard/founderStartData";
+import { loadBetaReadiness } from "@/features/modules/ventureBeta/teamData";
 import { alignWorkProfileState } from "@/features/instruments/align/AlignCard";
 import { getAlignDashboardState } from "@/features/instruments/align/dashboardData";
 import { getProductTeam } from "@/features/reporting/workstyle/data";
@@ -39,6 +40,8 @@ export type AlignTeamView = {
   /** "ready": der gemeinsame Bericht ist lesbar. "waiting": es fehlen Freigaben oder Antworten. */
   workstyleReport: "ready" | "waiting";
   setup: { settled: number; awaitingConfirmation: number; started: boolean } | null;
+  /** Der eigene Stand bei den Vorhaben-Fragen und ob der Vorhaben-Vergleich bereit ist (Durchsicht 30.11.2026: vorher fest "offen"). `null`: nicht lesbar. */
+  venture: { own: "not_started" | "in_progress" | "completed"; shared: boolean; ready: boolean } | null;
   teamMap: { tiles: TeamMapTile[]; memberNames: Record<string, string> } | null;
 };
 
@@ -116,10 +119,11 @@ export async function getAlignOverview(params: {
   const otherTeams = realTeams.filter((team) => team.id !== selected?.id).map((team) => ({ id: team.id, name: teamName(team) }));
   if (!selected) return { own, team: null, otherTeams };
 
-  const [teamState, product, teamMap] = await Promise.all([
+  const [teamState, product, teamMap, ventureReadiness] = await Promise.all([
     getStartTeamState({ client, userId, teamId: selected.id, venture: "open" }).catch(() => null),
     getProductTeam(client, selected.id).catch(() => null),
     loadTeamMap(client, selected.id, userId, params.unnamed),
+    loadBetaReadiness(client, selected.id).catch(() => null),
   ]);
 
   return {
@@ -136,6 +140,9 @@ export async function getAlignOverview(params: {
             awaitingConfirmation: teamState.setup.awaitingConfirmation,
             started: teamState.setup.started,
           }
+        : null,
+      venture: ventureReadiness
+        ? { own: ventureReadiness.own.state, shared: ventureReadiness.own.shared, ready: ventureReadiness.status === "ready" }
         : null,
       teamMap,
     },

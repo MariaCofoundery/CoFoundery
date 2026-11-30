@@ -3,6 +3,8 @@ import type { AppLocale } from "@/i18n/config";
 import { AI_LEVEL, STARTUP_TYPES, areasForTypes, startupTypesFromParam, toggleStartupType } from "@/features/capability/areaAssessments";
 import type { CapabilityArea } from "@/features/capability/capabilityTypes";
 import { COMPONENT_LABELS, componentRows, type CapabilityPerson } from "@/features/reporting/workstyle/componentsModel";
+// Eigene Styles, damit die Tabelle auch ausserhalb des Langberichts (im Teambericht) richtig aussieht.
+import "@/features/reporting/langbericht/langbericht.css";
 import {
   AI_CHIP,
   SOURCING_CHIP,

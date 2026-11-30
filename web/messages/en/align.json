@@ -49,7 +49,10 @@
       "reportWaiting": "Waiting for shares",
       "setupSettled": "{count} topics agreed",
       "setupAwaiting": "{count} waiting for confirmation",
-      "programHint": "Dates, tasks"
+      "programHint": "Dates, tasks",
+      "ventureReady": "Comparison ready",
+      "ventureNotShared": "Not shared yet",
+      "ventureWaiting": "Waiting for the others"
     },
     "pair": {
       "title": "As a pair",
@@ -104,6 +107,16 @@
         "title": "A team first",
         "text": "The venture and your agreements are built with your team.",
         "start": "To teams"
+      },
+      "ventureAnswer": {
+        "title": "Your view of the venture",
+        "text": "19 short questions on how you want to build this venture: time, money, decisions, goals and limits.",
+        "start": "Answer the questions"
+      },
+      "ventureShare": {
+        "title": "Share for the venture comparison",
+        "text": "You have submitted. The comparison appears once everyone has shared their answers.",
+        "start": "Share"
       },
       "setupConfirm": {
         "title": "Confirm agreements",

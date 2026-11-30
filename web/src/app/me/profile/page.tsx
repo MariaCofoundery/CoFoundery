@@ -1,5 +1,4 @@
 import { getRequestLocale as getDisplayLocale } from "@/i18n/getLocale";
-import { IndividualWorkstyle } from "@/features/reporting/workstyle/IndividualWorkstyle";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -338,7 +337,8 @@ export default async function FounderProfilePage({
           work: hasWorkProfile,
           can: capabilityMap.counts.areas > 0,
           makes: hasStrengths && hasDirection,
-          venture: visibleVentures.length > 0,
+          // Durchsicht 30.11.2026: erledigt erst mit abgegebenen Antworten - ein Team allein ist noch keine Sicht aufs Vorhaben.
+          venture: ventureBeta?.state === "submitted" || snapshot.status === "submitted",
         }}
         hrefs={{
           basis: "/profile?step=identity",
@@ -614,12 +614,8 @@ export default async function FounderProfilePage({
         <>
           <p className="max-w-3xl text-sm leading-7 text-slate-600">{t("details.intro")}</p>
           <div className="mt-4 space-y-3">
-            {workstyleV04 ? (
-              <ProfileDetails summary={t("details.workstyle")} hint={null}>
-                <IndividualWorkstyle locale={await getDisplayLocale()} profile={workstyleV04} />
-              </ProfileDetails>
-            ) : null}
-
+            {/* Durchsicht 30.11.2026: Der vollstaendige Arbeitsweise-Bericht steht nicht mehr eingebettet hier. Er hat seine eigene Seite
+                (/me/profile/workstyle, ueber die Karte oben) und ein Kapitel im Langbericht - viermal dasselbe auf einer Seite war zu viel. */}
             {entries.length > 0 ? (
               <ProfileDetails summary={t("details.coverage")} hint={null}>
                 <CoverageMap

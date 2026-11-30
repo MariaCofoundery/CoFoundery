@@ -83,9 +83,32 @@ export async function AlignOverview({
     : nextText(t, team.workstyleReport === "ready" ? "reportReady" : "reportWaiting", `${teamBase}/workstyle`);
 
   const setup = team?.setup ?? null;
+  // Durchsicht 30.11.2026: Align kennt den eigenen Stand bei den Vorhaben-Fragen - dieselbe Reihenfolge wie die Team-Startseite:
+  // erst beantworten, dann freigeben, dann der Vergleich, dann das Founder Setup.
+  const venture = team?.venture ?? null;
+  const ventureQuestions = team ? `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(team.id)}` : null;
+  const ventureHref = venture && ventureQuestions && (venture.own !== "completed" || !venture.shared)
+    ? `${ventureQuestions}${venture.own === "completed" ? "#teilen" : ""}`
+    : `${teamBase}/vorhaben-beta`;
+  const ventureStatus: Row["status"] = !venture
+    ? undefined
+    : venture.ready
+      ? { label: t("status.ventureReady"), tone: "done" }
+      : venture.own === "not_started"
+        ? { label: t("status.open"), tone: "open" }
+        : venture.own === "in_progress"
+          ? { label: t("status.started"), tone: "progress" }
+          : !venture.shared
+            ? { label: t("status.ventureNotShared"), tone: "progress" }
+            : { label: t("status.ventureWaiting"), tone: "info" };
   const vorhabenRows: Row[] = team && teamBase
     ? [
-        { key: "venture", name: t("parts.venture"), href: `${teamBase}/vorhaben-beta` },
+        {
+          key: "venture",
+          name: t("parts.venture"),
+          href: ventureHref,
+          status: ventureStatus,
+        },
         {
           key: "setup",
           name: t("parts.setup"),
@@ -107,7 +130,11 @@ export async function AlignOverview({
     : [];
   const vorhabenNext: Next = !team || !teamBase
     ? nextText(t, "noTeam", "/connections")
-    : setup && setup.awaitingConfirmation > 0
+    : venture && ventureQuestions && venture.own !== "completed"
+      ? nextText(t, "ventureAnswer", ventureQuestions)
+      : venture && ventureQuestions && !venture.shared
+        ? nextText(t, "ventureShare", `${ventureQuestions}#teilen`)
+        : setup && setup.awaitingConfirmation > 0
       ? nextText(t, "setupConfirm", `${teamBase}/setup`, { count: setup.awaitingConfirmation })
       : setup?.started
         ? nextText(t, "setupContinue", `${teamBase}/setup`, { count: setup.settled })
@@ -122,9 +149,9 @@ export async function AlignOverview({
   return (
     <div className="align-dots work-ui min-h-screen text-[#14152b]">
       <div className="align-stage">
-        <section className="align-hero pb-[150px]">
+        <section className="align-hero pb-[120px] sm:pb-[150px]">
           <SpaceBackdrop />
-          <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-12 gap-y-8 px-6 pt-12">
+          <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-12 gap-y-6 px-4 pt-8 sm:gap-y-8 sm:px-6 sm:pt-12">
             <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-[18px]">
               <p className="align-fade-up text-[13px] font-semibold uppercase tracking-[0.16em] text-[#c9bbf7]">{t("eyebrow")}</p>
               <h1
@@ -145,14 +172,14 @@ export async function AlignOverview({
                 ))}
               </div>
             </div>
-            <div className="flex flex-[0_1_440px] justify-center">
+            <div className="hidden flex-[0_1_440px] justify-center sm:flex">
               <RoomRings label={t("ringsLabel")} ich={t("rooms.ich.title")} wir={t("rooms.wir.title")} vorhaben={t("rooms.vorhaben.title")} members={team?.members.map((member) => initialOf(member.name)) ?? []} />
             </div>
           </div>
         </section>
 
-        <main className="relative z-10 mx-auto -mt-[110px] flex max-w-[1240px] flex-col gap-10 px-6 pb-[72px]">
-          <section aria-label={t("pageTitle")} className="grid items-start gap-5 [grid-template-columns:repeat(auto-fit,minmax(320px,1fr))]">
+        <main className="relative z-10 mx-auto -mt-[90px] flex max-w-[1240px] flex-col gap-10 px-4 pb-[72px] sm:-mt-[110px] sm:px-6">
+          <section aria-label={t("pageTitle")} className="grid items-start gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))]">
             {rooms.map((room, index) => (
               <article
                 key={room.key}
@@ -409,7 +436,7 @@ function TeamMap({ team, t, tCapability }: { team: AlignTeamView; t: T; tCapabil
 
 function GesamtbildBand({ t, href }: { t: T; href: string }) {
   return (
-    <section className="align-hero flex flex-wrap items-center gap-9 rounded-[28px] p-11">
+    <section className="align-hero flex flex-wrap items-center gap-9 rounded-[28px] p-6 sm:p-11">
       <SpaceBackdrop count={20} seed={5} glowClassName="-bottom-[120px] -left-[80px] h-[320px] w-[420px]" />
       <div className="relative flex min-w-0 flex-[1_1_400px] flex-col gap-3.5">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c9bbf7]">{t("gesamtbild.eyebrow")}</p>
@@ -417,7 +444,7 @@ function GesamtbildBand({ t, href }: { t: T; href: string }) {
         <p className="max-w-[520px] text-[17px] text-[#b9bbd6]">{t("gesamtbild.text")}</p>
         <Link href={href} className="mt-2 self-start rounded-xl bg-white px-5 py-3 font-semibold text-[#14152b]">{t("gesamtbild.open")}</Link>
       </div>
-      <div aria-hidden="true" className="relative h-[280px] flex-[0_1_340px]">
+      <div aria-hidden="true" className="relative hidden h-[280px] flex-[0_1_340px] sm:block">
         {[
           { r: "-8deg", left: 20, top: 30, bg: "#1c1d36", num: "03", color: "#6f5bc9", delay: "0.6s" },
           { r: "-2deg", left: 80, top: 14, bg: "#24254a", num: "02", color: "#9c86f0", delay: "0.3s" },

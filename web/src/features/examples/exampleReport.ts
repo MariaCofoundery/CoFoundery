@@ -118,11 +118,15 @@ export function exampleTeam(locale: "de" | "en" = "de"): ProductTeam {
     people,
     taxonomy: { areas: EXAMPLE_AREAS, families: FAMILIES },
     setup_available: false,
-    setup: [],
+    // Durchsicht 30.11.2026: Damit das Kapitel "Was ihr schon vereinbart habt" im Beispiel nicht leer ist - zwei erfundene, bestätigte Themen.
+    setup: [
+      { item_key: "time_commitment", resolution_status: "clarified", note: locale === "en" ? "For the next twelve weeks: Anna 30, Carla 20, Ben 12 hours. We look at it again in the check-in." : "Für die nächsten zwölf Wochen: Anna 30, Carla 20, Ben 12 Stunden. Im Check-in schauen wir wieder drauf.", confirmed_at: "2026-11-20T10:00:00Z" },
+      { item_key: "communication", resolution_status: "documented", note: locale === "en" ? "Monday 30 minutes of planning, otherwise asynchronous in the chat." : "Montags 30 Minuten Planung, sonst asynchron im Chat.", confirmed_at: "2026-11-24T10:00:00Z" },
+    ],
   } as ProductTeam;
 }
 
-/** Anna als einzelne Person - für den Beispiel-Langbericht "Dein Gründerprofil". */
+/** Anna als einzelne Person - für den Beispiel-Langbericht "Das bist du". */
 export function exampleOwn(locale: "de" | "en" = "de") {
   const en = locale === "en";
   const anna = exampleTeam(locale).people[0]!;
@@ -218,10 +222,37 @@ export function exampleVenturePeople(): TradeoffsComparisonPerson[] {
 /** Beispiel für "Eure Stärken" im Team-Bericht: erfundene Personen, in ihren Worten, ohne Rangfolge. */
 export function exampleTeamStrengths(locale: "de" | "en" = "de") {
   const en = locale === "en";
+  const own = exampleOwn(locale);
   return [
-    { personId: "example-anna", name: "Anna", isViewer: false, strengths: [{ label: en ? "Asks first" : "Fragt nach", statement: en ? "I ask before I propose a solution." : "Ich frage nach, bevor ich eine Lösung vorschlage." }, { label: en ? "Keeps at it" : "Bleibt dran", statement: en ? "I stay on a topic even when it gets tough." : "Ich bleibe an einem Thema dran, auch wenn es zäh wird." }], direction: [] },
+    // Anna wie in ihrem Ich-Beispiel (dieselben Stärken und derselbe Antrieb), damit beide Beispiele zusammenpassen.
+    { personId: "example-anna", name: "Anna", isViewer: false, strengths: own.strengths.map((strength) => ({ label: strength.label, statement: strength.statement })), direction: own.direction.map((entry) => ({ facet: entry.facet, statement: entry.statement })) },
     { personId: "example-ben", name: "Ben", isViewer: false, strengths: [{ label: en ? "Speaks up early" : "Sagt früh Bescheid", statement: en ? "I say early when something does not add up." : "Ich sage früh, wenn etwas nicht aufgeht." }, { label: en ? "Moves fast" : "Macht Tempo", statement: en ? "I get going quickly and prefer to test rather than plan for long." : "Ich gehe schnell ins Handeln und teste lieber, als lange zu planen." }, { label: en ? "Settles disputes" : "Klärt Streit", statement: en ? "I address tension before it gets big." : "Ich spreche Spannungen an, bevor sie groß werden." }], direction: [] },
-    { personId: "example-carla", name: "Carla", isViewer: false, strengths: [{ label: en ? "Brings people together" : "Bringt Menschen zusammen", statement: en ? "I know the right people and introduce them to each other." : "Ich kenne die richtigen Leute und stelle sie einander vor." }], direction: [{ facet: "desired_change", statement: en ? "Care teams losing less time on documentation." : "Dass Pflegeteams weniger Zeit an Dokumentation verlieren." }] },
+    { personId: "example-carla", name: "Carla", isViewer: false, strengths: [{ label: en ? "Brings people together" : "Bringt Menschen zusammen", statement: en ? "I know the right people and introduce them to each other." : "Ich kenne die richtigen Leute und stelle sie einander vor." }], direction: [{ facet: "desired_change", statement: en ? "That founding teams in the region find the right people faster." : "Dass Gründungsteams in der Region schneller die richtigen Leute finden." }] },
   ];
 }
 export const EXAMPLE_TEAM_STRENGTHS = exampleTeamStrengths("de");
+
+/** Annas eigene Antworten zum Vorhaben (dieselben wie im Beispiel-Vergleich) als Zeilen, wie sie die Profilkarte und der Ich-Langbericht lesen. */
+export function exampleOwnVentureRows() {
+  const anna = exampleVenturePeople()[0]!;
+  return anna.answers.map((answer) => ({ block_id: answer.item_key, value: answer.value, missing_code: null }));
+}
+
+/** Beispiel für "Eure Werte" im Team-Bericht: Anna wie in ihrem Ich-Beispiel, Ben und Carla erfunden. Keine Plätze im Vergleich. */
+export function exampleTeamValues(locale: "de" | "en" = "de") {
+  const en = locale === "en";
+  const anna = exampleOwn(locale).values;
+  const row = (userId: string, slot: number, value: PersonValue) => ({ ...value, userId, slot });
+  return {
+    rows: [
+      ...anna.map((value, index) => row("example-anna", index + 1, value)),
+      row("example-ben", 1, { key: "tempo", label: null, meaning: en ? "Try things out instead of planning for weeks." : "Ausprobieren statt wochenlang planen." }),
+      row("example-ben", 2, { key: "ehrlichkeit", label: null, meaning: en ? "Saying what does not work." : "Sagen, was nicht funktioniert." }),
+      row("example-ben", 3, { key: "freiheit", label: null, meaning: null }),
+      row("example-carla", 1, { key: "zusammenhalt", label: null, meaning: en ? "Nobody is left alone with a problem." : "Niemand bleibt mit einem Problem allein." }),
+      row("example-carla", 2, { key: "verantwortung", label: null, meaning: null }),
+      row("example-carla", 3, { key: "nachhaltigkeit", label: null, meaning: null }),
+    ],
+    sharing: EXAMPLE_PEOPLE.map((name) => ({ userId: `example-${name.toLowerCase()}`, name, shared: true, isSelf: false })),
+  };
+}

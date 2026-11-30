@@ -37,7 +37,8 @@ export type TeamGlanceData = {
     | { state: "waiting"; own: "not_started" | "in_progress" | "completed"; ownShared: boolean }
     | { state: "unavailable" };
   values: { people: { name: string; isViewer: boolean; shared: boolean; values: string[] }[] } | { state: "unavailable" };
-  strengths: { people: { name: string; isViewer: boolean; strengths: string[] }[]; ownShared: boolean } | { state: "unavailable" };
+  /** Nur wer geteilt hat (das RPC liefert niemanden sonst); wer weder Stärken noch Antrieb festgehalten hat, steht nicht da. */
+  strengths: { people: { name: string; isViewer: boolean; strengths: string[]; drive: string | null }[]; ownShared: boolean } | { state: "unavailable" };
 };
 
 const safe = async <T>(run: () => Promise<T>): Promise<T | null> => {
@@ -130,11 +131,14 @@ export async function loadTeamGlance(params: { client: SupabaseClient; teamId: s
   const strengthsOut: TeamGlanceData["strengths"] = strengths
     ? {
         ownShared: strengths.ownShared,
-        people: strengths.people.map((person) => ({
-          name: person.isViewer ? "" : person.name,
-          isViewer: person.isViewer,
-          strengths: person.strengths.slice(0, 2).map((s) => s.label ?? s.statement),
-        })),
+        people: strengths.people
+          .map((person) => ({
+            name: person.isViewer ? "" : person.name,
+            isViewer: person.isViewer,
+            strengths: person.strengths.slice(0, 2).map((s) => s.label ?? s.statement),
+            drive: person.direction[0]?.statement ?? null,
+          }))
+          .filter((person) => person.strengths.length > 0 || person.drive !== null),
       }
     : { state: "unavailable" };
 

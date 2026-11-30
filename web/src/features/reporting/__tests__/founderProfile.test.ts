@@ -531,8 +531,9 @@ test("der alte Bericht steht darunter, datiert und zugeklappt - und wird nicht v
   assert.match(page, /legacyReport\.dated/);
   // Und er steht NACH dem neuen Bogen. Wer zuerst die alte Auswertung sieht,
   // haelt sie fuer die Hauptsache.
-  // Seit Phase 10 ist der aktuelle Bogen der Workstyle-Bericht v0.4.
-  const neu = page.indexOf("<IndividualWorkstyle");
+  // Seit Phase 10 ist der aktuelle Bogen der Workstyle-Bericht v0.4; seit der Durchsicht 30.11.2026 steht er als Karte oben
+  // (<ProfileCards>) und auf eigener Seite, nicht mehr eingebettet unter Details.
+  const neu = page.indexOf("<ProfileCards");
   const alt = page.indexOf("legacyReport.title");
   assert.ok(neu > 0 && alt > neu, "der Altbestand steht vor dem aktuellen Bogen");
 

@@ -69,7 +69,8 @@
 .pc-empty a { color: var(--c); font-weight: 600; text-decoration: none; }
 @media print {
   .pc-bar { display: none; }
-  .pc-more > summary { display: none; }
+  /* Durchsicht 30.11.2026: Ein geschlossenes <details> druckt seinen Inhalt nicht - die Zusammenfassung bleibt deshalb stehen, damit sichtbar ist,
+     dass es mehr gibt (Weitergeben laeuft ueber die Druckfassung /me/profile/print bzw. den Langbericht). */
   .pc-card { box-shadow: none; break-inside: avoid; }
   .pc-more:not([open]) > .pc-detail { display: grid; }
 }
@@ -84,5 +85,6 @@
 .pc-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pc-lines li { font-size: 14.5px; line-height: 1.5; color: var(--pc-ink2, #34465f); }
 .pc-lines b { color: var(--pc-ink, #101a2a); font-weight: 600; }
+.pc-lines .pc-sub { display: block; font-size: 13.5px; }
 
 .pc-s12 { grid-column: span 12; }

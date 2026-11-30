@@ -1,4 +1,6 @@
 import { getTeamStrengthsOverview } from "@/features/teams/teamStrengthsData";
+import { getTeamValues } from "@/features/values/valuesData";
+import { buildTeamValuesReport, type ValueKey } from "@/features/values/valuesModel";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
@@ -54,6 +56,7 @@ export default async function TeamLangberichtPage({
     clarify.status === "ready"
       ? {
           status: "ready" as const,
+          hours: clarify.hours,
           blocks: BETA_BLOCKS.flatMap((block) => {
             const items = clarify.items.filter((item) => item.blockKey === block.key);
             return items.length ? [{ key: block.key, title: (tBeta as unknown as (k: string) => string)(`blocks.${block.key}.title`), items }] : [];
@@ -63,6 +66,17 @@ export default async function TeamLangberichtPage({
 
   const strengthsOverview = await getTeamStrengthsOverview(client, teamId).catch(() => null);
   const strengths = strengthsOverview ? { people: strengthsOverview.people, ownShared: strengthsOverview.ownShared } : null;
+
+  // Werte: nur wer mit diesem Team geteilt hat (eigene Freigabe), Fragen nach denselben Regeln wie /teams/[id]/werte.
+  const [tValues, tValueNames, valueData] = await Promise.all([getTranslations("teams.values"), getTranslations("profile.values"), getTeamValues(client, teamId).catch(() => null)]);
+  const values = valueData
+    ? buildTeamValuesReport(valueData, (key: ValueKey) => tValueNames(`names.${key}`), {
+        someone: tValues("someone"),
+        questionShared: (value) => tValues("questionShared", { value }),
+        questionSingle: (value) => tValues("questionSingle", { value }),
+        questionGeneral: tValues("questionGeneral"),
+      })
+    : null;
 
   const latest = current.people.map((person) => person.workstyle.completed_at).sort().at(-1) ?? null;
   const asOf = latest
@@ -83,6 +97,8 @@ export default async function TeamLangberichtPage({
         ventureHref={`${base}/vorhaben-beta`}
         strengths={strengths}
         strengthsHref={`${base}/staerken`}
+        values={values}
+        valuesHref={`${base}/werte`}
       />
     </main>
   );

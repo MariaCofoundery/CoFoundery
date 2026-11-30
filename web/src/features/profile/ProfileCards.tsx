@@ -246,10 +246,13 @@ export async function ProfileCards(props: ProfileCardsProps) {
               </ul>
             </More>
           ) : null}
+          {/* Leere Karte: der Weg steht schon im Kasten - kein zweiter Knopf zum selben Ziel (Durchsicht 30.11.2026). */}
+          {strengths.length > 0 ? (
           <div className="pc-foot">
             <span />
             <Link href={hrefs.strengths}>{t("edit")}</Link>
           </div>
+          ) : null}
         </article>
 
         {/* 3 FAEHIGKEITEN */}
@@ -302,10 +305,13 @@ export async function ProfileCards(props: ProfileCardsProps) {
               <p className="pc-muted">{tf("bring.intro")}</p>
             </More>
           ) : null}
+          {/* Leere Karte: der Weg steht schon im Kasten - kein zweiter Knopf zum selben Ziel (Durchsicht 30.11.2026). */}
+          {rows.length > 0 ? (
           <div className="pc-foot">
             <span />
             <Link href={hrefs.capability}>{t("edit")}</Link>
           </div>
+          ) : null}
         </article>
 
         {/* 4 VORHABEN */}
@@ -394,7 +400,9 @@ export async function ProfileCards(props: ProfileCardsProps) {
           ) : null}
           <div className="pc-foot">
             <span className="pc-muted">{t("venture.note")}</span>
-            <Link href={props.ventureBeta || snapshot.status === "none" ? hrefs.venture : "#vorhaben"}>{t("venture.open")}</Link>
+            {(props.ventureBeta && props.ventureBeta.blocks.length > 0) || (snapshot.status !== "none" && ventureFacts.length > 0) ? (
+              <Link href={props.ventureBeta ? hrefs.venture : "#vorhaben"}>{t("venture.open")}</Link>
+            ) : null}
           </div>
         </article>
 
@@ -469,10 +477,13 @@ export async function ProfileCards(props: ProfileCardsProps) {
               </ul>
             </More>
           ) : null}
+          {/* Leere Karte: der Weg steht schon im Kasten - kein zweiter Knopf zum selben Ziel (Durchsicht 30.11.2026). */}
+          {values.length > 0 ? (
           <div className="pc-foot">
             <span />
             <Link href={hrefs.values}>{t("edit")}</Link>
           </div>
+          ) : null}
         </article>
 
         {/* 7 HINTERGRUND */}
@@ -513,10 +524,13 @@ export async function ProfileCards(props: ProfileCardsProps) {
               </ul>
             </More>
           ) : null}
+          {/* Leere Karte: der Weg steht schon im Kasten - kein zweiter Knopf zum selben Ziel (Durchsicht 30.11.2026). */}
+          {background.place || background.industries.length > 0 || background.expertise.length > 0 ? (
           <div className="pc-foot">
             <span />
             <Link href={hrefs.background}>{t("edit")}</Link>
           </div>
+          ) : null}
         </article>
 
         {/* 8 KURZPROFIL */}
@@ -553,10 +567,13 @@ export async function ProfileCards(props: ProfileCardsProps) {
               </div>
             )}
           </div>
+          {/* Leere Karte: der Weg steht schon im Kasten - kein zweiter Knopf zum selben Ziel (Durchsicht 30.11.2026). */}
+          {shortProfile && (shortProfile.tagline || shortProfile.seeks || shortProfile.offers) ? (
           <div className="pc-foot">
             <span />
             <Link href={hrefs.shortProfile}>{t("edit")}</Link>
           </div>
+          ) : null}
         </article>
       </div>
     </div>

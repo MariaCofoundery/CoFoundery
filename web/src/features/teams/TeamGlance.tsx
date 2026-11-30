@@ -242,22 +242,34 @@ export function TeamGlance({
               <span className="pc-ico">{ICONS.strengths}</span>
               <h3 id="blick-staerken-titel">{r("Stärken und Antrieb", "Strengths and drive")}</h3>
             </div>
-            {"people" in data.strengths ? (
+            {"people" in data.strengths && data.strengths.people.length > 0 ? (
               <ul className="pc-lines">
                 {data.strengths.people.map((person) => (
                   <li key={`${person.name}-${person.isViewer}`}>
                     <b>{nameOf(person)}</b>{" "}
-                    {person.strengths.length > 0 ? person.strengths.join(" · ") : <span className="pc-muted">{r("noch nichts geteilt", "nothing shared yet")}</span>}
+                    {person.strengths.join(" · ")}
+                    {person.drive ? (
+                      <span className="pc-muted pc-sub">
+                        {r("Antrieb: ", "Drive: ")}
+                        {person.drive}
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ul>
+            ) : "people" in data.strengths ? (
+              <p className="pc-muted">{r("Hier erscheinen Stärken und Antrieb aller, die sie mit dem Team teilen. Bisher hat das noch niemand getan.", "Strengths and drive appear here for everyone who shares them with the team. Nobody has done so yet.")}</p>
             ) : (
               <p className="pc-muted">{r("Gerade nicht verfügbar.", "Not available right now.")}</p>
             )}
           </div>
           <div className="pc-foot">
             <span />
-            <Link href={`${base}/staerken`}>{r("Alles ansehen →", "See everything →")}</Link>
+            {"people" in data.strengths && !data.strengths.ownShared ? (
+              <Link href={`${base}/staerken#freigabe`}>{r("Meine Stärken teilen →", "Share my strengths →")}</Link>
+            ) : (
+              <Link href={`${base}/staerken`}>{r("Alles ansehen →", "See everything →")}</Link>
+            )}
           </div>
         </article>
 

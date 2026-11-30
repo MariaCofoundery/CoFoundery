@@ -247,10 +247,11 @@ test("die Kurzfassung auf der Seite rechnet nichts neu und nutzt dieselbe Auswer
   assert.match(summary, /individualNarratives\(profile, locale\)/);
   assert.match(summary, /<WorkstyleGlance/);
   assert.doesNotMatch(summary, /score|percent|%|rank/i);
-  // Der vollstaendige Bericht bleibt erreichbar - unter Details & Methodik.
+  // Der vollstaendige Bericht bleibt erreichbar - seit der Durchsicht 30.11.2026 nur noch auf seiner eigenen Seite (/me/profile/workstyle)
+  // und im Langbericht; eingebettet stand er ein viertes Mal auf derselben Seite.
   const page = codeOnly("src/app/me/profile/page.tsx");
-  assert.ok(page.indexOf("<IndividualWorkstyle") > page.search(/\{teil\(\s*"details",/));
-  assert.ok(page.indexOf("<WorkstyleProfileSummary") < page.search(/\{teil\(\s*"details",/));
+  assert.ok(!page.includes("<IndividualWorkstyle"), "kein eingebetteter vierter Arbeitsweise-Bericht");
+  assert.match(page, /\/me\/profile\/workstyle/);
 });
 
 test("der Staerken-CTA landet auf einer Seite, die auch Staerken heisst", () => {

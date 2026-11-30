@@ -57,7 +57,7 @@ test("Berichte: neue Überschriften, gestapelte Spuren, keine Kürzel als Kennze
     "<TeamWorkstyleSummary",
     "Außerdem lohnt sich ein Gespräch über",
     "Alle Antworten im Detail",
-    "<ComponentMatrix",
+    "<ComponentTable", // seit 30.11.2026 dieselbe Tabelle wie im Langbericht
     "Was ihr aufbauen wollt",
     "Was ihr bereits vereinbart habt",
     "Was der Bericht aussagt und was nicht",

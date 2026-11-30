@@ -177,3 +177,9 @@
   .lbs-card ul, .lbs-drive { gap: 5px; } .lbs-card li, .lbs-drive li { padding: 5px 8px; font-size: 11.5px; line-height: 1.4; }
   #s4s { gap: 12px; }
 }
+/* Eure Werte (Team-Langbericht, 30.11.2026): je Person die eigene Reihenfolge, ohne Platzvergleich; Fragen fuers Gespraech. */
+.lbv-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--lb-ink2); }
+.lbv-list b { color: var(--lb-ink); font-weight: 600; }
+.lbv-list span { display: block; font-size: 13px; color: var(--lb-mut); }
+.lbv-questions { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+@media print { #s4v .lbs-card, #s4v .lb-callout { break-inside: avoid; } }

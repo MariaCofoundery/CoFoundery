@@ -34,12 +34,13 @@ type Props = {
  *
  * Links in der Seitenleiste steht der Raum: Ich, Wir, Unser Vorhaben. Die Reiter hier gehören jeweils zu dem Raum, in dem man gerade ist:
  *   Wir              - Übersicht, Zusammenspiel, Fähigkeiten & Verantwortung, Werte, Stärken & Antrieb, Library
- *   Unser Vorhaben   - Vorhaben, Founder Setup, Werte & Zielkonflikte, Finanzierung, Testprojekt, Check-in
+ *   Unser Vorhaben   - Übersicht, Vorhaben, Founder Setup, Zielkonflikte, Finanzierung, Testprojekt, Check-in
+ * (Durchsicht 30.11.2026: "Übersicht" auch hier vorn - die Team-Startseite gehört zu beiden Räumen, sonst gibt es im Vorhaben-Raum keinen Weg zurück.)
  * Kein "Mehr", kein Aufklappmenü: alles, was im Raum liegt, steht als Reiter da (am Handy waagerecht scrollbar). Welche Seite zu welchem
  * Raum gehört, steht in `alignRoomOfPath` - die Leiste und die Seitenleiste sagen damit dasselbe.
  */
 export const WIR_TABS = ["overview", "workstyle", "roles", "values", "strengths", "library"] as const;
-export const VORHABEN_TABS = ["venture", "setup", "tradeoffs", "financing", "testproject", "checkin"] as const;
+export const VORHABEN_TABS = ["overview", "venture", "setup", "tradeoffs", "financing", "testproject", "checkin"] as const;
 
 export function FounderTeamNavigation({ teamId, active, labels }: Props) {
   const team = encodeURIComponent(teamId);
@@ -57,7 +58,8 @@ export function FounderTeamNavigation({ teamId, active, labels }: Props) {
     testproject: `/teams/${team}/test-project`,
     checkin: `/teams/${team}/check-in`,
   };
-  const inVorhaben = (VORHABEN_TABS as readonly string[]).includes(active);
+  // Die Übersicht steht in beiden Leisten; auf ihr selbst gilt die Wir-Leiste.
+  const inVorhaben = active !== "overview" && (VORHABEN_TABS as readonly string[]).includes(active);
   const tabs = (inVorhaben ? VORHABEN_TABS : WIR_TABS) as readonly (keyof typeof hrefs)[];
   const tab = (on: boolean) =>
     `-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-1 ${

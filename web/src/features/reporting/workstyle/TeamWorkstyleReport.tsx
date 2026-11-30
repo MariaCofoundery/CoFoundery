@@ -15,7 +15,8 @@ import { teamAreaFinding, teamLead } from "@/features/reporting/workstyle/narrat
 import { ReportTabs } from "@/features/reporting/workstyle/ReportTabs";
 import { TeamWorkstyleSummary } from "@/features/reporting/workstyle/TeamWorkstyleSummary";
 import { WorkstyleSignature } from "@/features/reporting/workstyle/WorkstyleSignature";
-import { ComponentMatrix, openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
+import { openResponsibilityRows } from "@/features/reporting/workstyle/ComponentMatrix";
+import { ComponentTable } from "@/features/reporting/langbericht/ComponentTable";
 import capabilityDe from "../../../../messages/de/capability.json";
 import setupDe from "../../../../messages/de/teams.json";
 import "@/features/reporting/workstyle/report.css";
@@ -90,7 +91,7 @@ export function TeamWorkstyleReport({
     <div className={`ws-report rp-sheet ${full ? "ws-print-full" : ""}`} lang={locale}>
       <header id="gespraech" className="rp-cover">
         <div>
-          <p className="rp-eyebrow">{reportText(locale, "Euer Zusammenspiel · Arbeitsweise", "Your working together · workstyle")}</p>
+          <p className="rp-eyebrow">{reportText(locale, "Euer Zusammenspiel · Arbeitsweise", "How you work together · work style")}</p>
           <h2 id="ws-talk-title" className="rp-title">{reportText(locale, "Das Wichtigste für euer Gespräch", "What matters most for your conversation")}</h2>
           <ul className="rp-people" aria-label={reportText(locale, "Wer vergleicht", "Who is compared")}>
             {team.people.map((p, n) => (
@@ -174,7 +175,11 @@ export function TeamWorkstyleReport({
             label: reportText(locale, "Fähigkeiten & Verantwortung", "Skills & responsibility"),
             children: (
               <>
-      <ComponentMatrix locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} />
+      {/* Durchsicht 30.11.2026: dieselbe Tabelle wie im Langbericht - eine Darstellung der Komponenten statt Karten hier und Tabelle dort.
+          Der `lb`-Rahmen liefert nur Farben und Schrift der Tabelle. */}
+      <div className="lb lb-e" id="komponenten">
+        <ComponentTable locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} />
+      </div>
 
               </>
             ),
