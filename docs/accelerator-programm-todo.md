@@ -60,7 +60,7 @@ Die Teilnehmenden sehen „Für euer Programm noch zu tun“: welche Schritte no
 - [x] Teamvergleich (bestehender Teambericht), Vorhaben-Vergleich (`…/vorhaben`, ohne Wege ins Founder Setup), Founder Setup (bestehende Programmseite).
 - [x] Finanzierungs-Check, Check-in, Testprojekt je Paar (`…/werkzeuge`).
 - [x] Im Browser gesehen (Desktop und Handy) mit Beispielprogramm.
-- [ ] Englisch im Browser ansehen.
+- [x] Englisch im Browser gesehen (Teamliste, Teamseite, Beitritt am Handy, Programmseite): vollständig übersetzt.
 - [ ] „Das bist du“ der Person: die Arbeitsweise-Sätze sind in der Advisor-Ansicht bewusst „an die Person gerichtet“ (du-Form); für den Accelerator evtl. neutral umformulieren.
 
 ### 5. „Für euer Programm noch zu tun“ (Teilnehmende)
@@ -68,11 +68,11 @@ Die Teilnehmenden sehen „Für euer Programm noch zu tun“: welche Schritte no
 - [x] Schritte: Arbeitsweise, Teilen mit dem Team, Fähigkeiten, Stärken, Antrieb, Werte, Hintergrund, Sicht aufs Vorhaben, Freigeben für den Vorhaben-Vergleich. Fürs Team: Teamvergleich, Vorhaben-Vergleich, Founder Setup.
 - [x] Hinweis „Das sieht euer Programm“ steht darunter (Bauteil aus Schritt 3), Programm verlassen bleibt auf der Seite.
 - [x] Im Browser gesehen (Desktop, Handy, Startseite).
-- [ ] Englisch im Browser ansehen.
+- [x] Englisch im Browser gesehen (Teamliste, Teamseite, Beitritt am Handy, Programmseite): vollständig übersetzt.
 
 ### 6. Prüfen
 - [x] Sicherheitsdurchsicht (01.12.2026, Opus): zwei unabhängige Prüfungen (Datenbank, Seiten). Behoben in Migration 20270530120000 und den Seiten; jeder Fund hat einen Rückfall-Test (`supabase/tests/program_views_hardening.sql`, 16 Prüfungen):
   - ehemalige Mitglieder in Finanzierung/Check-in, Wiedereintritt mit alter Zustimmung, ungeteilte Vorhaben-Sicht, Coaches einer gesperrten Organisation, fremde Freigaben im Zugangszustand, Checkliste nach Programmende, Testprojekte aus anderem Zusammenhang, Hintergrund/Stärken weiter als zugesagt, Teamvergleich ohne Arbeitsweise, Neues-Team-Weg ohne Liste, stumme Fehlermeldung beim Einrichten, Protokoll mit Textfassung, Texte ("Das bist du", "sie").
-- [ ] Englisch im Browser ansehen.
+- [x] Englisch im Browser gesehen (Teamliste, Teamseite, Beitritt am Handy, Programmseite): vollständig übersetzt.
 - [ ] Rechtliche Prüfung der Zustimmungstexte (Maria).
 - [ ] Durchgang mit dem echten Accelerator.
