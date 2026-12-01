@@ -4,6 +4,8 @@ import { getTranslations } from "next-intl/server";
 import {
   alignPartHref,
   ALIGN_PART_KEYS,
+  ALIGN_OPTIONAL_PART,
+  alignOptionalHref,
   initialOf,
   nextOwnPart,
   type AlignPartKey,
@@ -58,6 +60,15 @@ export async function AlignOverview({
     href: alignPartHref(key, data.own[key]),
     status: { label: t(`status.${data.own[key]}`), tone: PART_TONE[data.own[key]] },
   }));
+  // Freiwillige Ergaenzung: steht als letzte Zeile, „Freiwillig“ statt „Noch offen“, nie als naechster Schritt.
+  ownRows.push({
+    key: ALIGN_OPTIONAL_PART.key,
+    name: t("parts.emotional"),
+    href: alignOptionalHref(data.optional.emotional),
+    status: data.optional.emotional === "open"
+      ? { label: t("status.optional"), tone: "info" }
+      : { label: t(`status.${data.optional.emotional}`), tone: PART_TONE[data.optional.emotional] },
+  });
   const ownNext = nextStepForOwn(t, data.own);
 
   const teamBase = team ? `/teams/${encodeURIComponent(team.id)}` : null;

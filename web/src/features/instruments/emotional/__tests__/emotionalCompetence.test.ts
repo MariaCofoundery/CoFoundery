@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { ecAnswerArgs, ecInputFromStored } from "@/features/instruments/emotional/answers";
 import { EC_ITEMS, EC_MANIFEST, EC_STRAIN_FIRST } from "@/features/instruments/emotional/registry";
 import { INSTRUMENT_IDS } from "@/features/instruments/instruments";
+import { ALIGN_OPTIONAL_PART, ALIGN_PART_KEYS } from "@/features/align/alignModel";
 import { buildEcReport, ecEnough } from "@/features/reporting/emotional/model";
 import type { EcStoredAnswer } from "@/features/instruments/emotional/answers";
 
@@ -131,4 +132,16 @@ test("Oberfläche: eigener Haken für Block 8, nichts vorbelegt; kein Fortschrit
   const en = JSON.parse(source("messages/en/emotional.json"));
   assert.deepEqual(keys(de).sort(), keys(en).sort());
   assert.doesNotMatch(JSON.stringify(de.report), /%|Score|kompatibel|konfliktanfällig|Konfliktgefahr/);
+});
+
+test("Freiwillig: kein Pflichtteil, nicht im Dashboard, nicht im Programm (Marias Entscheidung 02.12.2026)", () => {
+  assert.deepEqual([...ALIGN_PART_KEYS], ["work", "can", "strengths", "direction"]);
+  assert.equal(ALIGN_OPTIONAL_PART.key, "emotional");
+  for (const path of ["src/app/(product)/dashboard/page.tsx", "src/features/dashboard/areasModel.ts", "src/features/dashboard/AreaTiles.tsx", "src/features/dashboard/DashboardAside.tsx", "src/features/advisor/programViews.ts", "src/features/advisor/programChecklistModel.ts", "src/features/advisor/programTodoModel.ts"]) {
+    assert.doesNotMatch(code(path), /emotional|ec_runs|EmotionalCompetence/, path);
+  }
+  // In Align steht der Teil als letzte Zeile mit „Freiwillig“, nie als nächster Schritt.
+  const overview = code("src/features/align/AlignOverview.tsx");
+  assert.match(overview, /ownRows\.push\(\{\s*key: ALIGN_OPTIONAL_PART\.key/);
+  assert.match(overview, /label: t\("status\.optional"\)/);
 });

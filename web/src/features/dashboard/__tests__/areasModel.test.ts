@@ -5,7 +5,7 @@ import test from "node:test";
 import { areaCards } from "@/features/dashboard/areasModel";
 
 const code = (path: string) => readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/.*$/gm, "$1");
-const none = { work: false, can: false, strengths: false, direction: false, emotional: false };
+const none = { work: false, can: false, strengths: false, direction: false };
 
 test("Bereiche mit Fortschritt stehen oben, mit dem Stand als Tatsache; die übrigen laden ein", () => {
   const cards = areaCards({ alignParts: none, find: "draft", connect: null, hasAdvisor: false });
@@ -20,13 +20,13 @@ test("Bereiche mit Fortschritt stehen oben, mit dem Stand als Tatsache; die übr
 });
 
 test("Align führt zum ersten offenen Teil; Stärken öffnen immer Stärken entdecken; fertig führt zum Bericht", () => {
-  const started = areaCards({ alignParts: { work: true, can: false, strengths: false, direction: false, emotional: false }, find: null, connect: null, hasAdvisor: false });
+  const started = areaCards({ alignParts: { work: true, can: false, strengths: false, direction: false }, find: null, connect: null, hasAdvisor: false });
   const align = started.find((card) => card.key === "align")!;
   assert.equal(align.state, "started");
   assert.equal(align.href, "/profile?step=areas");
-  const strengths = areaCards({ alignParts: { work: true, can: true, strengths: false, direction: false, emotional: false }, find: null, connect: null, hasAdvisor: false }).find((card) => card.key === "align")!;
+  const strengths = areaCards({ alignParts: { work: true, can: true, strengths: false, direction: false }, find: null, connect: null, hasAdvisor: false }).find((card) => card.key === "align")!;
   assert.equal(strengths.href, "/profile/strengths-interview?neu=1");
-  const done = areaCards({ alignParts: { work: true, can: true, strengths: true, direction: true, emotional: true }, find: null, connect: null, hasAdvisor: false }).find((card) => card.key === "align")!;
+  const done = areaCards({ alignParts: { work: true, can: true, strengths: true, direction: true }, find: null, connect: null, hasAdvisor: false }).find((card) => card.key === "align")!;
   assert.deepEqual([done.state, done.href], ["done", "/me/profile/workstyle"]);
 });
 
@@ -92,10 +92,10 @@ test("Startseite 17.11.2026 Version 2: ein getöntes Feld rechts (Stand mit Mia,
 });
 
 test("areaCards names the finished and missing Align parts and the exact Find and Connect state", () => {
-  const cards = areaCards({ alignParts: { work: true, can: true, strengths: false, direction: false, emotional: false }, find: "draft", connect: "active", hasAdvisor: false });
+  const cards = areaCards({ alignParts: { work: true, can: true, strengths: false, direction: false }, find: "draft", connect: "active", hasAdvisor: false });
   const align = cards.find((card) => card.key === "align");
   assert.deepEqual(align?.doneParts, ["work", "can"]);
-  assert.deepEqual(align?.missingParts, ["strengths", "direction", "emotional"]);
+  assert.deepEqual(align?.missingParts, ["strengths", "direction"]);
   assert.equal(cards.find((card) => card.key === "find")?.detail, "draft");
   assert.equal(cards.find((card) => card.key === "connect")?.detail, "active");
   assert.equal(cards.find((card) => card.key === "advise")?.chosen, false);

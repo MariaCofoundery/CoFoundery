@@ -53,7 +53,8 @@
       "programHint": "Dates, tasks",
       "ventureReady": "Comparison ready",
       "ventureNotShared": "Not shared yet",
-      "ventureWaiting": "Waiting for the others"
+      "ventureWaiting": "Waiting for the others",
+      "optional": "Optional"
     },
     "pair": {
       "title": "As a pair",
@@ -83,11 +84,6 @@
         "title": "Drive",
         "text": "What keeps drawing you in, in your own words.",
         "start": "Write it down"
-      },
-      "emotional": {
-        "title": "Emotional skills",
-        "text": "How you deal with feelings, conflict and feedback. About 20 to 25 minutes.",
-        "start": "Answer the questions"
       },
       "allDone": {
         "title": "Your profile is complete",

@@ -53,7 +53,8 @@
       "programHint": "Termine, Aufgaben",
       "ventureReady": "Vergleich bereit",
       "ventureNotShared": "Noch nicht freigegeben",
-      "ventureWaiting": "Wartet auf die anderen"
+      "ventureWaiting": "Wartet auf die anderen",
+      "optional": "Freiwillig"
     },
     "pair": {
       "title": "Zu zweit",
@@ -83,11 +84,6 @@
         "title": "Antrieb",
         "text": "Was dich immer wieder anzieht, in deinen eigenen Sätzen.",
         "start": "Aufschreiben"
-      },
-      "emotional": {
-        "title": "Emotionale Kompetenzen",
-        "text": "Wie du mit Gefühlen, Konflikten und Rückmeldungen umgehst. Etwa 20 bis 25 Minuten.",
-        "start": "Fragen beantworten"
       },
       "allDone": {
         "title": "Dein Profil ist vollständig",

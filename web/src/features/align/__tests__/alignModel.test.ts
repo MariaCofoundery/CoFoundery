@@ -15,12 +15,10 @@ import {
 const TEAM = "3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b";
 
 test("Der naechste eigene Teil ist der erste offene, in der Reihenfolge des Wegs", () => {
-  assert.equal(nextOwnPart({ work: "done", can: "done", strengths: "open", direction: "done", emotional: "open" }), "strengths");
-  assert.equal(nextOwnPart({ work: "started", can: "open", strengths: "open", direction: "open", emotional: "open" }), "work");
-  // Seit 02.12.2026 ist „Emotionale Kompetenzen“ der fünfte Teil, am Ende des Wegs.
-  assert.equal(nextOwnPart({ work: "done", can: "done", strengths: "done", direction: "done", emotional: "open" }), "emotional");
-  assert.equal(nextOwnPart({ work: "done", can: "done", strengths: "done", direction: "done", emotional: "done" }), null);
-  assert.equal(ownPartsDone({ work: "done", can: "started", strengths: "open", direction: "done", emotional: "started" }), 2);
+  assert.equal(nextOwnPart({ work: "done", can: "done", strengths: "open", direction: "done" }), "strengths");
+  assert.equal(nextOwnPart({ work: "started", can: "open", strengths: "open", direction: "open" }), "work");
+  assert.equal(nextOwnPart({ work: "done", can: "done", strengths: "done", direction: "done" }), null);
+  assert.equal(ownPartsDone({ work: "done", can: "started", strengths: "open", direction: "done" }), 2);
 });
 
 test("Zustaende: Zahl und Arbeitsprofil", () => {

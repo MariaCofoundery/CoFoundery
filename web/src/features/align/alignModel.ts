@@ -4,8 +4,7 @@ import { EC_FLOW_HREF, EC_REPORT_HREF } from "@/features/instruments/emotional/c
 /**
  * Align hat drei Raeume: Ich, Wir, Unser Vorhaben (Entwurf vom 12.11.2026).
  *
- *   Ich               die eigenen Teile: Arbeitsweise, Koennen, Staerken, Richtung und (seit 02.12.2026) Emotionale
- *                     Kompetenzen. Gehoert der Person.
+ *   Ich               die eigenen Teile: Arbeitsweise, Koennen, Staerken, Richtung. Gehoert der Person.
  *   Wir               das Team: Vergleich der Arbeitsweise, Werte, Rollen, Staerken im Team, Uebungen
  *                     zu zweit, Programm.
  *   Unser Vorhaben    was das Team baut und festhaelt: Vorhaben, Founder Setup, Finanzierung,
@@ -16,11 +15,10 @@ import { EC_FLOW_HREF, EC_REPORT_HREF } from "@/features/instruments/emotional/c
  */
 
 export type AlignRoom = "ich" | "wir" | "vorhaben";
-export type AlignPartKey = "work" | "can" | "strengths" | "direction" | "emotional";
+export type AlignPartKey = "work" | "can" | "strengths" | "direction";
 export type AlignPartState = "done" | "started" | "open";
 
-/** Fuenfter Teil seit 02.12.2026: Emotionale Kompetenzen, am Ende des Wegs (der laengste Fragebogen). */
-export const ALIGN_PART_KEYS: readonly AlignPartKey[] = ["work", "can", "strengths", "direction", "emotional"];
+export const ALIGN_PART_KEYS: readonly AlignPartKey[] = ["work", "can", "strengths", "direction"];
 
 /** Jeder Teil fuehrt direkt dorthin, wo man ihn ausfuellt. */
 export const ALIGN_PART_HREF: Record<AlignPartKey, string> = {
@@ -28,7 +26,6 @@ export const ALIGN_PART_HREF: Record<AlignPartKey, string> = {
   can: "/profile?step=areas",
   strengths: "/profile/strengths-interview",
   direction: "/profile/direction",
-  emotional: EC_FLOW_HREF,
 };
 
 /**
@@ -36,13 +33,22 @@ export const ALIGN_PART_HREF: Record<AlignPartKey, string> = {
  * es von frueher ein abgeschlossenes altes Gespraech gibt (ohne `neu=1` zeigte die Seite dann dessen Ergebnisse).
  * Eine laufende Runde setzt die Seite von selbst fort; ein fertiger Teil fuehrt zu seinen Ergebnissen.
  */
+/**
+ * Freiwillige Ergaenzung im Ich-Raum (seit 02.12.2026): „Emotionale Kompetenzen“. Bewusst KEIN Teil von
+ * ALIGN_PART_KEYS: zaehlt nicht fuer „fertig“, wird nie als naechster Schritt vorgeschlagen, nicht im Dashboard, nicht
+ * im Programm. Wer moechte, probiert es aus (Marias Entscheidung 02.12.2026: Ergaenzung, kein Muss).
+ */
+export const ALIGN_OPTIONAL_PART = { key: "emotional", href: EC_FLOW_HREF, resultHref: EC_REPORT_HREF } as const;
+export function alignOptionalHref(state: AlignPartState): string {
+  return state === "done" ? ALIGN_OPTIONAL_PART.resultHref : ALIGN_OPTIONAL_PART.href;
+}
+
 /** Wohin ein FERTIGER Teil fuehrt: zu seinen Ergebnissen, nicht noch einmal in den Fragebogen (Maria, 28.11.2026). */
 export const ALIGN_PART_RESULT_HREF: Record<AlignPartKey, string> = {
   work: "/me/profile/workstyle",
   can: "/me/profile#karte-faehigkeiten",
   strengths: "/me/profile/strengths",
   direction: "/me/profile#karte-antrieb",
-  emotional: EC_REPORT_HREF,
 };
 
 export function alignPartHref(key: AlignPartKey, state: AlignPartState): string {

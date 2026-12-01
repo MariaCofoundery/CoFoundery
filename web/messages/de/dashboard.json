@@ -917,8 +917,7 @@
         "work": "Arbeitsweise",
         "can": "Bereiche",
         "strengths": "Stärken",
-        "direction": "Antrieb",
-        "emotional": "Emotionale Kompetenzen"
+        "direction": "Antrieb"
       },
       "toProfile": "Zum Profil",
       "teamSettled": "{settled, plural, =0 {Noch kein Thema vereinbart} one {Ein Thema vereinbart} other {# Themen vereinbart}}",
@@ -989,7 +988,7 @@
         "align": {
           "none": "Noch nichts ausgefüllt. Starte mit dem Fragebogen zur Arbeitsweise.",
           "some": "Fertig: {done}. Es fehlen noch: {missing}.",
-          "all": "Alles fertig: Arbeitsweise, Fähigkeiten, Stärken, Antrieb und Emotionale Kompetenzen."
+          "all": "Alles fertig: Arbeitsweise, Fähigkeiten, Stärken und Antrieb."
         },
         "find": {
           "draft": "Dein Profil ist gespeichert, aber noch unsichtbar.",

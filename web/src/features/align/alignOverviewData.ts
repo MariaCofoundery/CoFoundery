@@ -48,6 +48,8 @@ export type AlignTeamView = {
 
 export type AlignOverview = {
   own: Record<AlignPartKey, AlignPartState>;
+  /** Freiwillige Ergaenzung (Emotionale Kompetenzen); zaehlt nicht fuer „fertig“. */
+  optional: { emotional: AlignPartState };
   team: AlignTeamView | null;
   otherTeams: AlignTeamChoice[];
 };
@@ -100,7 +102,7 @@ export async function getAlignOverview(params: {
     countOwn(client, "person_capability_entries", userId),
     countOwn(client, "person_strengths", userId),
     countOwn(client, "direction_statements", userId),
-    getEmotionalCompetencePartState(client, userId),
+    getEmotionalCompetencePartState(client, userId).catch(() => "open" as const),
     getFounderTeamDashboardSummaries(userId, client).catch(() => []),
   ]);
 
@@ -110,7 +112,6 @@ export async function getAlignOverview(params: {
     can: stateFromCount(capabilityCount),
     strengths: stateFromCount(strengthCount),
     direction: stateFromCount(directionCount),
-    emotional: emotionalState,
   };
   for (const key of ALIGN_PART_KEYS) own[key] = own[key] ?? "open";
 
@@ -120,7 +121,8 @@ export async function getAlignOverview(params: {
     team.name?.trim() || team.members.map((member) => member.displayName ?? params.unnamed).join(" + ");
   const selected = realTeams.find((team) => team.id === params.preferredTeamId) ?? realTeams[0] ?? null;
   const otherTeams = realTeams.filter((team) => team.id !== selected?.id).map((team) => ({ id: team.id, name: teamName(team) }));
-  if (!selected) return { own, team: null, otherTeams };
+  const optional = { emotional: emotionalState };
+  if (!selected) return { own, optional, team: null, otherTeams };
 
   const [teamState, product, teamMap, ventureReadiness] = await Promise.all([
     getStartTeamState({ client, userId, teamId: selected.id, venture: "open" }).catch(() => null),
@@ -131,6 +133,7 @@ export async function getAlignOverview(params: {
 
   return {
     own,
+    optional,
     otherTeams,
     team: {
       id: selected.id,
