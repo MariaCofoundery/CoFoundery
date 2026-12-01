@@ -3046,5 +3046,138 @@
       "invalid": "Das neue Ende muss nach dem heutigen liegen und höchstens 36 Monate in der Zukunft.",
       "failed": "Das hat nicht geklappt."
     }
+  },
+  "programTeams": {
+    "nav": "Teams",
+    "pageTitle": "Teams im Programm",
+    "pageText": "Je Team, was erledigt ist und was noch offen ist. Ihr seht, was die Teams mit dem Programm geteilt haben, und lest nur.",
+    "emptyTitle": "Noch keine Teams im Programm",
+    "emptyText": "Sobald ein Team über euren Code oder eure Einladung beigetreten ist, steht es hier.",
+    "emptyCta": "Team einladen",
+    "invite": "Team einladen",
+    "filters": {
+      "all": "Alle Teams",
+      "waiting_consent": "Wartet auf Zustimmung",
+      "open_steps": "Fragen offen",
+      "ready_for_setup": "Bereit fürs Founder Setup",
+      "mine": "Meine Teams als Coach"
+    },
+    "coach": "Zugeordnet",
+    "people": "{count, plural, =1 {1 Person} other {# Personen}}",
+    "open": "Öffnen →",
+    "closed": "Noch zu, bis alle zugestimmt haben",
+    "chips": {
+      "consentAll": "Alle haben zugestimmt",
+      "consentMissing": "{count, plural, =1 {Zustimmung fehlt noch bei einer Person} other {Zustimmung fehlt noch bei # Personen}}",
+      "stepOpen": "{step} fehlt noch bei {names}",
+      "stepsAllDone": "Alle Fragen beantwortet",
+      "teamCompareReady": "Teamvergleich bereit",
+      "teamCompareWaiting": "Teamvergleich wartet",
+      "ventureCompareReady": "Vorhaben-Vergleich bereit",
+      "ventureCompareWaiting": "Vorhaben-Vergleich wartet",
+      "setupStarted": "Founder Setup begonnen",
+      "setupNot": "Founder Setup noch nicht begonnen",
+      "financingDone": "Finanzierungs-Check abgegeben",
+      "financingNot": "Finanzierungs-Check noch nicht abgegeben",
+      "testprojectYes": "Testprojekt läuft oder ist abgeschlossen",
+      "testprojectNot": "Noch kein Testprojekt",
+      "checkinLast": "Letzter Check-in {date}",
+      "checkinNot": "Noch kein Check-in",
+      "more": "{count, plural, =1 {+ 1 weiteres} other {+ # weitere}}"
+    },
+    "note": "Ohne Zustimmung aller im Team seht ihr nur, wer noch zustimmen muss. Prozent, Rangfolge oder eine Gesamtbewertung gibt es hier nicht. Steht jemand bei „fehlt noch“, ist das ein Anlass, nachzufragen.",
+    "back": "← Alle Teams",
+    "header": {
+      "meta": "{names} · im Programm bis {date} · nur lesen",
+      "seesTitle": "Freigegeben"
+    },
+    "tabs": {
+      "overview": "Übersicht",
+      "team_compare": "Teamvergleich",
+      "venture_compare": "Vorhaben-Vergleich",
+      "setup": "Founder Setup",
+      "tools": "Finanzierung, Check-in, Testprojekt"
+    },
+    "overview": {
+      "perPerson": "Je Person",
+      "perPersonText": "Erledigt heißt: abgegeben und mit dem Programm geteilt. Ein Klick auf den Namen öffnet die Übersicht der Person.",
+      "step": "Schritt",
+      "consent": "Zustimmung zum Programm",
+      "done": "erledigt",
+      "open": "offen",
+      "nextTitle": "Fürs nächste Gespräch",
+      "nextNone": "Alles, was ihr angekreuzt habt, ist abgegeben. Jetzt kann das Founder Setup beginnen.",
+      "nextSome": "Noch offen bei {names}. Das ist ein guter Anlass, beim nächsten Gespräch nachzufragen.",
+      "nextConsent": "Es haben noch nicht alle zugestimmt. Bis dahin bleibt das Team zu.",
+      "forTeam": "Fürs Team",
+      "waitingTitle": "Wartet auf die Zustimmung des Teams",
+      "waitingText": "Der Zugang öffnet sich erst, wenn alle im Team zugestimmt haben. Wer schon zugestimmt hat, steht unten.",
+      "consented": "Zugestimmt",
+      "notYet": "Noch nicht zugestimmt",
+      "toolOpen": "Ansehen →",
+      "toolTeamCompare": "Wartet, bis alle ihre Arbeitsweise geteilt haben.",
+      "toolVentureCompare": "Wartet, bis alle ihre Sicht abgegeben und geteilt haben.",
+      "toolSetup": "Begonnen. Die gemeinsam bestätigten Vereinbarungen stehen im Founder Setup.",
+      "toolSetupNot": "Noch nicht begonnen.",
+      "toolFinancing": "Vom Team abgegeben.",
+      "toolFinancingNot": "Noch kein gemeinsamer Abgleich abgegeben.",
+      "toolTestproject": "Ein Testprojekt läuft oder ist abgeschlossen.",
+      "toolTestprojectNot": "Noch keins.",
+      "toolCheckin": "Letzter Rückblick am {date}.",
+      "toolCheckinNot": "Noch kein abgeschlossener Rückblick.",
+      "toolReady": "Bereit, ihr könnt ihn lesen."
+    },
+    "person": {
+      "eyebrow": "Das bist du · {name}",
+      "title": "{name} auf einen Blick",
+      "banner": "Mit dem Programm geteilt, sichtbar bis {date}. Ihr seht nur, was abgegeben wurde. Nur lesen.",
+      "back": "← Team {team}",
+      "work": "Arbeitsweise",
+      "capability": "Fähigkeiten",
+      "strengths": "Stärken",
+      "direction": "Was sie antreibt",
+      "values": "Werte",
+      "background": "Hintergrund",
+      "venture": "So will sie gründen",
+      "ventureNote": "Die eigene Sicht auf das Vorhaben, keine Vereinbarung. Der Vergleich mit dem Team steht unter „Vorhaben-Vergleich“.",
+      "ownsLabel": "will verantworten",
+      "nothing": "Noch nichts abgegeben.",
+      "source": "Selbstauskunft, kein Testergebnis."
+    },
+    "venture": {
+      "title": "Vorhaben-Vergleich",
+      "waitingTitle": "Der Vorhaben-Vergleich wartet noch",
+      "waitingText": "Er erscheint, sobald alle ihre Sicht abgegeben und mit dem Team geteilt haben."
+    },
+    "tools": {
+      "title": "Werkzeuge des Teams",
+      "text": "Nur, was das Team abgegeben oder gemeinsam festgehalten hat. Check-in zusammengezählt, ohne Notizen und Einzelantworten.",
+      "financing": "Finanzierungs-Check",
+      "financingItems": "Checkliste",
+      "financingAlignments": "Gemeinsam abgegebene Abgleiche",
+      "checkin": "Check-in",
+      "checkinRound": "Runde vom {date}",
+      "checkinCounts": "{same} gleich · {partly} teils · {talk} reden",
+      "checkinInterval": "Abstand: alle {days} Tage",
+      "checkinNone": "Noch keine abgeschlossene Runde.",
+      "testproject": "Testprojekt (je Paar)",
+      "testprojectNone": "Noch kein vereinbartes Testprojekt.",
+      "pair": "{a} und {b}",
+      "phaseClosing": "Abschluss",
+      "phaseInterim": "Zwischenstand",
+      "outcome": {
+        "continue": "weitermachen",
+        "found_team": "gemeinsam gründen",
+        "stop": "aufhören"
+      },
+      "notOnList": "Dieser Bereich steht nicht auf eurer Liste.",
+      "status": {
+        "done": "erledigt",
+        "progress": "in Arbeit",
+        "open": "offen",
+        "na": "nicht relevant"
+      },
+      "financingNone": "Noch nichts abgehakt."
+    }
   }
 }

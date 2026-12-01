@@ -2,7 +2,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(25);
+select extensions.plan(28);
 
 -- Accelerator-Programm (01.12.2026): Das Programm legt vorher fest, was es sieht (`views`). Jede Person stimmt genau dieser Liste
 -- zu. Sehen duerfen Programmleitung und zugeordnete Bezugspersonen, nur solange das Programm aktiv ist (alle zugestimmt, Besetzung
@@ -129,6 +129,14 @@ select pg_temp.act(5);
 select extensions.is((select views from public.get_my_team_programs() limit 1), array['capability','team_compare','work']::text[], 'my program shows its list');
 reset role;
 select extensions.ok((select detail->'views' ? 'work' from public.consent_events where user_id=pg_temp.u(4) and kind='program_code' order by created_at desc limit 1), 'the consent log names the list');
+
+-- Stammdaten fuer die Teamseite des Accelerators: Leitung und Bezugsperson ja, fremde Organisation und nicht zugeordnetes Mitglied nein.
+select extensions.is((select team_name from (select pg_temp.act(1)) a, lateral (select set_config('role','authenticated',true)) b, public.get_program_staff_meta((select id from prog)) m limit 1), 'Pflegeleicht', 'the leadership reads the program meta');
+reset role;
+select extensions.is((select count(*)::int from (select pg_temp.act(3)) a, lateral (select set_config('role','authenticated',true)) b, public.get_program_staff_meta((select id from prog)) m), 0, 'a foreign organisation reads no meta');
+reset role;
+select extensions.is((select count(*)::int from (select pg_temp.act(7)) a, lateral (select set_config('role','authenticated',true)) b, public.get_program_staff_meta((select id from prog)) m), 0, 'an unassigned organisation member reads no meta');
+reset role;
 
 -- Ben hat noch nicht zugestimmt: nichts ist offen.
 select extensions.ok(not pg_temp.sees(1, 4, 'work'), 'before everybody consented the leadership sees nothing');

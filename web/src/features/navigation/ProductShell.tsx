@@ -544,6 +544,17 @@ export function ProductShell({
         { href: "/advisor/einladen", label: t("advisorInvite"), isActive: isAdvisorInviteArea },
       ],
     },
+    // DIE TEAMS IM PROGRAMM (Accelerator-Programm, 01.12.2026): ein eigener Bereich - was die Teams erledigt haben, ihre Ergebnisse und
+    // Werkzeuge, nur lesend. Nur wer in einer Organisation ist, hat ihn; welche Teams er zeigt, entscheidet die Datenbank (Leitung alle, Coaches ihre).
+    ...(advisorOrgNames.length > 0
+      ? [
+          {
+            href: "/advisor/teams",
+            label: t("advisorTeams"),
+            isActive: (currentPathname: string) => currentPathname === "/advisor/teams" || currentPathname.startsWith("/advisor/teams/"),
+          },
+        ]
+      : []),
     {
       href: "/advisor/organisation",
       label: advisorOrgLabel,

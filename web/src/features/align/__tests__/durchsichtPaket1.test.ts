@@ -60,7 +60,8 @@ test("D5: der Beispiel-Vorhaben-Vergleich hat keine Wege in ein Team, das es nic
   assert.match(page, /<BetaTeamReport[^>]*\bexample\b/);
   assert.doesNotMatch(page, /links=\{\{/);
   const report = read("src/features/modules/ui/BetaTeamReport.tsx");
-  assert.match(report, /const topic = example \? null : setupTopicFor/);
+  // Seit dem Accelerator-Bereich auch fuer die Leserolle (readOnly): keine Wege ins Founder Setup des Teams.
+  assert.match(report, /const topic = example || readOnly ? null : setupTopicFor/);
   assert.match(report, /href: example \? null : links\?\.setup/);
 });
 

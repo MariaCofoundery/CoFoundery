@@ -50,6 +50,7 @@ export async function BetaTeamReport({
   teamId,
   links,
   example = false,
+  readOnly = false,
 }: {
   results: readonly ItemResult[];
   teamId: string;
@@ -57,6 +58,8 @@ export async function BetaTeamReport({
   links: BetaReportLinks | null;
   /** Beispielbericht: kein Team dahinter, also keine Wege ins Founder Setup (sie fuehrten ins Leere). */
   example?: boolean;
+  /** Leserolle (Programmleitung/Coach): keine Wege ins Founder Setup des Teams und kein "Als Nächstes" - das ist Sache des Teams. */
+  readOnly?: boolean;
 }) {
   const [t, localeRaw] = await Promise.all([getTranslations("ventureBeta"), getLocale()]);
   const locale = localeRaw as AppLocale;
@@ -75,7 +78,7 @@ export async function BetaTeamReport({
   const names = (ids: readonly string[]) => ids.map(label).join(" · ");
 
   const topicLink = (itemId: string) => {
-    const topic = example ? null : setupTopicFor(itemId, true);
+    const topic = example || readOnly ? null : setupTopicFor(itemId, true);
     return topic ? (
       <Link
         href={`/teams/${encodeURIComponent(teamId)}/setup/${topic}`}
@@ -273,6 +276,7 @@ export async function BetaTeamReport({
         })}
       </div>
 
+      {readOnly ? null : (
       <section className="brand-panel mt-12 rounded-[28px] p-6 sm:p-8" aria-labelledby="report-next-title" data-report-next>
         <h2 id="report-next-title" className="text-2xl font-semibold">{t("report.next.title")}</h2>
         <p className="mt-2 max-w-xl text-sm leading-7 text-white">{t("report.next.lead")}</p>
@@ -298,6 +302,7 @@ export async function BetaTeamReport({
           ))}
         </div>
       </section>
+      )}
 
       <p className="mt-8 max-w-2xl text-xs leading-6 text-slate-500">{t("report.closing")}</p>
     </div>

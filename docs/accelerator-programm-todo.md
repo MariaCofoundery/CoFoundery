@@ -54,12 +54,14 @@ Die Teilnehmenden sehen „Für euer Programm noch zu tun“: welche Schritte no
 - [ ] Rechtliche Prüfung des neuen Zustimmungstexts (Maria).
 
 ### 4. Accelerator-Bereich „Teams“
-- [ ] Liste aller Teams im Programm mit dem Stand je Team (erledigt oder offen je Schritt).
-- [ ] Teamseite mit Checkliste je Person und für das Team.
-- [ ] Person: „Das bist du“-Übersicht mit Auswertung, nur mit den angekreuzten Bereichen.
-- [ ] Teamvergleich, Vorhaben-Vergleich und Founder Setup.
-- [ ] Finanzierungs-Check, Check-in und Testprojekt, wenn angekreuzt.
-- [ ] Handy und Englisch.
+- [x] Liste aller Teams im Programm mit Klartext-Chips und Filtern (`/advisor/teams`), Menüpunkt „Teams“ in der Seitenleiste.
+- [x] Teamseite mit Checkliste je Person (Tabelle Schritt × Person) und Stand der Werkzeuge (`/advisor/teams/[programId]`, Migration 20270528120000).
+- [x] Person: „Das bist du“-Übersicht nur mit den angekreuzten Bereichen (`…/person/[userId]`).
+- [x] Teamvergleich (bestehender Teambericht), Vorhaben-Vergleich (`…/vorhaben`, ohne Wege ins Founder Setup), Founder Setup (bestehende Programmseite).
+- [x] Finanzierungs-Check, Check-in, Testprojekt je Paar (`…/werkzeuge`).
+- [x] Im Browser gesehen (Desktop und Handy) mit Beispielprogramm.
+- [ ] Englisch im Browser ansehen.
+- [ ] „Das bist du“ der Person: die Arbeitsweise-Sätze sind in der Advisor-Ansicht bewusst „an die Person gerichtet“ (du-Form); für den Accelerator evtl. neutral umformulieren.
 
 ### 5. „Für euer Programm noch zu tun“ (Teilnehmende)
 - [ ] Kasten oben auf /programm und auf der Startseite: nur die Schritte, die das Programm gewählt hat, mit Häkchen und direktem Link.

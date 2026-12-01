@@ -3046,5 +3046,138 @@
       "invalid": "The new end must be after the current one and at most 36 months ahead.",
       "failed": "That did not work."
     }
+  },
+  "programTeams": {
+    "nav": "Teams",
+    "pageTitle": "Teams in the program",
+    "pageText": "For each team, what is done and what is still open. You see what the teams have shared with the program, and you read only.",
+    "emptyTitle": "No teams in the program yet",
+    "emptyText": "As soon as a team has joined through your code or invitation, it appears here.",
+    "emptyCta": "Invite a team",
+    "invite": "Invite a team",
+    "filters": {
+      "all": "All teams",
+      "waiting_consent": "Waiting for agreement",
+      "open_steps": "Questions open",
+      "ready_for_setup": "Ready for Founder Setup",
+      "mine": "My teams as coach"
+    },
+    "coach": "Assigned",
+    "people": "{count, plural, =1 {1 person} other {# people}}",
+    "open": "Open →",
+    "closed": "Closed until everyone has agreed",
+    "chips": {
+      "consentAll": "Everyone has agreed",
+      "consentMissing": "{count, plural, =1 {One person has not agreed yet} other {# people have not agreed yet}}",
+      "stepOpen": "{step} still missing for {names}",
+      "stepsAllDone": "All questions answered",
+      "teamCompareReady": "Team comparison ready",
+      "teamCompareWaiting": "Team comparison waiting",
+      "ventureCompareReady": "Venture comparison ready",
+      "ventureCompareWaiting": "Venture comparison waiting",
+      "setupStarted": "Founder Setup started",
+      "setupNot": "Founder Setup not started yet",
+      "financingDone": "Financing check submitted",
+      "financingNot": "Financing check not submitted yet",
+      "testprojectYes": "Test project running or finished",
+      "testprojectNot": "No test project yet",
+      "checkinLast": "Last check-in {date}",
+      "checkinNot": "No check-in yet",
+      "more": "{count, plural, =1 {+ 1 more} other {+ # more}}"
+    },
+    "note": "Without the agreement of everyone on the team you only see who still has to agree. There is no percentage, ranking or overall rating here. Someone listed under “still missing” is a reason to ask.",
+    "back": "← All teams",
+    "header": {
+      "meta": "{names} · in the program until {date} · read only",
+      "seesTitle": "Shared"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "team_compare": "Team comparison",
+      "venture_compare": "Venture comparison",
+      "setup": "Founder Setup",
+      "tools": "Financing, check-in, test project"
+    },
+    "overview": {
+      "perPerson": "Per person",
+      "perPersonText": "Done means: submitted and shared with the program. Click a name to open that person’s overview.",
+      "step": "Step",
+      "consent": "Agreement to the program",
+      "done": "done",
+      "open": "open",
+      "nextTitle": "For the next conversation",
+      "nextNone": "Everything you ticked has been submitted. Founder Setup can start now.",
+      "nextSome": "Still open for {names}. A good reason to ask at the next conversation.",
+      "nextConsent": "Not everyone has agreed yet. Until then the team stays closed.",
+      "forTeam": "For the team",
+      "waitingTitle": "Waiting for the team’s agreement",
+      "waitingText": "Access opens only once everyone on the team has agreed. Whoever has agreed is listed below.",
+      "consented": "Agreed",
+      "notYet": "Not agreed yet",
+      "toolOpen": "View →",
+      "toolTeamCompare": "Waits until everyone has shared their work style.",
+      "toolVentureCompare": "Waits until everyone has submitted and shared their view.",
+      "toolSetup": "Started. The agreements confirmed together are in Founder Setup.",
+      "toolSetupNot": "Not started yet.",
+      "toolFinancing": "Submitted by the team.",
+      "toolFinancingNot": "No joint alignment submitted yet.",
+      "toolTestproject": "A test project is running or finished.",
+      "toolTestprojectNot": "None yet.",
+      "toolCheckin": "Last review on {date}.",
+      "toolCheckinNot": "No completed review yet.",
+      "toolReady": "Ready, you can read it."
+    },
+    "person": {
+      "eyebrow": "This is you · {name}",
+      "title": "{name} at a glance",
+      "banner": "Shared with the program, visible until {date}. You only see what was submitted. Read only.",
+      "back": "← Team {team}",
+      "work": "Work style",
+      "capability": "Skills",
+      "strengths": "Strengths",
+      "direction": "What drives them",
+      "values": "Values",
+      "background": "Background",
+      "venture": "How they want to build",
+      "ventureNote": "Their own view of the venture, not an agreement. The comparison with the team is under “Venture comparison”.",
+      "ownsLabel": "wants to take responsibility",
+      "nothing": "Nothing submitted yet.",
+      "source": "Self-report, not a test result."
+    },
+    "venture": {
+      "title": "Venture comparison",
+      "waitingTitle": "The venture comparison is still waiting",
+      "waitingText": "It appears once everyone has submitted their view and shared it with the team."
+    },
+    "tools": {
+      "title": "The team’s tools",
+      "text": "Only what the team has submitted or recorded together. Check-in counted, without notes and individual answers.",
+      "financing": "Financing check",
+      "financingItems": "Checklist",
+      "financingAlignments": "Alignments submitted together",
+      "checkin": "Check-in",
+      "checkinRound": "Round of {date}",
+      "checkinCounts": "{same} same · {partly} partly · {talk} talk",
+      "checkinInterval": "Interval: every {days} days",
+      "checkinNone": "No completed round yet.",
+      "testproject": "Test project (per pair)",
+      "testprojectNone": "No agreed test project yet.",
+      "pair": "{a} and {b}",
+      "phaseClosing": "Closing",
+      "phaseInterim": "Interim",
+      "outcome": {
+        "continue": "continue",
+        "found_team": "found together",
+        "stop": "stop"
+      },
+      "notOnList": "This area is not on your list.",
+      "status": {
+        "done": "done",
+        "progress": "in progress",
+        "open": "open",
+        "na": "not relevant"
+      },
+      "financingNone": "Nothing ticked off yet."
+    }
   }
 }
