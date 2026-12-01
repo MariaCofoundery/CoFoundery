@@ -58,7 +58,7 @@ export async function ProgramViewsNotice({
       <p className="text-sm leading-6 text-slate-700"><b>{t("whoLabel")}</b> {t("who", { org: orgName })}</p>
       {date ? <p className="text-sm leading-6 text-slate-700"><b>{t("untilLabel")}</b> {t("until", { date })}</p> : null}
       <p className="text-sm leading-6 text-slate-700"><b>{t("neverLabel")}</b> {t("never")}</p>
-      {/* Zweck (01.12.2026, Report 4): Einblicke fuer die Arbeit im Programm, nicht fuer Aufnahme- oder Foerderentscheidungen. */}
+      {/* Zweck (01.12.2026, Report 4): Einblicke fuer die Arbeit im Programm, nicht fuer die Auswahl (Aufnahme, Geld). */}
       <p className="text-sm leading-6 text-slate-700"><b>{t("purposeLabel")}</b> {t("purpose", { org: orgName })}</p>
       <p className="text-xs leading-5 text-slate-500">{t("gate")}</p>
     </section>

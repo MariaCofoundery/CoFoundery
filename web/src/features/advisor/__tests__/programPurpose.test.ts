@@ -19,8 +19,8 @@ test("Programmsicht: Zweck steht beim Ankreuzen (Programm) und vor der Zustimmun
   assert.match(codeOnly("src/features/advisor/ProgramViewsNotice.tsx"), /t\("purposeLabel"\)[\s\S]*t\("purpose", \{ org: orgName \}\)/);
 });
 
-test("Programmsicht: der Zweck schließt Aufnahme- und Förderentscheidungen aus, in beiden Sprachen", () => {
-  const pattern = { de: /Aufnahme oder Förderung/, en: /admi(tting|ssion) or funding/ } as const;
+test("Programmsicht: der Zweck schließt die Auswahl aus (Aufnahme ins Programm, Geld wie Stipendium oder Investment), in beiden Sprachen", () => {
+  const pattern = { de: /nicht ge(dacht|macht)[\s\S]*ins Programm kommt oder Geld bekommt/, en: /not (meant|made) for selection[\s\S]*into the program or receives? money/ } as const;
   for (const locale of ["de", "en"] as const) {
     const t = JSON.parse(source(`messages/${locale}/advisor.json`)).teamProgram;
     assert.match(t.viewsNotice.purpose, pattern[locale], `${locale} viewsNotice.purpose`);
