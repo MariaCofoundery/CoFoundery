@@ -41,6 +41,8 @@ import { buildInvitationDashboardHref } from "@/features/onboarding/invitationFl
 import { MyProgramTasks } from "@/features/advisor/MyProgramTasks";
 import { listMyProgramTasks } from "@/features/advisor/programTasksData";
 import { getMyTeamPrograms } from "@/features/advisor/teamProgramData";
+import { getMyProgramTodos } from "@/features/advisor/programTodoData";
+import { ProgramTodoDashboard } from "@/features/advisor/ProgramTodoDashboard";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { getFounderTeamDashboardSummaries } from "@/features/teams/founderTeamHomebaseData";
 import { alignWorkProfileState } from "@/features/instruments/align/AlignCard";
@@ -262,6 +264,8 @@ export default async function DashboardPage({
   // Aufgaben im Programm (20270329120000): meine offenen, ueber meine aktiven Programme.
   const myPrograms = (await getMyTeamPrograms(supabase).catch(() => [])).filter((program) => program.isActive);
   const myProgramTasks = myPrograms.length > 0 ? await listMyProgramTasks(supabase, user.id) : [];
+  // Was fuer das Programm noch fehlt (nur die Schritte, die das Programm gewaehlt hat; verschwindet, wenn alles erledigt ist).
+  const programTodos = await getMyProgramTodos(supabase).catch(() => []);
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 md:px-10 xl:px-12">
@@ -287,6 +291,7 @@ export default async function DashboardPage({
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-1">
+          <ProgramTodoDashboard todos={programTodos} />
           <MyProgramTasks
             tasks={myProgramTasks}
             labelOf={(programId) => myPrograms.find((program) => program.programId === programId)?.orgName ?? null}

@@ -1,3 +1,5 @@
+import { ProgramTodoCard } from "@/features/advisor/ProgramTodoCard";
+import { getMyProgramTodos } from "@/features/advisor/programTodoData";
 import { ProgramViewsNotice } from "@/features/advisor/ProgramViewsNotice";
 import { legacyViews } from "@/features/advisor/programViews";
 import { AiTipCards } from "@/features/aiStart/AiTipCards";
@@ -53,6 +55,8 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
   if (!user) redirect(buildLoginRedirectPath("/programm"));
   const client = await createClient();
   const programs = await getMyTeamPrograms(client);
+  // Der eigene Stand je Programm: "Fuer euer Programm noch zu tun" (nach der Zustimmung).
+  const todoByProgram = new Map((await getMyProgramTodos(client)).map((todo) => [todo.programId, todo]));
   const programExtensions = await getMyProgramExtensions(client);
   const planEvents = await getMyProgramEvents(client);
   const rsvps = planEvents.length > 0 ? await getMyProgramEventRsvps(client) : [];
@@ -201,6 +205,7 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
                 </form>
               ) : null}
               {/* Dieselbe Liste wie beim Beitritt (Accelerator-Programm, 01.12.2026). Ältere Programme ohne eigene Auswahl: was die zwei alten Schalter öffneten. */}
+              {program.iApproved && todoByProgram.has(program.programId) ? <div className="mt-4"><ProgramTodoCard todo={todoByProgram.get(program.programId)!} /></div> : null}
               <ProgramViewsNotice className="mt-3" views={program.views.length > 0 ? program.views : legacyViews(program.includesTeamReport, program.includesSetup)} orgName={program.orgName} endsAt={program.accessEndsAt} locale={locale} />
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 {program.iApproved ? (

@@ -3179,5 +3179,83 @@
       },
       "financingNone": "Noch nichts abgehakt."
     }
+  },
+  "programTodo": {
+    "title": "Für euer Programm noch zu tun",
+    "intro": "Nur das, was sich euer Programm ansehen will. Du kannst die Schritte in beliebiger Reihenfolge machen.",
+    "allDone": "Alles erledigt, was euer Programm sich ansehen will. Danke.",
+    "consent": "Zustimmung zum Programm",
+    "done": "erledigt",
+    "see": "Ansehen →",
+    "forTeam": "Fürs Team",
+    "steps": {
+      "work": {
+        "title": "Deine Arbeitsweise",
+        "hint": "29 kurze Situationen. Danach siehst du deine Auswertung.",
+        "cta": "Beantworten"
+      },
+      "work_share": {
+        "title": "Arbeitsweise mit dem Team teilen",
+        "hint": "Erst wenn alle geteilt haben, entsteht der Teamvergleich.",
+        "cta": "Teilen"
+      },
+      "capability": {
+        "title": "Deine Fähigkeiten",
+        "hint": "Was du kannst und was du verantworten möchtest.",
+        "cta": "Eintragen"
+      },
+      "strengths": {
+        "title": "Deine Stärken",
+        "hint": "In eigenen Worten.",
+        "cta": "Festhalten"
+      },
+      "direction": {
+        "title": "Dein Antrieb",
+        "hint": "Sechs Fragen nach echten Situationen.",
+        "cta": "Festhalten"
+      },
+      "values": {
+        "title": "Deine Werte",
+        "hint": "Drei bis fünf, in eigener Reihenfolge.",
+        "cta": "Festhalten"
+      },
+      "background": {
+        "title": "Dein Hintergrund",
+        "hint": "Ort, Branchen, Fachwissen.",
+        "cta": "Eintragen"
+      },
+      "venture": {
+        "title": "Deine Sicht aufs Vorhaben",
+        "hint": "19 kurze Fragen. Erst nach dem Abgeben und Freigeben sieht das Team sie.",
+        "cta": "Beantworten"
+      },
+      "venture_share": {
+        "title": "Für den Vorhaben-Vergleich freigeben",
+        "hint": "Erst wenn alle freigegeben haben, erscheint der Vergleich.",
+        "cta": "Freigeben"
+      }
+    },
+    "team": {
+      "team_compare": {
+        "title": "Teamvergleich",
+        "open": "Erscheint, sobald alle ihre Arbeitsweise mit dem Team geteilt haben.",
+        "done": "Bereit."
+      },
+      "venture_compare": {
+        "title": "Vorhaben-Vergleich",
+        "open": "Erscheint, sobald alle ihre Sicht abgegeben und freigegeben haben.",
+        "done": "Bereit."
+      },
+      "setup": {
+        "title": "Founder Setup",
+        "open": "Noch nicht begonnen. Hier haltet ihr fest, was ihr vereinbart.",
+        "done": "Begonnen."
+      }
+    },
+    "dashboard": {
+      "title": "Für euer Programm noch zu tun",
+      "more": "Alles zum Programm",
+      "forTeam": "Team {team}"
+    }
   }
 }

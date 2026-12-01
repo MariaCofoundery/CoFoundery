@@ -64,8 +64,11 @@ Die Teilnehmenden sehen „Für euer Programm noch zu tun“: welche Schritte no
 - [ ] „Das bist du“ der Person: die Arbeitsweise-Sätze sind in der Advisor-Ansicht bewusst „an die Person gerichtet“ (du-Form); für den Accelerator evtl. neutral umformulieren.
 
 ### 5. „Für euer Programm noch zu tun“ (Teilnehmende)
-- [ ] Kasten oben auf /programm und auf der Startseite: nur die Schritte, die das Programm gewählt hat, mit Häkchen und direktem Link.
-- [ ] Hinweis „Das sieht euer Programm“ mit Link zur Liste und zum Austritt.
+- [x] Kasten auf /programm (nach der Zustimmung) und Kurzfassung auf der Startseite (nur solange etwas offen ist): nur die gewählten Schritte, Häkchen, direkter Weg zum offenen Schritt (Migration 20270529120000, `get_my_program_todo`, nur die eigenen Daten).
+- [x] Schritte: Arbeitsweise, Teilen mit dem Team, Fähigkeiten, Stärken, Antrieb, Werte, Hintergrund, Sicht aufs Vorhaben, Freigeben für den Vorhaben-Vergleich. Fürs Team: Teamvergleich, Vorhaben-Vergleich, Founder Setup.
+- [x] Hinweis „Das sieht euer Programm“ steht darunter (Bauteil aus Schritt 3), Programm verlassen bleibt auf der Seite.
+- [x] Im Browser gesehen (Desktop, Handy, Startseite).
+- [ ] Englisch im Browser ansehen.
 
 ### 6. Prüfen
 - [ ] Durchgang im Browser mit einem Beispiel-Accelerator und einem Beispielteam, auf beiden Seiten.

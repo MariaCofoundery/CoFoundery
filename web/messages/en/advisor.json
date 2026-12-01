@@ -3179,5 +3179,83 @@
       },
       "financingNone": "Nothing ticked off yet."
     }
+  },
+  "programTodo": {
+    "title": "Still to do for your program",
+    "intro": "Only what your program wants to see. You can do the steps in any order.",
+    "allDone": "Everything your program wants to see is done. Thank you.",
+    "consent": "Agreement to the program",
+    "done": "done",
+    "see": "View →",
+    "forTeam": "For the team",
+    "steps": {
+      "work": {
+        "title": "Your work style",
+        "hint": "29 short situations. Afterwards you see your evaluation.",
+        "cta": "Answer"
+      },
+      "work_share": {
+        "title": "Share your work style with the team",
+        "hint": "The team comparison appears once everyone has shared.",
+        "cta": "Share"
+      },
+      "capability": {
+        "title": "Your skills",
+        "hint": "What you can do and what you want to take responsibility for.",
+        "cta": "Enter"
+      },
+      "strengths": {
+        "title": "Your strengths",
+        "hint": "In your own words.",
+        "cta": "Record"
+      },
+      "direction": {
+        "title": "Your drive",
+        "hint": "Six questions about real situations.",
+        "cta": "Record"
+      },
+      "values": {
+        "title": "Your values",
+        "hint": "Three to five, in your own order.",
+        "cta": "Record"
+      },
+      "background": {
+        "title": "Your background",
+        "hint": "Place, industries, expertise.",
+        "cta": "Enter"
+      },
+      "venture": {
+        "title": "Your view of the venture",
+        "hint": "19 short questions. The team only sees them after you submit and share.",
+        "cta": "Answer"
+      },
+      "venture_share": {
+        "title": "Share for the venture comparison",
+        "hint": "The comparison appears once everyone has shared.",
+        "cta": "Share"
+      }
+    },
+    "team": {
+      "team_compare": {
+        "title": "Team comparison",
+        "open": "Appears once everyone has shared their work style with the team.",
+        "done": "Ready."
+      },
+      "venture_compare": {
+        "title": "Venture comparison",
+        "open": "Appears once everyone has submitted and shared their view.",
+        "done": "Ready."
+      },
+      "setup": {
+        "title": "Founder Setup",
+        "open": "Not started yet. This is where you record what you agree on.",
+        "done": "Started."
+      }
+    },
+    "dashboard": {
+      "title": "Still to do for your program",
+      "more": "Everything about the program",
+      "forTeam": "Team {team}"
+    }
   }
 }
