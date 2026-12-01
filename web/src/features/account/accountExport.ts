@@ -186,6 +186,10 @@ export const ACCOUNT_EXPORT_RESTRICTED_TABLES = [
   "team_check_in_reminders",
   // Die eigenen Zusagen zu Programm-Veranstaltungen (seit 20270307120000).
   "team_program_event_rsvps",
+  // Emotionale Kompetenzen (seit 20270531120000): Durchgaenge, Antworten und Block 8 - nur ueber die Funktion.
+  "ec_runs",
+  "ec_answers",
+  "ec_strain_answers",
 ] as const;
 
 export type AccountExport = {

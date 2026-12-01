@@ -1091,6 +1091,16 @@
       "note": "So sehen dich andere im Netzwerk, wenn du es teilst. Das ist ein eigener Schalter.",
       "empty": "Eine kurze Karte aus deinen Stärken: ein Satz, was du suchst und was du bietest.",
       "cta": "Kurzprofil anlegen"
+    },
+    "emotional": {
+      "title": "Emotionale Kompetenzen",
+      "private": "Nur für dich",
+      "lead": "Was du in schwierigen Situationen am ehesten tust:",
+      "empty": "Wie du mit Gefühlen, Konflikten und Rückmeldungen umgehst. Etwa 20 bis 25 Minuten.",
+      "cta": "Fragen beantworten",
+      "started": "Du hast angefangen. Deine Antworten sind gespeichert.",
+      "continue": "Weitermachen",
+      "open": "Ergebnis ansehen"
     }
   }
 }

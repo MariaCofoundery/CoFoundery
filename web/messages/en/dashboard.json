@@ -917,7 +917,8 @@
         "work": "Workstyle",
         "can": "Areas",
         "strengths": "Strengths",
-        "direction": "Drive"
+        "direction": "Drive",
+        "emotional": "Emotional skills"
       },
       "toProfile": "Go to profile",
       "teamSettled": "{settled, plural, =0 {No topic agreed yet} one {One topic agreed} other {# topics agreed}}",
@@ -988,7 +989,7 @@
         "align": {
           "none": "Nothing filled in yet. Start with the questionnaire about how you work.",
           "some": "Finished: {done}. Still missing: {missing}.",
-          "all": "All finished: work style, skills, strengths and drive."
+          "all": "All done: work style, skills, strengths, drive and emotional skills."
         },
         "find": {
           "draft": "Your profile is saved but not visible yet.",

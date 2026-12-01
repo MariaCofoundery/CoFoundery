@@ -101,6 +101,12 @@ export const INSTRUMENT_IDS = [
    * bleibt unveraendert lesbar (Legacy).
    */
   "venture-alignment-v2-beta1",
+  /**
+   * Seit 02.12.2026: „Emotionale Kompetenzen“, der fünfte Ich-Teil (Fassung 2 vom 01.12.2026, vor der Bewertung durch
+   * Fachleute). 51 Fragen, davon 23 Szenarien mit „am ehesten“ und „am wenigsten“. Eigene Tabellen (`ec_*`), nicht
+   * `assessments`: privat, keine Freigabe, kein FIND, keine Advisor und Programme. Block 8 nur mit eigener Einwilligung.
+   */
+  "founder-emotional-competence-v1",
 ] as const;
 export type InstrumentId = (typeof INSTRUMENT_IDS)[number];
 

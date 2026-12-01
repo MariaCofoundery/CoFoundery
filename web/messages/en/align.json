@@ -30,6 +30,7 @@
       "can": "Skills",
       "strengths": "Strengths",
       "direction": "Drive",
+      "emotional": "Emotional skills",
       "workstyleTeam": "Working together",
       "values": "Values",
       "roles": "Skills & responsibility",
@@ -82,6 +83,11 @@
         "title": "Drive",
         "text": "What keeps drawing you in, in your own words.",
         "start": "Write it down"
+      },
+      "emotional": {
+        "title": "Emotional skills",
+        "text": "How you deal with feelings, conflict and feedback. About 20 to 25 minutes.",
+        "start": "Answer the questions"
       },
       "allDone": {
         "title": "Your profile is complete",

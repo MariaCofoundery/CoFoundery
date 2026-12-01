@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { alignPartHref } from "@/features/align/alignModel";
 import { NewsletterAsk, type NewsletterState } from "@/features/newsletter/NewsletterAsk";
 
-export type ProfileParts = { work: boolean; can: boolean; strengths: boolean; direction: boolean };
+export type ProfileParts = { work: boolean; can: boolean; strengths: boolean; direction: boolean; emotional: boolean };
 
 export type StandTeam = {
   id: string;
@@ -56,7 +56,7 @@ export async function DashboardAside({
 }) {
   const t = await getTranslations("dashboard.start");
   const tDash = await getTranslations("dashboard");
-  const keys = ["work", "can", "strengths", "direction"] as const;
+  const keys = ["work", "can", "strengths", "direction", "emotional"] as const;
   const done = keys.filter((key) => parts[key]).map((key) => t(`stand.parts.${key}`));
   const open = keys.filter((key) => !parts[key]).map((key) => t(`stand.parts.${key}`));
   const teamPath = team ? `/teams/${encodeURIComponent(team.id)}` : null;

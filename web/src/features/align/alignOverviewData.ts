@@ -1,4 +1,5 @@
 import "server-only";
+import { getEmotionalCompetencePartState } from "@/features/instruments/emotional/data";
 
 import {
   ALIGN_PART_KEYS,
@@ -94,11 +95,12 @@ export async function getAlignOverview(params: {
 }): Promise<AlignOverview> {
   const { client, userId } = params;
 
-  const [alignState, capabilityCount, strengthCount, directionCount, summaries] = await Promise.all([
+  const [alignState, capabilityCount, strengthCount, directionCount, emotionalState, summaries] = await Promise.all([
     getAlignDashboardState(userId),
     countOwn(client, "person_capability_entries", userId),
     countOwn(client, "person_strengths", userId),
     countOwn(client, "direction_statements", userId),
+    getEmotionalCompetencePartState(client, userId),
     getFounderTeamDashboardSummaries(userId, client).catch(() => []),
   ]);
 
@@ -108,6 +110,7 @@ export async function getAlignOverview(params: {
     can: stateFromCount(capabilityCount),
     strengths: stateFromCount(strengthCount),
     direction: stateFromCount(directionCount),
+    emotional: emotionalState,
   };
   for (const key of ALIGN_PART_KEYS) own[key] = own[key] ?? "open";
 

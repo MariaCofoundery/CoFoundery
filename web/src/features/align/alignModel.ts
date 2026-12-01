@@ -1,9 +1,11 @@
 import { CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current";
+import { EC_FLOW_HREF, EC_REPORT_HREF } from "@/features/instruments/emotional/current";
 
 /**
  * Align hat drei Raeume: Ich, Wir, Unser Vorhaben (Entwurf vom 12.11.2026).
  *
- *   Ich               die eigenen Teile: Arbeitsweise, Koennen, Staerken, Richtung. Gehoert der Person.
+ *   Ich               die eigenen Teile: Arbeitsweise, Koennen, Staerken, Richtung und (seit 02.12.2026) Emotionale
+ *                     Kompetenzen. Gehoert der Person.
  *   Wir               das Team: Vergleich der Arbeitsweise, Werte, Rollen, Staerken im Team, Uebungen
  *                     zu zweit, Programm.
  *   Unser Vorhaben    was das Team baut und festhaelt: Vorhaben, Founder Setup, Finanzierung,
@@ -14,10 +16,11 @@ import { CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current
  */
 
 export type AlignRoom = "ich" | "wir" | "vorhaben";
-export type AlignPartKey = "work" | "can" | "strengths" | "direction";
+export type AlignPartKey = "work" | "can" | "strengths" | "direction" | "emotional";
 export type AlignPartState = "done" | "started" | "open";
 
-export const ALIGN_PART_KEYS: readonly AlignPartKey[] = ["work", "can", "strengths", "direction"];
+/** Fuenfter Teil seit 02.12.2026: Emotionale Kompetenzen, am Ende des Wegs (der laengste Fragebogen). */
+export const ALIGN_PART_KEYS: readonly AlignPartKey[] = ["work", "can", "strengths", "direction", "emotional"];
 
 /** Jeder Teil fuehrt direkt dorthin, wo man ihn ausfuellt. */
 export const ALIGN_PART_HREF: Record<AlignPartKey, string> = {
@@ -25,6 +28,7 @@ export const ALIGN_PART_HREF: Record<AlignPartKey, string> = {
   can: "/profile?step=areas",
   strengths: "/profile/strengths-interview",
   direction: "/profile/direction",
+  emotional: EC_FLOW_HREF,
 };
 
 /**
@@ -38,6 +42,7 @@ export const ALIGN_PART_RESULT_HREF: Record<AlignPartKey, string> = {
   can: "/me/profile#karte-faehigkeiten",
   strengths: "/me/profile/strengths",
   direction: "/me/profile#karte-antrieb",
+  emotional: EC_REPORT_HREF,
 };
 
 export function alignPartHref(key: AlignPartKey, state: AlignPartState): string {

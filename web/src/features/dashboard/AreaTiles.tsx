@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ALIGN_PART_KEYS } from "@/features/align/alignModel";
 import { getTranslations } from "next-intl/server";
 import type { AreaCard } from "@/features/dashboard/areasModel";
 
@@ -12,7 +13,7 @@ const TONE: Record<AreaCard["key"], { icon: string; chip: string; link: string; 
 /**
  * "Deine Bereiche" (Entwurf 17.11.2026, Version 2): vier Kacheln. Genutzte Bereiche stehen zuerst, mit Stand in Worten (was fertig ist, was fehlt,
  * ob das Profil sichtbar ist) und einem Knopf. Bereiche, in denen noch nichts passiert ist, bleiben ruhig: gestrichelter Rand, ein Satz als Einladung,
- * "Einrichten". Der Stand ist eine Tatsache - kein Prozent, kein Gesamtwert, keine Rangfolge. Bei Align zeigen vier Striche, wie viele Teile fertig sind
+ * "Einrichten". Der Stand ist eine Tatsache - kein Prozent, kein Gesamtwert, keine Rangfolge. Bei Align zeigt je Teil ein Strich (seit 02.12.2026 fuenf), wie viele fertig sind
  * (nur fuer das Auge; fuer Screenreader steht es als Satz da).
  */
 export async function AreaTiles({ areas, className = "" }: { areas: AreaCard[]; className?: string }) {
@@ -47,7 +48,7 @@ export async function AreaTiles({ areas, className = "" }: { areas: AreaCard[]; 
               <span className="text-[15px] leading-[21px] text-[#33325e]">{status(area)}</span>
               {area.key === "align" ? (
                 <span className="flex gap-1" role="img" aria-label={t("areas.partsDone", { done: area.doneParts.length })}>
-                  {[0, 1, 2, 3].map((i) => <span key={i} aria-hidden="true" className={`h-1.5 w-[22px] rounded-full ${i < area.doneParts.length ? TONE.align.bar : "bg-[#d9d6ea]"}`} />)}
+                  {ALIGN_PART_KEYS.map((_, i) => <span key={i} aria-hidden="true" className={`h-1.5 w-[22px] rounded-full ${i < area.doneParts.length ? TONE.align.bar : "bg-[#d9d6ea]"}`} />)}
                 </span>
               ) : null}
               <span className={`mt-auto pt-1 text-[15px] font-bold ${TONE[area.key].link}`}>

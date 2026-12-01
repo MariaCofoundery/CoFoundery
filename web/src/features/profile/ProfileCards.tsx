@@ -49,7 +49,9 @@ export type ProfileCardsProps = {
   valuesShared: boolean;
   background: { place: string | null; industries: string[]; expertise: string[]; resources: PersonResource[] };
   shortProfile: ShortProfile | null;
-  hrefs: { work: string; strengths: string; capability: string; venture: string; direction: string; values: string; background: string; shortProfile: string };
+  /** Fuenfter Ich-Teil (seit 02.12.2026): nur der eigene Stand und die haeufigsten Vorgehensweisen, nie eine Stufe. */
+  emotional: { state: "done" | "started" | "open"; most: string[] };
+  hrefs: { work: string; strengths: string; capability: string; venture: string; direction: string; values: string; background: string; shortProfile: string; emotional: string };
 };
 
 const Svg = ({ children }: { children: ReactNode }) => (
@@ -111,7 +113,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
     getTranslations("profile.values"),
     getTranslations("direction.statements.facets"),
   ]);
-  const { locale, workstyle, strengths, capabilityMap, direction, snapshot, values, background, shortProfile, hrefs } = props;
+  const { locale, workstyle, strengths, capabilityMap, direction, snapshot, values, background, shortProfile, emotional, hrefs } = props;
   const number = new Intl.NumberFormat(locale === "en" ? "en-GB" : "de-DE");
   const money = (amount: number, currency: string) => `${number.format(amount)} ${currency === "EUR" ? "€" : currency}`.trim();
 
@@ -573,6 +575,38 @@ export async function ProfileCards(props: ProfileCardsProps) {
             <span />
             <Link href={hrefs.shortProfile}>{t("edit")}</Link>
           </div>
+          ) : null}
+        </article>
+
+        {/* 9 EMOTIONALE KOMPETENZEN (seit 02.12.2026): nur fuer die Person selbst, Vorgehensweisen in Worten, keine Stufe. */}
+        <article className="pc-card pc-i pc-s6" id="karte-emotional" aria-labelledby="karte-emotional-titel">
+          <div className="pc-in">
+            <div className="pc-head">
+              <span className="pc-ico">{ICONS.direction}</span>
+              <h3 id="karte-emotional-titel">{t("emotional.title")}</h3>
+              <span className="pc-tag">{t("emotional.private")}</span>
+            </div>
+            {emotional.state === "done" ? (
+              <>
+                <p className="pc-muted">{t("emotional.lead")}</p>
+                {emotional.most.length > 0 ? (
+                  <ul className="pc-detail" style={{ padding: 0 }}>
+                    {emotional.most.map((tag) => <li key={tag}>{tag}</li>)}
+                  </ul>
+                ) : null}
+              </>
+            ) : (
+              <div className="pc-empty">
+                <p className="pc-muted">{emotional.state === "started" ? t("emotional.started") : t("emotional.empty")}</p>
+                <Link href={hrefs.emotional}>{emotional.state === "started" ? t("emotional.continue") : t("emotional.cta")}</Link>
+              </div>
+            )}
+          </div>
+          {emotional.state === "done" ? (
+            <div className="pc-foot">
+              <span />
+              <Link href={hrefs.emotional}>{t("emotional.open")}</Link>
+            </div>
           ) : null}
         </article>
       </div>

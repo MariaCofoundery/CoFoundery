@@ -47,6 +47,7 @@ import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { getFounderTeamDashboardSummaries } from "@/features/teams/founderTeamHomebaseData";
 import { alignWorkProfileState } from "@/features/instruments/align/AlignCard";
 import { getAlignDashboardState } from "@/features/instruments/align/dashboardData";
+import { getEmotionalCompetencePartState } from "@/features/instruments/emotional/data";
 import type { AppLocale } from "@/i18n/config";
 
 const INVITATION_ERROR_KEYS = new Set(["expired", "revoked", "invitation_not_found"]);
@@ -188,7 +189,7 @@ export default async function DashboardPage({
   };
   const ventureWithoutTeam = await betaVentureState(alignState.ventures[0]?.id);
 
-  const [teamState, capabilityCount, strengthCount, directionCount, dashboardTasks] = await Promise.all([
+  const [teamState, capabilityCount, strengthCount, directionCount, emotionalState, dashboardTasks] = await Promise.all([
     selectedTeam
       ? getStartTeamState({
           client: supabase,
@@ -200,6 +201,7 @@ export default async function DashboardPage({
     countOwn(supabase, "person_capability_entries", user.id),
     countOwn(supabase, "person_strengths", user.id),
     countOwn(supabase, "direction_statements", user.id),
+    getEmotionalCompetencePartState(supabase, user.id),
     getFounderDashboardTasks({
       currentUserId: user.id,
       invitations: invitationRows,
@@ -349,7 +351,7 @@ export default async function DashboardPage({
         <AreaTiles
           className="lg:col-start-1 lg:row-start-2"
           areas={areaCards({
-            alignParts: { work: workProfileState === "completed", can: capabilityCount > 0, strengths: strengthCount > 0, direction: directionCount > 0 },
+            alignParts: { work: workProfileState === "completed", can: capabilityCount > 0, strengths: strengthCount > 0, direction: directionCount > 0, emotional: emotionalState === "done" },
             find: findConnect.find,
             connect: findConnect.connect,
             hasAdvisor: roleViews.hasAdvisor,
@@ -375,6 +377,7 @@ export default async function DashboardPage({
             can: capabilityCount > 0,
             strengths: strengthCount > 0,
             direction: directionCount > 0,
+            emotional: emotionalState === "done",
           }}
           team={
             selectedTeam && teamState

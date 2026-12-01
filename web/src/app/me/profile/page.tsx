@@ -1,4 +1,7 @@
 import { getRequestLocale as getDisplayLocale } from "@/i18n/getLocale";
+import { EC_FLOW_HREF, EC_REPORT_HREF } from "@/features/instruments/emotional/current";
+import { getMyEmotionalCompetence } from "@/features/instruments/emotional/data";
+import { ecOverallMost } from "@/features/reporting/emotional/model";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -238,6 +241,12 @@ export default async function FounderProfilePage({
 
   // Fuer die Kartenuebersicht: die Werte (mit ihrer Team-Freigabe) und das Kurzprofil. Beides nur die eigenen Zeilen.
   const [ownValues, shortProfile] = await Promise.all([getOwnValues(supabase), getShortProfile(supabase, user.id)]);
+  // Fuenfter Ich-Teil: nur der eigene Stand (get_my_emotional_competence liefert nur die eigene Person).
+  const ecState = await getMyEmotionalCompetence().catch(() => null);
+  const emotional = {
+    state: ecState?.submitted ? ("done" as const) : ecState?.current ? ("started" as const) : ("open" as const),
+    most: ecState?.submitted ? ecOverallMost(ecState.submitted.answers, locale === "en" ? "en" : "de") : [],
+  };
 
   /**
    * Ein Abschnitt - oder nichts, wenn es dazu nichts zu zeigen gibt.
@@ -380,6 +389,7 @@ export default async function FounderProfilePage({
               resources: confirmedResources,
             }}
             shortProfile={shortProfile}
+            emotional={emotional}
             hrefs={{
               work: workstyleV04 ? "/me/profile/workstyle" : CURRENT_WORKSTYLE_HREF,
               strengths: strengths.length > 0 ? "/profile/strengths-interview" : "/profile/strengths-interview?neu=1",
@@ -389,6 +399,7 @@ export default async function FounderProfilePage({
               values: "/me/profile/werte",
               background: "/profile?step=identity",
               shortProfile: "/profile/kurzprofil",
+              emotional: emotional.state === "done" ? EC_REPORT_HREF : EC_FLOW_HREF,
             }}
           />
         }
