@@ -91,7 +91,7 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
                     </div>
                     {program.checklist ? <ProgramTeamChips checklist={program.checklist} locale={locale} /> : <span />}
                     {closed ? (
-                      <span className="text-sm text-slate-500 sm:max-w-[10rem] sm:text-right">{t("closed")}</span>
+                      <span className="text-sm text-slate-500 sm:max-w-[10rem] sm:text-right">{t(`reasons.${program.checklist?.reason ?? "waiting_consent"}.list`)}</span>
                     ) : (
                       <Link href={`/advisor/teams/${program.programId}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline sm:justify-self-end">
                         {t("open")}

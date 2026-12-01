@@ -7,8 +7,11 @@ import type { ProgramView } from "@/features/advisor/programViews";
  * Reine Rechnung auf dem, was `get_program_team_checklist` liefert (Migration 20270526120000); die Datenbank entscheidet, was zu sehen ist.
  */
 export type ChecklistMember = { personId: string | null; name: string; consented: boolean; steps: Record<string, boolean> };
+export type ClosedReason = "waiting_consent" | "solo_unconfirmed" | "closed";
 export type ProgramChecklist = {
   active: boolean;
+  /** Warum ein Team zu ist (nur bei `active: false`). */
+  reason: ClosedReason | null;
   views: ProgramView[];
   members: ChecklistMember[];
   team: { teamCompare?: boolean; ventureCompare?: boolean; setup?: boolean; financing?: boolean; testproject?: boolean; checkinLast?: string | null };
@@ -21,6 +24,7 @@ export function parseChecklist(raw: unknown): ProgramChecklist | null {
   const team = (r.team && typeof r.team === "object" ? r.team : {}) as Record<string, unknown>;
   return {
     active: r.active === true,
+    reason: r.active === true ? null : r.reason === "solo_unconfirmed" || r.reason === "closed" ? r.reason : "waiting_consent",
     views: Array.isArray(r.views) ? (r.views.filter((v) => typeof v === "string") as ProgramView[]) : [],
     members: members.map((member) => {
       const m = member as Record<string, unknown>;

@@ -2,7 +2,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(19);
+select extensions.plan(20);
 
 -- Accelerator-Programm, Schritt 1b: Werte, Vorhaben, Vorhaben-Vergleich und die Werkzeuge des Teams. Der Accelerator sieht nie
 -- mehr als das Team: nur Abgeschlossenes, keine privaten Betraege, keine Einzelantworten im Check-in, nur Bereiche auf der Liste
@@ -130,15 +130,17 @@ select extensions.ok((pg_temp.call(3, $$select jsonb_agg(v) from public.get_prog
 select extensions.ok((pg_temp.call(2, $$select jsonb_agg(v) from public.get_program_person_values('a6000000-0000-4000-8000-000000000004') v$$)->>'denied')::boolean,
   'an organisation member who is not assigned reads no values');
 
-select extensions.is(jsonb_array_length(pg_temp.call(1, $$select public.get_program_person_venture('a6000000-0000-4000-8000-000000000004','a6000000-0000-4000-8000-0000000000b0')$$)->'answers'), 19,
-  'the leadership reads Anna''s submitted venture answers');
-select extensions.ok(not (pg_temp.call(1, $$select public.get_program_person_venture('a6000000-0000-4000-8000-000000000004','a6000000-0000-4000-8000-0000000000b0')$$)::text like '%M01p%'),
-  'private amounts never reach the program');
+select extensions.is(pg_temp.call(1, $$select public.get_program_person_venture('a6000000-0000-4000-8000-000000000004','a6000000-0000-4000-8000-0000000000b0')$$), null,
+  'before Anna shares her venture answers with the team, the program sees nothing (never more than the team)');
 
 select extensions.is(pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-alignment-v2-beta1')$$)->>'status', 'not_ready',
   'the venture comparison waits until everybody shared with the team');
 select pg_temp.act(4); set local role authenticated; select public.set_assessment_team_share('a6000000-0000-4000-8000-0000000000c4', true); reset role;
 select pg_temp.act(5); set local role authenticated; select public.set_assessment_team_share('a6000000-0000-4000-8000-0000000000c5', true); reset role;
+select extensions.is(jsonb_array_length(pg_temp.call(1, $$select public.get_program_person_venture('a6000000-0000-4000-8000-000000000004','a6000000-0000-4000-8000-0000000000b0')$$)->'answers'), 19,
+  'the leadership reads Anna''s submitted venture answers');
+select extensions.ok(not (pg_temp.call(1, $$select public.get_program_person_venture('a6000000-0000-4000-8000-000000000004','a6000000-0000-4000-8000-0000000000b0')$$)::text like '%M01p%'),
+  'private amounts never reach the program');
 select extensions.is(pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-alignment-v2-beta1')$$)->>'status', 'ready',
   'then the program reads the venture comparison');
 select extensions.ok(not (pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-alignment-v2-beta1')$$)::text like '%M01p%'),

@@ -480,7 +480,7 @@ export default async function AdvisorOrganisationPage({
               </p>
             ) : null}
             {query.teamRemoved === "1" ? <p role="status" className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{tAdvisor("teamProgram.teamRemoved")}</p> : null}
-            <OrgTeamProgramsSection part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={query.programInviteError === "limit" ? "limit" : null} codes={codes} codeError={query.programCodeError === "limit" ? "limit" : null} />
+            <OrgTeamProgramsSection part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} />
           </>
         ) : null}
       </div>

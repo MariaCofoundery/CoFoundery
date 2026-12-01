@@ -302,6 +302,14 @@ export async function getTeamProgramCodeOptions(client: SupabaseClient, code: st
   }));
 }
 
+/** Was ein Code freigibt (Organisation, Liste, Ende) - auch ohne passendes Team, für den Neues-Team-Weg. Gleiche Versuchsbremse wie die Auswahl. */
+export async function getTeamProgramCodeSummary(client: SupabaseClient, code: string): Promise<{ orgName: string; views: ProgramView[]; programEndsAt: string | null } | null> {
+  const { data } = await client.rpc("get_team_program_code_summary", { p_code: code });
+  const row = ((data ?? []) as Record<string, unknown>[])[0];
+  if (!row) return null;
+  return { orgName: row.org_name as string, views: viewsFromDb(row.views), programEndsAt: (row.program_ends_at as string | null) ?? null };
+}
+
 export type ProgramBranding = { slug: string; orgName: string; hasLogo: boolean; accent: string | null; accentB: string | null };
 
 /** Logo und Farben der Organisation hinter einem Code - nur, was ihre oeffentliche Seite ohnehin zeigt. */

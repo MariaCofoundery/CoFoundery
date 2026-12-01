@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
 import { getAdvisorPersonView } from "@/features/advisor/personViewData";
-import { getProgramChecklist, getProgramMeta, getProgramPersonValues, getProgramPersonVenture } from "@/features/advisor/programTeamsData";
+import { getProgramChecklist, getProgramMeta, getProgramPersonBackground, getProgramPersonStrengths, getProgramPersonValues, getProgramPersonVenture } from "@/features/advisor/programTeamsData";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { betaCardBlocks } from "@/features/modules/ventureBeta/cardBlocks";
 import { ProductNavigationOverride } from "@/features/navigation/ProductShell";
@@ -47,11 +47,14 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
     getRequestLocale(),
   ]);
   const has = (view: string) => meta.views.includes(view as never);
-  const [view, workstyle, values, venture] = await Promise.all([
+  // Fähigkeiten und Antrieb über die bestehenden Leser (sie prüfen die Liste); Hintergrund und Stärken über eigene, engere Leser.
+  const [view, workstyle, values, venture, background, strengths] = await Promise.all([
     getAdvisorPersonView(client, userId),
     has("work") ? getProductWorkstyle(client, userId) : Promise.resolve(null),
     has("values") ? getProgramPersonValues(client, userId) : Promise.resolve(null),
     has("venture") ? getProgramPersonVenture(client, userId, meta.teamId) : Promise.resolve(null),
+    has("background") ? getProgramPersonBackground(client, userId) : Promise.resolve(null),
+    has("strengths") ? getProgramPersonStrengths(client, userId) : Promise.resolve(null),
   ]);
   const ventureBlocks = venture
     ? betaCardBlocks(
@@ -94,9 +97,9 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
           {has("strengths") ? (
             <section className={CARD} aria-labelledby="pp-str">
               <h2 id="pp-str" className={H}>{t("person.strengths")}</h2>
-              {view.strengths && view.strengths.length > 0 ? (
+              {strengths && strengths.length > 0 ? (
                 <ul className="mt-3 flex flex-wrap gap-2">
-                  {view.strengths.slice(0, 10).map((s) => <li key={s.statement} className={CHIP}>{s.statement}</li>)}
+                  {strengths.slice(0, 10).map((s, index) => <li key={index} className={CHIP}>{s.label ?? s.statement}</li>)}
                 </ul>
               ) : none}
             </section>
@@ -134,8 +137,8 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
           {has("background") ? (
             <section className={CARD} aria-labelledby="pp-bg">
               <h2 id="pp-bg" className={H}>{t("person.background")}</h2>
-              {view.base && (view.base.locationRegion || view.base.industries.length > 0 || view.base.expertise.length > 0) ? (
-                <p className="mt-3 text-sm leading-6 text-slate-700">{[view.base.locationRegion, view.base.industries.join(", "), view.base.expertise.join(", ")].filter(Boolean).join(" · ")}</p>
+              {background && (background.location_region || background.industries.length > 0 || background.expertise.length > 0) ? (
+                <p className="mt-3 text-sm leading-6 text-slate-700">{[background.location_region, background.industries.join(", "), background.expertise.join(", ")].filter(Boolean).join(" · ")}</p>
               ) : none}
             </section>
           ) : null}

@@ -98,3 +98,30 @@ test("Menü: „Teams“ steht für alle in einer Organisation; welche Teams, en
   assert.ok(sql.length > 0);
   for (const loc of ["de", "en"]) assert.ok(JSON.parse(read(`messages/${loc}/navigation.json`)).advisorTeams, loc);
 });
+
+test("Sicherheitsdurchsicht 01.12.2026: die Funde der Seiten bleiben behoben", () => {
+  // Neues-Team-Weg: auch dort steht die Liste vor der Zustimmung.
+  const code = strip(read("src/app/(product)/programm/code/[code]/page.tsx"));
+  assert.match(code, /getTeamProgramCodeSummary\(supabase, code\)/);
+  assert.equal((code.match(/<ProgramViewsNotice /g) ?? []).length, 2, "bei Auswahl und beim Neues-Team-Weg");
+  // Hintergrund und Stärken nur über die engen Leser (keine Kurzbeschreibung, keine Fremdeinschätzung).
+  const person = strip(read("src/app/(product)/advisor/teams/[programId]/person/[userId]/page.tsx"));
+  assert.match(person, /getProgramPersonBackground\(client, userId\)/);
+  assert.match(person, /getProgramPersonStrengths\(client, userId\)/);
+  assert.doesNotMatch(person, /view\.base|view\.strengths|bio|headline|reflected/);
+  // Ein geschlossenes Team zeigt den Grund, nie "Alle haben zugestimmt" neben "noch zu".
+  const chips = strip(read("src/features/advisor/ProgramTeamChips.tsx"));
+  assert.ok(chips.indexOf("if (!checklist.active)") < chips.indexOf("consentAll"));
+  const c = parseChecklist({ active: false, reason: "solo_unconfirmed", views: [], members: [{ person_id: "a", name: "A", consented: true }], team: {} })!;
+  assert.equal(c.reason, "solo_unconfirmed");
+  // Fehler beim Einrichten (Liste leer, Ende ungültig) kommen an.
+  const org = read("src/app/(product)/advisor/organisation/page.tsx");
+  assert.match(org, /\["limit", "end", "views"\]\.includes\(query\.programCodeError/);
+  assert.match(org, /\["limit", "end", "views"\]\.includes\(query\.programInviteError/);
+  assert.match(read("src/features/advisor/ProgramViewsNotice.tsx"), /aria-label=\{t\("title", \{ org: orgName \}\)\}/);
+  // Texte: keine Gleichsetzung "Das bist du" für eine andere Person, keine Geschlechtsform.
+  for (const loc of ["de", "en"]) {
+    const p = JSON.parse(read(`messages/${loc}/advisor.json`)).programTeams.person;
+    assert.doesNotMatch(`${p.eyebrow} ${p.direction} ${p.venture}`, /Das bist du|This is you|\bsie\b|\bthey\b/, loc);
+  }
+});

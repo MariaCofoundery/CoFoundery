@@ -368,7 +368,7 @@ export async function OrgTeamProgramsSection({
                       </span>
                       <span className="block text-xs text-slate-500">
                         {entry.label ? `${entry.label} · ` : ""}
-                        {t("codeUses", { uses: entry.uses, max: entry.maxUses })} · {t("codeAccounts", { accounts: entry.accounts, max: entry.maxUses * 5 })} · {t("codeExpires", { date: entry.expiresAt.slice(0, 10) })}{entry.programEndsAt ? ` · ${t("codeProgramEndsOn", { date: entry.programEndsAt.slice(0, 10) })}` : ""}{entry.includesTeamReport ? ` · ${t("codeWithTeamReport")}` : ""}
+                        {t("codeUses", { uses: entry.uses, max: entry.maxUses })} · {t("codeAccounts", { accounts: entry.accounts, max: entry.maxUses * 5 })} · {t("codeExpires", { date: entry.expiresAt.slice(0, 10) })}{entry.programEndsAt ? ` · ${t("codeProgramEndsOn", { date: entry.programEndsAt.slice(0, 10) })}` : ""}{entry.views.length > 0 ? ` · ${t("codeViews", { list: entry.views.map((view) => t(`views.items.${view}.title`)).join(", ") })}` : entry.includesTeamReport ? ` · ${t("codeWithTeamReport")}` : ""}
                         {entry.status === "revoked" ? ` · ${t("codeRevoked")}` : entry.status === "expired" ? ` · ${t("codeExpired")}` : ""}
                       </span>
                     </span>

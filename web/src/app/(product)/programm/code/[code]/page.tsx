@@ -5,7 +5,7 @@ import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { createTeamForProgramCodeAction, startTeamProgramByCodeAction } from "@/features/advisor/teamProgramActions";
 import { ProgramBrandHeader } from "@/features/advisor/ProgramBrandHeader";
 import { accentStyles } from "@/features/advisor/programAccent";
-import { getProgramBrandingForCode, getTeamProgramCodeOptions } from "@/features/advisor/teamProgramData";
+import { getProgramBrandingForCode, getTeamProgramCodeOptions, getTeamProgramCodeSummary } from "@/features/advisor/teamProgramData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
@@ -38,6 +38,8 @@ export default async function TeamProgramCodePage({
   if (validFormat) await supabase.rpc("record_team_program_code_arrival", { p_code: code });
   const options = validFormat ? await getTeamProgramCodeOptions(supabase, code) : [];
   const branding = validFormat ? await getProgramBrandingForCode(supabase, code) : null;
+  // Neues-Team-Weg: auch dort steht die Liste VOR der Zustimmung (Sicherheitsdurchsicht 01.12.2026) - das Anlegen startet das Programm.
+  const summary = validFormat && options.length === 0 ? await getTeamProgramCodeSummary(supabase, code) : null;
   const tPage = await getTranslations("advisor.programPage");
   const look = accentStyles(branding?.accent ?? null, branding?.accentB ?? null);
   // Der Kopf der Organisation traegt die Hauptueberschrift; ohne ihn tut es diese Seite.
@@ -60,6 +62,7 @@ export default async function TeamProgramCodePage({
             <p role="alert" className="mt-4 text-sm leading-7 text-slate-700">{t("inviteFailed")}</p>
           ) : null}
           <p className="mt-4 text-sm leading-7 text-slate-700">{t("newTeamIntro")}</p>
+          {summary ? <ProgramViewsNotice className="mt-4" views={summary.views} orgName={summary.orgName} endsAt={summary.programEndsAt} locale={locale} /> : null}
           <form action={createTeamForProgramCodeAction} className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5">
             <input type="hidden" name="code" value={code} />
             <label>

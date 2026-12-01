@@ -96,3 +96,11 @@ export async function getProgramMeta(client: SupabaseClient, programId: string):
     isActive: row.is_active === true,
   };
 }
+
+/** Hintergrund, wie zugestimmt: Ort, Branchen, Fachwissen - ohne Kurzbeschreibung (Sicherheitsdurchsicht 01.12.2026). */
+export const getProgramPersonBackground = async (client: SupabaseClient, personId: string) =>
+  ((await rpcOrNull<{ location_region: string | null; industries: string[]; expertise: string[] }[]>(client, "get_program_person_background", { p_person_id: personId })) ?? [])[0] ?? null;
+
+/** Stärken in eigenen Worten: Bezeichnung und Satz, ohne Fremdeinschätzung. */
+export const getProgramPersonStrengths = (client: SupabaseClient, personId: string) =>
+  rpcOrNull<{ label: string | null; statement: string }[]>(client, "get_program_person_strengths", { p_person_id: personId });

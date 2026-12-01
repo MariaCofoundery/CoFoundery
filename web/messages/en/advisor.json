@@ -1080,7 +1080,7 @@
     "newTeamIntro": "You do not have a team yet. Create one here: you join the program right away and can invite your co-founders afterwards. You can also start on your own for now.",
     "newTeamName": "Team name (optional)",
     "newTeamHint": "The program only becomes visible to the organization once at least two people are in the team and everyone has agreed.",
-    "newTeamCreate": "Create team and join",
+    "newTeamCreate": "Agree, create team and join",
     "newTeamNeedsFounder": "To create a team you need the role “Founder” in your profile. Add it, then come back with your code.",
     "waitingForCofounders": "Waiting for co-founders",
     "waitingText": "Your team is just you so far. It becomes visible to the organization once at least one more person has joined and agreed.",
@@ -1460,15 +1460,15 @@
         },
         "venture": {
           "title": "View of the venture",
-          "hint": "Time, money, decisions, goals, limits – without private amounts"
+          "hint": "The view shared with the team: time, money, decisions, goals, limits – without private amounts"
         },
         "team_compare": {
           "title": "Team comparison",
-          "hint": "How you work together and components, once everyone has shared"
+          "hint": "How you work together and components, with each person’s answers, once everyone has shared. Includes the work style."
         },
         "venture_compare": {
           "title": "Venture comparison",
-          "hint": "Where expectations differ, once everyone has shared"
+          "hint": "Each person’s answers side by side, once everyone has shared"
         },
         "setup": {
           "title": "Founder Setup",
@@ -1476,7 +1476,7 @@
         },
         "financing": {
           "title": "Financing check",
-          "hint": "Checklist and jointly submitted alignments"
+          "hint": "Checklist and jointly submitted alignments, per person"
         },
         "testproject": {
           "title": "Test project",
@@ -1499,8 +1499,9 @@
       "until": "{date}. You can leave at any time; access then ends.",
       "neverLabel": "Never included:",
       "never": "Drafts, research answers and amounts you enter only for yourself.",
-      "gate": "Access opens only once everyone on the team has agreed. A new member closes it again until they have agreed too."
-    }
+      "gate": "Access opens only once everyone on the team has agreed. Until then the program only sees who has agreed. A new member closes it again until they have agreed too."
+    },
+    "codeViews": "sees: {list}"
   },
   "programPage": {
     "title": "Program page",
@@ -3123,22 +3124,23 @@
       "toolFinancingNot": "No joint alignment submitted yet.",
       "toolTestproject": "A test project is running or finished.",
       "toolTestprojectNot": "None yet.",
-      "toolCheckin": "Last review on {date}.",
-      "toolCheckinNot": "No completed review yet.",
-      "toolReady": "Ready, you can read it."
+      "toolCheckin": "Last completed round on {date}.",
+      "toolCheckinNot": "No completed round yet.",
+      "toolReady": "Ready, you can read it.",
+      "nextAllDone": "Everything you ticked has been submitted."
     },
     "person": {
-      "eyebrow": "This is you · {name}",
+      "eyebrow": "Overview · {name}",
       "title": "{name} at a glance",
       "banner": "Shared with the program, visible until {date}. You only see what was submitted. Read only.",
       "back": "← Team {team}",
       "work": "Work style",
       "capability": "Skills",
       "strengths": "Strengths",
-      "direction": "What drives them",
+      "direction": "Drive",
       "values": "Values",
       "background": "Background",
-      "venture": "How they want to build",
+      "venture": "View of the venture",
       "ventureNote": "Their own view of the venture, not an agreement. The comparison with the team is under “Venture comparison”.",
       "ownsLabel": "wants to take responsibility",
       "nothing": "Nothing submitted yet.",
@@ -3178,6 +3180,23 @@
         "na": "not relevant"
       },
       "financingNone": "Nothing ticked off yet."
+    },
+    "reasons": {
+      "waiting_consent": {
+        "title": "Waiting for the team’s agreement",
+        "text": "Access opens only once everyone on the team has agreed. Whoever has agreed is listed below.",
+        "list": "Closed until everyone has agreed"
+      },
+      "solo_unconfirmed": {
+        "title": "Only one person on the team so far",
+        "text": "The team has only one person so far. Access opens once a second person has joined and agreed, or the team confirms it continues alone.",
+        "list": "Only one person so far"
+      },
+      "closed": {
+        "title": "No access at the moment",
+        "text": "Access is closed right now, for example because the team changed. It opens again once all current members have agreed.",
+        "list": "No access at the moment"
+      }
     }
   },
   "programTodo": {

@@ -12,9 +12,10 @@ export async function buildProgramTeamChips(checklist: ProgramChecklist, locale:
   const tViews = await getTranslations("advisor.teamProgram.views");
   const chips: Chip[] = [];
   const date = (iso: string) => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" }).format(new Date(iso));
-  const missing = consentMissing(checklist);
-  if (missing > 0) {
-    chips.push({ key: "consent", text: t("consentMissing", { count: missing }), tone: "wait" });
+  if (!checklist.active) {
+    // Zu: nur der Grund in Worten. "Alle haben zugestimmt" stünde sonst neben "noch zu" (Durchsicht 01.12.2026).
+    const missing = consentMissing(checklist);
+    if (checklist.reason === "waiting_consent" && missing > 0) chips.push({ key: "consent", text: t("consentMissing", { count: missing }), tone: "wait" });
     return { chips, more: 0 };
   }
   chips.push({ key: "consent", text: t("consentAll"), tone: "ok" });

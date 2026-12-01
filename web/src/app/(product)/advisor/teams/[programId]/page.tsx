@@ -54,8 +54,8 @@ export default async function ProgramTeamPage({ params }: { params: Promise<{ pr
 
         {!checklist.active ? (
           <section className="mt-6 rounded-3xl border border-[#e4e2f0] bg-white p-6">
-            <h2 className="text-xl font-semibold text-[#0b1f3a]">{t("overview.waitingTitle")}</h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">{t("overview.waitingText")}</p>
+            <h2 className="text-xl font-semibold text-[#0b1f3a]">{t(`reasons.${checklist.reason ?? "waiting_consent"}.title`)}</h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">{t(`reasons.${checklist.reason ?? "waiting_consent"}.text`)}</p>
             <ul className="mt-4 grid gap-2">
               {checklist.members.map((m, index) => (
                 <li key={m.personId ?? `x${index}`} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm">
@@ -106,7 +106,11 @@ export default async function ProgramTeamPage({ params }: { params: Promise<{ pr
               <div className="rounded-3xl bg-[#14152b] p-5 text-white">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#c9bbf7]">{t("overview.nextTitle")}</p>
                 <p className="mt-2 text-base font-semibold leading-snug">
-                  {missingNames.length === 0 ? t("overview.nextNone") : t("overview.nextSome", { names: missingNames.join(", ") })}
+                  {missingNames.length > 0
+                    ? t("overview.nextSome", { names: missingNames.join(", ") })
+                    : tm.setup === false
+                      ? t("overview.nextNone")
+                      : t("overview.nextAllDone")}
                 </p>
               </div>
               <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-violet-700">{t("overview.forTeam")}</p>

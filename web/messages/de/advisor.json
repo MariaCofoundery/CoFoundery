@@ -1080,7 +1080,7 @@
     "newTeamIntro": "Du hast noch kein Team. Leg hier eins an: Du trittst dem Programm gleich bei und kannst danach deine Mitgründer:innen einladen. Du kannst auch erst einmal allein starten.",
     "newTeamName": "Name des Teams (optional)",
     "newTeamHint": "Das Programm ist für die Organisation erst sichtbar, wenn mindestens zwei Personen im Team sind und alle zugestimmt haben.",
-    "newTeamCreate": "Team anlegen und beitreten",
+    "newTeamCreate": "Zustimmen, Team anlegen und beitreten",
     "newTeamNeedsFounder": "Um ein Team anzulegen, brauchst du in deinem Profil die Rolle „Founder“. Ergänze sie und komme dann über deinen Code zurück.",
     "waitingForCofounders": "Wartet auf Mitgründer:innen",
     "waitingText": "Dein Team besteht bisher nur aus dir. Für die Organisation sichtbar wird es, sobald mindestens eine zweite Person dabei ist und zugestimmt hat.",
@@ -1460,15 +1460,15 @@
         },
         "venture": {
           "title": "Sicht aufs Vorhaben",
-          "hint": "Zeit, Geld, Entscheiden, Ziele, Grenzen – ohne private Beträge"
+          "hint": "Die mit dem Team geteilte Sicht: Zeit, Geld, Entscheiden, Ziele, Grenzen – ohne private Beträge"
         },
         "team_compare": {
           "title": "Teamvergleich",
-          "hint": "Zusammenspiel und Komponenten, sobald alle geteilt haben"
+          "hint": "Zusammenspiel und Komponenten mit den Antworten je Person, sobald alle geteilt haben. Bringt die Arbeitsweise mit."
         },
         "venture_compare": {
           "title": "Vorhaben-Vergleich",
-          "hint": "Wo die Erwartungen auseinandergehen, sobald alle geteilt haben"
+          "hint": "Die Antworten je Person nebeneinander, sobald alle geteilt haben"
         },
         "setup": {
           "title": "Founder Setup",
@@ -1476,7 +1476,7 @@
         },
         "financing": {
           "title": "Finanzierungs-Check",
-          "hint": "Checkliste und gemeinsam abgegebene Abgleiche"
+          "hint": "Checkliste und gemeinsam abgegebene Abgleiche, je Person"
         },
         "testproject": {
           "title": "Testprojekt",
@@ -1499,8 +1499,9 @@
       "until": "{date}. Du kannst jederzeit austreten, dann endet der Zugang.",
       "neverLabel": "Nie dabei:",
       "never": "Entwürfe, Antworten aus der Forschung und Beträge, die du nur für dich einträgst.",
-      "gate": "Der Zugang öffnet sich erst, wenn alle im Team zugestimmt haben. Ein neues Mitglied schließt ihn wieder, bis es ebenfalls zugestimmt hat."
-    }
+      "gate": "Der Zugang öffnet sich erst, wenn alle im Team zugestimmt haben. Bis dahin sieht das Programm nur, wer schon zugestimmt hat. Ein neues Mitglied schließt den Zugang wieder, bis es ebenfalls zugestimmt hat."
+    },
+    "codeViews": "sieht: {list}"
   },
   "programPage": {
     "title": "Programmseite",
@@ -3123,22 +3124,23 @@
       "toolFinancingNot": "Noch kein gemeinsamer Abgleich abgegeben.",
       "toolTestproject": "Ein Testprojekt läuft oder ist abgeschlossen.",
       "toolTestprojectNot": "Noch keins.",
-      "toolCheckin": "Letzter Rückblick am {date}.",
-      "toolCheckinNot": "Noch kein abgeschlossener Rückblick.",
-      "toolReady": "Bereit, ihr könnt ihn lesen."
+      "toolCheckin": "Letzte abgeschlossene Runde am {date}.",
+      "toolCheckinNot": "Noch keine abgeschlossene Runde.",
+      "toolReady": "Bereit, ihr könnt ihn lesen.",
+      "nextAllDone": "Alles, was ihr angekreuzt habt, ist abgegeben."
     },
     "person": {
-      "eyebrow": "Das bist du · {name}",
+      "eyebrow": "Übersicht · {name}",
       "title": "{name} auf einen Blick",
       "banner": "Mit dem Programm geteilt, sichtbar bis {date}. Ihr seht nur, was abgegeben wurde. Nur lesen.",
       "back": "← Team {team}",
       "work": "Arbeitsweise",
       "capability": "Fähigkeiten",
       "strengths": "Stärken",
-      "direction": "Was sie antreibt",
+      "direction": "Antrieb",
       "values": "Werte",
       "background": "Hintergrund",
-      "venture": "So will sie gründen",
+      "venture": "Sicht aufs Vorhaben",
       "ventureNote": "Die eigene Sicht auf das Vorhaben, keine Vereinbarung. Der Vergleich mit dem Team steht unter „Vorhaben-Vergleich“.",
       "ownsLabel": "will verantworten",
       "nothing": "Noch nichts abgegeben.",
@@ -3178,6 +3180,23 @@
         "na": "nicht relevant"
       },
       "financingNone": "Noch nichts abgehakt."
+    },
+    "reasons": {
+      "waiting_consent": {
+        "title": "Wartet auf die Zustimmung des Teams",
+        "text": "Der Zugang öffnet sich erst, wenn alle im Team zugestimmt haben. Wer schon zugestimmt hat, steht unten.",
+        "list": "Noch zu, bis alle zugestimmt haben"
+      },
+      "solo_unconfirmed": {
+        "title": "Noch allein im Team",
+        "text": "Das Team hat bisher nur eine Person. Der Zugang öffnet sich, sobald eine zweite Person dazugekommen ist und zugestimmt hat oder das Team bestätigt, dass es allein weitermacht.",
+        "list": "Noch allein im Team"
+      },
+      "closed": {
+        "title": "Zurzeit kein Zugang",
+        "text": "Der Zugang ist gerade zu, etwa weil sich das Team verändert hat. Er öffnet sich wieder, wenn alle aktuellen Mitglieder zugestimmt haben.",
+        "list": "Zurzeit kein Zugang"
+      }
     }
   },
   "programTodo": {

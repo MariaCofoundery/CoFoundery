@@ -71,5 +71,8 @@ Die Teilnehmenden sehen „Für euer Programm noch zu tun“: welche Schritte no
 - [ ] Englisch im Browser ansehen.
 
 ### 6. Prüfen
-- [ ] Durchgang im Browser mit einem Beispiel-Accelerator und einem Beispielteam, auf beiden Seiten.
-- [ ] Ein Test mit dem echten Accelerator.
+- [x] Sicherheitsdurchsicht (01.12.2026, Opus): zwei unabhängige Prüfungen (Datenbank, Seiten). Behoben in Migration 20270530120000 und den Seiten; jeder Fund hat einen Rückfall-Test (`supabase/tests/program_views_hardening.sql`, 16 Prüfungen):
+  - ehemalige Mitglieder in Finanzierung/Check-in, Wiedereintritt mit alter Zustimmung, ungeteilte Vorhaben-Sicht, Coaches einer gesperrten Organisation, fremde Freigaben im Zugangszustand, Checkliste nach Programmende, Testprojekte aus anderem Zusammenhang, Hintergrund/Stärken weiter als zugesagt, Teamvergleich ohne Arbeitsweise, Neues-Team-Weg ohne Liste, stumme Fehlermeldung beim Einrichten, Protokoll mit Textfassung, Texte ("Das bist du", "sie").
+- [ ] Englisch im Browser ansehen.
+- [ ] Rechtliche Prüfung der Zustimmungstexte (Maria).
+- [ ] Durchgang mit dem echten Accelerator.

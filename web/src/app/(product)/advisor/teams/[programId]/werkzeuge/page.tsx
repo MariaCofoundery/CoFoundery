@@ -79,13 +79,13 @@ export default async function ProgramToolsPage({ params }: { params: Promise<{ p
                         <p className="text-xs text-slate-500">{fmt(alignment.started_at)}</p>
                         <table className="mt-1 w-full min-w-[420px] border-collapse text-sm">
                           <thead>
-                            <tr className="border-b border-slate-200"><th scope="col" className="py-2 pr-3 text-left font-semibold text-slate-700">&nbsp;</th>{alignment.people.map((p) => <th key={p.name} scope="col" className="px-2 py-2 text-left font-semibold text-slate-700">{p.name}</th>)}</tr>
+                            <tr className="border-b border-slate-200"><th scope="col" className="py-2 pr-3 text-left font-semibold text-slate-700">&nbsp;</th>{alignment.people.map((p, index) => <th key={index} scope="col" className="px-2 py-2 text-left font-semibold text-slate-700">{p.name}</th>)}</tr>
                           </thead>
                           <tbody>
                             {Object.keys(questions).filter((q) => alignment.people.some((p) => p.answers[q])).map((q) => (
                               <tr key={q} className="border-b border-slate-100 align-top">
                                 <td className="py-2 pr-3 text-slate-800">{questions[q]?.title ?? q}</td>
-                                {alignment.people.map((p) => <td key={p.name} className="px-2 py-2 text-slate-700">{questions[q]?.[p.answers[q] ?? ""] ?? (p.answers[q] === "unsure" ? "?" : "—")}</td>)}
+                                {alignment.people.map((p, index) => <td key={index} className="px-2 py-2 text-slate-700">{questions[q]?.[p.answers[q] ?? ""] ?? (p.answers[q] === "unsure" ? "?" : "—")}</td>)}
                               </tr>
                             ))}
                           </tbody>
@@ -137,8 +137,8 @@ export default async function ProgramToolsPage({ params }: { params: Promise<{ p
                       <div key={phase.phase} className="mt-3">
                         <p className="text-sm font-semibold text-slate-800">{phase.phase === "closing" ? t("tools.phaseClosing") : t("tools.phaseInterim")}</p>
                         <ul className="mt-1 grid gap-1 text-sm text-slate-700">
-                          {phase.people.map((p) => (
-                            <li key={p.name}>
+                          {phase.people.map((p, index) => (
+                            <li key={index}>
                               <b>{p.name}</b>{p.outcome ? `: ${t(`tools.outcome.${p.outcome}`)}` : ""}
                               {p.answers.length > 0 ? (
                                 <ul className="ml-4 mt-0.5 list-disc text-slate-600">{p.answers.map((a, i) => <li key={i}><span className="text-slate-500">{a.q}</span> {a.a}</li>)}</ul>

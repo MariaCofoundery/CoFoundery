@@ -84,7 +84,7 @@ export async function createTeamProgramInviteAction(formData: FormData) {
     p_views: views,
   });
   revalidatePath("/advisor/organisation");
-  if (error) redirect(orgEnrollTab(orgId, error.code === "53400" ? "&programInviteError=limit" : error.code === "22023" ? "&programInviteError=end" : "&orgError=org_forbidden"));
+  if (error) redirect(orgEnrollTab(orgId, error.code === "53400" ? "&programInviteError=limit" : error.code === "22023" ? (/program_view/.test(error.message ?? "") ? "&programInviteError=views" : "&programInviteError=end") : "&orgError=org_forbidden"));
 
   let mailed = "";
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -364,7 +364,7 @@ export async function createTeamProgramCodeAction(formData: FormData) {
     p_views: views,
   });
   revalidatePath("/advisor/organisation");
-  redirect(orgEnrollTab(orgId, error ? (error.code === "53400" ? "&programCodeError=limit" : error.code === "22023" ? "&programCodeError=end" : "&orgError=org_forbidden") : ""));
+  redirect(orgEnrollTab(orgId, error ? (error.code === "53400" ? "&programCodeError=limit" : error.code === "22023" ? (/program_view/.test(error.message ?? "") ? "&programCodeError=views" : "&programCodeError=end") : "&orgError=org_forbidden") : ""));
 }
 
 export async function revokeTeamProgramCodeAction(formData: FormData) {

@@ -22,13 +22,18 @@ export async function ProgramViewsNotice({
 }) {
   const t = await getTranslations("advisor.teamProgram.viewsNotice");
   const tv = await getTranslations("advisor.teamProgram.views");
+  if (views.length === 0) {
+    // Ältere Programme ohne eigene Auswahl und ohne Teambericht/Setup: der bisherige Text (sie öffnen nur die Programmdaten).
+    const tOld = await getTranslations("advisor.teamProgram");
+    return <p className={`rounded-2xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600 ${className}`}>{tOld("meaningWithoutSetup")}</p>;
+  }
   const person = PERSON_VIEWS.filter((view) => views.includes(view));
   const team = TEAM_VIEWS.filter((view) => views.includes(view));
   const date = endsAt
     ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(endsAt))
     : null;
   return (
-    <section aria-label={t("title")} className={`grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 ${className}`} data-program-views-notice>
+    <section aria-label={t("title", { org: orgName })} className={`grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 ${className}`} data-program-views-notice>
       <h3 className="text-base font-semibold text-slate-950">{t("title", { org: orgName })}</h3>
       {person.length > 0 ? (
         <div>
