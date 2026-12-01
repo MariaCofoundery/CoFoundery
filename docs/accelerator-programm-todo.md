@@ -37,13 +37,13 @@ Die Teilnehmenden sehen „Für euer Programm noch zu tun“: welche Schritte no
 - [x] Ankreuzliste speichern: an Code, Einladung und laufendem Programm. Alte Programme behalten, was sie heute haben. (Migration 20270525120000)
 - [x] Zustimmung pro Person mit genau dieser Liste und Textfassung ins Zustimmungsprotokoll schreiben.
 - [x] Leserechte für Arbeitsweise, Fähigkeiten, Stärken, Antrieb und Hintergrund (zweiter Weg in die bestehenden Lesefunktionen).
-- [ ] Leserechte für Werte und Sicht aufs Vorhaben (brauchen eigene Lesefunktionen).
+- [x] Leserechte für Werte und Sicht aufs Vorhaben (eigene Lesefunktionen, Migration 20270526120000), Vorhaben-Vergleich für Programme.
 - [x] Teamvergleich für Programme repariert: Er wird ohne zusätzliches Teilen an den Coach bereit, wenn Arbeitsweise und Teamvergleich auf der Liste stehen.
 - [x] Stand je Person für die Checkliste (`get_program_team_checklist`): erledigt oder offen, ohne Inhalte. Vor der Zustimmung aller werden nur Personen genannt, die schon zugestimmt haben.
-- [ ] Stand fürs Team in der Checkliste: Vorhaben-Vergleich, Finanzierungs-Check, Check-in, Testprojekt.
-- [ ] Werkzeuge des Teams lesbar machen: Founder Setup (gibt es schon), Finanzierungs-Check, Check-in und Testprojekt (je Paar).
+- [x] Stand fürs Team in der Checkliste: Vorhaben-Vergleich, Finanzierungs-Check, Check-in, Testprojekt.
+- [x] Werkzeuge des Teams lesbar: Founder Setup (gab es schon), Finanzierungs-Check, Check-in (zusammengefasst, ohne Einzelantworten und Rückblick), Testprojekt je Paar. Nur Abgeschlossenes.
 - [x] Datenbanktests für Schritt 1a (`supabase/tests/program_views.sql`, 22 Prüfungen): ohne Zustimmung aller nichts, nur angekreuzte Bereiche, fremde Organisation nichts, nicht zugeordnete Mitglieder nichts, neues Mitglied schließt wieder, nach Programmende nichts, alter Bericht nie.
-- [ ] Datenbanktests für Werte, Vorhaben und Werkzeuge.
+- [x] Datenbanktests für Werte, Vorhaben und Werkzeuge (`supabase/tests/program_views_tools.sql`, 19 Prüfungen).
 
 ### 2. Einrichten (Accelerator)
 - [ ] Ankreuzliste im Formular für Code und Einladung, alles vorbelegt und einzeln abwählbar.
