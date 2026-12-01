@@ -1431,6 +1431,7 @@
     "views": {
       "legend": "What you want to see of the teams",
       "hint": "The founders see exactly this list when they join and agree to it. You only see what someone has submitted, never drafts and never research answers.",
+      "purpose": "These insights are meant for working with teams that are already in the program, for example in coaching and team development. They are not meant for decisions about admission or funding, and using them that way can be legally sensitive (data protection, profiling). Teams are told the same when they join. How you use the insights is your program's responsibility.",
       "personTitle": "Per person",
       "teamTitle": "For the team",
       "items": {
@@ -1499,6 +1500,8 @@
       "until": "{date}. You can leave at any time; access then ends.",
       "neverLabel": "Never included:",
       "never": "Drafts, research answers and amounts you enter only for yourself.",
+      "purposeLabel": "What for:",
+      "purpose": "So that {org} can work with you in the program, for example in coaching and team development. These insights are not meant for decisions about admitting or funding you.",
       "gate": "Access opens only once everyone on the team has agreed. Until then the program only sees who has agreed. A new member closes it again until they have agreed too."
     },
     "codeViews": "sees: {list}"

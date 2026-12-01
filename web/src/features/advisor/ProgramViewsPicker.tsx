@@ -15,6 +15,8 @@ export async function ProgramViewsPicker({ idPrefix }: { idPrefix: string }) {
     <fieldset className="grid gap-3">
       <legend className="text-sm font-semibold text-slate-900">{t("legend")}</legend>
       <p className="text-xs leading-5 text-slate-500">{t("hint")}</p>
+      {/* Zweck (01.12.2026, Report 4): nicht fuer Aufnahme oder Foerderung; die Teams lesen dasselbe in ProgramViewsNotice. */}
+      <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900" data-program-views-purpose>{t("purpose")}</p>
       {groups.map((group) => (
         <div key={group.id} className="grid gap-1.5">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-700">{group.title}</p>

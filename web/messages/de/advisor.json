@@ -1431,6 +1431,7 @@
     "views": {
       "legend": "Was ihr von den Teams sehen wollt",
       "hint": "Genau diese Liste sehen die Gründerinnen und Gründer beim Beitritt und stimmen ihr zu. Ihr seht nur, was jemand abgegeben hat, nie Entwürfe und nie Forschungsantworten.",
+      "purpose": "Die Einblicke sind für die Arbeit mit Teams gedacht, die schon im Programm sind, etwa im Coaching und bei der Teamentwicklung. Für Entscheidungen über Aufnahme oder Förderung sind sie nicht gedacht, und das kann rechtlich heikel sein (Datenschutz, Profilbildung). Auch die Teams lesen beim Beitritt, dass die Einblicke dafür nicht gedacht sind. Wie ihr die Einblicke nutzt, verantwortet euer Programm.",
       "personTitle": "Je Person",
       "teamTitle": "Fürs Team",
       "items": {
@@ -1499,6 +1500,8 @@
       "until": "{date}. Du kannst jederzeit austreten, dann endet der Zugang.",
       "neverLabel": "Nie dabei:",
       "never": "Entwürfe, Antworten aus der Forschung und Beträge, die du nur für dich einträgst.",
+      "purposeLabel": "Wofür:",
+      "purpose": "Damit {org} im Programm mit euch arbeiten kann, etwa im Coaching und bei der Teamentwicklung. Für Entscheidungen über eure Aufnahme oder Förderung sind diese Einblicke nicht gedacht.",
       "gate": "Der Zugang öffnet sich erst, wenn alle im Team zugestimmt haben. Bis dahin sieht das Programm nur, wer schon zugestimmt hat. Ein neues Mitglied schließt den Zugang wieder, bis es ebenfalls zugestimmt hat."
     },
     "codeViews": "sieht: {list}"
