@@ -1,3 +1,4 @@
+import { ProgramViewsPicker } from "@/features/advisor/ProgramViewsPicker";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getPresentationLocale } from "@/i18n/presentationLocale";
@@ -285,19 +286,13 @@ export async function OrgTeamProgramsSection({
                 <input type="date" name="programEnd" required min={endBounds.min} max={endBounds.max} defaultValue={endBounds.default} className={INPUT} />
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
               </label>
-              {/* Die Entscheidung des Programms, keine Einwilligung der Gruender: Der Zustimmungstext nennt den Teambericht dann
-                  ausdruecklich. Ohne Haken bleibt der Teambericht eine getrennte Team-Review. */}
-              <label className="flex items-start gap-3">
-                <input type="checkbox" name="includesTeamReport" defaultChecked className="mt-1 h-4 w-4" />
-                <span>
-                  <span className={LABEL}>{t("includesTeamReport")}</span>
-                  <span className="mt-0.5 block text-xs leading-5 text-slate-500">{t("includesTeamReportHint")}</span>
-                </span>
-              </label>
+              {/* Was das Programm sehen will: genau diese Liste sehen die Teams beim Beitritt und stimmen ihr zu (Accelerator-Programm, 01.12.2026). */}
+              <ProgramViewsPicker idPrefix="invite-views" />
               <SubmitButton label={t("inviteCreate")} pendingLabel="…" className={PRIMARY} />
             </form>
             {inviteError === "limit" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("inviteLimit")}</p> : null}
             {inviteError === "end" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeEndInvalid")}</p> : null}
+            {inviteError === "views" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("viewsEmpty")}</p> : null}
             {mailState ? (
               <p role="status" className="mt-3 text-sm text-slate-700">
                 {mailState === "sent" ? t("inviteMailSent") : mailState === "invalid" ? t("inviteMailInvalid") : t("inviteMailFailed")}
@@ -357,19 +352,12 @@ export async function OrgTeamProgramsSection({
                 <input type="date" name="programEnd" required min={endBounds.min} max={endBounds.max} defaultValue={endBounds.default} className={INPUT} />
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
               </label>
-              {/* Die Entscheidung des Programms, keine Einwilligung der Gruender: Der Zustimmungstext nennt den Teambericht dann
-                  ausdruecklich. Ohne Haken bleibt der Teambericht eine getrennte Team-Review. */}
-              <label className="flex items-start gap-3">
-                <input type="checkbox" name="includesTeamReport" defaultChecked className="mt-1 h-4 w-4" />
-                <span>
-                  <span className={LABEL}>{t("includesTeamReport")}</span>
-                  <span className="mt-0.5 block text-xs leading-5 text-slate-500">{t("includesTeamReportHint")}</span>
-                </span>
-              </label>
+              <ProgramViewsPicker idPrefix="code-views" />
               <SubmitButton label={t("codeCreate")} pendingLabel="…" className={PRIMARY} />
             </form>
             {codeError === "limit" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeLimit")}</p> : null}
             {codeError === "end" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeEndInvalid")}</p> : null}
+            {codeError === "views" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("viewsEmpty")}</p> : null}
             {codes.length > 0 ? (
               <ul className="mt-5 divide-y divide-slate-100 border-t border-slate-100">
                 {codes.map((entry) => (

@@ -1,3 +1,5 @@
+import { ProgramViewsNotice } from "@/features/advisor/ProgramViewsNotice";
+import { legacyViews } from "@/features/advisor/programViews";
 import { AiTipCards } from "@/features/aiStart/AiTipCards";
 import Link from "next/link";
 import { berlinToday } from "@/lib/berlinTime";
@@ -198,12 +200,8 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
                   <SubmitButton label={program.soloConfirmed ? t("soloUndo") : t("soloTeamConfirm")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800" />
                 </form>
               ) : null}
-              <p className="mt-3 text-xs leading-6 text-slate-600">{program.includesTeamReport ? (program.includesSetup ? t("meaningWithReport") : t("meaningReportOnly")) : program.includesSetup ? t("meaning") : t("meaningWithoutSetup")}</p>
-              {program.accessEndsAt ? (
-                <p className="mt-1 text-sm font-medium text-slate-800">
-                  {t("accessEndsOn", { date: new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(program.accessEndsAt)) })}
-                </p>
-              ) : null}
+              {/* Dieselbe Liste wie beim Beitritt (Accelerator-Programm, 01.12.2026). Ältere Programme ohne eigene Auswahl: was die zwei alten Schalter öffneten. */}
+              <ProgramViewsNotice className="mt-3" views={program.views.length > 0 ? program.views : legacyViews(program.includesTeamReport, program.includesSetup)} orgName={program.orgName} endsAt={program.accessEndsAt} locale={locale} />
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 {program.iApproved ? (
                   <span className="text-sm font-semibold text-emerald-800">{t("iApproved")}</span>

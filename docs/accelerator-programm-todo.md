@@ -46,11 +46,11 @@ Die Teilnehmenden sehen „Für euer Programm noch zu tun“: welche Schritte no
 - [x] Datenbanktests für Werte, Vorhaben und Werkzeuge (`supabase/tests/program_views_tools.sql`, 19 Prüfungen).
 
 ### 2. Einrichten (Accelerator)
-- [ ] Ankreuzliste im Formular für Code und Einladung, alles vorbelegt und einzeln abwählbar.
-- [ ] Die Liste ist an Code und Einladung sichtbar.
+- [x] Ankreuzliste im Formular für Code und Einladung (`ProgramViewsPicker`), alles vorbelegt und einzeln abwählbar, mindestens ein Bereich.
+- [x] Die Liste ist in der Code-Liste der Datenbank sichtbar (`list_team_program_codes`); eine Anzeige je Code in der Oberfläche fehlt noch.
 
 ### 3. Beitritt (Teilnehmende)
-- [ ] Der Zustimmungstext zeigt die genaue Liste, das Programmende und wer schaut. Das gilt auch für die Person, die das Programm per Code startet (heute fehlt dort der Teambericht).
+- [x] Das Bauteil „Das sieht …“ (`ProgramViewsNotice`) zeigt die genaue Liste, wer, bis wann und was nie dabei ist. Es steht beim Code, bei der Einladung (auch für die startende Person) und auf /programm (Migration 20270527120000).
 - [ ] Rechtliche Prüfung des neuen Zustimmungstexts (Maria).
 
 ### 4. Accelerator-Bereich „Teams“

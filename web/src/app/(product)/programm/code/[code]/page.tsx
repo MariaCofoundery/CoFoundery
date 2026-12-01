@@ -1,5 +1,6 @@
+import { ProgramViewsNotice } from "@/features/advisor/ProgramViewsNotice";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { createTeamForProgramCodeAction, startTeamProgramByCodeAction } from "@/features/advisor/teamProgramActions";
 import { ProgramBrandHeader } from "@/features/advisor/ProgramBrandHeader";
@@ -22,6 +23,7 @@ export default async function TeamProgramCodePage({
 }) {
   const { code } = await params;
   const t = await getTranslations("advisor.teamProgram");
+  const locale = await getLocale();
   const {
     data: { user },
   } = await getRequestUser();
@@ -73,7 +75,8 @@ export default async function TeamProgramCodePage({
           <Heading className="text-2xl font-semibold tracking-tight text-slate-950">{t("inviteTitle", { org: options[0].orgName })}</Heading>
           <p className="mt-2 text-sm leading-7 text-slate-600">{t("inviteText")}</p>
           {failed ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("inviteFailed")}</p> : null}
-          <p className="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">{t("meaning")}</p>
+          {/* Die genaue Liste VOR der Zustimmung - auch für die Person, die das Programm per Code startet (Accelerator-Programm, 01.12.2026). */}
+          <ProgramViewsNotice className="mt-4" views={options[0].views} orgName={options[0].orgName} endsAt={options[0].programEndsAt} locale={locale} />
           <ul className="mt-5 grid gap-3">
             {options.map((option) => (
               <li key={option.teamId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">

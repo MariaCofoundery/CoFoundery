@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createHash } from "crypto";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ProgramViewsNotice } from "@/features/advisor/ProgramViewsNotice";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { startTeamProgramAction } from "@/features/advisor/teamProgramActions";
 import { getTeamProgramInviteOptions } from "@/features/advisor/teamProgramData";
@@ -21,6 +22,7 @@ export default async function TeamProgramInvitePage({
 }) {
   const { token } = await params;
   const t = await getTranslations("advisor.teamProgram");
+  const locale = await getLocale();
   const {
     data: { user },
   } = await getRequestUser();
@@ -44,7 +46,7 @@ export default async function TeamProgramInvitePage({
           <h1 className="text-2xl font-semibold tracking-tight text-slate-950">{t("inviteTitle", { org: options[0].orgName })}</h1>
           <p className="mt-2 text-sm leading-7 text-slate-600">{t("inviteText")}</p>
           {failed ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("inviteFailed")}</p> : null}
-          <p className="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">{t("meaning")}</p>
+          <ProgramViewsNotice className="mt-4" views={options[0].views} orgName={options[0].orgName} endsAt={options[0].programEndsAt} locale={locale} />
           <ul className="mt-5 grid gap-3">
             {options.map((option) => (
               <li key={option.teamId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">

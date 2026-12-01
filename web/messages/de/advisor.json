@@ -1427,7 +1427,80 @@
     "includesTeamReport": "Der Teambericht gehört zur Teilnahme",
     "includesTeamReportHint": "Die Teams sehen das vorher ausdrücklich im Zustimmungstext. Wer nicht zustimmt, ist nicht dabei. Ohne Haken bleibt der Teambericht eine eigene Team-Review.",
     "codeWithTeamReport": "mit Teambericht",
-    "accessReportOpen": "Teambericht öffnen"
+    "accessReportOpen": "Teambericht öffnen",
+    "views": {
+      "legend": "Was ihr von den Teams sehen wollt",
+      "hint": "Genau diese Liste sehen die Gründerinnen und Gründer beim Beitritt und stimmen ihr zu. Ihr seht nur, was jemand abgegeben hat, nie Entwürfe und nie Forschungsantworten.",
+      "personTitle": "Je Person",
+      "teamTitle": "Fürs Team",
+      "items": {
+        "work": {
+          "title": "Arbeitsweise mit Auswertung",
+          "hint": "29 Situationen, sechs Bereiche, beschreibend"
+        },
+        "capability": {
+          "title": "Fähigkeiten",
+          "hint": "Erfahrung und was jemand verantworten möchte"
+        },
+        "strengths": {
+          "title": "Stärken",
+          "hint": "In eigenen Worten"
+        },
+        "direction": {
+          "title": "Antrieb",
+          "hint": "Was jemanden immer wieder anzieht"
+        },
+        "values": {
+          "title": "Werte",
+          "hint": "Drei bis fünf, in eigener Reihenfolge"
+        },
+        "background": {
+          "title": "Hintergrund",
+          "hint": "Ort, Branchen, Fachwissen"
+        },
+        "venture": {
+          "title": "Sicht aufs Vorhaben",
+          "hint": "Zeit, Geld, Entscheiden, Ziele, Grenzen – ohne private Beträge"
+        },
+        "team_compare": {
+          "title": "Teamvergleich",
+          "hint": "Zusammenspiel und Komponenten, sobald alle geteilt haben"
+        },
+        "venture_compare": {
+          "title": "Vorhaben-Vergleich",
+          "hint": "Wo die Erwartungen auseinandergehen, sobald alle geteilt haben"
+        },
+        "setup": {
+          "title": "Founder Setup",
+          "hint": "Nur, was alle bestätigt haben"
+        },
+        "financing": {
+          "title": "Finanzierungs-Check",
+          "hint": "Checkliste und gemeinsam abgegebene Abgleiche"
+        },
+        "testproject": {
+          "title": "Testprojekt",
+          "hint": "Je Paar, Ergebnis erst, wenn beide abgegeben haben"
+        },
+        "checkin": {
+          "title": "Check-in",
+          "hint": "Abgeschlossene Runden, zusammengezählt, ohne Einzelantworten"
+        }
+      }
+    },
+    "viewsEmpty": "Wählt mindestens einen Bereich aus, den ihr sehen wollt.",
+    "viewsNotice": {
+      "title": "Das sieht {org}",
+      "person": "Je Person",
+      "team": "Fürs Team",
+      "whoLabel": "Wer:",
+      "who": "Die Programmleitung von {org} und die Coaches, die eurem Team zugeordnet sind. Sie lesen nur und ändern nichts.",
+      "untilLabel": "Bis:",
+      "until": "{date}. Du kannst jederzeit austreten, dann endet der Zugang.",
+      "neverLabel": "Nie dabei:",
+      "never": "Entwürfe, Antworten aus der Forschung und Beträge, die du nur für dich einträgst.",
+      "gate": "Der Zugang öffnet sich erst, wenn alle im Team zugestimmt haben. Ein neues Mitglied schließt ihn wieder, bis es ebenfalls zugestimmt hat."
+    }
   },
   "programPage": {
     "title": "Programmseite",

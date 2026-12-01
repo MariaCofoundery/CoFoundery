@@ -1427,7 +1427,80 @@
     "includesTeamReport": "The team report is part of taking part",
     "includesTeamReportHint": "Teams see this explicitly in the consent text beforehand. Anyone who does not agree is not part of it. Without the tick, the team report stays a separate team review.",
     "codeWithTeamReport": "with team report",
-    "accessReportOpen": "Open team report"
+    "accessReportOpen": "Open team report",
+    "views": {
+      "legend": "What you want to see of the teams",
+      "hint": "The founders see exactly this list when they join and agree to it. You only see what someone has submitted, never drafts and never research answers.",
+      "personTitle": "Per person",
+      "teamTitle": "For the team",
+      "items": {
+        "work": {
+          "title": "Work style with evaluation",
+          "hint": "29 situations, six areas, descriptive"
+        },
+        "capability": {
+          "title": "Skills",
+          "hint": "Experience and what someone wants to take responsibility for"
+        },
+        "strengths": {
+          "title": "Strengths",
+          "hint": "In their own words"
+        },
+        "direction": {
+          "title": "Drive",
+          "hint": "What keeps pulling someone in"
+        },
+        "values": {
+          "title": "Values",
+          "hint": "Three to five, in their own order"
+        },
+        "background": {
+          "title": "Background",
+          "hint": "Place, industries, expertise"
+        },
+        "venture": {
+          "title": "View of the venture",
+          "hint": "Time, money, decisions, goals, limits – without private amounts"
+        },
+        "team_compare": {
+          "title": "Team comparison",
+          "hint": "How you work together and components, once everyone has shared"
+        },
+        "venture_compare": {
+          "title": "Venture comparison",
+          "hint": "Where expectations differ, once everyone has shared"
+        },
+        "setup": {
+          "title": "Founder Setup",
+          "hint": "Only what everyone has confirmed"
+        },
+        "financing": {
+          "title": "Financing check",
+          "hint": "Checklist and jointly submitted alignments"
+        },
+        "testproject": {
+          "title": "Test project",
+          "hint": "Per pair, results only once both have submitted"
+        },
+        "checkin": {
+          "title": "Check-in",
+          "hint": "Completed rounds, counted, without individual answers"
+        }
+      }
+    },
+    "viewsEmpty": "Choose at least one area you want to see.",
+    "viewsNotice": {
+      "title": "What {org} sees",
+      "person": "Per person",
+      "team": "For the team",
+      "whoLabel": "Who:",
+      "who": "The program leadership of {org} and the coaches assigned to your team. They only read and change nothing.",
+      "untilLabel": "Until:",
+      "until": "{date}. You can leave at any time; access then ends.",
+      "neverLabel": "Never included:",
+      "never": "Drafts, research answers and amounts you enter only for yourself.",
+      "gate": "Access opens only once everyone on the team has agreed. A new member closes it again until they have agreed too."
+    }
   },
   "programPage": {
     "title": "Program page",

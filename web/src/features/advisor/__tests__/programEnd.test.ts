@@ -29,10 +29,12 @@ test("Code erzeugen: Programmende ist Pflichtfeld, vorbelegt, und ohne gültiges
 });
 
 test("Gründer sehen das Programmende beim Zustimmen, in Berliner Zeit", () => {
+  // Seit 01.12.2026 zeigt das Bauteil "Das sieht das Programm" das Ende, auf der Programmseite und beim Beitritt (Code, Einladung).
   const page = codeOnly("src/app/(product)/programm/page.tsx");
-  assert.match(page, /program\.accessEndsAt/);
-  assert.match(page, /t\("accessEndsOn"/);
-  assert.match(page, /timeZone: "Europe\/Berlin"/);
+  assert.match(page, /endsAt=\{program\.accessEndsAt\}/);
+  const notice = codeOnly("src/features/advisor/ProgramViewsNotice.tsx");
+  assert.match(notice, /timeZone: "Europe\/Berlin"/);
+  assert.match(notice, /t\("until"/);
   const data = codeOnly("src/features/advisor/teamProgramData.ts");
   assert.match(data, /accessEndsAt: \(row\.access_ends_at as string \| null\) \?\? null/);
 });
@@ -51,24 +53,29 @@ test("Datenbank: Ende kopiert, nach dem Ende nicht mehr aktiv, Zustimmung und Be
   }
 });
 
-test("Teambericht als Teil der Teilnahme: das Programm wählt, kein vorangekreuztes Kästchen für Gründer, beide Wege gleich", () => {
+test("Was das Programm sieht: das Programm wählt eine Liste, die Gründer sehen genau diese Liste vor der Zustimmung (kein Schalter für sie), beide Wege gleich", () => {
   const form = codeOnly("src/features/advisor/OrgTeamProgramsSection.tsx");
-  // Beide Formulare (Code und Link/Mail) haben Programmende und die Wahl des Programms.
-  assert.equal([...form.matchAll(/name="includesTeamReport"/g)].length, 2);
+  // Beide Formulare (Code und Link/Mail) haben Programmende und die Ankreuzliste des Programms (seit 01.12.2026 statt des einen Teambericht-Hakens).
+  assert.equal([...form.matchAll(/<ProgramViewsPicker /g)].length, 2);
   assert.equal([...form.matchAll(/name="programEnd" required/g)].length, 2);
+  assert.doesNotMatch(form, /name="includesTeamReport"/);
   const actions = codeOnly("src/features/advisor/teamProgramActions.ts");
-  assert.equal([...actions.matchAll(/p_includes_team_report: formData\.get\("includesTeamReport"\) === "on"/g)].length, 2);
-  // Gründer: kein Schalter, der Zustimmungstext nennt den Teambericht ausdrücklich.
+  assert.equal([...actions.matchAll(/p_views: views/g)].length, 2);
+  assert.equal([...actions.matchAll(/p_includes_team_report: views\.includes\("team_compare"\)/g)].length, 2);
+  // Gründer: kein Schalter; Code, Einladung und Programmseite zeigen dieselbe Liste VOR der Zustimmung - auch die startende Person.
   const page = codeOnly("src/app/(product)/programm/page.tsx");
-  assert.match(page, /program\.includesTeamReport \? \(program\.includesSetup \? t\("meaningWithReport"\) : t\("meaningReportOnly"\)\)/);
+  assert.match(page, /<ProgramViewsNotice /);
   assert.doesNotMatch(page, /name="includesTeamReport"|defaultChecked/);
+  for (const file of ["src/app/(product)/programm/code/[code]/page.tsx", "src/app/(product)/programm/einladung/[token]/page.tsx"]) {
+    assert.match(codeOnly(file), /<ProgramViewsNotice /, file);
+  }
   for (const locale of ["de", "en"]) {
     const t = JSON.parse(source(`messages/${locale}/advisor.json`)).teamProgram;
-    assert.match(t.meaningWithReport, locale === "de" ? /Teambericht/ : /team report/);
-    assert.doesNotMatch(t.meaningWithReport, locale === "de" ? /Team-Review bleiben getrennte Freigaben/ : /team review stay separate/);
+    for (const key of ["person", "team", "who", "until", "never", "gate"]) assert.ok(t.viewsNotice[key], `${locale} viewsNotice.${key}`);
+    assert.match(t.viewsNotice.never, locale === "de" ? /Entwürfe/ : /Drafts/);
   }
-  // Datenbank: ein zweiter Weg durch dasselbe Tor, nur mit Flag und nur über can_manage_team_program (aktiv, Ende, Zustimmung aller).
-  const sql = source("../supabase/migrations/20270516120000_program_includes_team_report.sql").replace(/^\s*--.*$/gm, "");
-  assert.match(sql, /pr\.includes_team_report and public\.can_manage_team_program\(pr\.id\)/);
-  assert.match(sql, /includes_team_report boolean not null default false/);
+  // Datenbank: ein zweiter Weg durch dasselbe Tor, nur über can_manage_team_program (aktiv, Ende, Zustimmung aller) und nur mit dem Bereich auf der Liste.
+  const sql = source("../supabase/migrations/20270525120000_program_views.sql").replace(/^\s*--.*$/gm, "");
+  assert.match(sql, /'team_compare' = any\(pr\.views\) and public\.can_manage_team_program\(pr\.id\)/);
+  assert.match(sql, /alter table public\.team_programs add column views text\[\] not null default/);
 });

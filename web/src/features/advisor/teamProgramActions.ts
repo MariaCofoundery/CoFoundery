@@ -1,5 +1,6 @@
 "use server";
 
+import { viewsFromForm } from "@/features/advisor/programViews";
 import { createHash, randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -71,12 +72,16 @@ export async function createTeamProgramInviteAction(formData: FormData) {
   // Programmende ist Pflicht (wie beim Code); ohne gültiges Datum geht nichts an die Datenbank.
   const programEnd = programEndToIso(String(formData.get("programEnd") ?? "").trim());
   if (!programEnd) redirect(orgEnrollTab(orgId, "&programInviteError=end"));
+  // Die Ankreuzliste: mindestens ein Bereich, sonst geht nichts an die Datenbank.
+  const views = viewsFromForm(formData);
+  if (views.length === 0) redirect(orgEnrollTab(orgId, "&programInviteError=views"));
   const { error } = await client.rpc("create_team_program_invite", {
     p_org_id: orgId,
     p_token_hash: hashOf(token),
     p_label: String(formData.get("label") ?? "").trim().slice(0, 120) || null,
     p_program_ends_at: programEnd,
-    p_includes_team_report: formData.get("includesTeamReport") === "on",
+    p_includes_team_report: views.includes("team_compare"),
+    p_views: views,
   });
   revalidatePath("/advisor/organisation");
   if (error) redirect(orgEnrollTab(orgId, error.code === "53400" ? "&programInviteError=limit" : error.code === "22023" ? "&programInviteError=end" : "&orgError=org_forbidden"));
@@ -346,6 +351,8 @@ export async function createTeamProgramCodeAction(formData: FormData) {
   };
   const programEnd = programEndToIso(String(formData.get("programEnd") ?? "").trim());
   if (!programEnd) redirect(orgEnrollTab(orgId, "&programCodeError=end"));
+  const views = viewsFromForm(formData);
+  if (views.length === 0) redirect(orgEnrollTab(orgId, "&programCodeError=views"));
   const { error } = await client.rpc("create_team_program_code", {
     p_org_id: orgId,
     p_code: code,
@@ -353,7 +360,8 @@ export async function createTeamProgramCodeAction(formData: FormData) {
     p_max_uses: number("maxUses", 10),
     p_valid_days: number("validDays", 90),
     p_program_ends_at: programEnd,
-    p_includes_team_report: formData.get("includesTeamReport") === "on",
+    p_includes_team_report: views.includes("team_compare"),
+    p_views: views,
   });
   revalidatePath("/advisor/organisation");
   redirect(orgEnrollTab(orgId, error ? (error.code === "53400" ? "&programCodeError=limit" : error.code === "22023" ? "&programCodeError=end" : "&orgError=org_forbidden") : ""));

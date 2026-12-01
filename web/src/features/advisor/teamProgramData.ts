@@ -1,3 +1,4 @@
+import { viewsFromDb, type ProgramView } from "@/features/advisor/programViews";
 import { buildAdvisorConfirmedFounderSetup, type AdvisorConfirmedFounderSetupItem, type AdvisorConfirmedFounderSetupRow } from "@/features/teams/founderSetupAdvisorAccessModel";
 import "server-only";
 
@@ -51,6 +52,8 @@ export type MyTeamProgram = {
   accessEndsAt: string | null;
   /** Der Teambericht gehört zur Teilnahme (das Programm hat es beim Code bzw. der Einladung so festgelegt). */
   includesTeamReport: boolean;
+  /** Was das Programm von diesem Team sehen will (die angekreuzte Liste; bei älteren Programmen das, was die zwei Schalter öffneten). */
+  views: ProgramView[];
 };
 
 export type TeamProgramInviteOption = {
@@ -58,6 +61,9 @@ export type TeamProgramInviteOption = {
   teamId: string;
   teamName: string | null;
   memberCount: number;
+  /** Was das Programm sehen will und bis wann - die Person sieht es VOR der Zustimmung. */
+  views: ProgramView[];
+  programEndsAt: string | null;
 };
 
 export async function getOrgTeamPrograms(client: SupabaseClient, orgId: string): Promise<OrgTeamProgram[]> {
@@ -108,6 +114,7 @@ export async function getMyTeamPrograms(client: SupabaseClient): Promise<MyTeamP
     includesSetup: row.includes_setup === true,
     accessEndsAt: (row.access_ends_at as string | null) ?? null,
     includesTeamReport: row.includes_team_report === true,
+    views: viewsFromDb(row.views),
   }));
 }
 
@@ -121,6 +128,8 @@ export async function getTeamProgramInviteOptions(
     teamId: row.team_id as string,
     teamName: (row.team_name as string | null) ?? null,
     memberCount: Number(row.member_count ?? 0),
+    views: viewsFromDb(row.views),
+    programEndsAt: (row.program_ends_at as string | null) ?? null,
   }));
 }
 
@@ -260,6 +269,7 @@ export type TeamProgramCode = {
   /** Programmende, das beim Erzeugen des Codes festgelegt wurde. */
   programEndsAt: string | null;
   includesTeamReport: boolean;
+  views: ProgramView[];
   status: "active" | "revoked" | "expired";
 };
 
@@ -275,6 +285,7 @@ export async function listTeamProgramCodes(client: SupabaseClient, orgId: string
     expiresAt: row.expires_at as string,
     programEndsAt: (row.program_ends_at as string | null) ?? null,
     includesTeamReport: row.includes_team_report === true,
+    views: viewsFromDb(row.views),
     status: row.status === "revoked" ? "revoked" : row.status === "expired" ? "expired" : "active",
   }));
 }
@@ -286,6 +297,8 @@ export async function getTeamProgramCodeOptions(client: SupabaseClient, code: st
     teamId: row.team_id as string,
     teamName: (row.team_name as string | null) ?? null,
     memberCount: Number(row.member_count ?? 0),
+    views: viewsFromDb(row.views),
+    programEndsAt: (row.program_ends_at as string | null) ?? null,
   }));
 }
 

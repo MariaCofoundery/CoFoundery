@@ -2,7 +2,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(22);
+select extensions.plan(25);
 
 -- Accelerator-Programm (01.12.2026): Das Programm legt vorher fest, was es sieht (`views`). Jede Person stimmt genau dieser Liste
 -- zu. Sehen duerfen Programmleitung und zugeordnete Bezugspersonen, nur solange das Programm aktiv ist (alle zugestimmt, Besetzung
@@ -116,6 +116,18 @@ insert into public.team_program_contacts(program_id, advisor_user_id) values ((s
 select extensions.is((select views from public.team_programs where id=(select id from prog)), array['capability','team_compare','work']::text[], 'the list is copied from the code');
 select extensions.ok((select includes_team_report and not includes_setup from public.team_programs where id=(select id from prog)), 'the old flags follow the list');
 select extensions.is((select views from public.team_program_consents where program_id=(select id from prog) and founder_user_id=pg_temp.u(4)), array['capability','team_compare','work']::text[], 'the starter''s consent holds the list');
+-- Beitritt: Die Person sieht VOR der Zustimmung die Liste und das Ende; die eigene Programmuebersicht kennt sie auch.
+-- Person 7 hat ein eigenes Team, das noch nicht im Programm ist.
+insert into public.profiles(user_id,display_name,roles) values (pg_temp.u(7),'Gast',array['founder']) on conflict(user_id) do update set roles=excluded.roles;
+insert into public.founder_teams(id, name, team_context) values ('a5000000-0000-4000-8000-0000000000b9', 'Anderes Team', 'existing_team');
+insert into public.founder_team_members(team_id, user_id) values ('a5000000-0000-4000-8000-0000000000b9', pg_temp.u(7));
+select pg_temp.act(7);
+set local role authenticated;
+select extensions.is((select views from public.get_team_program_code_options('pvmxtx22') limit 1), array['capability','team_compare','work']::text[], 'the code options show the list before agreeing');
+select extensions.ok((select program_ends_at is not null from public.get_team_program_code_options('pvmxtx22') limit 1), 'and the program end');
+select pg_temp.act(5);
+select extensions.is((select views from public.get_my_team_programs() limit 1), array['capability','team_compare','work']::text[], 'my program shows its list');
+reset role;
 select extensions.ok((select detail->'views' ? 'work' from public.consent_events where user_id=pg_temp.u(4) and kind='program_code' order by created_at desc limit 1), 'the consent log names the list');
 
 -- Ben hat noch nicht zugestimmt: nichts ist offen.
