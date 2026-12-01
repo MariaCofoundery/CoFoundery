@@ -24,23 +24,26 @@ Die Teilnehmenden sehen „Für euer Programm noch zu tun“: welche Schritte no
 
 ## Offen, braucht Marias Entscheidung
 
-- [ ] Wer beim Accelerator sieht ein Team? Vorschlag: Programmleitung und die dem Team zugeordneten Coaches, wie heute. Alternative: alle Mitglieder der Organisation.
-- [ ] Darf der Accelerator in den Werkzeugen des Teams etwas eintragen (Kommentar, Aufgabe), oder nur lesen? Vorschlag: zuerst nur lesen, Kommentare später.
-- [ ] Erst einen klickbaren Entwurf machen oder gleich bauen? Vorschlag: zuerst ein Entwurf, dann wird genau dieser umgesetzt.
+- [x] Wer beim Accelerator sieht ein Team? Entschieden (01.12.): Programmleitung und die dem Team zugeordneten Coaches.
+- [x] Eintragen oder nur lesen? Entschieden (01.12.): zuerst nur lesen, Kommentare später.
+- [x] Erst Entwurf, dann bauen. Entschieden (01.12.).
 
 ## Schritte
 
 ### 0. Entwurf
-- [ ] Klickbarer Entwurf der vier Ansichten: Einrichten (Ankreuzliste), Beitritt (Zustimmung), Accelerator-Bereich „Teams“ (Liste, Team, Person), Teilnehmer-Kasten „Noch zu tun“.
+- [x] Klickbarer Entwurf: https://claude.ai/artifact/C3Rr7ERaNnvosPPHfApupE (sechs Ansichten). Wartet auf Marias Abnahme.
 
 ### 1. Datenbank (neue Migrationen, danach `db push`)
-- [ ] Ankreuzliste speichern: an Code, Einladung und laufendem Programm. Alte Programme behalten, was sie heute haben.
-- [ ] Zustimmung pro Person mit genau dieser Liste und Textfassung ins Zustimmungsprotokoll schreiben.
-- [ ] Leserechte pro Bereich für Programmleitung und zugeordnete Coaches (eng gefasste Funktionen, nur Abgegebenes).
-- [ ] Teamvergleich für Programme reparieren. Heute bleibt er auf „wartet“, bis jede Person zusätzlich an den Coach geteilt hat.
-- [ ] Stand je Person für die Checkliste: welcher Bereich erledigt ist, ohne Inhalte.
+- [x] Ankreuzliste speichern: an Code, Einladung und laufendem Programm. Alte Programme behalten, was sie heute haben. (Migration 20270525120000)
+- [x] Zustimmung pro Person mit genau dieser Liste und Textfassung ins Zustimmungsprotokoll schreiben.
+- [x] Leserechte für Arbeitsweise, Fähigkeiten, Stärken, Antrieb und Hintergrund (zweiter Weg in die bestehenden Lesefunktionen).
+- [ ] Leserechte für Werte und Sicht aufs Vorhaben (brauchen eigene Lesefunktionen).
+- [x] Teamvergleich für Programme repariert: Er wird ohne zusätzliches Teilen an den Coach bereit, wenn Arbeitsweise und Teamvergleich auf der Liste stehen.
+- [x] Stand je Person für die Checkliste (`get_program_team_checklist`): erledigt oder offen, ohne Inhalte. Vor der Zustimmung aller werden nur Personen genannt, die schon zugestimmt haben.
+- [ ] Stand fürs Team in der Checkliste: Vorhaben-Vergleich, Finanzierungs-Check, Check-in, Testprojekt.
 - [ ] Werkzeuge des Teams lesbar machen: Founder Setup (gibt es schon), Finanzierungs-Check, Check-in und Testprojekt (je Paar).
-- [ ] Datenbanktests: Wer darf was, ohne Zustimmung nichts, nach Programmende nichts, ein fremder Accelerator nichts, Forschungsdaten nie.
+- [x] Datenbanktests für Schritt 1a (`supabase/tests/program_views.sql`, 22 Prüfungen): ohne Zustimmung aller nichts, nur angekreuzte Bereiche, fremde Organisation nichts, nicht zugeordnete Mitglieder nichts, neues Mitglied schließt wieder, nach Programmende nichts, alter Bericht nie.
+- [ ] Datenbanktests für Werte, Vorhaben und Werkzeuge.
 
 ### 2. Einrichten (Accelerator)
 - [ ] Ankreuzliste im Formular für Code und Einladung, alles vorbelegt und einzeln abwählbar.
