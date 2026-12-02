@@ -12,8 +12,8 @@ Stand: 02.12.2026. Grundlage: `docs/deep-research-report-4.md`, Konstruktblatt u
 
 ## Offen, in dieser Reihenfolge
 
-1. **Bericht richtig gut machen.** Erst Konzept und Beispielbericht zum Abnehmen, dann bauen. Beschreibend, ohne Zahl, ohne Urteil, aber persönlich, konkret und hochwertig (Druck/PDF).
-2. **Teamfreigabe je Bereich und Teamvergleich.** Eigene Freigabe je Bereich (nie automatisch beim Beitritt), Block 8 nie. Teamsicht: Gemeinsame Stärken, Unterschiedliche Tendenzen, Gemeinsame Übungsfelder, Gespräch starten mit Übergabe in die Setup-Themen Kommunikation, Konflikte und Pattsituationen, Entscheidungsrechte.
+1. ~~**Bericht richtig gut machen.**~~ Gebaut 02.12.2026: Kurzfassung, Bogen, Landkarte, sieben Vorgehensweisen, Bereiche mit Beispielen, zweiter Blick, Zum Mitnehmen (DE/EN).
+2. ~~**Teamfreigabe je Bereich und Teamvergleich.**~~ Gebaut 02.12.2026 (Migration `20270601120000`): eigene Freigabe je Bereich (WAHR, REG, KON, FB, REF, UNS), gegenseitig, nie automatisch; Block 8, Vertrauen (VER) und Kontrollfragen nie. Seite `/teams/[teamId]/emotionale-kompetenzen`: Landkarte mit Buchstaben je Person (Handy: Liste), Was ihr gemeinsam habt, Wo ihr unterschiedlich vorgeht, Gemeinsame Übungsfelder, je Bereich „Gespräch starten“ mit Übergabe ins Founder Setup (Kommunikation, Konflikte und Pattsituationen). Offen: ob Vertrauen (VER) später doch als Teil der Vertiefung zu zweit in den Trainingsbereich gehört.
 3. **Fachleute.** Bewertungsbogen an 6–10 Fachleute; Einigung ab 5 von 6 bzw. 7 von 10. Danach Stufen im Bericht („Das nutzt du oft“, „Kommt auf die Situation an“, „Hier lohnt es sich, dranzubleiben und dich weiterzuentwickeln“). Probeläufe mit lautem Denken (20–30 Gründerinnen und Gründer).
 4. **Juristin** vor dem Live-Gang für echte Nutzerinnen und Nutzer: Block 8 und Art. 9 DSGVO, Einwilligungstext, Löschfrist, Forschungsnutzung. Bis dahin nur zum Testen.
 5. **Trainingsbereich anlegen.** Es gibt ihn noch nicht. Dorthin gehören die Team-Checks (Commitment Lab, Read My Mind, Founder in the Wild) und:

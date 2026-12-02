@@ -86,6 +86,8 @@ export async function AlignOverview({
         { key: "values", name: t("parts.values"), href: `${teamBase}/werte` },
         { key: "roles", name: t("parts.roles"), href: `${teamBase}/roles` },
         { key: "strengthsTeam", name: t("parts.strengthsTeam"), href: `${teamBase}/staerken` },
+        // Freiwillige Ergaenzung (02.12.2026): Emotionale Kompetenzen im Team, eigene Freigabe je Bereich.
+        { key: "emotionalTeam", name: t("parts.emotional"), href: `${teamBase}/emotionale-kompetenzen`, status: { label: t("status.optional"), tone: "info" as Tone } },
         ...(hasTeamProgram ? [{ key: "program", name: t("parts.program"), href: "/programm", status: { label: t("status.programHint"), tone: "info" as Tone } }] : []),
       ]
     : [];

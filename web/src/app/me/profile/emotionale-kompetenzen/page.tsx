@@ -23,5 +23,9 @@ export default async function EmotionalCompetenceReportPage() {
     getMyEmotionalCompetence(),
     client.from("founder_team_members").select("team_id").eq("user_id", user.id).order("created_at").limit(1).maybeSingle(),
   ]);
-  return <EcReportView state={state} locale={locale === "en" ? "en" : "de"} teamId={(membership.data?.team_id as string | undefined) ?? null} />;
+  const teamId = (membership.data?.team_id as string | undefined) ?? null;
+  const shared = teamId
+    ? ((await client.from("ec_team_shares").select("id").eq("owner_user_id", user.id).eq("team_id", teamId).is("revoked_at", null).limit(1)).data ?? []).length > 0
+    : false;
+  return <EcReportView state={state} locale={locale === "en" ? "en" : "de"} teamId={teamId} sharedWithTeam={shared} />;
 }

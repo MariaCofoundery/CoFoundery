@@ -571,6 +571,100 @@
       "withdraw": "Antworten zu Belastung und Erholung löschen",
       "declined": "Die freiwilligen Fragen zu Belastung und Erholung hast du übersprungen."
     },
-    "print": "Drucken oder als PDF sichern"
+    "print": "Drucken oder als PDF sichern",
+    "team": {
+      "title": "Emotionale Kompetenzen im Team",
+      "lead": "Wie ihr mit Gefühlen, Konflikten und Rückmeldungen umgeht, nebeneinander gelegt. Zu sehen sind nur Bereiche, die mindestens zwei von euch freigegeben haben.",
+      "notice": "Hier stehen Vorgehensweisen nebeneinander, keine Bewertung von Personen und kein „passt“ oder „passt nicht“. Die Fragen sind neu und noch nicht von Fachleuten geprüft.",
+      "both": "beide",
+      "all": "alle",
+      "share": {
+        "title": "Was du mit diesem Team teilst",
+        "text": "Du entscheidest je Bereich. Die anderen sehen einen Bereich von dir nur, wenn sie ihn selbst auch teilen, und du ihren genauso. Belastung und Erholung sowie „Was du zu Vertrauen beiträgst“ bleiben immer bei dir.",
+        "save": "Freigaben speichern",
+        "none": "Du teilst gerade nichts mit diesem Team.",
+        "noResult": "Teilen geht, sobald du die Fragen beantwortet hast.",
+        "start": "Fragen beantworten",
+        "own": "Dein eigenes Ergebnis"
+      },
+      "waiting": "Noch gibt es nichts zu vergleichen. Sobald mindestens zwei von euch denselben Bereich teilen, steht hier, wie ihr vorgeht.",
+      "map": {
+        "title": "Eure Landkarte",
+        "text": "Wer welche Vorgehensweise oft wählt, aus den Bereichen, die ihr teilt. Jede Person hat ihren Buchstaben."
+      },
+      "together": {
+        "title": "Was ihr gemeinsam habt",
+        "none": "Eine Vorgehensweise, die ihr alle oft wählt, gibt es nicht. Das ist kein Nachteil, ihr bringt einfach verschiedene Wege mit."
+      },
+      "strength": {
+        "verstehen": "Ihr wollt {alle} zuerst verstehen, was beim anderen los ist, bevor ihr urteilt. Darauf könnt ihr in schwierigen Gesprächen bauen.",
+        "ansprechen": "Ihr sprecht Dinge {alle} eher früh und direkt an. Bei euch staut sich wenig auf; achtet darauf, wie es ankommt, wenn die Stimmung schon kocht.",
+        "struktur": "Ihr bringt {alle} gern Ordnung in schwierige Fragen, mit Kriterien, Regeln oder einem festen Termin. Achtet darauf, dass auch Platz für Gefühle bleibt.",
+        "abstand": "Ihr nehmt {alle} eher Tempo raus, bevor ihr reagiert. Damit Themen nicht liegen bleiben, braucht ihr eine Abmachung, wer sie zurückholt.",
+        "behaupten": "Ihr vertretet {alle} eure Sicht mit Nachdruck. Das gibt Sachfragen Gewicht; wenn ihr es gleichzeitig tut, wird daraus aber schnell eine Machtfrage.",
+        "ausgleichen": "Ihr kommt {alle} eher entgegen, damit es weitergeht. Fragt euch ab und zu, wessen Anliegen dabei auf der Strecke bleibt.",
+        "laufen": "Ihr lasst {alle} vieles erst einmal ruhen. Das hält den Alltag leicht; überlegt, woran ihr merkt, dass doch etwas auf den Tisch gehört."
+      },
+      "differ": {
+        "title": "Wo ihr unterschiedlich vorgeht",
+        "line": "Bei „{family}“ unterscheidet ihr euch: {often} oft, {rarely} selten.",
+        "none": "Bei keiner Vorgehensweise liegt ihr weit auseinander."
+      },
+      "differQuestion": {
+        "verstehen": "Wie viel Nachfragen braucht ihr, bevor entschieden wird?",
+        "ansprechen": "Wie direkt soll es bei euch zugehen, und wann ist ein späterer Moment besser?",
+        "struktur": "Bei welchen Fragen hilft euch eine Regel, und wo braucht es ein offenes Gespräch?",
+        "abstand": "Vereinbart, was eine Pause bei euch heißt: wie lange sie dauert und wer das Thema zurückholt.",
+        "behaupten": "Wie entscheidet ihr, wenn beide überzeugt sind, recht zu haben?",
+        "ausgleichen": "Woran merkt ihr, dass jemand nur nachgibt, damit Ruhe ist?",
+        "laufen": "Was darf bei euch ruhen, und was muss auf den Tisch?"
+      },
+      "practice": {
+        "title": "Gemeinsame Übungsfelder",
+        "none": "Eine Vorgehensweise, die ihr alle meidet, gibt es nicht."
+      },
+      "practiceText": {
+        "verstehen": "Ihr fragt {alle} eher selten nach, wie die andere Seite die Sache sieht. Woran merkt ihr, dass ihr aneinander vorbeiredet?",
+        "ansprechen": "Ihr sprecht {alle} Dinge eher selten direkt an. Woran merkt ihr, dass etwas auf den Tisch gehört?",
+        "struktur": "Ihr bringt {alle} selten Regeln oder Kriterien ins Spiel, wenn es hakt. Bei welcher Frage würde euch eine klare Abmachung helfen?",
+        "abstand": "Ihr nehmt euch {alle} selten Abstand, bevor ihr reagiert. Woran merkt ihr, dass eine Pause gerade mehr bringen würde?",
+        "behaupten": "Ihr haltet {alle} selten hartnäckig an eurer Sicht fest. Wer sorgt dafür, dass Wichtiges nicht zu schnell aufgegeben wird?",
+        "ausgleichen": "Ihr gebt {alle} selten nach, nur damit Ruhe ist. Wie findet ihr eine Mitte, wenn beide Seiten feststecken?",
+        "laufen": "Ihr lasst {alle} selten etwas einfach ruhen. Was dürfte bei euch auch einmal klein bleiben?"
+      },
+      "areas": {
+        "title": "Bereich für Bereich",
+        "same": "In diesem Bereich geht ihr ähnlich vor.",
+        "different": "In diesem Bereich geht ihr unterschiedlich vor.",
+        "mixed": "Hier zeigt sich bei euch kein klares gemeinsames Muster.",
+        "talk": "Gespräch starten",
+        "notShared": "Noch nicht von euch beiden geteilt"
+      },
+      "refGroup": {
+        "selbst": "selbst prüfen",
+        "aussen": "nach außen schauen",
+        "ausgleichen": "alles auf sich nehmen",
+        "mixed": "mal so, mal so"
+      },
+      "uns": {
+        "allCaughtNoSteady": "Ihr lasst euch {alle} leicht von Nervosität anstecken, und andere aufzufangen fällt euch eher schwer. Wer bringt dann Ruhe hinein?",
+        "allCaughtSomeSteady": "Ihr lasst euch {alle} leicht von Nervosität anstecken. Ruhe {count, plural, one {bringt dann eher {names}} other {bringen dann eher {names}}} hinein. Sprecht darüber, ob das so bleiben soll.",
+        "allCaughtAllSteady": "Ihr lasst euch {alle} leicht von Nervosität anstecken, könnt einander aber auch wieder auffangen. Klärt, wer in heißen Phasen zuerst durchatmet und die Ruhe reinbringt.",
+        "noSteady": "Andere aufzufangen, fällt euch in unsicheren Phasen {alle} eher schwer. Wer könnte diese Rolle übernehmen?",
+        "someSteady": "In unsicheren Phasen {count, plural, one {bringt eher {names}} other {bringen eher {names}}} Ruhe hinein. Sprecht darüber, ob das so bleiben soll.",
+        "allSteady": "In unsicheren Phasen könnt ihr {alle} Ruhe hineinbringen. Das ist eine gute Grundlage. Sprecht trotzdem ab, wer sich meldet, wenn die Stimmung kippt."
+      },
+      "talk": {
+        "WAHR": "Woran merkt ihr beim anderen, dass etwas nicht stimmt, und wie fragt ihr nach?",
+        "REG": "Was braucht jede und jeder von euch, wenn es unter Druck heiß wird?",
+        "KON": "Wie streitet ihr gut, und was macht ihr, wenn es persönlich wird?",
+        "FB": "Wie und wie oft wollt ihr euch ehrlich Rückmeldung geben?",
+        "REF": "Wie schaut ihr nach einem Fehlschlag gemeinsam zurück?",
+        "UNS": "Was hilft euch, wenn in unsicheren Phasen die Stimmung kippt?"
+      },
+      "toTeam": "Mit deinem Team vergleichen",
+      "privateShared": "Du teilst Bereiche dieses Ergebnisses mit deinem Team. Belastung und Erholung sowie „Was du zu Vertrauen beiträgst“ bleiben immer bei dir.",
+      "you": "du"
+    }
   }
 }

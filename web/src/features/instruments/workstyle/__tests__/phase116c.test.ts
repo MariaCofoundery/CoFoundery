@@ -152,6 +152,7 @@ test("Migrationsreihenfolge: Workbook-Migration bereits remote, drei DB-first-Mi
   "20270529120000_my_program_todo.sql",
   "20270530120000_program_views_hardening.sql",
   "20270531120000_emotional_competence_v1.sql",
-  "20270531121000_emotional_competence_v1_item_seed.sql"];
+  "20270531121000_emotional_competence_v1_item_seed.sql",
+  "20270601120000_emotional_competence_team.sql"];
   assert.deepEqual(files.slice(files.indexOf("20261117120000_retire_active_workbook_writes.sql") + 1), pending);
 });

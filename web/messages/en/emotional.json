@@ -571,6 +571,100 @@
       "withdraw": "Delete answers about strain and recovery",
       "declined": "You skipped the optional questions about strain and recovery."
     },
-    "print": "Print or save as PDF"
+    "print": "Print or save as PDF",
+    "team": {
+      "title": "Emotional skills in the team",
+      "lead": "How you deal with feelings, conflict and feedback, side by side. Only areas that at least two of you have shared are shown.",
+      "notice": "This shows approaches side by side, not an assessment of people and no “fits” or “doesn’t fit”. The questions are new and have not yet been reviewed by experts.",
+      "both": "both",
+      "all": "all",
+      "share": {
+        "title": "What you share with this team",
+        "text": "You decide area by area. Others only see an area of yours if they share it too, and the same goes for theirs. Strain and recovery and “What you contribute to trust” always stay with you.",
+        "save": "Save sharing",
+        "none": "You are not sharing anything with this team right now.",
+        "noResult": "You can share once you have answered the questions.",
+        "start": "Answer the questions",
+        "own": "Your own result"
+      },
+      "waiting": "There is nothing to compare yet. As soon as at least two of you share the same area, you will see here how you go about things.",
+      "map": {
+        "title": "Your shared map",
+        "text": "Who often chooses which approach, from the areas you share. Each person has their own letter."
+      },
+      "together": {
+        "title": "What you have in common",
+        "none": "There is no approach you all choose often. That is not a drawback; you simply bring different ways with you."
+      },
+      "strength": {
+        "verstehen": "You {alle} want to understand first what is going on with the other person before you judge. You can build on that in difficult conversations.",
+        "ansprechen": "You {alle} tend to raise things early and directly. Little builds up between you; watch how it lands when tempers are already high.",
+        "struktur": "You {alle} like to bring order to difficult questions, with criteria, rules or a fixed time. Make sure there is room for feelings too.",
+        "abstand": "You {alle} tend to slow down before you react. So that topics don’t get left lying, you need an agreement on who brings them back.",
+        "behaupten": "You {alle} put your view forward with conviction. That gives factual questions weight, but when you do it at the same time it quickly becomes a power struggle.",
+        "ausgleichen": "You {alle} tend to meet others halfway so things can move on. Ask yourselves now and then whose concern gets lost along the way.",
+        "laufen": "You {alle} let a lot rest for a while. That keeps everyday work light; think about how you notice that something does belong on the table."
+      },
+      "differ": {
+        "title": "Where you go about things differently",
+        "line": "You differ on “{family}”: {often} often, {rarely} rarely.",
+        "none": "There is no approach on which you are far apart."
+      },
+      "differQuestion": {
+        "verstehen": "How much asking do you need before a decision is made?",
+        "ansprechen": "How direct should things be between you, and when is a later moment better?",
+        "struktur": "For which questions does a rule help you, and where do you need an open conversation?",
+        "abstand": "Agree what a break means for you: how long it lasts and who brings the topic back.",
+        "behaupten": "How do you decide when both of you are convinced you are right?",
+        "ausgleichen": "How do you notice that someone is only giving in to keep the peace?",
+        "laufen": "What may rest between you, and what has to go on the table?"
+      },
+      "practice": {
+        "title": "Shared areas to practise",
+        "none": "There is no approach you all avoid."
+      },
+      "practiceText": {
+        "verstehen": "You {alle} rarely ask how the other side sees things. How do you notice that you are talking past each other?",
+        "ansprechen": "You {alle} rarely raise things directly. How do you notice that something belongs on the table?",
+        "struktur": "You {alle} rarely bring in rules or criteria when things get stuck. On which question would a clear agreement help you?",
+        "abstand": "You {alle} rarely take some distance before you react. How do you notice that a break would help more right now?",
+        "behaupten": "You {alle} rarely hold on stubbornly to your view. Who makes sure important things are not given up too quickly?",
+        "ausgleichen": "You {alle} rarely give in just to keep the peace. How do you find a middle ground when both sides are stuck?",
+        "laufen": "You {alle} rarely just let something rest. What could be allowed to stay small between you?"
+      },
+      "areas": {
+        "title": "Area by area",
+        "same": "In this area you go about things in a similar way.",
+        "different": "In this area you go about things differently.",
+        "mixed": "No clear shared pattern shows here.",
+        "talk": "Start a conversation",
+        "notShared": "Not yet shared by both of you"
+      },
+      "refGroup": {
+        "selbst": "checking yourself",
+        "aussen": "looking outward",
+        "ausgleichen": "taking it all on",
+        "mixed": "sometimes this, sometimes that"
+      },
+      "uns": {
+        "allCaughtNoSteady": "You {alle} easily catch each other’s nervousness, and steadying others is harder for you. Who brings calm then?",
+        "allCaughtSomeSteady": "You {alle} easily catch each other’s nervousness. {names} {count, plural, one {tends} other {tend}} to bring calm back. Talk about whether it should stay that way.",
+        "allCaughtAllSteady": "You {alle} easily catch each other’s nervousness, but you can also steady each other. Agree on who takes a breath first and brings calm in heated phases.",
+        "noSteady": "Steadying others is something you {alle} find harder in uncertain phases. Who could take on that role?",
+        "someSteady": "In uncertain phases, {names} {count, plural, one {tends} other {tend}} to bring calm. Talk about whether it should stay that way.",
+        "allSteady": "In uncertain phases, you can {alle} bring calm. That is a good basis. Still agree on who speaks up when the mood tips."
+      },
+      "talk": {
+        "WAHR": "How do you notice that something is off with the other person, and how do you ask?",
+        "REG": "What does each of you need when things heat up under pressure?",
+        "KON": "How do you argue well, and what do you do when it gets personal?",
+        "FB": "How and how often do you want to give each other honest feedback?",
+        "REF": "How do you look back together after a setback?",
+        "UNS": "What helps you when the mood turns in uncertain phases?"
+      },
+      "toTeam": "Compare with your team",
+      "privateShared": "You share areas of this result with your team. Strain and recovery and “What you contribute to trust” always stay with you.",
+      "you": "you"
+    }
   }
 }

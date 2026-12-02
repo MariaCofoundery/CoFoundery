@@ -4,7 +4,9 @@ import { TeamTabsActiveIntoView } from "@/features/teams/TeamTabsActiveIntoView"
 type NavigationKey =
   | "overview" | "workstyle" | "roles" | "values" | "strengths" | "library"
   | "venture" | "setup" | "tradeoffs" | "financing" | "testproject" | "checkin"
-  | "alignment";
+  | "alignment"
+  /** Seite ohne eigenen Reiter (freiwillige Ergaenzungen wie Emotionale Kompetenzen): kein Reiter leuchtet. */
+  | "none";
 
 type Props = {
   teamId: string;

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { FounderTeamNavigation } from "@/features/teams/FounderTeamNavigation";
 
-type NavigationKey = "overview" | "workstyle" | "roles" | "values" | "setup" | "library" | "strengths" | "checkin" | "venture" | "tradeoffs" | "financing" | "testproject";
+type NavigationKey = "overview" | "workstyle" | "roles" | "values" | "setup" | "library" | "strengths" | "checkin" | "venture" | "tradeoffs" | "financing" | "testproject" | "none";
 
 /** "Maria + FotoMia" (wie in Verbindungen und Dashboard) - oder der Teamname, wenn das Team einen hat. */
 export async function getTeamLabel(client: SupabaseClient, teamId: string): Promise<string | null> {

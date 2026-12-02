@@ -263,3 +263,13 @@ export function ecOftFamilies(answers: EcStoredAnswer[]): EcFamily[] {
     .filter((f): f is EcFamily => Boolean(f));
   return [...new Set(ordered)].slice(0, 3);
 }
+
+/** Fuer den Teamvergleich: haeufigste Vorgehensweise einer Person in einem Bereich (REF als Gruppe). */
+export function ecAreaTop(answers: EcStoredAnswer[], area: EcScenarioArea): EcTop | EcRefGroup {
+  return buildEcReport(answers, null).areas.find(a => a.area === area)?.top as EcTop | EcRefGroup ?? "mixed";
+}
+
+/** Fuer den Teamvergleich: oft / manchmal / selten je Vorgehensweise, nur aus den Szenarien, die vorliegen. */
+export function ecFamilyStates(answers: EcStoredAnswer[]): Record<EcFamily, EcFamilyState> {
+  return buildEcReport(answers, null).families;
+}

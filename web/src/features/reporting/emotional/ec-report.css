@@ -84,8 +84,28 @@
 .ec-takeaways a { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--v); }
 .ec-foot { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; }
 .ec-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 22px; margin-top: 8px; }
+/* Teamvergleich */
+.ec-team { padding-top: 8px; }
+.ec-share-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.ec-share-option { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; font-size: 15px; }
+.ec-share-option:has(input:checked) { border-color: var(--v); background: var(--vt); }
+.ec-share-option input { width: 18px; height: 18px; flex: none; }
+.ec-team-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ec-team-three > div { border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 16px 18px; }
+.ec-team-three p { font-size: 15.5px; line-height: 1.55; margin: 8px 0 0; }
+.ec-team-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.ec-team-row span { font-weight: 600; }
+.ec-team-quad { display: block; font-size: 13.5px; color: var(--ink2); }
+.ec-team-initial { font-size: 13px; font-weight: 700; fill: #fff; }
+.ec-team-letter { width: 22px; height: 22px; border-radius: 50%; background: #14152b; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.ec-think a { color: var(--v); font-weight: 600; }
+.ec-team-maplist { display: none; list-style: none; padding: 0; margin: 12px 0 0; }
+.ec-team-maplist li { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; padding: 6px 0 6px 12px; border-left: 4px solid; border-bottom: 1px solid var(--line); font-size: 15px; }
+.ec-team-maplist-people { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ec-team-maplabel { font-size: 13px; fill: var(--ink2); paint-order: stroke; stroke: #f7f6fb; stroke-width: 4px; }
 @media (max-width: 860px) {
-  .ec-head, .ec-second, .ec-takeaways { grid-template-columns: minmax(0, 1fr); }
+  .ec-head, .ec-second, .ec-takeaways, .ec-team-three { grid-template-columns: minmax(0, 1fr); }
+  .ec-share-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ec-areas { columns: 1; }
   .ec-stations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ec-arc-wrap { display: none; }
@@ -93,6 +113,8 @@
 @media (max-width: 560px) {
   .ec-map-wide { display: none; }
   .ec-map-compact { display: block; }
+  .ec-team-maplist { display: block; }
+  .ec-share-grid { grid-template-columns: minmax(0, 1fr); }
   .ec-stations, .ec-families, .ec-two, .ec-think, .ec-quad { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {

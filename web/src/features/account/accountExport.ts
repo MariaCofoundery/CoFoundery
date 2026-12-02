@@ -101,6 +101,8 @@ const EXPORTED_TABLES = [
   // Was die Person freigegeben hat: wer es sieht, ist Teil der Auskunft.
   { table: "assessment_team_shares", column: "owner_user_id" },
   { table: "team_shares", column: "owner_user_id" },
+  // Emotionale Kompetenzen: die eigenen Teamfreigaben je Bereich (seit 20270601120000).
+  { table: "ec_team_shares", column: "owner_user_id" },
   { table: "advisor_person_grants", column: "subject_user_id" },
 
   { table: "founder_discovery_profiles", column: "user_id" },

@@ -18,7 +18,7 @@ import { EC_TAKEAWAY_TOPIC, buildEcReport, type EcAreaReport, type EcFrequency, 
  */
 type T = Awaited<ReturnType<typeof getTranslations>>;
 
-export async function EcReportView({ state, locale, teamId }: { state: EcState; locale: EcLocale; teamId: string | null }) {
+export async function EcReportView({ state, locale, teamId, sharedWithTeam = false }: { state: EcState; locale: EcLocale; teamId: string | null; sharedWithTeam?: boolean }) {
   const t = await getTranslations("emotional.report");
   const result = state.submitted;
   const back = <p className="ec-no-print ec-back"><Link href="/me/profile">{t("back")}</Link></p>;
@@ -137,9 +137,10 @@ export async function EcReportView({ state, locale, teamId }: { state: EcState; 
     </section>
 
     <footer className="ec-foot">
-      <p className="ec-muted">{t("private")}</p>
+      <p className="ec-muted">{sharedWithTeam ? t("team.privateShared") : t("private")}</p>
       <div className="ec-no-print ec-actions">
         <PrintReportButton label={t("print")} />
+        {teamId && <Link href={`/teams/${encodeURIComponent(teamId)}/emotionale-kompetenzen`} className="ec-link">{t("team.toTeam")}</Link>}
         {!retakeRunning && <Link href={EC_FLOW_HREF} className="ec-link">{t("retake")}</Link>}
         <details>
           <summary className="ec-link">{t("delete")}</summary>

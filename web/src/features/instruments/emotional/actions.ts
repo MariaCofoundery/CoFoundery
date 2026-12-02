@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ecAnswerArgs } from "@/features/instruments/emotional/answers";
 import { EC_FLOW_HREF, EC_REPORT_HREF, EC_STRAIN_TEXT_VERSION } from "@/features/instruments/emotional/current";
@@ -58,4 +59,17 @@ export async function withdrawEmotionalCompetenceStrainAction(formData: FormData
   const runId = String(formData.get("runId") ?? "");
   if (!runId) return;
   await decideEmotionalCompetenceStrain(runId, false);
+}
+
+/** Teamfreigabe je Bereich (Formular auf /teams/<id>/emotionale-kompetenzen). Die Datenbank prueft Mitgliedschaft und Bereiche. */
+export async function setEcTeamShareAction(formData: FormData) {
+  const teamId = String(formData.get("teamId") ?? "");
+  if (!teamId) return;
+  const areas = formData.getAll("areas").map(String);
+  const client = await createClient();
+  const { error } = await client.rpc("set_ec_team_share", { p_team_id: teamId, p_areas: areas });
+  const path = `/teams/${encodeURIComponent(teamId)}/emotionale-kompetenzen`;
+  revalidatePath(path);
+  revalidatePath(EC_REPORT_HREF);
+  redirect(`${path}?freigabe=${error ? "fehler" : "gespeichert"}`);
 }
