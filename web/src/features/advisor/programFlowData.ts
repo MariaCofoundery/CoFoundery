@@ -10,6 +10,27 @@ export async function getProgramFlow(client: SupabaseClient, orgId: string): Pro
   return error ? [] : parseFlowSettings(data);
 }
 
+/** Benannte Ablaeufe einer Organisation (seit 02.12.2026): Standard zuerst, mit Zahl der Schritte, laufenden Teams und offenen Codes/Links. */
+export type ProgramFlowSummaryRow = { flowId: string; name: string; isDefault: boolean; steps: number; teams: number; entries: number };
+
+export async function getProgramFlows(client: SupabaseClient, orgId: string): Promise<ProgramFlowSummaryRow[]> {
+  const { data, error } = await client.rpc("get_program_flows", { p_org_id: orgId });
+  if (error) return [];
+  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+    flowId: row.flow_id as string,
+    name: String(row.name ?? ""),
+    isDefault: row.is_default === true,
+    steps: Number(row.steps ?? 0),
+    teams: Number(row.teams ?? 0),
+    entries: Number(row.entries ?? 0),
+  }));
+}
+
+export async function getProgramFlowSteps(client: SupabaseClient, flowId: string): Promise<FlowStepSetting[]> {
+  const { data, error } = await client.rpc("get_program_flow_steps", { p_flow_id: flowId });
+  return error ? [] : parseFlowSettings(data);
+}
+
 /** Der eigene Weg je Programm mit Ablauf (nur ja/nein je Schritt). */
 export async function getMyProgramFlows(client: SupabaseClient): Promise<ProgramFlow[]> {
   const { data, error } = await client.rpc("get_my_program_flow");

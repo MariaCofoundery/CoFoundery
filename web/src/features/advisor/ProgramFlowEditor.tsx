@@ -18,8 +18,12 @@ export type ProgramFlowLabels = Record<
 
 const PERSON = new Set<ProgramView>(PERSON_VIEWS);
 
-export function ProgramFlowEditor({ orgId, initial, titles, labels }: {
+export function ProgramFlowEditor({ orgId, initial, titles, labels, flowId = null, flowName = null, nameLabel = "" }: {
   orgId: string;
+  /** Benannter Ablauf (seit 02.12.2026): welcher gespeichert wird und sein Name (aenderbar). Ohne: der Standard. */
+  flowId?: string | null;
+  flowName?: string | null;
+  nameLabel?: string;
   initial: { view: ProgramView; required: boolean; dueOn: string | null }[];
   titles: Record<ProgramView, string>;
   labels: ProgramFlowLabels;
@@ -91,6 +95,13 @@ export function ProgramFlowEditor({ orgId, initial, titles, labels }: {
   return (
     <form action={saveProgramFlowAction} className="grid gap-4" data-program-flow-editor>
       <input type="hidden" name="orgId" value={orgId} />
+      {flowId ? <input type="hidden" name="flowId" value={flowId} /> : null}
+      {flowId ? (
+        <label className="block max-w-md">
+          <span className="block text-sm font-semibold text-slate-900">{nameLabel}</span>
+          <input name="name" defaultValue={flowName ?? ""} maxLength={80} required className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm" />
+        </label>
+      ) : null}
       <input type="hidden" name="steps" value={JSON.stringify(ordered.map((s) => ({ view: s.view, required: s.required, dueOn: s.required && s.dueOn ? s.dueOn : null })))} />
       <div>
         <p className="text-sm font-semibold text-slate-900">{labels.requiredTitle}</p>

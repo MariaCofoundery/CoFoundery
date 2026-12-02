@@ -11,6 +11,8 @@ import { createClient } from "@/lib/supabase/server";
  * Die Regeln stehen in der Datenbank (Migration 20270604120000); hier wird nur weitergereicht und zurueckgeleitet.
  */
 const flowTab = (orgId: string, extra = "") => `/advisor/organisation?org=${encodeURIComponent(orgId)}&tab=enroll${extra}#programmablauf`;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const flowParam = (flowId: string) => (UUID.test(flowId) ? `&flow=${flowId}` : "");
 
 /** Wortlaut-Stand des Hinweises bei neu hinzugenommenen Bereichen (`text_version`). Bei geaendertem Text hochzaehlen. */
 const VIEWS_EXTENSION_TEXT_VERSION = "program-views-extension-2026-12-02";
@@ -38,16 +40,55 @@ export async function saveProgramFlowAction(formData: FormData) {
   } catch {
     redirect(flowTab(orgId, "&flowError=invalid"));
   }
-  if (steps.length === 0) redirect(flowTab(orgId, "&flowError=empty"));
-  const { error } = await client.rpc("save_program_flow", { p_org_id: orgId, p_steps: steps });
+  // Benannte Ablaeufe (02.12.2026): mit flowId wird genau dieser Ablauf gespeichert (auch sein Name), sonst der Standard.
+  const flowId = String(formData.get("flowId") ?? "");
+  const name = String(formData.get("name") ?? "").trim().slice(0, 80) || null;
+  if (steps.length === 0) redirect(flowTab(orgId, `${flowParam(flowId)}&flowError=empty`));
+  const { error } = UUID.test(flowId)
+    ? await client.rpc("save_program_flow_steps", { p_flow_id: flowId, p_name: name, p_steps: steps })
+    : await client.rpc("save_program_flow", { p_org_id: orgId, p_steps: steps });
   if (error) {
     const msg = error.message ?? "";
-    const code = msg.includes("needs_work") ? "needsWork" : msg.includes("owner_required") ? "forbidden" : msg.includes("emotional_optional") ? "emotionalOptional" : "invalid";
-    redirect(flowTab(orgId, `&flowError=${code}`));
+    const code = msg.includes("needs_work") ? "needsWork" : msg.includes("owner_required") ? "forbidden" : msg.includes("emotional_optional") ? "emotionalOptional" : msg.includes("program_flows_name_unique") || msg.includes("duplicate key") ? "nameTaken" : "invalid";
+    redirect(flowTab(orgId, `${flowParam(flowId)}&flowError=${code}`));
   }
   revalidatePath("/advisor/organisation");
   revalidatePath("/programm");
-  redirect(flowTab(orgId, "&flowSaved=1"));
+  redirect(flowTab(orgId, `${flowParam(flowId)}&flowSaved=1`));
+}
+
+/** Neuer Ablauf als Kopie (eines anderen oder des Standards). */
+export async function createProgramFlowAction(formData: FormData) {
+  const orgId = String(formData.get("orgId") ?? "");
+  const client = await requireUser(flowTab(orgId));
+  const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+  const copyFrom = String(formData.get("copyFrom") ?? "");
+  if (!name) redirect(flowTab(orgId, "&flowError=name"));
+  const { data, error } = await client.rpc("create_program_flow", { p_org_id: orgId, p_name: name, p_copy_from: UUID.test(copyFrom) ? copyFrom : null });
+  if (error) redirect(flowTab(orgId, `&flowError=${(error.message ?? "").includes("unique") || (error.message ?? "").includes("duplicate") ? "nameTaken" : "invalid"}`));
+  revalidatePath("/advisor/organisation");
+  redirect(flowTab(orgId, `${flowParam(String(data ?? ""))}&flowCreated=1`));
+}
+
+export async function deleteProgramFlowAction(formData: FormData) {
+  const orgId = String(formData.get("orgId") ?? "");
+  const client = await requireUser(flowTab(orgId));
+  const flowId = String(formData.get("flowId") ?? "");
+  const { error } = await client.rpc("delete_program_flow", { p_flow_id: flowId });
+  if (error) redirect(flowTab(orgId, `${flowParam(flowId)}&flowError=${(error.message ?? "").includes("in_use") ? "inUse" : "invalid"}`));
+  revalidatePath("/advisor/organisation");
+  redirect(flowTab(orgId, "&flowDeleted=1"));
+}
+
+/** Einem offenen Code oder noch nicht eingeloesten Teamlink einen anderen Ablauf geben. */
+export async function assignProgramFlowAction(formData: FormData) {
+  const orgId = String(formData.get("orgId") ?? "");
+  const back = `/advisor/organisation?org=${encodeURIComponent(orgId)}&tab=enroll`;
+  const client = await requireUser(back);
+  const kind = formData.get("kind") === "invite" ? "invite" : "code";
+  const { error } = await client.rpc("assign_program_flow", { p_kind: kind, p_entry_id: String(formData.get("entryId") ?? ""), p_flow_id: String(formData.get("flowId") ?? "") });
+  revalidatePath("/advisor/organisation");
+  redirect(`${back}${error ? "&flowError=assign" : "&flowAssigned=1"}#${kind === "invite" ? "org-invite-title" : "org-codes-title"}`);
 }
 
 export async function consentProgramViewsAction(formData: FormData) {

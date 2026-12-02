@@ -28,7 +28,7 @@ import { OrgTeamProgramsSection } from "@/features/advisor/OrgTeamProgramsSectio
 import { OrgProgramOverview } from "@/features/advisor/OrgProgramOverview";
 import { ProgramPageEditor } from "@/features/advisor/ProgramPageEditor";
 import { ProgramFlowSection } from "@/features/advisor/ProgramFlowSection";
-import { getProgramFlow } from "@/features/advisor/programFlowData";
+import { getProgramFlowSteps, getProgramFlows } from "@/features/advisor/programFlowData";
 import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
 import { ProgramAccessTable } from "@/features/advisor/ProgramAccess";
 import { OrgProgramReport } from "@/features/advisor/OrgProgramReport";
@@ -83,7 +83,7 @@ const MOVED_TO_FOLLOW: Record<string, string> = { teams: "/advisor/begleitung?ar
 export default async function AdvisorOrganisationPage({
   searchParams,
 }: {
-  searchParams?: Promise<Record<string, string | undefined> & { orgError?: string; tab?: string; org?: string; programInvite?: string; programInviteMail?: string; programInviteError?: string; programCodeError?: string; batch?: string; category?: string; pageError?: string; pageSaved?: string; flowSaved?: string; flowError?: string; teamRemoved?: string; planError?: string; planSaved?: string; materialError?: string; learningError?: string; setup?: string; saved?: string; expertError?: string; q?: string; open?: string; successError?: string; from?: string; to?: string; filter?: string; task?: string; taskError?: string; taskSaved?: string; taskDeleted?: string; taskCreated?: string; doc?: string; edit?: string; newDoc?: string; template?: string; parent?: string; docError?: string; docSaved?: string; docDeleted?: string; docTask?: string; note?: string; grant?: string; newGrant?: string; suggest?: string; fundingError?: string; fundingSaved?: string; fundingDeleted?: string; fundingSnapshot?: string; chatError?: string; month?: string; channel?: string; post?: string; newPost?: string; event?: string; socialError?: string; socialSaved?: string; socialDeleted?: string; socialCreated?: string; view?: string; week?: string }>;
+  searchParams?: Promise<Record<string, string | undefined> & { orgError?: string; tab?: string; org?: string; programInvite?: string; programInviteMail?: string; programInviteError?: string; programCodeError?: string; batch?: string; category?: string; pageError?: string; pageSaved?: string; flowSaved?: string; flowError?: string; flow?: string; flowCreated?: string; flowDeleted?: string; flowAssigned?: string; teamRemoved?: string; planError?: string; planSaved?: string; materialError?: string; learningError?: string; setup?: string; saved?: string; expertError?: string; q?: string; open?: string; successError?: string; from?: string; to?: string; filter?: string; task?: string; taskError?: string; taskSaved?: string; taskDeleted?: string; taskCreated?: string; doc?: string; edit?: string; newDoc?: string; template?: string; parent?: string; docError?: string; docSaved?: string; docDeleted?: string; docTask?: string; note?: string; grant?: string; newGrant?: string; suggest?: string; fundingError?: string; fundingSaved?: string; fundingDeleted?: string; fundingSnapshot?: string; chatError?: string; month?: string; channel?: string; post?: string; newPost?: string; event?: string; socialError?: string; socialSaved?: string; socialDeleted?: string; socialCreated?: string; view?: string; week?: string }>;
 }) {
   const query = (await searchParams) ?? {};
   const orgError = readOrgErrorCode(query.orgError);
@@ -180,7 +180,11 @@ export default async function AdvisorOrganisationPage({
   ]);
 
   // Programmablauf (20270604120000): einmal je Organisation; steht oben im Reiter "Teams aufnehmen".
-  const flow = tab === "enroll" && canTeams ? await getProgramFlow(client, org.id) : [];
+  // Seit dem Abend des 02.12.2026 benannt: mehrere Ablaeufe (z. B. je Batch); bearbeitet wird der gewaehlte, sonst der Standard.
+  const flows = tab === "enroll" && canTeams ? await getProgramFlows(client, org.id) : [];
+  const selectedFlow = flows.find((f) => f.flowId === query.flow) ?? flows.find((f) => f.isDefault) ?? null;
+  const flow = selectedFlow ? await getProgramFlowSteps(client, selectedFlow.flowId) : [];
+  const flowStatus = query.flowSaved === "1" ? "saved" : query.flowCreated === "1" ? "created" : query.flowDeleted === "1" ? "deleted" : query.flowAssigned === "1" ? "assigned" : null;
   // Formate (20270324120000) stehen unter "Funktionen"; der Plan selbst ist der Kalender.
   const planExtras = tab === "features" && !tabOff ? { formats: await listEventFormats(client, org.id) } : null;
 
@@ -486,10 +490,10 @@ export default async function AdvisorOrganisationPage({
             {query.teamRemoved === "1" ? <p role="status" className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{tAdvisor("teamProgram.teamRemoved")}</p> : null}
             {tab === "enroll" && canTeams ? (
               <div className="mb-6">
-                <ProgramFlowSection orgId={org.id} flow={flow} saved={query.flowSaved === "1"} error={query.flowError ?? null} />
+                <ProgramFlowSection orgId={org.id} flows={flows} selected={selectedFlow} flow={flow} status={flowStatus} error={query.flowError ?? null} />
               </div>
             ) : null}
-            <OrgTeamProgramsSection flow={flow} part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} />
+            <OrgTeamProgramsSection flows={flows} part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} />
           </>
         ) : null}
       </div>

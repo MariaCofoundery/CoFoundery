@@ -36,6 +36,7 @@ export type TeamProgramInvite = {
   /** Teamlink (02.12.2026): ob aus dem Link schon ein Team entstanden ist und wie viele dabei sind. Keine Namen. */
   teamFormed: boolean;
   memberCount: number;
+  flowId: string | null;
 };
 
 /** Was die Einladungsseite ueber einen Teamlink zeigt (get_team_program_invite). Nennt keine Personen. */
@@ -111,6 +112,7 @@ export async function listTeamProgramInvites(client: SupabaseClient, orgId: stri
     expiresAt: row.expires_at as string,
     teamFormed: row.team_formed === true,
     memberCount: Number(row.member_count ?? 0),
+    flowId: (row.flow_id as string | null) ?? null,
   }));
 }
 
@@ -304,6 +306,8 @@ export type TeamProgramCode = {
   includesTeamReport: boolean;
   views: ProgramView[];
   status: "active" | "revoked" | "expired";
+  /** Benannter Ablauf (seit 02.12.2026); ohne eigenen der Standard. */
+  flowId: string | null;
 };
 
 export async function listTeamProgramCodes(client: SupabaseClient, orgId: string): Promise<TeamProgramCode[]> {
@@ -320,6 +324,7 @@ export async function listTeamProgramCodes(client: SupabaseClient, orgId: string
     includesTeamReport: row.includes_team_report === true,
     views: viewsFromDb(row.views),
     status: row.status === "revoked" ? "revoked" : row.status === "expired" ? "expired" : "active",
+    flowId: (row.flow_id as string | null) ?? null,
   }));
 }
 

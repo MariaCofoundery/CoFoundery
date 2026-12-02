@@ -3323,7 +3323,7 @@
   },
   "programFlow": {
     "title": "Programmablauf",
-    "intro": "Legt einmal fest, was eure Teams in welcher Reihenfolge machen sollen und was freiwillig ist. Das gilt für alle Teams. Die Reihenfolge ist eine Empfehlung, gesperrt wird nichts.",
+    "intro": "Legt fest, was eure Teams in welcher Reihenfolge machen sollen und was freiwillig ist. Die Reihenfolge ist eine Empfehlung, gesperrt wird nichts.",
     "consentNote": "Was hier steht (Pflicht und optional), ist die Liste, der jede Person beim Beitritt zustimmt. Herausnehmen wirkt sofort. Neu hinzugenommene Bereiche sieht ihr bei laufenden Teams erst, wenn alle im Team zugestimmt haben.",
     "requiredTitle": "Pflicht, in dieser Reihenfolge",
     "optionalTitle": "Optional",
@@ -3347,7 +3347,11 @@
       "needsWork": "Der Teamvergleich braucht die Arbeitsweise im Ablauf.",
       "forbidden": "Den Ablauf kann nur ändern, wer Teams aufnehmen darf.",
       "invalid": "Das hat nicht geklappt. Bitte versucht es noch einmal.",
-      "emotionalOptional": "Emotionale Kompetenzen können nur optional im Ablauf stehen."
+      "emotionalOptional": "Emotionale Kompetenzen können nur optional im Ablauf stehen.",
+      "nameTaken": "Diesen Namen gibt es schon.",
+      "name": "Bitte gib dem Ablauf einen Namen.",
+      "inUse": "Dieser Ablauf wird noch genutzt und lässt sich nicht löschen.",
+      "assign": "Der Ablauf ließ sich nicht wechseln. Nur offene Codes und noch nicht eingelöste Links lassen sich ändern."
     },
     "inUse": "Teams sehen beim Beitritt euren Programmablauf und stimmen ihm zu:",
     "edit": "Ablauf bearbeiten",
@@ -3391,6 +3395,25 @@
       "lastNudge": "Zuletzt erinnert am {date}"
     },
     "beta": "Beta",
-    "onlyOptional": "nur optional"
+    "onlyOptional": "nur optional",
+    "flowsTitle": "Abläufe",
+    "standard": "Standard",
+    "stepsTeams": "{steps} Schritte · {teams, plural, =0 {kein Team} one {ein Team} other {# Teams}}",
+    "newTitle": "Neuer Ablauf",
+    "newName": "Name (z. B. Batch 2027/1)",
+    "copyFrom": "Kopie von",
+    "create": "Ablauf anlegen",
+    "nameLabel": "Name des Ablaufs",
+    "delete": "Ablauf löschen",
+    "deleteHint": "Löschen geht, solange kein Team und kein offener Code oder Link ihn nutzt.",
+    "choose": "Ablauf",
+    "chooseHint": "Teams, die hierüber kommen, folgen diesem Ablauf und stimmen ihm beim Beitritt zu.",
+    "entryFlow": "Ablauf: {name}",
+    "change": "Wechseln",
+    "created": "Ablauf angelegt. Passe ihn jetzt an.",
+    "deleted": "Ablauf gelöscht.",
+    "assigned": "Ablauf gewechselt. Der Code bzw. Link bietet ab jetzt diesen Ablauf an.",
+    "editing": "Du bearbeitest: {name}",
+    "perBatch": "Für jeden Batch kann es einen eigenen Ablauf geben. Ein Team bleibt bei dem Ablauf, über den es gekommen ist; Änderungen betreffen nur die Teams dieses Ablaufs."
   }
 }

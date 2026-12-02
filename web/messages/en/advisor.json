@@ -3323,7 +3323,7 @@
   },
   "programFlow": {
     "title": "Program flow",
-    "intro": "Decide once what your teams should do in which order and what is optional. It applies to all teams. The order is a recommendation; nothing is locked.",
+    "intro": "Decide what your teams should do in which order and what is optional. The order is a recommendation; nothing is locked.",
     "consentNote": "What is listed here (required and optional) is the list every person agrees to when joining. Removing takes effect immediately. Areas you add later only become visible for running teams once everyone on the team has agreed.",
     "requiredTitle": "Required, in this order",
     "optionalTitle": "Optional",
@@ -3347,7 +3347,11 @@
       "needsWork": "The team comparison needs the way of working in the flow.",
       "forbidden": "Only people who may admit teams can change the flow.",
       "invalid": "That did not work. Please try again.",
-      "emotionalOptional": "Emotional skills can only be optional in the flow."
+      "emotionalOptional": "Emotional skills can only be optional in the flow.",
+      "nameTaken": "This name already exists.",
+      "name": "Please give the flow a name.",
+      "inUse": "This flow is still in use and cannot be deleted.",
+      "assign": "The flow could not be changed. Only open codes and links not yet redeemed can be changed."
     },
     "inUse": "Teams see your program flow when they join and agree to it:",
     "edit": "Edit flow",
@@ -3391,6 +3395,25 @@
       "lastNudge": "Last reminded on {date}"
     },
     "beta": "Beta",
-    "onlyOptional": "optional only"
+    "onlyOptional": "optional only",
+    "flowsTitle": "Flows",
+    "standard": "Default",
+    "stepsTeams": "{steps} steps · {teams, plural, =0 {no team} one {one team} other {# teams}}",
+    "newTitle": "New flow",
+    "newName": "Name (e.g. Batch 2027/1)",
+    "copyFrom": "Copy of",
+    "create": "Create flow",
+    "nameLabel": "Name of the flow",
+    "delete": "Delete flow",
+    "deleteHint": "You can delete it as long as no team and no open code or link uses it.",
+    "choose": "Flow",
+    "chooseHint": "Teams coming through here follow this flow and agree to it when joining.",
+    "entryFlow": "Flow: {name}",
+    "change": "Change",
+    "created": "Flow created. Adjust it now.",
+    "deleted": "Flow deleted.",
+    "assigned": "Flow changed. The code or link now offers this flow.",
+    "editing": "You are editing: {name}",
+    "perBatch": "Each batch can have its own flow. A team stays with the flow it came through; changes only affect the teams of that flow."
   }
 }

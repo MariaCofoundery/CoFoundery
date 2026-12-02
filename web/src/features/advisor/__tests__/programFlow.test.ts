@@ -85,7 +85,8 @@ test("Oberflaeche: Founder sehen Haekchen statt Zahl, Accelerator ohne Ampel und
   const actions = code("src/features/advisor/teamProgramActions.ts");
   assert.equal((actions.match(/const views = await viewsForOrg\(client, orgId, formData\);/g) ?? []).length, 2);
   const section = code("src/features/advisor/OrgTeamProgramsSection.tsx");
-  assert.equal((section.match(/flow\.length > 0 \? <ProgramFlowSummary flow=\{flow\} \/> : <ProgramViewsPicker/g) ?? []).length, 2);
+  // Seit den benannten Ablaeufen (02.12.2026): Auswahl des Ablaufs statt Ankreuzen, sobald es Ablaeufe gibt.
+  assert.equal((section.match(/flows\.length > 0 \? <ProgramFlowChooser flows=\{flows\} idPrefix="(invite|code)" \/> : <ProgramViewsPicker/g) ?? []).length, 2);
   const programm = code("src/app/(product)/programm/page.tsx");
   assert.ok(programm.indexOf("<ProgramFlowCard") < programm.indexOf("<ProgramTodoCard"), "Ablauf ersetzt die Haekchenliste");
   const cron = code("src/app/api/cron/connect-suggestions/route.ts");
@@ -141,4 +142,25 @@ test("Zustimmungsliste: jeder Bereich mit erklaerendem Satz, Teamvergleich nennt
   assert.match(de, /je Person[\s\S]*Fähigkeiten[\s\S]*verantworten/);
   assert.match(en, /per person[\s\S]*skills[\s\S]*own/);
   assert.match(readFileSync("../supabase/migrations/20270606120000_program_consent_text_v2.sql", "utf8"), /new\.text_version := 'program-views-2026-12-02'/);
+});
+
+test("Benannte Ablaeufe je Batch: Team bleibt an seinem Ablauf, Aenderungen bleiben im Ablauf, Auswahl beim Code und Link", () => {
+  const sql = readFileSync("../supabase/migrations/20270607120000_program_flows_named.sql", "utf8").replace(/^\s*--.*$/gm, "");
+  // Bestehendes wird "Standard"; ohne eigenen Ablauf gilt der Standard.
+  assert.match(sql, /insert into public\.program_flows \(org_id, name, is_default\)\s+select distinct s\.org_id, 'Standard', true/);
+  assert.match(sql, /select coalesce\(tp\.flow_id, public\.program_default_flow\(tp\.org_id\)\)/);
+  // Beitritt merkt sich den Ablauf in allen drei Wegen.
+  assert.equal((sql.match(/views, flow_id\)/g) ?? []).length, 3);
+  // Speichern trifft nur Codes, Links und Teams DIESES Ablaufs.
+  const save = sql.slice(sql.indexOf("function public.save_program_flow_steps("), sql.indexOf("function public.save_program_flow(p_org_id"));
+  assert.equal((save.match(/coalesce\([ci]\.flow_id, public\.program_default_flow\([ci]\.org_id\)\) = f\.id/g) ?? []).length, 2);
+  assert.match(save, /public\.program_flow_of\(tp\.id\) = f\.id/);
+  // Keine uebernommene Funktion liest mehr den Ablauf der Organisation statt des Programms.
+  const copied = sql.slice(sql.indexOf("Bestehende Funktionen"));
+  assert.doesNotMatch(copied, /s\.org_id = p\.org_id|program_flow_views\(p\.org_id\)/);
+  const actions = code("src/features/advisor/teamProgramActions.ts");
+  assert.equal((actions.match(/rpc\("assign_program_flow"/g) ?? []).length, 2, "Code und Teamlink");
+  const list = code("src/features/advisor/OrgTeamProgramsSection.tsx");
+  assert.match(list, /data-code-flow/);
+  assert.match(list, /flows\.length > 0 && !invite\.teamFormed \?/);
 });

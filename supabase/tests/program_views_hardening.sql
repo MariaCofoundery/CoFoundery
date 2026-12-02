@@ -75,7 +75,7 @@ insert into public.team_program_contacts(program_id, advisor_user_id) values ((s
 select pg_temp.act(5); set local role authenticated; select public.consent_team_program((select id from prog)); reset role;
 select pg_temp.act(6); set local role authenticated; select public.consent_team_program((select id from prog)); reset role;
 
-select extensions.is((select text_version from public.team_program_consents where program_id=(select id from prog) and founder_user_id=pg_temp.u(5)), 'program-views-2026-12-01',
+select extensions.is((select text_version from public.team_program_consents where program_id=(select id from prog) and founder_user_id=pg_temp.u(5)), 'program-views-2026-12-02',
   'the consent records the text version of the list');
 select extensions.is(jsonb_array_length(pg_temp.call(1, $$select public.get_program_team_financing('a8000000-0000-4000-8000-0000000000b0')$$)->'alignments'->0->'people'), 3,
   'a former member''s financing answers do not reach the program');

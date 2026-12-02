@@ -39,7 +39,11 @@ async function requireUser(next: string) {
  * die Ankreuzliste aus dem Formular.
  */
 async function viewsForOrg(client: Awaited<ReturnType<typeof createClient>>, orgId: string, formData: FormData) {
-  const { data } = await client.rpc("get_program_flow", { p_org_id: orgId });
+  // Benannte Ablaeufe (02.12.2026): der im Formular gewaehlte Ablauf, sonst der Standard.
+  const chosen = String(formData.get("flowId") ?? "");
+  const { data } = UUID_RE.test(chosen)
+    ? await client.rpc("get_program_flow_steps", { p_flow_id: chosen })
+    : await client.rpc("get_program_flow", { p_org_id: orgId });
   const flow = new Set(parseFlowSettings(data).map((step) => step.view));
   return flow.size > 0 ? PROGRAM_VIEWS.filter((view) => flow.has(view)) : viewsFromForm(formData);
 }
@@ -86,7 +90,7 @@ export async function createTeamProgramInviteAction(formData: FormData) {
   // Die Ankreuzliste: mindestens ein Bereich, sonst geht nichts an die Datenbank.
   const views = await viewsForOrg(client, orgId, formData);
   if (views.length === 0) redirect(orgEnrollTab(orgId, "&programInviteError=views"));
-  const { error } = await client.rpc("create_team_program_invite", {
+  const { data: createdInviteId, error } = await client.rpc("create_team_program_invite", {
     p_org_id: orgId,
     p_token_hash: hashOf(token),
     // Teamlink: die Bezeichnung wird der Teamname (hoechstens 60 Zeichen wie jeder Teamname).
@@ -95,6 +99,9 @@ export async function createTeamProgramInviteAction(formData: FormData) {
     p_includes_team_report: views.includes("team_compare"),
     p_views: views,
   });
+  // Der gewaehlte Ablauf haengt am Teamlink (ohne Auswahl: Standard).
+  const chosenFlow = String(formData.get("flowId") ?? "");
+  if (!error && createdInviteId && UUID_RE.test(chosenFlow)) await client.rpc("assign_program_flow", { p_kind: "invite", p_entry_id: createdInviteId, p_flow_id: chosenFlow });
   revalidatePath("/advisor/organisation");
   if (error) redirect(orgEnrollTab(orgId, error.code === "53400" ? "&programInviteError=limit" : error.code === "22023" ? (/program_view/.test(error.message ?? "") ? "&programInviteError=views" : "&programInviteError=end") : "&orgError=org_forbidden"));
 
@@ -394,7 +401,7 @@ export async function createTeamProgramCodeAction(formData: FormData) {
   if (!programEnd) redirect(orgEnrollTab(orgId, "&programCodeError=end"));
   const views = await viewsForOrg(client, orgId, formData);
   if (views.length === 0) redirect(orgEnrollTab(orgId, "&programCodeError=views"));
-  const { error } = await client.rpc("create_team_program_code", {
+  const { data: createdCodeId, error } = await client.rpc("create_team_program_code", {
     p_org_id: orgId,
     p_code: code,
     p_label: String(formData.get("label") ?? "").trim().slice(0, 120) || null,
@@ -404,6 +411,9 @@ export async function createTeamProgramCodeAction(formData: FormData) {
     p_includes_team_report: views.includes("team_compare"),
     p_views: views,
   });
+  // Der gewaehlte Ablauf haengt am Code (ohne Auswahl: Standard).
+  const chosenFlow = String(formData.get("flowId") ?? "");
+  if (!error && createdCodeId && UUID_RE.test(chosenFlow)) await client.rpc("assign_program_flow", { p_kind: "code", p_entry_id: createdCodeId, p_flow_id: chosenFlow });
   revalidatePath("/advisor/organisation");
   redirect(orgEnrollTab(orgId, error ? (error.code === "53400" ? "&programCodeError=limit" : error.code === "22023" ? (/program_view/.test(error.message ?? "") ? "&programCodeError=views" : "&programCodeError=end") : "&orgError=org_forbidden") : ""));
 }

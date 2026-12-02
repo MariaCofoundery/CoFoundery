@@ -1,7 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { ProgramFlowEditor, type ProgramFlowLabels } from "@/features/advisor/ProgramFlowEditor";
+import { createProgramFlowAction, deleteProgramFlowAction } from "@/features/advisor/programFlowActions";
+import type { ProgramFlowSummaryRow } from "@/features/advisor/programFlowData";
 import type { FlowStepSetting } from "@/features/advisor/programFlowModel";
 import { PROGRAM_VIEWS, type ProgramView } from "@/features/advisor/programViews";
+import { SubmitButton } from "@/features/ui/SubmitButton";
 
 /** Titel aller Bereiche (dieselben wie in der Ankreuzliste und in der Zustimmung). */
 export async function programViewTitles(): Promise<Record<ProgramView, string>> {
@@ -9,44 +12,94 @@ export async function programViewTitles(): Promise<Record<ProgramView, string>> 
   return Object.fromEntries(PROGRAM_VIEWS.map((view) => [view, t(`items.${view}.title`)])) as Record<ProgramView, string>;
 }
 
+const ERRORS = ["empty", "needsWork", "forbidden", "emotionalOptional", "nameTaken", "name", "inUse", "assign"];
+
 /**
- * Programmablauf einstellen (02.12.2026), oben im Reiter "Teams aufnehmen". Gilt fuer alle Teams der Organisation; die Zustimmungsregel
- * steht im Klartext daneben.
+ * Programmablaeufe einstellen (02.12.2026), oben im Reiter "Teams aufnehmen". Seit dem Abend desselben Tages benannt: mehrere Ablaeufe
+ * je Organisation (z. B. je Batch), einer ist der Standard. Die Zustimmungsregel steht im Klartext daneben.
  */
-export async function ProgramFlowSection({ orgId, flow, saved, error }: { orgId: string; flow: FlowStepSetting[]; saved: boolean; error: string | null }) {
+export async function ProgramFlowSection({ orgId, flows, selected, flow, status, error }: {
+  orgId: string;
+  flows: ProgramFlowSummaryRow[];
+  selected: ProgramFlowSummaryRow | null;
+  flow: FlowStepSetting[];
+  status: "saved" | "created" | "deleted" | "assigned" | null;
+  error: string | null;
+}) {
   const t = await getTranslations("advisor.programFlow");
   const titles = await programViewTitles();
   const keys = ["requiredTitle", "optionalTitle", "offTitle", "none", "required", "optional", "up", "down", "remove", "add", "due", "dueHint", "person", "team", "needsWork", "save", "beta", "onlyOptional"] as const;
   const labels = Object.fromEntries(keys.map((key) => [key, t(key)])) as ProgramFlowLabels;
+  const base = `/advisor/organisation?org=${encodeURIComponent(orgId)}&tab=enroll`;
   return (
     <section id="programmablauf" aria-labelledby="program-flow-title" className="scroll-mt-24 rounded-3xl border border-[#e4e2f0] bg-[#f7f6fc] p-5 sm:p-6" data-program-flow>
       <h2 id="program-flow-title" className="text-lg font-semibold text-slate-950">{t("title")}</h2>
-      <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{t("intro")}</p>
+      <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{t("intro")} {t("perBatch")}</p>
       <p className="mt-2 max-w-3xl rounded-xl bg-white px-3 py-2 text-xs leading-5 text-slate-600" data-program-flow-consent>{t("consentNote")}</p>
-      {saved ? <p role="status" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">{t("saved")}</p> : null}
-      {error ? <p role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">{t(`errors.${["empty", "needsWork", "forbidden", "emotionalOptional"].includes(error) ? error : "invalid"}`)}</p> : null}
-      <div className="mt-4">
-        <ProgramFlowEditor orgId={orgId} initial={flow} titles={titles} labels={labels} />
+      {status ? <p role="status" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">{t(status)}</p> : null}
+      {error ? <p role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">{t(`errors.${ERRORS.includes(error) ? error : "invalid"}`)}</p> : null}
+
+      {flows.length > 0 ? (
+        <div className="mt-4" data-program-flows>
+          <p className="text-sm font-semibold text-slate-900">{t("flowsTitle")}</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {flows.map((f) => (
+              <li key={f.flowId}>
+                <a href={`${base}&flow=${f.flowId}#programmablauf`} aria-current={selected?.flowId === f.flowId ? "page" : undefined}
+                  className={`inline-flex min-h-11 flex-col justify-center rounded-2xl border px-4 py-1.5 text-left ${selected?.flowId === f.flowId ? "border-violet-600 bg-white ring-2 ring-violet-200" : "border-slate-200 bg-white hover:border-violet-300"}`}>
+                  <span className="text-sm font-semibold text-slate-900">{f.name}{f.isDefault && f.name.trim().toLowerCase() !== t("standard").toLowerCase() ? <span className="ml-2 rounded-full bg-violet-100 px-2 py-[1px] text-[11px] font-semibold text-violet-900">{t("standard")}</span> : null}</span>
+                  <span className="text-xs text-slate-500">{t("stepsTeams", { steps: f.steps, teams: f.teams })}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="mt-4 rounded-2xl border border-slate-200 bg-white/60 p-4">
+        {selected ? <p className="mb-3 text-xs font-semibold text-violet-800">{t("editing", { name: selected.name })}</p> : null}
+        <ProgramFlowEditor orgId={orgId} initial={flow} titles={titles} labels={labels} flowId={selected?.flowId ?? null} flowName={selected?.name ?? null} nameLabel={t("nameLabel")} />
+        {selected && !selected.isDefault ? (
+          <form action={deleteProgramFlowAction} className="mt-3 flex flex-wrap items-center gap-3">
+            <input type="hidden" name="orgId" value={orgId} />
+            <input type="hidden" name="flowId" value={selected.flowId} />
+            <SubmitButton label={t("delete")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-xl px-3 text-sm font-medium text-rose-700 underline-offset-4 hover:underline" />
+            <span className="text-xs text-slate-500">{t("deleteHint")}</span>
+          </form>
+        ) : null}
       </div>
+
+      {flows.length > 0 ? (
+        <form action={createProgramFlowAction} className="mt-4 flex flex-wrap items-end gap-3" data-program-flow-new>
+          <input type="hidden" name="orgId" value={orgId} />
+          <label className="min-w-0">
+            <span className="block text-sm font-semibold text-slate-900">{t("newTitle")}</span>
+            <input name="name" required maxLength={80} placeholder={t("newName")} className="mt-1 min-h-11 w-64 max-w-full rounded-xl border border-slate-300 bg-white px-3 text-sm" />
+          </label>
+          <label>
+            <span className="block text-xs text-slate-600">{t("copyFrom")}</span>
+            <select name="copyFrom" defaultValue={selected?.flowId ?? ""} className="mt-1 min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm">
+              {flows.map((f) => <option key={f.flowId} value={f.flowId}>{f.name}</option>)}
+            </select>
+          </label>
+          <SubmitButton label={t("create")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50" />
+        </form>
+      ) : null}
     </section>
   );
 }
 
-/** In den Karten fuer Code und Teamlink: statt der Ankreuzliste der Ablauf, dem neue Teams zustimmen. */
-export async function ProgramFlowSummary({ flow }: { flow: FlowStepSetting[] }) {
+/** Auswahl des Ablaufs beim Erzeugen eines Codes oder Teamlinks (statt der Ankreuzliste, sobald es Ablaeufe gibt). */
+export async function ProgramFlowChooser({ flows, idPrefix }: { flows: ProgramFlowSummaryRow[]; idPrefix: string }) {
   const t = await getTranslations("advisor.programFlow");
-  const titles = await programViewTitles();
+  const standard = flows.find((f) => f.isDefault) ?? flows[0];
   return (
-    <div className="grid gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5" data-program-flow-summary>
-      <p className="text-xs leading-5 text-slate-600">{t("inUse")}</p>
-      <ul className="flex flex-wrap gap-1.5">
-        {flow.map((step) => (
-          <li key={step.view} className={`rounded-full px-2.5 py-1 text-xs font-medium ${step.required ? "bg-violet-100 text-violet-900" : "bg-sky-50 text-sky-900 ring-1 ring-sky-200"}`}>
-            {titles[step.view]} · {step.required ? t("required") : t("optional")}
-          </li>
-        ))}
-      </ul>
-      <a href="#programmablauf" className="w-fit text-xs font-semibold text-violet-800 underline-offset-4 hover:underline">{t("edit")}</a>
-    </div>
+    <label htmlFor={`${idPrefix}-flow`} className="grid gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5" data-program-flow-chooser>
+      <span className="text-sm font-semibold text-slate-900">{t("choose")}</span>
+      <select id={`${idPrefix}-flow`} name="flowId" defaultValue={standard?.flowId} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm">
+        {flows.map((f) => <option key={f.flowId} value={f.flowId}>{f.name}{f.isDefault && f.name.trim().toLowerCase() !== t("standard").toLowerCase() ? ` (${t("standard")})` : ""} · {t("stepsTeams", { steps: f.steps, teams: f.teams })}</option>)}
+      </select>
+      <span className="text-xs leading-5 text-slate-500">{t("chooseHint")} <a href="#programmablauf" className="font-semibold text-violet-800 underline-offset-4 hover:underline">{t("edit")}</a></span>
+    </label>
   );
 }

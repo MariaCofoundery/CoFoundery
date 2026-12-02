@@ -1,6 +1,7 @@
 import { ProgramViewsPicker } from "@/features/advisor/ProgramViewsPicker";
-import { ProgramFlowSummary } from "@/features/advisor/ProgramFlowSection";
-import type { FlowStepSetting } from "@/features/advisor/programFlowModel";
+import { ProgramFlowChooser } from "@/features/advisor/ProgramFlowSection";
+import { assignProgramFlowAction } from "@/features/advisor/programFlowActions";
+import type { ProgramFlowSummaryRow } from "@/features/advisor/programFlowData";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getPresentationLocale } from "@/i18n/presentationLocale";
@@ -49,10 +50,10 @@ export async function OrgTeamProgramsSection({
   part = "teams",
   seatsText = null,
   lastActivity = {},
-  flow = [],
+  flows = [],
 }: {
-  /** Programmablauf (02.12.2026): sobald es einen gibt, bieten Code und Teamlink ihn an statt der Ankreuzliste. */
-  flow?: FlowStepSetting[];
+  /** Benannte Programmablaeufe (02.12.2026): sobald es welche gibt, waehlt man beim Code bzw. Teamlink einen aus statt anzukreuzen. */
+  flows?: ProgramFlowSummaryRow[];
   org: AdvisorOrg;
   members: OrgMember[];
   programs: OrgTeamProgram[];
@@ -73,6 +74,7 @@ export async function OrgTeamProgramsSection({
   codeError: string | null;
 }) {
   const t = await getTranslations("advisor.teamProgram");
+  const tFlow = await getTranslations("advisor.programFlow");
   // Datumsgrenzen für das Programmende (Berliner Kalendertag): frühestens morgen, höchstens 36 Monate, vorbelegt 12 Monate.
   const berlinDay = (offsetMonths: number, offsetDays = 0) => {
     const d = new Date();
@@ -294,7 +296,7 @@ export async function OrgTeamProgramsSection({
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
               </label>
               {/* Was das Programm sehen will: genau diese Liste sehen die Teams beim Beitritt und stimmen ihr zu (Accelerator-Programm, 01.12.2026). */}
-              {flow.length > 0 ? <ProgramFlowSummary flow={flow} /> : <ProgramViewsPicker idPrefix="invite-views" />}
+              {flows.length > 0 ? <ProgramFlowChooser flows={flows} idPrefix="invite" /> : <ProgramViewsPicker idPrefix="invite-views" />}
               <SubmitButton label={t("inviteCreate")} pendingLabel="…" className={PRIMARY} />
             </form>
             {inviteError === "limit" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("inviteLimit")}</p> : null}
@@ -323,6 +325,17 @@ export async function OrgTeamProgramsSection({
                           {invite.teamFormed ? t("inviteTeamFormed", { count: invite.memberCount }) : t("inviteTeamOpen")} · {t("inviteExpires", { date: invite.expiresAt.slice(0, 10) })}
                         </span>
                       </span>
+                      {flows.length > 0 && !invite.teamFormed ? (
+                        <form action={assignProgramFlowAction} className="flex items-center gap-1.5" data-invite-flow>
+                          <input type="hidden" name="orgId" value={org.id} />
+                          <input type="hidden" name="kind" value="invite" />
+                          <input type="hidden" name="entryId" value={invite.inviteId} />
+                          <select name="flowId" defaultValue={invite.flowId ?? undefined} aria-label={tFlow("choose")} className="min-h-9 max-w-[12rem] rounded-lg border border-slate-300 bg-white px-2 text-xs">
+                            {flows.map((f) => <option key={f.flowId} value={f.flowId}>{f.name}</option>)}
+                          </select>
+                          <SubmitButton label={tFlow("change")} pendingLabel="…" className={QUIET} />
+                        </form>
+                      ) : null}
                       <form action={revokeTeamProgramInviteAction}>
                         <input type="hidden" name="orgId" value={org.id} />
                         <input type="hidden" name="inviteId" value={invite.inviteId} />
@@ -361,7 +374,7 @@ export async function OrgTeamProgramsSection({
                 <input type="date" name="programEnd" required min={endBounds.min} max={endBounds.max} defaultValue={endBounds.default} className={INPUT} />
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
               </label>
-              {flow.length > 0 ? <ProgramFlowSummary flow={flow} /> : <ProgramViewsPicker idPrefix="code-views" />}
+              {flows.length > 0 ? <ProgramFlowChooser flows={flows} idPrefix="code" /> : <ProgramViewsPicker idPrefix="code-views" />}
               <SubmitButton label={t("codeCreate")} pendingLabel="…" className={PRIMARY} />
             </form>
             {codeError === "limit" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeLimit")}</p> : null}
@@ -381,6 +394,17 @@ export async function OrgTeamProgramsSection({
                         {entry.status === "revoked" ? ` · ${t("codeRevoked")}` : entry.status === "expired" ? ` · ${t("codeExpired")}` : ""}
                       </span>
                     </span>
+                    {flows.length > 0 && entry.status === "active" ? (
+                      <form action={assignProgramFlowAction} className="flex items-center gap-1.5" data-code-flow>
+                        <input type="hidden" name="orgId" value={org.id} />
+                        <input type="hidden" name="kind" value="code" />
+                        <input type="hidden" name="entryId" value={entry.codeId} />
+                        <select name="flowId" defaultValue={entry.flowId ?? undefined} aria-label={tFlow("choose")} className="min-h-9 max-w-[12rem] rounded-lg border border-slate-300 bg-white px-2 text-xs">
+                          {flows.map((f) => <option key={f.flowId} value={f.flowId}>{f.name}</option>)}
+                        </select>
+                        <SubmitButton label={tFlow("change")} pendingLabel="…" className={QUIET} />
+                      </form>
+                    ) : null}
                     {entry.status === "active" ? (
                       <form action={revokeTeamProgramCodeAction}>
                         <input type="hidden" name="orgId" value={org.id} />
