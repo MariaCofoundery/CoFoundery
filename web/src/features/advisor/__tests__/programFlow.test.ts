@@ -132,3 +132,13 @@ test("Emotionale Kompetenzen im Programm: optional, Beta vor der Zustimmung, sec
   assert.doesNotMatch(view, /strain|VER-|percent|score/i);
   assert.match(view, /<EcBetaNote /);
 });
+
+test("Zustimmungsliste: jeder Bereich mit erklaerendem Satz, Teamvergleich nennt Faehigkeiten je Person, neue Textfassung", () => {
+  const notice = code("src/features/advisor/ProgramViewsNotice.tsx");
+  assert.equal((notice.match(/tv\(`items\.\$\{view\}\.hint`\)/g) ?? []).length, 2, "Person und Team");
+  const de = JSON.parse(readFileSync("messages/de/advisor.json", "utf8")).teamProgram.views.items.team_compare.hint;
+  const en = JSON.parse(readFileSync("messages/en/advisor.json", "utf8")).teamProgram.views.items.team_compare.hint;
+  assert.match(de, /je Person[\s\S]*Fähigkeiten[\s\S]*verantworten/);
+  assert.match(en, /per person[\s\S]*skills[\s\S]*own/);
+  assert.match(readFileSync("../supabase/migrations/20270606120000_program_consent_text_v2.sql", "utf8"), /new\.text_version := 'program-views-2026-12-02'/);
+});

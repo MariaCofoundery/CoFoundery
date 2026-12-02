@@ -38,9 +38,9 @@ export async function ProgramViewsNotice({
       {person.length > 0 ? (
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-700">{t("person")}</p>
-          <ul className="mt-1 grid gap-0.5 text-sm text-slate-800">
+          <ul className="mt-1 grid gap-1.5 text-sm text-slate-800">
             {person.map((view) => (
-              <li key={view} className="flex gap-2"><span aria-hidden="true" className="text-emerald-700">✓</span>{tv(`items.${view}.title`)}</li>
+              <li key={view} className="flex gap-2"><span aria-hidden="true" className="text-emerald-700">✓</span><span className="min-w-0">{tv(`items.${view}.title`)}<span className="block text-xs leading-5 text-slate-500">{tv(`items.${view}.hint`)}</span></span></li>
             ))}
           </ul>
         </div>
@@ -52,9 +52,9 @@ export async function ProgramViewsNotice({
       {team.length > 0 ? (
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-700">{t("team")}</p>
-          <ul className="mt-1 grid gap-0.5 text-sm text-slate-800">
+          <ul className="mt-1 grid gap-1.5 text-sm text-slate-800">
             {team.map((view) => (
-              <li key={view} className="flex gap-2"><span aria-hidden="true" className="text-emerald-700">✓</span>{tv(`items.${view}.title`)}</li>
+              <li key={view} className="flex gap-2"><span aria-hidden="true" className="text-emerald-700">✓</span><span className="min-w-0">{tv(`items.${view}.title`)}<span className="block text-xs leading-5 text-slate-500">{tv(`items.${view}.hint`)}</span></span></li>
             ))}
           </ul>
         </div>

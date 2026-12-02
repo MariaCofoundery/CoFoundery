@@ -4,6 +4,7 @@ import capabilityEn from "../../../../messages/en/capability.json";
 import setupEn from "../../../../messages/en/teams.json";
 import { workstyleSetupHref } from "./setupHandoff";
 import Link from "next/link";
+import { Fragment } from "react";
 import {
   distinctNames,
   firstNames,
@@ -118,7 +119,7 @@ export function TeamWorkstyleReport({
             id: "zusammenspiel",
             label: reportText(locale, "Zusammenspiel", "Working together"),
             children: (
-              <>
+              <Fragment key="zusammenspiel">
                 {lead && (
                   <section aria-label={reportText(locale, "Kurz gesagt", "In short")}>
                     <p className="rp-lead" style={{ marginTop: 0 }}>{lead}</p>
@@ -167,28 +168,28 @@ export function TeamWorkstyleReport({
                     <WorkstyleSignature locale={locale} people={people} />
                   </div>
                 </details>
-              </>
+              </Fragment>
             ),
           },
           {
             id: "verantwortung",
             label: reportText(locale, "Fähigkeiten & Verantwortung", "Skills & responsibility"),
             children: (
-              <>
+              <Fragment key="verantwortung">
       {/* Durchsicht 30.11.2026: dieselbe Tabelle wie im Langbericht - eine Darstellung der Komponenten statt Karten hier und Tabelle dort.
           Der `lb`-Rahmen liefert nur Farben und Schrift der Tabelle. */}
       <div className="lb lb-e" id="komponenten">
         <ComponentTable locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} />
       </div>
 
-              </>
+              </Fragment>
             ),
           },
           {
             id: "vorhaben",
             label: reportText(locale, "Vorhaben", "Venture"),
             children: (
-              <section id="venture" aria-labelledby="ws-venture-title">
+              <section key="vorhaben" id="venture" aria-labelledby="ws-venture-title">
                 <h2 id="ws-venture-title" className="text-2xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Was ihr aufbauen wollt", "What you want to build")}</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
                   {reportText(locale, "Getrennt von euren Arbeitsweisen: eure Wünsche und Erwartungen an dieses konkrete Vorhaben – kein beobachtetes Verhalten und noch keine Vereinbarung. Den Vergleich gibt es für das Team auf einer eigenen Seite: Er erscheint, sobald alle abgegeben und geteilt haben.", "Separate from your workstyles: your wishes and expectations for this specific venture – not observed behavior and not yet an agreement. The comparison has its own page for the team: it appears once everyone has submitted and shared.")}
@@ -205,7 +206,7 @@ export function TeamWorkstyleReport({
             id: "vereinbarungen",
             label: reportText(locale, "Vereinbarungen", "Agreements"),
             children: (
-              <>
+              <Fragment key="vereinbarungen">
       <section id="vereinbarungen" aria-labelledby="ws-setup-title">
         <h2 id="ws-setup-title" className="text-2xl font-semibold tracking-tight text-slate-950">{reportText(locale, "Was ihr bereits vereinbart habt", "What you have already agreed")}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
@@ -236,7 +237,7 @@ export function TeamWorkstyleReport({
         )}
       </section>
 
-              </>
+              </Fragment>
             ),
           },
         ]}
