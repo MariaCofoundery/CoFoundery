@@ -1474,7 +1474,7 @@
         },
         "setup": {
           "title": "Founder Setup",
-          "hint": "Nur, was alle bestätigt haben"
+          "hint": "Was alle bestätigt haben und je Thema der Stand (offen, in Arbeit, zur Bestätigung, vereinbart), ohne Entwürfe. Die Begleitung kann je Thema Hinweise geben."
         },
         "financing": {
           "title": "Finanzierungs-Check",
@@ -1533,6 +1533,11 @@
       "schon": "Dieses Team ist schon in diesem Programm.",
       "name": "Bitte gib eurem Team einen Namen (höchstens 60 Zeichen).",
       "allgemein": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+    },
+    "reconsent": {
+      "title": "Neu in der Liste: Stand im Founder Setup",
+      "text": "{org} möchte zusätzlich sehen, wie weit ihr je Thema im Founder Setup seid (offen, in Arbeit, zur Bestätigung, vereinbart). Entwürfe, Notizen und eure Gespräche sieht {org} nie. Sichtbar wird der Stand erst, wenn alle im Team zugestimmt haben.",
+      "button": "Zustimmen"
     }
   },
   "programPage": {
@@ -3415,5 +3420,33 @@
     "assigned": "Ablauf gewechselt. Der Code bzw. Link bietet ab jetzt diesen Ablauf an.",
     "editing": "Du bearbeitest: {name}",
     "perBatch": "Für jeden Batch kann es einen eigenen Ablauf geben. Ein Team bleibt bei dem Ablauf, über den es gekommen ist; Änderungen betreffen nur die Teams dieses Ablaufs."
+  },
+  "programSetup": {
+    "title": "Founder Setup",
+    "text": "Was das Team vereinbart hat, wie weit es je Thema ist und wo du Hinweise geben kannst. Entwürfe, Notizen und Gespräche des Teams siehst du nicht.",
+    "statusLocked": "Den Stand je Thema siehst du, sobald alle im Team der aktuellen Zustimmungsliste zugestimmt haben. Das Team wird auf seiner Programmseite gefragt. Hinweise kannst du schon jetzt geben.",
+    "status": {
+      "open": "offen",
+      "discussing": "in Arbeit",
+      "pending": "zur Bestätigung",
+      "confirmed": "vereinbart"
+    },
+    "agreed": "Vereinbart am {date}",
+    "giveHint": "Hinweis geben",
+    "hintPlaceholder": "Was sollte das Team bei diesem Thema bedenken?",
+    "hintNote": "Das Team sieht deinen Hinweis an diesem Thema, mit deinem Namen.",
+    "send": "Hinweis senden",
+    "replyPlaceholder": "Antwort",
+    "sendReply": "Antworten",
+    "done": "Als erledigt markieren",
+    "reopen": "Wieder öffnen",
+    "resolvedBadge": "erledigt",
+    "fromTeam": "Team",
+    "hintFrom": "Hinweis von {org}",
+    "sent": "Hinweis gesendet.",
+    "replied": "Antwort gesendet.",
+    "saved": "Gespeichert.",
+    "failed": "Das hat nicht geklappt.",
+    "empty": "Bitte schreib etwas."
   }
 }

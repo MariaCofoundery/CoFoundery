@@ -1,6 +1,8 @@
 import { ProgramTodoCard } from "@/features/advisor/ProgramTodoCard";
 import { getMyProgramTodos } from "@/features/advisor/programTodoData";
 import { getMyProgramFlows } from "@/features/advisor/programFlowData";
+import { getMyProgramReconsent } from "@/features/teams/programSetupHintsData";
+import { reconsentProgramAction } from "@/features/teams/programSetupHintsActions";
 import { ProgramFlowCard } from "@/features/advisor/ProgramFlowCard";
 import { ProgramViewsNotice } from "@/features/advisor/ProgramViewsNotice";
 import { legacyViews } from "@/features/advisor/programViews";
@@ -62,6 +64,9 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
   const todoByProgram = new Map((await getMyProgramTodos(client)).map((todo) => [todo.programId, todo]));
   // Programmablauf (20270604120000): wo die Organisation einen Ablauf hat, ersetzt "Euer Weg im Programm" die Haekchenliste.
   const flowByProgram = new Map((await getMyProgramFlows(client)).map((flow) => [flow.programId, flow]));
+  // Neue Fassung der Zustimmungsliste (20270608120000): Stand je Thema im Founder Setup - laufende Teams werden hier gefragt.
+  const reconsent = await getMyProgramReconsent(client);
+  const tReconsent = await getTranslations("advisor.teamProgram.reconsent");
   const programExtensions = await getMyProgramExtensions(client);
   const planEvents = await getMyProgramEvents(client);
   const rsvps = planEvents.length > 0 ? await getMyProgramEventRsvps(client) : [];
@@ -123,6 +128,14 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
           {t(programs.length > 0 && programs.every((program) => program.memberCount >= 2 && program.approvedCount >= program.memberCount) ? "pageNewAll" : "pageNew")}
         </p>
       ) : null}
+      {reconsent.map((entry) => (
+        <form key={entry.programId} action={reconsentProgramAction} className="mt-4 grid gap-2 rounded-2xl border border-violet-200 bg-violet-50/60 p-4" data-program-reconsent>
+          <input type="hidden" name="programId" value={entry.programId} />
+          <p className="text-sm font-semibold text-[#0b1f3a]">{tReconsent("title")}</p>
+          <p className="text-sm leading-6 text-slate-700">{tReconsent("text", { org: entry.orgName })}</p>
+          <SubmitButton label={tReconsent("button")} pendingLabel="…" className="brand-cta inline-flex min-h-10 w-fit items-center rounded-xl px-4 text-sm font-semibold" />
+        </form>
+      ))}
       {query.ablauf === "zugestimmt" || query.ablauf === "fehler" ? (
         <p role={query.ablauf === "fehler" ? "alert" : "status"} className={`mt-4 rounded-xl border px-4 py-3 text-sm leading-6 ${query.ablauf === "fehler" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
           {tFlow(query.ablauf === "fehler" ? "consentFailed" : "consented")}

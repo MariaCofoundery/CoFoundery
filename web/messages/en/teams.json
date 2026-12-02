@@ -1660,5 +1660,18 @@
       "someone": "Someone",
       "place": "Place {place}"
     }
+  },
+  "programHints": {
+    "hintFrom": "Hint from {org}",
+    "resolvedBadge": "done",
+    "fromTeam": "Team",
+    "replyPlaceholder": "Reply",
+    "sendReply": "Reply",
+    "done": "Mark as done",
+    "reopen": "Reopen",
+    "teamTitle": "Hints from your programme",
+    "teamIntro": "Your programme team has commented on this topic. You decide what to make of it; only what you all confirm is agreed.",
+    "overviewTitle": "Hints from your programme",
+    "overviewText": "There are open hints from your programme on these topics:"
   }
 }

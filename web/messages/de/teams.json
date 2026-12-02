@@ -1660,5 +1660,18 @@
       "someone": "Jemand",
       "place": "Platz {place}"
     }
+  },
+  "programHints": {
+    "hintFrom": "Hinweis von {org}",
+    "resolvedBadge": "erledigt",
+    "fromTeam": "Team",
+    "replyPlaceholder": "Antwort",
+    "sendReply": "Antworten",
+    "done": "Als erledigt markieren",
+    "reopen": "Wieder öffnen",
+    "teamTitle": "Hinweise aus eurem Programm",
+    "teamIntro": "Eure Begleitung hat zu diesem Thema etwas angemerkt. Ihr entscheidet selbst, was ihr daraus macht; vereinbart wird nur, was ihr alle bestätigt.",
+    "overviewTitle": "Hinweise eurer Begleitung",
+    "overviewText": "Zu diesen Themen gibt es offene Hinweise aus eurem Programm:"
   }
 }

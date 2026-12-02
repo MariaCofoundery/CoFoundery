@@ -195,6 +195,9 @@ export const ACCOUNT_EXPORT_RESTRICTED_TABLES = [
   // Programmablauf (seit 20270604120000): eigene Zustimmungen zu neuen Bereichen und eigene Erinnerungsstempel.
   "team_program_view_consents",
   "program_step_reminders",
+  // Founder Setup im Team-Arbeitsplatz (seit 20270608120000): selbst geschriebene Hinweise und Antworten.
+  "program_setup_hints",
+  "program_setup_hint_replies",
 ] as const;
 
 export type AccountExport = {

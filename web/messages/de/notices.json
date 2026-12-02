@@ -34,7 +34,9 @@
     "program_ending": "Das Programm endet in sieben Tagen. Danach hat die Organisation keinen Zugriff mehr, außer das Programm wird verlängert.",
     "program_step_due": "Ein Pflichtschritt in deinem Programm ist noch offen, und seine Frist rückt näher. Gesperrt wird nichts.",
     "program_step_nudge": "Die Programmleitung erinnert an offene Pflichtschritte in eurem Programm.",
-    "program_views_requested": "Das Programm möchte zusätzlich etwas sehen. Es wird erst sichtbar, wenn alle im Team zugestimmt haben."
+    "program_views_requested": "Das Programm möchte zusätzlich etwas sehen. Es wird erst sichtbar, wenn alle im Team zugestimmt haben.",
+    "program_setup_hint": "Eure Begleitung hat einen Hinweis zum Founder Setup gegeben.",
+    "program_setup_hint_reply": "Es gibt eine Antwort auf einen Hinweis zum Founder Setup."
   },
   "announcements": {
     "eyebrow": "Mitteilung",

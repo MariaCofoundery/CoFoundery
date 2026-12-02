@@ -1474,7 +1474,7 @@
         },
         "setup": {
           "title": "Founder Setup",
-          "hint": "Only what everyone has confirmed"
+          "hint": "What everyone has confirmed and, per topic, the status (open, in progress, awaiting confirmation, agreed), without drafts. The programme team can give hints per topic."
         },
         "financing": {
           "title": "Financing check",
@@ -1533,6 +1533,11 @@
       "schon": "This team is already in this program.",
       "name": "Please give your team a name (at most 60 characters).",
       "allgemein": "That did not work. Please try again."
+    },
+    "reconsent": {
+      "title": "New on the list: Founder Setup status",
+      "text": "{org} would also like to see how far you are with each Founder Setup topic (open, in progress, awaiting confirmation, agreed). {org} never sees drafts, notes or your conversations. The status only becomes visible once everyone on the team has agreed.",
+      "button": "Agree"
     }
   },
   "programPage": {
@@ -3415,5 +3420,33 @@
     "assigned": "Flow changed. The code or link now offers this flow.",
     "editing": "You are editing: {name}",
     "perBatch": "Each batch can have its own flow. A team stays with the flow it came through; changes only affect the teams of that flow."
+  },
+  "programSetup": {
+    "title": "Founder Setup",
+    "text": "What the team has agreed, how far it is with each topic and where you can give hints. You do not see the team's drafts, notes or conversations.",
+    "statusLocked": "You see the status per topic once everyone on the team has agreed to the current consent list. The team is asked on its programme page. You can give hints already.",
+    "status": {
+      "open": "open",
+      "discussing": "in progress",
+      "pending": "awaiting confirmation",
+      "confirmed": "agreed"
+    },
+    "agreed": "Agreed on {date}",
+    "giveHint": "Give a hint",
+    "hintPlaceholder": "What should the team consider on this topic?",
+    "hintNote": "The team sees your hint on this topic, with your name.",
+    "send": "Send hint",
+    "replyPlaceholder": "Reply",
+    "sendReply": "Reply",
+    "done": "Mark as done",
+    "reopen": "Reopen",
+    "resolvedBadge": "done",
+    "fromTeam": "Team",
+    "hintFrom": "Hint from {org}",
+    "sent": "Hint sent.",
+    "replied": "Reply sent.",
+    "saved": "Saved.",
+    "failed": "That did not work.",
+    "empty": "Please write something."
   }
 }

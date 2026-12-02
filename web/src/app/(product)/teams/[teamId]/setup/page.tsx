@@ -11,6 +11,7 @@ import { FounderSetupStatusChip } from "@/features/teams/FounderSetupStatusChip"
 import { FounderSetupAdvisorAccessPanel } from "@/features/teams/FounderSetupAdvisorAccessPanel";
 import { getFounderSetupAdvisorAccess } from "@/features/teams/founderSetupAdvisorAccessData";
 import { TeamPageHeader, getTeamLabel } from "@/features/teams/TeamPageHeader";
+import { getTeamSetupHints } from "@/features/teams/programSetupHintsData";
 import { getCollaborationConversationPointCounts } from "@/features/collaborationLab/collaborationConversationPoints";
 
 type Props = { params: Promise<{ teamId: string }>; searchParams: Promise<{ filter?: string }> };
@@ -36,6 +37,9 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
   const setup = await getFounderSetup(teamId, user.id, supabase);
   if (!setup) return <TeamUnavailable teamId={teamId} />;
   const advisorAccess = await getFounderSetupAdvisorAccess(teamId, supabase);
+  // Offene Hinweise der Programm-Begleitung (02.12.2026): oben als Liste der Themen, der Hinweis selbst steht am Thema.
+  const openHintKeys = Array.from(new Set((await getTeamSetupHints(supabase, teamId)).filter((h) => !h.resolved).map((h) => h.itemKey)));
+  const tHints = await getTranslations("teams.programHints");
   // Der Hinweis MUSS in der Liste stehen, nicht nur auf der Themenseite:
   // Sonst findet man ihn nur, wenn man das richtige Thema ohnehin schon
   // aufmacht - und dann braucht man ihn nicht mehr.
@@ -82,6 +86,17 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       <TeamPageHeader teamId={teamId} active="setup" title={t("title")} teamLabel={teamLabel} hideTitle />
+      {openHintKeys.length > 0 ? (
+        <section className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3" aria-labelledby="setup-hints-title" data-setup-open-hints>
+          <h2 id="setup-hints-title" className="text-sm font-semibold text-amber-950">{tHints("overviewTitle")}</h2>
+          <p className="mt-0.5 text-sm text-amber-950">{tHints("overviewText")}</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {openHintKeys.map((key) => (
+              <li key={key}><Link href={`/teams/${teamId}/setup/${key}#program-hints-title`} className="inline-flex min-h-9 items-center rounded-full bg-white px-3 text-sm font-medium text-amber-950 ring-1 ring-amber-200 hover:bg-amber-100">{t(`items.${key}.title`)}</Link></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section className="brand-panel mt-5 rounded-[28px] p-6 sm:p-8" aria-labelledby="setup-title">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{teamLabel}</p>
         <h1 id="setup-title" className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{t("title")}</h1>

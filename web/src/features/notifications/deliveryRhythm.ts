@@ -58,6 +58,8 @@ const KIND_LABELS: Record<string, { de: [string, string]; en: [string, string] }
   program_ending: { de: ["bald endendes Programm", "bald endende Programme"], en: ["program ending soon", "programs ending soon"] },
   program_step_due: { de: ["offener Schritt mit Frist", "offene Schritte mit Frist"], en: ["open step with a deadline", "open steps with a deadline"] },
   program_step_nudge: { de: ["Erinnerung aus dem Programm", "Erinnerungen aus dem Programm"], en: ["reminder from the program", "reminders from the program"] },
+  program_setup_hint: { de: ["Hinweis zum Founder Setup", "Hinweise zum Founder Setup"], en: ["hint on the Founder Setup", "hints on the Founder Setup"] },
+  program_setup_hint_reply: { de: ["Antwort auf einen Hinweis", "Antworten auf Hinweise"], en: ["reply to a hint", "replies to hints"] },
   program_views_requested: { de: ["neuer Bereich im Programmablauf", "neue Bereiche im Programmablauf"], en: ["new area in the program flow", "new areas in the program flow"] },
   program_removed: { de: ["Änderung an deinem Programm", "Änderungen an deinen Programmen"], en: ["change to your programme", "changes to your programmes"] },
   program_reward_unlocked: { de: ["freigeschaltete Auszeichnung", "freigeschaltete Auszeichnungen"], en: ["unlocked reward", "unlocked rewards"] },

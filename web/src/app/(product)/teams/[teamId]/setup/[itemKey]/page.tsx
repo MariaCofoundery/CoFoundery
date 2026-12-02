@@ -28,6 +28,8 @@ import {
 import { normalizeLocale } from "@/i18n/config";
 import { getPresentationLocale } from "@/i18n/presentationLocale";
 import { UserText } from "@/features/ui/UserText";
+import { getTeamSetupHints } from "@/features/teams/programSetupHintsData";
+import { SetupHintThread } from "@/features/teams/SetupHintThread";
 
 type Props = {
   params: Promise<{ teamId: string; itemKey: string }>;
@@ -50,6 +52,7 @@ export default async function FounderSetupItemPage({ params, searchParams }: Pro
   if (!user) redirect(`/login?next=${encodeURIComponent(`/teams/${teamId}/setup/${itemKey}`)}`);
   const setup = await getFounderSetup(teamId, user.id, supabase);
   if (!setup) return <TeamUnavailable teamId={teamId} />;
+  const [programHints, tHints, hintsLocale] = await Promise.all([getTeamSetupHints(supabase, teamId, itemKey), getTranslations("teams.programHints"), getLocale()]);
   const item = setup.items.find((entry) => entry.key === itemKey);
   if (!item) notFound();
   const [t, teamLabel, locale, discussionEntries] = await Promise.all([
@@ -277,6 +280,17 @@ export default async function FounderSetupItemPage({ params, searchParams }: Pro
               <a href="#discussion" className={ghostLink}>{t("topic.now.openCta")}</a>
             )}
           </section>
+
+          {/* Hinweise der Programm-Begleitung (02.12.2026): am Thema, klar gekennzeichnet, das Team antwortet oder erledigt sie. */}
+          {programHints.length > 0 ? (
+            <section aria-labelledby="program-hints-title" className="rounded-3xl border border-amber-200 bg-white p-4 sm:p-5" data-program-setup-hints>
+              <h2 id="program-hints-title" className="text-lg font-semibold text-slate-950">{tHints("teamTitle")}</h2>
+              <p className="mt-1 text-sm leading-6 text-slate-600">{tHints("teamIntro")}</p>
+              <div className="mt-3 grid gap-2">
+                {programHints.map((hint) => <SetupHintThread key={hint.hintId} hint={hint} back={`/teams/${teamId}/setup/${itemKey}#program-hints-title`} locale={hintsLocale} />)}
+              </div>
+            </section>
+          ) : null}
 
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_330px] xl:items-start">
             <div className="grid min-w-0 gap-4">

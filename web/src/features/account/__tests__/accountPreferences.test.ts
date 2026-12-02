@@ -258,7 +258,7 @@ test("die eigenen Nachrichten, Sperren und Forschungsantworten sind im Export - 
   // obwohl es die eigenen Daten sind (Art. 15 und 20 DSGVO).
   const code = source("src/features/account/accountExport.ts");
   assert.match(code, /client\.rpc\("export_my_restricted_data"\)/);
-  assert.deepEqual([...ACCOUNT_EXPORT_RESTRICTED_TABLES].sort(), ["ec_answers", "ec_runs", "ec_strain_answers", "network_blocks", "network_messages", "program_step_reminders", "team_check_in_reminders", "team_program_consents", "team_program_event_rsvps", "team_program_milestones", "team_program_org_data", "team_program_profiles", "team_program_updates", "team_program_view_consents", "workstyle_pretest_sessions", "workstyle_research_responses"]);
+  assert.deepEqual([...ACCOUNT_EXPORT_RESTRICTED_TABLES].sort(), ["ec_answers", "ec_runs", "ec_strain_answers", "network_blocks", "network_messages", "program_setup_hint_replies", "program_setup_hints", "program_step_reminders", "team_check_in_reminders", "team_program_consents", "team_program_event_rsvps", "team_program_milestones", "team_program_org_data", "team_program_profiles", "team_program_updates", "team_program_view_consents", "workstyle_pretest_sessions", "workstyle_research_responses"]);
   // Programmablauf (seit 20270604120000): eigene Zustimmungen zu neuen Bereichen und Erinnerungsstempel, nur ueber die Funktion.
   const flowSql = source("../supabase/migrations/20270604120000_program_flow.sql");
   for (const table of ["team_program_view_consents", "program_step_reminders"]) {
