@@ -218,6 +218,12 @@
         "title": "How to start AI-native",
         "text": "Eight questions for the start, your tools and workflows: who does what, what runs by itself.",
         "open": "Open the checklist"
+      },
+      "emotional": {
+        "title": "Emotional skills",
+        "text": "How you handle feelings, conflict and feedback, side by side. Each person decides what the team sees.",
+        "open": "View",
+        "beta": "Beta"
       }
     },
     "shareDetails": "Team sharing",

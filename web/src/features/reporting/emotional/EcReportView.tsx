@@ -1,3 +1,4 @@
+import { EcBetaNote } from "@/features/instruments/emotional/EcBetaNote";
 import Link from "next/link";
 import { Fragment } from "react";
 import { getTranslations } from "next-intl/server";
@@ -19,7 +20,7 @@ import { EC_TAKEAWAY_TOPIC, buildEcReport, type EcAreaReport, type EcFrequency, 
 type T = Awaited<ReturnType<typeof getTranslations>>;
 
 export async function EcReportView({ state, locale, teamId, sharedWithTeam = false }: { state: EcState; locale: EcLocale; teamId: string | null; sharedWithTeam?: boolean }) {
-  const t = await getTranslations("emotional.report");
+  const [t, tBeta] = await Promise.all([getTranslations("emotional.report"), getTranslations("emotional.beta")]);
   const result = state.submitted;
   const back = <p className="ec-no-print ec-back"><Link href="/me/profile">{t("back")}</Link></p>;
 
@@ -42,6 +43,7 @@ export async function EcReportView({ state, locale, teamId, sharedWithTeam = fal
   return <main className="ec-report" data-ec-report>
     {back}
     <header>
+      <EcBetaNote badge={tBeta("badge")} text={tBeta("text")} className="ec-no-print mb-4" />
       <p className="ec-eyebrow">{t("eyebrow")}</p>
       <h1 className="ec-title">{t("lead")}</h1>
       <div className="ec-head">

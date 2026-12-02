@@ -1100,7 +1100,8 @@
       "cta": "Fragen beantworten",
       "started": "Du hast angefangen. Deine Antworten sind gespeichert.",
       "continue": "Weitermachen",
-      "open": "Ergebnis ansehen"
+      "open": "Ergebnis ansehen",
+      "beta": "Beta"
     }
   }
 }

@@ -54,7 +54,8 @@
       "ventureReady": "Vergleich bereit",
       "ventureNotShared": "Noch nicht freigegeben",
       "ventureWaiting": "Wartet auf die anderen",
-      "optional": "Freiwillig"
+      "optional": "Freiwillig",
+      "beta": "Beta"
     },
     "pair": {
       "title": "Zu zweit",

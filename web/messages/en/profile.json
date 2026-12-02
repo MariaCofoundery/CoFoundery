@@ -1100,7 +1100,8 @@
       "cta": "Answer the questions",
       "started": "You have started. Your answers are saved.",
       "continue": "Continue",
-      "open": "View result"
+      "open": "View result",
+      "beta": "Beta"
     }
   }
 }

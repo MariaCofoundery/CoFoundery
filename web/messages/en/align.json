@@ -54,7 +54,8 @@
       "ventureReady": "Comparison ready",
       "ventureNotShared": "Not shared yet",
       "ventureWaiting": "Waiting for the others",
-      "optional": "Optional"
+      "optional": "Optional",
+      "beta": "Beta"
     },
     "pair": {
       "title": "As a pair",

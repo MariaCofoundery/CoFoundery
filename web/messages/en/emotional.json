@@ -1,11 +1,15 @@
 {
+  "beta": {
+    "badge": "Beta · test phase",
+    "text": "This part is still in its test phase. Experts are reviewing the questions, so questions and texts may still change. Exercises for two will follow later in a separate training area."
+  },
   "flow": {
     "title": "Emotional skills",
     "metaTitle": "Emotional skills",
     "introTitle": "Allow about 20 to 25 minutes",
     "introText": "This is about how you read other people’s feelings and views, how you handle your own feelings under pressure, how you deal with conflict, how you give and seek feedback, and how you look at yourself.",
     "introScenarios": "For each scenario you pick two answers: what you would be most likely to do and what you would be least likely to do. Answer the way you really would act, not the way one should. Honest answers give you a report you can actually use.",
-    "introPrivate": "Only you see your result. It is written in words, without numbers and without judgement. The questions are new and have not yet been reviewed by experts.",
+    "introPrivate": "Only you see your result. It is written in words, without numbers and without judgement.",
     "introSaved": "Every answer is saved straight away. You can stop at any time and continue later.",
     "introCount": "51 questions, 23 of them scenarios",
     "start": "Let’s begin",
@@ -44,7 +48,7 @@
   "report": {
     "title": "Emotional skills",
     "lead": "How you deal with feelings, conflict and feedback",
-    "notice": "This report describes how you answered. It does not measure an ability and gives no grade. The questions are new and have not yet been reviewed by experts.",
+    "notice": "This report describes how you answered. It does not measure an ability and gives no grade.",
     "eyebrow": "This is you · Emotional skills · optional",
     "empty": "You have not answered the questions yet.",
     "emptyCta": "Start now",
@@ -575,7 +579,7 @@
     "team": {
       "title": "Emotional skills in the team",
       "lead": "How you deal with feelings, conflict and feedback, side by side. Only areas that at least two of you have shared are shown.",
-      "notice": "This shows approaches side by side, not an assessment of people and no “fits” or “doesn’t fit”. The questions are new and have not yet been reviewed by experts.",
+      "notice": "This shows approaches side by side, not an assessment of people and no “fits” or “doesn’t fit”.",
       "both": "both",
       "all": "all",
       "share": {

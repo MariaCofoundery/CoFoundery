@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import "@/features/reporting/emotional/ec-report.css";
+import { EcBetaNote } from "@/features/instruments/emotional/EcBetaNote";
 import { setEcTeamShareAction } from "@/features/instruments/emotional/actions";
 import { EC_FLOW_HREF, EC_REPORT_HREF } from "@/features/instruments/emotional/current";
 import { EC_FAMILIES, EC_FAMILY_COLOR, type EcFamily } from "@/features/reporting/emotional/families";
@@ -16,13 +17,14 @@ import { EC_SHAREABLE_AREAS, EC_TEAM_TALK_TOPIC, buildEcTeam, type EcTeamModel }
 const PERSON_COLOR = "#14152b";
 
 export async function EcTeamView({ teamId, data, status }: { teamId: string; data: EcTeamData; status: string | null }) {
-  const t = await getTranslations("emotional.report");
+  const [t, tBeta] = await Promise.all([getTranslations("emotional.report"), getTranslations("emotional.beta")]);
   const m = buildEcTeam(data.people);
   const alle = t(m.count === 2 ? "team.both" : "team.all");
   const names = Object.fromEntries(EC_FAMILIES.map(f => [f, t(`families.${f}.name`)])) as Record<EcFamily, string>;
   const list = (items: string[]) => items.join(", ");
 
   return <div className="ec-report ec-team" data-ec-team>
+    <EcBetaNote badge={tBeta("badge")} text={tBeta("text")} className="mt-5" />
     <p className="ec-notice">{t("team.notice")}</p>
 
     <section className="ec-block" data-ec-team-share>

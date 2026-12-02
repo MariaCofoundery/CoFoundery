@@ -1,11 +1,15 @@
 {
+  "beta": {
+    "badge": "Beta · Testphase",
+    "text": "Dieser Teil ist noch in der Testphase. Die Fragen werden gerade von Fachleuten geprüft, danach können sich Fragen und Texte noch ändern. Übungen zu zweit kommen später in einem eigenen Trainingsbereich."
+  },
   "flow": {
     "title": "Emotionale Kompetenzen",
     "metaTitle": "Emotionale Kompetenzen",
     "introTitle": "Nimm dir etwa 20 bis 25 Minuten",
     "introText": "Hier geht es darum, wie du Gefühle und Sichtweisen anderer liest, wie du unter Druck mit deinen eigenen Gefühlen umgehst, wie du Konflikte regelst, Feedback gibst und suchst und wie du auf dich selbst schaust.",
     "introScenarios": "Bei den Szenarien wählst du zwei Antworten: was du am ehesten tun würdest und was am wenigsten. Antworte so, wie du es wirklich machen würdest, nicht so, wie man es machen sollte. Ehrliche Antworten ergeben einen Bericht, mit dem du mehr anfangen kannst.",
-    "introPrivate": "Dein Ergebnis siehst nur du. Es steht in Worten da, ohne Zahl und ohne Urteil. Die Fragen sind neu und noch nicht von Fachleuten geprüft.",
+    "introPrivate": "Dein Ergebnis siehst nur du. Es steht in Worten da, ohne Zahl und ohne Urteil.",
     "introSaved": "Jede Antwort ist sofort gespeichert. Du kannst jederzeit unterbrechen und später weitermachen.",
     "introCount": "51 Fragen, davon 23 Szenarien",
     "start": "Los geht’s",
@@ -44,7 +48,7 @@
   "report": {
     "title": "Emotionale Kompetenzen",
     "lead": "So gehst du mit Gefühlen, Konflikten und Rückmeldungen um",
-    "notice": "Dieser Bericht beschreibt, wie du geantwortet hast. Er misst keine Fähigkeit und vergibt keine Note. Die Fragen sind neu und noch nicht von Fachleuten geprüft.",
+    "notice": "Dieser Bericht beschreibt, wie du geantwortet hast. Er misst keine Fähigkeit und vergibt keine Note.",
     "eyebrow": "Das bist du · Emotionale Kompetenzen · freiwillig",
     "empty": "Du hast die Fragen noch nicht beantwortet.",
     "emptyCta": "Jetzt beginnen",
@@ -575,7 +579,7 @@
     "team": {
       "title": "Emotionale Kompetenzen im Team",
       "lead": "Wie ihr mit Gefühlen, Konflikten und Rückmeldungen umgeht, nebeneinander gelegt. Zu sehen sind nur Bereiche, die mindestens zwei von euch freigegeben haben.",
-      "notice": "Hier stehen Vorgehensweisen nebeneinander, keine Bewertung von Personen und kein „passt“ oder „passt nicht“. Die Fragen sind neu und noch nicht von Fachleuten geprüft.",
+      "notice": "Hier stehen Vorgehensweisen nebeneinander, keine Bewertung von Personen und kein „passt“ oder „passt nicht“.",
       "both": "beide",
       "all": "alle",
       "share": {

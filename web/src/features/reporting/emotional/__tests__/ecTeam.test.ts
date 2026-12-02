@@ -120,3 +120,19 @@ test("Nur Mitglieder lesen den Teamvergleich; Advisor, Programme, FIND und der T
   assert.doesNotMatch(view, /percent|score|Prozent|kompatib/i);
   for (const loc of ["de", "en"] as const) assert.doesNotMatch(JSON.stringify(messages[loc].team), /%|Score|kompatibel|compatib|passt zusammen/i);
 });
+
+test("Beta-Hinweis: Fragebogen, Bericht und Teamvergleich zeigen ihn; Align, Profilkarte und Team-Startseite tragen ein Beta-Kennzeichen", () => {
+  for (const loc of ["de", "en"] as const) {
+    const all = JSON.parse(readFileSync(`messages/${loc}/emotional.json`, "utf8"));
+    assert.match(all.beta.badge, /Beta/);
+    assert.ok(all.beta.text.length > 40);
+  }
+  for (const path of ["src/app/(product)/profile/emotionale-kompetenzen/page.tsx", "src/features/reporting/emotional/EcReportView.tsx", "src/features/reporting/emotional/EcTeamView.tsx"]) {
+    assert.match(code(path), /<EcBetaNote badge=\{tBeta\("badge"\)\} text=\{tBeta\("text"\)\}/, path);
+  }
+  assert.equal((code("src/features/align/AlignOverview.tsx").match(/beta: t\("status\.beta"\)/g) ?? []).length, 2);
+  assert.match(code("src/features/profile/ProfileCards.tsx"), /t\("emotional\.beta"\)/);
+  const home = code("src/app/(product)/teams/[teamId]/page.tsx");
+  assert.match(home, /t\("extras\.emotional\.beta"\)/);
+  assert.match(home, /\/emotionale-kompetenzen`\}/);
+});

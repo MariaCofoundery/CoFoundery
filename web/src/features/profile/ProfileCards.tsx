@@ -587,6 +587,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
               <span className="pc-ico">{ICONS.direction}</span>
               <h3 id="karte-emotional-titel">{t("emotional.title")}</h3>
               <span className="pc-tag">{t("emotional.private")}</span>
+              <span className="pc-tag pc-tag-beta">{t("emotional.beta")}</span>
             </div>
             {emotional.state === "done" ? (
               <>

@@ -369,6 +369,13 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
               <p className="text-sm leading-6 text-slate-700">{t("extras.aiStart.text")}</p>
               <Link href={`/teams/${team64}/ki-start`} className={QUIET_LINK}>{t("extras.aiStart.open")}</Link>
             </article>
+            {/* Freiwillige Ergaenzung seit 02.12.2026, Beta: eigene Freigabe je Bereich, gegenseitig. Die Karte verlinkt nur, sie liest nichts. */}
+            <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-emotional-title">
+              <div className="flex items-center justify-between gap-2"><IconTile name="heart" tone="violet" /><span className="rounded-full bg-amber-100 px-2.5 py-[3px] text-[11px] font-semibold uppercase tracking-[0.06em] text-amber-900">{t("extras.emotional.beta")}</span></div>
+              <h3 id="team-emotional-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("extras.emotional.title")}</h3>
+              <p className="text-sm leading-6 text-slate-700">{t("extras.emotional.text")}</p>
+              <Link href={`/teams/${encodeURIComponent(teamId)}/emotionale-kompetenzen`} className={QUIET_LINK}>{t("extras.emotional.open")}</Link>
+            </article>
             <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-program-title">
               <div className="flex items-center justify-between gap-2"><IconTile name="globe" tone="blue" /></div>
               <h3 id="team-program-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("extras.program.title")}</h3>

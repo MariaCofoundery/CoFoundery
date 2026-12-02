@@ -16,7 +16,7 @@ import { SpaceBackdrop } from "@/features/align/SpaceBackdrop";
 import "@/features/align/align.css";
 
 type Tone = "done" | "progress" | "open" | "info";
-type Row = { key: string; name: string; href: string; status?: { label: string; tone: Tone } };
+type Row = { key: string; name: string; href: string; status?: { label: string; tone: Tone }; beta?: string };
 type Next = { title: string; text: string; cta: string; href: string };
 type T = Awaited<ReturnType<typeof getTranslations>>;
 
@@ -64,6 +64,7 @@ export async function AlignOverview({
   ownRows.push({
     key: ALIGN_OPTIONAL_PART.key,
     name: t("parts.emotional"),
+    beta: t("status.beta"),
     href: alignOptionalHref(data.optional.emotional),
     status: data.optional.emotional === "open"
       ? { label: t("status.optional"), tone: "info" }
@@ -87,7 +88,7 @@ export async function AlignOverview({
         { key: "roles", name: t("parts.roles"), href: `${teamBase}/roles` },
         { key: "strengthsTeam", name: t("parts.strengthsTeam"), href: `${teamBase}/staerken` },
         // Freiwillige Ergaenzung (02.12.2026): Emotionale Kompetenzen im Team, eigene Freigabe je Bereich.
-        { key: "emotionalTeam", name: t("parts.emotional"), href: `${teamBase}/emotionale-kompetenzen`, status: { label: t("status.optional"), tone: "info" as Tone } },
+        { key: "emotionalTeam", name: t("parts.emotional"), beta: t("status.beta"), href: `${teamBase}/emotionale-kompetenzen`, status: { label: t("status.optional"), tone: "info" as Tone } },
         ...(hasTeamProgram ? [{ key: "program", name: t("parts.program"), href: "/programm", status: { label: t("status.programHint"), tone: "info" as Tone } }] : []),
       ]
     : [];
@@ -222,6 +223,7 @@ export async function AlignOverview({
                         <Link href={row.href} className="align-row-link flex items-center gap-2.5 font-medium">
                           <span className={`size-2 flex-none rounded-full ${TONE_DOT[row.status?.tone ?? "info"]}`} aria-hidden="true" />
                           {row.name}
+                          {row.beta ? <span className="rounded-full bg-amber-100 px-2 py-[1px] text-[11px] font-semibold uppercase tracking-[0.06em] text-amber-900">{row.beta}</span> : null}
                         </Link>
                         {row.status ? (
                           <span className={`whitespace-nowrap rounded-full px-2.5 py-[3px] text-[13px] font-medium ${TONE_BADGE[row.status.tone]}`}>{row.status.label}</span>

@@ -218,6 +218,12 @@
         "title": "So startet ihr KI-nativ",
         "text": "Acht Fragen zum Start, eure Werkzeuge und Abläufe: wer macht was, was läuft von allein.",
         "open": "Checkliste öffnen"
+      },
+      "emotional": {
+        "title": "Emotionale Kompetenzen",
+        "text": "Wie ihr mit Gefühlen, Konflikten und Rückmeldungen umgeht, nebeneinander. Jede Person gibt selbst frei, was das Team sieht.",
+        "open": "Ansehen",
+        "beta": "Beta"
       }
     },
     "shareDetails": "Teamfreigabe",

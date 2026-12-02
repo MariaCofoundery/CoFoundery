@@ -66,7 +66,7 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mögt, dann eingeklappt �
   for (const gone of ["<TeamStrengthsCard", "<BetaTeamCard", 'aria-labelledby="team-roles-title"', 'aria-labelledby="team-values-title"']) {
     assert.ok(!page.includes(gone), `${gone} steht doppelt auf der Seite`);
   }
-  for (const card of ["<TradeoffsTeamCard", 'aria-labelledby="team-financing-title"', "<FounderLibraryHomebaseCard", 'aria-labelledby="team-ai-start-title"', 'aria-labelledby="team-program-title"']) {
+  for (const card of ["<TradeoffsTeamCard", 'aria-labelledby="team-financing-title"', "<FounderLibraryHomebaseCard", 'aria-labelledby="team-ai-start-title"', 'aria-labelledby="team-emotional-title"', 'aria-labelledby="team-program-title"']) {
     assert.ok(at(card) > extras && at(card) < deepen, `${card} steht nicht unter Wenn ihr mögt`);
   }
   // Die Uebungen zu zweit sind eingeklappt und stehen nach den Ergaenzungen.
