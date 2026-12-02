@@ -36,7 +36,11 @@
     "program_step_nudge": "The program team is reminding you about open required steps in your program.",
     "program_views_requested": "The program would like to see something in addition. It only becomes visible once everyone on the team has agreed.",
     "program_setup_hint": "Your programme team has given a hint on the Founder Setup.",
-    "program_setup_hint_reply": "There is a reply to a hint on the Founder Setup."
+    "program_setup_hint_reply": "There is a reply to a hint on the Founder Setup.",
+    "program_team_active": "A team in your programme is active: everyone has agreed.",
+    "program_compare_ready": "A team's comparison is ready.",
+    "program_setup_confirmed": "A team has confirmed an agreement in Founder Setup.",
+    "program_step_overdue": "A team has passed the deadline of a required step."
   },
   "announcements": {
     "eyebrow": "Announcement",

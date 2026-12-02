@@ -54,4 +54,6 @@ export async function openInAppNoticeAction(formData: FormData) {
 export async function dismissInAppNoticeAction(formData: FormData) {
   await markRead(String(formData.get("noticeId") ?? ""));
   revalidatePath("/messages");
+  // Auch "Neu bei deinen Teams" auf der Startseite der Begleitung (20270609120000).
+  revalidatePath("/advisor/dashboard");
 }

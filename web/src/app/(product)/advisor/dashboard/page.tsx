@@ -19,6 +19,8 @@ import { listDueAdvisorFollowUps } from "@/features/reporting/advisorWorkspaceDa
 import { listMyOpenOrgTasks, listUpcomingOrgTasks } from "@/features/advisor/teamraumData";
 import { StartTasks, startTasksViewOf } from "@/features/advisor/StartTasks";
 import { MyProgramTasks } from "@/features/advisor/MyProgramTasks";
+import { TeamNews } from "@/features/advisor/TeamNews";
+import { getTeamNews } from "@/features/advisor/teamNewsData";
 import { listMyProgramTasks } from "@/features/advisor/programTasksData";
 import { SetupCard, StartEvents, StartTiles, StartWeekBand, type StartEvent, type StartTile } from "@/features/advisor/StartOverview";
 import { loadSetup } from "@/features/advisor/setup/setupData";
@@ -161,7 +163,7 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
       text: orgs.length === 0 ? tStart("tiles.program.none") : tStart("tiles.program.text", { teams: programTeamCount, next: nextPlan ? dayShort.format(new Date(nextPlan.startsAt)) : "–" }),
     },
     ...(orgs.length > 0 ? [{ key: "teamraum" as const, href: "/advisor/teamraum", text: tStart("tiles.teamraum.text", { tasks: myTasks.length, unread: unreadChats }) }] : []),
-    { key: "follow", href: "/advisor/begleitung", text: tStart("tiles.follow.text", { people: people.length, teams: teams.length, invites: openInviteCount }) },
+    { key: "follow", href: "/advisor/begleitung", text: tStart("tiles.follow.text", { people: people.length, teams: teams.length + programTeamCount, invites: openInviteCount }) },
     { key: "events", href: "/events", text: tStart("tiles.events.text", { count: ecosystemSoon.count }) },
   ];
   const startEvents: StartEvent[] = [
@@ -299,6 +301,8 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
           {setupOrg && setup && setup.progress.complete && setup.progress.done > 0 ? <FeedbackMoment moment="setup_done" /> : null}
           {/* Nur, wenn wirklich etwas eingerichtet wurde: Wer alles uebersprungen hat, wird nicht gefragt, ob es geholfen hat. */}
           <StartTiles tiles={startTiles} />
+          {/* "Neu bei deinen Teams" (20270609120000): Team aktiv, Teamvergleich bereit, Vereinbarung bestaetigt, Frist vorbei, Antworten auf Hinweise. */}
+          <TeamNews {...(await getTeamNews(client))} teamNameOf={(programId) => programData.flatMap((entry) => entry.active).find((program) => program.programId === programId)?.teamName ?? null} locale={locale} />
           <MyProgramTasks
             tasks={await listMyProgramTasks(client, user.id)}
             labelOf={(programId) => programData.flatMap((entry) => entry.active).find((program) => program.programId === programId)?.teamName ?? null}

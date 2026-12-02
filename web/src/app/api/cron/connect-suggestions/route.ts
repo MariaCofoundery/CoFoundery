@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { runProgramUpdateReminders } from "@/features/advisor/programUpdateReminders";
 import { runProgramEndReminders } from "@/features/advisor/programEndReminders";
 import { runProgramStepReminders } from "@/features/advisor/programStepReminders";
+import { runProgramStaffNews } from "@/features/advisor/programStaffNews";
 import { runCheckInReminders } from "@/features/checkIn/checkInReminders";
 import { runOrgTaskDueNotices } from "@/features/advisor/teamraumNotifications";
 import { runThanksNotifications } from "@/features/connect/thanks/thanksNotifications";
@@ -75,6 +76,8 @@ export async function GET(request: NextRequest) {
   const programEnding = await runProgramEndReminders().catch(() => ({ ok: false as const, reason: "prepare_failed" as const }));
   // Programmablauf (20270604120000): offene Pflichtschritte 7 Tage vor der Frist und am Tag - im selben Lauf, aus demselben Grund.
   const programSteps = await runProgramStepReminders().catch(() => ({ ok: false as const, reason: "prepare_failed" as const }));
+  // "Neu bei deinen Teams" (20270609120000): Teamvergleich bereit, Frist vorbei - vor der Morgenuebersicht, damit sie dort schon stehen.
+  const programNews = await runProgramStaffNews().catch(() => ({ ok: false as const, reason: "prepare_failed" as const }));
   // Teamraum: heute faellige Aufgaben (20270316120000) - im selben Lauf, aus demselben Grund.
   const orgTasks = await runOrgTaskDueNotices().catch(() => ({ ok: false as const, reason: "prepare_failed" as const }));
   // Event-Kalender (20270323120000): eingeschaltete Quellen abrufen. Ein Fehler bei einer Quelle steht an der
@@ -93,13 +96,13 @@ export async function GET(request: NextRequest) {
   const digests = await runNotificationDigests().catch(() => ({ ok: false as const, reason: "prepare_failed" as const }));
   const newsletterOk = newsletter.ok || ("reason" in newsletter && newsletter.reason === "not_configured");
   const result = await runSuggestionNotifications(BATCH);
-  await recordCronHeartbeat("connect-suggestions", result.ok && reminders.ok && programUpdates.ok && programEnding.ok && programSteps.ok && orgTasks.ok && events.ok && onboarding.ok && newsletterOk && digests.ok);
-  if (!result.ok || !reminders.ok || !programUpdates.ok || !programEnding.ok || !programSteps.ok || !orgTasks.ok || !events.ok || !onboarding.ok || !newsletterOk || !digests.ok) {
+  await recordCronHeartbeat("connect-suggestions", result.ok && reminders.ok && programUpdates.ok && programEnding.ok && programSteps.ok && programNews.ok && orgTasks.ok && events.ok && onboarding.ok && newsletterOk && digests.ok);
+  if (!result.ok || !reminders.ok || !programUpdates.ok || !programEnding.ok || !programSteps.ok || !programNews.ok || !orgTasks.ok || !events.ok || !onboarding.ok || !newsletterOk || !digests.ok) {
     const status = !result.ok && result.reason === "missing_service_role" ? 503 : 500;
-    const body = { ...result, ok: false, checkInReminders: reminders, programUpdates, programEnding, programSteps, orgTasks, events, onboarding, newsletter, digests };
+    const body = { ...result, ok: false, checkInReminders: reminders, programUpdates, programEnding, programSteps, programNews, orgTasks, events, onboarding, newsletter, digests };
     await sendCronFailureAlert("connect-suggestions", status, body);
     return NextResponse.json(body, { status });
   }
 
-  return NextResponse.json({ ...result, checkInReminders: reminders, programUpdates, programEnding, programSteps, orgTasks, events, introductions, onboarding, newsletter, digests }, { status: 200 });
+  return NextResponse.json({ ...result, checkInReminders: reminders, programUpdates, programEnding, programSteps, programNews, orgTasks, events, introductions, onboarding, newsletter, digests }, { status: 200 });
 }

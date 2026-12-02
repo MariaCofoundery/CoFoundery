@@ -78,6 +78,11 @@ export const IN_APP_NOTICE_KINDS = [
   // Founder Setup im Team-Arbeitsplatz (20270608120000): Hinweis der Begleitung und Antworten darauf. Entstehen in der Datenbank.
   "program_setup_hint",
   "program_setup_hint_reply",
+  // "Neu bei deinen Teams" (20270609120000): fuer die Begleitung. Entstehen in der Datenbank, nennen keine Inhalte.
+  "program_team_active",
+  "program_compare_ready",
+  "program_setup_confirmed",
+  "program_step_overdue",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

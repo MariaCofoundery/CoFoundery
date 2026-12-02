@@ -36,7 +36,11 @@
     "program_step_nudge": "Die Programmleitung erinnert an offene Pflichtschritte in eurem Programm.",
     "program_views_requested": "Das Programm möchte zusätzlich etwas sehen. Es wird erst sichtbar, wenn alle im Team zugestimmt haben.",
     "program_setup_hint": "Eure Begleitung hat einen Hinweis zum Founder Setup gegeben.",
-    "program_setup_hint_reply": "Es gibt eine Antwort auf einen Hinweis zum Founder Setup."
+    "program_setup_hint_reply": "Es gibt eine Antwort auf einen Hinweis zum Founder Setup.",
+    "program_team_active": "Ein Team in deinem Programm ist aktiv: Alle haben zugestimmt.",
+    "program_compare_ready": "Der Teamvergleich eines Teams ist bereit.",
+    "program_setup_confirmed": "Ein Team hat eine Vereinbarung im Founder Setup bestätigt.",
+    "program_step_overdue": "Bei einem Team ist die Frist eines Pflichtschritts vorbei."
   },
   "announcements": {
     "eyebrow": "Mitteilung",

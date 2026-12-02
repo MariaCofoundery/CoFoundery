@@ -3448,5 +3448,19 @@
     "saved": "Saved.",
     "failed": "That did not work.",
     "empty": "Please write something."
+  },
+  "teamNews": {
+    "title": "New with your teams",
+    "open": "View",
+    "dismiss": "Mark read",
+    "since": "since {date}",
+    "kinds": {
+      "program_team_active": "Active: everyone has agreed",
+      "program_compare_ready": "Team comparison ready",
+      "program_setup_confirmed": "Agreement in Founder Setup confirmed",
+      "program_step_overdue": "Deadline passed, step still open",
+      "program_setup_hint_reply": "Reply to your hint"
+    },
+    "more": "and {count} more in your inbox"
   }
 }

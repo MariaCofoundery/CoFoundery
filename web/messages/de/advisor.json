@@ -3448,5 +3448,19 @@
     "saved": "Gespeichert.",
     "failed": "Das hat nicht geklappt.",
     "empty": "Bitte schreib etwas."
+  },
+  "teamNews": {
+    "title": "Neu bei deinen Teams",
+    "open": "Ansehen",
+    "dismiss": "Gelesen",
+    "since": "seit {date}",
+    "kinds": {
+      "program_team_active": "Aktiv: alle haben zugestimmt",
+      "program_compare_ready": "Teamvergleich bereit",
+      "program_setup_confirmed": "Vereinbarung im Founder Setup bestätigt",
+      "program_step_overdue": "Frist vorbei, Schritt noch offen",
+      "program_setup_hint_reply": "Antwort auf deinen Hinweis"
+    },
+    "more": "und {count} weitere im Postfach"
   }
 }
