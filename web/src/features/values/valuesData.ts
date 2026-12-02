@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isValueKey, type PersonValue, type TeamSharing, type TeamValueRow } from "@/features/values/valuesModel";
 
-const personValue = (row: { value_key: string; label: string | null; meaning?: string | null }): PersonValue | null =>
+export const personValue = (row: { value_key: string; label: string | null; meaning?: string | null }): PersonValue | null =>
   row.value_key === "custom" ? { key: "custom", label: row.label, meaning: row.meaning ?? null } : isValueKey(row.value_key) ? { key: row.value_key, label: null, meaning: row.meaning ?? null } : null;
 
 /** Die eigenen Werte, in der eigenen Reihenfolge - und die Freigaben (Zeilensicherheit: nur die eigenen Zeilen). */

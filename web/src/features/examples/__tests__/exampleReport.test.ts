@@ -45,8 +45,10 @@ test("die Seiten sind nur für Angemeldete, ohne Datenbankzugriff auf Berichte u
     assert.match(page, /example\b/);
   }
   const team = read("src/features/reporting/langbericht/TeamLangbericht.tsx");
-  assert.match(team, /!example \? \(|!== "insufficient" && !example/);
-  assert.match(team, /example \? "hidden" : "no-print"/);
+  // Keine Wege ins Team im Beispiel (und seit 02.12.2026 auch nicht fuer die Begleitung): noLinks = example || staff.
+  assert.match(team, /const noLinks = example \|\| staff;/);
+  assert.match(team, /!== "insufficient" && !noLinks/);
+  assert.match(team, /noLinks \? "hidden" : "no-print"/);
   assert.match(read("src/features/navigation/productChromePath.ts"), /\/align\/beispiel\//);
   // Der Weg dorthin steht im Produkt.
   assert.match(read("src/app/(product)/teams/[teamId]/roles/page.tsx"), /\/align\/beispiel\/team/);

@@ -21,9 +21,12 @@ test("B3: der Team-Langbericht hat ein Werte-Kapitel - nur Geteiltes, Fragen nac
   const report = read("src/features/reporting/langbericht/TeamLangbericht.tsx");
   assert.match(report, /id="s4v"/);
   assert.ok(report.indexOf('id="s4s"') < report.indexOf('id="s4v"') && report.indexOf('id="s4v"') < report.indexOf('id="s5"'), "Werte stehen zwischen Stärken und Vorhaben");
-  // Kapitelnummern laufen ohne Sprung oder Doppel durch.
+  // Kapitelnummern laufen ohne Sprung oder Doppel durch: seit 02.12.2026 aus der Liste der sichtbaren Kapitel (die Begleitung sieht nicht alle).
   const numbers = [...report.matchAll(/r\(["`]Kapitel (\d+)/g)].map((m) => Number(m[1]));
-  assert.deepEqual(numbers, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(numbers, [1, 2, 3], "nur Kapitel 1 bis 3 (immer sichtbar) tragen eine feste Zahl im Text");
+  const order = [...report.slice(report.indexOf("const allChapters"), report.indexOf("const chapters:")).matchAll(/\["(s[0-9a-z]+)",/g)].map((m) => m[1]);
+  assert.deepEqual(order, ["s1", "s2", "s3", "s4", "s4s", "s4v", "s5", "s6", "s7"]);
+  assert.match(report, /const num = \(id: string\) => chapters\.findIndex\(\(\[chapter\]\) => chapter === id\) \+ 1;/);
   assert.doesNotMatch(report.slice(report.indexOf('id="s4v"'), report.indexOf('id="s5"')), /slot|Platz \{|score|%/);
 
   const rows: TeamValueRow[] = [

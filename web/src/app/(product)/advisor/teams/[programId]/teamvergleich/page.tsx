@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ProgramCompareTabs } from "@/features/advisor/ProgramCompareTabs";
 import { ProgramTeamHeader } from "@/features/advisor/ProgramTeamHeader";
 import { getProgramChecklist, getProgramMeta } from "@/features/advisor/programTeamsData";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
@@ -16,7 +17,8 @@ export const metadata = { robots: { index: false, follow: false } };
 
 /**
  * Teamvergleich im Team-Arbeitsplatz (02.12.2026): derselbe Bericht wie beim Team, aber im Rahmen der Begleitung - mit Advisor-Menue,
- * nur lesen, ohne die Knoepfe des Teams (Stand festhalten, Langbericht, Klaerblatt, "Im Founder Setup festhalten"). Die Daten liest
+ * nur lesen, ohne die Knoepfe des Teams (Stand festhalten, Klaerblatt, "Im Founder Setup festhalten"). Der ausfuehrliche Bericht
+ * fuer die Begleitung liegt unter /ausfuehrlich (Reiter oben). Die Daten liest
  * dieselbe Funktion wie beim Team (`getProductTeam`); sie prueft selbst, ob das Programm den Teamvergleich sehen darf.
  */
 export default async function ProgramTeamComparePage({ params, searchParams }: { params: Promise<{ programId: string }>; searchParams?: Promise<{ ansicht?: string; art?: string }> }) {
@@ -43,6 +45,7 @@ export default async function ProgramTeamComparePage({ params, searchParams }: {
       <main className="ws-report mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="ws-no-print">
           <ProgramTeamHeader meta={meta} active="team_compare" names={checklist.members.map((m) => m.name)} locale={locale} />
+          <ProgramCompareTabs programId={programId} active="short" labels={{ label: t("compareTabs.label"), short: t("compareTabs.short"), long: t("compareTabs.long") }} />
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight text-[#0b1f3a]">{t("compareTitle", { team: meta.teamName ?? "—" })}</h1>

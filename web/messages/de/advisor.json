@@ -3242,6 +3242,7 @@
       "workLabel": "Ziele & Aufgaben",
       "notesLabel": "Notizen",
       "stand": "Stand im Programm",
+      "compareTabs": { "label": "Ansicht", "short": "Kurzfassung", "long": "Ausführlicher Bericht" },
       "compareFrame": "So liest das Team seinen Bericht. Du siehst dieselbe Seite wie das Team, nur lesend und ohne die Knöpfe, die das Team betreffen. Die Ansprache bleibt deshalb in der Ihr-Form.",
       "compareTitle": "Zusammenspiel von {team}",
       "peopleTitle": "Personen",

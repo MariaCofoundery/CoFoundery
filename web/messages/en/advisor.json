@@ -3242,6 +3242,7 @@
       "workLabel": "Goals & tasks",
       "notesLabel": "Notes",
       "stand": "Programme status",
+      "compareTabs": { "label": "View", "short": "Summary", "long": "Full report" },
       "compareFrame": "This is how the team reads its report. You see the same page as the team, read-only and without the buttons that concern the team. That is why it addresses the team directly.",
       "compareTitle": "How {team} works together",
       "peopleTitle": "People",

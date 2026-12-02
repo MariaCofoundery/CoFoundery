@@ -648,6 +648,9 @@ test("das Produkt benutzt die Modulschicht nur an wenigen, bewussten Stellen: de
     join("src", "app", "(product)", "advisor", "teams", "[programId]", "vorhaben", "page.tsx"),
     // ... und die Personenansicht zeigt die eigene Sicht aufs Vorhaben ueber `betaCardBlocks` (ohne private Betraege).
     join("src", "app", "(product)", "advisor", "teams", "[programId]", "person", "[userId]", "page.tsx"),
+    // 02.12.2026: der ausfuehrliche Bericht fuer die Begleitung liest den Vorhaben-Vergleich wie die Seite "Vorhaben" (`loadBetaComparison`).
+    join("src", "app", "(product)", "advisor", "teams", "[programId]", "teamvergleich", "ausfuehrlich", "page.tsx"),
+    join("src", "features", "advisor", "programLongReportData.ts"),
     // 30.11.2026: Beispielberichte (erfundene Personen) benutzen den Vorhaben-Vergleich der Beta mit festen Daten.
     join("src", "app", "(product)", "align", "beispiel", "vorhaben", "page.tsx"),
     // Durchsicht 30.11.2026: der Ich-Beispielbericht zeigt Annas erfundene Vorhaben-Antworten wie die echte Profilkarte (`betaCardBlocks`).
