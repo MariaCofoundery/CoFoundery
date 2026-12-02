@@ -55,7 +55,8 @@ test("keine Prozent, kein „x von y“ im Kasten, Kasten nur zum Lesen und Hinf
     assert.doesNotMatch(JSON.stringify(t), /\d+ von \d+|\d+ of \d+/, loc);
     for (const key of ["work", "work_share", "capability", "strengths", "direction", "values", "background", "venture", "venture_share"]) assert.ok(t.steps[key]?.cta, `${loc} ${key}`);
   }
-  assert.match(read("src/app/(product)/dashboard/page.tsx"), /<ProgramTodoDashboard todos=\{programTodos\} \/>/);
+  // Seit dem Programmablauf (02.12.2026) bekommt der Kasten auch die Ablaeufe; die Haekchenliste bleibt fuer Programme ohne Ablauf.
+  assert.match(read("src/app/(product)/dashboard/page.tsx"), /<ProgramTodoDashboard todos=\{programTodos\} flows=\{programFlows\} \/>/);
   assert.match(strip(read("src/app/(product)/programm/page.tsx")), /<ProgramTodoCard /);
   assert.match(strip(read("src/features/advisor/programTodoData.ts")), /"get_my_program_todo"/);
 });

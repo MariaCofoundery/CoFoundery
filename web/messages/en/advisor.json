@@ -3303,5 +3303,74 @@
       "more": "Everything about the program",
       "forTeam": "Team {team}"
     }
+  },
+  "programFlow": {
+    "title": "Program flow",
+    "intro": "Decide once what your teams should do in which order and what is optional. It applies to all teams. The order is a recommendation; nothing is locked.",
+    "consentNote": "What is listed here (required and optional) is the list every person agrees to when joining. Removing takes effect immediately. Areas you add later only become visible for running teams once everyone on the team has agreed.",
+    "requiredTitle": "Required, in this order",
+    "optionalTitle": "Optional",
+    "offTitle": "Not included",
+    "none": "Nothing selected yet.",
+    "required": "Required",
+    "optional": "Optional",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove",
+    "add": "Add",
+    "due": "Deadline (optional)",
+    "dueHint": "Without a date there is no deadline. With a date we remind people 7 days before and on the day; nothing is locked.",
+    "person": "per person",
+    "team": "for the team",
+    "needsWork": "The team comparison comes with the way of working.",
+    "save": "Save flow",
+    "saved": "Saved. Open codes and team links now offer this flow.",
+    "errors": {
+      "empty": "Add at least one area to the flow.",
+      "needsWork": "The team comparison needs the way of working in the flow.",
+      "forbidden": "Only people who may admit teams can change the flow.",
+      "invalid": "That did not work. Please try again."
+    },
+    "inUse": "Teams see your program flow when they join and agree to it:",
+    "edit": "Edit flow",
+    "noFlow": "Tip: with a program flow you decide once what is required and what is optional, instead of ticking boxes for each code.",
+    "noFlowLink": "Set up flow",
+    "founder": {
+      "title": "Your path in the program",
+      "intro": "The order is a recommendation from {org}. You can always do steps earlier.",
+      "next": "Next up",
+      "done": "done",
+      "forTeam": "for the team",
+      "teamHint": "Done once everyone on the team has done their part.",
+      "dueOn": "by {date}",
+      "dueToday": "due today",
+      "duePast": "Deadline was {date}",
+      "ctaPerson": "Do it now",
+      "ctaTeam": "Open",
+      "optionalTitle": "Optional, if you like",
+      "allDone": "All required steps are done.",
+      "pendingTitle": "{org} would also like to see",
+      "pendingText": "This is new in the program flow. It only becomes visible once everyone on the team has agreed. You can also not agree; then everything stays as it is.",
+      "pendingButton": "Agree",
+      "pendingMine": "You agreed. It becomes visible once everyone on the team has agreed.",
+      "consented": "Thanks, your consent is saved.",
+      "consentFailed": "That did not work. Please try again."
+    },
+    "dashboard": {
+      "title": "Next up in the program"
+    },
+    "status": {
+      "title": "Required steps",
+      "done": "{step}",
+      "open": "{step}: open",
+      "openDue": "{step}: by {date}",
+      "past": "{step}: deadline passed",
+      "nudge": "Remind team",
+      "nudgeHint": "At most once a week. Reminds everyone on the team with an open required step.",
+      "nudged": "Reminder sent.",
+      "tooSoon": "This team was already reminded in the last seven days.",
+      "nudgeFailed": "That did not work.",
+      "lastNudge": "Last reminded on {date}"
+    }
   }
 }

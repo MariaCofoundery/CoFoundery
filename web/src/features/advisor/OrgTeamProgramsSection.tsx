@@ -1,4 +1,6 @@
 import { ProgramViewsPicker } from "@/features/advisor/ProgramViewsPicker";
+import { ProgramFlowSummary } from "@/features/advisor/ProgramFlowSection";
+import type { FlowStepSetting } from "@/features/advisor/programFlowModel";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getPresentationLocale } from "@/i18n/presentationLocale";
@@ -47,7 +49,10 @@ export async function OrgTeamProgramsSection({
   part = "teams",
   seatsText = null,
   lastActivity = {},
+  flow = [],
 }: {
+  /** Programmablauf (02.12.2026): sobald es einen gibt, bieten Code und Teamlink ihn an statt der Ankreuzliste. */
+  flow?: FlowStepSetting[];
   org: AdvisorOrg;
   members: OrgMember[];
   programs: OrgTeamProgram[];
@@ -289,7 +294,7 @@ export async function OrgTeamProgramsSection({
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
               </label>
               {/* Was das Programm sehen will: genau diese Liste sehen die Teams beim Beitritt und stimmen ihr zu (Accelerator-Programm, 01.12.2026). */}
-              <ProgramViewsPicker idPrefix="invite-views" />
+              {flow.length > 0 ? <ProgramFlowSummary flow={flow} /> : <ProgramViewsPicker idPrefix="invite-views" />}
               <SubmitButton label={t("inviteCreate")} pendingLabel="…" className={PRIMARY} />
             </form>
             {inviteError === "limit" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("inviteLimit")}</p> : null}
@@ -356,7 +361,7 @@ export async function OrgTeamProgramsSection({
                 <input type="date" name="programEnd" required min={endBounds.min} max={endBounds.max} defaultValue={endBounds.default} className={INPUT} />
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
               </label>
-              <ProgramViewsPicker idPrefix="code-views" />
+              {flow.length > 0 ? <ProgramFlowSummary flow={flow} /> : <ProgramViewsPicker idPrefix="code-views" />}
               <SubmitButton label={t("codeCreate")} pendingLabel="…" className={PRIMARY} />
             </form>
             {codeError === "limit" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeLimit")}</p> : null}

@@ -31,7 +31,10 @@
     "connect_thanks": "Someone thanked you. Take a look at your contacts.",
     "program_task_comment": "New comment on a task in the program.",
     "program_extension_requested": "The organization of your program suggests extending the program. You decide under Program whether you agree – without everyone's consent the end stays as it is.",
-    "program_ending": "The program ends in seven days. After that the organization no longer has access unless the program is extended."
+    "program_ending": "The program ends in seven days. After that the organization no longer has access unless the program is extended.",
+    "program_step_due": "A required step in your program is still open, and its deadline is coming up. Nothing is locked.",
+    "program_step_nudge": "The program team is reminding you about open required steps in your program.",
+    "program_views_requested": "The program would like to see something in addition. It only becomes visible once everyone on the team has agreed."
   },
   "announcements": {
     "eyebrow": "Announcement",

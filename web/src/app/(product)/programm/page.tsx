@@ -1,5 +1,7 @@
 import { ProgramTodoCard } from "@/features/advisor/ProgramTodoCard";
 import { getMyProgramTodos } from "@/features/advisor/programTodoData";
+import { getMyProgramFlows } from "@/features/advisor/programFlowData";
+import { ProgramFlowCard } from "@/features/advisor/ProgramFlowCard";
 import { ProgramViewsNotice } from "@/features/advisor/ProgramViewsNotice";
 import { legacyViews } from "@/features/advisor/programViews";
 import { AiTipCards } from "@/features/aiStart/AiTipCards";
@@ -45,10 +47,11 @@ import { getMyProgramExtensions } from "@/features/advisor/programExtensionData"
  * Programm: in welchen Programmen ist mein Team, und wer liest mit? Die
  * Zustimmung steht hier, damit jede Person im Team sie selbst gibt.
  */
-export default async function TeamProgramPage({ searchParams }: { searchParams?: Promise<{ neu?: string; code?: string; program?: string; taskSaved?: string; taskError?: string; goalSaved?: string; goalError?: string }> }) {
+export default async function TeamProgramPage({ searchParams }: { searchParams?: Promise<{ neu?: string; ablauf?: string; code?: string; program?: string; taskSaved?: string; taskError?: string; goalSaved?: string; goalError?: string }> }) {
   const t = await getTranslations("advisor.teamProgram");
   const tEvent = await getTranslations("advisor.teamProgram.event");
   const locale = await getLocale();
+  const tFlow = await getTranslations("advisor.programFlow.founder");
   const {
     data: { user },
   } = await getRequestUser();
@@ -57,6 +60,8 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
   const programs = await getMyTeamPrograms(client);
   // Der eigene Stand je Programm: "Fuer euer Programm noch zu tun" (nach der Zustimmung).
   const todoByProgram = new Map((await getMyProgramTodos(client)).map((todo) => [todo.programId, todo]));
+  // Programmablauf (20270604120000): wo die Organisation einen Ablauf hat, ersetzt "Euer Weg im Programm" die Haekchenliste.
+  const flowByProgram = new Map((await getMyProgramFlows(client)).map((flow) => [flow.programId, flow]));
   const programExtensions = await getMyProgramExtensions(client);
   const planEvents = await getMyProgramEvents(client);
   const rsvps = planEvents.length > 0 ? await getMyProgramEventRsvps(client) : [];
@@ -116,6 +121,11 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
         <p role="status" className="mt-4 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm leading-6 text-violet-900">
           {/* Wer als Letzte:r zustimmt, liest nicht "alle anderen muessen noch zustimmen" (02.12.2026). */}
           {t(programs.length > 0 && programs.every((program) => program.memberCount >= 2 && program.approvedCount >= program.memberCount) ? "pageNewAll" : "pageNew")}
+        </p>
+      ) : null}
+      {query.ablauf === "zugestimmt" || query.ablauf === "fehler" ? (
+        <p role={query.ablauf === "fehler" ? "alert" : "status"} className={`mt-4 rounded-xl border px-4 py-3 text-sm leading-6 ${query.ablauf === "fehler" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
+          {tFlow(query.ablauf === "fehler" ? "consentFailed" : "consented")}
         </p>
       ) : null}
 
@@ -206,7 +216,9 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
                 </form>
               ) : null}
               {/* Dieselbe Liste wie beim Beitritt (Accelerator-Programm, 01.12.2026). Ältere Programme ohne eigene Auswahl: was die zwei alten Schalter öffneten. */}
-              {program.iApproved && todoByProgram.has(program.programId) ? <div className="mt-4"><ProgramTodoCard todo={todoByProgram.get(program.programId)!} /></div> : null}
+              {program.iApproved && flowByProgram.has(program.programId) ? (
+                <div className="mt-4"><ProgramFlowCard flow={flowByProgram.get(program.programId)!} locale={locale} /></div>
+              ) : program.iApproved && todoByProgram.has(program.programId) ? <div className="mt-4"><ProgramTodoCard todo={todoByProgram.get(program.programId)!} /></div> : null}
               <ProgramViewsNotice className="mt-3" views={program.views.length > 0 ? program.views : legacyViews(program.includesTeamReport, program.includesSetup)} orgName={program.orgName} endsAt={program.accessEndsAt} locale={locale} />
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 {program.iApproved ? (

@@ -395,7 +395,10 @@ export type NetworkNotificationCopyKind =
   | "team_check_in"
   // Erinnerung an ein faelliges Programm-Update. Kommt vom Zeitplan, nennt weder
   // Team noch Organisation.
-  | "program_update";
+  | "program_update"
+  // Programmablauf (02.12.2026): ein Pflichtschritt hat bald Frist, oder die Programmleitung erinnert. Haengt am selben Opt-in wie
+  // program_update, nennt weder Team, Organisation noch den Schritt.
+  | "program_step";
 
 /**
  * Welcher Bereich ueber der Ueberschrift steht.
@@ -407,7 +410,7 @@ export type NetworkNotificationCopyKind =
  */
 function notificationArea(kind: NetworkNotificationCopyKind) {
   if (kind === "team_check_in") return "Made2Found Team";
-  if (kind === "program_update") return "Made2Found Programm";
+  if (kind === "program_update" || kind === "program_step") return "Made2Found Programm";
   return kind.startsWith("discovery_intro") ? "Made2Found Find" : "Made2Found Connect";
 }
 
@@ -482,6 +485,13 @@ export function getNetworkNotificationEmailCopy(
             : `${count} things from the community fit what you wrote about yourself. Do you have an idea, or can one of them help you? Every suggestion shows you the word that triggered it.`,
         cta: "Open suggestions",
       },
+      program_step: {
+        subject: "A step in your program is open",
+        headline: "Your next step in the program",
+        // KEIN TEAM-, ORGANISATIONS- ODER SCHRITTNAME: Die Mail landet in einem Postfach, dessen Weg wir nicht kennen.
+        intro: "A required step in your program is still open, and its date is coming up. You can see which one in Made2Found. Nothing is locked; it is just a reminder.",
+        cta: "Open my steps",
+      },
       program_update: {
         subject: "Your program update is coming up",
         headline: "Time for your update",
@@ -513,6 +523,8 @@ export function getNetworkNotificationEmailCopy(
       note:
         input.kind === "program_update"
           ? "You are getting this email because you agreed to it in your account settings. One reminder per due update, nothing more."
+          : input.kind === "program_step"
+          ? "You are getting this email because you agreed to program reminders in your account settings. Only for steps that are still open, nothing more."
           : input.kind === "team_check_in"
           ? "You are getting this email because you agreed to it in your account settings. One reminder per due check-in, nothing more."
           : input.kind === "connect_suggestions"
@@ -578,6 +590,13 @@ export function getNetworkNotificationEmailCopy(
           : `Aus der Community gibt es ${count} Dinge, die zu deinen Angaben passen. Hast du eine Idee, oder kann eines davon dir helfen? Jeder Vorschlag zeigt dir das Wort, das ihn ausgelöst hat.`,
       cta: "Vorschläge öffnen",
     },
+    program_step: {
+      subject: "Ein Schritt in eurem Programm ist offen",
+      headline: "Dein nächster Schritt im Programm",
+      // KEIN TEAM-, ORGANISATIONS- ODER SCHRITTNAME: Die Mail landet in einem Postfach, dessen Weg wir nicht kennen.
+      intro: "Ein Pflichtschritt in deinem Programm ist noch offen, und sein Datum rückt näher. Welcher es ist, siehst du in Made2Found. Gesperrt wird nichts, es ist nur eine Erinnerung.",
+      cta: "Meine Schritte öffnen",
+    },
     program_update: {
       subject: "Euer Programm-Update steht an",
       headline: "Zeit für euer Update",
@@ -606,6 +625,8 @@ export function getNetworkNotificationEmailCopy(
     note:
       input.kind === "program_update"
         ? "Du bekommst diese Mail, weil du ihr in deinen Kontoeinstellungen ausdrücklich zugestimmt hast. Eine Erinnerung je fälligem Update, nicht mehr."
+        : input.kind === "program_step"
+        ? "Du bekommst diese Mail, weil du Programm-Erinnerungen in deinen Kontoeinstellungen ausdrücklich zugestimmt hast. Nur für Schritte, die noch offen sind, nicht mehr."
         : input.kind === "team_check_in"
         ? "Du bekommst diese Mail, weil du ihr in deinen Kontoeinstellungen ausdrücklich zugestimmt hast. Eine Erinnerung je fälligem Check-in, nicht mehr."
         : input.kind === "connect_suggestions"

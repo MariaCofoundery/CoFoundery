@@ -31,7 +31,10 @@
     "connect_thanks": "Jemand hat sich bei dir bedankt. Schau in deine Kontakte.",
     "program_task_comment": "Neuer Kommentar zu einer Aufgabe im Programm.",
     "program_extension_requested": "Die Organisation eures Programms schlägt vor, das Programm zu verlängern. Unter Programm entscheidet ihr, ob ihr zustimmt – ohne Zustimmung aller bleibt das Ende, wie es ist.",
-    "program_ending": "Das Programm endet in sieben Tagen. Danach hat die Organisation keinen Zugriff mehr, außer das Programm wird verlängert."
+    "program_ending": "Das Programm endet in sieben Tagen. Danach hat die Organisation keinen Zugriff mehr, außer das Programm wird verlängert.",
+    "program_step_due": "Ein Pflichtschritt in deinem Programm ist noch offen, und seine Frist rückt näher. Gesperrt wird nichts.",
+    "program_step_nudge": "Die Programmleitung erinnert an offene Pflichtschritte in eurem Programm.",
+    "program_views_requested": "Das Programm möchte zusätzlich etwas sehen. Es wird erst sichtbar, wenn alle im Team zugestimmt haben."
   },
   "announcements": {
     "eyebrow": "Mitteilung",

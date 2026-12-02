@@ -71,6 +71,10 @@ export const IN_APP_NOTICE_KINDS = [
   // Programm verlaengern und Erinnerung vor dem Ende (20270523120000): entstehen in der Datenbank.
   "program_extension_requested",
   "program_ending",
+  // Programmablauf (20270604120000): Frist naht, Programmleitung erinnert, neuer Bereich braucht Zustimmung. Entstehen in der Datenbank.
+  "program_step_due",
+  "program_step_nudge",
+  "program_views_requested",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

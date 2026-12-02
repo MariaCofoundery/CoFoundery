@@ -3303,5 +3303,74 @@
       "more": "Alles zum Programm",
       "forTeam": "Team {team}"
     }
+  },
+  "programFlow": {
+    "title": "Programmablauf",
+    "intro": "Legt einmal fest, was eure Teams in welcher Reihenfolge machen sollen und was freiwillig ist. Das gilt für alle Teams. Die Reihenfolge ist eine Empfehlung, gesperrt wird nichts.",
+    "consentNote": "Was hier steht (Pflicht und optional), ist die Liste, der jede Person beim Beitritt zustimmt. Herausnehmen wirkt sofort. Neu hinzugenommene Bereiche sieht ihr bei laufenden Teams erst, wenn alle im Team zugestimmt haben.",
+    "requiredTitle": "Pflicht, in dieser Reihenfolge",
+    "optionalTitle": "Optional",
+    "offTitle": "Nicht dabei",
+    "none": "Noch nichts ausgewählt.",
+    "required": "Pflicht",
+    "optional": "Optional",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "remove": "Herausnehmen",
+    "add": "Hinzufügen",
+    "due": "Frist (freiwillig)",
+    "dueHint": "Ohne Datum gibt es keine Frist. Mit Datum erinnern wir 7 Tage vorher und am Tag; gesperrt wird nichts.",
+    "person": "je Person",
+    "team": "fürs Team",
+    "needsWork": "Der Teamvergleich bringt die Arbeitsweise mit.",
+    "save": "Ablauf speichern",
+    "saved": "Gespeichert. Offene Codes und Teamlinks bieten ab jetzt diesen Ablauf an.",
+    "errors": {
+      "empty": "Nehmt mindestens einen Bereich in den Ablauf.",
+      "needsWork": "Der Teamvergleich braucht die Arbeitsweise im Ablauf.",
+      "forbidden": "Den Ablauf kann nur ändern, wer Teams aufnehmen darf.",
+      "invalid": "Das hat nicht geklappt. Bitte versucht es noch einmal."
+    },
+    "inUse": "Teams sehen beim Beitritt euren Programmablauf und stimmen ihm zu:",
+    "edit": "Ablauf bearbeiten",
+    "noFlow": "Tipp: Mit einem Programmablauf legt ihr einmal fest, was Pflicht und was optional ist, statt bei jedem Code anzukreuzen.",
+    "noFlowLink": "Ablauf anlegen",
+    "founder": {
+      "title": "Euer Weg im Programm",
+      "intro": "Die Reihenfolge ist eine Empfehlung von {org}. Vorziehen geht immer.",
+      "next": "Als Nächstes",
+      "done": "erledigt",
+      "forTeam": "fürs Team",
+      "teamHint": "Erledigt, sobald alle im Team ihren Teil gemacht haben.",
+      "dueOn": "bis {date}",
+      "dueToday": "heute fällig",
+      "duePast": "Frist war am {date}",
+      "ctaPerson": "Jetzt machen",
+      "ctaTeam": "Öffnen",
+      "optionalTitle": "Optional, wenn ihr mögt",
+      "allDone": "Alle Pflichtschritte sind erledigt.",
+      "pendingTitle": "{org} möchte zusätzlich sehen",
+      "pendingText": "Das ist neu im Programmablauf. Es wird erst sichtbar, wenn alle im Team zugestimmt haben. Du kannst auch nicht zustimmen, dann bleibt es wie bisher.",
+      "pendingButton": "Zustimmen",
+      "pendingMine": "Du hast zugestimmt. Sichtbar wird es, sobald alle im Team zugestimmt haben.",
+      "consented": "Danke, deine Zustimmung ist gespeichert.",
+      "consentFailed": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+    },
+    "dashboard": {
+      "title": "Als Nächstes im Programm"
+    },
+    "status": {
+      "title": "Pflichtschritte",
+      "done": "{step}",
+      "open": "{step}: offen",
+      "openDue": "{step}: bis {date}",
+      "past": "{step}: Frist vorbei",
+      "nudge": "Team erinnern",
+      "nudgeHint": "Höchstens einmal pro Woche. Erinnert alle im Team mit offenem Pflichtschritt.",
+      "nudged": "Erinnerung verschickt.",
+      "tooSoon": "Dieses Team wurde in den letzten sieben Tagen schon erinnert.",
+      "nudgeFailed": "Das hat nicht geklappt.",
+      "lastNudge": "Zuletzt erinnert am {date}"
+    }
   }
 }

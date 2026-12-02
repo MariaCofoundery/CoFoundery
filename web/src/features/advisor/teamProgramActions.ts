@@ -1,6 +1,7 @@
 "use server";
 
-import { viewsFromForm } from "@/features/advisor/programViews";
+import { PROGRAM_VIEWS, viewsFromForm } from "@/features/advisor/programViews";
+import { parseFlowSettings } from "@/features/advisor/programFlowModel";
 import { createHash, randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -31,6 +32,16 @@ async function requireUser(next: string) {
   } = await client.auth.getUser();
   if (!user?.id) redirect(`/login?next=${encodeURIComponent(next)}`);
   return client;
+}
+
+/**
+ * Was ein neuer Code oder Teamlink anbietet: der Programmablauf der Organisation, sobald es einen gibt (02.12.2026); sonst wie bisher
+ * die Ankreuzliste aus dem Formular.
+ */
+async function viewsForOrg(client: Awaited<ReturnType<typeof createClient>>, orgId: string, formData: FormData) {
+  const { data } = await client.rpc("get_program_flow", { p_org_id: orgId });
+  const flow = new Set(parseFlowSettings(data).map((step) => step.view));
+  return flow.size > 0 ? PROGRAM_VIEWS.filter((view) => flow.has(view)) : viewsFromForm(formData);
 }
 
 const orgSettings = (orgId: string, extra = "") =>
@@ -73,7 +84,7 @@ export async function createTeamProgramInviteAction(formData: FormData) {
   const programEnd = programEndToIso(String(formData.get("programEnd") ?? "").trim());
   if (!programEnd) redirect(orgEnrollTab(orgId, "&programInviteError=end"));
   // Die Ankreuzliste: mindestens ein Bereich, sonst geht nichts an die Datenbank.
-  const views = viewsFromForm(formData);
+  const views = await viewsForOrg(client, orgId, formData);
   if (views.length === 0) redirect(orgEnrollTab(orgId, "&programInviteError=views"));
   const { error } = await client.rpc("create_team_program_invite", {
     p_org_id: orgId,
@@ -381,7 +392,7 @@ export async function createTeamProgramCodeAction(formData: FormData) {
   };
   const programEnd = programEndToIso(String(formData.get("programEnd") ?? "").trim());
   if (!programEnd) redirect(orgEnrollTab(orgId, "&programCodeError=end"));
-  const views = viewsFromForm(formData);
+  const views = await viewsForOrg(client, orgId, formData);
   if (views.length === 0) redirect(orgEnrollTab(orgId, "&programCodeError=views"));
   const { error } = await client.rpc("create_team_program_code", {
     p_org_id: orgId,

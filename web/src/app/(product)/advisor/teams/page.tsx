@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
 import { ProgramTeamChips } from "@/features/advisor/ProgramTeamChips";
+import { ProgramFlowStatus } from "@/features/advisor/ProgramFlowStatus";
+import { getProgramFlowStatus } from "@/features/advisor/programFlowData";
 import { teamState, type TeamState } from "@/features/advisor/programChecklistModel";
 import { listStaffPrograms } from "@/features/advisor/programTeamsData";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
@@ -20,8 +22,8 @@ type Filter = (typeof FILTERS)[number];
  * Teams im Programm (Accelerator-Programm, 01.12.2026): die Teams, die ein Programm sehen darf - Leitung alle, zugeordnete Coaches ihre.
  * Pro Team Klartext-Chips, was erledigt und was offen ist; ohne Zustimmung aller bleibt ein Team zu. Nur lesen.
  */
-export default async function AdvisorTeamsPage({ searchParams }: { searchParams?: Promise<{ filter?: string }> }) {
-  const { filter: raw } = (await searchParams) ?? {};
+export default async function AdvisorTeamsPage({ searchParams }: { searchParams?: Promise<{ filter?: string; erinnert?: string }> }) {
+  const { filter: raw, erinnert } = (await searchParams) ?? {};
   const filter: Filter = (FILTERS as readonly string[]).includes(raw ?? "") ? (raw as Filter) : "all";
   const {
     data: { user },
@@ -30,6 +32,9 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
   const [t, locale] = await Promise.all([getTranslations("advisor.programTeams"), getRequestLocale()]);
   const client = await createClient();
   const programs = await listStaffPrograms(client);
+  // Programmablauf (20270604120000): Pflichtschritte je offenem Team; ohne Ablauf oder ohne Zustimmung aller steht hier nichts.
+  const flowStatus = new Map(await Promise.all(programs.filter((program) => program.checklist?.active).map(async (program) => [program.programId, await getProgramFlowStatus(client, program.programId)] as const)));
+  const tFlow = await getTranslations("advisor.programFlow.status");
 
   const stateOf = (program: (typeof programs)[number]): TeamState => (program.checklist ? teamState(program.checklist) : "waiting_consent");
   const shown = programs.filter((program) => (filter === "all" ? true : filter === "mine" ? program.isContact : stateOf(program) === filter));
@@ -71,6 +76,11 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
                 </Link>
               ))}
             </nav>
+            {erinnert === "ja" || erinnert === "zufrueh" || erinnert === "fehler" ? (
+              <p role={erinnert === "ja" ? "status" : "alert"} className={`mt-5 rounded-xl border px-4 py-3 text-sm ${erinnert === "ja" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}>
+                {tFlow(erinnert === "ja" ? "nudged" : erinnert === "zufrueh" ? "tooSoon" : "nudgeFailed")}
+              </p>
+            ) : null}
             <ul className="mt-5 grid gap-4">
               {shown.map((program) => {
                 const closed = !program.checklist?.active;
@@ -97,6 +107,9 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
                         {t("open")}
                       </Link>
                     )}
+                    {flowStatus.get(program.programId) ? (
+                      <ProgramFlowStatus programId={program.programId} status={flowStatus.get(program.programId)!} locale={locale} back={filter === "all" ? "/advisor/teams" : `/advisor/teams?filter=${filter}`} />
+                    ) : null}
                   </li>
                 );
               })}

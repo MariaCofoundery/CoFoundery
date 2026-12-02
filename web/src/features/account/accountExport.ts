@@ -192,6 +192,9 @@ export const ACCOUNT_EXPORT_RESTRICTED_TABLES = [
   "ec_runs",
   "ec_answers",
   "ec_strain_answers",
+  // Programmablauf (seit 20270604120000): eigene Zustimmungen zu neuen Bereichen und eigene Erinnerungsstempel.
+  "team_program_view_consents",
+  "program_step_reminders",
 ] as const;
 
 export type AccountExport = {
