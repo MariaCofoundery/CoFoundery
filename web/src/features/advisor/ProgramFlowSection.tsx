@@ -3,7 +3,8 @@ import { ProgramFlowEditor, type ProgramFlowLabels } from "@/features/advisor/Pr
 import { createProgramFlowAction, deleteProgramFlowAction } from "@/features/advisor/programFlowActions";
 import type { ProgramFlowSummaryRow } from "@/features/advisor/programFlowData";
 import type { FlowStepSetting } from "@/features/advisor/programFlowModel";
-import { PROGRAM_VIEWS, type ProgramView } from "@/features/advisor/programViews";
+import { ProgramFlowPreviewSelect, type FlowPreview } from "@/features/advisor/ProgramFlowPreviewSelect";
+import { BETA_VIEWS, PROGRAM_VIEWS, type ProgramView } from "@/features/advisor/programViews";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
 /** Titel aller Bereiche (dieselben wie in der Ankreuzliste und in der Zustimmung). */
@@ -89,17 +90,23 @@ export async function ProgramFlowSection({ orgId, flows, selected, flow, status,
   );
 }
 
-/** Auswahl des Ablaufs beim Erzeugen eines Codes oder Teamlinks (statt der Ankreuzliste, sobald es Ablaeufe gibt). */
-export async function ProgramFlowChooser({ flows, idPrefix }: { flows: ProgramFlowSummaryRow[]; idPrefix: string }) {
+/** Auswahl des Ablaufs beim Erzeugen eines Codes oder Teamlinks (statt der Ankreuzliste, sobald es Ablaeufe gibt), mit Vorschau der Schritte. */
+export async function ProgramFlowChooser({ flows, steps, idPrefix, locale }: { flows: ProgramFlowSummaryRow[]; steps: Record<string, FlowStepSetting[]>; idPrefix: string; locale: string }) {
   const t = await getTranslations("advisor.programFlow");
+  const titles = await programViewTitles();
   const standard = flows.find((f) => f.isDefault) ?? flows[0];
+  const date = (iso: string) => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" }).format(new Date(`${iso}T12:00:00Z`));
+  const previews: FlowPreview[] = flows.map((f) => ({
+    flowId: f.flowId,
+    label: `${f.name}${f.isDefault && f.name.trim().toLowerCase() !== t("standard").toLowerCase() ? ` (${t("standard")})` : ""} · ${t("stepsTeams", { steps: f.steps, teams: f.teams })}`,
+    steps: (steps[f.flowId] ?? []).map((s) => ({ view: s.view, title: titles[s.view], required: s.required, due: s.dueOn ? t("previewDue", { date: date(s.dueOn) }) : null, beta: BETA_VIEWS.includes(s.view) })),
+  }));
   return (
-    <label htmlFor={`${idPrefix}-flow`} className="grid gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5" data-program-flow-chooser>
-      <span className="text-sm font-semibold text-slate-900">{t("choose")}</span>
-      <select id={`${idPrefix}-flow`} name="flowId" defaultValue={standard?.flowId} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm">
-        {flows.map((f) => <option key={f.flowId} value={f.flowId}>{f.name}{f.isDefault && f.name.trim().toLowerCase() !== t("standard").toLowerCase() ? ` (${t("standard")})` : ""} · {t("stepsTeams", { steps: f.steps, teams: f.teams })}</option>)}
-      </select>
-      <span className="text-xs leading-5 text-slate-500">{t("chooseHint")} <a href="#programmablauf" className="font-semibold text-violet-800 underline-offset-4 hover:underline">{t("edit")}</a></span>
-    </label>
+    <ProgramFlowPreviewSelect
+      flows={previews}
+      initialId={standard?.flowId ?? ""}
+      idPrefix={idPrefix}
+      labels={{ choose: t("choose"), hint: t("chooseHint"), edit: t("edit"), title: t("previewTitle"), required: t("previewRequired"), optional: t("previewOptional"), none: t("previewNone"), beta: t("beta") }}
+    />
   );
 }

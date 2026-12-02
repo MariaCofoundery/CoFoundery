@@ -184,6 +184,8 @@ export default async function AdvisorOrganisationPage({
   const flows = tab === "enroll" && canTeams ? await getProgramFlows(client, org.id) : [];
   const selectedFlow = flows.find((f) => f.flowId === query.flow) ?? flows.find((f) => f.isDefault) ?? null;
   const flow = selectedFlow ? await getProgramFlowSteps(client, selectedFlow.flowId) : [];
+  // Fuer die Vorschau beim Erzeugen von Code und Teamlink: die Schritte jedes Ablaufs.
+  const flowSteps = Object.fromEntries(await Promise.all(flows.map(async (f) => [f.flowId, f.flowId === selectedFlow?.flowId ? flow : await getProgramFlowSteps(client, f.flowId)] as const)));
   const flowStatus = query.flowSaved === "1" ? "saved" : query.flowCreated === "1" ? "created" : query.flowDeleted === "1" ? "deleted" : query.flowAssigned === "1" ? "assigned" : null;
   // Formate (20270324120000) stehen unter "Funktionen"; der Plan selbst ist der Kalender.
   const planExtras = tab === "features" && !tabOff ? { formats: await listEventFormats(client, org.id) } : null;
@@ -493,7 +495,7 @@ export default async function AdvisorOrganisationPage({
                 <ProgramFlowSection orgId={org.id} flows={flows} selected={selectedFlow} flow={flow} status={flowStatus} error={query.flowError ?? null} />
               </div>
             ) : null}
-            <OrgTeamProgramsSection flows={flows} part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} />
+            <OrgTeamProgramsSection flows={flows} flowSteps={flowSteps} part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} />
           </>
         ) : null}
       </div>

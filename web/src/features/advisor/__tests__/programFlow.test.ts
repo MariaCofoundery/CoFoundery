@@ -86,7 +86,17 @@ test("Oberflaeche: Founder sehen Haekchen statt Zahl, Accelerator ohne Ampel und
   assert.equal((actions.match(/const views = await viewsForOrg\(client, orgId, formData\);/g) ?? []).length, 2);
   const section = code("src/features/advisor/OrgTeamProgramsSection.tsx");
   // Seit den benannten Ablaeufen (02.12.2026): Auswahl des Ablaufs statt Ankreuzen, sobald es Ablaeufe gibt.
-  assert.equal((section.match(/flows\.length > 0 \? <ProgramFlowChooser flows=\{flows\} idPrefix="(invite|code)" \/> : <ProgramViewsPicker/g) ?? []).length, 2);
+  // Mit Vorschau (02.12.2026): beim Waehlen des Ablaufs stehen die Schritte samt Pflicht/optional darunter.
+  assert.equal((section.match(/flows\.length > 0 \? <ProgramFlowChooser flows=\{flows\} steps=\{flowSteps\} locale=\{locale\} idPrefix="(invite|code)" \/> : <ProgramViewsPicker/g) ?? []).length, 2);
+  const preview = code("src/features/advisor/ProgramFlowPreviewSelect.tsx");
+  assert.match(preview, /steps\.filter\(\(s\) => s\.required\)/);
+  assert.match(preview, /steps\.filter\(\(s\) => !s\.required\)/);
+  assert.match(preview, /name="flowId"/);
+  // Nur Anzeige: nichts ausser der gewaehlten Ablauf-Nummer wird abgeschickt.
+  assert.equal((preview.match(/name="/g) ?? []).length, 1);
+  assert.match(code("src/app/(product)/advisor/organisation/page.tsx"), /<OrgTeamProgramsSection flows=\{flows\} flowSteps=\{flowSteps\}/);
+  // Der Ablauf-Editor bietet jeden Programmbereich an, auch die neueren (Emotionale Kompetenzen).
+  assert.match(code("src/features/advisor/ProgramFlowEditor.tsx"), /PROGRAM_VIEWS\.filter\(\(view\) => !steps\.some/);
   const programm = code("src/app/(product)/programm/page.tsx");
   assert.ok(programm.indexOf("<ProgramFlowCard") < programm.indexOf("<ProgramTodoCard"), "Ablauf ersetzt die Haekchenliste");
   const cron = code("src/app/api/cron/connect-suggestions/route.ts");
