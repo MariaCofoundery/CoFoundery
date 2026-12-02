@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { EcFamily } from "@/features/reporting/emotional/families";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import type { AppLocale } from "@/i18n/config";
@@ -50,7 +51,7 @@ export type ProfileCardsProps = {
   background: { place: string | null; industries: string[]; expertise: string[]; resources: PersonResource[] };
   shortProfile: ShortProfile | null;
   /** Fuenfter Ich-Teil (seit 02.12.2026): nur der eigene Stand und die haeufigsten Vorgehensweisen, nie eine Stufe. */
-  emotional: { state: "done" | "started" | "open"; most: string[] };
+  emotional: { state: "done" | "started" | "open"; most: EcFamily[] };
   hrefs: { work: string; strengths: string; capability: string; venture: string; direction: string; values: string; background: string; shortProfile: string; emotional: string };
 };
 
@@ -106,12 +107,13 @@ const factOf = (snapshot: VentureSnapshot, itemId: string): SnapshotFact | null 
   snapshot.status === "none" ? null : snapshot.cards.flatMap((card) => card.facts).find((fact) => fact.itemId === itemId) ?? null;
 
 export async function ProfileCards(props: ProfileCardsProps) {
-  const [t, tf, tCap, tVal, tDir] = await Promise.all([
+  const [t, tf, tCap, tVal, tDir, tEc] = await Promise.all([
     getTranslations("profile.cards"),
     getTranslations("profile.founderProfile"),
     getTranslations("capability"),
     getTranslations("profile.values"),
     getTranslations("direction.statements.facets"),
+    getTranslations("emotional.report"),
   ]);
   const { locale, workstyle, strengths, capabilityMap, direction, snapshot, values, background, shortProfile, emotional, hrefs } = props;
   const number = new Intl.NumberFormat(locale === "en" ? "en-GB" : "de-DE");
@@ -591,7 +593,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
                 <p className="pc-muted">{t("emotional.lead")}</p>
                 {emotional.most.length > 0 ? (
                   <ul className="pc-detail" style={{ padding: 0 }}>
-                    {emotional.most.map((tag) => <li key={tag}>{tag}</li>)}
+                    {emotional.most.map((family) => <li key={family}>{tEc(`families.${family}.name`)}</li>)}
                   </ul>
                 ) : null}
               </>

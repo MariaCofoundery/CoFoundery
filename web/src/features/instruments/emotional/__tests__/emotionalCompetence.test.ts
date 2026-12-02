@@ -8,8 +8,6 @@ import { ecAnswerArgs, ecInputFromStored } from "@/features/instruments/emotiona
 import { EC_ITEMS, EC_MANIFEST, EC_STRAIN_FIRST } from "@/features/instruments/emotional/registry";
 import { INSTRUMENT_IDS } from "@/features/instruments/instruments";
 import { ALIGN_OPTIONAL_PART, ALIGN_PART_KEYS } from "@/features/align/alignModel";
-import { buildEcReport, ecEnough } from "@/features/reporting/emotional/model";
-import type { EcStoredAnswer } from "@/features/instruments/emotional/answers";
 
 /**
  * Emotionale Kompetenzen v1 (02.12.2026): fünfter Ich-Teil. Eingefrorener Wortlaut, eigene Tabellen, nur für die
@@ -50,38 +48,6 @@ test("Antworten: genau eine passende Form; am ehesten und am wenigsten nie diese
   assert.equal(ecAnswerArgs("QC-04", { kind: "choice", option: "partly" }).p_choice, "partly");
   assert.throws(() => ecAnswerArgs("NOPE-01", { kind: "scale", value: 1 }));
   assert.deepEqual(ecInputFromStored({ item_key: "FB-01", item_version: "v1.0", did_not_occur: true }), { kind: "did_not_occur" });
-});
-
-function fullAnswers(): EcStoredAnswer[] {
-  return EC_ITEMS.filter(item => item.area !== "BEL").map(item =>
-    item.format === "most_least" ? { item_key: item.key, item_version: "v1.0", most_option: "B", least_option: "C" }
-      : item.format === "care4" ? { item_key: item.key, item_version: "v1.0", choice_option: "very" }
-      : { item_key: item.key, item_version: "v1.0", scale_value: 4 });
-}
-
-test("Bericht: beschreibt ohne Zahl, Prozent oder Urteil; Kontrollfragen nie; Block 8 nur, wenn eingewilligt", () => {
-  const report = buildEcReport(fullAnswers(), null, "de");
-  assert.deepEqual(report.areas.map(area => area.area), ["WAHR", "REG", "KON", "FB", "REF", "UNS", "VER"]);
-  assert.equal(report.strain, null);
-  const text = JSON.stringify(report);
-  assert.doesNotMatch(text, /QC-0|Anzeige richtig funktioniert|noch nie über jemanden/);
-  assert.doesNotMatch(text, /%|Punkte|Score|kompatibel|Gesamt|\b[0-9]+ von [0-9]+\b/);
-  // Häufigste Vorgehensweise zuerst, höchstens drei.
-  const wahr = report.areas[0];
-  assert.equal(wahr.most[0], "offen nachfragen");
-  assert.ok(wahr.most.length <= 3 && wahr.least.length <= 3);
-  const withStrain = buildEcReport(fullAnswers(), [{ item_key: "BEL-01", item_version: "v1.0", value: 2 }], "en");
-  assert.deepEqual(withStrain.strain?.map(line => line.answer), ["rarely"]);
-});
-
-test("Bericht: weniger als die Hälfte beantwortet heißt „noch nicht genug“; „kam nicht vor“ zählt als fehlend", () => {
-  assert.equal(ecEnough(1, 4), false);
-  assert.equal(ecEnough(2, 4), true);
-  assert.equal(ecEnough(3, 7), false);
-  const answers = fullAnswers().map(answer => answer.item_key.startsWith("VER-") ? { item_key: answer.item_key, item_version: "v1.0", did_not_occur: true } : answer);
-  const ver = buildEcReport(answers, null, "de").areas.find(area => area.area === "VER")!;
-  assert.equal(ver.enough, false);
-  assert.deepEqual(ver.statements, []);
 });
 
 test("Datenbank: eigene Tabellen, Antworten nur über Funktionen, Block 8 getrennt und mit Einwilligung, im Export", () => {

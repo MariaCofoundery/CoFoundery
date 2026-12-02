@@ -43,30 +43,534 @@
   },
   "report": {
     "title": "Emotional skills",
-    "lead": "How you deal with feelings, conflict and feedback, as you answered.",
-    "notice": "This report describes your answers, without numbers and without judgement. The questions are new and have not yet been reviewed by experts; assessments such as “worth keeping at” will only come after that review.",
+    "lead": "How you deal with feelings, conflict and feedback",
+    "notice": "This report describes how you answered. It does not measure an ability and gives no grade. The questions are new and have not yet been reviewed by experts.",
+    "eyebrow": "This is you · Emotional skills · optional",
     "empty": "You have not answered the questions yet.",
     "emptyCta": "Start now",
     "inProgress": "You have started but not finished yet.",
     "inProgressCta": "Continue",
     "retakeRunning": "You are answering the questions again. Until you finish, you see your previous result here.",
-    "most": "What you are most likely to do",
-    "least": "What you are least likely to do",
-    "yourAnswers": "Your answers",
-    "notEnough": "Not enough answers yet to describe anything here.",
-    "regReappraisal": "Reframing",
-    "regSuppression": "Holding feelings back",
-    "regNote": "Holding back is not bad in itself. Briefly and towards outsiders, for example in front of investors, it can make a lot of sense. But if you keep swallowing everything within your own founding team, the team loses information.",
-    "verNote": "Trust grows between particular people. This only shows what you yourself contribute to it.",
-    "strainTitle": "Your last four weeks",
-    "strainNote": "Only for you, a snapshot and not a diagnosis.",
-    "strainWithdraw": "Delete answers about strain and recovery",
-    "strainDeclined": "You skipped the optional questions about strain and recovery.",
     "private": "Only you see this result. It is not part of any team sharing, not in FIND and not shared with any programme.",
     "retake": "Answer the questions again",
     "delete": "Delete result",
     "deleteConfirm": "Your result and all answers will be deleted. This cannot be undone.",
     "deleteYes": "Yes, delete",
-    "back": "Back to “This is you”"
+    "back": "Back to “This is you”",
+    "notEnough": "Not enough answers yet to describe anything here.",
+    "summary": {
+      "first": {
+        "verstehen": "When things get difficult, you first want to understand what is going on with the other person before you form a judgement.",
+        "ansprechen": "When things get difficult, you tend to raise things early and directly rather than carrying them around with you.",
+        "struktur": "When things get difficult, you look for criteria, a rule or a fixed time that will help settle the question.",
+        "abstand": "When things get difficult, you first slow things down and prefer to respond with a little distance.",
+        "behaupten": "When things get difficult, you hold on to your view and put it forward with arguments and conviction.",
+        "ausgleichen": "When things get difficult, you tend to meet others halfway so the collaboration doesn’t stall.",
+        "laufen": "When things get difficult, you let a lot rest for a while and don’t make a big deal of it."
+      },
+      "second": {
+        "verstehen": "Besides that, you often ask how the others are doing with it.",
+        "ansprechen": "Besides that, you often say quite directly what bothers you.",
+        "struktur": "Besides that, you like to bring in some order, for example with a clear agreement.",
+        "abstand": "Besides that, you like to take a break before you reply.",
+        "behaupten": "Besides that, you sometimes stand your ground with real conviction.",
+        "ausgleichen": "Besides that, you often meet others part of the way.",
+        "laufen": "Besides that, you simply let some things go."
+      },
+      "avoided": {
+        "verstehen": "You rarely ask how the other side sees things.",
+        "ansprechen": "You rarely put a conflict on the table directly and straight away.",
+        "struktur": "You rarely bring in rules or criteria when things get stuck.",
+        "abstand": "You rarely take some distance before you react.",
+        "behaupten": "You rarely hold on stubbornly to your view.",
+        "ausgleichen": "You rarely give in just to keep the peace.",
+        "laufen": "You rarely just let something rest."
+      },
+      "mixed": "When things get difficult, you take very different approaches depending on the situation. There is no approach that always comes first for you."
+    },
+    "families": {
+      "verstehen": {
+        "name": "Seeking to understand",
+        "short": "You ask questions and keep several readings open before you form a picture.",
+        "strength": "Misunderstandings get cleared up before they become personal.",
+        "limit": "When a decision is needed quickly, asking can turn into a loop."
+      },
+      "ansprechen": {
+        "name": "Raising it openly",
+        "short": "You say what is on your mind, promptly and directly to the person.",
+        "strength": "Little builds up, and everyone knows where they stand.",
+        "limit": "When tempers are already high, an open word lands harder than it was meant."
+      },
+      "struktur": {
+        "name": "Creating structure",
+        "short": "You bring in order, with criteria, a rule, a fixed time or someone from outside.",
+        "strength": "A quarrel turns into a question that can be solved.",
+        "limit": "Where it is really about feelings, structure can quickly feel cold."
+      },
+      "abstand": {
+        "name": "Taking distance",
+        "short": "You slow things down before you react and give yourself or others time.",
+        "strength": "Fewer things get said that you regret later.",
+        "limit": "Without an agreed way back, the topic sometimes never returns to the table."
+      },
+      "behaupten": {
+        "name": "Standing your ground",
+        "short": "You hold on to your view with arguments, figures or conviction.",
+        "strength": "The matter gets weight, and important things are not given up lightly.",
+        "limit": "When both sides do this, a factual question easily becomes a power struggle."
+      },
+      "ausgleichen": {
+        "name": "Meeting halfway and giving in",
+        "short": "You meet others halfway, absorb something or look for the middle so things can move on.",
+        "strength": "The team stays able to act, and the relationship is spared.",
+        "limit": "Your own concerns easily get lost, and that often only shows later."
+      },
+      "laufen": {
+        "name": "Letting it be",
+        "short": "You let things rest, wait and see, or keep something to yourself.",
+        "strength": "Small things are not made bigger than they are.",
+        "limit": "What really belongs on the table sometimes stays unsaid."
+      }
+    },
+    "arc": {
+      "title": "Your arc in difficult situations",
+      "intro": "A difficult situation has a course. Each station shows what you chose most often there in your scenarios.",
+      "peak": "Tension at its highest",
+      "stations": {
+        "1": {
+          "name": "Noticing signals",
+          "line": "Before it heats up: how you read what is going on with the other person."
+        },
+        "2": {
+          "name": "In the heat of the moment",
+          "line": "When it boils over: what you do in the first minutes."
+        },
+        "3": {
+          "name": "Settling the matter",
+          "line": "When it is about equity, agreements and decisions."
+        },
+        "4": {
+          "name": "Afterwards",
+          "line": "Once the matter is decided: what happens to the mood and to you."
+        }
+      },
+      "mixedName": "Sometimes this, sometimes that",
+      "sentences": {
+        "1": {
+          "verstehen": "You ask rather than assume.",
+          "ansprechen": "You raise what you notice.",
+          "struktur": "You bring the topic into a meeting where it has room.",
+          "abstand": "You give the other person some space first.",
+          "behaupten": "You read the signal quickly and stick to your view.",
+          "ausgleichen": "You tune in to the other person and take the pressure off.",
+          "laufen": "You tend to take what is said at face value.",
+          "mixed": "Here you go one way sometimes and another way at other times."
+        },
+        "2": {
+          "verstehen": "You try to understand why things are so heated.",
+          "ansprechen": "You say openly that it is getting difficult.",
+          "struktur": "You suggest a break with a fixed time or clear criteria.",
+          "abstand": "You slow down and reply later.",
+          "behaupten": "You push back straight away.",
+          "ausgleichen": "You give way so it does not escalate further.",
+          "laufen": "You hold back and wait.",
+          "mixed": "Here you go one way sometimes and another way at other times."
+        },
+        "3": {
+          "verstehen": "You ask about the reasons and interests behind it.",
+          "ansprechen": "You raise it clearly in private.",
+          "struktur": "You look for a rule you can use to decide it in future.",
+          "abstand": "You would rather postpone until things are calmer.",
+          "behaupten": "You set out your view and stick to it.",
+          "ausgleichen": "You tend to meet them halfway rather than holding out for long.",
+          "laufen": "You tend to let it go rather than opening it up.",
+          "mixed": "Here you go one way sometimes and another way at other times."
+        },
+        "4": {
+          "verstehen": "You look at what hit you and how the other person is doing.",
+          "ansprechen": "You raise what is still between you.",
+          "struktur": "You ask others to show you what you could change.",
+          "abstand": "You distract yourself and carry on with some distance.",
+          "behaupten": "Afterwards you put your view into context once more.",
+          "ausgleichen": "You reach out to the others or take something on yourself so things calm down again.",
+          "laufen": "You move on without bringing up the argument again.",
+          "mixed": "Here you go one way sometimes and another way at other times."
+        }
+      },
+      "callouts": {
+        "1": "What stands out: in the heat of the moment you tend to slow down, and after an argument you tend to move on without bringing the topic up again. That is exactly where your first suggestion under “To take away” comes in.",
+        "2": "What stands out: in the heat of the moment you push back straight away. That gives the matter weight, but it can quickly become personal if the other side reacts the same way.",
+        "3": "What stands out: when it comes to equity or agreements, you tend to meet others halfway. Make sure your own concerns still end up on the table.",
+        "4": "What stands out: you tend to take signals as they come. A short question often clears up a lot before things even heat up.",
+        "5": "What stands out: you act in a similar way at all four stations. That makes you predictable. The interesting question is at which station a different path would help more."
+      }
+    },
+    "map": {
+      "title": "Your map",
+      "explain": "Two questions run through every difficult situation: how much do I bring in my own concern, and how much do I take in the concerns of others? Every approach has its place on this map. No corner is the right one; good conversations move across the map depending on the situation.",
+      "axisOwn": "Bringing in your own concern",
+      "axisOthers": "Taking in the concerns of others",
+      "state": {
+        "oft": "You choose this often",
+        "manchmal": "Depends on the situation",
+        "selten": "You rarely choose this"
+      },
+      "region": {
+        "rechtsUnten": "Your focus lies at the bottom right. You pay a lot of attention to the concerns of others and tend to hold back your own.",
+        "rechtsOben": "Your focus lies at the top right. You bring in your concern and at the same time take in what the others need.",
+        "linksOben": "Your focus lies at the top left. You bring in your own concern strongly; what the others need comes a little further back.",
+        "linksUnten": "Your focus lies at the bottom left. In difficult moments you tend to step out, with distance or by letting things be.",
+        "none": "There is no clear focus for you. You move across the whole map depending on the situation."
+      },
+      "strength": "Strength",
+      "limit": "Limit"
+    },
+    "labels": {
+      "areasTitle": "Area by area",
+      "think": "To think about",
+      "try": "To try",
+      "agrees": "Applies to you",
+      "less": "Applies less",
+      "lastMonths": "In the last three months",
+      "yourAnswer": "Your answer"
+    },
+    "examples": {
+      "WAHR-01": "For example, when your co-founder goes quiet after an investor turns you down",
+      "WAHR-02": "For example, when a pilot customer says things are going well while looking at the clock",
+      "WAHR-03": "For example, when your co-founder suddenly gets irritated over a detail",
+      "WAHR-04": "For example, when someone says after a slip in front of investors that it wasn’t that bad",
+      "WAHR-05": "For example, when your technical lead doesn’t want to deliver a promise that quickly",
+      "WAHR-06": "For example, when you read the same survey completely differently",
+      "REG-05": "For example, when the demo crashes just before the pitch",
+      "REG-06": "For example, when an investor makes fun of your business model",
+      "REG-07": "For example, when a message arrives at 11 pm that you read as an accusation",
+      "REG-08": "For example, when you are still churned up hours after an argument",
+      "KON-01": "For example, when someone says in an argument: “You just don’t understand our product.”",
+      "KON-02": "For example, when someone says about equity: “I’m doing most of the work here anyway.”",
+      "KON-04": "For example, when you go round in circles on pricing",
+      "KON-05": "For example, when you learn about a discount you never agreed on",
+      "KON-06": "For example, when the mood is still cool the day after a fierce argument",
+      "KON-07": "For example, when the two of you have disagreed about strategy for weeks",
+      "KON-10": "For example, when it comes to office or remote",
+      "FB-05": "For example, when a mentor tells you that you talk too much",
+      "FB-06": "For example, when the slides for an important customer meeting are not convincing yet",
+      "FB-07": "For example, when you hear that you decide before others can contribute",
+      "FB-08": "For example, when your co-founder is working noticeably less than agreed",
+      "REF-05": "For example, when a project you were responsible for fails",
+      "REF-06": "For example, when two people tell you that you often interrupt"
+    },
+    "freqShort": {
+      "FB-01": "asked what you do that makes others’ work harder",
+      "FB-02": "given critical feedback that felt uncomfortable for you",
+      "FB-03": "asked after a meeting how you came across",
+      "FB-04": "told someone what they did well",
+      "VER-01": "let people know early when you could not keep a commitment",
+      "VER-02": "raised a mistake of your own before others noticed it",
+      "VER-03": "passed on something told to you in confidence",
+      "VER-04": "acted differently on a joint decision without saying so first",
+      "BEL-01": "been able to switch off in the evening",
+      "BEL-02": "had energy again soon after a setback",
+      "BEL-03": "noticed yourself when it was getting too much",
+      "BEL-04": "deliberately taken time when you could not be reached"
+    },
+    "areas": {
+      "WAHR": {
+        "title": "Reading others’ feelings and views",
+        "why": "Conflicts become personal more easily when signals are misread. This is about keeping several readings open and asking.",
+        "how": {
+          "verstehen": "When you notice that something is off, you would rather ask than assume.",
+          "ansprechen": "What you notice about others, you tend to raise openly, even when it is uncomfortable.",
+          "struktur": "When you notice something about others, you like to bring it into a setting where it can be discussed.",
+          "abstand": "When someone seems tense, you first give them some space.",
+          "behaupten": "You read signals quickly and then stick to your own view.",
+          "ausgleichen": "When someone seems tense, you tune in to them and take the pressure off.",
+          "laufen": "You tend to take what others say at face value, even when their body language tells a different story.",
+          "mixed": "Here you act quite differently depending on the situation."
+        },
+        "think": {
+          "verstehen": "How do you notice that asking would be too much right now and someone needs some quiet first?",
+          "ansprechen": "When does it help to raise a signal, and when would a question be better than a statement?",
+          "struktur": "Which topics belong in a meeting for you, and which are better discussed one to one?",
+          "abstand": "How can you tell whether someone needs space right now or is waiting for you to ask?",
+          "behaupten": "When was your first reading last wrong, and what put you on the right track?",
+          "ausgleichen": "How do you notice whether you are tuning in to someone or taking something off them that they should sort out themselves?",
+          "laufen": "When did someone last tell you something that did not fit what you saw?",
+          "mixed": "In which situations do you find it easy to read signals, and in which harder?"
+        },
+        "try": {
+          "verstehen": "After your next difficult meeting, ask each other: “How was that for you just now?”",
+          "ansprechen": "Raise the next signal as a question: “It seems to me that something is on your mind. Is that right?”",
+          "struktur": "Add a fixed item to your weekly: “What is on our minds right now, apart from work?”",
+          "abstand": "When you give someone space, say so: “I’ll leave you be. Let me know when you want to talk.”",
+          "behaupten": "Before you interpret a signal, think of two other possible explanations.",
+          "ausgleichen": "Next time, ask what the person really needs before you adjust to them.",
+          "laufen": "When words and manner don’t match, ask one open question: “And how are you really doing with it?”",
+          "mixed": "For one week, notice when you ask and when you simply assume."
+        }
+      },
+      "REG": {
+        "title": "Handling feelings under pressure",
+        "why": "Founding comes with pressure and uncertainty. This is about how you deal with your own feelings, in two separate ways: checking your own reading and holding feelings back.",
+        "how": {
+          "verstehen": "When something hits you, you first look at what is actually going on inside you and what lies behind the situation.",
+          "ansprechen": "When something annoys you, you say so, in a way that keeps it about the matter.",
+          "struktur": "When something hits you, you take time and say when you will talk again.",
+          "abstand": "When something hits you, you take a break or a night before you reply.",
+          "behaupten": "When something hits you, you tend to react straight away and push back.",
+          "laufen": "When something hits you, you tend to keep it to yourself and not let it show.",
+          "mixed": "Under pressure you react quite differently depending on the situation."
+        },
+        "think": {
+          "verstehen": "What helps you check your first reading again when you are annoyed?",
+          "ansprechen": "When has it helped you to raise anger directly, and when did it make things worse?",
+          "struktur": "What does it take for a break not to be seen as dodging in your team?",
+          "abstand": "Who in your team would notice that something has hit you before you say so?",
+          "behaupten": "What happens in the first seconds before you fire back, and how do you notice it?",
+          "laufen": "What would happen if your team noticed more often how you are really doing?",
+          "mixed": "In which moments do you stay calm, and when do you tend to lose your composure?"
+        },
+        "try": {
+          "verstehen": "Next time you are annoyed, write down one sentence: “What might the other person have meant?”",
+          "ansprechen": "Next time, name your feeling first and then the topic: “This annoys me right now. Let’s quickly clarify what it’s about.”",
+          "struktur": "When you need time, name a time to continue straight away.",
+          "abstand": "When you take a night, send a short message: “Read it, I’ll get back to you tomorrow.”",
+          "behaupten": "At the next provocation, take one breath and ask a question before you reply.",
+          "laufen": "A short word in the weekly when a lot is going on: “There’s quite a bit going on for me right now.” No explanation, just a heads-up.",
+          "mixed": "For one week, note when something throws you off balance and what helps you then."
+        },
+        "facets": {
+          "reappraisal": {
+            "title": "Reframing",
+            "both": "When something hits you, you usually check your reading again and find your way back into action after setbacks.",
+            "one": "Sometimes you manage to see a situation in a new light, sometimes the first impression sticks.",
+            "none": "Your first reading tends to stay, and after setbacks it takes a while before you feel like acting again."
+          },
+          "suppression": {
+            "title": "Holding feelings back",
+            "both": "In your own team you tend not to show when something annoys you or gets too much.",
+            "one": "Some things you show in the team, others you keep to yourself.",
+            "none": "In your own team people notice when something annoys you or gets too much."
+          },
+          "note": "Holding back is not bad in itself. Briefly and towards outsiders, for example in front of investors, it can make a lot of sense. But if you keep swallowing everything within your own founding team, the team loses information."
+        }
+      },
+      "KON": {
+        "title": "Handling conflict",
+        "why": "Personal conflict is one of the most common strains in founding teams. There is no best style; what matters is whether escalation is limited and the matter and the person stay apart.",
+        "how": {
+          "verstehen": "In a conflict you first want to understand what the other side is really after.",
+          "ansprechen": "In a conflict you raise what stands between you, even when it gets personal.",
+          "struktur": "In a conflict you look for criteria, rules or outside help that can settle the question.",
+          "abstand": "When it gets heated, you would rather postpone than keep arguing.",
+          "behaupten": "In a conflict you put forward your position with arguments and conviction.",
+          "ausgleichen": "In a conflict you tend to meet the other side halfway rather than holding out for long.",
+          "laufen": "You tend to let conflicts rest rather than open them up.",
+          "mixed": "In a conflict you take quite different paths depending on the topic."
+        },
+        "think": {
+          "verstehen": "How do you bring in your own concern once you have understood the other side well?",
+          "ansprechen": "How can you tell whether a conflict is ready to be raised or still needs time?",
+          "struktur": "Which decisions can you settle with a rule, and which need a real conversation?",
+          "abstand": "Which topics really come back to the table after a break, and which don’t?",
+          "behaupten": "When did you last give in, and what made you do it?",
+          "ausgleichen": "On which topics is your view so important to you that you don’t want to meet halfway?",
+          "laufen": "Which conflict is lying around unresolved between you right now?",
+          "mixed": "On which topics do you argue well, and on which not so much?"
+        },
+        "try": {
+          "verstehen": "In your next conflict, each sum up the other’s view in one sentence before you carry on.",
+          "ansprechen": "After your next bigger argument, spend five minutes talking about how you argued, not what about.",
+          "struktur": "For the next contested question, agree in advance which data will decide it, and by when.",
+          "abstand": "Agree on a conflict break with a time: “We’ll pick this up at 4 pm.”",
+          "behaupten": "In your next argument, first ask a question about the other side’s position before repeating yours.",
+          "ausgleichen": "Before your next difficult conversation, write down what really matters to you and what you can do without.",
+          "laufen": "Pick a small topic that has been lying around and raise it this week.",
+          "mixed": "Look at your last argument again: what helped, and what made it harder?"
+        }
+      },
+      "FB": {
+        "title": "Giving and seeking feedback",
+        "why": "Feedback on yourself is something different from an objection about the matter. What counts here is also what you actually did in the last three months.",
+        "how": {
+          "verstehen": "You take in criticism and ask for examples instead of defending yourself.",
+          "ansprechen": "You give critical feedback directly and specifically.",
+          "struktur": "You like to get feedback in an orderly way, through other voices or a fixed format.",
+          "behaupten": "When criticism hits you, you tend to explain why you did it that way.",
+          "ausgleichen": "With feedback you are quick to accommodate, both when giving and receiving it.",
+          "laufen": "You tend to let feedback pass you by, or not give it at all.",
+          "mixed": "When giving and receiving feedback, you act differently depending on the situation."
+        },
+        "think": {
+          "verstehen": "What would need to happen for you to ask for uncomfortable criticism on your own initiative?",
+          "ansprechen": "How does your direct feedback land with others? Have you ever asked them?",
+          "struktur": "Which feedback do you get in roundabout ways that you could also get directly?",
+          "behaupten": "What helps you let criticism stand for a moment before you explain it?",
+          "ausgleichen": "On which feedback do you give in even though you actually disagree?",
+          "laufen": "Which feedback have you not given lately even though it would have mattered?",
+          "mixed": "What comes easier to you: giving feedback or receiving it?"
+        },
+        "try": {
+          "verstehen": "At the end of your next project, ask your team one question: “What do I do that makes things harder for you?”",
+          "ansprechen": "After your next critical feedback, ask: “How was that for you to hear?”",
+          "struktur": "Introduce a short feedback round at the end of each month, the same for everyone on the team.",
+          "behaupten": "After the next criticism, just say “Thanks, I’ll think about it” and reply a day later.",
+          "ausgleichen": "When you agree with criticism, say what you will really take on board and what not.",
+          "laufen": "This week, give one small, specific piece of feedback you would otherwise have kept to yourself.",
+          "mixed": "Ask someone you trust for honest feedback on one specific meeting."
+        }
+      },
+      "REF": {
+        "title": "Self-reflection",
+        "why": "Seeing your own impact and your own part in problems, without making yourself smaller or bigger than you are.",
+        "how": {
+          "selbst": "When something goes wrong or someone holds up a mirror, you look closely and check your own part.",
+          "aussen": "After setbacks and criticism you tend to look at the circumstances or straight ahead rather than at your own part.",
+          "ausgleichen": "When something goes wrong, you quickly take everything on yourself so the matter is settled.",
+          "mixed": "After setbacks and criticism you look sometimes at yourself, sometimes at the circumstances."
+        },
+        "think": {
+          "selbst": "Who helps you see your part when you are blind to it yourself?",
+          "aussen": "When did you last name a mistake of your own before someone else did?",
+          "ausgleichen": "When do you take on responsibility that is actually shared?",
+          "mixed": "When do you find it easy to look at yourself, and when not?"
+        },
+        "try": {
+          "selbst": "After your next setback, ask someone: “What could I have done differently, from your point of view?”",
+          "aussen": "After your next setback, make two columns: “down to circumstances” and “I would do differently”.",
+          "ausgleichen": "In your next review, also name what others could have done differently, kindly and specifically.",
+          "mixed": "After your next important meeting, ask someone: “How did I come across?”"
+        }
+      },
+      "UNS": {
+        "title": "Feelings in the team: catching and steadying",
+        "why": "In uncertain phases, moods spread. This is about how they reach you and how they travel on from you.",
+        "quad": {
+          "caught": {
+            "name": "Catching it",
+            "on": "Other people’s nervousness quickly spreads to you.",
+            "off": "Other people’s nervousness tends to stay with them."
+          },
+          "spreading": {
+            "name": "Passing it on",
+            "on": "People can hear your tension in your tone.",
+            "off": "People rarely notice your tension."
+          },
+          "sharing": {
+            "name": "Sharing worries",
+            "on": "You can raise worries without everyone getting restless.",
+            "off": "Raising worries without causing unrest is harder for you."
+          },
+          "steadying": {
+            "name": "Steadying others",
+            "on": "You bring calm without glossing over things.",
+            "off": "Steadying others is harder for you in such phases."
+          }
+        },
+        "think": {
+          "caught": "Who steadies you when the others’ nervousness lands on you?",
+          "spreading": "How do the others notice that you are tense, even before you say so?",
+          "steady": "What helps you stay calm in uncertain phases, and could it help others too?"
+        },
+        "try": {
+          "caught": "Before important meetings, take five minutes together: what worries us, and what doesn’t?",
+          "spreading": "Say it briefly yourself: “I’m tense right now, it’s not about you.”",
+          "steady": "In the next uncertain moment, share what is keeping you steady."
+        }
+      },
+      "VER": {
+        "title": "What you contribute to trust",
+        "why": "Trust grows between particular people. This only shows what you yourself contribute to it, without any assessment.",
+        "never": {
+          "VER-03": "You kept things told to you in confidence to yourself.",
+          "VER-04": "You stuck to joint decisions or said beforehand when you would deviate."
+        },
+        "later": "How things stand between you will be shown later by the deep dive for two in the training area.",
+        "think": "How do others on your team notice that they can rely on you?",
+        "try": "When a commitment is shaky, say so as soon as you know, not just before the deadline."
+      }
+    },
+    "second": {
+      "title": "Two places for a second look",
+      "intro": "Where your self-description and your answers in the scenarios point in different directions. This is a question for you, not a diagnosis.",
+      "ref01ref05": {
+        "behaupten": "You say that after an argument you ask yourself what part you played. But in the scenario with the failed project you were most likely to write down the outside circumstances. When do you manage the one, and when the other?",
+        "laufen": "You say that after an argument you ask yourself what part you played. But in the scenario with the failed project you were most likely to look straight ahead. When do you manage the one, and when the other?"
+      },
+      "fb04fb01": "You often tell others what is going well, but hardly ever ask what you make difficult for them. What is behind that for you?",
+      "reg01react": "You say you check your first reading again when you are annoyed. In the scenarios, though, you tend to react straight away. In which moments does the checking work, and in which not?",
+      "uns03uns01": "You steady others in uncertain phases and at the same time quickly catch their nervousness. Who actually steadies you?",
+      "ref02ref06": {
+        "laufen": "By your own account, you usually notice well how you come across. When a remark from others does surprise you, you would tend to play it down. How do you notice in everyday work whether someone else’s impression is accurate?",
+        "behaupten": "By your own account, you usually notice well how you come across. When a remark from others does surprise you, you would tend to explain it. How do you notice in everyday work whether someone else’s impression is accurate?"
+      },
+      "ref04ver02": "By your own account, admitting mistakes is not hard for you. In the last three months, though, you did not raise a mistake of your own before others noticed it. Was there simply no occasion, or is it sometimes harder in everyday work than you think?"
+    },
+    "takeaways": {
+      "title": "To take away",
+      "topicLink": "In the Founder Setup: {topic}",
+      "topics": {
+        "conflict_deadlock": "Conflict and deadlock",
+        "decision_rights": "Decision rights",
+        "communication": "Communication",
+        "roles_responsibilities": "Roles and responsibilities",
+        "time_commitment": "Time and commitment"
+      },
+      "pause": {
+        "title": "A break with a way back",
+        "text": "Agree what “let’s postpone this” means for you: when you will talk again and who brings the topic back."
+      },
+      "rule": {
+        "title": "Set a decision rule",
+        "text": "Agree which decisions each person makes alone, which you make together, and what happens in a deadlock."
+      },
+      "question": {
+        "title": "One uncomfortable question",
+        "text": "Once a month: “What do I do that makes things harder for you?” Collect the answers and don’t defend yourself at first."
+      },
+      "ownFirst": {
+        "title": "Write down your own concern first",
+        "text": "Before important conversations, note what really matters to you so it doesn’t get lost while you meet others halfway."
+      },
+      "afterFight": {
+        "title": "Talk after the argument",
+        "text": "The day after a fierce argument, briefly say what is still lingering, even if the matter is settled."
+      },
+      "earlyStrain": {
+        "title": "Say early when it’s a lot",
+        "text": "A short sentence in the weekly when things get heavy, so others don’t have to guess."
+      },
+      "deadline": {
+        "title": "Understanding with a deadline",
+        "text": "Ask as much as it takes, and still agree by when the decision will be made."
+      },
+      "monthly": {
+        "title": "Monthly feedback round",
+        "text": "Ten minutes at the end of the month: what went well between us, and what would we like to be different?"
+      },
+      "signals": {
+        "title": "Signals as a question",
+        "text": "When you notice something about someone, ask an open question instead of making an assumption."
+      },
+      "confidential": {
+        "title": "Clarify what stays confidential",
+        "text": "Talk about what stays confidential in the team and what may be passed on."
+      },
+      "retro": {
+        "title": "Look back every four weeks",
+        "text": "Half an hour, just the two of you or as a team: what worked, and what will we change?"
+      },
+      "roles": {
+        "title": "Clarify roles",
+        "text": "Write down who is responsible for what, and look at it again after three months."
+      }
+    },
+    "strain": {
+      "title": "Your last four weeks",
+      "note": "Only for you. A snapshot, not a diagnosis.",
+      "help": "If something has been weighing on you for a while, talk to someone you trust or get professional support.",
+      "withdraw": "Delete answers about strain and recovery",
+      "declined": "You skipped the optional questions about strain and recovery."
+    },
+    "print": "Print or save as PDF"
   }
 }

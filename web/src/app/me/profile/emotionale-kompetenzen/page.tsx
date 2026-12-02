@@ -4,7 +4,7 @@ import { EcReportView } from "@/features/reporting/emotional/EcReportView";
 import { EC_REPORT_HREF } from "@/features/instruments/emotional/current";
 import { getMyEmotionalCompetence } from "@/features/instruments/emotional/data";
 import { getRequestLocale } from "@/i18n/getLocale";
-import { getRequestUser } from "@/lib/supabase/server";
+import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 /** Ergebnis „Emotionale Kompetenzen“: nur fuer die Person selbst. Kein Teilen, kein FIND, keine Advisor oder Programme. */
 export const dynamic = "force-dynamic";
@@ -16,6 +16,12 @@ export async function generateMetadata() {
 export default async function EmotionalCompetenceReportPage() {
   const { data: { user } } = await getRequestUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(EC_REPORT_HREF)}`);
-  const [locale, state] = await Promise.all([getRequestLocale(), getMyEmotionalCompetence()]);
-  return <EcReportView state={state} locale={locale === "en" ? "en" : "de"} />;
+  const client = await createClient();
+  // Nur fuer den Link der Vorschlaege ins Founder Setup: das eigene erste Team. Es wird nichts geteilt.
+  const [locale, state, membership] = await Promise.all([
+    getRequestLocale(),
+    getMyEmotionalCompetence(),
+    client.from("founder_team_members").select("team_id").eq("user_id", user.id).order("created_at").limit(1).maybeSingle(),
+  ]);
+  return <EcReportView state={state} locale={locale === "en" ? "en" : "de"} teamId={(membership.data?.team_id as string | undefined) ?? null} />;
 }

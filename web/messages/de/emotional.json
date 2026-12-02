@@ -43,30 +43,534 @@
   },
   "report": {
     "title": "Emotionale Kompetenzen",
-    "lead": "Wie du mit Gefühlen, Konflikten und Rückmeldungen umgehst, so wie du geantwortet hast.",
-    "notice": "Der Bericht beschreibt deine Antworten, ohne Zahl und ohne Urteil. Die Fragen sind neu und noch nicht von Fachleuten geprüft; Einordnungen wie „hier lohnt es sich, dranzubleiben“ kommen erst nach dieser Prüfung.",
+    "lead": "So gehst du mit Gefühlen, Konflikten und Rückmeldungen um",
+    "notice": "Dieser Bericht beschreibt, wie du geantwortet hast. Er misst keine Fähigkeit und vergibt keine Note. Die Fragen sind neu und noch nicht von Fachleuten geprüft.",
+    "eyebrow": "Das bist du · Emotionale Kompetenzen · freiwillig",
     "empty": "Du hast die Fragen noch nicht beantwortet.",
     "emptyCta": "Jetzt beginnen",
     "inProgress": "Du hast angefangen, aber noch nicht abgeschlossen.",
     "inProgressCta": "Weitermachen",
     "retakeRunning": "Du beantwortest die Fragen gerade neu. Bis du fertig bist, siehst du hier dein bisheriges Ergebnis.",
-    "most": "Was du am ehesten tust",
-    "least": "Was du am wenigsten tust",
-    "yourAnswers": "Deine Antworten",
-    "notEnough": "Noch nicht genug Antworten, um hier etwas zu beschreiben.",
-    "regReappraisal": "Neu einordnen",
-    "regSuppression": "Gefühle zurückhalten",
-    "regNote": "Zurückhalten ist nicht grundsätzlich schlecht. Kurz und nach außen, etwa vor Investoren, kann es sehr sinnvoll sein. Wer im eigenen Gründungsteam dauerhaft alles herunterschluckt, nimmt dem Team aber Informationen.",
-    "verNote": "Vertrauen entsteht zwischen bestimmten Menschen. Hier steht nur, was du selbst dazu beiträgst.",
-    "strainTitle": "Deine letzten vier Wochen",
-    "strainNote": "Nur für dich, eine Momentaufnahme und keine Diagnose.",
-    "strainWithdraw": "Antworten zu Belastung und Erholung löschen",
-    "strainDeclined": "Die freiwilligen Fragen zu Belastung und Erholung hast du übersprungen.",
     "private": "Nur du siehst dieses Ergebnis. Es geht an keine Teamfreigabe, nicht in FIND und an kein Programm.",
     "retake": "Fragen noch einmal beantworten",
     "delete": "Ergebnis löschen",
     "deleteConfirm": "Dein Ergebnis und alle Antworten werden gelöscht. Das lässt sich nicht rückgängig machen.",
     "deleteYes": "Ja, löschen",
-    "back": "Zurück zu „Das bist du“"
+    "back": "Zurück zu „Das bist du“",
+    "notEnough": "Noch nicht genug Antworten, um hier etwas zu beschreiben.",
+    "summary": {
+      "first": {
+        "verstehen": "Wenn es schwierig wird, willst du zuerst verstehen, was beim anderen los ist, bevor du dir ein Urteil bildest.",
+        "ansprechen": "Wenn es schwierig wird, sprichst du die Dinge eher früh und direkt an, statt sie mit dir herumzutragen.",
+        "struktur": "Wenn es schwierig wird, suchst du nach Kriterien, einer Regel oder einem festen Termin, mit denen sich die Frage lösen lässt.",
+        "abstand": "Wenn es schwierig wird, nimmst du erst einmal Tempo raus und reagierst lieber mit etwas Abstand.",
+        "behaupten": "Wenn es schwierig wird, hältst du an deiner Sicht fest und vertrittst sie mit Argumenten und Nachdruck.",
+        "ausgleichen": "Wenn es schwierig wird, kommst du eher entgegen, damit die Zusammenarbeit nicht ins Stocken gerät.",
+        "laufen": "Wenn es schwierig wird, lässt du vieles erst einmal auf sich beruhen und machst kein großes Thema daraus."
+      },
+      "second": {
+        "verstehen": "Daneben fragst du oft nach, wie es den anderen damit geht.",
+        "ansprechen": "Daneben sagst du oft recht direkt, was dich stört.",
+        "struktur": "Daneben bringst du gern Ordnung hinein, etwa mit einer klaren Abmachung.",
+        "abstand": "Daneben nimmst du dir gern eine Pause, bevor du antwortest.",
+        "behaupten": "Daneben vertrittst du deinen Standpunkt auch mal mit Nachdruck.",
+        "ausgleichen": "Daneben kommst du anderen oft ein Stück entgegen.",
+        "laufen": "Daneben lässt du manches auch einfach laufen."
+      },
+      "avoided": {
+        "verstehen": "Eher selten fragst du nach, wie die andere Seite die Sache sieht.",
+        "ansprechen": "Eher selten legst du einen Konflikt direkt und sofort auf den Tisch.",
+        "struktur": "Eher selten bringst du Regeln oder Kriterien ins Spiel, wenn es hakt.",
+        "abstand": "Eher selten nimmst du dir Abstand, bevor du reagierst.",
+        "behaupten": "Eher selten hältst du hartnäckig an deiner Sicht fest.",
+        "ausgleichen": "Eher selten gibst du nach, nur damit Ruhe ist.",
+        "laufen": "Eher selten lässt du etwas einfach auf sich beruhen."
+      },
+      "mixed": "Wenn es schwierig wird, gehst du je nach Lage ganz unterschiedlich vor. Eine Vorgehensweise, die bei dir immer vorne liegt, gibt es nicht."
+    },
+    "families": {
+      "verstehen": {
+        "name": "Verstehen wollen",
+        "short": "Du fragst nach und hältst mehrere Deutungen offen, bevor du dir ein Bild machst.",
+        "strength": "Missverständnisse klären sich, bevor sie persönlich werden.",
+        "limit": "Wenn schnell entschieden werden muss, kann das Nachfragen zur Schleife werden."
+      },
+      "ansprechen": {
+        "name": "Offen ansprechen",
+        "short": "Du sagst, was dich beschäftigt, und zwar zeitnah und direkt an die Person.",
+        "strength": "Es staut sich wenig auf, und alle wissen, woran sie sind.",
+        "limit": "Wenn die Stimmung schon kocht, trifft ein offenes Wort härter, als es gemeint ist."
+      },
+      "struktur": {
+        "name": "Struktur schaffen",
+        "short": "Du bringst Ordnung hinein, mit Kriterien, einer Regel, einem Termin oder jemandem von außen.",
+        "strength": "Aus einem Streit wird eine Frage, die sich lösen lässt.",
+        "limit": "Wo es eigentlich um Gefühle geht, wirkt Struktur schnell kühl."
+      },
+      "abstand": {
+        "name": "Abstand gewinnen",
+        "short": "Du nimmst Tempo raus, bevor du reagierst, und gibst dir oder anderen Zeit.",
+        "strength": "Es wird seltener etwas gesagt, das man später bereut.",
+        "limit": "Ohne verabredeten Rückweg kommt das Thema manchmal nicht wieder auf den Tisch."
+      },
+      "behaupten": {
+        "name": "Standpunkt behaupten",
+        "short": "Du hältst mit Argumenten, Zahlen oder Nachdruck an deiner Sicht fest.",
+        "strength": "Die Sache bekommt Gewicht, und Wichtiges wird nicht leichtfertig aufgegeben.",
+        "limit": "Wenn beide so vorgehen, wird aus der Sachfrage leicht eine Machtfrage."
+      },
+      "ausgleichen": {
+        "name": "Ausgleichen und nachgeben",
+        "short": "Du kommst entgegen, fängst etwas auf oder suchst die Mitte, damit es weitergeht.",
+        "strength": "Das Team bleibt handlungsfähig, und die Beziehung wird geschont.",
+        "limit": "Deine eigenen Anliegen gehen dabei leicht unter, und das merkt man oft erst später."
+      },
+      "laufen": {
+        "name": "Laufen lassen",
+        "short": "Du lässt Dinge auf sich beruhen, wartest ab oder behältst etwas für dich.",
+        "strength": "Kleinigkeiten werden nicht größer gemacht, als sie sind.",
+        "limit": "Was eigentlich auf den Tisch gehört, bleibt manchmal ungesagt."
+      }
+    },
+    "arc": {
+      "title": "Dein Bogen in schwierigen Situationen",
+      "intro": "Eine schwierige Situation hat einen Verlauf. An jeder Station steht, was du in deinen Szenarien dort am häufigsten gewählt hast.",
+      "peak": "Spannung am höchsten",
+      "stations": {
+        "1": {
+          "name": "Signale wahrnehmen",
+          "line": "Bevor es hitzig wird: wie du liest, was beim anderen los ist."
+        },
+        "2": {
+          "name": "Im heißen Moment",
+          "line": "Wenn es kocht: was du in den ersten Minuten tust."
+        },
+        "3": {
+          "name": "In der Sache klären",
+          "line": "Wenn es um Anteile, Absprachen und Entscheidungen geht."
+        },
+        "4": {
+          "name": "Danach",
+          "line": "Wenn die Sache entschieden ist: was mit der Stimmung und mit dir passiert."
+        }
+      },
+      "mixedName": "Mal so, mal so",
+      "sentences": {
+        "1": {
+          "verstehen": "Du fragst nach, statt etwas anzunehmen.",
+          "ansprechen": "Du sprichst an, was dir auffällt.",
+          "struktur": "Du holst das Thema in eine Runde, in der es Platz hat.",
+          "abstand": "Du lässt dem anderen erst einmal Raum.",
+          "behaupten": "Du deutest das Signal schnell und hältst dich an deine Sicht.",
+          "ausgleichen": "Du stellst dich auf den anderen ein und nimmst Druck heraus.",
+          "laufen": "Du nimmst das, was gesagt wird, eher beim Wort.",
+          "mixed": "Hier wählst du mal so, mal so."
+        },
+        "2": {
+          "verstehen": "Du versuchst zu verstehen, was gerade so heftig ist.",
+          "ansprechen": "Du sagst offen, dass es gerade schwierig wird.",
+          "struktur": "Du schlägst eine Pause mit festem Termin oder klare Kriterien vor.",
+          "abstand": "Du nimmst Tempo raus und antwortest später.",
+          "behaupten": "Du hältst sofort dagegen.",
+          "ausgleichen": "Du lenkst ein, damit es nicht weiter eskaliert.",
+          "laufen": "Du hältst dich zurück und wartest ab.",
+          "mixed": "Hier wählst du mal so, mal so."
+        },
+        "3": {
+          "verstehen": "Du fragst nach den Gründen und Interessen dahinter.",
+          "ansprechen": "Du sprichst es unter vier Augen klar an.",
+          "struktur": "Du suchst eine Regel, mit der ihr es künftig entscheidet.",
+          "abstand": "Du vertagst lieber, bis die Lage ruhiger ist.",
+          "behaupten": "Du legst deine Sicht dar und bleibst dabei.",
+          "ausgleichen": "Du kommst eher entgegen, als lange dagegenzuhalten.",
+          "laufen": "Du lässt es eher laufen, als es aufzumachen.",
+          "mixed": "Hier wählst du mal so, mal so."
+        },
+        "4": {
+          "verstehen": "Du schaust, was dich getroffen hat und wie es dem anderen geht.",
+          "ansprechen": "Du sprichst an, was noch zwischen euch steht.",
+          "struktur": "Du lässt dir spiegeln, was du ändern kannst.",
+          "abstand": "Du lenkst dich ab und machst mit Abstand weiter.",
+          "behaupten": "Du ordnest im Nachhinein noch einmal deine Sicht ein.",
+          "ausgleichen": "Du gehst auf die anderen zu oder nimmst etwas auf dich, damit wieder Ruhe einkehrt.",
+          "laufen": "Du gehst weiter, ohne den Streit noch einmal aufzugreifen.",
+          "mixed": "Hier wählst du mal so, mal so."
+        }
+      },
+      "callouts": {
+        "1": "Auffällig bei dir: Im heißen Moment nimmst du eher Tempo raus, und nach einem Streit gehst du eher weiter, ohne das Thema noch einmal aufzugreifen. Genau dort setzt dein erster Vorschlag unter „Zum Mitnehmen“ an.",
+        "2": "Auffällig bei dir: Im heißen Moment hältst du sofort dagegen. Das gibt der Sache Gewicht, kann aber schnell persönlich werden, wenn die andere Seite genauso reagiert.",
+        "3": "Auffällig bei dir: Wenn es um Anteile oder Absprachen geht, kommst du eher entgegen. Achte darauf, dass deine eigenen Anliegen trotzdem auf dem Tisch landen.",
+        "4": "Auffällig bei dir: Signale nimmst du eher so, wie sie kommen. Eine kurze Nachfrage klärt oft viel, bevor es überhaupt hitzig wird.",
+        "5": "Auffällig bei dir: Du gehst an allen vier Stationen ähnlich vor. Das macht dich berechenbar. Spannend ist die Frage, an welcher Station ein anderer Weg mehr bringen würde."
+      }
+    },
+    "map": {
+      "title": "Deine Landkarte",
+      "explain": "In jeder schwierigen Situation laufen zwei Fragen mit: Wie sehr bringe ich mein eigenes Anliegen ein, und wie sehr nehme ich das Anliegen der anderen auf? Jede Vorgehensweise hat auf dieser Karte ihren Platz. Keine Ecke ist die richtige; gute Gespräche bewegen sich je nach Lage über die Karte.",
+      "axisOwn": "Eigenes Anliegen einbringen",
+      "axisOthers": "Anliegen der anderen aufnehmen",
+      "state": {
+        "oft": "Das wählst du oft",
+        "manchmal": "Kommt auf die Lage an",
+        "selten": "Das wählst du selten"
+      },
+      "region": {
+        "rechtsUnten": "Bei dir liegt der Schwerpunkt rechts unten. Du schenkst den Anliegen der anderen viel Aufmerksamkeit und nimmst dein eigenes eher zurück.",
+        "rechtsOben": "Bei dir liegt der Schwerpunkt rechts oben. Du bringst dein Anliegen ein und nimmst zugleich auf, was die anderen brauchen.",
+        "linksOben": "Bei dir liegt der Schwerpunkt links oben. Du bringst dein eigenes Anliegen kräftig ein; was die anderen brauchen, steht dabei etwas weiter hinten.",
+        "linksUnten": "Bei dir liegt der Schwerpunkt links unten. In schwierigen Momenten nimmst du dich eher heraus, mit Abstand oder indem du Dinge laufen lässt.",
+        "none": "Bei dir gibt es keinen klaren Schwerpunkt. Du bewegst dich je nach Lage über die ganze Karte."
+      },
+      "strength": "Stärke",
+      "limit": "Grenze"
+    },
+    "labels": {
+      "areasTitle": "Bereich für Bereich",
+      "think": "Zum Weiterdenken",
+      "try": "Ausprobieren",
+      "agrees": "Trifft auf dich zu",
+      "less": "Trifft weniger zu",
+      "lastMonths": "In den letzten drei Monaten",
+      "yourAnswer": "Deine Antwort"
+    },
+    "examples": {
+      "WAHR-01": "Zum Beispiel, wenn dein:e Mitgründer:in nach einer Investorenabsage still wird",
+      "WAHR-02": "Zum Beispiel, wenn ein Pilotkunde sagt, es laufe gut, und dabei auf die Uhr schaut",
+      "WAHR-03": "Zum Beispiel, wenn dein:e Mitgründer:in bei einem Detail plötzlich gereizt reagiert",
+      "WAHR-04": "Zum Beispiel, wenn jemand nach einem Patzer vor Investoren sagt, es sei halb so wild",
+      "WAHR-05": "Zum Beispiel, wenn eure technische Leitung eine Zusage nicht so schnell umsetzen will",
+      "WAHR-06": "Zum Beispiel, wenn ihr dieselbe Umfrage ganz unterschiedlich lest",
+      "REG-05": "Zum Beispiel, wenn kurz vor dem Pitch die Demo abstürzt",
+      "REG-06": "Zum Beispiel, wenn sich ein Investor über euer Geschäftsmodell lustig macht",
+      "REG-07": "Zum Beispiel, wenn um 23 Uhr eine Nachricht kommt, die du als Vorwurf verstehst",
+      "REG-08": "Zum Beispiel, wenn du nach einem Streit noch Stunden später aufgewühlt bist",
+      "KON-01": "Zum Beispiel, wenn es im Streit heißt: „Du verstehst unser Produkt einfach nicht.“",
+      "KON-02": "Zum Beispiel, wenn es beim Thema Anteile heißt: „Ich trage hier eh den Großteil der Arbeit.“",
+      "KON-04": "Zum Beispiel, wenn ihr euch bei der Preisstrategie im Kreis dreht",
+      "KON-05": "Zum Beispiel, wenn du von einem Rabatt erfährst, den ihr nie abgestimmt habt",
+      "KON-06": "Zum Beispiel, wenn die Stimmung am Tag nach einem heftigen Streit noch kühl ist",
+      "KON-07": "Zum Beispiel, wenn ihr zu zweit seit Wochen über die Strategie uneinig seid",
+      "KON-10": "Zum Beispiel, wenn es um Büro oder remote geht",
+      "FB-05": "Zum Beispiel, wenn dir ein Mentor sagt, du würdest zu viel reden",
+      "FB-06": "Zum Beispiel, wenn die Folien für einen wichtigen Kundentermin noch nicht überzeugen",
+      "FB-07": "Zum Beispiel, wenn es heißt, du würdest entscheiden, bevor andere sich einbringen können",
+      "FB-08": "Zum Beispiel, wenn dein:e Mitgründer:in spürbar weniger arbeitet als vereinbart",
+      "REF-05": "Zum Beispiel, wenn ein Projekt scheitert, für das du verantwortlich warst",
+      "REF-06": "Zum Beispiel, wenn dir zwei Leute sagen, dass du oft unterbrichst"
+    },
+    "freqShort": {
+      "FB-01": "gefragt, was du tust, das anderen die Arbeit schwerer macht",
+      "FB-02": "eine kritische Rückmeldung gegeben, die dir unangenehm war",
+      "FB-03": "nach einem Termin gefragt, wie du gewirkt hast",
+      "FB-04": "jemandem gesagt, was er oder sie gut gemacht hat",
+      "VER-01": "früh Bescheid gesagt, wenn du eine Zusage nicht halten konntest",
+      "VER-02": "einen eigenen Fehler angesprochen, bevor er anderen auffiel",
+      "VER-03": "Vertrauliches an andere weitergegeben",
+      "VER-04": "gemeinsam Entschiedenes anders umgesetzt, ohne es vorher zu sagen",
+      "BEL-01": "abends abschalten können",
+      "BEL-02": "nach einem Rückschlag bald wieder Kraft gehabt",
+      "BEL-03": "selbst gemerkt, wenn es zu viel wurde",
+      "BEL-04": "bewusst Zeiten ohne Erreichbarkeit genommen"
+    },
+    "areas": {
+      "WAHR": {
+        "title": "Gefühle und Sichtweisen anderer lesen",
+        "why": "Konflikte werden leichter persönlich, wenn man Signale falsch deutet. Hier geht es darum, mehrere Deutungen offenzuhalten und nachzufragen.",
+        "how": {
+          "verstehen": "Wenn du merkst, dass etwas nicht stimmt, fragst du lieber nach, als etwas anzunehmen.",
+          "ansprechen": "Was dir an anderen auffällt, sprichst du eher offen an, auch wenn es unbequem ist.",
+          "struktur": "Wenn dir bei anderen etwas auffällt, holst du es gern in einen Rahmen, in dem es besprochen werden kann.",
+          "abstand": "Wenn jemand angespannt wirkt, lässt du ihm erst einmal Raum.",
+          "behaupten": "Signale deutest du schnell und hältst dich dann an deine eigene Sicht.",
+          "ausgleichen": "Wenn jemand angespannt wirkt, stellst du dich auf ihn ein und nimmst Druck heraus.",
+          "laufen": "Was andere sagen, nimmst du eher beim Wort, auch wenn ihre Körpersprache etwas anderes erzählt.",
+          "mixed": "Hier gehst du je nach Situation ganz unterschiedlich vor."
+        },
+        "think": {
+          "verstehen": "Woran merkst du, dass Nachfragen gerade zu viel wäre und jemand erst einmal Ruhe braucht?",
+          "ansprechen": "Wann hilft es, ein Signal anzusprechen, und wann wäre eine Frage besser als eine Feststellung?",
+          "struktur": "Welche Themen gehören bei euch in eine Runde, und welche besser unter vier Augen?",
+          "abstand": "Woran erkennst du, ob jemand gerade Raum braucht oder darauf wartet, dass du nachfragst?",
+          "behaupten": "Wann lagst du mit deiner ersten Deutung zuletzt daneben, und was hat dich auf die Spur gebracht?",
+          "ausgleichen": "Wie merkst du, ob du gerade auf jemanden eingehst oder ihm etwas abnimmst, das er selbst klären müsste?",
+          "laufen": "Wann hat dir zuletzt jemand etwas gesagt, das nicht zu dem passte, was du gesehen hast?",
+          "mixed": "In welchen Situationen fällt es dir leicht, Signale zu lesen, und in welchen schwerer?"
+        },
+        "try": {
+          "verstehen": "Fragt euch nach dem nächsten schwierigen Termin gegenseitig: „Wie war das eben für dich?“",
+          "ansprechen": "Sprich das nächste Signal als Frage an: „Mir kommt es so vor, als ob dich etwas beschäftigt. Stimmt das?“",
+          "struktur": "Legt im Weekly einen festen Punkt an: „Was beschäftigt uns gerade, außer der Arbeit?“",
+          "abstand": "Wenn du jemandem Raum lässt, sag es dazu: „Ich lass dich mal. Sag Bescheid, wenn du reden willst.“",
+          "behaupten": "Bevor du ein Signal deutest, überleg dir zwei andere mögliche Erklärungen.",
+          "ausgleichen": "Frag beim nächsten Mal, was die Person gerade wirklich bräuchte, bevor du dich auf sie einstellst.",
+          "laufen": "Wenn Worte und Auftreten nicht zusammenpassen, stell eine einzige offene Frage: „Und wie geht es dir wirklich damit?“",
+          "mixed": "Achte eine Woche lang darauf, wann du nachfragst und wann du etwas einfach annimmst."
+        }
+      },
+      "REG": {
+        "title": "Unter Druck mit Gefühlen umgehen",
+        "why": "Gründen bringt Druck und Unsicherheit mit sich. Hier geht es darum, wie du mit deinen eigenen Gefühlen umgehst, getrennt nach zwei Wegen: die eigene Deutung prüfen und Gefühle zurückhalten.",
+        "how": {
+          "verstehen": "Wenn dich etwas trifft, schaust du zuerst, was eigentlich in dir los ist und was hinter der Situation steckt.",
+          "ansprechen": "Wenn dich etwas ärgert, sagst du es, und zwar so, dass es um die Sache geht.",
+          "struktur": "Wenn dich etwas trifft, nimmst du dir Zeit und sagst dazu, wann ihr weiterredet.",
+          "abstand": "Wenn dich etwas trifft, nimmst du dir eine Pause oder eine Nacht, bevor du antwortest.",
+          "behaupten": "Wenn dich etwas trifft, reagierst du eher sofort und hältst dagegen.",
+          "laufen": "Wenn dich etwas trifft, behältst du es eher für dich und lässt es nach außen nicht sehen.",
+          "mixed": "Unter Druck reagierst du je nach Lage ganz unterschiedlich."
+        },
+        "think": {
+          "verstehen": "Was hilft dir, deine erste Deutung noch einmal zu prüfen, wenn du dich ärgerst?",
+          "ansprechen": "Wann hat es dir geholfen, Ärger direkt anzusprechen, und wann hat es die Lage verschärft?",
+          "struktur": "Was braucht es, damit eine Pause bei euch nicht als Ausweichen verstanden wird?",
+          "abstand": "Wer in deinem Team würde merken, dass dich etwas getroffen hat, bevor du es sagst?",
+          "behaupten": "Was passiert in den ersten Sekunden, bevor du zurückschießt, und woran merkst du es?",
+          "laufen": "Was würde passieren, wenn dein Team öfter mitbekäme, wie es dir wirklich geht?",
+          "mixed": "In welchen Momenten bleibst du gelassen, und wann verlierst du eher die Ruhe?"
+        },
+        "try": {
+          "verstehen": "Schreib dir beim nächsten Ärger einen Satz auf: „Was könnte die andere Person gemeint haben?“",
+          "ansprechen": "Benenne beim nächsten Mal zuerst dein Gefühl und dann das Thema: „Das ärgert mich gerade. Lass uns kurz klären, worum es geht.“",
+          "struktur": "Wenn du Zeit brauchst, nenne gleich einen Zeitpunkt zum Weiterreden.",
+          "abstand": "Wenn du dir eine Nacht nimmst, schick eine kurze Nachricht: „Hab’s gelesen, ich melde mich morgen.“",
+          "behaupten": "Atme bei der nächsten Provokation einmal durch und stell eine Frage, bevor du antwortest.",
+          "laufen": "Ein kurzes Wort im Weekly, wenn viel los ist: „Bei mir ist gerade einiges los.“ Ohne Erklärung, nur als Hinweis.",
+          "mixed": "Notiere eine Woche lang, wann dich etwas aus der Ruhe bringt und was dir dann hilft."
+        },
+        "facets": {
+          "reappraisal": {
+            "title": "Neu einordnen",
+            "both": "Wenn dich etwas trifft, prüfst du deine Deutung meist noch einmal und findest nach Rückschlägen wieder in die Handlung.",
+            "one": "Mal gelingt es dir, eine Situation neu einzuordnen, mal bleibt der erste Eindruck hängen.",
+            "none": "Deine erste Deutung bleibt eher stehen, und nach Rückschlägen dauert es, bis du wieder handeln magst."
+          },
+          "suppression": {
+            "title": "Gefühle zurückhalten",
+            "both": "Im eigenen Team zeigst du eher nicht, wenn dich etwas ärgert oder dir zu viel wird.",
+            "one": "Manches zeigst du im Team, anderes behältst du für dich.",
+            "none": "Im eigenen Team merkt man dir an, wenn dich etwas ärgert oder dir zu viel wird."
+          },
+          "note": "Zurückhalten ist nicht grundsätzlich schlecht. Kurz und nach außen, etwa vor Investoren, kann es sehr sinnvoll sein. Wer im eigenen Gründungsteam dauerhaft alles herunterschluckt, nimmt dem Team aber Informationen."
+        }
+      },
+      "KON": {
+        "title": "Konflikte regulieren",
+        "why": "Persönliche Konflikte gehören zu den häufigsten Belastungen in Gründungsteams. Einen besten Stil gibt es nicht; es kommt darauf an, ob Eskalation begrenzt wird und Sache und Person auseinanderbleiben.",
+        "how": {
+          "verstehen": "Im Konflikt willst du zuerst verstehen, worum es der anderen Seite eigentlich geht.",
+          "ansprechen": "Im Konflikt sprichst du an, was zwischen euch steht, auch wenn es persönlich wird.",
+          "struktur": "Im Konflikt suchst du nach Kriterien, Regeln oder Hilfe von außen, mit denen sich die Frage lösen lässt.",
+          "abstand": "Wenn es hitzig wird, vertagst du lieber, als im Streit weiterzumachen.",
+          "behaupten": "Im Konflikt vertrittst du deine Position mit Argumenten und Nachdruck.",
+          "ausgleichen": "Im Konflikt kommst du eher entgegen, als lange dagegenzuhalten.",
+          "laufen": "Konflikte lässt du eher ruhen, als sie aufzumachen.",
+          "mixed": "Im Konflikt wählst du je nach Thema ganz unterschiedliche Wege."
+        },
+        "think": {
+          "verstehen": "Wie bringst du dein eigenes Anliegen ein, wenn du die andere Seite schon gut verstanden hast?",
+          "ansprechen": "Woran erkennst du, ob ein Konflikt reif ist, angesprochen zu werden, oder ob er noch Zeit braucht?",
+          "struktur": "Welche Entscheidungen könnt ihr über eine Regel klären, und welche brauchen ein echtes Gespräch?",
+          "abstand": "Welche Themen kommen nach einer Pause bei euch wirklich wieder auf den Tisch, und welche nicht?",
+          "behaupten": "Wann hast du zuletzt nachgegeben, und was hat dich dazu gebracht?",
+          "ausgleichen": "Bei welchen Themen ist dir dein Standpunkt so wichtig, dass du nicht entgegenkommen möchtest?",
+          "laufen": "Welcher Konflikt liegt bei euch gerade ungeklärt herum?",
+          "mixed": "Bei welchen Themen streitet ihr gut, und bei welchen eher nicht?"
+        },
+        "try": {
+          "verstehen": "Fasst im nächsten Konflikt beide die Sicht des anderen in einem Satz zusammen, bevor ihr weiterredet.",
+          "ansprechen": "Redet nach dem nächsten größeren Streit fünf Minuten darüber, wie ihr gestritten habt, nicht worüber.",
+          "struktur": "Legt für die nächste strittige Frage vorher fest, welche Daten bis wann den Ausschlag geben.",
+          "abstand": "Vereinbart eine Konflikt-Pause mit Uhrzeit: „Wir reden um 16 Uhr weiter.“",
+          "behaupten": "Stell im nächsten Streit zuerst eine Frage zur Position der anderen Seite, bevor du deine wiederholst.",
+          "ausgleichen": "Schreib vor dem nächsten schwierigen Gespräch auf, was dir wirklich wichtig ist und worauf du verzichten kannst.",
+          "laufen": "Such dir ein kleines, liegen gebliebenes Thema und sprich es diese Woche an.",
+          "mixed": "Schaut euch den letzten Streit noch einmal an: Was hat geholfen, was hat es schwerer gemacht?"
+        }
+      },
+      "FB": {
+        "title": "Feedback geben und suchen",
+        "why": "Rückmeldung zur eigenen Person ist etwas anderes als ein Einwand zur Sache. Hier zählt auch, was du in den letzten drei Monaten tatsächlich getan hast.",
+        "how": {
+          "verstehen": "Kritik an dir nimmst du auf und fragst nach Beispielen, statt dich zu verteidigen.",
+          "ansprechen": "Kritische Rückmeldungen gibst du direkt und konkret.",
+          "struktur": "Rückmeldung holst du dir gern geordnet, über andere Stimmen oder einen festen Rahmen.",
+          "behaupten": "Wenn dich Kritik trifft, erklärst du eher, warum du es so gemacht hast.",
+          "ausgleichen": "Bei Rückmeldungen kommst du schnell entgegen, beim Geben wie beim Nehmen.",
+          "laufen": "Rückmeldungen lässt du eher an dir vorbeiziehen oder gibst sie gar nicht erst.",
+          "mixed": "Beim Geben und Nehmen von Rückmeldungen gehst du je nach Lage unterschiedlich vor."
+        },
+        "think": {
+          "verstehen": "Was müsste passieren, damit du auch von dir aus nach unbequemer Kritik fragst?",
+          "ansprechen": "Wie kommt deine direkte Rückmeldung bei den anderen an? Hast du sie das schon einmal gefragt?",
+          "struktur": "Welche Rückmeldungen holst du dir über Umwege, die du auch direkt bekommen könntest?",
+          "behaupten": "Was hilft dir, Kritik erst einmal stehen zu lassen, bevor du sie erklärst?",
+          "ausgleichen": "Bei welchen Rückmeldungen gibst du nach, obwohl du eigentlich anderer Meinung bist?",
+          "laufen": "Welche Rückmeldung hast du in letzter Zeit nicht gegeben, obwohl sie wichtig gewesen wäre?",
+          "mixed": "Was fällt dir leichter: Rückmeldung zu geben oder sie zu bekommen?"
+        },
+        "try": {
+          "verstehen": "Stell am Ende des nächsten Projekts eine Frage an dein Team: „Was mache ich, das es euch schwerer macht?“",
+          "ansprechen": "Frag nach deiner nächsten kritischen Rückmeldung: „Wie war das für dich, das zu hören?“",
+          "struktur": "Führt am Ende jedes Monats eine kurze Rückmeldungsrunde ein, für alle im Team gleich.",
+          "behaupten": "Sag nach der nächsten Kritik nur „Danke, ich denk drüber nach“ und antworte einen Tag später.",
+          "ausgleichen": "Wenn du einer Kritik zustimmst, sag dazu, was du davon wirklich übernimmst und was nicht.",
+          "laufen": "Gib diese Woche eine kleine, konkrete Rückmeldung, die du sonst für dich behalten hättest.",
+          "mixed": "Bitte eine Person, der du vertraust, um eine ehrliche Rückmeldung zu einem konkreten Termin."
+        }
+      },
+      "REF": {
+        "title": "Selbstreflexion",
+        "why": "Die eigene Wirkung und den eigenen Anteil an Problemen sehen, ohne sich kleiner oder größer zu machen, als es stimmt.",
+        "how": {
+          "selbst": "Wenn etwas schiefgeht oder dir jemand etwas spiegelt, schaust du genau hin und prüfst deinen eigenen Anteil.",
+          "aussen": "Nach Rückschlägen und Kritik schaust du eher auf die Umstände oder gleich nach vorn als auf deinen eigenen Anteil.",
+          "ausgleichen": "Wenn etwas schiefgeht, nimmst du schnell alles auf dich, damit das Thema erledigt ist.",
+          "mixed": "Nach Rückschlägen und Kritik schaust du je nach Lage mal auf dich, mal auf die Umstände."
+        },
+        "think": {
+          "selbst": "Wer hilft dir, deinen Anteil zu sehen, wenn du selbst gerade blind dafür bist?",
+          "aussen": "Wann hast du zuletzt einen eigenen Fehler benannt, bevor jemand anderes es getan hat?",
+          "ausgleichen": "Wann nimmst du Verantwortung auf dich, die eigentlich geteilt ist?",
+          "mixed": "Wann fällt es dir leicht, auf dich selbst zu schauen, und wann nicht?"
+        },
+        "try": {
+          "selbst": "Frag nach dem nächsten Rückschlag eine Person: „Was hätte ich aus deiner Sicht anders machen können?“",
+          "aussen": "Mach nach dem nächsten Rückschlag zwei Spalten: „lag an den Umständen“ und „würde ich anders machen“.",
+          "ausgleichen": "Benenne beim nächsten Rückblick auch, was andere hätten anders machen können, freundlich und konkret.",
+          "mixed": "Frag nach dem nächsten wichtigen Termin eine Person: „Wie habe ich gewirkt?“"
+        }
+      },
+      "UNS": {
+        "title": "Gefühle im Team: Ansteckung und Auffangen",
+        "why": "In unsicheren Phasen springt Stimmung über. Hier geht es darum, wie sie bei dir ankommt und wie sie von dir weitergeht.",
+        "quad": {
+          "caught": {
+            "name": "Angesteckt werden",
+            "on": "Die Nervosität anderer springt schnell auf dich über.",
+            "off": "Die Nervosität anderer bleibt eher bei ihnen."
+          },
+          "spreading": {
+            "name": "Anstecken",
+            "on": "Deine Anspannung hört man deinem Ton an.",
+            "off": "Deine Anspannung hört man dir selten an."
+          },
+          "sharing": {
+            "name": "Sorgen teilen",
+            "on": "Du kannst Sorgen ansprechen, ohne dass alle unruhig werden.",
+            "off": "Sorgen anzusprechen, ohne dass Unruhe entsteht, fällt dir schwerer."
+          },
+          "steadying": {
+            "name": "Auffangen",
+            "on": "Du bringst Ruhe hinein, ohne schönzureden.",
+            "off": "Andere aufzufangen, fällt dir in solchen Phasen schwerer."
+          }
+        },
+        "think": {
+          "caught": "Wer fängt dich auf, wenn die Nervosität der anderen bei dir landet?",
+          "spreading": "Woran merken die anderen, dass du angespannt bist, noch bevor du es sagst?",
+          "steady": "Was hilft dir, in unsicheren Phasen ruhig zu bleiben, und könnte das auch anderen helfen?"
+        },
+        "try": {
+          "caught": "Nehmt euch vor wichtigen Terminen fünf Minuten zu zweit: Was beunruhigt uns, was nicht?",
+          "spreading": "Sag es lieber kurz selbst: „Ich bin gerade angespannt, das liegt nicht an euch.“",
+          "steady": "Erzähl im nächsten unsicheren Moment, was dir gerade Halt gibt."
+        }
+      },
+      "VER": {
+        "title": "Was du zu Vertrauen beiträgst",
+        "why": "Vertrauen entsteht zwischen bestimmten Menschen. Hier steht nur, was du selbst dazu beiträgst, ohne Einordnung.",
+        "never": {
+          "VER-03": "Vertrauliches hast du für dich behalten.",
+          "VER-04": "An gemeinsame Entscheidungen hast du dich gehalten oder Abweichungen vorher angesagt."
+        },
+        "later": "Wie es zwischen euch aussieht, zeigt später die Vertiefung zu zweit im Trainingsbereich.",
+        "think": "Woran merken andere in deinem Team, dass sie sich auf dich verlassen können?",
+        "try": "Wenn eine Zusage wackelt, sag es, sobald du es weißt, nicht erst kurz vorher."
+      }
+    },
+    "second": {
+      "title": "Zwei Stellen für einen zweiten Blick",
+      "intro": "Wo deine Selbstbeschreibung und deine Antworten in den Szenarien in verschiedene Richtungen zeigen. Das ist eine Frage an dich, keine Diagnose.",
+      "ref01ref05": {
+        "behaupten": "Du schreibst, dass du dich nach einem Streit nach deinem eigenen Anteil fragst. Im Szenario mit dem gescheiterten Projekt wählst du aber am ehesten, die äußeren Umstände festzuhalten. Wann gelingt dir das eine, wann das andere?",
+        "laufen": "Du schreibst, dass du dich nach einem Streit nach deinem eigenen Anteil fragst. Im Szenario mit dem gescheiterten Projekt wählst du aber am ehesten, gleich nach vorn zu schauen. Wann gelingt dir das eine, wann das andere?"
+      },
+      "fb04fb01": "Du sagst anderen oft, was gut läuft, fragst aber kaum danach, was du ihnen schwer machst. Woran liegt das bei dir?",
+      "reg01react": "Du schreibst, dass du deine erste Deutung noch einmal prüfst, wenn du dich ärgerst. In den Szenarien reagierst du aber eher sofort. In welchen Momenten klappt das Prüfen, in welchen nicht?",
+      "uns03uns01": "Du fängst andere in unsicheren Phasen auf und wirst zugleich schnell von ihrer Nervosität angesteckt. Wer fängt eigentlich dich auf?",
+      "ref02ref06": {
+        "laufen": "Nach eigener Einschätzung merkst du meist gut, wie du wirkst. Wenn dich ein Hinweis von anderen doch einmal überrascht, würdest du ihn eher relativieren. Woran merkst du im Alltag, ob ein fremder Eindruck trifft?",
+        "behaupten": "Nach eigener Einschätzung merkst du meist gut, wie du wirkst. Wenn dich ein Hinweis von anderen doch einmal überrascht, würdest du ihn eher erklären. Woran merkst du im Alltag, ob ein fremder Eindruck trifft?"
+      },
+      "ref04ver02": "Es fällt dir nach eigener Einschätzung nicht schwer, Fehler zuzugeben. In den letzten drei Monaten hast du keinen eigenen Fehler von dir aus angesprochen, bevor er anderen auffiel. Gab es dafür einfach keinen Anlass, oder fällt es im Alltag manchmal doch schwerer, als du denkst?"
+    },
+    "takeaways": {
+      "title": "Zum Mitnehmen",
+      "topicLink": "Im Founder Setup: {topic}",
+      "topics": {
+        "conflict_deadlock": "Konflikte und Pattsituationen",
+        "decision_rights": "Entscheidungsrechte",
+        "communication": "Kommunikation",
+        "roles_responsibilities": "Rollen und Verantwortung",
+        "time_commitment": "Zeit und Einsatz"
+      },
+      "pause": {
+        "title": "Pause mit Rückweg",
+        "text": "Vereinbart, was „wir vertagen“ bei euch heißt: wann ihr weiterredet und wer das Thema zurückholt."
+      },
+      "rule": {
+        "title": "Entscheidungsregel festlegen",
+        "text": "Legt fest, welche Entscheidungen jede Person allein trifft, welche ihr gemeinsam trefft und was im Patt passiert."
+      },
+      "question": {
+        "title": "Eine unbequeme Frage",
+        "text": "Einmal im Monat: „Was mache ich, das es dir schwerer macht?“ Die Antworten sammeln und erst einmal nicht verteidigen."
+      },
+      "ownFirst": {
+        "title": "Eigenes Anliegen vorher aufschreiben",
+        "text": "Notier vor wichtigen Gesprächen, was dir wirklich wichtig ist, damit es beim Entgegenkommen nicht untergeht."
+      },
+      "afterFight": {
+        "title": "Nach dem Streit reden",
+        "text": "Sprecht am Tag nach einem heftigen Streit kurz an, was noch nachhängt, auch wenn die Sache geklärt ist."
+      },
+      "earlyStrain": {
+        "title": "Belastung früh sagen",
+        "text": "Ein kurzer Satz im Weekly, wenn es viel wird, damit andere es nicht erraten müssen."
+      },
+      "deadline": {
+        "title": "Verstehen mit Frist",
+        "text": "Fragt nach, so viel es braucht, und legt trotzdem fest, bis wann entschieden wird."
+      },
+      "monthly": {
+        "title": "Monatliche Rückmeldungsrunde",
+        "text": "Zehn Minuten am Monatsende: Was lief gut zwischen uns, was wünschen wir uns anders?"
+      },
+      "signals": {
+        "title": "Signale als Frage",
+        "text": "Wenn dir bei jemandem etwas auffällt, stell eine offene Frage statt einer Vermutung."
+      },
+      "confidential": {
+        "title": "Vertrauliches klären",
+        "text": "Besprecht, was im Team vertraulich bleibt und was weitergegeben werden darf."
+      },
+      "retro": {
+        "title": "Rückblick alle vier Wochen",
+        "text": "Eine halbe Stunde zu zweit oder im Team: Was hat funktioniert, was ändern wir?"
+      },
+      "roles": {
+        "title": "Rollen klären",
+        "text": "Schreibt auf, wer wofür verantwortlich ist, und schaut nach drei Monaten wieder drauf."
+      }
+    },
+    "strain": {
+      "title": "Deine letzten vier Wochen",
+      "note": "Nur für dich. Eine Momentaufnahme, keine Diagnose.",
+      "help": "Wenn dich etwas über längere Zeit belastet, sprich mit jemandem, dem du vertraust, oder hol dir fachliche Unterstützung.",
+      "withdraw": "Antworten zu Belastung und Erholung löschen",
+      "declined": "Die freiwilligen Fragen zu Belastung und Erholung hast du übersprungen."
+    },
+    "print": "Drucken oder als PDF sichern"
   }
 }
