@@ -1,6 +1,6 @@
 import type { AppLocale } from "@/i18n/config";
 import { COPY_EN, COPY_V5_EN, POLES_EN, SITUATIONS_EN, PREFERENCES_EN, TEAM_EN, EVI_DIRECTION_V3_EN } from "@/features/reporting/workstyle/displayCopyEn";
-import { ICH_V5, ICH_V5_EN, TEAM_V5, TEAM_V5_EN, fillTeamText } from "@/features/reporting/workstyle/reportCopyV5";
+import { ICH_V5, ICH_V5_EN, SITUATIONS_V5, SITUATIONS_V5_EN, TEAM_V5, TEAM_V5_EN, fillTeamText } from "@/features/reporting/workstyle/reportCopyV5";
 import { workstyleDisplayOptions } from "@/features/instruments/workstyle/display";
 /**
  * Report-Aussagen fuer workstyle-report/1.0.0 - deterministisch, ohne LLM.
@@ -262,7 +262,20 @@ function areaCopy(profile: ProductProfile, area: AreaKey, locale: AppLocale): Ar
   // Fassung 5: Richtung und gemischtes Muster in der Sprache der Align-Berichte (reportCopyV5).
   const base = locale === "en" ? COPY_V5_EN[area] : COPY[area];
   const v5 = (locale === "en" ? ICH_V5_EN : ICH_V5)[area];
-  return { ...base, direction: { ...base.direction, ...v5.direction }, mixedBy: { ...base.mixedBy, both: v5.mixedBoth } };
+  return {
+    ...base,
+    direction: { ...base.direction, ...v5.direction, ...(v5.middle ? { middle: v5.middle } : {}) },
+    mixedBy: { ...base.mixedBy, both: v5.mixedBoth, ...(v5.mixedUpper ? { upper: v5.mixedUpper } : {}), ...(v5.mixedLower ? { lower: v5.mixedLower } : {}) },
+    short: { ...base.short, ...v5.short },
+    bands: v5.bands ?? base.bands,
+    question: { ...base.question, ...v5.question },
+  };
+}
+
+/** Die Beschriftung einer Situation: in Fassung 5 neutral und ohne "du" (SITUATIONS_V5), sonst die der jeweiligen Fassung. */
+export function situationLabel(profile: ProductProfile, key: string, locale: AppLocale = "de"): string | undefined {
+  if (workstyleGeneration(profile) === "v5") return (locale === "en" ? SITUATIONS_V5_EN : SITUATIONS_V5)[key];
+  return (locale === "en" ? SITUATIONS_EN : SITUATIONS)[key];
 }
 
 /**
@@ -272,10 +285,10 @@ function areaCopy(profile: ProductProfile, area: AreaKey, locale: AppLocale): Ar
  */
 export const AREA_POLES: Record<AreaKey, { left: string; right: string }> = {
   EVI: { left: "erste Einschätzung stehen lassen", right: "noch einmal genauer hinschauen" },
-  EXP: { left: "eher frisch einschätzen", right: "auf Erfahrung bauen" },
+  EXP: { left: "frisch einschätzen", right: "auf Erfahrung bauen" },
   EL: { left: "erst klären", right: "erst ausprobieren" },
-  VOICE: { left: "eher abwarten", right: "gleich ansprechen" },
-  AMB: { left: "offen ist okay", right: "offen ist unbequem" },
+  VOICE: { left: "abwarten", right: "gleich ansprechen" },
+  AMB: { left: "offen ist okay", right: "offen macht unruhig" },
   ORG: { left: "flexibel anpassen", right: "Kurs stabil halten" },
 };
 
@@ -420,12 +433,17 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
   }
   if (pattern.kind === "mixed") {
     const situations = (["upper", "middle", "lower"] as Band[])
-      .map((band) => ({ band, label: copy.bands[band], items: pattern[band].map((k) => (locale === "en" ? SITUATIONS_EN : SITUATIONS)[k]) }))
+      .map((band) => ({ band, label: copy.bands[band], items: pattern[band].map((k) => situationLabel(profile, k, locale) ?? k) }))
       .filter((s) => s.items.length);
-    return { ...base, claim: `${area}.MIXED`, core: copy.mixedBy[mixedVariant(pattern)], situations, note: copy.note ?? null, question: copy.question.open };
+    // "Fürs Team" auch bei gemischten Antworten (seit 02.12.2026), nur in der aktuellen Fassung.
+    const openHint = workstyleGeneration(profile) === "v5" ? (locale === "en" ? ICH_V5_EN : ICH_V5)[area].teamHintOpen : null;
+    return { ...base, teamHint: openHint, claim: `${area}.MIXED`, core: copy.mixedBy[mixedVariant(pattern)], situations, note: copy.note ?? null, question: copy.question.open };
   }
   const side = pattern.band === "middle" ? null : pattern.band;
-  const teamHint = side && workstyleGeneration(profile) === "v5" ? (locale === "en" ? ICH_V5_EN : ICH_V5)[area].teamHint[side] : null;
+  const v5 = workstyleGeneration(profile) === "v5" ? (locale === "en" ? ICH_V5_EN : ICH_V5)[area] : null;
+  const teamHint = v5 ? (side ? v5.teamHint[side] : v5.teamHintMiddle ?? null) : null;
+  const sit = pattern.exception ? situationLabel(profile, pattern.exception, locale) ?? pattern.exception : "";
+  const clearer = pattern.exceptionSide && v5?.clearer ? v5.clearer[pattern.exceptionSide] : null;
   return {
     ...base,
     teamHint,
@@ -433,10 +451,14 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
     core: area === "EVI" && workstyleGeneration(profile) === "v3" ? (locale === "en" ? EVI_DIRECTION_V3_EN : EVI_DIRECTION_V3)[pattern.band] : copy.direction[pattern.band],
     exception: pattern.exception
       ? pattern.exceptionSide
-        ? locale === "en"
-          ? `Only in one situation is it clearer (${lcFirst(copy.bands[pattern.exceptionSide])}): ${SITUATIONS_EN[pattern.exception]}.`
-          : `Nur in einer Situation ist es klarer (${lcFirst(copy.bands[pattern.exceptionSide])}): ${SITUATIONS[pattern.exception]}.`
-        : locale === "en" ? `In one situation you are less definite: ${SITUATIONS_EN[pattern.exception]}.` : `Nur in einer Situation legst du dich weniger fest: ${SITUATIONS[pattern.exception]}.`
+        ? clearer
+          ? locale === "en" ? `Only in one situation is it different (${clearer}): ${sit}.` : `Nur in einer Situation ${clearer}: ${sit}.`
+          : locale === "en"
+            ? `Only in one situation is it clearer (${lcFirst(copy.bands[pattern.exceptionSide])}): ${sit}.`
+            : `Nur in einer Situation ist es klarer (${lcFirst(copy.bands[pattern.exceptionSide])}): ${sit}.`
+        : v5
+          ? locale === "en" ? `Only in one situation are you less definite: ${sit}.` : `Nur in einer Situation bist du weniger eindeutig: ${sit}.`
+          : locale === "en" ? `In one situation you are less definite: ${sit}.` : `Nur in einer Situation legst du dich weniger fest: ${sit}.`
       : null,
     note: copy.note ?? null,
     question: side ? copy.question[side] : copy.question.open,
@@ -499,8 +521,8 @@ export type OverviewMark =
 /** Beschriftung der fuenf Marken einer Pol-Achse (Fassung 5): links/rechts je "deutlich eher" und "eher", Mitte leer. */
 function axisOptions(area: AreaKey, locale: AppLocale): { label: string }[] {
   const poles = (locale === "en" ? POLES_EN : AREA_POLES)[area];
-  const strong = locale === "en" ? "clearly more: " : "deutlich eher: ";
-  const lean = locale === "en" ? "more: " : "eher: ";
+  const strong = locale === "en" ? "clearly " : "deutlich eher ";
+  const lean = locale === "en" ? "rather " : "eher ";
   return [{ label: strong + poles.left }, { label: lean + poles.left }, { label: "" }, { label: lean + poles.right }, { label: strong + poles.right }];
 }
 
@@ -550,8 +572,23 @@ export type SituationDot = { itemKey: string; position: number; situation: strin
 export function situationDots(profile: ProductProfile, area: AreaKey, locale: AppLocale = "de"): SituationDot[] {
   if (areaPattern(profile, area).kind === "insufficient") return [];
   const { options, spots } = placedChoices(profile, area, locale);
-  const situations = locale === "en" ? SITUATIONS_EN : SITUATIONS;
-  return spots.map(({ item, position }) => ({ itemKey: item.item_key, position, situation: situations[item.item_key] ?? item.item_key, answer: options[position]?.label ?? "" }));
+  return spots.map(({ item, position }) => ({
+    itemKey: item.item_key,
+    position,
+    situation: situationLabel(profile, item.item_key, locale) ?? item.item_key,
+    answer: scaleAnswer(profile, area, options[position]?.label ?? "", locale),
+  }));
+}
+
+/**
+ * Skalenantworten der Fassung 5 mit ihrem Bezug: "Unruhe: eher viel", "Einfluss der Erfahrung: teilweise" - nackt ("sehr viel")
+ * war unklar, was gemeint ist. Zweierwahlen tragen ihre Seite schon im Text.
+ */
+function scaleAnswer(profile: ProductProfile, area: AreaKey, label: string, locale: AppLocale) {
+  if (!label || workstyleGeneration(profile) !== "v5") return label;
+  if (area === "AMB") return locale === "en" ? `Unease: ${label.toLowerCase()}` : `Unruhe: ${label}`;
+  if (area === "EXP") return locale === "en" ? `Influence of experience: ${label.toLowerCase()}` : `Einfluss der Erfahrung: ${label}`;
+  return label;
 }
 
 // ---------------------------------------------------------------------------
@@ -706,9 +743,12 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
   const situations = [...oppositeItems, ...different.filter((i) => !oppositeItems.includes(i))].slice(0, 2).map((i) => ({
     item: i.item_key,
     // Zweierwahlen mit ihrem Anlass, Skalenfragen mit der Situation.
-    label: i.response_format === "comparative"
-      ? (locale === "en" ? PREFERENCES_EN : PREFERENCES)[i.item_key]?.context ?? (locale === "en" ? SITUATIONS_EN : SITUATIONS)[i.item_key] ?? i.prompt
-      : (locale === "en" ? SITUATIONS_EN : SITUATIONS)[i.item_key] ?? i.prompt,
+    // Fassung 5: neutrale Lage ohne "du" (SITUATIONS_V5). Aeltere: Zweierwahlen mit ihrem Anlass, Skalenfragen mit der Situation.
+    label: people.length && workstyleGeneration(people[0].profile) === "v5"
+      ? situationLabel(people[0].profile, i.item_key, locale) ?? i.prompt
+      : i.response_format === "comparative"
+        ? (locale === "en" ? PREFERENCES_EN : PREFERENCES)[i.item_key]?.context ?? (locale === "en" ? SITUATIONS_EN : SITUATIONS)[i.item_key] ?? i.prompt
+        : (locale === "en" ? SITUATIONS_EN : SITUATIONS)[i.item_key] ?? i.prompt,
     groups: [...new Set(bandsOf(i.item_key))]
       .sort((a, b) => BAND_ORDER.indexOf(a) - BAND_ORDER.indexOf(b))
       .map((band) => ({
@@ -725,11 +765,14 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
   const upper = namesWith("upper");
   const lower = namesWith("lower");
   if (upper.length && lower.length) {
+    // Wer dazwischen liegt (keine klare Richtung), bekommt einen eigenen Satz - bei 3 und 4 Personen fehlte er sonst ganz.
+    const between = namesWith(null);
+    const head = fill(copy.opposite.summary, { L: lower, R: upper });
     return {
       key: area,
       kind: "opposite",
       claim: `${area}.TEAM.OPPOSITE`,
-      summary: fill(copy.opposite.summary, { L: lower, R: upper }),
+      summary: between.length ? `${head} ${fill(copy.opposite.between, { M: between })}` : head,
       situations,
       hypothesis: fill(copy.opposite.example, { L: lower, R: upper }),
       question: copy.opposite.question,
@@ -767,20 +810,27 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
  * Gruenden klaeren solltet, und wo ihr aehnlich arbeitet. Keine Zahl im Sinne
  * eines Werts - hoechstens "zwei Stellen" als Aufzaehlung.
  */
-export function teamLead(findings: TeamAreaFinding[], locale: AppLocale = "de", opts: { short?: boolean } = {}): string | null {
+export function teamLead(findings: TeamAreaFinding[], locale: AppLocale = "de", opts: { short?: boolean; size?: number } = {}): string | null {
   const copy = locale === "en" ? TEAM_V5_EN : TEAM_V5;
   const list = (xs: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(xs);
   const of = (kind: TeamAreaFinding["kind"]) => findings.filter((f) => f.kind === kind).map((f) => f.key);
   const opposite = of("opposite"), nuance = of("nuance"), similar = of("similar");
   if (!opposite.length && !nuance.length && !similar.length) return null;
-  const COUNT_DE = ["", "Eine Stelle", "Zwei Stellen", "Drei Stellen", "Vier Stellen", "Fünf Stellen", "Sechs Stellen"];
-  const COUNT_EN = ["", "There's one point", "There are two points", "There are three points", "There are four points", "There are five points", "There are six points"];
+  const COUNT_DE = ["", "Ein Thema", "Zwei Themen", "Drei Themen", "Vier Themen", "Fünf Themen", "Sechs Themen"];
+  const COUNT_EN = ["", "There's one topic", "There are two topics", "There are three topics", "There are four topics", "There are five topics", "There are six topics"];
+  // Zu dritt oder zu viert gibt es schneller jemanden, der es anders macht - das sagen wir dazu, damit mehrere Gegensaetze nicht alarmieren.
+  const size = opts.size ?? 2;
+  const crowd = size >= 3 && opposite.length >= 2
+    ? locale === "en"
+      ? ` With ${size === 3 ? "three" : "four"} of you, that happens more easily: the more of you there are, the more likely someone does it differently.`
+      : ` ${size === 3 ? "Zu dritt" : "Zu viert"} kommt das schneller vor: Je mehr ihr seid, desto eher macht es irgendwer anders.`
+    : "";
   const themes = (keys: AreaKey[]) => (keys.length === 1 ? `beim Thema ${copy[keys[0]].label}` : `bei diesen Themen: ${list(keys.map((k) => copy[k].label))}`);
   if (opposite.length && opts.short) {
     // Kurzfassung fuer die erste Seite: nur die Zahl der Stellen; die Themen stehen als Etiketten darunter.
     return locale === "en"
-      ? `${COUNT_EN[opposite.length]} you should look at more closely before you found together.`
-      : `${COUNT_DE[opposite.length]} solltet ihr euch vor dem Gründen genauer anschauen.`;
+      ? `${COUNT_EN[opposite.length]} you should look at more closely before you found together.${crowd}`
+      : `${COUNT_DE[opposite.length]} solltet ihr euch vor dem Gründen genauer anschauen.${crowd}`;
   }
   if (opposite.length) {
     const topics = list(opposite.map((k) => copy[k].topic));
@@ -788,8 +838,8 @@ export function teamLead(findings: TeamAreaFinding[], locale: AppLocale = "de", 
       ? locale === "en" ? ` You're quite similar when it comes to ${list(similar.map((k) => copy[k].label))}.` : ` Ziemlich ähnlich seid ihr euch ${themes(similar)}.`
       : "";
     return locale === "en"
-      ? `${COUNT_EN[opposite.length]} you should look at more closely before you found together: ${topics}.${similarPart}`
-      : `${COUNT_DE[opposite.length]} solltet ihr euch vor dem Gründen genauer anschauen: ${topics}.${similarPart}`;
+      ? `${COUNT_EN[opposite.length]} you should look at more closely before you found together: ${topics}.${crowd}${similarPart}`
+      : `${COUNT_DE[opposite.length]} solltet ihr euch vor dem Gründen genauer anschauen: ${topics}.${crowd}${similarPart}`;
   }
   if (nuance.length) {
     const labels = list(nuance.map((k) => copy[k].label));
@@ -818,7 +868,7 @@ export function displayChoiceLabel(profile: ProductProfile, key: string, locale:
     const spot = poleSpot(profile, key);
     const poles = (locale === "en" ? POLES_EN : AREA_POLES)[item.area_key as AreaKey];
     const text = spot === null ? FACET_POLES[picked.pole]?.[locale === "en" ? "en" : "de"] : spot <= 1 ? poles.left : poles.right;
-    if (text) return `${locale === "en" ? (picked.strong ? "clearly more: " : "more: ") : picked.strong ? "deutlich eher: " : "eher: "}${text}`;
+    if (text) return `${locale === "en" ? (picked.strong ? "clearly " : "rather ") : picked.strong ? "deutlich eher " : "eher "}${text}`;
   }
-  return workstyleDisplayOptions(item, locale)[choice.position].label;
+  return scaleAnswer(profile, item.area_key as AreaKey, workstyleDisplayOptions(item, locale)[choice.position].label, locale);
 }

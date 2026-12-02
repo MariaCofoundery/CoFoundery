@@ -78,8 +78,15 @@ export function TeamLangbericht({
   const areas = workstyleAreas(locale);
   const findings = areas.map((area) => ({ area, finding: teamAreaFinding(members, area.key, locale) }));
   const hasOpposite = findings.some(({ finding }) => finding.kind === "opposite");
-  const lead = teamLead(findings.map(({ finding }) => finding), locale, { short: hasOpposite });
+  const lead = teamLead(findings.map(({ finding }) => finding), locale, { short: hasOpposite, size: members.length });
   const states = STATE[locale === "en" ? "en" : "de"];
+  // "Geteilt haben Nora, Carla und du." - die eigene Person zuletzt, ohne "von: dir".
+  const sharedBy = (sharers: { isViewer?: boolean; name: string }[]) => {
+    const others = sharers.filter((p) => !p.isViewer).map((p) => p.name);
+    const self = sharers.some((p) => p.isViewer);
+    if (!others.length) return r("Geteilt hast bisher nur du. Mehr in Kapitel 5.", "So far only you have shared. More in chapter 5.");
+    return r(`Geteilt ${others.length === 1 && !self ? "hat" : "haben"} ${list([...others, ...(self ? ["du"] : [])])}. Mehr in Kapitel 5.`, `Shared by ${list([...others, ...(self ? ["you"] : [])])}. More in chapter 5.`);
+  };
   const names = new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(team.people.map((p) => p.name));
   const setupCopy = locale === "en" ? setupEn : setupDe;
   const teamName = team.team_name?.trim() || r("Euer Team", "Your team");
@@ -183,9 +190,10 @@ export function TeamLangbericht({
           <div className="lb-callout">
             <b>{r("Zusammenspiel", "Working together")}</b>
             {[
-              byKind("opposite").length ? r(`Entgegengesetzt: ${list(byKind("opposite"))}.`, `Opposite: ${list(byKind("opposite"))}.`) : "",
-              byKind("nuance").length ? r(`Etwas verschieden: ${list(byKind("nuance"))}.`, `A bit different: ${list(byKind("nuance"))}.`) : "",
-              byKind("similar").length ? r(`Ähnlich: ${list(byKind("similar"))}.`, `Similar: ${list(byKind("similar"))}.`) : "",
+              // Bereichsnamen mit Punkt getrennt: in einem Satz stand sonst "… und Die Arbeit steuern".
+              byKind("opposite").length ? r(`Entgegengesetzt: ${byKind("opposite").join(" · ")}.`, `Opposite: ${byKind("opposite").join(" · ")}.`) : "",
+              byKind("nuance").length ? r(`Etwas verschieden: ${byKind("nuance").join(" · ")}.`, `A bit different: ${byKind("nuance").join(" · ")}.`) : "",
+              byKind("similar").length ? r(`Ähnlich: ${byKind("similar").join(" · ")}.`, `Similar: ${byKind("similar").join(" · ")}.`) : "",
             ].filter(Boolean).join(" ")}
           </div>
           <div className="lb-callout">
@@ -205,7 +213,7 @@ export function TeamLangbericht({
           <div className="lb-callout">
             <b>{r("Stärken und Antrieb", "Strengths and drive")}</b>
             {strengthPeople.length > 0
-              ? r(`Mit dem Team geteilt von: ${list(strengthPeople.map((person) => (person.isViewer ? "dir" : person.name)))}. Mehr in Kapitel 5.`, `Shared with the team by: ${list(strengthPeople.map((person) => (person.isViewer ? "you" : person.name)))}. More in chapter 5.`)
+              ? sharedBy(strengthPeople)
               : r("Bisher hat niemand Stärken und Antrieb mit dem Team geteilt.", "Nobody has shared strengths and drive with the team yet.")}
           </div>
           <div className="lb-callout">

@@ -73,7 +73,7 @@ export function TeamWorkstyleReport({
 
   const hasOpposite = findings.some(({ finding }) => finding.kind === "opposite");
   // Mit Gegensaetzen nur ein kurzer Satz und die Themen als Etiketten; sonst der ganze Einstiegssatz.
-  const lead = teamLead(findings.map(({ finding }) => finding), locale, { short: hasOpposite });
+  const lead = teamLead(findings.map(({ finding }) => finding), locale, { short: hasOpposite, size: members.length });
   // --- Weitere Gespraechsanlaesse: Verantwortung und Vorhaben, feste Reihenfolge, keine Rangliste ---
   const otherCards: ConversationCard[] = [
     ...openResponsibilityRows(team.people, team.taxonomy.areas).slice(0, 2).map((row) => ({

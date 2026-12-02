@@ -113,7 +113,8 @@ test("AMB beschreibt Empfinden und sagt es dazu", () => {
   for (const shape of SHAPES) {
     const n = areaNarrative(withArea("AMB", shape), "AMB");
     if (n.pattern.kind === "insufficient") continue;
-    assert.match(n.core, /empfind|unangenehm/);
+    // Fassung 5 fragt nach Unruhe: "unruhig" beschreibt ein Empfinden wie "unangenehm" in aelteren Fassungen.
+    assert.match(n.core, /empfind|unangenehm|unruhig|Unruhe/);
     assert.match(n.note ?? "", /Empfinden – nicht, wie du in der Situation handelst/);
   }
   assert.doesNotMatch(AREAS.find((a) => a.key === "AMB")!.title, /umgehst|umgehen/);

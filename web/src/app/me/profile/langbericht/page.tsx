@@ -51,6 +51,9 @@ export default async function LangberichtPage() {
         blocks: betaCardBlocks(betaRows, (key, values) => (tBeta as unknown as (k: string, v?: Record<string, string>) => string)(key, values), locale as AppLocale),
       }
     : null;
+  // Wer schon in einem Team ist, bekommt in den naechsten Schritten den Teamvergleich statt der Einladung.
+  const { data: myTeams } = await supabase.from("founder_team_members").select("team_id").eq("user_id", user.id).limit(2);
+  const teamHref = !myTeams?.length ? null : myTeams.length === 1 ? `/teams/${encodeURIComponent(myTeams[0].team_id)}/workstyle` : "/teams";
   const asOf = freshness ? t("head.asOf", { date: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(freshness)) }) : null;
 
   return (
@@ -68,6 +71,7 @@ export default async function LangberichtPage() {
         snapshot={snapshot}
         ventureName={venture?.name ?? null}
         ventureBeta={ventureBeta}
+        teamHref={teamHref}
         ventureAnswersHref={venture ? `/founder-alignment/vorhaben/${ventureBeta ? "beta" : "antworten"}?venture=${encodeURIComponent(venture.id)}` : null}
         backHref="/me/profile"
       />

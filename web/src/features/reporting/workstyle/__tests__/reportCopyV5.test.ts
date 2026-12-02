@@ -57,9 +57,33 @@ test("die Namen stehen am richtigen Pol, und die Verben passen zur Zahl der Name
 
   const three = [person("Lena", profile("1", 5)), person("Mia", profile("2", 5)), person("Jonas", profile("3", 1))];
   const g = teamAreaFinding(three, "EVI");
-  assert.match(g.summary, /^Lena und Mia schauen .* sprechen .* lenken/);
-  assert.match(g.summary, /Jonas lässt .* arbeitet/);
+  assert.match(g.summary, /^Lena und Mia schauen .*, Jonas lässt eine Entscheidung eher stehen/);
+  // Der erste Satz nennt beide Seiten (er steht auch zugeklappt da).
+  assert.match(g.summary.split(". ")[0], /Lena und Mia .* Jonas/);
   assert.doesNotMatch(`${g.summary} ${g.hypothesis}`, /\{|\}|\[|\]/, "ein Platzhalter blieb stehen");
+});
+
+test("wer dazwischen liegt, steht beim Gegensatz mit drin - in jedem Bereich, DE und EN", () => {
+  // Lena oben, Jonas unten, Mia gemischt (je nach Situation).
+  const mixed: Values = {};
+  for (const a of AREAS) {
+    const keys = PRODUCT_ITEMS.filter((i) => i.area_key === a.key).map((i) => i.item_key);
+    keys.forEach((k, n) => (mixed[k] = n % 2 ? 1 : 5));
+  }
+  const people = [person("Lena", profile("1", 5)), person("Jonas", profile("2", 1)), person("Mia", profile("3", 3, mixed))];
+  for (const locale of ["de", "en"] as const)
+    for (const a of AREAS) {
+      const f = teamAreaFinding(people, a.key, locale);
+      assert.equal(f.kind, "opposite", `${locale} ${a.key}`);
+      assert.match(f.summary, /Mia/, `${locale} ${a.key}: Mia fehlt`);
+      assert.match(f.summary.split(/\. /)[0], /Lena.*Jonas|Jonas.*Lena/, `${locale} ${a.key}: Kopfzeile nennt beide Seiten`);
+    }
+  // Zu zweit kein Satz fuer "dazwischen".
+  const two = teamAreaFinding([person("Lena", profile("1", 5)), person("Jonas", profile("2", 1))], "AMB");
+  assert.equal(two.summary, "Wenn wichtige Fragen offen bleiben, macht das Lena ziemlich unruhig, Jonas eher nicht.");
+  // Zwei Personen dazwischen: Verb im Plural.
+  const four = [...people, person("Ben", profile("4", 3, mixed))];
+  assert.match(teamAreaFinding(four, "ORG").summary, /Mia und Ben machen das je nach Lage\.$/);
 });
 
 test("Platzhalter: Verbform und Namen fuer DE und EN", () => {
@@ -88,13 +112,21 @@ test("Fürs Team: nur bei klarer Richtung und nur in der aktuellen Fassung", () 
     assert.equal(areaNarrative(profile("1", 1), a.key).teamHint, ICH_V5[a.key].teamHint.lower, a.key);
     assert.equal(areaNarrative(profile("1", 1), a.key, "en").teamHint, ICH_V5_EN[a.key].teamHint.lower, a.key);
   }
-  // Gemischt: kein Ratschlag.
-  assert.equal(areaNarrative(profile("1", 5, { "EVI-01": 1, "EVI-02": 1 }), "EVI").teamHint, null);
+  // Gemischt (seit 02.12.2026): ein eigener Hinweis fuer "je nach Situation".
+  assert.equal(areaNarrative(profile("1", 5, { "EVI-01": 1, "EVI-02": 1 }), "EVI").teamHint, ICH_V5.EVI.teamHintOpen);
+  // Mitte (nur Skalen: Erfahrung, Unklarheit): eigener Hinweis.
+  assert.equal(areaNarrative(profile("1", 3), "EXP").teamHint, ICH_V5.EXP.teamHintMiddle);
+  assert.equal(areaNarrative(profile("1", 3), "AMB").teamHint, ICH_V5.AMB.teamHintMiddle);
 });
 
-test("Einstieg: Stellen zum Klaeren beim Namen, sonst kein Gegensatz behauptet", () => {
+test("Einstieg: Themen zum Klaeren beim Namen, sonst kein Gegensatz behauptet", () => {
   const opposite = AREAS.map((a) => teamAreaFinding([person("Lena", profile("1", 5)), person("Jonas", profile("2", 1))], a.key));
-  assert.match(teamLead(opposite) ?? "", /^Sechs Stellen solltet ihr euch vor dem Gründen genauer anschauen: ob ihr über gefallene Entscheidungen noch einmal sprecht und gegebenenfalls umlenkt/);
+  assert.match(teamLead(opposite) ?? "", /^Sechs Themen solltet ihr euch vor dem Gründen genauer anschauen: wann ihr eine Entscheidung noch einmal aufmacht/);
+  // Zu zweit kein Zusatz; zu dritt und zu viert ab zwei Gegensaetzen.
+  assert.doesNotMatch(teamLead(opposite, "de", { short: true, size: 2 }) ?? "", /Zu (dritt|viert)/);
+  assert.match(teamLead(opposite, "de", { short: true, size: 4 }) ?? "", /^Sechs Themen solltet ihr euch vor dem Gründen genauer anschauen\. Zu viert kommt das schneller vor/);
+  assert.match(teamLead(opposite, "de", { short: true, size: 3 }) ?? "", /Zu dritt kommt das schneller vor/);
+  assert.doesNotMatch(teamLead(opposite.slice(0, 1), "de", { short: true, size: 4 }) ?? "", /Zu viert/, "bei einem Gegensatz kein Zusatz");
 
   const similar = AREAS.map((a) => teamAreaFinding([person("Lena", profile("1", 5)), person("Mia", profile("2", 5))], a.key));
   const lead = teamLead(similar) ?? "";
@@ -118,20 +150,20 @@ test("Messgrenzen gelten auch fuer die englischen Texte", () => {
   for (const a of AREAS) {
     const ich = ICH_V5_EN[a.key];
     const team = TEAM_V5_EN[a.key];
-    const text = [ich.direction.upper, ich.direction.lower, ich.mixedBoth, ich.teamHint.upper, ich.teamHint.lower, ...Object.values(team.similar), ...Object.values(team.nuance), ...Object.values(team.opposite)].join("\n");
+    const text = [ich.direction.upper, ich.direction.lower, ich.mixedBoth, ich.teamHint.upper, ich.teamHint.lower, ich.teamHintOpen, ich.teamHintMiddle ?? "", ich.middle ?? "", ich.mixedUpper ?? "", ich.mixedLower ?? "", ...Object.values(ich.short ?? {}), ...Object.values(ich.bands ?? {}), ...Object.values(team.similar), ...Object.values(team.nuance), ...Object.values(team.opposite)].join("\n");
     assert.doesNotMatch(text, BOUNDARIES_EN[a.key], a.key);
     assert.doesNotMatch(text, /others experience you|you come across|perceive you/i, a.key);
   }
 });
 
 test("DE und EN haben dieselben Platzhalter je Text", () => {
-  const holes = (t: string) => [...t.matchAll(/\{([A-Za-z]+)\}|:([LRDO])\]/g)].map((m) => m[1] ?? m[2]).sort().join();
+  const holes = (t: string) => [...t.matchAll(/\{([A-Za-z]+)\}|:([LRDOM])\]/g)].map((m) => m[1] ?? m[2]).sort().join();
   for (const a of AREAS) {
     const de = TEAM_V5[a.key], en = TEAM_V5_EN[a.key];
     for (const part of ["similar", "nuance", "opposite"] as const)
       for (const key of Object.keys(de[part]) as (keyof typeof de[typeof part])[]) {
-        const namesDe = holes(de[part][key]).replace(/alle(n)?/g, "all").split(",").filter((x) => /^[LRDO]$/.test(x));
-        const namesEn = holes(en[part][key]).split(",").filter((x) => /^[LRDO]$/.test(x));
+        const namesDe = holes(de[part][key]).replace(/alle(n)?/g, "all").split(",").filter((x) => /^[LRDOM]$/.test(x));
+        const namesEn = holes(en[part][key]).split(",").filter((x) => /^[LRDOM]$/.test(x));
         assert.deepEqual([...new Set(namesEn)].sort(), [...new Set(namesDe)].sort(), `${a.key}.${part}.${String(key)}`);
       }
   }

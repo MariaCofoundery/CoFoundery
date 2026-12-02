@@ -44,6 +44,8 @@ export type LangberichtProps = {
   /** Die eigenen Antworten der Beta (die einzige Fassung seit 12.11.2026); hat Vorrang vor den früheren Antworten (`snapshot`, v1). */
   /** Beispielbericht (erfundene Person): keine Wege in ein echtes Konto. */
   example?: boolean;
+  /** Wer schon in einem Team ist: Link zum Teamvergleich statt "Mitgründer:in einladen" (seit 02.12.2026). */
+  teamHref?: string | null;
   ventureBeta?: { state: "draft" | "submitted"; blocks: { key: string; title: string; lines: string[] }[] } | null;
   backHref: string;
 };
@@ -88,7 +90,9 @@ export async function Langbericht(props: LangberichtProps) {
   ];
   const consistent = narratives.filter(({ narrative }) => narrative.pattern.kind === "direction").map(({ area }) => nameOf(area.key));
   const mixed = narratives.filter(({ narrative }) => narrative.pattern.kind === "mixed").map(({ area }) => nameOf(area.key));
-  const list = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
+  // Kleine Zahlen als Wort ("sechs Bereiche"), groessere als Ziffer.
+  const WORDS_DE = ["keinen", "einen", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"];
+  const countDe = (n: number, one: string, many: string) => (n === 1 ? one : `${WORDS_DE[n] ?? n}${many ? ` ${many}` : ""}`);
 
   const chapters: [string, string, string][] = [
     ["1", "s1", r("Was in diesem Bericht steht", "What this report covers")],
@@ -182,8 +186,9 @@ export async function Langbericht(props: LangberichtProps) {
             <b>{r("Arbeitsweise", "Way of working")}</b>
             {work
               ? [
-                  consistent.length ? r(`Durchgehend in eine Richtung: ${list(consistent)}.`, `Consistently in one direction: ${list(consistent)}.`) : "",
-                  mixed.length ? r(`Je nach Situation: ${list(mixed)}.`, `Depends on the situation: ${list(mixed)}.`) : "",
+                  // Bereichsnamen mit Punkt getrennt: in einem Satz stand sonst "… und Die Arbeit steuern".
+                  consistent.length ? r(`Durchgehend in eine Richtung: ${consistent.join(" · ")}.`, `Consistently in one direction: ${consistent.join(" · ")}.`) : "",
+                  mixed.length ? r(`Je nach Situation: ${mixed.join(" · ")}.`, `Depends on the situation: ${mixed.join(" · ")}.`) : "",
                 ]
                   .filter(Boolean)
                   .join(" ")
@@ -193,8 +198,12 @@ export async function Langbericht(props: LangberichtProps) {
             <b>{r("Fähigkeiten", "Skills")}</b>
             {rows.length
               ? r(
-                  `${capabilityMap.counts.areas} Bereiche beschrieben, in ${ownCount === 0 ? "keinem" : ownCount} davon möchtest du Verantwortung übernehmen.`,
-                  `${capabilityMap.counts.areas} areas described, you want to take responsibility in ${ownCount === 0 ? "none" : ownCount} of them.`,
+                  ownCount === 0
+                    ? `Du hast ${countDe(capabilityMap.counts.areas, "einen Bereich", "Bereiche")} beschrieben, Verantwortung übernehmen möchtest du bisher in keinem davon.`
+                    : `Du hast ${countDe(capabilityMap.counts.areas, "einen Bereich", "Bereiche")} beschrieben und möchtest in ${countDe(ownCount, "einem", "")} davon Verantwortung übernehmen.`,
+                  ownCount === 0
+                    ? `You've described ${capabilityMap.counts.areas === 1 ? "one area" : `${capabilityMap.counts.areas} areas`}; so far you don't want to take responsibility in any of them.`
+                    : `You've described ${capabilityMap.counts.areas === 1 ? "one area" : `${capabilityMap.counts.areas} areas`} and want to take responsibility in ${ownCount} of them.`,
                 )
               : r("Noch keine Bereiche beschrieben.", "No areas described yet.")}
           </div>
@@ -204,8 +213,9 @@ export async function Langbericht(props: LangberichtProps) {
           </div>
           <div className="lb-callout">
             <b>{r("Werte und Antrieb", "Values and drive")}</b>
-            {values.length ? valueNames.map((name, index) => `${index + 1} ${name}`).join(" · ") : r("Noch keine Werte festgehalten.", "No values recorded yet.")}
-            {direction[0] ? ` — ${direction[0].statement}` : ""}
+            {r("Werte: ", "Values: ")}
+            {values.length ? valueNames.map((name, index) => `${index + 1} ${name}`).join(" · ") : r("noch keine festgehalten", "none recorded yet")}.
+            {direction[0] ? ` ${r("Antrieb", "Drive")}: ${direction[0].statement.replace(/[.!?]$/, "")}.` : ""}
           </div>
         </div>
       </section>
@@ -516,19 +526,32 @@ export async function Langbericht(props: LangberichtProps) {
             <b>{r("Profil vervollständigen", "Complete your profile")}</b>
             <small>{r("Bereiche, die noch leer sind, ergänzt du unter „Profil bearbeiten“.", "You can fill in empty areas under “Edit profile”.")}</small>
           </li>
-          <li>
-            <b>{r("Mit dem Team vergleichen", "Compare with your team")}</b>
-            <small>{r("Lade deine Mitgründerin oder deinen Mitgründer ein und teilt eure Profile, dann entsteht der Teambericht.", "Invite your co-founder and share your profiles; the team report follows.")}</small>
-          </li>
+          {props.teamHref ? (
+            <li>
+              <b>{r("Euren Teamvergleich ansehen", "Look at your team comparison")}</b>
+              <small>{r("Dort seht ihr, wo ihr ähnlich arbeitet und wo ihr verschieden seid.", "There you see where you work alike and where you differ.")}</small>
+            </li>
+          ) : (
+            <li>
+              <b>{r("Mit dem Team vergleichen", "Compare with your team")}</b>
+              <small>{r("Lade deine Mitgründerin oder deinen Mitgründer ein und teilt eure Profile, dann entsteht der Teambericht.", "Invite your co-founder and share your profiles; the team report follows.")}</small>
+            </li>
+          )}
           <li>
             <b>{r("Fragen mitnehmen", "Take the questions along")}</b>
             <small>{r("Such dir zwei oder drei der Fragen zum Nachdenken aus Kapitel 3 und besprich sie bei eurem nächsten Treffen.", "Pick two or three of the questions to reflect on from chapter 3 and discuss them at your next meeting.")}</small>
           </li>
         </ul>
         <p className={props.example ? "hidden" : "no-print"}>
-          <Link href="/invite/new" className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline underline-offset-4">
-            {r("Mitgründer:in einladen →", "Invite a co-founder →")}
-          </Link>
+          {props.teamHref ? (
+            <Link href={props.teamHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline underline-offset-4">
+              {r("Zum Teamvergleich →", "To the team comparison →")}
+            </Link>
+          ) : (
+            <Link href="/invite/new" className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline underline-offset-4">
+              {r("Mitgründer:in einladen →", "Invite a co-founder →")}
+            </Link>
+          )}
         </p>
 
         <h3 style={{ marginTop: 10 }}>{r("Anhang: Methodik und Sicht", "Appendix: method and visibility")}</h3>

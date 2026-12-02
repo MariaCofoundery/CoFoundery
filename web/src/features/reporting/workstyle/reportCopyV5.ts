@@ -12,6 +12,7 @@ import type { AreaKey } from "@/features/reporting/workstyle/model";
  * Platzhalter im Wir-Text:
  *   {L} / {R}   Namen der Personen am linken (lower) / rechten (upper) Pol
  *   {D} / {O}   bei kleinen Unterschieden: Personen mit klarer Richtung / die uebrigen
+ *   {M}         beim Gegensatz: wer dazwischen liegt (keine klare Richtung)
  *   {alle}      "beide" bzw. "alle" ({allen}: "beiden"/"allen"; EN {all})
  *   [schaut|schauen:R]   Verb im Singular/Plural, je nach Zahl der Namen in R
  */
@@ -19,14 +20,34 @@ import type { AreaKey } from "@/features/reporting/workstyle/model";
 export type IchCopyV5 = {
   direction: { upper: string; lower: string };
   mixedBoth: string;
-  /** Ein Satz "Fürs Team" - nur bei klarer Richtung. */
+  /** Ein Satz "Fürs Team" bei klarer Richtung. */
   teamHint: { upper: string; lower: string };
+  /** "Fürs Team" bei gemischten Antworten (je nach Situation) - seit 02.12.2026. */
+  teamHintOpen: string;
+  /*
+   * Nur Erfahrung und Unklarheit haben in Fassung 5 eine Skala mit Mitte (Einfluss, Unruhe); die Zweierwahlen kennen
+   * keine Mitte. Fuer diese beiden Bereiche: Mitte, gemischt nur nach einer Seite, Kurzsatz, Beschriftungen und die
+   * eine klarere Situation bei sonst mittleren Antworten.
+   */
+  middle?: string;
+  teamHintMiddle?: string;
+  mixedUpper?: string;
+  mixedLower?: string;
+  short?: Partial<Record<"upper" | "lower" | "middle", string>>;
+  bands?: { upper: string; middle: string; lower: string };
+  question?: Partial<Record<"upper" | "lower" | "open", string>>;
+  /** "Nur in einer Situation …: <Situation>." - DE als Satzanfang nach "Nur in einer Situation", EN in Klammern. */
+  clearer?: { upper: string; lower: string };
 };
 
 export type TeamCopyV5 = {
   similar: { upper: string; lower: string; none: string };
   nuance: { upper: string; lower: string; none: string };
-  opposite: { summary: string; example: string; question: string };
+  /**
+   * summary: EIN Satz, der beide Seiten nennt (er steht auch zugeklappt da).
+   * between: wer im Bereich keine klare Richtung hat ({M}) - erscheint nur, wenn es so jemanden gibt (3 und 4 Personen).
+   */
+  opposite: { summary: string; between: string; example: string; question: string };
   /** Thema fuer die erste Seite ("... solltet ihr euch genauer anschauen: ..."). */
   topic: string;
   /** Kurzes Etikett fuer Aufzaehlungen. */
@@ -44,6 +65,7 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
       upper: "Sag ruhig dazu, ob du gerade nur laut nachdenkst oder bei einer schon gefallenen Entscheidung wirklich noch einmal umlenken willst. Für die anderen ist das ein ziemlicher Unterschied.",
       lower: "Wenn jemand einen Gegenpunkt bringt, sag ruhig, dass du ihn gehört hast, auch wenn du nicht gleich umschwenkst. Dann ist klar, dass er bei dir angekommen ist.",
     },
+    teamHintOpen: "Sag ruhig dazu, ob eine Entscheidung für dich schon steht oder ob du sie noch einmal ansehen willst. Bei dir hängt das ja von der Situation ab.",
   },
   EXP: {
     direction: {
@@ -55,6 +77,12 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
       upper: "Erzähl ruhig, woher dein Eindruck kommt, also was damals eigentlich passiert ist. Dann können die anderen besser einschätzen, ob es diesmal genauso ist.",
       lower: "Wenn jemand im Team mit „Das kenne ich schon“ kommt, frag ruhig nach, was genau damals war. Da steckt manchmal mehr drin, als man im ersten Moment denkt.",
     },
+    teamHintOpen: "Wenn du dich auf frühere Erfahrung stützt, erzähl kurz, woher sie kommt. Und wenn nicht, sag ruhig, warum du diesmal lieber frisch hinschaust.",
+    middle: "Frühere Erfahrungen zählen bei dir mit, geben aber selten allein den Ausschlag. Sie sind eher ein Hinweis unter mehreren.",
+    teamHintMiddle: "Frag ruhig nach, woher ein „Das kenne ich schon“ kommt, und erzähl deine eigenen Erfahrungen dazu. Dann liegt beides auf dem Tisch.",
+    mixedLower: "In manchen Situationen spielt Erfahrung für dich kaum eine Rolle, in anderen zählt sie ein Stück weit mit.",
+    short: { middle: "Erfahrung zählt mit." },
+    clearer: { upper: "zählt Erfahrung für dich deutlich mehr", lower: "zählt Erfahrung für dich deutlich weniger" },
   },
   EL: {
     direction: {
@@ -66,6 +94,7 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
       upper: "Sag vorher kurz, was du mit dem Versuch herausfinden willst. Dann können die anderen besser mitgehen und wissen, was danach mit dem Ergebnis passiert.",
       lower: "Wenn die anderen schon loslegen wollen, sag ruhig, welche Frage du vorher noch geklärt haben möchtest. Dann gibt es einen konkreten Punkt, über den ihr reden könnt.",
     },
+    teamHintOpen: "Sag dazu, ob du gerade etwas ausprobieren oder erst klären willst. Dann wissen die anderen, worauf sie sich einstellen können.",
   },
   VOICE: {
     direction: {
@@ -77,17 +106,28 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
       upper: "Sag ruhig dazu, wie wichtig dir ein Punkt wirklich ist. Dann wiegt nicht jeder Einwand gleich schwer, und die anderen können besser einordnen, worum es dir geht.",
       lower: "Es kann dir helfen, wenn ihr vor wichtigen Entscheidungen ausdrücklich nach offenen Punkten fragt. Und du darfst Dinge ruhig auch mal unfertig ansprechen.",
     },
+    teamHintOpen: "Überleg dir, bei welchen Themen du Einwände lieber gleich ansprichst. Und vereinbart im Team einen festen Moment für offene Punkte, dann hängt es nicht von der Situation ab.",
   },
   AMB: {
+    // Fassung 5 fragt nach Unruhe ("Wie viel Unruhe löst das bei dir aus?"), deshalb hier durchgehend Unruhe statt "unangenehm".
     direction: {
-      upper: "Wenn wichtige Fragen offen bleiben und sich gerade nicht klären lassen, ist dir das eher unangenehm und macht dich unruhig. Etwa wenn Rückmeldungen sich widersprechen oder es mehrere mögliche Erklärungen gibt.",
-      lower: "Offene Fragen, die sich gerade nicht klären lassen, empfindest du eher nicht als unangenehm. Widersprüchliche Rückmeldungen oder mehrere mögliche Erklärungen bringen dich nicht so schnell aus der Ruhe.",
+      upper: "Wenn wichtige Fragen offen bleiben und sich gerade nicht klären lassen, macht dich das eher unruhig. Etwa wenn Rückmeldungen sich widersprechen oder es mehrere mögliche Erklärungen gibt.",
+      lower: "Offene Fragen, die sich gerade nicht klären lassen, machen dich eher nicht unruhig. Widersprüchliche Rückmeldungen oder mehrere mögliche Erklärungen bringen dich nicht so schnell aus der Ruhe.",
     },
-    mixedBoth: "Manche offenen Situationen sind dir ziemlich unangenehm, andere kaum.",
+    mixedBoth: "Manche offenen Situationen machen dich ziemlich unruhig, andere kaum.",
     teamHint: {
       upper: "Es hilft dir wahrscheinlich, wenn offene Punkte wenigstens benannt und irgendwo festgehalten sind. Sag das ruhig so, das ist für die anderen leicht zu machen.",
-      lower: "Was sich für dich nicht unangenehm anfühlt, kann für andere ganz anders sein. Frag ruhig mal nach, wie es den anderen mit offenen Fragen geht.",
+      lower: "Was dich nicht unruhig macht, kann für andere ganz anders sein. Frag ruhig mal nach, wie es den anderen mit offenen Fragen geht.",
     },
+    teamHintOpen: "Sag ruhig, welche offenen Fragen dich gerade unruhig machen. Die anderen können das sonst nicht wissen.",
+    middle: "Wenn wichtige Fragen offen bleiben, macht dich das etwas unruhig, aber nicht sehr.",
+    teamHintMiddle: "Was dich etwas unruhig macht, kann andere schon ziemlich beunruhigen oder gar nicht. Fragt euch ruhig gegenseitig, wie es euch mit offenen Fragen geht.",
+    mixedUpper: "Manche offenen Situationen machen dich ziemlich unruhig, andere nur etwas.",
+    mixedLower: "Manche offenen Situationen lassen dich ziemlich ruhig, andere machen dich etwas unruhig.",
+    short: { upper: "Offenes macht dich eher unruhig.", lower: "Offenes lässt dich eher ruhig.", middle: "Offenes macht dich etwas unruhig." },
+    bands: { upper: "Das macht dich eher unruhig", middle: "Das macht dich etwas unruhig", lower: "Das lässt dich eher ruhig" },
+    question: { lower: "Wie gehst du damit um, wenn offene Fragen andere unruhiger machen als dich?" },
+    clearer: { upper: "macht dich das deutlich unruhiger", lower: "lässt dich das deutlich ruhiger" },
   },
   ORG: {
     direction: {
@@ -99,6 +139,7 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
       upper: "Wenn sich die Lage schnell ändert, hilft es, gemeinsam festzulegen, ab wann der Plan wirklich neu gemacht wird. Dann musst du nicht jede Änderung einzeln aushandeln.",
       lower: "Sag Bescheid, wenn du umplanst. Sonst arbeiten die anderen noch nach dem alten Stand und wundern sich.",
     },
+    teamHintOpen: "Sag Bescheid, wenn du umplanst, und auch, wenn du bewusst beim alten Plan bleibst. Dann arbeiten alle nach demselben Stand.",
   },
 };
 
@@ -113,6 +154,7 @@ export const ICH_V5_EN: Record<AreaKey, IchCopyV5> = {
       upper: "It helps to say whether you're just thinking out loud or really want to change course on a decision that's already made. For the others, that makes quite a difference.",
       lower: "When someone brings a counterpoint, it helps to say you've heard it, even if you don't change course right away. That way it's clear it landed.",
     },
+    teamHintOpen: "Say whether a decision already stands for you or whether you want to look at it again. For you that depends on the situation.",
   },
   EXP: {
     direction: {
@@ -124,6 +166,12 @@ export const ICH_V5_EN: Record<AreaKey, IchCopyV5> = {
       upper: "It helps to tell the others where your impression comes from, what actually happened back then. Then they can better judge whether it applies this time.",
       lower: "When someone on the team says “I've seen this before”, ask what exactly happened. There's sometimes more to it than you'd think at first.",
     },
+    teamHintOpen: "When you lean on past experience, say briefly where it comes from. And when you don't, say why you'd rather look with fresh eyes this time.",
+    middle: "Past experience counts for you, but rarely decides on its own. It's more one hint among several.",
+    teamHintMiddle: "Ask where an “I've seen this before” comes from, and add your own experience. Then both are on the table.",
+    mixedLower: "In some situations experience hardly plays a role for you, in others it counts to some extent.",
+    short: { middle: "Experience counts too." },
+    clearer: { upper: "experience counts clearly more", lower: "experience counts clearly less" },
   },
   EL: {
     direction: {
@@ -135,6 +183,7 @@ export const ICH_V5_EN: Record<AreaKey, IchCopyV5> = {
       upper: "Say briefly beforehand what you want to find out with the test. Then the others can follow along and know what happens with the result.",
       lower: "When the others want to get going, say which question you'd like answered first. Then there's a concrete point you can talk about.",
     },
+    teamHintOpen: "Say whether you want to try something right now or clarify it first. Then the others know what to expect.",
   },
   VOICE: {
     direction: {
@@ -146,17 +195,27 @@ export const ICH_V5_EN: Record<AreaKey, IchCopyV5> = {
       upper: "It helps to say how important a point really is to you. Then not every concern carries the same weight, and the others can tell what matters to you.",
       lower: "It may help you if the team explicitly asks for open points before important decisions. And it's fine to raise things before they're fully thought through.",
     },
+    teamHintOpen: "Think about which topics you'd rather raise concerns on right away. And agree on a fixed moment for open points in the team, so it doesn't depend on the situation.",
   },
   AMB: {
     direction: {
-      upper: "When important questions stay open and can't be settled right now, that tends to feel uncomfortable and makes you uneasy. For example when feedback is contradictory or there are several possible explanations.",
-      lower: "Open questions that can't be settled right now tend not to feel uncomfortable to you. Contradictory feedback or several possible explanations don't easily unsettle you.",
+      upper: "When important questions stay open and can't be settled right now, that tends to make you uneasy. For example when feedback is contradictory or there are several possible explanations.",
+      lower: "Open questions that can't be settled right now tend not to make you uneasy. Contradictory feedback or several possible explanations don't easily unsettle you.",
     },
-    mixedBoth: "Some open situations feel quite uncomfortable to you, others hardly at all.",
+    mixedBoth: "Some open situations make you quite uneasy, others hardly at all.",
     teamHint: {
       upper: "It probably helps you if open points are at least named and written down somewhere. Just say so, it's easy for the others to do.",
-      lower: "What doesn't feel uncomfortable to you can feel quite different to others. Feel free to ask how the others are doing with open questions.",
+      lower: "What doesn't make you uneasy can feel quite different to others. Feel free to ask how the others are doing with open questions.",
     },
+    teamHintOpen: "Say which open questions are making you uneasy right now. Otherwise the others can't know.",
+    middle: "When important questions stay open, that makes you a little uneasy, but not much.",
+    teamHintMiddle: "What makes you a little uneasy can unsettle others a lot, or not at all. Ask each other how you're doing with open questions.",
+    mixedUpper: "Some open situations make you quite uneasy, others only a little.",
+    mixedLower: "Some open situations hardly unsettle you, others make you a little uneasy.",
+    short: { upper: "Open questions tend to make you uneasy.", lower: "Open questions tend not to unsettle you.", middle: "Open questions make you a little uneasy." },
+    bands: { upper: "This tends to make you uneasy", middle: "This makes you a little uneasy", lower: "This tends not to unsettle you" },
+    question: { lower: "How do you handle it when open questions make others more uneasy than you?" },
+    clearer: { upper: "clearly more uneasy", lower: "clearly less unsettled" },
   },
   ORG: {
     direction: {
@@ -168,6 +227,7 @@ export const ICH_V5_EN: Record<AreaKey, IchCopyV5> = {
       upper: "When things change quickly, it helps to agree together on when the plan really gets redone. Then you don't have to negotiate every change on its own.",
       lower: "Let the others know when you change plans. Otherwise they keep working from the old version and wonder what happened.",
     },
+    teamHintOpen: "Let the others know when you change plans, and also when you deliberately stick with the old plan. Then everyone works from the same version.",
   },
 };
 
@@ -184,11 +244,12 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
       none: "In einzelnen Situationen antwortet ihr etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung.",
     },
     opposite: {
-      summary: "{R} [schaut|schauen:R] bei neuen Infos lieber noch einmal genauer hin und [spricht|sprechen:R] über eine schon gefallene Entscheidung gern noch einmal und [lenkt|lenken:R] gegebenenfalls um. {L} [lässt|lassen:L] eine Entscheidung eher stehen und [arbeitet|arbeiten:L] damit weiter.",
+      summary: "{R} [schaut|schauen:R] bei neuen Infos lieber noch einmal genauer hin, {L} [lässt|lassen:L] eine Entscheidung eher stehen, wenn sie einmal gefallen ist.",
+      between: "Bei {M} hängt das von der Situation ab.",
       example: "Zum Beispiel [könnte|könnten:L] {L} einen neuen Preis schon Kunden genannt haben, während {R} ihn nach einem Angebot der Konkurrenz noch einmal besprechen [will|wollen:R]. Gilt der Preis dann oder nicht?",
-      question: "Welche neue Information ist für euch ein Grund, über eine gefallene Entscheidung noch einmal zu sprechen und gegebenenfalls umzulenken, und wer darf das ansprechen?",
+      question: "Was muss passieren, damit ihr eine gefallene Entscheidung noch einmal aufmacht, und wer darf das anstoßen?",
     },
-    topic: "ob ihr über gefallene Entscheidungen noch einmal sprecht und gegebenenfalls umlenkt",
+    topic: "wann ihr eine Entscheidung noch einmal aufmacht",
     label: "Entscheidungen",
   },
   EXP: {
@@ -203,7 +264,8 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
       none: "In einzelnen Situationen gewichtet ihr Erfahrung etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung.",
     },
     opposite: {
-      summary: "{R} [lässt|lassen:R] sich stark davon leiten, was schon einmal funktioniert hat oder eben nicht. {L} [schaut|schauen:L] lieber unvoreingenommen auf die Situation, auch wenn sie bekannt vorkommt.",
+      summary: "{R} [lässt|lassen:R] sich stark davon leiten, was schon einmal funktioniert hat oder eben nicht, {L} [schaut|schauen:L] lieber frisch auf die Lage, auch wenn sie bekannt vorkommt.",
+      between: "{M} [stützt|stützen:M] sich mal mehr, mal weniger auf Erfahrung.",
       example: "Zum Beispiel [könnte|könnten:R] {R} bei einem Vertriebsweg sofort abwinken, weil das beim letzten Mal nicht geklappt hat, während {L} ihn trotzdem ausprobieren [will|wollen:L]. Dann steht eine Erfahrung gegen eine offene Frage, und das gegeneinander abzuwägen ist gar nicht so leicht.",
       question: "Wie viel Gewicht bekommt bei euch ein „Das kenne ich schon“, und woran merkt ihr, ob die alte Erfahrung zur neuen Lage passt?",
     },
@@ -222,7 +284,8 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
       none: "In einzelnen Situationen geht ihr etwas unterschiedlich vor, aber bei niemandem zeigt sich eine klare Richtung.",
     },
     opposite: {
-      summary: "{R} [will|wollen:R] lieber schnell etwas im Kleinen ausprobieren, {L} [möchte|möchten:L] die Frage vorher im Gespräch klären.",
+      summary: "{R} [will|wollen:R] lieber schnell etwas im Kleinen ausprobieren, {L} [klärt|klären:L] die Frage lieber vorher im Gespräch.",
+      between: "{M} [entscheidet|entscheiden:M] das von Fall zu Fall.",
       example: "Zum Beispiel [könnte|könnten:R] {R} schon eine Testseite gebaut haben, um die Nachfrage zu prüfen, während {L} noch gar nicht sicher [ist|sind:L], ob ihr überhaupt die richtige Zielgruppe anpeilt. Das könnte sich ergänzen, wenn ihr wisst, wann ihr redet und wann ihr testet.",
       question: "Woran merkt ihr, dass eine Frage reif für einen Versuch ist, und wer entscheidet danach, was aus dem Ergebnis folgt?",
     },
@@ -241,7 +304,8 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
       none: "In einzelnen Situationen geht ihr mit Einwänden etwas unterschiedlich um, aber bei niemandem zeigt sich eine klare Richtung.",
     },
     opposite: {
-      summary: "{R} [spricht|sprechen:R] einen Einwand lieber gleich an, auch wenn die Entscheidung eigentlich schon steht. {L} [wartet|warten:L] eher ab und [behält|behalten:L] den Punkt erst mal für sich.",
+      summary: "{R} [spricht|sprechen:R] einen Einwand lieber gleich an, {L} [wartet|warten:L] eher erst mal ab, gerade wenn die Runde schon einig ist.",
+      between: "{M} [spricht|sprechen:M] manches gleich an und [wartet|warten:M] bei anderem ab.",
       example: "Zum Beispiel könntet ihr euch bei der ersten Einstellung schon fast einig sein, und {L} [hat|haben:L] noch Bedenken, [sagt|sagen:L] aber nichts. Wenn die Bedenken Wochen später doch kommen, kann das für {R} ziemlich überraschend sein.",
       question: "Wie fragt ihr vor wichtigen Entscheidungen nach offenen Punkten, und zählt ein Einwand auch dann noch, wenn er spät kommt?",
     },
@@ -250,21 +314,22 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
   },
   AMB: {
     similar: {
-      upper: "Offene Fragen sind euch {allen} eher unangenehm. Das kann sich gegenseitig hochschaukeln, gerade am Anfang, wenn ohnehin vieles offen ist. Schreibt offene Fragen ruhig bewusst auf, mit einem Datum, bis wann ihr sie klären wollt.",
-      lower: "Offene Fragen sind euch {allen} eher nicht unangenehm. Passt nur auf, dass wichtige Punkte trotzdem irgendwann geklärt werden und nicht einfach ewig mitlaufen.",
-      none: "Ihr empfindet offene Situationen {alle} ähnlich: Manche sind euch unangenehm, andere kaum.",
+      upper: "Offene Fragen machen euch {alle} eher unruhig. Das kann sich gegenseitig hochschaukeln, gerade am Anfang, wenn ohnehin vieles offen ist. Schreibt offene Fragen ruhig bewusst auf, mit einem Datum, bis wann ihr sie klären wollt.",
+      lower: "Offene Fragen machen euch {alle} eher nicht unruhig. Passt nur auf, dass wichtige Punkte trotzdem irgendwann geklärt werden und nicht einfach ewig mitlaufen.",
+      none: "Ihr empfindet offene Situationen {alle} ähnlich: Manche machen euch unruhig, andere kaum.",
     },
     nuance: {
-      upper: "Offene Fragen sind {D} eher unangenehm, {O} [empfindet|empfinden:O] das mal so, mal so.",
-      lower: "Offene Fragen sind {D} eher nicht unangenehm, {O} [empfindet|empfinden:O] das mal so, mal so.",
+      upper: "Offene Fragen machen {D} eher unruhig, {O} [empfindet|empfinden:O] das mal so, mal so.",
+      lower: "Offene Fragen machen {D} eher nicht unruhig, {O} [empfindet|empfinden:O] das mal so, mal so.",
       none: "In einzelnen Situationen empfindet ihr Offenes etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung.",
     },
     opposite: {
-      summary: "Wenn wichtige Fragen offen bleiben, ist das {R} ziemlich unangenehm. {L} [empfindet|empfinden:L] das eher nicht so.",
+      summary: "Wenn wichtige Fragen offen bleiben, macht das {R} ziemlich unruhig, {L} eher nicht.",
+      between: "{M} [empfindet|empfinden:M] das mal so, mal so.",
       example: "Zum Beispiel könnte die Finanzierung noch offen sein. {R} geht das kaum aus dem Kopf, für {L} ist es eine offene Frage unter vielen. Das sagt noch nichts darüber, wie ihr dann handelt, aber es fühlt sich für euch ziemlich unterschiedlich an.",
       question: "Welche offenen Fragen sind gerade wirklich wichtig, und bis wann wollt ihr sie geklärt haben?",
     },
-    topic: "wie sich offene Fragen für euch anfühlen",
+    topic: "wie unruhig euch offene Fragen machen",
     label: "offene Fragen",
   },
   ORG: {
@@ -279,7 +344,8 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
       none: "In einzelnen Situationen geht ihr mit Plänen etwas unterschiedlich um, aber bei niemandem zeigt sich eine klare Richtung.",
     },
     opposite: {
-      summary: "{L} [plant|planen:L] schnell um, wenn sich etwas ändert, und [kümmert|kümmern:L] sich auch mal sofort um etwas Neues. {R} [hält|halten:R] lieber Kurs und [bleibt|bleiben:R] erst mal bei der laufenden Arbeit.",
+      summary: "{L} [plant|planen:L] schnell um, wenn sich etwas ändert, {R} [hält|halten:R] lieber Kurs und [bleibt|bleiben:R] erst mal bei der laufenden Arbeit.",
+      between: "{M} [macht|machen:M] das je nach Lage.",
       example: "Zum Beispiel könnte ein großer Kunde nach einer Sonderfunktion fragen. {L} [will|wollen:L] sofort umschwenken, {R} [möchte|möchten:R] erst die laufende Arbeit fertig machen. Wer setzt dann die Prioritäten?",
       question: "Ab wann betrifft eine Änderung euren gemeinsamen Plan, und wer setzt dann die Prioritäten neu?",
     },
@@ -301,11 +367,12 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
       none: "You answer a little differently in some situations, but no one shows a clear direction.",
     },
     opposite: {
-      summary: "{R} [prefers|prefer:R] to take another close look when new information comes in and will talk again about a decision that's already made, possibly to change course. {L} [tends|tend:L] to let a decision stand and keep working with it.",
+      summary: "{R} [prefers|prefer:R] to take another close look when new information comes in; {L} [tends|tend:L] to let a decision stand once it's made.",
+      between: "For {M} it depends on the situation.",
       example: "For example, {L} might already have quoted a new price to customers while {R} [wants|want:R] to discuss it again after a competitor's offer. Does the price stand or not?",
-      question: "What new information is a reason for you to talk again about a decision that's already made and possibly change course, and who gets to raise it?",
+      question: "What has to happen for you to reopen a decision you've made, and who gets to raise it?",
     },
-    topic: "whether and when you talk again about a decision that's already made and possibly change course",
+    topic: "when you reopen a decision",
     label: "decisions",
   },
   EXP: {
@@ -320,7 +387,8 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
       none: "You weigh experience a little differently in some situations, but no one shows a clear direction.",
     },
     opposite: {
-      summary: "{R} [is|are:R] strongly guided by what has worked before, or hasn't. {L} [prefers|prefer:L] to look at the situation with fresh eyes, even when it feels familiar.",
+      summary: "{R} [is|are:R] strongly guided by what has worked before, or hasn't; {L} [prefers|prefer:L] to look at the situation with fresh eyes, even when it feels familiar.",
+      between: "{M} [draws|draw:M] on experience sometimes more, sometimes less.",
       example: "For example, {R} might dismiss a sales channel right away because it didn't work last time, while {L} [wants|want:L] to try it anyway. Then experience stands against an open question, and weighing the two isn't that easy.",
       question: "How much weight does “I've seen this before” get with you, and how do you tell whether the old experience fits the new situation?",
     },
@@ -340,6 +408,7 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
     },
     opposite: {
       summary: "{R} [wants|want:R] to try something on a small scale quickly; {L} would rather clarify the question in conversation first.",
+      between: "{M} [decides|decide:M] case by case.",
       example: "For example, {R} might already have built a test page to check demand while {L} [is|are:L] not even sure you're aiming at the right audience. This could complement each other if you know when you talk and when you test.",
       question: "How do you know a question is ready for a test, and who decides afterwards what follows from the result?",
     },
@@ -358,7 +427,8 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
       none: "You handle concerns a little differently in some situations, but no one shows a clear direction.",
     },
     opposite: {
-      summary: "{R} would rather raise a concern right away, even when the decision has basically been made. {L} [tends|tend:L] to wait and keep the point to themselves for now.",
+      summary: "{R} would rather raise a concern right away; {L} [tends|tend:L] to wait first, especially when the group already agrees.",
+      between: "{M} [raises|raise:M] some things right away and [waits|wait:M] on others.",
       example: "For example, you might almost agree on your first hire while {L} still [has|have:L] doubts but [says|say:L] nothing. If those doubts come up weeks later, that can be quite a surprise for {R}.",
       question: "How do you ask for open points before important decisions, and does a concern still count when it comes late?",
     },
@@ -367,21 +437,22 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
   },
   AMB: {
     similar: {
-      upper: "Open questions tend to feel uncomfortable to {all} of you. That can build on itself, especially early on when a lot is open anyway. It may help to write open questions down deliberately, with a date by which you want them settled.",
-      lower: "Open questions tend not to feel uncomfortable to {all} of you. Just make sure important points still get settled at some point instead of running along forever.",
-      none: "You {all} feel similarly about open situations: some feel uncomfortable, others hardly at all.",
+      upper: "Open questions tend to make {all} of you uneasy. That can build on itself, especially early on when a lot is open anyway. It may help to write open questions down deliberately, with a date by which you want them settled.",
+      lower: "Open questions tend not to make {all} of you uneasy. Just make sure important points still get settled at some point instead of running along forever.",
+      none: "You {all} feel similarly about open situations: some make you uneasy, others hardly at all.",
     },
     nuance: {
-      upper: "Open questions tend to feel uncomfortable to {D}; {O} [feels|feel:O] it one way or the other.",
-      lower: "Open questions tend not to feel uncomfortable to {D}; {O} [feels|feel:O] it one way or the other.",
+      upper: "Open questions tend to make {D} uneasy; {O} [feels|feel:O] it one way or the other.",
+      lower: "Open questions tend not to make {D} uneasy; {O} [feels|feel:O] it one way or the other.",
       none: "You feel a little differently about open situations at times, but no one shows a clear direction.",
     },
     opposite: {
-      summary: "When important questions stay open, that feels quite uncomfortable to {R}. {L} [does|do:L] not tend to feel it that way.",
+      summary: "When important questions stay open, that makes {R} quite uneasy, {L} less so.",
+      between: "{M} [feels|feel:M] it one way or the other.",
       example: "For example, funding might still be open. {R} can hardly stop thinking about it; for {L} it's one open question among many. That says nothing yet about how you act, but it can feel quite different to each of you.",
       question: "Which open questions really matter right now, and by when do you want them settled?",
     },
-    topic: "how open questions feel to you",
+    topic: "how uneasy open questions make you",
     label: "open questions",
   },
   ORG: {
@@ -396,7 +467,8 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
       none: "You handle plans a little differently in some situations, but no one shows a clear direction.",
     },
     opposite: {
-      summary: "{L} [replans|replan:L] quickly when things change and sometimes [jumps|jump:L] straight to something new. {R} would rather hold course and stay with the work in progress.",
+      summary: "{L} [replans|replan:L] quickly when things change; {R} would rather hold course and stay with the work in progress.",
+      between: "{M} [handles|handle:M] it depending on the situation.",
       example: "For example, a big customer might ask for a special feature. {L} [wants|want:L] to switch right away, {R} would rather finish the current work first. Who sets the priorities then?",
       question: "When does a change affect your shared plan, and who resets the priorities then?",
     },
@@ -411,15 +483,84 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
  */
 export function fillTeamText(
   text: string,
-  groups: Partial<Record<"L" | "R" | "D" | "O", string[]>>,
+  groups: Partial<Record<"L" | "R" | "D" | "O" | "M", string[]>>,
   size: number,
   locale: "de" | "en",
 ) {
   const join = (names: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(names);
   return text
-    .replace(/\[([^|\]]+)\|([^:\]]+):([LRDO])\]/g, (_, sing: string, plur: string, g: "L" | "R" | "D" | "O") => ((groups[g]?.length ?? 1) > 1 ? plur : sing))
-    .replace(/\{([LRDO])\}/g, (_, g: "L" | "R" | "D" | "O") => join(groups[g] ?? []))
+    .replace(/\[([^|\]]+)\|([^:\]]+):([LRDOM])\]/g, (_, sing: string, plur: string, g: "L" | "R" | "D" | "O" | "M") => ((groups[g]?.length ?? 1) > 1 ? plur : sing))
+    .replace(/\{([LRDOM])\}/g, (_, g: "L" | "R" | "D" | "O" | "M") => join(groups[g] ?? []))
     .replace("{alle}", size === 2 ? "beide" : "alle")
     .replace("{allen}", size === 2 ? "beiden" : "allen")
     .replace("{all}", size === 2 ? "both" : "all");
 }
+
+/**
+ * Situationen der Fassung 5, kurz und neutral (seit 02.12.2026): Sie beschreiben nur die Lage, die Antwort sagt die Richtung.
+ * Ohne "du" und "ihr", damit dieselbe Zeile im Einzelbericht und unter fremden Namen im Teamvergleich passt. Aeltere
+ * Fassungen behalten ihre Beschriftungen (SITUATIONS in narrative.ts), weil dieselben Kuerzel dort andere Fragen meinen.
+ */
+export const SITUATIONS_V5: Record<string, string> = {
+  "EVI-01": "eine Möglichkeit gefällt spontan am besten",
+  "EVI-02": "der nächste Schritt hängt an einer unbelegten Annahme",
+  "EVI-03": "nach einer Entscheidung sprechen neue Infos dagegen",
+  "EVI-05": "jemand bringt einen nachvollziehbaren Gegenpunkt",
+  "EVI-06": "zwei verlässliche Quellen widersprechen sich",
+  "EXP-01": "ein erster Eindruck „Das kenne ich“ bei einem neuen Vorschlag",
+  "EXP-02": "ein Plan überzeugt auf dem Papier, die Erfahrung lässt zögern",
+  "EXP-03": "zwei gleich gute Möglichkeiten, eine kommt bekannt vor",
+  "EXP-04": "ein Problem, das schon mehrfach vorkam",
+  "EXP-06": "es fehlen Infos, aber das Thema ist vertraut",
+  "EL-01": "zwei Wege ließen sich im Kleinen ausprobieren",
+  "EL-02": "das Gespräch über zwei Ansätze kommt nicht weiter",
+  "EL-04": "unklar, wie andere auf eine neue Idee reagieren",
+  "EL-05": "ein erster Versuch bringt keine klare Antwort",
+  "VOICE-01": "alle sind sich schon einig, aber ein Gegenpunkt fällt auf",
+  "VOICE-02": "ein heikler Punkt könnte die Stimmung belasten",
+  "VOICE-03": "ein schwieriges Thema wurde vertagt und nicht wieder aufgegriffen",
+  "VOICE-04": "eine Entscheidung zeichnet sich ab, die man fachlich anders sieht",
+  "VOICE-05": "die Runde will abschließen, ein Punkt ist noch nicht rund",
+  "AMB-01": "widersprüchliche Rückmeldungen zu einer neuen Idee",
+  "AMB-02": "mehrere Erklärungen, keine lässt sich gerade prüfen",
+  "AMB-04": "jede neue Info macht das Bild verworrener",
+  "AMB-05": "weiterarbeiten, obwohl eine wichtige Frage offen ist",
+  "ORG-01": "vor einem größeren Vorhaben",
+  "ORG-02": "eine Aufgabe über Wochen ohne feste Zwischentermine",
+  "ORG-03": "mehrere wichtige Aufgaben gleichzeitig",
+  "ORG-04": "eine Aufgabe dauert deutlich länger als gedacht",
+  "ORG-07": "eine wichtige Anfrage mitten in konzentrierter Arbeit",
+  "ORG-08": "mehrere kleine Dinge laufen anders als geplant",
+};
+
+export const SITUATIONS_V5_EN: Record<string, string> = {
+  "EVI-01": "one option immediately appeals most",
+  "EVI-02": "the next step rests on an unproven assumption",
+  "EVI-03": "new information argues against a decision just made",
+  "EVI-05": "someone raises a counterpoint that makes sense",
+  "EVI-06": "two reliable sources contradict each other",
+  "EXP-01": "a first “I know this” impression of a new proposal",
+  "EXP-02": "a plan convinces on paper, but experience gives pause",
+  "EXP-03": "two equally good options, one feels familiar",
+  "EXP-04": "a problem that has come up several times before",
+  "EXP-06": "information is missing, but the subject is familiar",
+  "EL-01": "two paths could each be tried on a small scale",
+  "EL-02": "the discussion about two approaches is stuck",
+  "EL-04": "unclear how others will react to a new idea",
+  "EL-05": "a first attempt gives no clear answer",
+  "VOICE-01": "everyone already agrees, but a counterpoint comes up",
+  "VOICE-02": "a sensitive point could strain the mood",
+  "VOICE-03": "a difficult topic was postponed and never picked up again",
+  "VOICE-04": "a decision is emerging that one sees differently on the merits",
+  "VOICE-05": "the group wants to wrap up, one point isn't settled yet",
+  "AMB-01": "contradictory feedback on a new idea",
+  "AMB-02": "several explanations, none can be checked right now",
+  "AMB-04": "every new piece of information makes the picture murkier",
+  "AMB-05": "continuing while an important question is open",
+  "ORG-01": "before a larger undertaking",
+  "ORG-02": "a task over weeks without fixed checkpoints",
+  "ORG-03": "several important tasks at once",
+  "ORG-04": "a task takes much longer than expected",
+  "ORG-07": "an important request in the middle of focused work",
+  "ORG-08": "several small things go differently than planned",
+};

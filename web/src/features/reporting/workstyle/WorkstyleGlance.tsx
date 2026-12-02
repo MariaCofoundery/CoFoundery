@@ -25,7 +25,9 @@ function poleFor(area: AreaKey, position: number, locale: AppLocale) {
 }
 
 function describe(area: AreaKey, mark: OverviewMark, locale: AppLocale) {
-  if (mark.kind === "point") return locale === "en" ? `Consistent direction: ${poleFor(area, mark.position, locale)}` : `klare Richtung: ${poleFor(area, mark.position, locale)}`;
+  // Eine Richtung in der Mitte ist keine "klare Richtung": dann "meist in der Mitte".
+  if (mark.kind === "point" && mark.position === 2) return reportText(locale, "meist in der Mitte", "mostly in the middle");
+  if (mark.kind === "point") return locale === "en" ? `Consistently: ${poleFor(area, mark.position, locale)}` : `durchgehend: ${poleFor(area, mark.position, locale)}`;
   if (mark.kind === "range") return locale === "en" ? `Depends on the situation, between “${poleFor(area, mark.from, locale)}” and “${poleFor(area, mark.to, locale)}”` : `je nach Situation, zwischen „${poleFor(area, mark.from, locale)}“ und „${poleFor(area, mark.to, locale)}“`;
   return reportText(locale, "noch zu wenige Antworten", "Not enough responses yet");
 }

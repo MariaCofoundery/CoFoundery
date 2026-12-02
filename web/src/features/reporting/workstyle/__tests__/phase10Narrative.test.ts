@@ -101,7 +101,8 @@ test("meist in der Mitte mit EINER Ausnahme ist kein 'mal so, mal so' - die Mitt
     assert.equal(pattern.exception, keys[0], a.key);
     assert.ok(pattern.exceptionSide === "upper" || pattern.exceptionSide === "lower", a.key);
     const n = individualNarratives(p).find((x) => x.area.key === a.key)!.narrative;
-    assert.match(n.exception ?? "", /Nur in einer Situation ist es klarer/, a.key);
+    // Seit 02.12.2026 sagt der Satz, was in der einen Situation anders ist ("… zählt Erfahrung für dich deutlich mehr", "… macht dich das deutlich unruhiger").
+    assert.match(n.exception ?? "", /^Nur in einer Situation (zählt Erfahrung für dich deutlich (mehr|weniger)|macht dich das deutlich unruhiger|lässt dich das deutlich ruhiger): /, a.key);
   }
   // Mindestens ein Bereich mit Skalenfragen muss diese Regel zeigen - sonst pr\u00fcft der Test nichts.
   const hit = AREAS.some((a) => {
