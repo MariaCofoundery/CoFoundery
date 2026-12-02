@@ -114,7 +114,8 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
       <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">{t("pageText")}</p>
       {isNew ? (
         <p role="status" className="mt-4 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm leading-6 text-violet-900">
-          {t("pageNew")}
+          {/* Wer als Letzte:r zustimmt, liest nicht "alle anderen muessen noch zustimmen" (02.12.2026). */}
+          {t(programs.length > 0 && programs.every((program) => program.memberCount >= 2 && program.approvedCount >= program.memberCount) ? "pageNewAll" : "pageNew")}
         </p>
       ) : null}
 

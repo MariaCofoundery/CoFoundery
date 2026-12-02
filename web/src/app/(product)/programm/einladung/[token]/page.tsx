@@ -1,17 +1,19 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createHash } from "crypto";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ProgramViewsNotice } from "@/features/advisor/ProgramViewsNotice";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
-import { startTeamProgramAction } from "@/features/advisor/teamProgramActions";
-import { getTeamProgramInviteOptions } from "@/features/advisor/teamProgramData";
+import { joinTeamProgramInviteAction, startTeamProgramAction } from "@/features/advisor/teamProgramActions";
+import { getTeamProgramInvite, getTeamProgramInviteOptions } from "@/features/advisor/teamProgramData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
 /**
- * Einladung der Organisation einloesen. Man waehlt eines der EIGENEN Teams; die
- * Organisation sieht nichts, bevor jemand aus dem Team hier zustimmt - und das
- * Programm ist erst aktiv, wenn alle zugestimmt haben.
+ * Teamlink der Organisation einloesen (02.12.2026). Der Link gilt fuer genau EIN Team: Die erste Person legt es an (Name aus
+ * dem Link), alle weiteren treten diesem Team bei, hoechstens vier. Jede Person stimmt selbst der Liste zu, die sie hier VOR der
+ * Zustimmung sieht. Wer schon ein Team hat, kann stattdessen sein bestehendes Team anmelden (der Link ist danach verbraucht).
+ * Die Seite nennt keine Personen und keine anderen Teams des Programms.
  */
 export default async function TeamProgramInvitePage({
   params,
@@ -28,40 +30,72 @@ export default async function TeamProgramInvitePage({
   } = await getRequestUser();
   if (!user) redirect(buildLoginRedirectPath(`/programm/einladung/${token}`));
 
-  const failed = ((await searchParams) ?? {}).fehler === "1";
-  const options = /^[0-9a-f]{48}$/.test(token)
-    ? await getTeamProgramInviteOptions(await createClient(), createHash("sha256").update(token).digest("hex"))
-    : [];
+  const fehler = ((await searchParams) ?? {}).fehler;
+  const errorKey = fehler === "voll" || fehler === "ungueltig" || fehler === "schon" || fehler === "name" ? fehler : fehler ? "allgemein" : null;
+  const valid = /^[0-9a-f]{48}$/.test(token);
+  const client = await createClient();
+  const hash = createHash("sha256").update(token).digest("hex");
+  const invite = valid ? await getTeamProgramInvite(client, hash) : null;
+  // Eigene bestehende Teams nur, solange aus dem Link noch kein Team entstanden ist.
+  const ownTeams = invite && !invite.teamFormed ? await getTeamProgramInviteOptions(client, hash) : [];
+  const teamLabel = invite?.teamName ?? t("unnamedTeam");
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-      {options.length === 0 ? (
-        <>
-          <h1 className="text-2xl font-semibold text-slate-950">{t("pageTitle")}</h1>
-          <p role="alert" className="mt-4 text-sm leading-7 text-slate-700">{failed ? t("inviteFailed") : t("inviteInvalid")}</p>
-          <p className="mt-2 text-sm leading-7 text-slate-600">{t("inviteNoTeam")}</p>
-        </>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-950">{invite ? t("inviteTitle", { org: invite.orgName }) : t("pageTitle")}</h1>
+      {errorKey ? <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800">{t(`joinError.${errorKey}`)}</p> : null}
+
+      {!invite ? (
+        <p className="mt-4 text-sm leading-7 text-slate-700" data-invite-state="invalid">{t("inviteInvalid")}</p>
+      ) : invite.isMember ? (
+        <div className="mt-4 grid gap-3" data-invite-state="member">
+          <p className="text-sm leading-7 text-slate-700">{t("linkMember")}</p>
+          <Link href="/programm" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold">{t("toProgram")}</Link>
+        </div>
+      ) : invite.teamFull ? (
+        <p className="mt-4 text-sm leading-7 text-slate-700" data-invite-state="full">{t("linkFull", { team: teamLabel })}</p>
       ) : (
         <>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-950">{t("inviteTitle", { org: options[0].orgName })}</h1>
-          <p className="mt-2 text-sm leading-7 text-slate-600">{t("inviteText")}</p>
-          {failed ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("inviteFailed")}</p> : null}
-          <ProgramViewsNotice className="mt-4" views={options[0].views} orgName={options[0].orgName} endsAt={options[0].programEndsAt} locale={locale} />
-          <ul className="mt-5 grid gap-3">
-            {options.map((option) => (
-              <li key={option.teamId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                <span className="font-semibold text-slate-900">
-                  {option.teamName ?? t("unnamedTeam")}
-                  <span className="ml-2 text-sm font-normal text-slate-500">{t("members", { count: option.memberCount })}</span>
-                </span>
-                <form action={startTeamProgramAction}>
-                  <input type="hidden" name="token" value={token} />
-                  <input type="hidden" name="teamId" value={option.teamId} />
-                  <SubmitButton label={t("inviteJoin")} pendingLabel="…" className="brand-cta inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold" />
-                </form>
-              </li>
-            ))}
-          </ul>
+          {/* Die genaue Liste VOR der Zustimmung (Accelerator-Programm, 01.12.2026). */}
+          <ProgramViewsNotice className="mt-4" views={invite.views} orgName={invite.orgName} endsAt={invite.programEndsAt} locale={locale} />
+          <form action={joinTeamProgramInviteAction} className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5" data-invite-state={invite.teamFormed ? "join" : "create"}>
+            <input type="hidden" name="token" value={token} />
+            <p className="text-sm leading-7 text-slate-700">
+              {invite.teamFormed
+                ? t("linkJoin", { team: teamLabel, count: invite.memberCount })
+                : invite.teamName ? t("linkNewTeam", { team: invite.teamName }) : t("linkNewTeamNoName")}
+            </p>
+            {!invite.teamFormed && !invite.teamName ? (
+              <label>
+                <span className="block text-sm font-semibold text-slate-900">{t("newTeamName")}</span>
+                <input name="teamName" required maxLength={60} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+              </label>
+            ) : null}
+            <p className="text-xs leading-6 text-slate-600">{t("linkPrivacy")} {t("newTeamHint")}</p>
+            <SubmitButton label={invite.teamFormed ? t("linkJoinButton") : t("newTeamCreate")} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold" />
+          </form>
+
+          {ownTeams.length > 0 ? (
+            <section className="mt-6">
+              <h2 className="text-base font-semibold text-slate-950">{t("linkExistingTitle")}</h2>
+              <p className="mt-1 text-sm leading-6 text-slate-600">{t("linkExistingText")}</p>
+              <ul className="mt-3 grid gap-3">
+                {ownTeams.map((option) => (
+                  <li key={option.teamId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                    <span className="font-semibold text-slate-900">
+                      {option.teamName ?? t("unnamedTeam")}
+                      <span className="ml-2 text-sm font-normal text-slate-500">{t("members", { count: option.memberCount })}</span>
+                    </span>
+                    <form action={startTeamProgramAction}>
+                      <input type="hidden" name="token" value={token} />
+                      <input type="hidden" name="teamId" value={option.teamId} />
+                      <SubmitButton label={t("inviteJoin")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50" />
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </>
       )}
     </main>

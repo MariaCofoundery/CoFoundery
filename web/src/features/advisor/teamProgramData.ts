@@ -33,6 +33,21 @@ export type TeamProgramInvite = {
   status: "open" | "used" | "revoked";
   createdAt: string;
   expiresAt: string;
+  /** Teamlink (02.12.2026): ob aus dem Link schon ein Team entstanden ist und wie viele dabei sind. Keine Namen. */
+  teamFormed: boolean;
+  memberCount: number;
+};
+
+/** Was die Einladungsseite ueber einen Teamlink zeigt (get_team_program_invite). Nennt keine Personen. */
+export type TeamProgramInviteInfo = {
+  orgName: string;
+  teamName: string | null;
+  teamFormed: boolean;
+  memberCount: number;
+  isMember: boolean;
+  teamFull: boolean;
+  views: ProgramView[];
+  programEndsAt: string | null;
 };
 
 export type MyTeamProgram = {
@@ -94,7 +109,25 @@ export async function listTeamProgramInvites(client: SupabaseClient, orgId: stri
     status: row.status as TeamProgramInvite["status"],
     createdAt: row.created_at as string,
     expiresAt: row.expires_at as string,
+    teamFormed: row.team_formed === true,
+    memberCount: Number(row.member_count ?? 0),
   }));
+}
+
+export async function getTeamProgramInvite(client: SupabaseClient, tokenHash: string): Promise<TeamProgramInviteInfo | null> {
+  const { data } = await client.rpc("get_team_program_invite", { p_token_hash: tokenHash });
+  const row = ((data ?? []) as Record<string, unknown>[])[0];
+  if (!row) return null;
+  return {
+    orgName: row.org_name as string,
+    teamName: (row.team_name as string | null) ?? null,
+    teamFormed: row.team_formed === true,
+    memberCount: Number(row.member_count ?? 0),
+    isMember: row.is_member === true,
+    teamFull: row.team_full === true,
+    views: viewsFromDb(row.views),
+    programEndsAt: (row.program_ends_at as string | null) ?? null,
+  };
 }
 
 export async function getMyTeamPrograms(client: SupabaseClient): Promise<MyTeamProgram[]> {

@@ -103,7 +103,10 @@ test("Sicherheitsdurchsicht 01.12.2026: die Funde der Seiten bleiben behoben", (
   // Neues-Team-Weg: auch dort steht die Liste vor der Zustimmung.
   const code = strip(read("src/app/(product)/programm/code/[code]/page.tsx"));
   assert.match(code, /getTeamProgramCodeSummary\(supabase, code\)/);
-  assert.equal((code.match(/<ProgramViewsNotice /g) ?? []).length, 2, "bei Auswahl und beim Neues-Team-Weg");
+  // Seit 02.12.2026 eine Liste fuer beide Wege (neues Team und bestehendes Team), und sie steht vor beiden Zustimmungen.
+  assert.equal((code.match(/<ProgramViewsNotice /g) ?? []).length, 1, "eine Liste fuer beide Wege");
+  assert.ok(code.indexOf("<ProgramViewsNotice ") < code.indexOf("createTeamForProgramCodeAction}"), "Liste vor dem Neues-Team-Weg");
+  assert.ok(code.indexOf("<ProgramViewsNotice ") < code.indexOf("startTeamProgramByCodeAction}"), "Liste vor dem Bestehendes-Team-Weg");
   // Hintergrund und Stärken nur über die engen Leser (keine Kurzbeschreibung, keine Fremdeinschätzung).
   const person = strip(read("src/app/(product)/advisor/teams/[programId]/person/[userId]/page.tsx"));
   assert.match(person, /getProgramPersonBackground\(client, userId\)/);

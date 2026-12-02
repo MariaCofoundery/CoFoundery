@@ -273,9 +273,11 @@ export async function OrgTeamProgramsSection({
             <p className="mt-1 text-sm leading-6 text-slate-600">{t("inviteCardText")}</p>
             <form action={createTeamProgramInviteAction} className="mt-4 grid gap-3">
               <input type="hidden" name="orgId" value={org.id} />
+              {/* Teamlink (02.12.2026): die Bezeichnung ist der Name des einen Teams, das aus dem Link entsteht. */}
               <label>
                 <span className={LABEL}>{t("inviteLabel")}</span>
-                <input name="label" maxLength={120} className={INPUT} />
+                <input name="label" maxLength={60} className={INPUT} />
+                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("inviteLabelHint")}</span>
               </label>
               <label>
                 <span className={LABEL}>{t("inviteEmail")}</span>
@@ -312,7 +314,9 @@ export async function OrgTeamProgramsSection({
                     <li key={invite.inviteId} className="flex flex-wrap items-center justify-between gap-2 py-1 text-sm">
                       <span className="min-w-0 text-slate-800">
                         {invite.label ?? t("inviteNoLabel")}
-                        <span className="block text-xs text-slate-500">{t("inviteExpires", { date: invite.expiresAt.slice(0, 10) })}</span>
+                        <span className="block text-xs text-slate-500">
+                          {invite.teamFormed ? t("inviteTeamFormed", { count: invite.memberCount }) : t("inviteTeamOpen")} · {t("inviteExpires", { date: invite.expiresAt.slice(0, 10) })}
+                        </span>
                       </span>
                       <form action={revokeTeamProgramInviteAction}>
                         <input type="hidden" name="orgId" value={org.id} />

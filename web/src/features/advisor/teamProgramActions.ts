@@ -78,7 +78,8 @@ export async function createTeamProgramInviteAction(formData: FormData) {
   const { error } = await client.rpc("create_team_program_invite", {
     p_org_id: orgId,
     p_token_hash: hashOf(token),
-    p_label: String(formData.get("label") ?? "").trim().slice(0, 120) || null,
+    // Teamlink: die Bezeichnung wird der Teamname (hoechstens 60 Zeichen wie jeder Teamname).
+    p_label: String(formData.get("label") ?? "").trim().slice(0, 60) || null,
     p_program_ends_at: programEnd,
     p_includes_team_report: views.includes("team_compare"),
     p_views: views,
@@ -131,9 +132,34 @@ export async function startTeamProgramAction(formData: FormData) {
     p_token_hash: hashOf(token),
     p_team_id: String(formData.get("teamId") ?? ""),
   });
-  if (error) redirect(`/programm/einladung/${encodeURIComponent(token)}?fehler=1`);
+  if (error) redirect(`/programm/einladung/${encodeURIComponent(token)}?fehler=${joinErrorCode(error.message)}`);
   revalidatePath("/programm");
   redirect("/programm?neu=1");
+}
+
+/**
+ * Teamlink (02.12.2026): die erste Person legt das Team an (Name aus dem Link, sonst der eingegebene), alle weiteren treten
+ * genau diesem Team bei. Die Datenbank ergaenzt die Founder-Rolle und haelt die eigene Zustimmung fest.
+ */
+export async function joinTeamProgramInviteAction(formData: FormData) {
+  const token = String(formData.get("token") ?? "");
+  const back = `/programm/einladung/${encodeURIComponent(token)}`;
+  const client = await requireUser(back);
+  const teamName = String(formData.get("teamName") ?? "").trim().slice(0, 60) || null;
+  const { error } = await client.rpc("join_team_program_invite", { p_token_hash: hashOf(token), p_team_name: teamName });
+  if (error) redirect(`${back}?fehler=${joinErrorCode(error.message)}`);
+  revalidatePath("/programm");
+  redirect("/programm?neu=1");
+}
+
+/** Fehler aus der Datenbank als kurzer Schluessel fuer die Seite; alles Unbekannte bleibt "1" (allgemein). */
+function joinErrorCode(message: string | undefined): string {
+  const text = message ?? "";
+  if (text.includes("team_program_team_full") || text.includes("founder_team_member_limit_reached")) return "voll";
+  if (text.includes("team_program_invite_invalid") || text.includes("team_program_code_invalid")) return "ungueltig";
+  if (text.includes("team_program_already_in")) return "schon";
+  if (text.includes("team_name_too_long")) return "name";
+  return "1";
 }
 
 export async function consentTeamProgramAction(formData: FormData) {
@@ -389,24 +415,24 @@ export async function startTeamProgramByCodeAction(formData: FormData) {
     p_code: code,
     p_team_id: String(formData.get("teamId") ?? ""),
   });
-  if (error || !data) redirect(`/programm/code/${code}?fehler=1`);
+  if (error) redirect(`/programm/code/${code}?fehler=${joinErrorCode(error.message)}`);
+  if (!data) redirect(`/programm/code/${code}?fehler=ungueltig`);
   revalidatePath("/programm");
   redirect("/programm?neu=1");
 }
 
 /**
- * Fuer Personen ohne Team: legt ein Team mit ihnen an und tritt dem Programm bei.
- * Ohne Founder-Rolle gibt es kein Team (dieselbe Regel wie beim ersten Vorhaben).
+ * Programmcode: legt IMMER ein neues Team mit eigenem Namen an und tritt dem Programm bei (02.12.2026). Die Datenbank
+ * ergaenzt die Founder-Rolle (Entscheidung Maria) - vorher scheiterten neue Konten hier an "not_a_founder".
  */
 export async function createTeamForProgramCodeAction(formData: FormData) {
   const code = normalizeCode(String(formData.get("code") ?? ""));
   const client = await requireUser(`/programm/code/${code}`);
-  const { data, error } = await client.rpc("create_team_for_program_code", {
-    p_code: code,
-    p_name: String(formData.get("teamName") ?? "").trim().slice(0, 60) || null,
-  });
-  if (error?.message?.includes("not_a_founder")) redirect(`/programm/code/${code}?fehler=rolle`);
-  if (error || !data) redirect(`/programm/code/${code}?fehler=1`);
+  const teamName = String(formData.get("teamName") ?? "").trim().slice(0, 60);
+  if (!teamName) redirect(`/programm/code/${code}?fehler=name`);
+  const { data, error } = await client.rpc("create_team_for_program_code", { p_code: code, p_name: teamName });
+  if (error) redirect(`/programm/code/${code}?fehler=${joinErrorCode(error.message)}`);
+  if (!data) redirect(`/programm/code/${code}?fehler=ungueltig`);
   revalidatePath("/programm");
   redirect("/programm?neu=1");
 }
