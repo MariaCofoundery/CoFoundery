@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { saveProgramFlowAction } from "@/features/advisor/programFlowActions";
-import { PERSON_VIEWS, PROGRAM_VIEWS, type ProgramView } from "@/features/advisor/programViews";
+import { BETA_VIEWS, OPTIONAL_ONLY_VIEWS, PERSON_VIEWS, PROGRAM_VIEWS, type ProgramView } from "@/features/advisor/programViews";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
 /**
@@ -12,7 +12,7 @@ import { SubmitButton } from "@/features/ui/SubmitButton";
  */
 type Step = { view: ProgramView; required: boolean; dueOn: string };
 export type ProgramFlowLabels = Record<
-  "requiredTitle" | "optionalTitle" | "offTitle" | "none" | "required" | "optional" | "up" | "down" | "remove" | "add" | "due" | "dueHint" | "person" | "team" | "needsWork" | "save",
+  "requiredTitle" | "optionalTitle" | "offTitle" | "none" | "required" | "optional" | "up" | "down" | "remove" | "add" | "due" | "dueHint" | "person" | "team" | "needsWork" | "save" | "beta" | "onlyOptional",
   string
 >;
 
@@ -38,8 +38,13 @@ export function ProgramFlowEditor({ orgId, initial, titles, labels }: {
       return list;
     });
   }
+  // Emotionale Kompetenzen bleiben immer optional (die Datenbank prueft das zusaetzlich).
   const update = (view: ProgramView, patch: Partial<Step>) =>
-    setSteps((current) => current.map((s) => (s.view === view ? { ...s, ...patch, dueOn: (patch.required ?? s.required) ? (patch.dueOn ?? s.dueOn) : "" } : s)));
+    setSteps((current) => current.map((s) => {
+      if (s.view !== view) return s;
+      const required = OPTIONAL_ONLY_VIEWS.includes(view) ? false : (patch.required ?? s.required);
+      return { ...s, ...patch, required, dueOn: required ? (patch.dueOn ?? s.dueOn) : "" };
+    }));
   const remove = (view: ProgramView) =>
     // Ohne Arbeitsweise kein Teamvergleich: beide gehen zusammen.
     setSteps((current) => current.filter((s) => s.view !== view && !(view === "work" && s.view === "team_compare")));
@@ -47,7 +52,7 @@ export function ProgramFlowEditor({ orgId, initial, titles, labels }: {
     setSteps((current) => {
       const next = [...current];
       if (view === "team_compare" && !next.some((s) => s.view === "work")) next.push({ view: "work", required: true, dueOn: "" });
-      next.push({ view, required: true, dueOn: "" });
+      next.push({ view, required: !OPTIONAL_ONLY_VIEWS.includes(view), dueOn: "" });
       return next;
     });
 
@@ -60,7 +65,10 @@ export function ProgramFlowEditor({ orgId, initial, titles, labels }: {
       </span>
       <span className="min-w-0">
         <span className="block text-[15px] font-semibold text-slate-900">{titles[step.view]}</span>
-        <span className="block text-xs text-slate-500">{PERSON.has(step.view) ? labels.person : labels.team}{step.view === "team_compare" ? ` · ${labels.needsWork}` : ""}</span>
+        <span className="block text-xs text-slate-500">
+          {PERSON.has(step.view) ? labels.person : labels.team}{step.view === "team_compare" ? ` · ${labels.needsWork}` : ""}{OPTIONAL_ONLY_VIEWS.includes(step.view) ? ` · ${labels.onlyOptional}` : ""}
+          {BETA_VIEWS.includes(step.view) ? <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-[1px] text-[11px] font-semibold uppercase text-amber-900">{labels.beta}</span> : null}
+        </span>
         {step.required ? (
           <label className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
             {labels.due}
@@ -70,7 +78,7 @@ export function ProgramFlowEditor({ orgId, initial, titles, labels }: {
       </span>
       <span className="flex flex-wrap items-center gap-2">
         <span role="group" aria-label={titles[step.view]} className="inline-flex overflow-hidden rounded-full border border-slate-300 text-sm">
-          <button type="button" aria-pressed={step.required} onClick={() => update(step.view, { required: true })} className={`min-h-9 px-3 ${step.required ? "bg-violet-700 font-semibold text-white" : "bg-white text-slate-700"}`}>{labels.required}</button>
+          <button type="button" aria-pressed={step.required} disabled={OPTIONAL_ONLY_VIEWS.includes(step.view)} onClick={() => update(step.view, { required: true })} className={`min-h-9 px-3 disabled:cursor-not-allowed disabled:opacity-40 ${step.required ? "bg-violet-700 font-semibold text-white" : "bg-white text-slate-700"}`}>{labels.required}</button>
           <button type="button" aria-pressed={!step.required} onClick={() => update(step.view, { required: false })} className={`min-h-9 px-3 ${!step.required ? "bg-sky-100 font-semibold text-sky-900" : "bg-white text-slate-700"}`}>{labels.optional}</button>
         </span>
         <button type="button" onClick={() => remove(step.view)} className="min-h-9 px-2 text-sm text-slate-500 underline-offset-4 hover:text-slate-900 hover:underline">{labels.remove}</button>

@@ -1,4 +1,5 @@
 import { checkInHref } from "@/features/checkIn/checkInModel";
+import { EC_FLOW_HREF } from "@/features/instruments/emotional/current";
 import { financingHref } from "@/features/financing/financingModel";
 import { isProgramView, type ProgramView } from "@/features/advisor/programViews";
 import { stepHref, type TodoStepKey } from "@/features/advisor/programTodoModel";
@@ -23,7 +24,7 @@ export type ProgramFlow = {
   pending: { view: ProgramView; mine: boolean }[];
 };
 
-const PERSON: ReadonlySet<ProgramView> = new Set(["work", "capability", "strengths", "direction", "values", "background", "venture"]);
+const PERSON: ReadonlySet<ProgramView> = new Set(["work", "capability", "strengths", "direction", "values", "background", "venture", "emotional"]);
 
 export function flowStepHref(view: ProgramView, teamId: string): string {
   const team = encodeURIComponent(teamId);
@@ -34,6 +35,7 @@ export function flowStepHref(view: ProgramView, teamId: string): string {
     case "financing": return financingHref(teamId);
     case "checkin": return checkInHref(teamId);
     case "testproject": return `/teams/${team}#team-deep-dives`;
+    case "emotional": return EC_FLOW_HREF;
     default: return stepHref(view as TodoStepKey, teamId);
   }
 }
@@ -70,7 +72,9 @@ export function parseProgramFlows(raw: unknown): ProgramFlow[] {
       if (!isProgramView(s.view)) return [];
       const dueOn = typeof s.due_on === "string" ? s.due_on.slice(0, 10) : null;
       const done = s.done === true;
-      return [{ view: s.view, required: s.required !== false, dueOn, done, href: flowStepHref(s.view, teamId), kind: PERSON.has(s.view) ? "person" : "team", due: done ? "none" : dueState(dueOn, today) }];
+      // Emotionale Kompetenzen: wer fertig ist, kommt zum Teamvergleich (eigene Freigabe je Bereich), sonst zum Fragebogen.
+      const href = s.view === "emotional" && done ? `/teams/${encodeURIComponent(teamId)}/emotionale-kompetenzen` : flowStepHref(s.view, teamId);
+      return [{ view: s.view, required: s.required !== false, dueOn, done, href, kind: PERSON.has(s.view) ? "person" : "team", due: done ? "none" : dueState(dueOn, today) }];
     });
     const pending = (Array.isArray(r.pending) ? r.pending : []).flatMap((row): ProgramFlow["pending"] => {
       const s = (row ?? {}) as Record<string, unknown>;

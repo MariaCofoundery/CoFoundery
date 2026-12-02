@@ -1487,6 +1487,10 @@
         "checkin": {
           "title": "Check-in",
           "hint": "Abgeschlossene Runden, zusammengezählt, ohne Einzelantworten"
+        },
+        "emotional": {
+          "title": "Emotionale Kompetenzen · Beta",
+          "hint": "Testphase, nur optional. Wie jemand mit Gefühlen, Konflikten und Feedback umgeht, beschreibend. Nie Belastung und Erholung, nie Vertrauen."
         }
       }
     },
@@ -1503,7 +1507,8 @@
       "never": "Entwürfe, Antworten aus der Forschung und Beträge, die du nur für dich einträgst.",
       "purposeLabel": "Wofür:",
       "purpose": "Damit {org} euch im Programm gut begleiten kann, zum Beispiel im Coaching oder bei Fragen zu eurer Zusammenarbeit. Für die Auswahl sind die Einblicke nicht gedacht, also nicht dafür, ob ihr ins Programm kommt oder Geld bekommt, etwa ein Stipendium oder ein Investment.",
-      "gate": "Der Zugang öffnet sich erst, wenn alle im Team zugestimmt haben. Bis dahin sieht das Programm nur, wer schon zugestimmt hat. Ein neues Mitglied schließt den Zugang wieder, bis es ebenfalls zugestimmt hat."
+      "gate": "Der Zugang öffnet sich erst, wenn alle im Team zugestimmt haben. Bis dahin sieht das Programm nur, wer schon zugestimmt hat. Ein neues Mitglied schließt den Zugang wieder, bis es ebenfalls zugestimmt hat.",
+      "emotionalBeta": "Emotionale Kompetenzen sind noch in der Testphase: Die Fragen werden gerade von Fachleuten geprüft. {org} sieht deine Antworten in sechs Bereichen, als Anlass zum Gespräch, nicht zur Bewertung oder Auswahl. Belastung und Erholung sowie „Was du zu Vertrauen beiträgst“ sieht {org} nie."
     },
     "codeViews": "sieht: {list}",
     "inviteLabelHint": "Andere Teams im Programm sehen sie nicht. Für mehrere Teams nimm einen Programmcode oder je Team einen eigenen Link.",
@@ -3329,7 +3334,8 @@
       "empty": "Nehmt mindestens einen Bereich in den Ablauf.",
       "needsWork": "Der Teamvergleich braucht die Arbeitsweise im Ablauf.",
       "forbidden": "Den Ablauf kann nur ändern, wer Teams aufnehmen darf.",
-      "invalid": "Das hat nicht geklappt. Bitte versucht es noch einmal."
+      "invalid": "Das hat nicht geklappt. Bitte versucht es noch einmal.",
+      "emotionalOptional": "Emotionale Kompetenzen können nur optional im Ablauf stehen."
     },
     "inUse": "Teams sehen beim Beitritt euren Programmablauf und stimmen ihm zu:",
     "edit": "Ablauf bearbeiten",
@@ -3371,6 +3377,8 @@
       "tooSoon": "Dieses Team wurde in den letzten sieben Tagen schon erinnert.",
       "nudgeFailed": "Das hat nicht geklappt.",
       "lastNudge": "Zuletzt erinnert am {date}"
-    }
+    },
+    "beta": "Beta",
+    "onlyOptional": "nur optional"
   }
 }

@@ -9,7 +9,7 @@
     "introTitle": "Nimm dir etwa 20 bis 25 Minuten",
     "introText": "Hier geht es darum, wie du Gefühle und Sichtweisen anderer liest, wie du unter Druck mit deinen eigenen Gefühlen umgehst, wie du Konflikte regelst, Feedback gibst und suchst und wie du auf dich selbst schaust.",
     "introScenarios": "Bei den Szenarien wählst du zwei Antworten: was du am ehesten tun würdest und was am wenigsten. Antworte so, wie du es wirklich machen würdest, nicht so, wie man es machen sollte. Ehrliche Antworten ergeben einen Bericht, mit dem du mehr anfangen kannst.",
-    "introPrivate": "Dein Ergebnis siehst nur du. Es steht in Worten da, ohne Zahl und ohne Urteil.",
+    "introPrivate": "Dein Ergebnis siehst zunächst nur du. Mit deinem Team oder einem Programm teilst du es nur, wenn du ausdrücklich zustimmst, und auch dann nie die Fragen zu Belastung und Erholung oder zu Vertrauen. Es steht in Worten da, ohne Zahl und ohne Urteil.",
     "introSaved": "Jede Antwort ist sofort gespeichert. Du kannst jederzeit unterbrechen und später weitermachen.",
     "introCount": "51 Fragen, davon 23 Szenarien",
     "start": "Los geht’s",
@@ -36,7 +36,7 @@
     "strainNo": "Überspringen",
     "doneEyebrow": "Fertig",
     "doneTitle": "Dein Ergebnis ist da",
-    "doneText": "Es zeigt, wie du geantwortet hast, in Worten und ohne Urteil. Nur du siehst es.",
+    "doneText": "Es zeigt, wie du geantwortet hast, in Worten und ohne Urteil. Wer es außer dir sieht, entscheidest du.",
     "viewReport": "Ergebnis ansehen",
     "toProfile": "Zu „Das bist du“",
     "retake": "Fragen später noch einmal beantworten",
@@ -56,7 +56,7 @@
     "inProgress": "Du hast angefangen, aber noch nicht abgeschlossen.",
     "inProgressCta": "Weitermachen",
     "retakeRunning": "Du beantwortest die Fragen gerade neu. Bis du fertig bist, siehst du hier dein bisheriges Ergebnis.",
-    "private": "Nur du siehst dieses Ergebnis. Es geht an keine Teamfreigabe, nicht in FIND und an kein Programm.",
+    "private": "Dieses Ergebnis siehst zunächst nur du. Dein Team oder ein Programm sieht einzelne Bereiche nur, wenn du zugestimmt hast. Belastung und Erholung sowie „Was du zu Vertrauen beiträgst“ sehen sie nie. In FIND erscheint es nicht.",
     "retake": "Fragen noch einmal beantworten",
     "delete": "Ergebnis löschen",
     "deleteConfirm": "Dein Ergebnis und alle Antworten werden gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -128,7 +128,7 @@
         "name": "Ausgleichen und nachgeben",
         "short": "Du kommst entgegen, fängst etwas auf oder suchst die Mitte, damit es weitergeht.",
         "strength": "Das Team bleibt handlungsfähig, und die Beziehung wird geschont.",
-        "limit": "Deine eigenen Anliegen gehen dabei leicht unter, und das merkt man oft erst später."
+        "limit": "Die eigenen Anliegen gehen dabei leicht unter, und das merkt man oft erst später."
       },
       "laufen": {
         "name": "Laufen lassen",
@@ -670,6 +670,24 @@
       "toTeam": "Mit deinem Team vergleichen",
       "privateShared": "Du teilst Bereiche dieses Ergebnisses mit deinem Team. Belastung und Erholung sowie „Was du zu Vertrauen beiträgst“ bleiben immer bei dir.",
       "you": "du"
+    },
+    "program": {
+      "title": "Emotionale Kompetenzen",
+      "beta": "Beta · Testphase",
+      "betaText": "Die Fragen werden gerade noch von Fachleuten geprüft. Das hier beschreibt, wie {name} geantwortet hat. Es misst keine Fähigkeit und ist kein Urteil, und es ist nicht für die Auswahl gedacht. Nutzt es als Anlass, miteinander zu sprechen.",
+      "never": "Belastung und Erholung sowie „Was ich zu Vertrauen beitrage“ sind nie Teil dieser Sicht.",
+      "none": "{name} hat diesen Teil noch nicht gemacht. Er ist freiwillig.",
+      "notEnough": "{name} hat noch nicht genug Szenarien beantwortet, um Vorgehensweisen zu beschreiben.",
+      "mapTitle": "Welche Vorgehensweisen {name} wählt",
+      "state": {
+        "oft": "oft gewählt",
+        "manchmal": "je nach Lage",
+        "selten": "selten gewählt"
+      },
+      "areasTitle": "Was {name} je Bereich am ehesten tut",
+      "unsTitle": "Gefühle im Team",
+      "talkTitle": "Darüber sprechen",
+      "submitted": "Abgegeben am {date}"
     }
   }
 }

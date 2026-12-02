@@ -16,7 +16,7 @@ export async function programViewTitles(): Promise<Record<ProgramView, string>> 
 export async function ProgramFlowSection({ orgId, flow, saved, error }: { orgId: string; flow: FlowStepSetting[]; saved: boolean; error: string | null }) {
   const t = await getTranslations("advisor.programFlow");
   const titles = await programViewTitles();
-  const keys = ["requiredTitle", "optionalTitle", "offTitle", "none", "required", "optional", "up", "down", "remove", "add", "due", "dueHint", "person", "team", "needsWork", "save"] as const;
+  const keys = ["requiredTitle", "optionalTitle", "offTitle", "none", "required", "optional", "up", "down", "remove", "add", "due", "dueHint", "person", "team", "needsWork", "save", "beta", "onlyOptional"] as const;
   const labels = Object.fromEntries(keys.map((key) => [key, t(key)])) as ProgramFlowLabels;
   return (
     <section id="programmablauf" aria-labelledby="program-flow-title" className="scroll-mt-24 rounded-3xl border border-[#e4e2f0] bg-[#f7f6fc] p-5 sm:p-6" data-program-flow>
@@ -24,7 +24,7 @@ export async function ProgramFlowSection({ orgId, flow, saved, error }: { orgId:
       <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{t("intro")}</p>
       <p className="mt-2 max-w-3xl rounded-xl bg-white px-3 py-2 text-xs leading-5 text-slate-600" data-program-flow-consent>{t("consentNote")}</p>
       {saved ? <p role="status" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">{t("saved")}</p> : null}
-      {error ? <p role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">{t(`errors.${["empty", "needsWork", "forbidden"].includes(error) ? error : "invalid"}`)}</p> : null}
+      {error ? <p role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">{t(`errors.${["empty", "needsWork", "forbidden", "emotionalOptional"].includes(error) ? error : "invalid"}`)}</p> : null}
       <div className="mt-4">
         <ProgramFlowEditor orgId={orgId} initial={flow} titles={titles} labels={labels} />
       </div>

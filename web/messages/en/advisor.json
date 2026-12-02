@@ -1487,6 +1487,10 @@
         "checkin": {
           "title": "Check-in",
           "hint": "Completed rounds, counted, without individual answers"
+        },
+        "emotional": {
+          "title": "Emotional skills · Beta",
+          "hint": "Test phase, optional only. How someone handles feelings, conflict and feedback, descriptive. Never strain and recovery, never trust."
         }
       }
     },
@@ -1503,7 +1507,8 @@
       "never": "Drafts, research answers and amounts you enter only for yourself.",
       "purposeLabel": "What for:",
       "purpose": "So that {org} can support you well during the program, for example in coaching or with questions about how you work together. The insights are not meant for selection, so not for deciding whether you get into the program or receive money, such as a stipend or an investment.",
-      "gate": "Access opens only once everyone on the team has agreed. Until then the program only sees who has agreed. A new member closes it again until they have agreed too."
+      "gate": "Access opens only once everyone on the team has agreed. Until then the program only sees who has agreed. A new member closes it again until they have agreed too.",
+      "emotionalBeta": "Emotional skills are still in a test phase: experts are reviewing the questions. {org} sees your answers in six areas, as a starting point for conversation, not for assessment or selection. {org} never sees strain and recovery or “What you contribute to trust”."
     },
     "codeViews": "sees: {list}",
     "inviteLabelHint": "They do not see other teams in the program. For several teams, use a program code or one link per team.",
@@ -3329,7 +3334,8 @@
       "empty": "Add at least one area to the flow.",
       "needsWork": "The team comparison needs the way of working in the flow.",
       "forbidden": "Only people who may admit teams can change the flow.",
-      "invalid": "That did not work. Please try again."
+      "invalid": "That did not work. Please try again.",
+      "emotionalOptional": "Emotional skills can only be optional in the flow."
     },
     "inUse": "Teams see your program flow when they join and agree to it:",
     "edit": "Edit flow",
@@ -3371,6 +3377,8 @@
       "tooSoon": "This team was already reminded in the last seven days.",
       "nudgeFailed": "That did not work.",
       "lastNudge": "Last reminded on {date}"
-    }
+    },
+    "beta": "Beta",
+    "onlyOptional": "optional only"
   }
 }

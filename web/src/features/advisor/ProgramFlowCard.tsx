@@ -12,6 +12,7 @@ import { SubmitButton } from "@/features/ui/SubmitButton";
  */
 export async function ProgramFlowCard({ flow, locale }: { flow: ProgramFlow; locale: string }) {
   const t = await getTranslations("advisor.programFlow.founder");
+  const tNotice = await getTranslations("advisor.teamProgram.viewsNotice");
   const titles = await programViewTitles();
   const fmt = (iso: string) => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
   const next = nextFlowStep(flow);
@@ -85,6 +86,7 @@ export async function ProgramFlowCard({ flow, locale }: { flow: ProgramFlow; loc
           <p className="text-sm font-semibold text-[#0b1f3a]">{t("pendingTitle", { org: flow.orgName })}</p>
           <ul className="flex flex-wrap gap-1.5">{pendingOpen.map((p) => <li key={p.view} className="rounded-full bg-white px-2.5 py-1 text-sm text-slate-800 ring-1 ring-violet-200">{titles[p.view]}</li>)}</ul>
           <p className="text-xs leading-5 text-slate-600">{t("pendingText")}</p>
+          {pendingOpen.some((p) => p.view === "emotional") ? <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-950" data-flow-pending-emotional>{tNotice("emotionalBeta", { org: flow.orgName })}</p> : null}
           <SubmitButton label={t("pendingButton")} pendingLabel="…" className="brand-cta inline-flex min-h-10 w-fit items-center rounded-xl px-4 text-sm font-semibold" />
         </form>
       ) : null}

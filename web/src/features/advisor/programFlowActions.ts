@@ -42,7 +42,7 @@ export async function saveProgramFlowAction(formData: FormData) {
   const { error } = await client.rpc("save_program_flow", { p_org_id: orgId, p_steps: steps });
   if (error) {
     const msg = error.message ?? "";
-    const code = msg.includes("needs_work") ? "needsWork" : msg.includes("owner_required") ? "forbidden" : "invalid";
+    const code = msg.includes("needs_work") ? "needsWork" : msg.includes("owner_required") ? "forbidden" : msg.includes("emotional_optional") ? "emotionalOptional" : "invalid";
     redirect(flowTab(orgId, `&flowError=${code}`));
   }
   revalidatePath("/advisor/organisation");

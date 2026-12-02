@@ -102,3 +102,33 @@ test("Texte: beide Sprachen gleich aufgebaut; die Mail nennt weder Team noch Org
   const block = mail.slice(mail.indexOf("program_step: {"), mail.indexOf("program_update: {", mail.indexOf("program_step: {")));
   assert.doesNotMatch(block, /\$\{/);
 });
+
+test("Emotionale Kompetenzen im Programm: optional, Beta vor der Zustimmung, sechs Bereiche, nie Belastung, Vertrauen oder Kontrollfragen", () => {
+  const ek = readFileSync("../supabase/migrations/20270605120000_program_emotional.sql", "utf8").replace(/^\s*--.*$/gm, "");
+  const read = ek.slice(ek.indexOf("function public.get_program_person_emotional("));
+  assert.match(read, /program_viewer_sees\(p_person_id, 'emotional'\)/);
+  assert.match(read, /in \('WAHR','REG','KON','FB','REF','UNS'\)/);
+  assert.doesNotMatch(read, /ec_strain_answers|'VER'|'QC'|'BEL'/);
+  // Korrektur am Ablauf: nachtraegliche Zustimmung steht auch in der Zustimmungsliste der Personen.
+  assert.match(ek, /update public\.team_program_consents c\s+set views =/);
+  const notice = code("src/features/advisor/ProgramViewsNotice.tsx");
+  assert.match(notice, /views\.includes\("emotional"\) \?/);
+  for (const loc of ["de", "en"]) {
+    const a = JSON.parse(readFileSync(`messages/${loc}/advisor.json`, "utf8")).teamProgram;
+    assert.match(a.views.items.emotional.title, /Beta/);
+    assert.match(a.viewsNotice.emotionalBeta, loc === "de" ? /Testphase[\s\S]*nie/ : /test phase[\s\S]*never/);
+    const p = JSON.parse(readFileSync(`messages/${loc}/emotional.json`, "utf8")).report.program;
+    // Dritte Person: die Sicht des Programms spricht nie mit "du".
+    assert.doesNotMatch(JSON.stringify(p), loc === "de" ? /\bdu\b|\bdein/i : /\byou\b|\byour\b/i);
+  }
+  // Die Programmansicht zeigt Staerke und Grenze je Vorgehensweise: auch diese Saetze ohne direkte Anrede.
+  for (const loc of ["de", "en"]) {
+    const fam = JSON.parse(readFileSync(`messages/${loc}/emotional.json`, "utf8")).report.families;
+    for (const [f, v] of Object.entries(fam) as [string, { strength: string; limit: string }][]) {
+      assert.doesNotMatch(`${v.strength} ${v.limit}`, loc === "de" ? /\b(du|dein\w*|dich|dir)\b/i : /\b(you|your\w*)\b/i, `${loc} ${f}`);
+    }
+  }
+  const view = code("src/features/reporting/emotional/EcProgramView.tsx");
+  assert.doesNotMatch(view, /strain|VER-|percent|score/i);
+  assert.match(view, /<EcBetaNote /);
+});

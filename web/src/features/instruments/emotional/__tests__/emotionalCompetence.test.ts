@@ -81,9 +81,16 @@ test("Privat: nur die eigenen Seiten lesen den Teil; FIND, Advisor, Programme un
     "src/features/account/accountExport.ts",
     "src/features/instruments/emotional/data.ts",
   ].sort());
-  for (const dir of ["src/features/discovery", "src/features/find", "src/features/advisor", "src/app/(product)/advisor"]) {
+  // FIND und Discovery: nie.
+  for (const dir of ["src/features/discovery", "src/features/find"]) {
     for (const path of filesUnder(dir)) assert.doesNotMatch(source(path), /emotional|ec_runs|EcReport/, path);
   }
+  // Programme (seit 02.12.2026, Entscheidung Maria): nur ueber die eigene, enge Lesefunktion - nie die Tabellen, nie Block 8.
+  for (const dir of ["src/features/advisor", "src/app/(product)/advisor"]) {
+    for (const path of filesUnder(dir).filter(p => !p.includes("__tests__"))) assert.doesNotMatch(code(path), /ec_runs|ec_answers|ec_strain|get_my_emotional_competence|EcReportView/, path);
+  }
+  const programReaders = filesUnder("src").filter(path => !path.includes("__tests__") && /get_program_person_emotional/.test(code(path)));
+  assert.deepEqual(programReaders, ["src/features/reporting/emotional/programData.ts"]);
 });
 
 test("Oberfläche: eigener Haken für Block 8, nichts vorbelegt; kein Fortschritt in Prozent; Texte in beiden Sprachen", () => {
@@ -100,10 +107,16 @@ test("Oberfläche: eigener Haken für Block 8, nichts vorbelegt; kein Fortschrit
   assert.doesNotMatch(JSON.stringify(de.report), /%|Score|kompatibel|konfliktanfällig|Konfliktgefahr/);
 });
 
-test("Freiwillig: kein Pflichtteil, nicht im Dashboard, nicht im Programm (Marias Entscheidung 02.12.2026)", () => {
+test("Freiwillig: kein Pflichtteil, nicht im Dashboard; im Programm nur optional und als Beta (Marias Entscheidungen 02.12.2026)", () => {
   assert.deepEqual([...ALIGN_PART_KEYS], ["work", "can", "strengths", "direction"]);
   assert.equal(ALIGN_OPTIONAL_PART.key, "emotional");
-  for (const path of ["src/app/(product)/dashboard/page.tsx", "src/features/dashboard/areasModel.ts", "src/features/dashboard/AreaTiles.tsx", "src/features/dashboard/DashboardAside.tsx", "src/features/advisor/programViews.ts", "src/features/advisor/programChecklistModel.ts", "src/features/advisor/programTodoModel.ts"]) {
+  // Programm: optional, nie vorbelegt, als Beta gekennzeichnet; die Datenbank erzwingt "nur optional".
+  const views = code("src/features/advisor/programViews.ts");
+  assert.match(views, /OPTIONAL_ONLY_VIEWS: readonly ProgramView\[\] = \["emotional"\]/);
+  assert.match(views, /BETA_VIEWS: readonly ProgramView\[\] = \["emotional"\]/);
+  assert.match(code("src/features/advisor/ProgramViewsPicker.tsx"), /defaultChecked=\{!OPTIONAL_ONLY_VIEWS\.includes\(key\)\}/);
+  assert.match(source("../supabase/migrations/20270605120000_program_emotional.sql"), /check \(view_key <> 'emotional' or not required\)/);
+  for (const path of ["src/app/(product)/dashboard/page.tsx", "src/features/dashboard/areasModel.ts", "src/features/dashboard/AreaTiles.tsx", "src/features/dashboard/DashboardAside.tsx", "src/features/advisor/programChecklistModel.ts", "src/features/advisor/programTodoModel.ts"]) {
     assert.doesNotMatch(code(path), /emotional|ec_runs|EmotionalCompetence/, path);
   }
   // In Align steht der Teil als letzte Zeile mit „Freiwillig“, nie als nächster Schritt.

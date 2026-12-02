@@ -11,6 +11,8 @@ import { getProductWorkstyle } from "@/features/reporting/workstyle/data";
 import { IndividualWorkstyle } from "@/features/reporting/workstyle/IndividualWorkstyle";
 import { valueName, type ValueKey } from "@/features/values/valuesModel";
 import { getRequestLocale } from "@/i18n/getLocale";
+import { EcProgramView } from "@/features/reporting/emotional/EcProgramView";
+import { getProgramPersonEmotional } from "@/features/reporting/emotional/programData";
 import type { AppLocale } from "@/i18n/config";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
@@ -38,23 +40,26 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
   const person = checklist?.members.find((m) => m.personId === userId);
   if (!meta || !checklist || !checklist.active || !person) notFound();
 
-  const [t, tCap, tDir, tVal, tBeta, locale] = await Promise.all([
+  const [t, tCap, tDir, tVal, tBeta, tEc, locale] = await Promise.all([
     getTranslations("advisor.programTeams"),
     getTranslations("capability"),
     getTranslations("direction.statements.facets"),
     getTranslations("profile.values"),
     getTranslations("ventureBeta"),
+    getTranslations("emotional.report.program"),
     getRequestLocale(),
   ]);
   const has = (view: string) => meta.views.includes(view as never);
   // Fähigkeiten und Antrieb über die bestehenden Leser (sie prüfen die Liste); Hintergrund und Stärken über eigene, engere Leser.
-  const [view, workstyle, values, venture, background, strengths] = await Promise.all([
+  const [view, workstyle, values, venture, background, strengths, emotional] = await Promise.all([
     getAdvisorPersonView(client, userId),
     has("work") ? getProductWorkstyle(client, userId) : Promise.resolve(null),
     has("values") ? getProgramPersonValues(client, userId) : Promise.resolve(null),
     has("venture") ? getProgramPersonVenture(client, userId, meta.teamId) : Promise.resolve(null),
     has("background") ? getProgramPersonBackground(client, userId) : Promise.resolve(null),
     has("strengths") ? getProgramPersonStrengths(client, userId) : Promise.resolve(null),
+    // Emotionale Kompetenzen (seit 02.12.2026, Beta): nur ueber die eigene Lesefunktion, nur die sechs teilbaren Bereiche.
+    has("emotional") ? getProgramPersonEmotional(client, userId) : Promise.resolve(null),
   ]);
   const ventureBlocks = venture
     ? betaCardBlocks(
@@ -148,6 +153,13 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
           <section className="mt-8" aria-label={t("person.work")}>
             <h2 className="sr-only">{t("person.work")}</h2>
             {workstyle ? <IndividualWorkstyle locale={locale} profile={workstyle} name={name} perspective="other" /> : none}
+          </section>
+        ) : null}
+
+        {has("emotional") ? (
+          <section className="mt-8" aria-labelledby="pp-emotional">
+            <h2 id="pp-emotional" className="text-xl font-semibold text-[#0b1f3a]">{tEc("title")}</h2>
+            <div className="mt-3">{emotional ? <EcProgramView data={emotional} name={name} locale={locale} /> : none}</div>
           </section>
         ) : null}
 

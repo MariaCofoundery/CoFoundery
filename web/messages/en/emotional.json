@@ -9,7 +9,7 @@
     "introTitle": "Allow about 20 to 25 minutes",
     "introText": "This is about how you read other people’s feelings and views, how you handle your own feelings under pressure, how you deal with conflict, how you give and seek feedback, and how you look at yourself.",
     "introScenarios": "For each scenario you pick two answers: what you would be most likely to do and what you would be least likely to do. Answer the way you really would act, not the way one should. Honest answers give you a report you can actually use.",
-    "introPrivate": "Only you see your result. It is written in words, without numbers and without judgement.",
+    "introPrivate": "At first only you see your result. You share it with your team or a programme only if you explicitly agree, and even then never the questions on strain and recovery or on trust. It is written in words, without numbers and without judgement.",
     "introSaved": "Every answer is saved straight away. You can stop at any time and continue later.",
     "introCount": "51 questions, 23 of them scenarios",
     "start": "Let’s begin",
@@ -36,7 +36,7 @@
     "strainNo": "Skip",
     "doneEyebrow": "Done",
     "doneTitle": "Your result is ready",
-    "doneText": "It shows how you answered, in words and without judgement. Only you can see it.",
+    "doneText": "It shows how you answered, in words and without judgement. You decide who else sees it.",
     "viewReport": "View result",
     "toProfile": "Go to “This is you”",
     "retake": "Answer the questions again later",
@@ -56,7 +56,7 @@
     "inProgress": "You have started but not finished yet.",
     "inProgressCta": "Continue",
     "retakeRunning": "You are answering the questions again. Until you finish, you see your previous result here.",
-    "private": "Only you see this result. It is not part of any team sharing, not in FIND and not shared with any programme.",
+    "private": "At first only you see this result. Your team or a programme sees individual areas only if you have agreed. They never see strain and recovery or “What you contribute to trust”. It does not appear in FIND.",
     "retake": "Answer the questions again",
     "delete": "Delete result",
     "deleteConfirm": "Your result and all answers will be deleted. This cannot be undone.",
@@ -115,7 +115,7 @@
       "abstand": {
         "name": "Taking distance",
         "short": "You slow things down before you react and give yourself or others time.",
-        "strength": "Fewer things get said that you regret later.",
+        "strength": "Fewer things get said that people regret later.",
         "limit": "Without an agreed way back, the topic sometimes never returns to the table."
       },
       "behaupten": {
@@ -128,7 +128,7 @@
         "name": "Meeting halfway and giving in",
         "short": "You meet others halfway, absorb something or look for the middle so things can move on.",
         "strength": "The team stays able to act, and the relationship is spared.",
-        "limit": "Your own concerns easily get lost, and that often only shows later."
+        "limit": "One's own concerns easily get lost, and that often only shows later."
       },
       "laufen": {
         "name": "Letting it be",
@@ -670,6 +670,24 @@
       "toTeam": "Compare with your team",
       "privateShared": "You share areas of this result with your team. Strain and recovery and “What you contribute to trust” always stay with you.",
       "you": "you"
+    },
+    "program": {
+      "title": "Emotional skills",
+      "beta": "Beta · test phase",
+      "betaText": "Experts are still reviewing the questions. This describes how {name} answered. It does not measure an ability and is not a judgement, and it is not meant for selection. Use it as a starting point for a conversation.",
+      "never": "Strain and recovery and “What I contribute to trust” are never part of this view.",
+      "none": "{name} has not done this part yet. It is optional.",
+      "notEnough": "{name} has not answered enough scenarios yet to describe approaches.",
+      "mapTitle": "Which approaches {name} chooses",
+      "state": {
+        "oft": "chosen often",
+        "manchmal": "depends on the situation",
+        "selten": "chosen rarely"
+      },
+      "areasTitle": "What {name} most likely does in each area",
+      "unsTitle": "Feelings in the team",
+      "talkTitle": "Talking about it",
+      "submitted": "Submitted on {date}"
     }
   }
 }

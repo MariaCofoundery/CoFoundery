@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { PERSON_VIEWS, TEAM_VIEWS } from "@/features/advisor/programViews";
+import { OPTIONAL_ONLY_VIEWS, PERSON_VIEWS, TEAM_VIEWS } from "@/features/advisor/programViews";
 
 /**
  * Die Ankreuzliste: was das Programm von seinen Teams sehen will. Alles ist vorbelegt und einzeln abwählbar; genau diese Liste sehen die
@@ -23,7 +23,7 @@ export async function ProgramViewsPicker({ idPrefix }: { idPrefix: string }) {
           <div className="grid gap-1.5 sm:grid-cols-2">
             {group.keys.map((key) => (
               <label key={key} htmlFor={`${idPrefix}-${key}`} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2">
-                <input id={`${idPrefix}-${key}`} type="checkbox" name="views" value={key} defaultChecked className="mt-1 h-4 w-4 flex-none" />
+                <input id={`${idPrefix}-${key}`} type="checkbox" name="views" value={key} defaultChecked={!OPTIONAL_ONLY_VIEWS.includes(key)} className="mt-1 h-4 w-4 flex-none" />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-slate-900">{t(`items.${key}.title`)}</span>
                   <span className="block text-xs leading-5 text-slate-500">{t(`items.${key}.hint`)}</span>

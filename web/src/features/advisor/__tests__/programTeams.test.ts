@@ -39,7 +39,11 @@ test("vor der Zustimmung aller zählt nur, wer zugestimmt hat - die anderen blei
 });
 
 test("Liste: bekannte Bereiche, Altprogramme behalten, was die zwei Schalter öffneten", () => {
-  assert.equal(PROGRAM_VIEWS.length, 13);
+  // 14 seit 02.12.2026: Emotionale Kompetenzen (nur optional, Beta). Dieselbe Liste wie program_view_keys() in der Datenbank.
+  assert.equal(PROGRAM_VIEWS.length, 14);
+  const keysSql = readFileSync("../supabase/migrations/20270605120000_program_emotional.sql", "utf8");
+  const dbKeys = [...(keysSql.slice(keysSql.indexOf("function public.program_view_keys()"), keysSql.indexOf("$$;", keysSql.indexOf("function public.program_view_keys()"))).matchAll(/'([a-z_]+)'/g))].map((m) => m[1]);
+  assert.deepEqual([...dbKeys].sort(), [...PROGRAM_VIEWS].sort());
   assert.deepEqual(viewsFromDb(["setup", "unbekannt", "work"]), ["work", "setup"]);
   assert.deepEqual(legacyViews(true, true), ["team_compare", "setup"]);
   assert.deepEqual(legacyViews(false, true), ["setup"]);

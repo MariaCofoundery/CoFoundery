@@ -52,7 +52,7 @@ select pg_temp.ok(pg_temp.try(2, $q$select public.save_program_flow('e9200000-00
 select pg_temp.ok(pg_temp.try(1, $q$select public.save_program_flow('e9200000-0000-4000-8000-0000000000a0', '[{"view":"team_compare"}]')$q$) like '%needs_work%', 'A: team comparison needs the workstyle');
 select pg_temp.ok(pg_temp.try(1, $q$select public.save_program_flow('e9200000-0000-4000-8000-0000000000a0', '[{"view":"work"},{"view":"work"}]')$q$) like '%duplicate%', 'A: no duplicates');
 select pg_temp.ok(pg_temp.try(1, $q$select public.save_program_flow('e9200000-0000-4000-8000-0000000000a0', '[{"view":"values","required":false,"due_on":"2030-01-01"}]')$q$) like '%due_only_required%', 'A: deadlines only for required steps');
-select pg_temp.ok(pg_temp.try(1, $q$select public.save_program_flow('e9200000-0000-4000-8000-0000000000a0', '[{"view":"emotional"}]')$q$) like '%program_view_unknown%', 'A: unknown areas (e.g. emotional competences) are refused');
+select pg_temp.ok(pg_temp.try(1, $q$select public.save_program_flow('e9200000-0000-4000-8000-0000000000a0', '[{"view":"unbekannt"}]')$q$) like '%program_view_unknown%', 'A: unknown areas are refused');
 
 -- B) Speichern: Pflicht Arbeitsweise (Frist in 7 Tagen), Pflicht Staerken, optional Werte. Setup ist nicht mehr dabei.
 select pg_temp.ok(pg_temp.try(1, format($q$select public.save_program_flow('e9200000-0000-4000-8000-0000000000a0', '[{"view":"strengths","required":true},{"view":"work","required":true,"due_on":"%s"},{"view":"values","required":false}]')$q$, public.berlin_today() + 7)) is null, 'B: owner saves the flow');
