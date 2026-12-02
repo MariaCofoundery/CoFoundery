@@ -24,6 +24,8 @@ export default async function TeamProgramInvitePage({
 }) {
   const { token } = await params;
   const t = await getTranslations("advisor.teamProgram");
+  // Dieselbe Liste und derselbe Hinweis wie auf /join: der Klick ist auch das Ja fuer das Team (Entscheidung 02.12.2026).
+  const tJoin = await getTranslations("invite.join.choice");
   const locale = await getLocale();
   const {
     data: { user },
@@ -71,6 +73,15 @@ export default async function TeamProgramInvitePage({
                 <input name="teamName" required maxLength={60} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm" />
               </label>
             ) : null}
+            <div data-team-share-consent>
+              <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">{tJoin("listTitle")}</h2>
+              <ul className="mt-2 divide-y divide-[#eceaf6] rounded-2xl border border-[#e4e2f0]">
+                {(["workstyle", "capability", "strengths", "values"] as const).map((key) => (
+                  <li key={key} className="px-4 py-2.5 text-sm text-slate-800">{tJoin(`items.${key}`)}</li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs leading-5 text-slate-500">{tJoin("note")}</p>
+            </div>
             <p className="text-xs leading-6 text-slate-600">{t("linkPrivacy")} {t("newTeamHint")}</p>
             <SubmitButton label={invite.teamFormed ? t("linkJoinButton") : t("newTeamCreate")} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold" />
           </form>

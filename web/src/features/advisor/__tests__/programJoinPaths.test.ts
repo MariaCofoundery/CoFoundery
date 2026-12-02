@@ -64,3 +64,18 @@ test("Texte: alle Zustaende und Fehler in beiden Sprachen, keine Bewertung", () 
     assert.doesNotMatch(JSON.stringify(t), /score|kompatib|compatib/i);
   }
 });
+
+test("Teamlink: derselbe Ja-Schritt wie auf /join - Liste vor dem Knopf, Textfassung, nur beim tatsaechlichen Beitritt", () => {
+  const page = code("src/app/(product)/programm/einladung/[token]/page.tsx");
+  assert.match(page, /getTranslations\("invite\.join\.choice"\)/);
+  assert.ok(page.indexOf("data-team-share-consent") < page.indexOf("<SubmitButton label={invite.teamFormed"), "Liste vor dem Knopf");
+  for (const key of ["listTitle", "items.${key}", "note"]) assert.ok(page.includes(`tJoin(${key.includes("$") ? "`" + key + "`" : `"${key}"`})`), key);
+  const actions = code("src/features/advisor/teamProgramActions.ts");
+  assert.match(actions, /p_share_text_version: TEAM_LINK_CONSENT_TEXT_VERSION/);
+  const share = readFileSync("../supabase/migrations/20270603120000_program_team_link_share.sql", "utf8").replace(/^\s*--.*$/gm, "");
+  assert.match(share, /raise exception 'team_share_consent_required'/);
+  // Zweimal: erste Person und neues Mitglied - nie fuer jemanden, der schon Mitglied ist.
+  assert.equal((share.match(/perform public\.consent_team_share_on_join\(v_team, p_share_text_version\)/g) ?? []).length, 2);
+  const joinerBlock = share.slice(share.indexOf("if not exists (select 1 from public.founder_team_members m where m.team_id = v_team and m.user_id = v_user)"));
+  assert.ok(joinerBlock.indexOf("consent_team_share_on_join") < joinerBlock.indexOf("end if;\n  insert into public.team_program_consents"));
+});

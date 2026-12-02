@@ -57,38 +57,49 @@ select pg_temp.ok(not pg_temp.has_founder(3) and not exists(select 1 from public
 
 -- D) Teamlink: erste Person legt "Hebammen-App" an, weitere treten bei, hoechstens vier.
 select pg_temp.ok(pg_temp.val(3, $q$select team_name || '|' || team_formed::text || '|' || member_count from public.get_team_program_invite(repeat('a', 64))$q$) = 'Hebammen-App|false|0', 'D: link shows the team name before anyone joined');
-select pg_temp.ok(pg_temp.val(3, $q$select public.join_team_program_invite(repeat('a', 64))::text$q$) is not null, 'D: first person creates the team');
+select pg_temp.ok(pg_temp.val(3, $q$select public.join_team_program_invite(repeat('a', 64), null, 'team-link-test')::text$q$) is not null, 'D: first person creates the team');
 select pg_temp.ok(pg_temp.has_founder(3), 'D: first person gets the founder role');
 select pg_temp.ok((select t.name from public.team_program_invites i join public.founder_teams t on t.id = i.team_id where i.token_hash = repeat('a', 64)) = 'Hebammen-App', 'D: team is named after the link');
 select pg_temp.ok((select status from public.team_program_invites where token_hash = repeat('a', 64)) = 'open', 'D: the link stays open for co-founders');
-select pg_temp.ok(pg_temp.val(4, $q$select public.join_team_program_invite(repeat('a', 64), 'Ignoriert')::text$q$) is not null, 'D: second person joins');
+select pg_temp.ok(pg_temp.val(4, $q$select public.join_team_program_invite(repeat('a', 64), 'Ignoriert', 'team-link-test')::text$q$) is not null, 'D: second person joins');
 select pg_temp.ok((select count(*) from public.founder_team_members m join public.team_program_invites i on i.team_id = m.team_id where i.token_hash = repeat('a', 64)) = 2, 'D: same team, two members');
 select pg_temp.ok((select t.name from public.team_program_invites i join public.founder_teams t on t.id = i.team_id where i.token_hash = repeat('a', 64)) = 'Hebammen-App', 'D: a later name does not rename the team');
 select pg_temp.ok(pg_temp.val(4, $q$select is_member::text || '|' || member_count from public.get_team_program_invite(repeat('a', 64))$q$) = 'true|2', 'D: joiner sees membership and count');
 select pg_temp.ok(exists(select 1 from public.team_program_consents c join public.team_program_invites i on true join public.team_programs p on p.team_id = i.team_id and p.id = c.program_id where i.token_hash = repeat('a', 64) and c.founder_user_id = pg_temp.p(4)), 'D: joiner consented for themself');
-select pg_temp.ok(pg_temp.val(4, $q$select public.join_team_program_invite(repeat('a', 64))::text$q$) is not null, 'D: clicking again is harmless');
-select pg_temp.ok(pg_temp.try(5, $q$select public.join_team_program_invite(repeat('a', 64))$q$) is null and pg_temp.try(6, $q$select public.join_team_program_invite(repeat('a', 64))$q$) is null, 'D: third and fourth join');
-select pg_temp.ok(pg_temp.try(7, $q$select public.join_team_program_invite(repeat('a', 64))$q$) like '%team_program_team_full%', 'D: a fifth person is refused');
+select pg_temp.ok(pg_temp.val(4, $q$select public.join_team_program_invite(repeat('a', 64), null, 'team-link-test')::text$q$) is not null, 'D: clicking again is harmless');
+select pg_temp.ok(pg_temp.try(5, $q$select public.join_team_program_invite(repeat('a', 64), null, 'team-link-test')$q$) is null and pg_temp.try(6, $q$select public.join_team_program_invite(repeat('a', 64), null, 'team-link-test')$q$) is null, 'D: third and fourth join');
+select pg_temp.ok(pg_temp.try(7, $q$select public.join_team_program_invite(repeat('a', 64), null, 'team-link-test')$q$) like '%team_program_team_full%', 'D: a fifth person is refused');
 select pg_temp.ok(pg_temp.val(7, $q$select team_full::text from public.get_team_program_invite(repeat('a', 64))$q$) = 'true', 'D: and the page can say so');
 select pg_temp.ok(not pg_temp.has_founder(7), 'D: refused person gets no role');
 
 -- E) Link ohne Namen: der eingegebene Name gilt.
-select pg_temp.ok(pg_temp.try(7, $q$select public.join_team_program_invite(repeat('b', 64), 'Eigener Name')$q$) is null, 'E: link without a name');
+select pg_temp.ok(pg_temp.try(7, $q$select public.join_team_program_invite(repeat('b', 64), 'Eigener Name', 'team-link-test')$q$) is null, 'E: link without a name');
 select pg_temp.ok((select t.name from public.team_program_invites i join public.founder_teams t on t.id = i.team_id where i.token_hash = repeat('b', 64)) = 'Eigener Name', 'E: typed name is used');
 
 -- F) Bestehendes Team anmelden (alter Weg) verbraucht den Link weiterhin.
 select pg_temp.ok(pg_temp.try(9, $q$select public.start_team_program(repeat('c', 64), 'e9100000-0000-4000-8000-0000000000b0')$q$) is null, 'F: existing team via link');
 select pg_temp.ok((select status from public.team_program_invites where token_hash = repeat('c', 64)) = 'used', 'F: link is used up');
-select pg_temp.ok(pg_temp.try(2, $q$select public.join_team_program_invite(repeat('c', 64))$q$) like '%team_program_invite_invalid%', 'F: used link lets nobody in');
+select pg_temp.ok(pg_temp.try(2, $q$select public.join_team_program_invite(repeat('c', 64), null, 'team-link-test')$q$) like '%team_program_invite_invalid%', 'F: used link lets nobody in');
 
 -- G) Zurueckgezogen: niemand mehr. Ohne Anmeldung: nichts.
 update public.team_program_invites set status = 'revoked' where token_hash = repeat('b', 64);
-select pg_temp.ok(pg_temp.try(2, $q$select public.join_team_program_invite(repeat('b', 64))$q$) like '%team_program_invite_invalid%', 'G: revoked link lets nobody in');
+select pg_temp.ok(pg_temp.try(2, $q$select public.join_team_program_invite(repeat('b', 64), null, 'team-link-test')$q$) like '%team_program_invite_invalid%', 'G: revoked link lets nobody in');
 select pg_temp.ok(pg_temp.val(2, $q$select count(*)::text from public.get_team_program_invite(repeat('b', 64))$q$) = '0', 'G: and shows nothing');
 
 -- H) Die Organisation sieht in ihrer Liste, ob das Team entstanden ist und wie viele dabei sind - keine Namen von Personen.
 select pg_temp.ok(pg_temp.val(1, $q$select team_formed::text || '|' || member_count from public.list_team_program_invites('e9100000-0000-4000-8000-0000000000a0') where label = 'Hebammen-App'$q$) = 'true|4', 'H: org sees team formed and count');
 select pg_temp.ok(pg_temp.val(3, $q$select count(*)::text from public.list_team_program_invites('e9100000-0000-4000-8000-0000000000a0')$q$) = '0', 'H: founders do not see the org list');
+
+-- J) Derselbe Ja-Schritt wie auf /join (Migration 20270603120000): beim Beitritt geteilt und protokolliert, nie ohne Textfassung,
+--    ein erneuter Klick setzt eine zurueckgenommene Freigabe nicht wieder.
+select pg_temp.ok(pg_temp.try(2, $q$select public.join_team_program_invite(repeat('a', 64), null, null)$q$) like '%team_share_consent_required%', 'J: no join without the shown text version');
+select pg_temp.ok((select count(*) from public.team_shares s join public.team_program_invites i on i.team_id = s.team_id where i.token_hash = repeat('a', 64) and s.revoked_at is null) = 4, 'J: all four link members share workstyle and capability with the team');
+select pg_temp.ok((select count(*) from public.team_profile_shares s join public.team_program_invites i on i.team_id = s.team_id where i.token_hash = repeat('a', 64)) = 4, 'J: and strengths and direction');
+select pg_temp.ok((select count(*) from public.consent_events e join public.team_program_invites i on i.team_id = e.ref_id where i.token_hash = repeat('a', 64) and e.kind = 'team_invite' and e.text_version = 'team-link-test' and e.user_id = pg_temp.p(4)) = 1, 'J: one logged yes per person, even after clicking twice');
+update public.team_shares set revoked_at = now() where owner_user_id = pg_temp.p(4) and team_id = (select team_id from public.team_program_invites where token_hash = repeat('a', 64));
+select pg_temp.ok(pg_temp.try(4, $q$select public.join_team_program_invite(repeat('a', 64), null, 'team-link-test')$q$) is null, 'J: member clicks the link again');
+select pg_temp.ok((select revoked_at is not null from public.team_shares where owner_user_id = pg_temp.p(4) and team_id = (select team_id from public.team_program_invites where token_hash = repeat('a', 64))), 'J: a withdrawn share stays withdrawn');
+select pg_temp.ok(not exists(select 1 from public.team_shares s where s.owner_user_id = pg_temp.p(7) and s.team_id = (select team_id from public.team_program_invites where token_hash = repeat('a', 64))), 'J: a refused person shares nothing');
 
 -- I) Die internen Helfer sind nicht direkt aufrufbar.
 select pg_temp.ok(pg_temp.try(2, $q$select public.program_ensure_founder_role('e9100000-0000-4000-8000-000000000007')$q$) like '%permission denied%', 'I: role helper is internal');

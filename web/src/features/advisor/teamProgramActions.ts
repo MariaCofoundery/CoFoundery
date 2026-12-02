@@ -137,6 +137,9 @@ export async function startTeamProgramAction(formData: FormData) {
   redirect("/programm?neu=1");
 }
 
+/** Wortlaut-Stand von Liste und Hinweis auf der Teamlink-Seite (`consent_events.text_version`). Bei geaendertem Text hochzaehlen. */
+const TEAM_LINK_CONSENT_TEXT_VERSION = "team-link-2026-12-02";
+
 /**
  * Teamlink (02.12.2026): die erste Person legt das Team an (Name aus dem Link, sonst der eingegebene), alle weiteren treten
  * genau diesem Team bei. Die Datenbank ergaenzt die Founder-Rolle und haelt die eigene Zustimmung fest.
@@ -146,7 +149,8 @@ export async function joinTeamProgramInviteAction(formData: FormData) {
   const back = `/programm/einladung/${encodeURIComponent(token)}`;
   const client = await requireUser(back);
   const teamName = String(formData.get("teamName") ?? "").trim().slice(0, 60) || null;
-  const { error } = await client.rpc("join_team_program_invite", { p_token_hash: hashOf(token), p_team_name: teamName });
+  // Derselbe Ja-Schritt wie auf /join (Entscheidung 02.12.2026): die Seite zeigt Liste und Hinweis, der Klick ist das Ja.
+  const { error } = await client.rpc("join_team_program_invite", { p_token_hash: hashOf(token), p_team_name: teamName, p_share_text_version: TEAM_LINK_CONSENT_TEXT_VERSION });
   if (error) redirect(`${back}?fehler=${joinErrorCode(error.message)}`);
   revalidatePath("/programm");
   redirect("/programm?neu=1");
