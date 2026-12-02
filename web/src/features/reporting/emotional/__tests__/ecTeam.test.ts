@@ -136,3 +136,13 @@ test("Beta-Hinweis: Fragebogen, Bericht und Teamvergleich zeigen ihn; Align, Pro
   assert.match(home, /t\("extras\.emotional\.beta"\)/);
   assert.match(home, /\/emotionale-kompetenzen`\}/);
 });
+
+test("Block 8 bleibt an und sagt auf dem Einwilligungsbildschirm, dass er noch getestet wird", () => {
+  for (const loc of ["de", "en"] as const) {
+    const flow = JSON.parse(readFileSync(`messages/${loc}/emotional.json`, "utf8")).flow;
+    assert.match(flow.strainTest, /getestet|tested/);
+  }
+  const ui = code("src/features/instruments/emotional/EcFlow.tsx");
+  assert.ok(ui.indexOf('t("strainTest")') > ui.indexOf('t("strainText")') && ui.indexOf('t("strainTest")') < ui.indexOf('t("strainConsent")'));
+  assert.match(code("src/features/instruments/emotional/current.ts"), /EC_STRAIN_TEXT_VERSION = "ec-strain-2026-12-02b"/);
+});

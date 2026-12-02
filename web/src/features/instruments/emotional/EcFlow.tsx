@@ -152,6 +152,7 @@ function StrainConsent({ pending, onDecide }: { pending: boolean; onDecide: (con
     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">{t("strainEyebrow")}</p>
     <h2 className="text-2xl font-semibold tracking-[-0.01em]">{t("strainTitle")}</h2>
     <p className="leading-7 text-slate-700">{t("strainText")}</p>
+    <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950" data-ec-strain-test>{t("strainTest")}</p>
     <p className="leading-7 text-slate-700">{t("strainPrivate")}</p>
     <p className="leading-7 text-slate-700">{t("strainHelp")}</p>
     {/* Ausdrueckliche Einwilligung: eigener Haken, nichts vorbelegt. */}
