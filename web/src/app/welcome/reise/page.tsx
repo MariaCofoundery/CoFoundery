@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { normalizeNextPath } from "@/features/auth/authRedirects";
 import { PublicLanguageSwitcher } from "@/features/i18n/PublicLanguageSwitcher";
 import { ProfileJourney } from "@/features/profile/journey/ProfileJourney";
+import { ProgramEntryWelcome } from "@/features/profile/journey/ProgramEntryWelcome";
+import { getProgramEntryInfo } from "@/features/profile/journey/programEntry";
 import { getProfileBasicsRow } from "@/features/profile/profileData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
@@ -34,6 +36,7 @@ export default async function WelcomeJourneyPage({
       .catch(() => null),
   ]);
   if (core?.onboarding_completed_at) redirect(next);
+  const programEntry = await getProgramEntryInfo(supabase, next);
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(103,232,249,.14),transparent_38%),radial-gradient(circle_at_80%_10%,rgba(124,58,237,.09),transparent_34%),linear-gradient(180deg,#fff,#f8fafc)] px-4 py-8 md:px-8 md:py-12">
@@ -41,13 +44,18 @@ export default async function WelcomeJourneyPage({
         <div className="mb-4 flex justify-end">
           <PublicLanguageSwitcher />
         </div>
-        <ProfileJourney
-          initialName={profile?.display_name ?? core?.display_name ?? ""}
-          // Nur ein ausdruecklicher Advisor-Link belegt vor; sonst waehlt die Person selbst.
-          initialAreas={params.intent === "advisor" ? ["advise"] : []}
-          next={next}
-          error={params.error ?? null}
-        />
+        {programEntry ? (
+          // Programm-Einstieg (02.12.2026): nur der Name, dann direkt zum Team.
+          <ProgramEntryWelcome initialName={profile?.display_name ?? core?.display_name ?? ""} next={next} orgName={programEntry.orgName} error={params.error ?? null} />
+        ) : (
+          <ProfileJourney
+            initialName={profile?.display_name ?? core?.display_name ?? ""}
+            // Nur ein ausdruecklicher Advisor-Link belegt vor; sonst waehlt die Person selbst.
+            initialAreas={params.intent === "advisor" ? ["advise"] : []}
+            next={next}
+            error={params.error ?? null}
+          />
+        )}
       </div>
     </main>
   );

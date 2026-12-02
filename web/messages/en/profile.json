@@ -929,6 +929,18 @@
       "who": "You set who may see it later under \"Your profile\". Until then nobody but you sees it.",
       "next": "Continue",
       "skip": "Skip, later"
+    },
+    "programEntry": {
+      "title": "Glad you’re here.",
+      "withOrg": "{org} has invited you to create your team or join it.",
+      "withoutOrg": "You came through an invitation to a programme.",
+      "text": "Tell us your name, then you go straight on to your team. You can add everything else later.",
+      "name": "Your name",
+      "nameHint": "This is how the people in your team see you.",
+      "button": "Continue to my team",
+      "pending": "One moment …",
+      "privacy": "Your profile stays private. What your team and the programme see is your choice in the next step.",
+      "error": "That did not work. Please try again."
     }
   },
   "values": {

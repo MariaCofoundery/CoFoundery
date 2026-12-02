@@ -929,6 +929,18 @@
       "who": "Wer es sehen darf, stellst du später unter „Dein Profil“ ein. Bis dahin sieht es niemand außer dir.",
       "next": "Weiter",
       "skip": "Überspringen, später"
+    },
+    "programEntry": {
+      "title": "Schön, dass du da bist.",
+      "withOrg": "{org} hat dich eingeladen, dein Team anzulegen oder ihm beizutreten.",
+      "withoutOrg": "Du bist über eine Einladung ins Programm gekommen.",
+      "text": "Sag uns kurz, wie du heißt, dann geht es direkt weiter zu deinem Team. Alles andere kannst du später ergänzen.",
+      "name": "Dein Name",
+      "nameHint": "So sehen dich die Menschen in deinem Team.",
+      "button": "Weiter zu meinem Team",
+      "pending": "Einen Moment …",
+      "privacy": "Dein Profil bleibt privat. Was dein Team und das Programm sehen, entscheidest du im nächsten Schritt selbst.",
+      "error": "Das hat nicht geklappt. Bitte versuche es noch einmal."
     }
   },
   "values": {
