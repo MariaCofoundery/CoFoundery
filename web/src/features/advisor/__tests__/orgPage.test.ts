@@ -170,7 +170,9 @@ test("Kopfleiste: bei fuenf Bereichen weicht das Etikett unter 1536 Pixeln, der 
 
 test("Teamseite: dunkler Kopf mit Reitern, Kacheln im Ueberblick, Freigaben als Punkte mit Legende", () => {
   const page = readFileSync("src/app/(product)/advisor/programm/[programId]/page.tsx", "utf8");
-  assert.match(page, /<AdvisorPageHeader/);
+  // Seit 02.12.2026 der gemeinsame Kopf des Team-Arbeitsplatzes (dunkel, mit Reitern) - derselbe auf allen Teamseiten.
+  assert.match(page, /<ProgramTeamHeader/);
+  assert.match(readFileSync("src/features/advisor/ProgramTeamHeader.tsx", "utf8"), /<AdvisorPageHeader/);
   assert.match(page, /<ProgramOverviewTiles/);
   const tiles = readFileSync("src/features/advisor/ProgramOverviewTiles.tsx", "utf8");
   assert.match(tiles, /tileOpenMilestones/);
@@ -714,7 +716,8 @@ test("Beispiel Gruppenauswertung: nur lesend, dieselben Bauteile wie die echte S
 test("Gespraech zum Stand gehoert zur Begleitung: im Ueberblick der Team-Seite, auch ohne Erfolge", () => {
   const team = readFileSync("src/app/(product)/advisor/programm/[programId]/page.tsx", "utf8");
   const overview = team.slice(team.indexOf('tab === "overview" ? ('), team.indexOf('tab === "erfolge" ? ('));
-  assert.match(overview, /<ProgramCheckIn programId=\{programId\} checkIns=\{checkIns\} returnTo=\{base\} \/>/);
+  // Zurueck auf "Stand im Programm" (ohne Reiter fuehrt die Adresse seit 02.12.2026 in die Uebersicht des Team-Arbeitsplatzes).
+  assert.match(overview, /<ProgramCheckIn programId=\{programId\} checkIns=\{checkIns\} returnTo=\{`\$\{base\}\?tab=overview`\} \/>/);
   const success = team.slice(team.indexOf('tab === "erfolge" ? ('), team.indexOf('tab === "notizen" ? ('));
   assert.doesNotMatch(success, /ProgramCheckIn/);
   // Die Aktion fuehrt zur Team-Seite zurueck, nicht nach /programm.

@@ -3129,7 +3129,10 @@
       "team_compare": "Team comparison",
       "venture_compare": "Venture comparison",
       "setup": "Founder Setup",
-      "tools": "Financing, check-in, test project"
+      "tools": "Tools",
+      "people": "People",
+      "work": "Goals & tasks",
+      "notes": "Notes"
     },
     "overview": {
       "perPerson": "Per person",
@@ -3229,6 +3232,15 @@
         "text": "Access is closed right now, for example because the team changed. It opens again once all current members have agreed.",
         "list": "No access at the moment"
       }
+    },
+    "workspace": {
+      "workLabel": "Goals & tasks",
+      "notesLabel": "Notes",
+      "stand": "Programme status",
+      "compareFrame": "This is how the team reads its report. You see the same page as the team, read-only and without the buttons that concern the team. That is why it addresses the team directly.",
+      "compareTitle": "How {team} works together",
+      "peopleTitle": "People",
+      "peopleText": "Done means: submitted and shared with the programme. Click a name to open everything the person shares with the programme."
     }
   },
   "programTodo": {

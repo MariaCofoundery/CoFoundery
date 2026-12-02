@@ -5,7 +5,8 @@ import { berlinToday } from "@/lib/berlinTime";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
-import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
+import { ProgramTeamHeader, programTeamHref } from "@/features/advisor/ProgramTeamHeader";
+import { getProgramChecklist, getProgramMeta } from "@/features/advisor/programTeamsData";
 import { AdvisorNotebook } from "@/features/advisor/AdvisorNotebook";
 import { getAdvisorFollowUpFor, getAdvisorNoteFor } from "@/features/advisor/notebookData";
 import { ProgramCheckIn } from "@/features/advisor/ProgramCheckIn";
@@ -62,6 +63,10 @@ export default async function AdvisorProgramTeamPage({
   if (!/^[0-9a-f-]{36}$/.test(programId)) notFound();
   const query = (await searchParams) ?? {};
   const tabParam = query.tab;
+  // Team-Arbeitsplatz (02.12.2026): eine Seite je Team. Ohne Reiter geht es in die Uebersicht, das Founder Setup hat seinen eigenen Reiter.
+  // Rueckmeldungen nach dem Speichern (?extension=, ?saved=, ?error=) bleiben auf dem Stand im Programm.
+  if (!tabParam && !query.extension && !query.saved && !query.error) redirect(programTeamHref(programId, "overview"));
+  if (tabParam === "setup") redirect(programTeamHref(programId, "setup"));
   const requestedTab = tabParam === "meilensteine" || tabParam === "updates" || tabParam === "freigaben" || tabParam === "setup" || tabParam === "notizen" || tabParam === "erfolge" || tabParam === "aufgaben" || tabParam === "ziele" ? tabParam : "overview";
   const t = await getTranslations("advisor.teamProgram");
   const locale = await getLocale();
@@ -113,7 +118,7 @@ export default async function AdvisorProgramTeamPage({
   const base = `/advisor/programm/${programId}`;
 
   const tabs: [string, string, string][] = [
-    ["overview", t("tabOverview"), base],
+    ["overview", t("tabOverview"), `${base}?tab=overview`],
     ["meilensteine", t("tabMilestones"), `${base}?tab=meilensteine`],
     ["updates", t("tabUpdates"), `${base}?tab=updates`],
     ...(successEnabled ? ([["erfolge", t("tabOutcomes"), `${base}?tab=erfolge`]] as [string, string, string][]) : []),
@@ -123,41 +128,32 @@ export default async function AdvisorProgramTeamPage({
     ["freigaben", t("tabAccess"), `${base}?tab=freigaben`],
     ["notizen", t("tabNotes"), `${base}?tab=notizen`],
   ];
+  // Gemeinsamer Kopf des Team-Arbeitsplatzes: dieselben Stammdaten wie auf allen Teamseiten.
+  const [meta, headerChecklist, tw] = await Promise.all([getProgramMeta(client, programId), getProgramChecklist(client, programId), getTranslations("advisor.programTeams.workspace")]);
+  const headerNames = headerChecklist?.members.map((m) => m.name) ?? [];
   const facts = [program.batch, program.category, program.isAlumni ? t("metaAlumni") : null].filter(Boolean).join(" · ");
   const contactNames = program.contactUserIds.map(nameOf).join(", ");
   const openMilestones = milestones.filter((milestone) => milestone.targetCount === null || milestone.doneCount < milestone.targetCount).length;
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <AdvisorPageHeader
-        eyebrow={`${t("teamPageEyebrow")} · ${orgOfProgram.name}`}
-        title={program.teamName ?? t("unnamedTeam")}
-        text={[facts, contactNames ? `${t("contactsLabel")}: ${contactNames}` : null].filter(Boolean).join(" · ") || null}
-        action={
-          <span
-            className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${
-              program.isActive ? "bg-emerald-400/20 text-emerald-100 ring-emerald-300/40" : "bg-amber-300/20 text-amber-100 ring-amber-200/40"
-            }`}
-          >
-            {program.isActive ? t("statusActive") : t("statusWaiting", { approved: program.approvedCount, total: program.memberCount })}
-          </span>
-        }
-      >
-        <nav className="flex flex-wrap gap-2" aria-label={t("teamPageEyebrow")}>
-          {tabs.map(([key, label, href]) => (
-            <Link
-              key={key}
-              href={href}
-              aria-current={tab === key ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${
-                tab === key ? "bg-white text-indigo-900" : "bg-white/10 text-indigo-100 hover:bg-white/20"
-              }`}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </AdvisorPageHeader>
+      {meta ? (
+        <ProgramTeamHeader
+          meta={meta}
+          active={tab === "notizen" || tab === "freigaben" ? "notes" : "work"}
+          names={headerNames}
+          locale={locale}
+          sub={tab === "notizen" || tab === "freigaben"
+            ? { label: tw("notesLabel"), active: tab, items: [["notizen", t("tabNotes")], ["freigaben", t("tabAccess")]].map(([key, label]) => ({ key, label, href: `${base}?tab=${key}` })) }
+            : { label: tw("workLabel"), active: tab, items: tabs.filter(([key]) => !["setup", "freigaben", "notizen"].includes(key)).map(([key, label, href]) => ({ key, label: key === "overview" ? tw("stand") : label, href })) }}
+        />
+      ) : null}
+      <p className="mt-3 text-sm text-slate-600">
+        <span className={`mr-2 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${program.isActive ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
+          {program.isActive ? t("statusActive") : t("statusWaiting", { approved: program.approvedCount, total: program.memberCount })}
+        </span>
+        {[facts, contactNames ? `${t("contactsLabel")}: ${contactNames}` : null].filter(Boolean).join(" · ")}
+      </p>
 
       <nav aria-label={t("teamLinks")} className="mt-4 flex flex-wrap gap-x-5">
         <Link href={`/advisor/organisation?org=${orgOfProgram.id}&tab=program`} className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
@@ -177,7 +173,7 @@ export default async function AdvisorProgramTeamPage({
             <ProgramExtensionForOrg programId={programId} currentEnd={await getOrgProgramEnd(client, programId)} extension={await getOrgProgramExtension(client, programId)} status={query.extension} />
             <ProgramOverviewTiles memberCount={program.memberCount} openMilestones={openMilestones} contactCount={program.contactUserIds.length} due={due} />
             {/* Gespraech zum Stand: im Ueberblick und unabhaengig von Erfolgen (seit 05.11.2026). */}
-            <ProgramCheckIn programId={programId} checkIns={checkIns} returnTo={base} />
+            <ProgramCheckIn programId={programId} checkIns={checkIns} returnTo={`${base}?tab=overview`} />
             <ProgramProfileView profile={profile} />
             {hasOrgFeature(orgOfProgram, "orgdata") ? <ProgramOrgDataForm programId={programId} data={orgData} /> : null}
           </div>

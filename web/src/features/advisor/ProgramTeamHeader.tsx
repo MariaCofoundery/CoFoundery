@@ -3,42 +3,66 @@ import { getTranslations } from "next-intl/server";
 import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
 import type { ProgramMeta } from "@/features/advisor/programTeamsData";
 
-export type ProgramTeamTab = "overview" | "team_compare" | "venture_compare" | "setup" | "tools";
+import { programTeamHref, type ProgramTeamTab } from "@/features/advisor/programTeamNav";
+
+export { programTeamHref, type ProgramTeamTab };
+export type ProgramTeamSubNav = { label: string; items: { key: string; label: string; href: string }[]; active: string };
 
 /**
- * Kopf und Reiter einer Team-Seite beim Accelerator. Reiter gibt es nur für das, was das Programm angekreuzt hat; die Ziele sind
- * die bestehenden Seiten (Teambericht, Founder Setup des Programms) oder die neuen Seiten dieses Bereichs. Nur lesen.
+ * Der Team-Arbeitsplatz der Begleitung (02.12.2026, Konzept https://claude.ai/artifact/KbtFdMsfXgKiEvvTMCskP6): EIN Kopf und feste Reiter
+ * fuer alle Seiten eines Teams im Programm. Vorher gab es zwei Teamseiten (/advisor/teams/… und /advisor/programm/…), und der
+ * Teamvergleich oeffnete sich in der Founder-Ansicht. Reiter fuer Bereiche gibt es nur, wenn das Programm sie sehen darf.
+ * "Ziele & Aufgaben" und "Notizen" buendeln die Reiter der frueheren zweiten Seite als Unterreiter.
  */
-export async function ProgramTeamHeader({ meta, active, names, locale }: { meta: ProgramMeta; active: ProgramTeamTab; names: string[]; locale: string }) {
+
+export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { meta: ProgramMeta; active: ProgramTeamTab; names: string[]; locale: string; sub?: ProgramTeamSubNav }) {
   const t = await getTranslations("advisor.programTeams");
   const date = meta.accessEndsAt
     ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(meta.accessEndsAt))
     : "—";
-  const tools = ["financing", "checkin", "testproject"].some((v) => meta.views.includes(v as never));
-  const tabs: { key: ProgramTeamTab; href: string }[] = [
-    { key: "overview", href: `/advisor/teams/${meta.programId}` },
-    ...(meta.views.includes("team_compare") ? [{ key: "team_compare" as const, href: `/teams/${meta.teamId}/workstyle` }] : []),
-    ...(meta.views.includes("venture_compare") ? [{ key: "venture_compare" as const, href: `/advisor/teams/${meta.programId}/vorhaben` }] : []),
-    ...(meta.views.includes("setup") ? [{ key: "setup" as const, href: `/advisor/programm/${meta.programId}?tab=setup` }] : []),
-    ...(tools ? [{ key: "tools" as const, href: `/advisor/teams/${meta.programId}/werkzeuge` }] : []),
+  const has = (view: string) => meta.views.includes(view as never);
+  const tools = ["financing", "checkin", "testproject"].some(has);
+  const keys: ProgramTeamTab[] = [
+    "overview",
+    ...(has("team_compare") ? (["team_compare"] as const) : []),
+    ...(has("venture_compare") ? (["venture_compare"] as const) : []),
+    "people",
+    ...(has("setup") ? (["setup"] as const) : []),
+    ...(tools ? (["tools"] as const) : []),
+    "work",
+    "notes",
   ];
   return (
     <>
       <Link href="/advisor/teams" className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">{t("back")}</Link>
       <AdvisorPageHeader eyebrow={meta.orgName} title={meta.teamName ?? "—"} text={t("header.meta", { names: names.filter(Boolean).join(", ") || "—", date })}>
-        <nav aria-label={meta.teamName ?? t("nav")} className="flex flex-wrap gap-2">
-          {tabs.map((tab) => (
+        <nav aria-label={meta.teamName ?? t("nav")} className="flex flex-wrap gap-2" data-team-workspace-nav>
+          {keys.map((key) => (
             <Link
-              key={tab.key}
-              href={tab.href}
-              aria-current={tab.key === active ? "page" : undefined}
-              className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium ${tab.key === active ? "bg-white text-slate-900" : "bg-white/15 text-white hover:bg-white/25"}`}
+              key={key}
+              href={programTeamHref(meta.programId, key)}
+              aria-current={key === active ? "page" : undefined}
+              className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium ${key === active ? "bg-white text-slate-900" : "bg-white/15 text-white hover:bg-white/25"}`}
             >
-              {t(`tabs.${tab.key}`)}
+              {t(`tabs.${key}`)}
             </Link>
           ))}
         </nav>
       </AdvisorPageHeader>
+      {sub ? (
+        <nav aria-label={sub.label} className="mt-4 flex flex-wrap gap-2" data-team-workspace-subnav>
+          {sub.items.map((item) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              aria-current={item.key === sub.active ? "page" : undefined}
+              className={`inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm font-medium ${item.key === sub.active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
     </>
   );
 }

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ProgramTeamHeader } from "@/features/advisor/ProgramTeamHeader";
+import { ProgramTeamHeader, programTeamHref } from "@/features/advisor/ProgramTeamHeader";
+import { ProgramFlowStatus } from "@/features/advisor/ProgramFlowStatus";
+import { getProgramFlowStatus } from "@/features/advisor/programFlowData";
 import { openFor, stepsOf, type PersonStep } from "@/features/advisor/programChecklistModel";
 import { getProgramChecklist, getProgramMeta } from "@/features/advisor/programTeamsData";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
@@ -37,11 +39,13 @@ export default async function ProgramTeamPage({ params }: { params: Promise<{ pr
   const stepLabel = (step: PersonStep) => tViews(`items.${step}.title`);
   const missingNames = Array.from(new Set(steps.flatMap((step) => openFor(checklist, step)))).filter(Boolean);
   const tm = checklist.team;
+  // Programmablauf (20270604120000): Pflichtschritte und "Team erinnern" auch hier, nicht nur in der Teamliste.
+  const flowStatus = checklist.active ? await getProgramFlowStatus(client, programId) : null;
 
   const tools: { key: string; title: string; text: string; href?: string }[] = [];
-  if (tm.teamCompare !== undefined) tools.push({ key: "tc", title: tViews("items.team_compare.title"), text: tm.teamCompare ? t("overview.toolReady") : t("overview.toolTeamCompare"), href: tm.teamCompare ? `/teams/${meta.teamId}/workstyle` : undefined });
+  if (tm.teamCompare !== undefined) tools.push({ key: "tc", title: tViews("items.team_compare.title"), text: tm.teamCompare ? t("overview.toolReady") : t("overview.toolTeamCompare"), href: tm.teamCompare ? programTeamHref(programId, "team_compare") : undefined });
   if (tm.ventureCompare !== undefined) tools.push({ key: "vc", title: tViews("items.venture_compare.title"), text: tm.ventureCompare ? t("overview.toolReady") : t("overview.toolVentureCompare"), href: tm.ventureCompare ? `/advisor/teams/${programId}/vorhaben` : undefined });
-  if (tm.setup !== undefined) tools.push({ key: "su", title: tViews("items.setup.title"), text: tm.setup ? t("overview.toolSetup") : t("overview.toolSetupNot"), href: `/advisor/programm/${programId}?tab=setup` });
+  if (tm.setup !== undefined) tools.push({ key: "su", title: tViews("items.setup.title"), text: tm.setup ? t("overview.toolSetup") : t("overview.toolSetupNot"), href: programTeamHref(programId, "setup") });
   if (tm.financing !== undefined) tools.push({ key: "fi", title: tViews("items.financing.title"), text: tm.financing ? t("overview.toolFinancing") : t("overview.toolFinancingNot"), href: `/advisor/teams/${programId}/werkzeuge#finanzierung` });
   if (tm.testproject !== undefined) tools.push({ key: "tp", title: tViews("items.testproject.title"), text: tm.testproject ? t("overview.toolTestproject") : t("overview.toolTestprojectNot"), href: `/advisor/teams/${programId}/werkzeuge#testprojekt` });
   if (tm.checkinLast !== undefined) tools.push({ key: "ci", title: tViews("items.checkin.title"), text: tm.checkinLast ? t("overview.toolCheckin", { date: fmt(tm.checkinLast) }) : t("overview.toolCheckinNot"), href: `/advisor/teams/${programId}/werkzeuge#checkin` });
@@ -114,6 +118,11 @@ export default async function ProgramTeamPage({ params }: { params: Promise<{ pr
                 </p>
               </div>
               <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-violet-700">{t("overview.forTeam")}</p>
+              {flowStatus ? (
+                <div className="rounded-2xl border border-[#e4e2f0] bg-white p-4">
+                  <ProgramFlowStatus programId={programId} status={flowStatus} locale={locale} back={`/advisor/teams/${programId}`} />
+                </div>
+              ) : null}
               {tools.map((tool) => (
                 <div key={tool.key} className="rounded-2xl border border-[#e4e2f0] bg-white p-4">
                   <p className="text-[15px] font-semibold text-[#0b1f3a]">{tool.title}</p>

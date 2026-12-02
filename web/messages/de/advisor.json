@@ -3129,7 +3129,10 @@
       "team_compare": "Teamvergleich",
       "venture_compare": "Vorhaben-Vergleich",
       "setup": "Founder Setup",
-      "tools": "Finanzierung, Check-in, Testprojekt"
+      "tools": "Werkzeuge",
+      "people": "Personen",
+      "work": "Ziele & Aufgaben",
+      "notes": "Notizen"
     },
     "overview": {
       "perPerson": "Je Person",
@@ -3229,6 +3232,15 @@
         "text": "Der Zugang ist gerade zu, etwa weil sich das Team verändert hat. Er öffnet sich wieder, wenn alle aktuellen Mitglieder zugestimmt haben.",
         "list": "Zurzeit kein Zugang"
       }
+    },
+    "workspace": {
+      "workLabel": "Ziele & Aufgaben",
+      "notesLabel": "Notizen",
+      "stand": "Stand im Programm",
+      "compareFrame": "So liest das Team seinen Bericht. Du siehst dieselbe Seite wie das Team, nur lesend und ohne die Knöpfe, die das Team betreffen. Die Ansprache bleibt deshalb in der Ihr-Form.",
+      "compareTitle": "Zusammenspiel von {team}",
+      "peopleTitle": "Personen",
+      "peopleText": "Erledigt heißt: abgegeben und mit dem Programm geteilt. Ein Klick auf den Namen öffnet alles, was die Person mit dem Programm teilt."
     }
   },
   "programTodo": {

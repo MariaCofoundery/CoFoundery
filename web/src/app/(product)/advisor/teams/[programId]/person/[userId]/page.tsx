@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
+import { ProgramTeamHeader } from "@/features/advisor/ProgramTeamHeader";
 import { getAdvisorPersonView } from "@/features/advisor/personViewData";
 import { getProgramChecklist, getProgramMeta, getProgramPersonBackground, getProgramPersonStrengths, getProgramPersonValues, getProgramPersonVenture } from "@/features/advisor/programTeamsData";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
@@ -76,10 +76,12 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
     <>
       <ProductNavigationOverride activeView="advisor" matchingHref="/advisor/teams" />
       <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <Link href={`/advisor/teams/${programId}`} className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">
+        <ProgramTeamHeader meta={meta} active="people" names={checklist.members.map((m) => m.name)} locale={locale} />
+        <Link href={`/advisor/teams/${programId}/personen`} className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">
           {t("person.back", { team: meta.teamName ?? "" })}
         </Link>
-        <AdvisorPageHeader eyebrow={t("person.eyebrow", { name })} title={t("person.title", { name })} text={t("person.banner", { date })} />
+        <h2 className="text-2xl font-semibold tracking-tight text-[#0b1f3a]">{t("person.title", { name })}</h2>
+        <p className="mt-1 text-sm text-slate-600">{t("person.banner", { date })}</p>
         <p className="mt-3 text-xs text-slate-500">{t("person.source")}</p>
 
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">

@@ -86,7 +86,8 @@ export default async function Page({
       {t("clarifySheet")}
     </Link>
   ) : null;
-  const snapshotForm = !snapshot ? (
+  // Nur fuers Team: die Begleitung liest, haelt aber keinen Stand des Teams fest (Team-Arbeitsplatz, 02.12.2026).
+  const snapshotForm = !snapshot && membership ? (
     <form action={saveProductSnapshot.bind(null, teamId)}>
       <button className="min-h-11 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50">
         {t("snapshot")}

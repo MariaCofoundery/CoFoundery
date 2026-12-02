@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { programTeamHref } from "@/features/advisor/programTeamNav";
+
+/**
+ * Team-Arbeitsplatz der Begleitung (02.12.2026, Konzept https://claude.ai/artifact/KbtFdMsfXgKiEvvTMCskP6): eine Seite je Team, ein Kopf,
+ * feste Reiter; der Teamvergleich bleibt im Rahmen der Begleitung; nur lesen.
+ */
+const code = (path: string) => readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\{\/\*[\s\S]*?\*\/\}/g, " ").replace(/(^|[^:])\/\/.*$/gm, "$1");
+
+test("Alle Reiter fuehren in den Arbeitsplatz, keiner mehr in die Founder-Ansicht", () => {
+  assert.equal(programTeamHref("p", "team_compare"), "/advisor/teams/p/teamvergleich");
+  assert.equal(programTeamHref("p", "setup"), "/advisor/teams/p/setup");
+  assert.equal(programTeamHref("p", "people"), "/advisor/teams/p/personen");
+  for (const tab of ["overview", "team_compare", "venture_compare", "people", "setup", "tools", "work", "notes"] as const) {
+    assert.match(programTeamHref("p", tab), /^\/advisor\//, tab);
+  }
+  const overview = code("src/app/(product)/advisor/teams/[programId]/page.tsx");
+  assert.doesNotMatch(overview, /\/teams\/\$\{meta\.teamId\}\/workstyle/);
+  assert.doesNotMatch(overview, /\/advisor\/programm\/\$\{programId\}\?tab=setup/);
+});
+
+test("Ein Kopf auf allen Teamseiten; die fruehere zweite Seite leitet weiter und traegt denselben Kopf", () => {
+  for (const page of ["page.tsx", "teamvergleich/page.tsx", "personen/page.tsx", "setup/page.tsx", "werkzeuge/page.tsx", "vorhaben/page.tsx", "person/[userId]/page.tsx"]) {
+    assert.match(code(`src/app/(product)/advisor/teams/[programId]/${page}`), /<ProgramTeamHeader /, page);
+  }
+  const old = code("src/app/(product)/advisor/programm/[programId]/page.tsx");
+  assert.match(old, /if \(!tabParam && !query\.extension && !query\.saved && !query\.error\) redirect\(programTeamHref\(programId, "overview"\)\)/);
+  assert.match(old, /if \(tabParam === "setup"\) redirect\(programTeamHref\(programId, "setup"\)\)/);
+  assert.match(old, /<ProgramTeamHeader/);
+});
+
+test("Teamvergleich im Arbeitsplatz: nur lesen, nur mit Bereich, keine Knoepfe des Teams", () => {
+  const page = code("src/app/(product)/advisor/teams/[programId]/teamvergleich/page.tsx");
+  assert.match(page, /!meta\.views\.includes\("team_compare"\)\) notFound\(\)/);
+  assert.match(page, /canDiscuss=\{false\}/);
+  assert.doesNotMatch(page, /saveProductSnapshot|langbericht|klaeren|FeedbackMoment/);
+  // Auf der Founder-Seite haelt nur das Team einen Stand fest.
+  assert.match(code("src/app/(product)/teams/[teamId]/workstyle/page.tsx"), /const snapshotForm = !snapshot && membership \?/);
+});
