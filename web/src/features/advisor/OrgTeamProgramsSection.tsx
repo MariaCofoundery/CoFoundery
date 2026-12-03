@@ -49,6 +49,7 @@ export async function OrgTeamProgramsSection({
   codes,
   codeError,
   codeMail = null,
+  codeNew = null,
   stars = [],
   part = "teams",
   seatsText = null,
@@ -80,6 +81,8 @@ export async function OrgTeamProgramsSection({
   codeError: string | null;
   /** Rueckmeldung nach dem Versand eines Codes per Mail (03.12.2026): sent-N | partial-N | invalid | toomany | failed. */
   codeMail?: string | null;
+  /** Der eben erzeugte Code (Id): wird in der Liste hervorgehoben. */
+  codeNew?: string | null;
 }) {
   const t = await getTranslations("advisor.teamProgram");
   const tFlow = await getTranslations("advisor.programFlow");
@@ -286,27 +289,6 @@ export async function OrgTeamProgramsSection({
           <div className={CARD}>
             <h2 id="org-invite-title" className="scroll-mt-24 text-lg font-semibold text-slate-950">{t("inviteCardTitle")}</h2>
             <p className="mt-1 text-sm leading-6 text-slate-600">{t("inviteCardText")}</p>
-            <form action={createTeamProgramInviteAction} className="mt-4 grid gap-3">
-              <input type="hidden" name="orgId" value={org.id} />
-              {/* Teamlink (02.12.2026): die Bezeichnung ist der Name des einen Teams, das aus dem Link entsteht. */}
-              <label>
-                <span className={LABEL}>{t("inviteLabel")}</span>
-                <input name="label" maxLength={60} className={INPUT} />
-                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("inviteLabelHint")}</span>
-              </label>
-              <label>
-                <span className={LABEL}>{t("inviteEmail")}</span>
-                <input name="email" type="email" maxLength={200} autoComplete="off" className={INPUT} />
-              </label>
-              <label>
-                <span className={LABEL}>{t("codeProgramEnd")}</span>
-                <input type="date" name="programEnd" required min={endBounds.min} max={endBounds.max} defaultValue={endBounds.default} className={INPUT} />
-                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
-              </label>
-              {/* Was das Programm sehen will: genau diese Liste sehen die Teams beim Beitritt und stimmen ihr zu (Accelerator-Programm, 01.12.2026). */}
-              {flows.length > 0 ? <ProgramFlowChooser flows={flows} steps={flowSteps} locale={locale} idPrefix="invite" /> : <ProgramViewsPicker idPrefix="invite-views" />}
-              <SubmitButton label={t("inviteCreate")} pendingLabel="…" className={PRIMARY} />
-            </form>
             {inviteError === "limit" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("inviteLimit")}</p> : null}
             {inviteError === "end" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeEndInvalid")}</p> : null}
             {inviteError === "views" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("viewsEmpty")}</p> : null}
@@ -354,43 +336,36 @@ export async function OrgTeamProgramsSection({
                 </ul>
               </div>
             ) : null}
-          </div>
-
-          <div className={CARD}>
-            <h2 id="org-codes-title" className="scroll-mt-24 text-lg font-semibold text-slate-950">{t("codesTitle")}</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">{t("codesText")}</p>
-            <form action={createTeamProgramCodeAction} className="mt-4 grid gap-3">
+            {/* Neuer Teamlink: eingeklappt, damit die vorhandenen Links zuerst stehen (03.12.2026). */}
+            <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3" open={openInvites.length === 0 || Boolean(inviteError)} data-invite-create>
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-violet-800">{t("inviteNewOpen")}</summary>
+              <form action={createTeamProgramInviteAction} className="mt-3 grid gap-3">
               <input type="hidden" name="orgId" value={org.id} />
+              {/* Teamlink (02.12.2026): die Bezeichnung ist der Name des einen Teams, das aus dem Link entsteht. */}
               <label>
-                <span className={LABEL}>{t("codeLabel")}</span>
-                <input name="label" maxLength={120} className={INPUT} />
+                <span className={LABEL}>{t("inviteLabel")}</span>
+                <input name="label" maxLength={60} className={INPUT} />
+                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("inviteLabelHint")}</span>
               </label>
-              <div className="grid grid-cols-2 gap-3">
-                <label>
-                  <span className={LABEL}>{t("codeMaxUses")}</span>
-                  <input name="maxUses" inputMode="numeric" defaultValue="10" className={INPUT} />
-                </label>
-                <label>
-                  <span className={LABEL}>{t("codeValidDays")}</span>
-                  <input name="validDays" inputMode="numeric" defaultValue="90" className={INPUT} />
-                </label>
-              </div>
-              {/* Programmende: Pflichtangabe, mit 12 Monaten vorbelegt. Bis dahin hat das Programm Zugriff auf das, was Teams
-                  freigeben; danach endet er von selbst. */}
+              <label>
+                <span className={LABEL}>{t("inviteEmail")}</span>
+                <input name="email" type="email" maxLength={200} autoComplete="off" className={INPUT} />
+              </label>
               <label>
                 <span className={LABEL}>{t("codeProgramEnd")}</span>
                 <input type="date" name="programEnd" required min={endBounds.min} max={endBounds.max} defaultValue={endBounds.default} className={INPUT} />
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
               </label>
-              {flows.length > 0 ? <ProgramFlowChooser flows={flows} steps={flowSteps} locale={locale} idPrefix="code" /> : <ProgramViewsPicker idPrefix="code-views" />}
-              {/* Gleich per Mail verschicken (03.12.2026): optional, je Adresse eine eigene Mail, nichts wird gespeichert. */}
-              <label data-code-recipients>
-                <span className={LABEL}>{t("codeMailLabel")}</span>
-                <textarea name="recipients" rows={2} maxLength={4000} autoComplete="off" placeholder={t("codeMailPlaceholder")} className={INPUT} />
-                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeMailHint", { max: CODE_MAIL_MAX })}</span>
-              </label>
-              <SubmitButton label={t("codeCreate")} pendingLabel="…" className={PRIMARY} />
+              {/* Was das Programm sehen will: genau diese Liste sehen die Teams beim Beitritt und stimmen ihr zu (Accelerator-Programm, 01.12.2026). */}
+              {flows.length > 0 ? <ProgramFlowChooser flows={flows} steps={flowSteps} locale={locale} idPrefix="invite" /> : <ProgramViewsPicker idPrefix="invite-views" />}
+              <SubmitButton label={t("inviteCreate")} pendingLabel="…" className={PRIMARY} />
             </form>
+            </details>
+          </div>
+
+          <div className={CARD}>
+            <h2 id="org-codes-title" className="scroll-mt-24 text-lg font-semibold text-slate-950">{t("codesTitle")}</h2>
+            <p className="mt-1 text-sm leading-6 text-slate-600">{t("codesText")}</p>
             {codeError === "limit" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeLimit")}</p> : null}
             {codeError === "end" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeEndInvalid")}</p> : null}
             {codeError === "views" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("viewsEmpty")}</p> : null}
@@ -404,12 +379,15 @@ export async function OrgTeamProgramsSection({
               </p>
             ) : null}
             {codes.length > 0 ? (
-              <ul className="mt-5 divide-y divide-slate-100 border-t border-slate-100">
+              <div className="mt-4" data-codes-overview>
+                <h3 className="text-sm font-semibold text-slate-900">{t("codesYours", { count: codes.length })}</h3>
+                <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100" aria-labelledby="org-codes-title">
                 {codes.map((entry) => (
-                  <li key={entry.codeId} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                  <li key={entry.codeId} id={`code-${entry.codeId}`} data-code-new={codeNew === entry.codeId ? "true" : undefined} className={`flex flex-wrap items-center justify-between gap-2 py-2 text-sm ${codeNew === entry.codeId ? "rounded-xl bg-violet-50 px-3 ring-1 ring-violet-200" : ""}`}>
                     <span className="min-w-0">
                       <span className="block font-mono text-base font-semibold tracking-[.18em] text-slate-950">
                         {entry.code.slice(0, 4)}-{entry.code.slice(4)}
+                        {codeNew === entry.codeId ? <span className="ml-2 rounded-full bg-violet-600 px-2 py-[1px] align-middle font-sans text-[11px] font-semibold tracking-normal text-white">{t("codeNewBadge")}</span> : null}
                       </span>
                       <span className="block text-xs text-slate-500">
                         {entry.label ? `${entry.label} · ` : ""}
@@ -453,7 +431,47 @@ export async function OrgTeamProgramsSection({
                   </li>
                 ))}
               </ul>
-            ) : null}
+            
+              </div>
+            ) : (
+              <p className="mt-4 text-sm text-slate-500">{t("codesNone")}</p>
+            )}
+            {/* Neuer Code: eingeklappt, damit die vorhandenen Codes zuerst stehen (03.12.2026). Offen, wenn es noch keinen gibt oder etwas schiefging. */}
+            <details className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3" open={codes.length === 0 || Boolean(codeError)} data-code-create>
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-violet-800">{t("codeNewOpen")}</summary>
+              <form action={createTeamProgramCodeAction} className="mt-3 grid gap-3">
+              <input type="hidden" name="orgId" value={org.id} />
+              <label>
+                <span className={LABEL}>{t("codeLabel")}</span>
+                <input name="label" maxLength={120} className={INPUT} />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label>
+                  <span className={LABEL}>{t("codeMaxUses")}</span>
+                  <input name="maxUses" inputMode="numeric" defaultValue="10" className={INPUT} />
+                </label>
+                <label>
+                  <span className={LABEL}>{t("codeValidDays")}</span>
+                  <input name="validDays" inputMode="numeric" defaultValue="90" className={INPUT} />
+                </label>
+              </div>
+              {/* Programmende: Pflichtangabe, mit 12 Monaten vorbelegt. Bis dahin hat das Programm Zugriff auf das, was Teams
+                  freigeben; danach endet er von selbst. */}
+              <label>
+                <span className={LABEL}>{t("codeProgramEnd")}</span>
+                <input type="date" name="programEnd" required min={endBounds.min} max={endBounds.max} defaultValue={endBounds.default} className={INPUT} />
+                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
+              </label>
+              {flows.length > 0 ? <ProgramFlowChooser flows={flows} steps={flowSteps} locale={locale} idPrefix="code" /> : <ProgramViewsPicker idPrefix="code-views" />}
+              {/* Gleich per Mail verschicken (03.12.2026): optional, je Adresse eine eigene Mail, nichts wird gespeichert. */}
+              <label data-code-recipients>
+                <span className={LABEL}>{t("codeMailLabel")}</span>
+                <textarea name="recipients" rows={2} maxLength={4000} autoComplete="off" placeholder={t("codeMailPlaceholder")} className={INPUT} />
+                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeMailHint", { max: CODE_MAIL_MAX })}</span>
+              </label>
+              <SubmitButton label={t("codeCreate")} pendingLabel="…" className={PRIMARY} />
+            </form>
+            </details>
           </div>
         </section>
       ) : null}

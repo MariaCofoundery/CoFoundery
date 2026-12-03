@@ -122,7 +122,7 @@ export async function createTeamProgramInviteAction(formData: FormData) {
       mailed = result.ok ? "&programInviteMail=sent" : "&programInviteMail=failed";
     }
   }
-  redirect(orgEnrollTab(orgId, `&programInvite=${token}${mailed}`));
+  redirect(orgEnrollTab(orgId, `&programInvite=${token}${mailed}#org-invite-title`));
 }
 
 export async function revokeTeamProgramInviteAction(formData: FormData) {
@@ -420,7 +420,10 @@ export async function createTeamProgramCodeAction(formData: FormData) {
   if (error) redirect(orgEnrollTab(orgId, error.code === "53400" ? "&programCodeError=limit" : error.code === "22023" ? (/program_view/.test(error.message ?? "") ? "&programCodeError=views" : "&programCodeError=end") : "&orgError=org_forbidden"));
   // Gleich per Mail verschicken (03.12.2026, optional): der Code ist angelegt, auch wenn der Versand scheitert.
   const recipients = String(formData.get("recipients") ?? "");
-  redirect(orgEnrollTab(orgId, recipients.trim() ? await mailProgramCode(client, orgId, code, recipients) : ""));
+  // Zurueck direkt zu den Codes (Anker), der neue Code ist hervorgehoben (03.12.2026).
+  const mailPart = recipients.trim() ? await mailProgramCode(client, orgId, code, recipients) : "";
+  const fresh = typeof createdCodeId === "string" && UUID_RE.test(createdCodeId) ? `&programCodeNew=${createdCodeId}` : "";
+  redirect(orgEnrollTab(orgId, `${mailPart}${fresh}#org-codes-title`));
 }
 
 /**
@@ -452,7 +455,7 @@ export async function sendTeamProgramCodeAction(formData: FormData) {
   const { data } = await client.rpc("list_team_program_codes", { p_org_id: orgId });
   const entry = ((data ?? []) as { code_id?: string; code?: string; status?: string }[]).find((row) => row.code_id === codeId);
   if (!entry?.code || entry.status !== "active") redirect(orgEnrollTab(orgId, "&programCodeMail=failed"));
-  redirect(orgEnrollTab(orgId, await mailProgramCode(client, orgId, entry.code, String(formData.get("recipients") ?? ""))));
+  redirect(orgEnrollTab(orgId, `${await mailProgramCode(client, orgId, entry.code, String(formData.get("recipients") ?? ""))}&programCodeNew=${codeId}#org-codes-title`));
 }
 
 export async function revokeTeamProgramCodeAction(formData: FormData) {

@@ -51,3 +51,18 @@ test("Programmseite: Status oben, zwei deutliche Knoepfe unten, kein kleiner Hak
     assert.match(bundle.aiTip.text, /Programmseite|program page/);
   }
 });
+
+test("Teams aufnehmen: vorhandene Codes und Links zuerst, das Formular eingeklappt, nach dem Erzeugen direkt bei den Codes", () => {
+  const section = code("src/features/advisor/OrgTeamProgramsSection.tsx");
+  // Codes: Liste vor dem Formular, Formular in einem aufklappbaren Bereich.
+  assert.ok(section.indexOf("data-codes-overview") < section.indexOf("data-code-create"), "Codes stehen vor dem Formular");
+  assert.ok(section.indexOf("data-codes-overview") < section.indexOf("<form action={createTeamProgramCodeAction}"));
+  assert.match(section, /open=\{codes\.length === 0 \|\| Boolean\(codeError\)\} data-code-create/);
+  assert.match(section, /data-code-new=\{codeNew === entry\.codeId/);
+  // Teamlinks: ebenso.
+  assert.ok(section.indexOf("openInvites.length > 0 ? (") < section.indexOf("data-invite-create"), "Links stehen vor dem Formular");
+  assert.match(section, /open=\{openInvites\.length === 0 \|\| Boolean\(inviteError\)\} data-invite-create/);
+  const actions = code("src/features/advisor/teamProgramActions.ts");
+  assert.match(actions, /&programCodeNew=\$\{createdCodeId\}`[\s\S]*#org-codes-title/);
+  assert.match(actions, /#org-invite-title`\)\);/);
+});
