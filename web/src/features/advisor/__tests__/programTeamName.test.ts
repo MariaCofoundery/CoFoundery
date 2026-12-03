@@ -46,3 +46,22 @@ test("Texte: Vorschlag statt Teamname, beide Sprachen, Herkunft", () => {
   }
   assert.match(msgs("de").teamProgram.inviteLabel, /vorgeschlagen/);
 });
+
+test("Namensaenderung: die Datenbank merkt die letzte Aenderung, nur Mitglieder sehen die Zeile auf der Teamseite", () => {
+  const sql = readFileSync("../supabase/migrations/20270614120000_team_name_change_note.sql", "utf8").replace(/^\s*--.*$/gm, "");
+  // Nur eine echte Aenderung eines gesetzten Namens durch eine angemeldete Person wird gemerkt; das Konto darf wegfallen.
+  assert.match(sql, /old\.name is not null and auth\.uid\(\) is not null/);
+  assert.match(sql, /name_changed_by uuid references auth\.users \(id\) on delete set null/);
+  assert.doesNotMatch(sql, /security definer/);
+  // Gelesen wird nur auf der Teamseite der Mitglieder (dort stehen die Namen ohnehin), nicht in Listen und nicht im Programm.
+  const data = readFileSync("src/features/teams/founderTeamHomebaseData.ts", "utf8");
+  assert.equal((data.match(/name_previous/g) ?? []).length, 1);
+  assert.doesNotMatch(readFileSync("src/features/advisor/programTeamsData.ts", "utf8"), /name_previous|name_changed/);
+  const overview = readFileSync("src/features/teams/TeamOverview.tsx", "utf8");
+  assert.match(overview, /30 \* 86_400_000/);
+  for (const locale of ["de", "en"]) {
+    const m = JSON.parse(readFileSync(`messages/${locale}/teams.json`, "utf8")).homebase;
+    for (const key of ["nameChanged", "nameRemoved", "nameChangedSomeone"]) assert.ok(m[key], `${locale} ${key}`);
+    assert.match(m.nameChanged, /\{who\}.*\{from\}.*\{to\}/);
+  }
+});

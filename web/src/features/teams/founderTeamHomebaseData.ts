@@ -79,7 +79,7 @@ export async function getFounderTeamHomebase(
   const [teamResult, memberResult] = await Promise.all([
     supabase
       .from("founder_teams")
-      .select("id, name, description, team_context, created_at")
+      .select("id, name, description, name_previous, name_changed_by, name_changed_at, team_context, created_at")
       .eq("id", normalizedTeamId)
       .maybeSingle(),
     supabase

@@ -193,6 +193,9 @@
         "setup": "Agree in the Founder Setup"
       }
     },
+    "nameChanged": "{who} changed the name from “{from}” to “{to}” · {date}",
+    "nameRemoved": "{who} removed the name “{from}” · {date}",
+    "nameChangedSomeone": "Someone from the team",
     "editDetails": "Edit name and description",
     "core": {
       "report": {

@@ -45,6 +45,8 @@ export type FounderTeamHomebase = {
   id: string;
   name: string | null;
   description?: string | null;
+  /** Die letzte Namensaenderung (alter Name, wer, wann) - nur auf der Teamseite, nur fuer Mitglieder. */
+  nameChange?: { previous: string; byUserId: string | null; at: string } | null;
   teamContext: FounderTeamContext;
   members: FounderTeamMemberSummary[];
   alignment: FounderTeamAlignmentEntry[];
@@ -64,6 +66,9 @@ export type FounderTeamRow = {
   id: string;
   name: string | null;
   description?: string | null;
+  name_previous?: string | null;
+  name_changed_by?: string | null;
+  name_changed_at?: string | null;
   team_context: string;
   created_at: string;
 };
@@ -420,6 +425,7 @@ export function buildFounderTeamHomebaseReadModel(params: {
     id: rows.team.id,
     name: normalizeDisplayName(rows.team.name),
     description: rows.team.description?.trim() || null,
+    nameChange: rows.team.name_previous && rows.team.name_changed_at ? { previous: rows.team.name_previous, byUserId: rows.team.name_changed_by ?? null, at: rows.team.name_changed_at } : null,
     teamContext: normalizeTeamContext(rows.team.team_context),
     members: teamMembers.map((member) => ({
       userId: member.user_id,

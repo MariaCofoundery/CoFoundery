@@ -210,6 +210,7 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
         title={title}
         teamName={team.name}
         teamDescription={team.description ?? null}
+        nameChange={team.nameChange ?? null}
         members={team.members.map((member, index) => ({
           userId: member.userId,
           displayName: founderNames[index],

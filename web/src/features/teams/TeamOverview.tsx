@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { TeamDetailsEditor } from "@/features/teams/TeamDetailsEditor";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
 import { ventureHref, type TeamJourneyState } from "@/features/teams/TeamJourneyStatus";
 
@@ -30,6 +30,7 @@ export async function TeamOverview({
   title,
   teamName = null,
   teamDescription = null,
+  nameChange = null,
   members,
   journey,
   canInvite,
@@ -39,12 +40,23 @@ export async function TeamOverview({
   /** Der gesetzte Name (nicht der Ersatzname aus den Mitgliedern). */
   teamName?: string | null;
   teamDescription?: string | null;
+  /** Letzte Namensaenderung (03.12.2026): eine leise Zeile fuer das Team, damit sich niemand wundert. */
+  nameChange?: { previous: string; byUserId: string | null; at: string } | null;
   members: Member[];
   journey: TeamJourneyState;
   canInvite: boolean;
 }) {
   const t = await getTranslations("teams.homebase");
+  const locale = await getLocale();
   const team = encodeURIComponent(teamId);
+  // Nur eine Aenderung der letzten 30 Tage; die Person nur beim Namen, wenn sie noch im Team ist.
+  const changedBy = nameChange?.byUserId ? members.find((member) => member.userId === nameChange.byUserId)?.displayName || null : null;
+  const recent = nameChange ? Date.now() - new Date(nameChange.at).getTime() < 30 * 86_400_000 : false;
+  const changeDate = nameChange ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { day: "numeric", month: "long", timeZone: "Europe/Berlin" }).format(new Date(nameChange.at)) : "";
+  const changeNote =
+    nameChange && recent
+      ? t(teamName ? "nameChanged" : "nameRemoved", { who: changedBy ?? t("nameChangedSomeone"), from: nameChange.previous, to: teamName ?? "", date: changeDate })
+      : null;
   const href: Record<StepKey, string> = {
     work: "/me/profile/workstyle",
     venture: ventureHref(teamId, journey.venture),
@@ -87,6 +99,7 @@ export async function TeamOverview({
               summary={<span className="inline-flex min-h-10 items-center text-sm text-white underline underline-offset-4">{t("editDetails")}</span>}
             />
           </div>
+          {changeNote ? <p className="mt-2 max-w-xl text-[13px] leading-5 text-white opacity-90" data-team-name-change>{changeNote}</p> : null}
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
             <ul className="flex -space-x-2">
               {members.map((member) => (

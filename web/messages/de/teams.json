@@ -193,6 +193,9 @@
         "setup": "Im Founder Setup vereinbaren"
       }
     },
+    "nameChanged": "{who} hat den Namen von „{from}“ in „{to}“ geändert · {date}",
+    "nameRemoved": "{who} hat den Namen „{from}“ zurückgenommen · {date}",
+    "nameChangedSomeone": "Jemand aus dem Team",
     "editDetails": "Name und Beschreibung ändern",
     "core": {
       "report": {
