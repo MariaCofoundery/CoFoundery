@@ -18,6 +18,8 @@ export type StaffProgram = {
   teamName: string | null;
   isContact: boolean;
   memberCount: number;
+  /** Woher das Team kam (Code oder Link der Organisation, 03.12.2026). Nur wer Teams einladen darf sieht das; sonst null. */
+  origin: { kind: "code" | "invite"; label: string | null } | null;
   checklist: ProgramChecklist | null;
 };
 
@@ -25,8 +27,16 @@ export async function listStaffPrograms(client: SupabaseClient): Promise<StaffPr
   const orgs = await getMyAdvisorOrgs(client);
   const perOrg = await Promise.all(
     orgs.map(async (org) => {
-      const { data } = await client.rpc("get_org_team_programs", { p_org_id: org.id });
+      const [{ data }, { data: originData }] = await Promise.all([
+        client.rpc("get_org_team_programs", { p_org_id: org.id }),
+        client.rpc("list_program_origins", { p_org_id: org.id }),
+      ]);
+      const origins = new Map<string, { kind: "code" | "invite"; label: string | null }>();
+      for (const row of (Array.isArray(originData) ? originData : []) as Record<string, unknown>[]) {
+        if (row.kind === "code" || row.kind === "invite") origins.set(String(row.program_id), { kind: row.kind, label: (row.label as string | null) ?? null });
+      }
       return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+        origin: origins.get(row.program_id as string) ?? null,
         programId: row.program_id as string,
         orgId: org.id,
         orgName: org.name,

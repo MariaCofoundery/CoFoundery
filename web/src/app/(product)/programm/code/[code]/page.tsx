@@ -72,6 +72,7 @@ export default async function TeamProgramCodePage({
           <label>
             <span className="block text-sm font-semibold text-slate-900">{t("newTeamName")}</span>
             <input name="teamName" required maxLength={60} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+            <span className="mt-1 block text-xs leading-5 text-slate-600">{t("newTeamNameLater")}</span>
           </label>
           <p className="text-xs leading-6 text-slate-600">{t("newTeamHint")}</p>
           <SubmitButton label={t("newTeamCreate")} pendingLabel="…" style={buttonStyle} className={`${branding ? "" : "brand-cta "}inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold`} />

@@ -67,12 +67,17 @@ export default async function TeamProgramInvitePage({
             <p className="text-sm leading-7 text-slate-700">
               {invite.teamFormed
                 ? t("linkJoin", { team: teamLabel, count: invite.memberCount })
-                : invite.teamName ? t("linkNewTeam", { team: invite.teamName }) : t("linkNewTeamNoName")}
+                : invite.teamName ? t("linkNewTeam", { team: invite.teamName, org: invite.orgName }) : t("linkNewTeamNoName")}
             </p>
-            {!invite.teamFormed && !invite.teamName ? (
+            {!invite.teamFormed ? (
               <label>
                 <span className="block text-sm font-semibold text-slate-900">{t("newTeamName")}</span>
-                <input name="teamName" required maxLength={60} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+                {/* Der Name der Organisation ist nur ein Vorschlag (03.12.2026): vorausgefuellt, aenderbar; leer geht nur mit Vorschlag. */}
+                <input name="teamName" required={!invite.teamName} defaultValue={invite.teamName ?? ""} maxLength={60} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm" />
+                <span className="mt-1 block text-xs leading-5 text-slate-600">
+                  {invite.teamName ? `${t("newTeamNameSuggested", { org: invite.orgName })} ` : ""}
+                  {t("newTeamNameLater")}
+                </span>
               </label>
             ) : null}
             <div data-team-share-consent>

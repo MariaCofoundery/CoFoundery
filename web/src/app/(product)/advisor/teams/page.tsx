@@ -108,6 +108,7 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
                         {t("people", { count: program.memberCount })} · {program.orgName}
                         {program.isContact ? ` · ${t("coach")}` : ""}
                       </p>
+                      {program.origin ? <p className="mt-0.5 text-[13px] text-slate-500">{t(program.origin.label ? (program.origin.kind === "code" ? "originCode" : "originLink") : (program.origin.kind === "code" ? "originCodeNoLabel" : "originLinkNoLabel"), { label: program.origin.label ?? "" })}</p> : null}
                     </div>
                     {program.checklist ? <ProgramTeamChips checklist={program.checklist} locale={locale} optional={(flowStatus.get(program.programId)?.steps ?? []).filter((step) => !step.required).map((step) => step.view)} /> : <span />}
                     {closed ? (
