@@ -22,7 +22,8 @@ select extensions.ok(public.backfill_team_member_shares('backfill-test') >= 2, '
 select extensions.is((select count(*)::int from public.team_shares where team_id='e7001000-0000-4000-8000-000000000001' and owner_user_id='e7000000-0000-4000-8000-000000000001' and revoked_at is null), 1, 'person 1 now shares workstyle and capability');
 select extensions.is((select count(*)::int from public.team_shares where team_id='e7001000-0000-4000-8000-000000000001' and owner_user_id='e7000000-0000-4000-8000-000000000002' and revoked_at is null), 0, 'a deliberate withdrawal stays withdrawn');
 select extensions.is((select count(*)::int from public.team_profile_shares where team_id='e7001000-0000-4000-8000-000000000001'), 2, 'strengths and direction are shared for both');
-select extensions.is((select count(*)::int from public.consent_events where kind='team_invite' and text_version='backfill-test' and (detail->>'backfill')::boolean), 2, 'every change is in the consent log');
+-- Nur die beiden Personen dieses Tests zaehlen: die lokale Datenbank kann weitere Teams haben, die der Nachtrag ebenfalls beruehrt.
+select extensions.is((select count(*)::int from public.consent_events where kind='team_invite' and text_version='backfill-test' and (detail->>'backfill')::boolean and user_id in ('e7000000-0000-4000-8000-000000000001','e7000000-0000-4000-8000-000000000002')), 2, 'every change is in the consent log');
 select extensions.is(public.backfill_team_member_shares('backfill-test') , 0, 'a second run changes nothing');
 
 select * from extensions.finish();

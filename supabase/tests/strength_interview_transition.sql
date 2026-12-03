@@ -131,7 +131,8 @@ select extensions.ok(
 );
 
 select extensions.is(
-  (select count(*)::int from public.person_strengths),
+  -- Nur die Personen dieses Tests: die lokale Datenbank kann echte Staerken anderer Konten enthalten.
+  (select count(*)::int from public.person_strengths where user_id::text like 'c1000000-%'),
   0,
   'neither path writes a strength - only a person confirming does'
 );

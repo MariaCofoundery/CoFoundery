@@ -35,7 +35,8 @@ select extensions.throws_ok($$select public.set_value_team_share('f1100000-0000-
 
 reset role;
 delete from public.founder_team_members where user_id = 'f1100000-0000-4000-8000-000000000001' and team_id = 'f1100000-0000-4000-8000-0000000000b0';
-select extensions.is((select count(*)::int from public.person_value_team_shares), 0, 'leaving the team ends the sharing');
+-- Nur dieser Test: die lokale Datenbank kann echte Freigaben anderer Teams enthalten.
+select extensions.is((select count(*)::int from public.person_value_team_shares where user_id = 'f1100000-0000-4000-8000-000000000001'), 0, 'leaving the team ends the sharing');
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"f1100000-0000-4000-8000-000000000001","role":"authenticated"}';

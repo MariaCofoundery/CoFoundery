@@ -77,10 +77,10 @@ select pg_temp.ok(pg_temp.try(1, $q$select public.add_program_setup_hint('e95000
 select pg_temp.ok((select count(*) from public.in_app_notices where kind = 'program_setup_hint' and recipient_user_id in (pg_temp.p(2), pg_temp.p(3))) = 2, 'C: the team is told');
 select pg_temp.ok(pg_temp.val(2, $q$select (public.get_team_setup_hints('e9500000-0000-4000-8000-0000000000b0', 'decision_rights')->0)->>'author'$q$) = 'Coach Pia', 'C: team sees the hint with author');
 select pg_temp.ok(pg_temp.val(5, $q$select jsonb_array_length(public.get_team_setup_hints('e9500000-0000-4000-8000-0000000000b0'))::text$q$) = '0', 'C: outsiders see no hints');
-select pg_temp.ok(pg_temp.try(3, format($q$select public.reply_program_setup_hint(%L, 'Nehmen wir mit.')$q$, (select id from public.program_setup_hints limit 1))) is null, 'C: team replies');
+select pg_temp.ok(pg_temp.try(3, format($q$select public.reply_program_setup_hint(%L, 'Nehmen wir mit.')$q$, (select id from public.program_setup_hints where program_id = 'e9500000-0000-4000-8000-0000000000c0' limit 1))) is null, 'C: team replies');
 select pg_temp.ok((select count(*) from public.in_app_notices where kind = 'program_setup_hint_reply' and recipient_user_id = pg_temp.p(1)) = 1, 'C: the coach is told');
-select pg_temp.ok(pg_temp.try(5, format($q$select public.reply_program_setup_hint(%L, 'Ich auch')$q$, (select id from public.program_setup_hints limit 1))) like '%forbidden%', 'C: outsiders cannot reply');
-select pg_temp.ok(pg_temp.try(2, format($q$select public.set_program_setup_hint_resolved(%L, true)$q$, (select id from public.program_setup_hints limit 1))) is null, 'C: team marks it done');
+select pg_temp.ok(pg_temp.try(5, format($q$select public.reply_program_setup_hint(%L, 'Ich auch')$q$, (select id from public.program_setup_hints where program_id = 'e9500000-0000-4000-8000-0000000000c0' limit 1))) like '%forbidden%', 'C: outsiders cannot reply');
+select pg_temp.ok(pg_temp.try(2, format($q$select public.set_program_setup_hint_resolved(%L, true)$q$, (select id from public.program_setup_hints where program_id = 'e9500000-0000-4000-8000-0000000000c0' limit 1))) is null, 'C: team marks it done');
 select pg_temp.ok(((pg_temp.board()->'hints'->0)->>'resolved')::boolean and jsonb_array_length((pg_temp.board()->'hints'->0)->'replies') = 1, 'C: the coach sees reply and done');
 
 select extensions.pass('founder setup in the team workspace: status only with current consent of all, hints both ways, outsiders nothing');
