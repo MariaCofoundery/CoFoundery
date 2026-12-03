@@ -770,6 +770,7 @@
           "area": "My program",
           "title": "Teams and plan",
           "text": "{teams, plural, =0 {No team yet} one {One team} other {# teams}} · next date {next}",
+          "textNoEvent": "{teams, plural, =0 {No team yet} one {One team} other {# teams}} · no event planned",
           "none": "Create your program"
         },
         "teamraum": {
@@ -780,7 +781,7 @@
         "follow": {
           "area": "Support",
           "title": "People and teams",
-          "text": "{people} people · {teams} teams · {invites, plural, =0 {no open invitation} one {one open invitation} other {# open invitations}}"
+          "text": "{people, plural, =1 {1 person} other {# people}} · {teams, plural, =1 {1 team} other {# teams}} · {invites, plural, =0 {no open invitation} one {one open invitation} other {# open invitations}}"
         },
         "events": {
           "area": "Events",
@@ -3142,6 +3143,7 @@
       "consentMissing": "{count, plural, =1 {One person has not agreed yet} other {# people have not agreed yet}}",
       "stepOpen": "{step} still missing for {names}",
       "stepsAllDone": "All questions answered",
+      "stepsRequiredDone": "All required steps done",
       "teamCompareReady": "Team comparison ready",
       "teamCompareWaiting": "Team comparison waiting",
       "ventureCompareReady": "Venture comparison ready",
@@ -3157,6 +3159,20 @@
       "more": "{count, plural, =1 {+ 1 more} other {+ # more}}"
     },
     "note": "Without the agreement of everyone on the team you only see who still has to agree. There is no percentage, ranking or overall rating here. Someone listed under “still missing” is a reason to ask.",
+    "views": {"label": "View", "teams": "Teams", "people": "People"},
+    "peopleTitle": "Founders in your programs",
+    "peopleSummary": "{people, plural, =1 {1 person} other {# people}} in {teams, plural, =1 {1 team} other {# teams}}",
+    "peopleWaiting": "{count, plural, =1 {1 not yet agreed} other {# not yet agreed}}",
+    "peopleEmpty": "Nobody in your programs yet.",
+    "peopleColName": "Name",
+    "peopleColTeam": "Team",
+    "peopleColState": "Status",
+    "peopleConsented": "Agreed",
+    "peopleNotConsented": "Not yet agreed",
+    "peopleNoName": "No name",
+    "peopleHidden": "Person in the team",
+    "peopleOpen": "View →",
+    "peopleNote": "You only see a name once the person has agreed to the program themselves. Before that you only see that someone in the team still needs to agree. You can view a person once everyone in the team has agreed.",
     "back": "← All teams",
     "header": {
       "meta": "{names} · in the program until {date} · read only",

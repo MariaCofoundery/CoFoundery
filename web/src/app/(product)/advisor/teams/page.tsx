@@ -22,8 +22,10 @@ type Filter = (typeof FILTERS)[number];
  * Teams im Programm (Accelerator-Programm, 01.12.2026): die Teams, die ein Programm sehen darf - Leitung alle, zugeordnete Coaches ihre.
  * Pro Team Klartext-Chips, was erledigt und was offen ist; ohne Zustimmung aller bleibt ein Team zu. Nur lesen.
  */
-export default async function AdvisorTeamsPage({ searchParams }: { searchParams?: Promise<{ filter?: string; erinnert?: string }> }) {
-  const { filter: raw, erinnert } = (await searchParams) ?? {};
+export default async function AdvisorTeamsPage({ searchParams }: { searchParams?: Promise<{ filter?: string; erinnert?: string; ansicht?: string }> }) {
+  const { filter: raw, erinnert, ansicht } = (await searchParams) ?? {};
+  // Personen (03.12.2026, Wunsch Maria): alle Founder in den Programmen, die diese Person begleitet, mit ihrem Team.
+  const peopleView = ansicht === "personen";
   const filter: Filter = (FILTERS as readonly string[]).includes(raw ?? "") ? (raw as Filter) : "all";
   const {
     data: { user },
@@ -64,7 +66,15 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
           </section>
         ) : (
           <>
-            <nav aria-label={t("pageTitle")} className="mt-6 flex flex-wrap gap-2">
+            <nav aria-label={t("views.label")} className="mt-6 inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1" data-teams-views>
+              <Link href="/advisor/teams" aria-current={peopleView ? undefined : "page"} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${peopleView ? "text-slate-700 hover:bg-slate-100" : "bg-[#0b1f3a] text-white"}`}>{t("views.teams")}</Link>
+              <Link href="/advisor/teams?ansicht=personen" aria-current={peopleView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${peopleView ? "bg-[#0b1f3a] text-white" : "text-slate-700 hover:bg-slate-100"}`}>{t("views.people")}</Link>
+            </nav>
+            {peopleView ? (
+              <PeopleList programs={programs} t={t} />
+            ) : (
+            <>
+            <nav aria-label={t("pageTitle")} className="mt-4 flex flex-wrap gap-2">
               {FILTERS.map((f) => (
                 <Link
                   key={f}
@@ -99,7 +109,7 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
                         {program.isContact ? ` · ${t("coach")}` : ""}
                       </p>
                     </div>
-                    {program.checklist ? <ProgramTeamChips checklist={program.checklist} locale={locale} /> : <span />}
+                    {program.checklist ? <ProgramTeamChips checklist={program.checklist} locale={locale} optional={(flowStatus.get(program.programId)?.steps ?? []).filter((step) => !step.required).map((step) => step.view)} /> : <span />}
                     {closed ? (
                       <span className="text-sm text-slate-500 sm:max-w-[10rem] sm:text-right">{t(`reasons.${program.checklist?.reason ?? "waiting_consent"}.list`)}</span>
                     ) : (
@@ -115,9 +125,71 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
               })}
             </ul>
             <p className="mt-6 max-w-3xl text-sm leading-6 text-slate-500">{t("note")}</p>
+            </>
+            )}
           </>
         )}
       </main>
     </>
+  );
+}
+
+/**
+ * Alle Founder der begleiteten Programme mit ihrem Team (03.12.2026). Dieselben Daten wie die Teamliste (get_program_team_checklist):
+ * Namen erst nach der eigenen Zustimmung der Person, davor nur "noch nicht zugestimmt". Keine Wertung, keine Reihenfolge nach Fortschritt.
+ */
+function PeopleList({ programs, t }: { programs: Awaited<ReturnType<typeof listStaffPrograms>>; t: Awaited<ReturnType<typeof getTranslations>> }) {
+  const rows = programs.flatMap((program) =>
+    (program.checklist?.members ?? []).map((member, index) => ({ program, member, key: `${program.programId}-${member.personId ?? `offen-${index}`}` })),
+  );
+  const waiting = rows.filter((row) => !row.member.consented).length;
+  const orgs = new Set(programs.map((program) => program.orgId)).size;
+  return (
+    <section aria-labelledby="advisor-people-title" className="mt-5 rounded-3xl border border-[#e4e2f0] bg-white p-5 sm:p-6" data-people-list>
+      <h2 id="advisor-people-title" className="text-lg font-semibold text-[#0b1f3a]">{t("peopleTitle")}</h2>
+      <p className="mt-1 text-sm text-slate-600">
+        {t("peopleSummary", { people: rows.length, teams: programs.length })}
+        {waiting > 0 ? ` · ${t("peopleWaiting", { count: waiting })}` : ""}
+      </p>
+      {rows.length === 0 ? (
+        <p className="mt-4 text-sm text-slate-500">{t("peopleEmpty")}</p>
+      ) : (
+        <table className="mt-4 w-full text-left text-sm">
+          <thead className="border-b border-slate-200 text-xs uppercase tracking-[.08em] text-slate-500">
+            <tr>
+              <th scope="col" className="py-2 pr-3 font-semibold">{t("peopleColName")}</th>
+              <th scope="col" className="py-2 pr-3 font-semibold">{t("peopleColTeam")}</th>
+              <th scope="col" className="py-2 pr-3 font-semibold">{t("peopleColState")}</th>
+              <th scope="col" className="py-2"><span className="sr-only">{t("peopleOpen")}</span></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {rows.map(({ program, member, key }) => {
+              const canOpen = Boolean(program.checklist?.active && member.consented && member.personId);
+              return (
+                <tr key={key} data-person-row={member.consented ? "consented" : "waiting"}>
+                  <td className="py-2.5 pr-3 font-medium text-slate-900">
+                    {member.consented ? member.name || t("peopleNoName") : <span className="font-normal text-slate-500">{t("peopleHidden")}</span>}
+                  </td>
+                  <td className="py-2.5 pr-3 text-slate-700">
+                    {program.checklist?.active ? <Link href={`/advisor/teams/${program.programId}`} className="hover:underline">{program.teamName ?? "—"}</Link> : program.teamName ?? "—"}
+                    {orgs > 1 ? <span className="block text-xs text-slate-500">{program.orgName}</span> : null}
+                  </td>
+                  <td className="py-2.5 pr-3">
+                    <span className={`rounded-full px-2 py-[2px] text-xs font-semibold ${member.consented ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
+                      {member.consented ? t("peopleConsented") : t("peopleNotConsented")}
+                    </span>
+                  </td>
+                  <td className="py-2.5 text-right">
+                    {canOpen ? <Link href={`/advisor/teams/${program.programId}/person/${member.personId}`} className="text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">{t("peopleOpen")}</Link> : null}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      <p className="mt-4 max-w-3xl text-xs leading-5 text-slate-500">{t("peopleNote")}</p>
+    </section>
   );
 }

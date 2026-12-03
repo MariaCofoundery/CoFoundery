@@ -7,7 +7,7 @@ type Chip = { key: string; text: string; tone: "ok" | "open" | "wait" };
  * Die Chips einer Teamzeile: Klartext statt Zahl, "erledigt" in Grün, "offen" grau, "fehlt noch" in Orange. Höchstens vier Stück, damit
  * die Liste ruhig bleibt; der Rest steht auf der Teamseite (Accelerator-Programm, 01.12.2026).
  */
-export async function buildProgramTeamChips(checklist: ProgramChecklist, locale: string): Promise<{ chips: Chip[]; more: number }> {
+export async function buildProgramTeamChips(checklist: ProgramChecklist, locale: string, optional: readonly string[] = []): Promise<{ chips: Chip[]; more: number }> {
   const t = await getTranslations("advisor.programTeams.chips");
   const tViews = await getTranslations("advisor.teamProgram.views");
   const chips: Chip[] = [];
@@ -19,12 +19,13 @@ export async function buildProgramTeamChips(checklist: ProgramChecklist, locale:
     return { chips, more: 0 };
   }
   chips.push({ key: "consent", text: t("consentAll"), tone: "ok" });
-  const open = stepsOf(checklist).filter((step) => openFor(checklist, step).length > 0);
+  // Optionale Schritte des Programmablaufs sind kein "fehlt noch" (03.12.2026); sie stehen auf der Teamseite.
+  const open = stepsOf(checklist).filter((step) => !optional.includes(step) && openFor(checklist, step).length > 0);
   for (const step of open.slice(0, 2)) {
     const names = openFor(checklist, step).filter(Boolean);
     chips.push({ key: `step-${step}`, text: t("stepOpen", { step: tViews(`items.${step as PersonStep}.title`), names: names.length ? names.join(", ") : "…" }), tone: "wait" });
   }
-  if (open.length === 0 && stepsOf(checklist).length > 0) chips.push({ key: "steps", text: t("stepsAllDone"), tone: "ok" });
+  if (open.length === 0 && stepsOf(checklist).length > 0) chips.push({ key: "steps", text: optional.length > 0 ? t("stepsRequiredDone") : t("stepsAllDone"), tone: "ok" });
   const tm = checklist.team;
   const tools: Chip[] = [];
   if (tm.teamCompare !== undefined) tools.push({ key: "tc", text: tm.teamCompare ? t("teamCompareReady") : t("teamCompareWaiting"), tone: tm.teamCompare ? "ok" : "open" });
@@ -41,8 +42,8 @@ export async function buildProgramTeamChips(checklist: ProgramChecklist, locale:
 const TONE = { ok: "bg-[#e3f3ef] text-[#0b5f57]", open: "bg-[#f1f0f7] text-[#4a4d68]", wait: "bg-[#fdf0e1] text-[#8a4300]" } as const;
 const MARK = { ok: "✓ ", open: "", wait: "" } as const;
 
-export async function ProgramTeamChips({ checklist, locale }: { checklist: ProgramChecklist; locale: string }) {
-  const { chips, more } = await buildProgramTeamChips(checklist, locale);
+export async function ProgramTeamChips({ checklist, locale, optional = [] }: { checklist: ProgramChecklist; locale: string; optional?: readonly string[] }) {
+  const { chips, more } = await buildProgramTeamChips(checklist, locale, optional);
   const t = await getTranslations("advisor.programTeams.chips");
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Status">

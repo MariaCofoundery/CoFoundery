@@ -62,3 +62,29 @@ test("nur Founder: auch Startseite und Interessen bieten keinen Advisor-Weg an",
   const dashboard = code("src/app/(product)/dashboard/page.tsx");
   assert.equal((dashboard.match(/isFounderOnlyAccount\(supabase, user\.id\)/g) ?? []).length, 2);
 });
+
+test("Personen: alle Founder der begleiteten Programme mit Team, Namen erst nach eigener Zustimmung", () => {
+  const page = code("src/app/(product)/advisor/teams/page.tsx");
+  assert.match(page, /const peopleView = ansicht === "personen";/);
+  assert.match(page, /<PeopleList programs=\{programs\} t=\{t\} \/>/);
+  // Dieselben Daten wie die Teamliste (get_program_team_checklist): kein eigener Lesezugriff an der Zustimmung vorbei.
+  assert.doesNotMatch(page, /\.from\("founder_team_members"\)|\.from\("profiles"\)|person_core/);
+  assert.match(page, /member\.consented \? member\.name \|\| t\("peopleNoName"\) : <span[^>]*>\{t\("peopleHidden"\)\}/);
+  assert.match(page, /const canOpen = Boolean\(program\.checklist\?\.active && member\.consented && member\.personId\)/);
+  for (const locale of ["de", "en"]) {
+    const teams = JSON.parse(readFileSync(`messages/${locale}/advisor.json`, "utf8")).programTeams;
+    assert.ok(teams.views.people && teams.peopleTitle && teams.peopleNote, locale);
+  }
+});
+
+test("Durchsicht 03.12.2026: Auswertung passt in die Seite, optionale Schritte sind kein 'fehlt noch', Daten deutsch, Mehrzahl stimmt", () => {
+  assert.match(code("src/features/advisor/OrgProgramReport.tsx"), /className="grid min-w-0 gap-5 \[&>\*\]:min-w-0"/);
+  const chips = code("src/features/advisor/ProgramTeamChips.tsx");
+  assert.match(chips, /!optional\.includes\(step\) && openFor\(checklist, step\)\.length > 0/);
+  assert.match(code("src/app/(product)/advisor/teams/page.tsx"), /optional=\{\(flowStatus\.get\(program\.programId\)\?\.steps \?\? \[\]\)\.filter\(\(step\) => !step\.required\)/);
+  const dashboard = code("src/app/(product)/advisor/dashboard/page.tsx");
+  assert.doesNotMatch(dashboard, /date: entry\.due as string|date: entry\.dueOn,/);
+  assert.match(dashboard, /tStart\("tiles\.program\.textNoEvent"/);
+  const de = JSON.parse(readFileSync("messages/de/advisor.json", "utf8")).area.start.tiles;
+  assert.match(de.follow.text, /\{teams, plural, =1 \{1 Team\}/);
+});

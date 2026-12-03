@@ -770,6 +770,7 @@
           "area": "Mein Programm",
           "title": "Teams und Plan",
           "text": "{teams, plural, =0 {Noch kein Team} one {Ein Team} other {# Teams}} · nächster Termin {next}",
+          "textNoEvent": "{teams, plural, =0 {Noch kein Team} one {Ein Team} other {# Teams}} · kein Termin geplant",
           "none": "Programm anlegen"
         },
         "teamraum": {
@@ -780,7 +781,7 @@
         "follow": {
           "area": "Begleitung",
           "title": "Personen und Teams",
-          "text": "{people} Personen · {teams} Teams · {invites, plural, =0 {keine Einladung offen} one {eine Einladung offen} other {# Einladungen offen}}"
+          "text": "{people, plural, =1 {1 Person} other {# Personen}} · {teams, plural, =1 {1 Team} other {# Teams}} · {invites, plural, =0 {keine Einladung offen} one {eine Einladung offen} other {# Einladungen offen}}"
         },
         "events": {
           "area": "Events",
@@ -3142,6 +3143,7 @@
       "consentMissing": "{count, plural, =1 {Zustimmung fehlt noch bei einer Person} other {Zustimmung fehlt noch bei # Personen}}",
       "stepOpen": "{step} fehlt noch bei {names}",
       "stepsAllDone": "Alle Fragen beantwortet",
+      "stepsRequiredDone": "Alle Pflichtschritte erledigt",
       "teamCompareReady": "Teamvergleich bereit",
       "teamCompareWaiting": "Teamvergleich wartet",
       "ventureCompareReady": "Vorhaben-Vergleich bereit",
@@ -3157,6 +3159,20 @@
       "more": "{count, plural, =1 {+ 1 weiteres} other {+ # weitere}}"
     },
     "note": "Ohne Zustimmung aller im Team seht ihr nur, wer noch zustimmen muss. Prozent, Rangfolge oder eine Gesamtbewertung gibt es hier nicht. Steht jemand bei „fehlt noch“, ist das ein Anlass, nachzufragen.",
+    "views": {"label": "Ansicht", "teams": "Teams", "people": "Personen"},
+    "peopleTitle": "Founder in euren Programmen",
+    "peopleSummary": "{people, plural, =1 {1 Person} other {# Personen}} in {teams, plural, =1 {1 Team} other {# Teams}}",
+    "peopleWaiting": "{count, plural, =1 {1 noch ohne Zustimmung} other {# noch ohne Zustimmung}}",
+    "peopleEmpty": "Noch niemand in euren Programmen.",
+    "peopleColName": "Name",
+    "peopleColTeam": "Team",
+    "peopleColState": "Stand",
+    "peopleConsented": "Zugestimmt",
+    "peopleNotConsented": "Noch nicht zugestimmt",
+    "peopleNoName": "Ohne Namen",
+    "peopleHidden": "Person im Team",
+    "peopleOpen": "Ansehen →",
+    "peopleNote": "Namen seht ihr erst, wenn die Person dem Programm selbst zugestimmt hat. Davor steht nur, dass jemand im Team noch zustimmen muss. Ansehen könnt ihr eine Person, sobald alle im Team zugestimmt haben.",
     "back": "← Alle Teams",
     "header": {
       "meta": "{names} · im Programm bis {date} · nur lesen",

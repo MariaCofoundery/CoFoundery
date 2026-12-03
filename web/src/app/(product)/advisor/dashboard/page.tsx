@@ -155,12 +155,14 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
   // Die Zaehler im Wochenband kommen aus der ganzen Liste, nicht aus den vier, die darunter stehen.
   const needPosts = planSoon.filter(({ org, event, hasPosts }) => !(hasPosts || event.audience === "internal" || org.status !== "active"));
   const dayShort = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "Europe/Berlin" });
+  // Faelligkeiten als "16. Dezember" statt "2026-12-16" (Durchsicht 03.12.2026).
+  const dueDay = (iso: string) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "Europe/Berlin" }).format(new Date(`${iso.slice(0, 10)}T12:00:00Z`));
   const tStart = await getTranslations("advisor.area.start");
   const startTiles: StartTile[] = [
     {
       key: "program",
       href: "/advisor/organisation",
-      text: orgs.length === 0 ? tStart("tiles.program.none") : tStart("tiles.program.text", { teams: programTeamCount, next: nextPlan ? dayShort.format(new Date(nextPlan.startsAt)) : "–" }),
+      text: orgs.length === 0 ? tStart("tiles.program.none") : (nextPlan ? tStart("tiles.program.text", { teams: programTeamCount, next: dayShort.format(new Date(nextPlan.startsAt)) }) : tStart("tiles.program.textNoEvent", { teams: programTeamCount })),
     },
     ...(orgs.length > 0 ? [{ key: "teamraum" as const, href: "/advisor/teamraum", text: tStart("tiles.teamraum.text", { tasks: myTasks.length, unread: unreadChats }) }] : []),
     { key: "follow", href: "/advisor/begleitung", text: tStart("tiles.follow.text", { people: people.length, teams: teams.length + programTeamCount, invites: openInviteCount }) },
@@ -192,7 +194,7 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
     })),
     ...programUpdates.map((entry) => ({
       key: `update-${entry.program.programId}`,
-      text: t("start.programUpdate", { team: entry.program.teamName ?? t("kinds.unnamed"), date: entry.due as string, overdue: (entry.due as string) < todayIso ? "yes" : "no" }),
+      text: t("start.programUpdate", { team: entry.program.teamName ?? t("kinds.unnamed"), date: dueDay(entry.due as string), overdue: (entry.due as string) < todayIso ? "yes" : "no" }),
       href: `/advisor/programm/${entry.program.programId}?tab=updates`,
       cta: t("start.view"),
       icon: "cal" as const,
@@ -209,7 +211,7 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
       if (!program) return [];
       return [{
         key: `program-followup-${entry.programId}`,
-        text: t("start.programFollowUp", { team: program.teamName ?? t("kinds.unnamed"), date: entry.dueOn, overdue: entry.dueOn < todayIso ? "yes" : "no" }),
+        text: t("start.programFollowUp", { team: program.teamName ?? t("kinds.unnamed"), date: dueDay(entry.dueOn), overdue: entry.dueOn < todayIso ? "yes" : "no" }),
         href: `/advisor/programm/${entry.programId}?tab=notizen`,
         cta: t("start.open"),
         icon: "flag" as const,
@@ -223,7 +225,7 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
         if (!person) return [];
         return [{
           key: `person-followup-${entry.subjectUserId}`,
-          text: t("start.personFollowUp", { name: person.name ?? t("kinds.unnamed"), date: entry.dueOn, overdue: entry.dueOn < todayIso ? "yes" : "no" }),
+          text: t("start.personFollowUp", { name: person.name ?? t("kinds.unnamed"), date: dueDay(entry.dueOn), overdue: entry.dueOn < todayIso ? "yes" : "no" }),
           href: `/advisor/person/${entry.subjectUserId}#notebook`,
           cta: t("start.open"),
           icon: "flag" as const,
@@ -232,7 +234,7 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
       if (entry.reviewId) {
         return [{
           key: `review-followup-${entry.reviewId}`,
-          text: t("start.reviewFollowUp", { date: entry.dueOn, overdue: entry.dueOn < todayIso ? "yes" : "no" }),
+          text: t("start.reviewFollowUp", { date: dueDay(entry.dueOn), overdue: entry.dueOn < todayIso ? "yes" : "no" }),
           href: `/advisor/review/${entry.reviewId}#notebook`,
           cta: t("start.open"),
           icon: "flag" as const,

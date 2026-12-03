@@ -19,6 +19,7 @@ const berlinDay = (daysBack: number) => {
  * mit Zeitraum und CSV. Welche Teams darin stehen, entscheidet die Datenbank (Inhaber alle, Bezugspersonen
  * die eigenen). Keine Quote, keine Rangfolge.
  */
+/* min-w-0 an Raster und Kindern (03.12.2026): sonst wachsen die Rasterspalten mit den breiten Tabellen mit, und die Seite wird breiter als das Fenster. */
 export async function OrgProgramReport({
   orgId,
   isOwner,
@@ -37,7 +38,7 @@ export async function OrgProgramReport({
   if (guest) {
     const numbers = await getOrgNumbers(await createClient(), orgId);
     return (
-      <section aria-labelledby="report-title" className="grid gap-5">
+      <section aria-labelledby="report-title" className="grid min-w-0 gap-5 [&>*]:min-w-0">
         <div>
           <h2 id="report-title" className="text-xl font-semibold text-slate-950">{t("title")}</h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("guestText")}</p>
@@ -100,7 +101,7 @@ export async function OrgProgramReport({
   const tracked = report.totals.checkIns !== null;
 
   return (
-    <section aria-labelledby="report-title" className="grid gap-5">
+    <section aria-labelledby="report-title" className="grid min-w-0 gap-5 [&>*]:min-w-0">
       <div>
         <h2 id="report-title" className="text-xl font-semibold text-slate-950">{t("title")}</h2>
         <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("text")}</p>
