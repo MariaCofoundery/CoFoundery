@@ -202,3 +202,29 @@ test("Begleitung (03.12.2026): Beschreibungen in der dritten Person, Fragen blei
   assert.match(teamLead(opposite, "de", { short: true, size: 3, audience: "staff" }) ?? "", /^Sechs Themen sollte sich das Team vor dem Gründen genauer anschauen\. Zu dritt kommt das schneller vor: Je größer das Team, desto eher macht es jemand anders\.$/);
   assert.match(teamLead(opposite, "de", { size: 3, audience: "staff" }) ?? "", /wann Entscheidungen noch einmal aufgemacht werden, .*wann ausprobiert und wann erst geklärt wird/);
 });
+
+test("Vorschlaege zum Ausprobieren (03.12.2026): bei Gegensatz ein Vorschlag, bei etwas verschieden ein Hinweis, fuer alle gleich", () => {
+  const opposite = [person("Lena", profile("1", 5)), person("Jonas", profile("2", 1))];
+  for (const a of AREAS) {
+    const f = teamAreaFinding(opposite, a.key);
+    assert.equal(f.kind, "opposite");
+    assert.ok(f.proposal && f.proposal.length > 40, a.key);
+    // Der Vorschlag nimmt keine Partei: keine Namen.
+    assert.doesNotMatch(f.proposal ?? "", /Lena|Jonas/);
+    // Die Begleitung liest denselben Vorschlag.
+    assert.equal(teamAreaFinding(opposite, a.key, "de", "staff").proposal, f.proposal);
+    assert.equal(teamAreaFinding(opposite, a.key, "en").proposal, TEAM_V5_EN[a.key].proposal);
+  }
+  assert.match(TEAM_V5.EVI.proposal, /innerhalb von zwei Tagen, nachdem die Info da ist/);
+  // Etwas verschieden: ein Hinweis, fuer die Begleitung in der dritten Person.
+  const nuance = teamAreaFinding([person("Lena", profile("1", 5)), person("Mia", profile("2", 5, { "EVI-01": 1, "EVI-02": 1 }))], "EVI");
+  assert.equal(nuance.kind, "nuance");
+  assert.equal(nuance.hint, TEAM_V5.EVI.nuanceHint);
+  const staffHint = teamAreaFinding([person("Lena", profile("1", 5)), person("Mia", profile("2", 5, { "EVI-01": 1, "EVI-02": 1 }))], "EVI", "de", "staff").hint ?? "";
+  assert.match(staffHint, /^Hilfreich ist/);
+  assert.doesNotMatch(staffHint, /\b(ihr|euch|euer)\b/);
+  // Aehnlich: weder Vorschlag noch Hinweis (dort gibt es schon den Satz zum blinden Fleck).
+  const similar = teamAreaFinding([person("Lena", profile("1", 5)), person("Mia", profile("2", 5))], "EVI");
+  assert.equal(similar.proposal ?? null, null);
+  assert.equal(similar.hint ?? null, null);
+});

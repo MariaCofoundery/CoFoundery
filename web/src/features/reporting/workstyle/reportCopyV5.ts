@@ -50,6 +50,13 @@ export type TeamCopyV5 = {
   opposite: { summary: string; between: string; example: string; question: string };
   /** Thema fuer die erste Seite ("... solltet ihr euch genauer anschauen: ..."). */
   topic: string;
+  /**
+   * Vorschlag zum Ausprobieren bei Gegensatz (03.12.2026, abgenommen: https://claude.ai/artifact/DUx9pPAtN8dp1bRP7a2LFH): eine Regel mit
+   * Zahl oder Zeitpunkt, fuer alle gleich, ein Startpunkt. Steht auch fuer die Begleitung in der Ihr-Form ("Vorschlag fuers Team").
+   */
+  proposal: string;
+  /** Ein Satz bei "etwas verschieden": worauf man achten kann. */
+  nuanceHint: string;
   /** Kurzes Etikett fuer Aufzaehlungen. */
   label: string;
 };
@@ -251,6 +258,8 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "wann ihr eine Entscheidung noch einmal aufmacht",
     label: "Entscheidungen",
+    proposal: "Eine gefallene Entscheidung macht ihr nur neu auf, wenn eine neue Zahl, eine Kundenrückmeldung oder ein Angebot sie direkt betrifft. Wer das will, sagt es innerhalb von zwei Tagen, nachdem die Info da ist, und bringt den Grund mit. Bis dahin gilt die Entscheidung.",
+    nuanceHint: "Sagt kurz dazu, ob eine Entscheidung für euch schon steht. Sonst rechnet eine Person mit „fertig“ und die andere noch mit Nachdenken.",
   },
   EXP: {
     similar: {
@@ -271,6 +280,8 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "wie viel Gewicht frühere Erfahrungen bei euch haben",
     label: "Erfahrung",
+    proposal: "Wer mit „Das kenne ich schon“ argumentiert, erzählt in zwei Sätzen, was damals passiert ist und was diesmal anders sein könnte. Seid ihr euch danach nicht einig, macht ihr einen kleinen Test, statt weiter zu diskutieren.",
+    nuanceHint: "Wenn jemand mit früheren Erfahrungen argumentiert, fragt kurz nach, was damals war. So wird aus einem Eindruck etwas, worüber ihr reden könnt.",
   },
   EL: {
     similar: {
@@ -291,6 +302,8 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "wann ihr etwas ausprobiert und wann ihr erst klärt",
     label: "Ausprobieren",
+    proposal: "Vor jedem Versuch schreibt ihr in einem Satz auf, was er zeigen soll und woran ihr seht, ob er geklappt hat. Kostet ein Versuch mehr als zwei Tage oder Geld, sprecht ihr vorher kurz darüber.",
+    nuanceHint: "Klärt vor einem Versuch kurz, was er zeigen soll. Dann können auch die mitgehen, die lieber erst klären.",
   },
   VOICE: {
     similar: {
@@ -311,6 +324,8 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "wie ihr Einwände ansprecht",
     label: "Einwände",
+    proposal: "Vor jeder größeren Entscheidung fragt ihr reihum: „Gibt es noch einen Einwand?“ Spätere Einwände zählen trotzdem, kommen aber erst auf eine Liste fürs nächste Treffen, statt die laufende Arbeit zu stoppen.",
+    nuanceHint: "Fragt vor wichtigen Entscheidungen ausdrücklich nach Einwänden. Wer eher abwartet, sagt sonst manchmal erst später etwas.",
   },
   AMB: {
     similar: {
@@ -331,6 +346,8 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "wie unruhig euch offene Fragen machen",
     label: "offene Fragen",
+    proposal: "Wichtige offene Fragen kommen auf eine gemeinsame Liste, mit Namen, wer sich kümmert, und einem Datum, bis wann ihr sie klärt oder bewusst offen lasst. Einmal die Woche schaut ihr kurz drauf.",
+    nuanceHint: "Haltet wichtige offene Fragen kurz fest. Was eine Person kaum stört, kann eine andere länger beschäftigen.",
   },
   ORG: {
     similar: {
@@ -351,6 +368,8 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "wie ihr mit Plänen und Prioritäten umgeht",
     label: "Pläne und Prioritäten",
+    proposal: "Einmal die Woche legt ihr die drei wichtigsten Dinge fest. Wer davon abweichen will, sagt es vorher, nicht hinterher. Bei einem echten Notfall, etwa einem großen Kunden, darf jede Person sofort umplanen und sagt am selben Tag Bescheid.",
+    nuanceHint: "Sagt Bescheid, wenn ihr umplant. Wer eher Kurs hält, arbeitet sonst noch nach dem alten Plan.",
   },
 };
 
@@ -374,6 +393,8 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "when you reopen a decision",
     label: "decisions",
+    proposal: "You only reopen a decision once it's made if a new number, customer feedback or an offer directly affects it. Whoever wants to reopen it says so within two days of the new information arriving and brings the reason. Until then the decision stands.",
+    nuanceHint: "Say briefly whether a decision already stands for you. Otherwise one person counts on “done” while another is still thinking.",
   },
   EXP: {
     similar: {
@@ -394,6 +415,8 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "how much weight past experience gets",
     label: "experience",
+    proposal: "Whoever argues with “I've seen this before” explains in two sentences what happened back then and what might be different this time. If you still disagree after that, you run a small test instead of arguing further.",
+    nuanceHint: "When someone argues from past experience, ask briefly what happened back then. That turns an impression into something you can talk about.",
   },
   EL: {
     similar: {
@@ -414,6 +437,8 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "when you try things out and when you clarify first",
     label: "trying things out",
+    proposal: "Before every test you write down in one sentence what it should show and how you'll know whether it worked. If a test costs more than two days or money, you talk about it briefly first.",
+    nuanceHint: "Before a test, clarify briefly what it should show. Then those who prefer to clarify first can come along too.",
   },
   VOICE: {
     similar: {
@@ -434,6 +459,8 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "how you raise concerns",
     label: "concerns",
+    proposal: "Before every bigger decision you go round and ask: “Any objections left?” Later objections still count, but they go on a list for the next meeting first instead of stopping the work in progress.",
+    nuanceHint: "Before important decisions, ask explicitly for objections. Whoever tends to wait otherwise sometimes only speaks up later.",
   },
   AMB: {
     similar: {
@@ -454,6 +481,8 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "how uneasy open questions make you",
     label: "open questions",
+    proposal: "Important open questions go on a shared list, with the name of whoever takes care of it and a date by which you settle it or deliberately leave it open. Once a week you take a quick look.",
+    nuanceHint: "Write important open questions down briefly. What hardly bothers one person can occupy another for longer.",
   },
   ORG: {
     similar: {
@@ -474,6 +503,8 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
     },
     topic: "how you handle plans and priorities",
     label: "plans and priorities",
+    proposal: "Once a week you set the three most important things. Whoever wants to deviate says so beforehand, not afterwards. In a real emergency, such as a big customer, anyone may replan right away and lets the others know the same day.",
+    nuanceHint: "Say so when you replan. Whoever tends to hold course otherwise keeps working from the old plan.",
   },
 };
 
@@ -487,6 +518,7 @@ export type TeamCopyV5Staff = {
   nuance?: Partial<TeamCopyV5["nuance"]>;
   example?: string;
   topic: string;
+  nuanceHint: string;
 };
 
 export const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
@@ -502,6 +534,7 @@ export const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
       none: "In einzelnen Situationen antworten sie etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung.",
     },
     topic: "wann Entscheidungen noch einmal aufgemacht werden",
+    nuanceHint: "Hilfreich ist, wenn sie kurz dazusagen, ob eine Entscheidung für sie schon steht. Sonst rechnet eine Person mit „fertig“ und die andere noch mit Nachdenken.",
   },
   EXP: {
     similar: {
@@ -511,6 +544,7 @@ export const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
     },
     nuance: { none: "In einzelnen Situationen gewichten sie Erfahrung etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung." },
     topic: "wie viel Gewicht frühere Erfahrungen haben",
+    nuanceHint: "Es lohnt sich, kurz nachzufragen, was damals war, wenn jemand mit früheren Erfahrungen argumentiert. So wird aus einem Eindruck etwas, worüber sie reden können.",
   },
   EL: {
     similar: {
@@ -521,6 +555,7 @@ export const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
     nuance: { none: "In einzelnen Situationen gehen sie etwas unterschiedlich vor, aber bei niemandem zeigt sich eine klare Richtung." },
     example: "Zum Beispiel [könnte|könnten:R] {R} schon eine Testseite gebaut haben, um die Nachfrage zu prüfen, während {L} noch gar nicht sicher [ist|sind:L], ob das Team überhaupt die richtige Zielgruppe anpeilt. Das könnte sich ergänzen, wenn klar ist, wann das Team redet und wann es testet.",
     topic: "wann ausprobiert und wann erst geklärt wird",
+    nuanceHint: "Sinnvoll ist, vor einem Versuch kurz zu klären, was er zeigen soll. Dann können auch die mitgehen, die lieber erst klären.",
   },
   VOICE: {
     similar: {
@@ -531,6 +566,7 @@ export const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
     nuance: { none: "In einzelnen Situationen gehen sie mit Einwänden etwas unterschiedlich um, aber bei niemandem zeigt sich eine klare Richtung." },
     example: "Zum Beispiel könnte das Team bei der ersten Einstellung schon fast einig sein, und {L} [hat|haben:L] noch Bedenken, [sagt|sagen:L] aber nichts. Wenn die Bedenken Wochen später doch kommen, kann das für {R} ziemlich überraschend sein.",
     topic: "wie Einwände angesprochen werden",
+    nuanceHint: "Hilfreich ist eine ausdrückliche Frage nach Einwänden vor wichtigen Entscheidungen. Wer eher abwartet, sagt sonst manchmal erst später etwas.",
   },
   AMB: {
     similar: {
@@ -541,6 +577,7 @@ export const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
     nuance: { none: "In einzelnen Situationen empfinden sie Offenes etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung." },
     example: "Zum Beispiel könnte die Finanzierung noch offen sein. {R} geht das kaum aus dem Kopf, für {L} ist es eine offene Frage unter vielen. Das sagt noch nichts darüber, wie sie dann handeln, aber es fühlt sich für sie ziemlich unterschiedlich an.",
     topic: "wie unruhig offene Fragen machen",
+    nuanceHint: "Es lohnt sich, wichtige offene Fragen kurz festzuhalten. Was eine Person kaum stört, kann eine andere länger beschäftigen.",
   },
   ORG: {
     similar: {
@@ -550,6 +587,7 @@ export const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
     },
     nuance: { none: "In einzelnen Situationen gehen sie mit Plänen etwas unterschiedlich um, aber bei niemandem zeigt sich eine klare Richtung." },
     topic: "wie mit Plänen und Prioritäten umgegangen wird",
+    nuanceHint: "Sinnvoll ist, Bescheid zu sagen, wenn jemand umplant. Wer eher Kurs hält, arbeitet sonst noch nach dem alten Plan.",
   },
 };
 
@@ -566,6 +604,7 @@ export const TEAM_V5_STAFF_EN: Record<AreaKey, TeamCopyV5Staff> = {
       none: "They answer a little differently in some situations, but no one shows a clear direction.",
     },
     topic: "when decisions get reopened",
+    nuanceHint: "It helps when they say briefly whether a decision already stands for them. Otherwise one person counts on “done” while another is still thinking.",
   },
   EXP: {
     similar: {
@@ -575,6 +614,7 @@ export const TEAM_V5_STAFF_EN: Record<AreaKey, TeamCopyV5Staff> = {
     },
     nuance: { none: "They weigh experience a little differently in some situations, but no one shows a clear direction." },
     topic: "how much weight past experience gets",
+    nuanceHint: "It's worth asking briefly what happened back then when someone argues from past experience. That turns an impression into something they can talk about.",
   },
   EL: {
     similar: {
@@ -585,6 +625,7 @@ export const TEAM_V5_STAFF_EN: Record<AreaKey, TeamCopyV5Staff> = {
     nuance: { none: "They go about it a little differently in some situations, but no one shows a clear direction." },
     example: "For example, {R} might already have built a test page to check demand while {L} [is|are:L] not even sure the team is aiming at the right audience. This could complement each other once it's clear when the team talks and when it tests.",
     topic: "when things get tried out and when they get clarified first",
+    nuanceHint: "It makes sense to clarify briefly before a test what it should show. Then those who prefer to clarify first can come along too.",
   },
   VOICE: {
     similar: {
@@ -595,6 +636,7 @@ export const TEAM_V5_STAFF_EN: Record<AreaKey, TeamCopyV5Staff> = {
     nuance: { none: "They handle concerns a little differently in some situations, but no one shows a clear direction." },
     example: "For example, the team might almost agree on its first hire while {L} still [has|have:L] doubts but [says|say:L] nothing. If those doubts come up weeks later, that can be quite a surprise for {R}.",
     topic: "how concerns get raised",
+    nuanceHint: "An explicit question about objections before important decisions helps. Whoever tends to wait otherwise sometimes only speaks up later.",
   },
   AMB: {
     similar: {
@@ -605,6 +647,7 @@ export const TEAM_V5_STAFF_EN: Record<AreaKey, TeamCopyV5Staff> = {
     nuance: { none: "They feel a little differently about open situations at times, but no one shows a clear direction." },
     example: "For example, funding might still be open. {R} can hardly stop thinking about it; for {L} it's one open question among many. That says nothing yet about how they act, but it feels quite different to each of them.",
     topic: "how uneasy open questions make them",
+    nuanceHint: "It's worth writing important open questions down briefly. What hardly bothers one person can occupy another for longer.",
   },
   ORG: {
     similar: {
@@ -614,10 +657,14 @@ export const TEAM_V5_STAFF_EN: Record<AreaKey, TeamCopyV5Staff> = {
     },
     nuance: { none: "They handle plans a little differently in some situations, but no one shows a clear direction." },
     topic: "how plans and priorities are handled",
+    nuanceHint: "It makes sense to let the others know when someone replans. Whoever tends to hold course otherwise keeps working from the old plan.",
   },
 };
 
 /** Die Texte eines Bereichs fuer Team oder Begleitung: fuer die Begleitung die dritte Person, wo das Team angesprochen wird. */
+/** Unter jedem Vorschlag zum Ausprobieren. */
+export const TRY_NOTE = { de: "Probiert es ein paar Wochen aus und passt es dann an.", en: "Try it for a few weeks and then adjust it." } as const;
+
 export function teamCopyFor(area: AreaKey, locale: "de" | "en", audience: "team" | "staff"): TeamCopyV5 {
   const base = (locale === "en" ? TEAM_V5_EN : TEAM_V5)[area];
   if (audience === "team") return base;
@@ -628,6 +675,7 @@ export function teamCopyFor(area: AreaKey, locale: "de" | "en", audience: "team"
     nuance: { ...base.nuance, ...staff.nuance },
     opposite: { ...base.opposite, ...(staff.example ? { example: staff.example } : {}) },
     topic: staff.topic,
+    nuanceHint: staff.nuanceHint,
   };
 }
 

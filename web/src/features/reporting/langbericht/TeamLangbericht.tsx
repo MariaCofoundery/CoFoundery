@@ -8,6 +8,7 @@ import { ComponentTable } from "@/features/reporting/langbericht/ComponentTable"
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
 import { distinctNames, firstNames, validProductTeam, type ProductTeam } from "@/features/reporting/workstyle/model";
 import { teamAreaFinding, teamLead } from "@/features/reporting/workstyle/narrative";
+import { TRY_NOTE } from "@/features/reporting/workstyle/reportCopyV5";
 import { workstyleSetupHref } from "@/features/reporting/workstyle/setupHandoff";
 import type { TeamStrengthsPerson } from "@/features/teams/teamStrengthsData";
 import type { TeamValuesReport } from "@/features/values/valuesModel";
@@ -348,6 +349,20 @@ export function TeamLangbericht({
                   <li>{finding.question}</li>
                 </ul>
               </>
+            ) : null}
+            {/* Vorschlag zum Ausprobieren (bei Gegensatz) und Hinweis (bei etwas verschieden), 03.12.2026. */}
+            {finding.proposal ? (
+              <div className="lb-callout" data-proposal>
+                <b>{staff ? r("Vorschlag fürs Team", "Suggestion for the team") : r("Vorschlag zum Ausprobieren", "Something to try")}</b>
+                {finding.proposal}
+                <span style={{ display: "block", marginTop: 6, color: "var(--lb-mut)" }}>{locale === "en" ? TRY_NOTE.en : TRY_NOTE.de}</span>
+              </div>
+            ) : null}
+            {finding.hint ? (
+              <div className="lb-callout" data-nuance-hint>
+                <b>{staff ? r("Worauf das Team achten kann", "What the team can watch for") : r("Worauf ihr achten könnt", "What to watch for")}</b>
+                {finding.hint}
+              </div>
             ) : null}
             {finding.kind !== "insufficient" && !noLinks ? (
               <p className="no-print">

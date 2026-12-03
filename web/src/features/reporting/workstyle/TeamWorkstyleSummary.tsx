@@ -4,6 +4,7 @@ import type { AppLocale } from "@/i18n/config";
 import { reportText } from "./display";
 import type { AreaKey, ProductProfile } from "@/features/reporting/workstyle/model";
 import type { TeamAreaFinding } from "@/features/reporting/workstyle/narrative";
+import { TRY_NOTE } from "@/features/reporting/workstyle/reportCopyV5";
 import { WorkstyleGlance } from "@/features/reporting/workstyle/WorkstyleGlance";
 import "@/features/reporting/workstyle/report.css";
 
@@ -57,6 +58,13 @@ export function TeamWorkstyleSummary({
         area.key,
         <div key={area.key} className="rp-more-body">
           <p>{finding.summary}</p>
+          {/* Etwas verschieden (03.12.2026): ein Satz, worauf man achten kann. */}
+          {finding.hint ? (
+            <p data-nuance-hint>
+              <b>{staff ? reportText(locale, "Worauf das Team achten kann: ", "What the team can watch for: ") : reportText(locale, "Worauf ihr achten könnt: ", "What to watch for: ")}</b>
+              {finding.hint}
+            </p>
+          ) : null}
           {finding.situations.length > 0 && (
             <div className="rp-sit">
               <p className="rp-sit-title">{reportText(locale, "So haben sie in einzelnen Situationen geantwortet", "How they answered in individual situations")}</p>
@@ -152,6 +160,14 @@ export function TeamWorkstyleSummary({
                     <div className="rp-todo">
                       <span className="rp-todo-label">{staff ? reportText(locale, "Frage ans Team", "Question for the team") : reportText(locale, "Legt vor dem Gründen fest", "Agree before you found")}</span>
                       <p>{finding.question}</p>
+                      {/* Vorschlag zum Ausprobieren (03.12.2026): ein Startpunkt, fuer alle gleich; die Begleitung liest ihn als Vorschlag fuers Team. */}
+                      {finding.proposal ? (
+                        <div className="mt-3 rounded-xl bg-white/70 px-3 py-2" data-proposal>
+                          <span className="rp-todo-label">{staff ? reportText(locale, "Vorschlag fürs Team", "Suggestion for the team") : reportText(locale, "Vorschlag zum Ausprobieren", "Something to try")}</span>
+                          <p>{finding.proposal}</p>
+                          <p className="text-xs text-slate-500">{locale === "en" ? TRY_NOTE.en : TRY_NOTE.de}</p>
+                        </div>
+                      ) : null}
                       {setupHref(area.key) && (
                         <Link className="ws-no-print rp-btn" href={setupHref(area.key)!}>
                           {reportText(locale, "Im Founder Setup festhalten", "Record in Founder Setup")}

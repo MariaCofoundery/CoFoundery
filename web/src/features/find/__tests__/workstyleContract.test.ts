@@ -17,7 +17,8 @@ test("handoff only accepts product areas and carries a question, never an agreem
  }
  for(const area of ['DEC','FS','EVI-04','__proto__','<script>'])assert.equal(workstyleSetupHandoff(area),null);
  const page=readFileSync('src/app/(product)/teams/[teamId]/setup/[itemKey]/page.tsx','utf8');
- assert.match(page,/initialBody=\{handoff\?\.question/);
+ // Seit 03.12.2026 der Entwurf aus Frage und Vorschlag zum Ausprobieren (feste Texte, nie Antworten).
+ assert.match(page,/initialBody=\{handoff\?\.draft/);
  assert.match(page,/proposedHandoff\?\.topic === itemKey/);
 });
 test("current profile status reader uses v0.4 and does not copy old answers", () => {
@@ -32,4 +33,11 @@ test("current FIND pages never call a historical score or preference reader", ()
  for(const path of ['src/app/(product)/discovery/page.tsx','src/app/(product)/discovery/[profileId]/page.tsx']) {
   const source=readFileSync(path,'utf8'); assert.doesNotMatch(source,/getCandidateMatch|matchPoints\(|getOwnPreferences/);
  }
+});
+
+test("Entwurf fuers Founder Setup: Frage und Vorschlag aus festen Texten, beide Sprachen", () => {
+  for (const area of ["EVI", "EXP", "EL", "VOICE", "AMB", "ORG"]) {
+    assert.match(workstyleSetupHandoff(area)?.draft ?? "", /\n\nVorschlag aus dem Teamvergleich: .+ Probiert es ein paar Wochen aus und passt es dann an\.$/);
+    assert.match(workstyleSetupHandoff(area, "en")?.draft ?? "", /\n\nSuggestion from the team comparison: /);
+  }
 });

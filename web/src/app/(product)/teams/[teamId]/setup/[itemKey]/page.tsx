@@ -42,7 +42,7 @@ const INPUT = "mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2
 export default async function FounderSetupItemPage({ params, searchParams }: Props) {
   const { teamId, itemKey } = await params;
   const { result, workstyle } = await searchParams;
-  const proposedHandoff = workstyleSetupHandoff(workstyle ?? "");
+  const proposedHandoff = workstyleSetupHandoff(workstyle ?? "", (await getLocale()) === "en" ? "en" : "de");
   const handoff = proposedHandoff?.topic === itemKey ? proposedHandoff : null;
   if (!isFounderSetupItemKey(itemKey)) notFound();
   const catalogItem = getFounderSetupCatalogItem(itemKey);
@@ -335,7 +335,7 @@ export default async function FounderSetupItemPage({ params, searchParams }: Pro
                 ) : (
                   <p className="mt-4 rounded-2xl border border-dashed border-slate-300 px-4 py-4 text-sm text-slate-600">{t("discussion.empty")}</p>
                 )}
-                <div id="discussion" className="mt-4 border-t border-[#e4e2f0] pt-4"><FounderSetupDiscussionComposer key={workstyle ?? "empty"} action={discussionAction} initialBody={handoff?.question ?? ""} /></div>
+                <div id="discussion" className="mt-4 border-t border-[#e4e2f0] pt-4"><FounderSetupDiscussionComposer key={workstyle ?? "empty"} action={discussionAction} initialBody={handoff?.draft ?? ""} /></div>
               </section>
             </div>
 

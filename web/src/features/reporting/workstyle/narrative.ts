@@ -711,6 +711,10 @@ export type TeamAreaFinding = {
   /** Interaktionshypothese (nur bei Gegenpol) oder Beschreibung einer gemeinsamen Richtung. */
   hypothesis: string | null;
   question: string | null;
+  /** Vorschlag zum Ausprobieren (nur bei Gegensatz, seit 03.12.2026) - fuer Team und Begleitung in der Ihr-Form. */
+  proposal?: string | null;
+  /** Worauf man achten kann (nur bei "etwas verschieden"); fuer die Begleitung in der dritten Person. */
+  hint?: string | null;
 };
 
 function isOpposite(bands: string[]) {
@@ -779,6 +783,7 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
       situations,
       hypothesis: fill(copy.opposite.example, { L: lower, R: upper }),
       question: copy.opposite.question,
+      proposal: copy.proposal,
     };
   }
   const common = directions.every((d) => d && d === directions[0]) ? directions[0] : null;
@@ -805,6 +810,7 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
     situations,
     hypothesis: null,
     question: null,
+    hint: copy.nuanceHint,
   };
 }
 
