@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { EcFamily } from "@/features/reporting/emotional/families";
+import type { EcGlanceRow } from "@/features/reporting/emotional/model";
+import { EcGlanceList } from "@/features/reporting/emotional/EcGlance";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import type { AppLocale } from "@/i18n/config";
@@ -51,7 +52,8 @@ export type ProfileCardsProps = {
   background: { place: string | null; industries: string[]; expertise: string[]; resources: PersonResource[] };
   shortProfile: ShortProfile | null;
   /** Fuenfter Ich-Teil (seit 02.12.2026): nur der eigene Stand und die haeufigsten Vorgehensweisen, nie eine Stufe. */
-  emotional: { state: "done" | "started" | "open"; most: EcFamily[] };
+  /** Vorschau (03.12.2026): bis zu vier Saetze aus Unter Druck, Im Konflikt, Stimmung im Team, Feedback - nie Vertrauen oder Erholung. */
+  emotional: { state: "done" | "started" | "open"; glance: EcGlanceRow[] };
   hrefs: { work: string; strengths: string; capability: string; venture: string; direction: string; values: string; background: string; shortProfile: string; emotional: string };
 };
 
@@ -582,7 +584,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
           ) : null}
         </article>
 
-        {/* 9 EMOTIONALE KOMPETENZEN (seit 02.12.2026): nur fuer die Person selbst, Vorgehensweisen in Worten, keine Stufe. */}
+        {/* 9 EMOTIONALE KOMPETENZEN (seit 02.12.2026): nur fuer die Person selbst, in Worten, keine Stufe. Seit 03.12.2026 je Bereich ein Satz statt nur der haeufigsten Vorgehensweise. */}
         <article className="pc-card pc-i pc-s6" id="karte-emotional" aria-labelledby="karte-emotional-titel">
           <div className="pc-in">
             <div className="pc-head">
@@ -594,11 +596,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
             {emotional.state === "done" ? (
               <>
                 <p className="pc-muted">{t("emotional.lead")}</p>
-                {emotional.most.length > 0 ? (
-                  <ul className="pc-detail" style={{ padding: 0 }}>
-                    {emotional.most.map((family) => <li key={family}>{tEc(`families.${family}.name`)}</li>)}
-                  </ul>
-                ) : null}
+                <EcGlanceList t={tEc} rows={emotional.glance} className="pc-ec-glance" />
               </>
             ) : (
               <div className="pc-empty">

@@ -8,7 +8,8 @@ import { EC_FLOW_HREF } from "@/features/instruments/emotional/current";
 import type { EcState } from "@/features/instruments/emotional/data";
 import { EC_MANIFEST, ecItem, type EcLocale, type EcScenarioOption } from "@/features/instruments/emotional/registry";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
-import { EcArc, EcMap, arcDotTop, familyColor } from "@/features/reporting/emotional/EcVisuals";
+import { EcArc, arcDotTop, familyColor } from "@/features/reporting/emotional/EcVisuals";
+import { EcGlanceList } from "@/features/reporting/emotional/EcGlance";
 import { EC_FAMILIES, EC_FAMILY_COLOR, type EcFamily } from "@/features/reporting/emotional/families";
 import { EC_TAKEAWAY_TOPIC, buildEcReport, type EcAreaReport, type EcFrequency, type EcReportModel } from "@/features/reporting/emotional/model";
 
@@ -46,8 +47,16 @@ export async function EcReportView({ state, locale, teamId, sharedWithTeam = fal
       <EcBetaNote badge={tBeta("badge")} text={tBeta("text")} className="ec-no-print mb-4" />
       <p className="ec-eyebrow">{t("eyebrow")}</p>
       <h1 className="ec-title">{t("lead")}</h1>
+      {/* Auf einen Blick (03.12.2026): ein Satz je Bereich aus allen Antworten; die Kurzfassung der Vorgehensweisen steht bei den sieben Wegen. */}
       <div className="ec-head">
-        <p className="ec-summary" data-ec-summary>{summaryText(t, m)}</p>
+        {m.glance.length > 0 ? (
+          <div>
+            <h2 className="ec-glance-title">{t("glance.title")}</h2>
+            <EcGlanceList t={t} rows={m.glance} />
+          </div>
+        ) : (
+          <p className="ec-summary" data-ec-summary>{summaryText(t, m)}</p>
+        )}
         <p className="ec-notice">{t("notice")}</p>
       </div>
     </header>
@@ -60,6 +69,8 @@ export async function EcReportView({ state, locale, teamId, sharedWithTeam = fal
         <div className="ec-arc-wrap">
           <EcArc tops={m.stations.map(s => s.top)} />
           {m.stations.map((s, i) => <span key={s.station} className="ec-arc-dot" style={{ left: `${12.5 + i * 25}%`, top: arcDotTop(i), borderColor: familyColor(s.top) }} aria-hidden="true" />)}
+          {/* Die Nummer unter jedem Punkt verbindet den Bogen mit den Stationen darunter - auch auf dem Handy, wo die Stationen umbrechen. */}
+          {m.stations.map((s, i) => <span key={`n${s.station}`} className="ec-arc-num" style={{ left: `${12.5 + i * 25}%` }} aria-hidden="true">{s.station}</span>)}
           <span className="ec-arc-peak" aria-hidden="true">{t("arc.peak")}</span>
         </div>
         <ol className="ec-stations">
@@ -73,28 +84,28 @@ export async function EcReportView({ state, locale, teamId, sharedWithTeam = fal
         {m.callout && <p className="ec-callout" data-ec-callout={m.callout}>{t(`arc.callouts.${m.callout}`)}</p>}
       </section>
 
-      <section className="ec-block" aria-labelledby="ec-map-title" data-ec-map>
-        <div className="ec-map-grid">
-          <div>
-            <h2 id="ec-map-title">{t("map.title")}</h2>
-            <p>{t("map.explain")}</p>
-            <ul className="ec-legend">
-              <li><i className="ec-lg ec-lg-oft" />{t("map.state.oft")}</li>
-              <li><i className="ec-lg ec-lg-manchmal" />{t("map.state.manchmal")}</li>
-              <li><i className="ec-lg ec-lg-selten" />{t("map.state.selten")}</li>
-            </ul>
-            <p className="ec-muted" data-ec-region={m.region}>{t(`map.region.${m.region}`)}</p>
-          </div>
-          <EcMap states={m.families} names={names} labels={{ own: t("map.axisOwn"), others: t("map.axisOthers"), title: t("map.title") }} />
-          <EcMap compact states={m.families} names={names} labels={{ own: t("map.axisOwn"), others: t("map.axisOthers"), title: t("map.title") }} />
+      {/* Deine sieben Wege (03.12.2026, statt der Landkarte mit zwei Achsen): drei Spalten, die Farben aus dem Bogen. */}
+      <section className="ec-block" aria-labelledby="ec-ways-title" data-ec-ways>
+        <h2 id="ec-ways-title">{t("ways.title")}</h2>
+        <p className="ec-ways-intro" data-ec-summary>{summaryText(t, m)}</p>
+        <div className="ec-ways">
+          {(["oft", "manchmal", "selten"] as const).map(state => {
+            const list = EC_FAMILIES.filter(f => m.families[f] === state);
+            return <div key={state} className="ec-ways-col" data-state={state}>
+              <h3>{t(`map.state.${state}`)}</h3>
+              {list.length === 0 ? <p className="ec-muted">–</p> : <ul>
+                {list.map(f => <li key={f} data-ec-family={f} data-state={state} style={{ borderLeftColor: EC_FAMILY_COLOR[f] }}>
+                  <p className="ec-ways-head"><i className="ec-ways-dot" style={{ background: EC_FAMILY_COLOR[f] }} aria-hidden="true" /><b>{names[f]}</b></p>
+                  {state === "oft" ? <>
+                    <p>{t(`families.${f}.short`)}</p>
+                    <p className="ec-muted"><b>{t("map.strength")}:</b> {t(`families.${f}.strength`)} <b>{t("map.limit")}:</b> {t(`families.${f}.limit`)}</p>
+                  </> : null}
+                </li>)}
+              </ul>}
+            </div>;
+          })}
         </div>
-        <ol className="ec-families">
-          {EC_FAMILIES.map(f => <li key={f} style={{ borderLeftColor: EC_FAMILY_COLOR[f] }} data-ec-family={f} data-state={m.families[f]}>
-            <p className="ec-family-head"><b>{names[f]}</b><span className={`ec-chip ec-chip-${m.families[f]}`}>{t(`map.state.${m.families[f]}`)}</span></p>
-            <p>{t(`families.${f}.short`)}</p>
-            <p className="ec-muted"><b>{t("map.strength")}:</b> {t(`families.${f}.strength`)} <b>{t("map.limit")}:</b> {t(`families.${f}.limit`)}</p>
-          </li>)}
-        </ol>
+        <p className="ec-muted ec-ways-explain">{t("ways.explain")}</p>
       </section>
     </>}
 

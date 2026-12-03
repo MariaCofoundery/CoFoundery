@@ -9,7 +9,7 @@
 .ec-eyebrow { font-size: 13px; color: var(--mut); margin: 0; }
 .ec-title { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; margin: 6px 0 16px; max-width: 32ch; text-wrap: balance; }
 .ec-gap { margin-top: 14px; }
-.ec-head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(18px, 4vw, 44px); align-items: end; }
+.ec-head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(18px, 4vw, 44px); align-items: start; }
 .ec-summary { font: 400 clamp(19px, 2.1vw, 23px)/1.5 var(--font-body, Georgia), Georgia, serif; color: var(--ink); margin: 0; }
 .ec-notice, .ec-note { font-size: 14px; line-height: 1.55; color: var(--ink2); background: var(--paper); border-radius: 14px; padding: 12px 14px; margin: 0; }
 .ec-note { margin-top: 16px; }
@@ -31,6 +31,24 @@
 .ec-stations b { font-size: 16px; margin-top: 4px; }
 .ec-stations span:last-child { font-size: 15.5px; line-height: 1.45; }
 .ec-callout { margin: 18px 0 0; padding: 12px 16px; border-radius: 14px; background: var(--vt); font-size: 16px; line-height: 1.5; }
+/* Auf einen Blick (03.12.2026) */
+.ec-glance-title { font-size: 15px !important; font-weight: 650 !important; color: var(--mut); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px !important; }
+.ec-glance { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ec-glance li { font: 400 clamp(17px, 1.8vw, 19px)/1.5 var(--font-body, Georgia), Georgia, serif; color: var(--ink); padding-left: 14px; border-left: 3px solid var(--vt); }
+.ec-glance li b { font-weight: 700; }
+.ec-glance-private { font: 500 12.5px/1 var(--font-inter, ui-sans-serif), sans-serif; color: var(--mut); white-space: nowrap; }
+/* Deine sieben Wege (statt Landkarte) */
+.ec-ways-intro { font-size: 16px; line-height: 1.55; margin: 4px 0 0; max-width: 72ch; }
+.ec-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.ec-ways-col { background: var(--paper); border-radius: 16px; padding: 14px; }
+.ec-ways-col h3 { font-size: 13px !important; font-weight: 650 !important; color: var(--mut); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px !important; }
+.ec-ways-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ec-ways-col li { background: #fff; border-radius: 12px; border-left: 4px solid; padding: 10px 12px; display: grid; gap: 4px; }
+.ec-ways-col li p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.ec-ways-head { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; font-size: 15px; }
+.ec-ways-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+.ec-ways-explain { margin: 14px 0 0; }
+.ec-arc-num { position: absolute; bottom: -4px; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: var(--mut); }
 /* Landkarte */
 .ec-map-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .ec-map-grid > div { max-width: 72ch; }
@@ -111,7 +129,10 @@
   .ec-share-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ec-areas { columns: 1; }
   .ec-stations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ec-arc-wrap { display: none; }
+  /* Der Bogen bleibt auf jeder Breite (Wunsch Maria, 03.12.2026), auf schmalen Bildschirmen flacher; die Nummern verbinden ihn mit den Stationen. */
+  .ec-arc-wrap { height: 120px; }
+  .ec-arc-peak { font-size: 11.5px; }
+  .ec-ways { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .ec-map-wide { display: none; }

@@ -688,6 +688,213 @@
       "unsTitle": "Gefühle im Team",
       "talkTitle": "Darüber sprechen",
       "submitted": "Abgegeben am {date}"
+    },
+    "glance": {
+      "title": "Auf einen Blick",
+      "private": "nur für dich",
+      "REG": {
+        "high_shown": {
+          "lead": "Unter Druck",
+          "text": "hinterfragst du erst mal deine erste Einschätzung, und man merkt dir an, wie es dir geht."
+        },
+        "high_partly": {
+          "lead": "Unter Druck",
+          "text": "hinterfragst du erst mal deine erste Einschätzung. Manches zeigst du, anderes behältst du für dich."
+        },
+        "high_hidden": {
+          "lead": "Unter Druck",
+          "text": "hinterfragst du erst mal deine erste Einschätzung, lässt dir nach außen aber wenig anmerken."
+        },
+        "mid_shown": {
+          "lead": "Unter Druck",
+          "text": "hinterfragst du deine erste Einschätzung nur manchmal, und man merkt dir an, wie es dir geht."
+        },
+        "mid_partly": {
+          "lead": "Unter Druck",
+          "text": "hinterfragst du deine erste Einschätzung nur manchmal. Manches zeigst du, anderes behältst du für dich."
+        },
+        "mid_hidden": {
+          "lead": "Unter Druck",
+          "text": "hinterfragst du deine erste Einschätzung nur manchmal und lässt dir nach außen wenig anmerken."
+        },
+        "low_shown": {
+          "lead": "Unter Druck",
+          "text": "bleibst du eher bei deiner ersten Einschätzung, und man merkt dir an, wie es dir geht."
+        },
+        "low_partly": {
+          "lead": "Unter Druck",
+          "text": "bleibst du eher bei deiner ersten Einschätzung. Manches zeigst du, anderes behältst du für dich."
+        },
+        "low_hidden": {
+          "lead": "Unter Druck",
+          "text": "bleibst du eher bei deiner ersten Einschätzung und lässt dir nach außen wenig anmerken."
+        }
+      },
+      "KON": {
+        "verstehen": {
+          "lead": "Im Konflikt",
+          "text": "willst du zuerst verstehen, worum es der anderen Seite eigentlich geht."
+        },
+        "ansprechen": {
+          "lead": "Im Konflikt",
+          "text": "sprichst du an, was zwischen euch steht, auch wenn es persönlich wird."
+        },
+        "struktur": {
+          "lead": "Im Konflikt",
+          "text": "suchst du nach klaren Kriterien, einer Regel oder Hilfe von außen."
+        },
+        "abstand": {
+          "lead": "Im Konflikt",
+          "text": "vertagst du lieber, wenn es hitzig wird, statt im Streit weiterzumachen."
+        },
+        "behaupten": {
+          "lead": "Im Konflikt",
+          "text": "vertrittst du deine Position mit Argumenten und Nachdruck."
+        },
+        "ausgleichen": {
+          "lead": "Im Konflikt",
+          "text": "kommst du eher entgegen, als lange dagegenzuhalten."
+        },
+        "laufen": {
+          "lead": "Im Konflikt",
+          "text": "lässt du die Sache lieber ruhen, als sie aufzumachen."
+        },
+        "mixed": {
+          "lead": "Im Konflikt",
+          "text": "gehst du je nach Thema ganz unterschiedlich vor."
+        }
+      },
+      "UNS": {
+        "caught_steady": {
+          "lead": "Wenn das Team unruhig wird,",
+          "text": "überträgt sich das schnell auf dich, und trotzdem bringst du oft Ruhe rein."
+        },
+        "caught_notSteady": {
+          "lead": "Wenn das Team unruhig wird,",
+          "text": "überträgt sich das schnell auf dich, und die anderen aufzufangen fällt dir dann schwerer."
+        },
+        "calm_steady": {
+          "lead": "Wenn das Team unruhig wird,",
+          "text": "bleibst du selbst eher gelassen und bringst Ruhe rein, ohne etwas schönzureden."
+        },
+        "calm_notSteady": {
+          "lead": "Wenn das Team unruhig wird,",
+          "text": "bleibst du selbst eher gelassen. Die anderen aufzufangen, überlässt du aber eher anderen."
+        }
+      },
+      "FB": {
+        "lead": "In den letzten drei Monaten",
+        "text": "hast du {parts}.",
+        "allSame": "hast du {word} gelobt, Unangenehmes angesprochen und nachgefragt, wie du rüberkommst.",
+        "and": "und",
+        "parts": {
+          "praise": "{word} gelobt",
+          "critique": "{word} Unangenehmes angesprochen",
+          "ask": "{word} nachgefragt, wie du rüberkommst"
+        },
+        "words": {
+          "oft": "oft",
+          "manchmal": "ab und zu",
+          "selten": "selten"
+        },
+        "alt": {
+          "oft": "häufig",
+          "manchmal": "gelegentlich",
+          "selten": "eher selten"
+        }
+      },
+      "WAHR": {
+        "verstehen": {
+          "lead": "Wenn bei anderen etwas nicht stimmt,",
+          "text": "fragst du lieber nach, als etwas anzunehmen."
+        },
+        "ansprechen": {
+          "lead": "Wenn dir bei anderen etwas auffällt,",
+          "text": "sprichst du es offen an, auch wenn es unbequem ist."
+        },
+        "struktur": {
+          "lead": "Wenn dir bei anderen etwas auffällt,",
+          "text": "holst du es in eine Runde, in der man darüber reden kann."
+        },
+        "abstand": {
+          "lead": "Wenn jemand angespannt wirkt,",
+          "text": "lässt du ihm erst einmal Raum."
+        },
+        "behaupten": {
+          "lead": "Wenn jemand angespannt wirkt,",
+          "text": "hast du dir schnell ein Bild gemacht und bleibst dabei."
+        },
+        "ausgleichen": {
+          "lead": "Wenn jemand angespannt wirkt,",
+          "text": "stellst du dich auf ihn ein und nimmst Druck raus."
+        },
+        "laufen": {
+          "lead": "Was andere sagen,",
+          "text": "nimmst du eher beim Wort, auch wenn ihre Körpersprache etwas anderes erzählt."
+        },
+        "mixed": {
+          "lead": "Wie es anderen geht,",
+          "text": "nimmst du je nach Situation ganz unterschiedlich wahr."
+        }
+      },
+      "REF": {
+        "selbst": {
+          "lead": "Wenn etwas schiefgeht,",
+          "text": "schaust du zuerst auf deinen eigenen Anteil."
+        },
+        "aussen": {
+          "lead": "Wenn etwas schiefgeht,",
+          "text": "schaust du eher auf die Umstände oder gleich nach vorn als auf deinen eigenen Anteil."
+        },
+        "ausgleichen": {
+          "lead": "Wenn etwas schiefgeht,",
+          "text": "nimmst du schnell alles auf dich, damit das Thema vom Tisch ist."
+        },
+        "mixed": {
+          "lead": "Wenn etwas schiefgeht,",
+          "text": "schaust du mal auf dich, mal auf die Umstände."
+        }
+      },
+      "VER": {
+        "reliable": {
+          "lead": "Bei Zusagen und Fehlern",
+          "text": "sagst du früh Bescheid, sprichst eigene Fehler von dir aus an und hältst dich an Absprachen."
+        },
+        "onRequest": {
+          "lead": "Bei Zusagen und Fehlern",
+          "text": "hältst du dich an Absprachen, sagst aber eher spät Bescheid oder wartest, bis jemand fragt."
+        },
+        "confidential": {
+          "lead": "In den letzten drei Monaten",
+          "text": "hast du etwas weitergegeben, das dir im Vertrauen erzählt wurde."
+        },
+        "decision": {
+          "lead": "In den letzten drei Monaten",
+          "text": "bist du von einer gemeinsamen Entscheidung abgewichen, ohne es vorher zu sagen."
+        },
+        "both": {
+          "lead": "In den letzten drei Monaten",
+          "text": "hast du etwas weitergegeben, das dir im Vertrauen erzählt wurde, und bist von einer gemeinsamen Entscheidung abgewichen, ohne es vorher zu sagen."
+        }
+      },
+      "BEL": {
+        "good": {
+          "lead": "In den letzten vier Wochen",
+          "text": "bist du meist gut zur Ruhe gekommen."
+        },
+        "mixed": {
+          "lead": "In den letzten vier Wochen",
+          "text": "ging das Abschalten mal besser, mal schlechter."
+        },
+        "hard": {
+          "lead": "In den letzten vier Wochen",
+          "text": "bist du schwer zur Ruhe gekommen. Eine Momentaufnahme, keine Diagnose."
+        }
+      }
+    },
+    "ways": {
+      "title": "Deine sieben Wege",
+      "explain": "Gute Gespräche bewegen sich zwischen dem eigenen Anliegen und dem der anderen. Keine Spalte ist die richtige."
     }
   }
 }

@@ -1,7 +1,7 @@
 import { getRequestLocale as getDisplayLocale } from "@/i18n/getLocale";
 import { EC_FLOW_HREF, EC_REPORT_HREF } from "@/features/instruments/emotional/current";
 import { getMyEmotionalCompetence } from "@/features/instruments/emotional/data";
-import { ecOftFamilies } from "@/features/reporting/emotional/model";
+import { ecPreviewGlance } from "@/features/reporting/emotional/model";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -245,7 +245,7 @@ export default async function FounderProfilePage({
   const ecState = await getMyEmotionalCompetence().catch(() => null);
   const emotional = {
     state: ecState?.submitted ? ("done" as const) : ecState?.current ? ("started" as const) : ("open" as const),
-    most: ecState?.submitted ? ecOftFamilies(ecState.submitted.answers) : [],
+    glance: ecState?.submitted ? ecPreviewGlance(ecState.submitted.answers) : [],
   };
 
   /**

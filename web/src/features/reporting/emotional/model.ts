@@ -47,6 +47,22 @@ export const EC_TAKEAWAY_TOPIC: Readonly<Record<EcTakeaway, string>> = Object.fr
   signals: "communication", confidential: "communication", retro: "communication", roles: "roles_responsibilities",
 });
 export type EcCallout = 1 | 2 | 3 | 4 | 5;
+
+/**
+ * „Auf einen Blick“ (Entwurf B mit Maria, 03.12.2026): je Bereich ein Satz aus ALLEN Antworten dort, nicht nur aus den Szenarien.
+ * Der Satz steht in messages unter `report.glance.<area>.<key>` als fetter Anfang (`lead`) und Fortsetzung (`text`); Feedback wird aus
+ * drei Teilen zusammengesetzt. Hat ein Bereich zu wenig Antworten, fehlt seine Zeile - nichts wird aufgefuellt.
+ * Vertrauen und Erholung stehen nur im Bericht der Person selbst, nie in der Vorschau, nie im Team oder Programm.
+ */
+export type EcFreqLevel = "oft" | "manchmal" | "selten";
+export type EcGlanceArea = "REG" | "KON" | "UNS" | "FB" | "WAHR" | "REF" | "VER" | "BEL";
+export type EcGlanceRow =
+  | { area: Exclude<EcGlanceArea, "FB">; key: string }
+  | { area: "FB"; key: "fb"; fb: { praise: EcFreqLevel | null; critique: EcFreqLevel | null; ask: EcFreqLevel | null } };
+/** Reihenfolge im Bericht. */
+export const EC_GLANCE_ORDER: readonly EcGlanceArea[] = ["REG", "KON", "UNS", "FB", "WAHR", "REF", "VER", "BEL"];
+/** Die Vorschau auf der Ich-Seite: hoechstens vier, in dieser Reihenfolge; Vertrauen und Erholung nie. */
+export const EC_PREVIEW_ORDER: readonly EcGlanceArea[] = ["REG", "KON", "UNS", "FB", "WAHR", "REF"];
 export type EcReportModel = {
   enough: boolean;
   summary: { first: EcFamily | null; second: EcFamily | null; avoided: EcFamily | null };
@@ -58,6 +74,7 @@ export type EcReportModel = {
   secondLooks: EcSecondLook[];
   takeaways: EcTakeaway[];
   strain: EcFrequency[] | null;
+  glance: EcGlanceRow[];
 };
 
 const SHARE = 0.4;
@@ -253,7 +270,46 @@ export function buildEcReport(answers: EcStoredAnswer[], strainAnswers: EcStored
       })
     : null;
 
-  return { enough, summary, families, region: region(families), stations, callout, areas, secondLooks: looks.slice(0, 2), takeaways, strain };
+  // Auf einen Blick: je Bereich ein Satz aus allen Antworten.
+  const area = (key: EcAreaReport["area"]) => areas.find(a => a.area === key);
+  const level = (v: number | null): EcFreqLevel | null => (v === null ? null : v >= 4 ? "oft" : v === 3 ? "manchmal" : "selten");
+  const glance: EcGlanceRow[] = [];
+  const reg = area("REG");
+  const regAnswered = ["REG-01", "REG-02", "REG-03", "REG-04"].filter(k => typeof scale(byKey.get(k)) === "number").length;
+  if (reg?.facets && regAnswered >= 3) {
+    const r = { both: "high", one: "mid", none: "low" }[reg.facets.reappraisal];
+    const s = { both: "hidden", one: "partly", none: "shown" }[reg.facets.suppression];
+    glance.push({ area: "REG", key: `${r}_${s}` });
+  }
+  const kon = area("KON");
+  if (kon?.enough && kon.top) glance.push({ area: "KON", key: String(kon.top) });
+  const unsArea = area("UNS");
+  if (unsArea?.enough && unsArea.quad) glance.push({ area: "UNS", key: `${unsArea.quad.caught ? "caught" : "calm"}_${unsArea.quad.steadying ? "steady" : "notSteady"}` });
+  const askValues = [freq("FB-01"), freq("FB-03")].filter((v): v is number => v !== null);
+  const fb = { praise: level(freq("FB-04")), critique: level(freq("FB-02")), ask: level(askValues.length > 0 ? Math.max(...askValues) : null) };
+  if (fb.praise || fb.critique || fb.ask) glance.push({ area: "FB", key: "fb", fb });
+  const wahr = area("WAHR");
+  if (wahr?.enough && wahr.top) glance.push({ area: "WAHR", key: String(wahr.top) });
+  const refPicks = scenarioPicks(byKey, areaItems("REF").filter(i => i.format === "most_least").map(i => i.key));
+  const refArea = area("REF");
+  if (refPicks.length === 2 && refArea?.top) glance.push({ area: "REF", key: String(refArea.top) });
+  // Vertrauen: nur, was angegeben ist - Weitergegebenes und Abweichungen getrennt, nie mit "oder" vermischt.
+  const v1 = freq("VER-01"), v2 = freq("VER-02"), v3 = freq("VER-03"), v4 = freq("VER-04");
+  const conf = (v3 ?? 0) >= 2, dec = (v4 ?? 0) >= 2;
+  const verKey = conf && dec ? "both" : conf ? "confidential" : dec ? "decision" : (v1 ?? 0) >= 4 || (v2 ?? 0) >= 4 ? "reliable" : v1 !== null || v2 !== null ? "onRequest" : null;
+  if (verKey) glance.push({ area: "VER", key: verKey });
+  if (strain && strain.length >= 3) {
+    const good = strain.filter(s => typeof s.value === "number" && s.value >= 4).length;
+    glance.push({ area: "BEL", key: good >= 3 ? "good" : good >= 1 ? "mixed" : "hard" });
+  }
+
+  return { enough, summary, families, region: region(families), stations, callout, areas, secondLooks: looks.slice(0, 2), takeaways, strain, glance };
+}
+
+/** Die Vorschau auf der Ich-Seite (03.12.2026): hoechstens vier Saetze aus verschiedenen Bereichen; Vertrauen und Erholung nie. */
+export function ecPreviewGlance(answers: EcStoredAnswer[]): EcGlanceRow[] {
+  const rows = buildEcReport(answers, null).glance;
+  return EC_PREVIEW_ORDER.flatMap(area => rows.filter(row => row.area === area)).slice(0, 4);
 }
 
 /** Fuer die Karte unter „Das bist du“: die Vorgehensweisen, die jemand oft waehlt (hoechstens drei, nach Anteil). */

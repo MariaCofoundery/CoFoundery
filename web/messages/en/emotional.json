@@ -688,6 +688,213 @@
       "unsTitle": "Feelings in the team",
       "talkTitle": "Talking about it",
       "submitted": "Submitted on {date}"
+    },
+    "glance": {
+      "title": "At a glance",
+      "private": "only for you",
+      "REG": {
+        "high_shown": {
+          "lead": "Under pressure,",
+          "text": "you first question your initial take, and people can tell how you are doing."
+        },
+        "high_partly": {
+          "lead": "Under pressure,",
+          "text": "you first question your initial take. Some things you show, others you keep to yourself."
+        },
+        "high_hidden": {
+          "lead": "Under pressure,",
+          "text": "you first question your initial take, but you let little show on the outside."
+        },
+        "mid_shown": {
+          "lead": "Under pressure,",
+          "text": "you only sometimes question your initial take, and people can tell how you are doing."
+        },
+        "mid_partly": {
+          "lead": "Under pressure,",
+          "text": "you only sometimes question your initial take. Some things you show, others you keep to yourself."
+        },
+        "mid_hidden": {
+          "lead": "Under pressure,",
+          "text": "you only sometimes question your initial take and let little show on the outside."
+        },
+        "low_shown": {
+          "lead": "Under pressure,",
+          "text": "you tend to stick with your first take, and people can tell how you are doing."
+        },
+        "low_partly": {
+          "lead": "Under pressure,",
+          "text": "you tend to stick with your first take. Some things you show, others you keep to yourself."
+        },
+        "low_hidden": {
+          "lead": "Under pressure,",
+          "text": "you tend to stick with your first take and let little show on the outside."
+        }
+      },
+      "KON": {
+        "verstehen": {
+          "lead": "In a conflict,",
+          "text": "you first want to understand what the other side really cares about."
+        },
+        "ansprechen": {
+          "lead": "In a conflict,",
+          "text": "you name what stands between you, even when it gets personal."
+        },
+        "struktur": {
+          "lead": "In a conflict,",
+          "text": "you look for clear criteria, a rule or outside help."
+        },
+        "abstand": {
+          "lead": "In a conflict,",
+          "text": "you would rather postpone when it heats up than keep arguing."
+        },
+        "behaupten": {
+          "lead": "In a conflict,",
+          "text": "you argue your position with reasons and emphasis."
+        },
+        "ausgleichen": {
+          "lead": "In a conflict,",
+          "text": "you tend to meet the other side halfway rather than hold out for long."
+        },
+        "laufen": {
+          "lead": "In a conflict,",
+          "text": "you would rather let it rest than open it up."
+        },
+        "mixed": {
+          "lead": "In a conflict,",
+          "text": "you handle things very differently depending on the topic."
+        }
+      },
+      "UNS": {
+        "caught_steady": {
+          "lead": "When the team gets restless,",
+          "text": "it quickly rubs off on you, and still you often bring calm into it."
+        },
+        "caught_notSteady": {
+          "lead": "When the team gets restless,",
+          "text": "it quickly rubs off on you, and steadying the others is then harder for you."
+        },
+        "calm_steady": {
+          "lead": "When the team gets restless,",
+          "text": "you stay fairly calm yourself and bring calm into it without sugar-coating anything."
+        },
+        "calm_notSteady": {
+          "lead": "When the team gets restless,",
+          "text": "you stay fairly calm yourself. Steadying the others you tend to leave to someone else."
+        }
+      },
+      "FB": {
+        "lead": "Over the last three months",
+        "text": "you have {parts}.",
+        "allSame": "you have {word} praised people, raised uncomfortable things and asked how you come across.",
+        "and": "and",
+        "parts": {
+          "praise": "{word} praised people",
+          "critique": "{word} raised uncomfortable things",
+          "ask": "{word} asked how you come across"
+        },
+        "words": {
+          "oft": "often",
+          "manchmal": "now and then",
+          "selten": "rarely"
+        },
+        "alt": {
+          "oft": "frequently",
+          "manchmal": "occasionally",
+          "selten": "fairly rarely"
+        }
+      },
+      "WAHR": {
+        "verstehen": {
+          "lead": "When something is off with someone,",
+          "text": "you would rather ask than assume."
+        },
+        "ansprechen": {
+          "lead": "When you notice something in others,",
+          "text": "you raise it openly, even when it is uncomfortable."
+        },
+        "struktur": {
+          "lead": "When you notice something in others,",
+          "text": "you bring it into a meeting where it can be talked about."
+        },
+        "abstand": {
+          "lead": "When someone seems tense,",
+          "text": "you give them some room first."
+        },
+        "behaupten": {
+          "lead": "When someone seems tense,",
+          "text": "you form a picture quickly and stick with it."
+        },
+        "ausgleichen": {
+          "lead": "When someone seems tense,",
+          "text": "you adjust to them and take the pressure off."
+        },
+        "laufen": {
+          "lead": "What others say",
+          "text": "you tend to take at face value, even when their body language tells a different story."
+        },
+        "mixed": {
+          "lead": "How others are doing",
+          "text": "you pick up very differently depending on the situation."
+        }
+      },
+      "REF": {
+        "selbst": {
+          "lead": "When something goes wrong,",
+          "text": "you look at your own part first."
+        },
+        "aussen": {
+          "lead": "When something goes wrong,",
+          "text": "you tend to look at the circumstances or straight ahead rather than at your own part."
+        },
+        "ausgleichen": {
+          "lead": "When something goes wrong,",
+          "text": "you quickly take it all on yourself so the matter is off the table."
+        },
+        "mixed": {
+          "lead": "When something goes wrong,",
+          "text": "you sometimes look at yourself, sometimes at the circumstances."
+        }
+      },
+      "VER": {
+        "reliable": {
+          "lead": "With commitments and mistakes,",
+          "text": "you let people know early, raise your own mistakes yourself and stick to agreements."
+        },
+        "onRequest": {
+          "lead": "With commitments and mistakes,",
+          "text": "you stick to agreements but tend to say so late or wait until someone asks."
+        },
+        "confidential": {
+          "lead": "Over the last three months",
+          "text": "you have passed on something that was told to you in confidence."
+        },
+        "decision": {
+          "lead": "Over the last three months",
+          "text": "you have departed from a joint decision without saying so beforehand."
+        },
+        "both": {
+          "lead": "Over the last three months",
+          "text": "you have passed on something told to you in confidence and departed from a joint decision without saying so beforehand."
+        }
+      },
+      "BEL": {
+        "good": {
+          "lead": "Over the last four weeks",
+          "text": "you have mostly been able to wind down."
+        },
+        "mixed": {
+          "lead": "Over the last four weeks",
+          "text": "switching off has gone better at times and worse at others."
+        },
+        "hard": {
+          "lead": "Over the last four weeks",
+          "text": "you have found it hard to wind down. A snapshot, not a diagnosis."
+        }
+      }
+    },
+    "ways": {
+      "title": "Your seven ways",
+      "explain": "Good conversations move between your own concern and that of the others. No column is the right one."
     }
   }
 }
