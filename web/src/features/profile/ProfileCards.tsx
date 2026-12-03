@@ -205,6 +205,8 @@ export async function ProfileCards(props: ProfileCardsProps) {
           ) : null}
           <div className="pc-foot">
             <span className="pc-muted">{t("work.note")}</span>
+            {/* Meine Antworten (03.12.2026): jede Frage im Wortlaut mit der eigenen Antwort, nur mit eigenem Arbeitsprofil. */}
+            {hrefs.work === "/me/profile/workstyle" ? <Link href="/me/profile/workstyle/antworten" data-my-answers>{t("work.answers")}</Link> : null}
             <Link href={hrefs.work}>{t("work.open")}</Link>
           </div>
         </article>

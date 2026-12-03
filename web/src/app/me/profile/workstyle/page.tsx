@@ -83,6 +83,12 @@ export default async function Page({
       {profile ? (
         <>
           <div className="ws-no-print mb-7 flex flex-wrap items-center gap-4">
+            {/* Meine Antworten (03.12.2026): als eigene Seite, gut sichtbar. Nur fuer das aktuelle Profil, nicht fuer einen festgehaltenen Stand. */}
+            {!snapshot ? (
+              <Link className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800" href="/me/profile/workstyle/antworten" data-my-answers>
+                {t("answersLink")}
+              </Link>
+            ) : null}
             <PrintReportButton label={t("print")} />
             <Link className="text-sm underline" href={viewHref(!full)}>
               {full ? t("compactVersion") : t("fullVersion")}
