@@ -5,12 +5,18 @@ import { DEFAULT_ACCENT, DEFAULT_ACCENT_B, GRADIENT_PRESETS, accentStyles, parse
 import { ProgramRichText } from "@/features/advisor/programRichText";
 import { changeTextAlign, type TextAlign } from "@/features/advisor/programTextAlign";
 import { changeTextSize } from "@/features/advisor/programTextSize";
-import { saveProgramPageAction } from "@/features/advisor/teamProgramActions";
+import { saveProgramPageWithStatusAction } from "@/features/advisor/teamProgramActions";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
 export type ProgramPageLabels = {
-  published: string;
-  publishedHint: string;
+  statusDraft: string;
+  statusDraftHint: string;
+  statusPublished: string;
+  statusPublishedHint: string;
+  publishNow: string;
+  saveDraft: string;
+  saveChanges: string;
+  unpublish: string;
   slug: string;
   slugHint: string;
   welcome: string;
@@ -95,7 +101,6 @@ export function ProgramPageEditor({
 }) {
   const suggestion = orgName.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(SLUG_FILTER, "-").replace(/^-+|-+$/g, "").slice(0, 40);
   const [slug, setSlug] = useState(initialSlug ?? suggestion);
-  const [published, setPublished] = useState(initialPublished);
   const [welcome, setWelcome] = useState(initialWelcome ?? "");
   const [logo, setLogo] = useState("");
   const [removeLogo, setRemoveLogo] = useState(false);
@@ -187,18 +192,20 @@ export function ProgramPageEditor({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <form action={saveProgramPageAction} className="grid gap-5 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+      {/* Enter im Formular speichert mit dem bisherigen Status; die Knoepfe unten setzen ihn ausdruecklich (03.12.2026). */}
+      <form action={saveProgramPageWithStatusAction.bind(null, initialPublished)} className="grid gap-5 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
         <input type="hidden" name="orgId" value={orgId} />
         <input type="hidden" name="logo_image_data" value={logo} />
         <input type="hidden" name="removeLogo" value={removeLogo ? "yes" : "no"} />
 
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3 has-[:checked]:border-violet-400 has-[:checked]:bg-violet-50">
-          <input type="checkbox" name="published" value="yes" checked={published} onChange={(event) => setPublished(event.target.checked)} className="mt-1 h-4 w-4 accent-violet-600" />
-          <span>
-            <span className="block text-sm font-semibold text-slate-950">{labels.published}</span>
-            <span className="block text-xs leading-5 text-slate-600">{labels.publishedHint}</span>
-          </span>
-        </label>
+        {/* Status statt Haken (03.12.2026): gut sichtbar oben, die Entscheidung faellt mit den Knoepfen unten. */}
+        <p
+          data-program-page-status={initialPublished ? "published" : "draft"}
+          className={`flex flex-wrap items-baseline gap-x-2 rounded-2xl border px-4 py-3 text-sm ${initialPublished ? "border-emerald-200 bg-emerald-50 text-emerald-950" : "border-amber-200 bg-amber-50 text-amber-950"}`}
+        >
+          <b className="font-semibold">{initialPublished ? labels.statusPublished : labels.statusDraft}</b>
+          <span className="text-[13px] leading-6">{initialPublished ? labels.statusPublishedHint : labels.statusDraftHint}</span>
+        </p>
 
         <label className="block">
           <span className="block text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{labels.slug}</span>
@@ -324,7 +331,21 @@ export function ProgramPageEditor({
           </div>
         </div>
 
-        <SubmitButton label={labels.save} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-6 py-3 text-sm font-semibold" />
+        <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4" data-program-page-actions>
+          <SubmitButton
+            label={initialPublished ? labels.saveChanges : labels.publishNow}
+            pendingLabel="…"
+            formAction={saveProgramPageWithStatusAction.bind(null, true)}
+            className="brand-cta inline-flex min-h-12 items-center rounded-xl px-6 py-3 text-[15px] font-semibold"
+          />
+          <SubmitButton
+            label={initialPublished ? labels.unpublish : labels.saveDraft}
+            pendingLabel="…"
+            formAction={saveProgramPageWithStatusAction.bind(null, false)}
+            formNoValidate
+            className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          />
+        </div>
       </form>
 
       <aside aria-label={labels.previewTitle} className="grid content-start gap-3">
@@ -350,7 +371,7 @@ export function ProgramPageEditor({
             </div>
           </div>
         </div>
-        {!published ? <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">{labels.draftNote}</p> : null}
+        {!initialPublished ? <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">{labels.draftNote}</p> : null}
         <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700">
           <span className="min-w-0 flex-1 break-all font-medium">{url}</span>
           <button

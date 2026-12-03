@@ -6,6 +6,8 @@ import { createHash, randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sendTeamProgramInviteEmail } from "@/lib/email/sendTeamProgramInviteEmail";
+import { sendTeamProgramCodeEmail } from "@/lib/email/sendTeamProgramCodeEmail";
+import { codeMailUrl, parseRecipientList } from "@/features/advisor/programCodeMailModel";
 import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
 import { parseAccent } from "@/features/advisor/programAccent";
 import { decodePhotoData } from "@/features/connect/connectPhotoData";
@@ -415,7 +417,42 @@ export async function createTeamProgramCodeAction(formData: FormData) {
   const chosenFlow = String(formData.get("flowId") ?? "");
   if (!error && createdCodeId && UUID_RE.test(chosenFlow)) await client.rpc("assign_program_flow", { p_kind: "code", p_entry_id: createdCodeId, p_flow_id: chosenFlow });
   revalidatePath("/advisor/organisation");
-  redirect(orgEnrollTab(orgId, error ? (error.code === "53400" ? "&programCodeError=limit" : error.code === "22023" ? (/program_view/.test(error.message ?? "") ? "&programCodeError=views" : "&programCodeError=end") : "&orgError=org_forbidden") : ""));
+  if (error) redirect(orgEnrollTab(orgId, error.code === "53400" ? "&programCodeError=limit" : error.code === "22023" ? (/program_view/.test(error.message ?? "") ? "&programCodeError=views" : "&programCodeError=end") : "&orgError=org_forbidden"));
+  // Gleich per Mail verschicken (03.12.2026, optional): der Code ist angelegt, auch wenn der Versand scheitert.
+  const recipients = String(formData.get("recipients") ?? "");
+  redirect(orgEnrollTab(orgId, recipients.trim() ? await mailProgramCode(client, orgId, code, recipients) : ""));
+}
+
+/**
+ * Den Code an eine oder mehrere Adressen schicken: je Adresse eine eigene Mail, nichts wird gespeichert. Gibt den Zusatz fuer die
+ * Rueckkehr-Adresse zurueck (programCodeMail=sent-3 | invalid | toomany | failed | partial-2).
+ */
+async function mailProgramCode(client: Awaited<ReturnType<typeof createClient>>, orgId: string, code: string, raw: string): Promise<string> {
+  const list = parseRecipientList(raw);
+  if (list.tooMany) return "&programCodeMail=toomany";
+  if (list.invalid.length > 0 || list.emails.length === 0) return "&programCodeMail=invalid";
+  const { data: org } = await client.from("advisor_orgs").select("name, program_slug, program_page_published").eq("id", orgId).maybeSingle();
+  const row = (org ?? {}) as { name?: string; program_slug?: string | null; program_page_published?: boolean };
+  const page = { slug: row.program_slug ?? null, published: row.program_page_published === true };
+  const url = codeMailUrl(getPublicAppOrigin(), code, page);
+  let sent = 0;
+  for (const email of list.emails) {
+    const result = await sendTeamProgramCodeEmail({ recipientEmail: email, orgName: String(row.name ?? ""), code, url, isProgramPage: page.published && !!page.slug });
+    if (result.ok) sent += 1;
+  }
+  if (sent === 0) return "&programCodeMail=failed";
+  return sent === list.emails.length ? `&programCodeMail=sent-${sent}` : `&programCodeMail=partial-${sent}`;
+}
+
+/** Einen bestehenden, aktiven Code nachtraeglich per Mail verschicken. Nur, wer die Codes der Organisation sehen darf. */
+export async function sendTeamProgramCodeAction(formData: FormData) {
+  const orgId = String(formData.get("orgId") ?? "");
+  const client = await requireUser(orgEnrollTab(orgId));
+  const codeId = String(formData.get("codeId") ?? "");
+  const { data } = await client.rpc("list_team_program_codes", { p_org_id: orgId });
+  const entry = ((data ?? []) as { code_id?: string; code?: string; status?: string }[]).find((row) => row.code_id === codeId);
+  if (!entry?.code || entry.status !== "active") redirect(orgEnrollTab(orgId, "&programCodeMail=failed"));
+  redirect(orgEnrollTab(orgId, await mailProgramCode(client, orgId, entry.code, String(formData.get("recipients") ?? ""))));
 }
 
 export async function revokeTeamProgramCodeAction(formData: FormData) {
@@ -468,6 +505,15 @@ export async function createTeamForProgramCodeAction(formData: FormData) {
  * Organisation fuehrt, prueft die Datenbank; das Logo wird erst nach dieser
  * Pruefung hochgeladen.
  */
+/**
+ * Speichern mit festem Status (03.12.2026): "Speichern und veröffentlichen" bzw. "Als Entwurf speichern" statt eines kleinen Hakens.
+ * Der Status ist an die Funktion gebunden (bind), weil der Name/Wert eines formAction-Knopfs verloren gehen kann.
+ */
+export async function saveProgramPageWithStatusAction(publish: boolean, formData: FormData) {
+  formData.set("published", publish ? "yes" : "no");
+  return saveProgramPageAction(formData);
+}
+
 export async function saveProgramPageAction(formData: FormData) {
   const orgId = String(formData.get("orgId") ?? "");
   const client = await requireUser(orgPageTab(orgId));

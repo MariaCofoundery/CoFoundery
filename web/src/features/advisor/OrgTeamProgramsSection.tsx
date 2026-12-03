@@ -1,6 +1,7 @@
 import { ProgramViewsPicker } from "@/features/advisor/ProgramViewsPicker";
 import { ProgramFlowChooser } from "@/features/advisor/ProgramFlowSection";
 import { assignProgramFlowAction } from "@/features/advisor/programFlowActions";
+import { CODE_MAIL_MAX } from "@/features/advisor/programCodeMailModel";
 import type { ProgramFlowSummaryRow } from "@/features/advisor/programFlowData";
 import type { FlowStepSetting } from "@/features/advisor/programFlowModel";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { getPresentationLocale } from "@/i18n/presentationLocale";
 import {
   createTeamProgramCodeAction,
   createTeamProgramInviteAction,
-  revokeTeamProgramCodeAction,
+  revokeTeamProgramCodeAction, sendTeamProgramCodeAction,
   revokeTeamProgramInviteAction,
   setProgramMetaAction,
   removeTeamFromProgramAction,
@@ -47,6 +48,7 @@ export async function OrgTeamProgramsSection({
   inviteError,
   codes,
   codeError,
+  codeMail = null,
   stars = [],
   part = "teams",
   seatsText = null,
@@ -76,6 +78,8 @@ export async function OrgTeamProgramsSection({
   inviteError: string | null;
   codes: TeamProgramCode[];
   codeError: string | null;
+  /** Rueckmeldung nach dem Versand eines Codes per Mail (03.12.2026): sent-N | partial-N | invalid | toomany | failed. */
+  codeMail?: string | null;
 }) {
   const t = await getTranslations("advisor.teamProgram");
   const tFlow = await getTranslations("advisor.programFlow");
@@ -379,11 +383,26 @@ export async function OrgTeamProgramsSection({
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
               </label>
               {flows.length > 0 ? <ProgramFlowChooser flows={flows} steps={flowSteps} locale={locale} idPrefix="code" /> : <ProgramViewsPicker idPrefix="code-views" />}
+              {/* Gleich per Mail verschicken (03.12.2026): optional, je Adresse eine eigene Mail, nichts wird gespeichert. */}
+              <label data-code-recipients>
+                <span className={LABEL}>{t("codeMailLabel")}</span>
+                <textarea name="recipients" rows={2} maxLength={4000} autoComplete="off" placeholder={t("codeMailPlaceholder")} className={INPUT} />
+                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeMailHint", { max: CODE_MAIL_MAX })}</span>
+              </label>
               <SubmitButton label={t("codeCreate")} pendingLabel="…" className={PRIMARY} />
             </form>
             {codeError === "limit" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeLimit")}</p> : null}
             {codeError === "end" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("codeEndInvalid")}</p> : null}
             {codeError === "views" ? <p role="alert" className="mt-3 text-sm text-rose-800">{t("viewsEmpty")}</p> : null}
+            {codeMail ? (
+              <p role="status" data-code-mail-state className={`mt-3 rounded-xl border px-3 py-2 text-sm ${codeMail.startsWith("sent-") ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-950"}`}>
+                {codeMail.startsWith("sent-")
+                  ? t("codeMailSent", { count: Number(codeMail.slice(5)) || 0 })
+                  : codeMail.startsWith("partial-")
+                    ? t("codeMailPartial", { count: Number(codeMail.slice(8)) || 0 })
+                    : codeMail === "invalid" ? t("codeMailInvalid") : codeMail === "toomany" ? t("codeMailTooMany", { max: CODE_MAIL_MAX }) : t("codeMailFailed")}
+              </p>
+            ) : null}
             {codes.length > 0 ? (
               <ul className="mt-5 divide-y divide-slate-100 border-t border-slate-100">
                 {codes.map((entry) => (
@@ -408,6 +427,21 @@ export async function OrgTeamProgramsSection({
                         </select>
                         <SubmitButton label={tFlow("change")} pendingLabel="…" className={QUIET} />
                       </form>
+                    ) : null}
+                    {entry.status === "active" ? (
+                      <details className="w-full" data-code-send>
+                        <summary className="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-violet-800 underline-offset-4 hover:underline">{t("codeMailSend")}</summary>
+                        <form action={sendTeamProgramCodeAction} className="mt-2 grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                          <input type="hidden" name="orgId" value={org.id} />
+                          <input type="hidden" name="codeId" value={entry.codeId} />
+                          <label>
+                            <span className={LABEL}>{t("codeMailLabelLater")}</span>
+                            <textarea name="recipients" rows={2} maxLength={4000} required autoComplete="off" placeholder={t("codeMailPlaceholder")} className={INPUT} />
+                            <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeMailHint", { max: CODE_MAIL_MAX })}</span>
+                          </label>
+                          <SubmitButton label={t("codeMailSendButton")} pendingLabel="…" className={PRIMARY} />
+                        </form>
+                      </details>
                     ) : null}
                     {entry.status === "active" ? (
                       <form action={revokeTeamProgramCodeAction}>

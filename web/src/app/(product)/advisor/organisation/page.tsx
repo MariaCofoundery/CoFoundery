@@ -363,8 +363,14 @@ export default async function AdvisorOrganisationPage({
                 initialAccent={org.programAccent}
                 initialAccentB={org.programAccentB}
                 labels={{
-                  published: tAdvisor("programPage.published"),
-                  publishedHint: tAdvisor("programPage.publishedHint"),
+                  statusDraft: tAdvisor("programPage.statusDraft"),
+                  statusDraftHint: tAdvisor("programPage.statusDraftHint"),
+                  statusPublished: tAdvisor("programPage.statusPublished"),
+                  statusPublishedHint: tAdvisor("programPage.statusPublishedHint"),
+                  publishNow: tAdvisor("programPage.publishNow"),
+                  saveDraft: tAdvisor("programPage.saveDraft"),
+                  saveChanges: tAdvisor("programPage.saveChanges"),
+                  unpublish: tAdvisor("programPage.unpublish"),
                   slug: tAdvisor("programPage.slug"),
                   slugHint: tAdvisor("programPage.slugHint"),
                   welcome: tAdvisor("programPage.welcome"),
@@ -495,7 +501,7 @@ export default async function AdvisorOrganisationPage({
                 <ProgramFlowSection orgId={org.id} flows={flows} selected={selectedFlow} flow={flow} status={flowStatus} error={query.flowError ?? null} />
               </div>
             ) : null}
-            <OrgTeamProgramsSection flows={flows} flowSteps={flowSteps} part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} />
+            <OrgTeamProgramsSection flows={flows} flowSteps={flowSteps} part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} codeMail={/^(sent-\d{1,2}|partial-\d{1,2}|invalid|toomany|failed)$/.test(query.programCodeMail ?? "") ? (query.programCodeMail as string) : null} />
           </>
         ) : null}
       </div>
