@@ -154,7 +154,8 @@ function PeopleList({ programs, t }: { programs: Awaited<ReturnType<typeof listS
       {rows.length === 0 ? (
         <p className="mt-4 text-sm text-slate-500">{t("peopleEmpty")}</p>
       ) : (
-        <table className="mt-4 w-full text-left text-sm">
+        <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[22rem] text-left text-sm">
           <thead className="border-b border-slate-200 text-xs uppercase tracking-[.08em] text-slate-500">
             <tr>
               <th scope="col" className="py-2 pr-3 font-semibold">{t("peopleColName")}</th>
@@ -188,6 +189,7 @@ function PeopleList({ programs, t }: { programs: Awaited<ReturnType<typeof listS
             })}
           </tbody>
         </table>
+        </div>
       )}
       <p className="mt-4 max-w-3xl text-xs leading-5 text-slate-500">{t("peopleNote")}</p>
     </section>

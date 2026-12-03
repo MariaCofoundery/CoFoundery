@@ -88,3 +88,10 @@ test("Durchsicht 03.12.2026: Auswertung passt in die Seite, optionale Schritte s
   const de = JSON.parse(readFileSync("messages/de/advisor.json", "utf8")).area.start.tiles;
   assert.match(de.follow.text, /\{teams, plural, =1 \{1 Team\}/);
 });
+
+test("Coach ohne Recht 'Teams aufnehmen': kein 'Hier nimmst du Teams auf', sondern der Weg zu den eigenen Teams; Personenliste scrollt am Handy", () => {
+  const section = code("src/features/advisor/OrgTeamProgramsSection.tsx");
+  assert.match(section, /part === "enroll" && canTeams \? \(\s*<p[^>]*>\s*\{t\("enrollOtherWay"\)\}/);
+  assert.match(section, /part === "enroll" && !canTeams \? \(\s*<p[^>]*data-enroll-coach>/);
+  assert.match(code("src/app/(product)/advisor/teams/page.tsx"), /<div className="mt-4 overflow-x-auto">\s*<table/);
+});

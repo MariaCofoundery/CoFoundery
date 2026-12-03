@@ -319,10 +319,17 @@ export async function OrgTeamProgramsSection({
       </section>
       ) : null}
 
-      {part === "enroll" ? (
+      {part === "enroll" && canTeams ? (
         <p className="text-sm leading-6 text-slate-600">
           {t("enrollOtherWay")}{" "}
           <Link href="/advisor/einladen" className="font-semibold text-violet-800 underline-offset-4 hover:underline">{t("enrollOtherWayLink")}</Link>
+        </p>
+      ) : null}
+      {/* Ohne das Recht "Teams aufnehmen" (Coach, 03.12.2026): kein "Hier nimmst du Teams auf", sondern wo die eigenen Teams stehen. */}
+      {part === "enroll" && !canTeams ? (
+        <p className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-700" data-enroll-coach>
+          {t("enrollCoach")}{" "}
+          <Link href="/advisor/teams" className="font-semibold text-violet-800 underline-offset-4 hover:underline">{t("enrollCoachLink")}</Link>
         </p>
       ) : null}
 

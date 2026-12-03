@@ -1239,6 +1239,8 @@
     "membersCount": "{count, plural, one {# person} other {# people}}",
     "enrollOtherWay": "Here you enroll teams in your program. To follow a person or a team with a report instead, use “Invite”.",
     "enrollOtherWayLink": "Go to “Invite”",
+    "enrollCoach": "Program codes and team links are created by the organization's leads. You find the teams you support and their founders under “Teams”.",
+    "enrollCoachLink": "To “Teams”",
     "programsEmptyExample": "View example",
     "dashBarsNote": "The bars show how many teams are in each batch and category. They only count, and the order is by name.",
     "dashOutcomesTitle": "Results per batch",

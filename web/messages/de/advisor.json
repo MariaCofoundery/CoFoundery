@@ -1239,6 +1239,8 @@
     "membersCount": "{count, plural, one {# Person} other {# Personen}}",
     "enrollOtherWay": "Hier nimmst du Teams in dein Programm auf. Möchtest du stattdessen eine Person oder ein Team mit Report begleiten, geht das unter „Einladen“.",
     "enrollOtherWayLink": "Zu „Einladen“",
+    "enrollCoach": "Codes und Teamlinks erzeugt die Führung der Organisation. Die Teams, die du begleitest, und ihre Founder findest du unter „Teams“.",
+    "enrollCoachLink": "Zu „Teams“",
     "programsEmptyExample": "Beispiel ansehen",
     "dashBarsNote": "Die Balken zeigen, wie viele Teams je Batch und Kategorie im Programm sind. Sie zählen nur, sortiert wird nach Name.",
     "dashOutcomesTitle": "Ergebnisse je Batch",
