@@ -3247,7 +3247,7 @@
       "notesLabel": "Notes",
       "stand": "Programme status",
       "compareTabs": { "label": "View", "short": "Summary", "long": "Full report" },
-      "compareFrame": "This is how the team reads its report. You see the same page as the team, read-only and without the buttons that concern the team. That is why it addresses the team directly.",
+      "compareFrame": "The descriptions talk about the team; the questions are worded so you can put them to the team directly. You read only, without the buttons that concern the team.",
       "compareTitle": "How {team} works together",
       "peopleTitle": "People",
       "peopleText": "Done means: submitted and shared with the programme. Click a name to open everything the person shares with the programme."

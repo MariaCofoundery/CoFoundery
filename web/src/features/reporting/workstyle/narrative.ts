@@ -1,6 +1,6 @@
 import type { AppLocale } from "@/i18n/config";
 import { COPY_EN, COPY_V5_EN, POLES_EN, SITUATIONS_EN, PREFERENCES_EN, TEAM_EN, EVI_DIRECTION_V3_EN } from "@/features/reporting/workstyle/displayCopyEn";
-import { ICH_V5, ICH_V5_EN, SITUATIONS_V5, SITUATIONS_V5_EN, TEAM_V5, TEAM_V5_EN, fillTeamText } from "@/features/reporting/workstyle/reportCopyV5";
+import { ICH_V5, ICH_V5_EN, SITUATIONS_V5, SITUATIONS_V5_EN, fillTeamText, teamCopyFor } from "@/features/reporting/workstyle/reportCopyV5";
 import { workstyleDisplayOptions } from "@/features/instruments/workstyle/display";
 /**
  * Report-Aussagen fuer workstyle-report/1.0.0 - deterministisch, ohne LLM.
@@ -729,7 +729,10 @@ function isOpposite(bands: string[]) {
  * - nuance: alles dazwischen; ohne Hypothese und ohne Frage.
  * Die Texte nennen die Namen; Verben richten sich nach der Zahl der Namen.
  */
-export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale: AppLocale = "de"): TeamAreaFinding {
+/** Wer liest: das Team (Ihr-Form) oder die Begleitung (dritte Person, Fragen bleiben Ihr-Form) - seit 03.12.2026. */
+export type ReportAudience = "team" | "staff";
+
+export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale: AppLocale = "de", audience: ReportAudience = "team"): TeamAreaFinding {
   // Ein Team vergleicht immer genau eine Fassung (validProductTeam).
   const items = (people.length ? productItemsFor(people[0].profile) : PRODUCT_ITEMS).filter((i) => i.area_key === area);
   // Nur Situationen, die ALLE beantwortet haben. Fehlende Antworten sind keine Mitte.
@@ -737,7 +740,7 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
   const bandsOf = (key: string) => people.map((p) => responseBand(p.profile, key) as string);
   const different = shared.filter((i) => new Set(bandsOf(i.item_key)).size > 1);
   const oppositeItems = different.filter((i) => isOpposite(bandsOf(i.item_key)));
-  const copy = (locale === "en" ? TEAM_V5_EN : TEAM_V5)[area];
+  const copy = teamCopyFor(area, locale === "en" ? "en" : "de", audience);
   const fill = (text: string, groups: Parameters<typeof fillTeamText>[1] = {}) => fillTeamText(text, groups, people.length, locale === "en" ? "en" : "de");
 
   const situations = [...oppositeItems, ...different.filter((i) => !oppositeItems.includes(i))].slice(0, 2).map((i) => ({
@@ -810,8 +813,10 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
  * Gruenden klaeren solltet, und wo ihr aehnlich arbeitet. Keine Zahl im Sinne
  * eines Werts - hoechstens "zwei Stellen" als Aufzaehlung.
  */
-export function teamLead(findings: TeamAreaFinding[], locale: AppLocale = "de", opts: { short?: boolean; size?: number } = {}): string | null {
-  const copy = locale === "en" ? TEAM_V5_EN : TEAM_V5;
+export function teamLead(findings: TeamAreaFinding[], locale: AppLocale = "de", opts: { short?: boolean; size?: number; audience?: ReportAudience } = {}): string | null {
+  const staff = opts.audience === "staff";
+  const lang = locale === "en" ? "en" : "de";
+  const copy = Object.fromEntries(AREAS.map((a) => [a.key, teamCopyFor(a.key, lang, staff ? "staff" : "team")])) as Record<AreaKey, ReturnType<typeof teamCopyFor>>;
   const list = (xs: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(xs);
   const of = (kind: TeamAreaFinding["kind"]) => findings.filter((f) => f.kind === kind).map((f) => f.key);
   const opposite = of("opposite"), nuance = of("nuance"), similar = of("similar");
@@ -822,31 +827,45 @@ export function teamLead(findings: TeamAreaFinding[], locale: AppLocale = "de", 
   const size = opts.size ?? 2;
   const crowd = size >= 3 && opposite.length >= 2
     ? locale === "en"
-      ? ` With ${size === 3 ? "three" : "four"} of you, that happens more easily: the more of you there are, the more likely someone does it differently.`
-      : ` ${size === 3 ? "Zu dritt" : "Zu viert"} kommt das schneller vor: Je mehr ihr seid, desto eher macht es irgendwer anders.`
+      ? staff
+        ? ` With ${size === 3 ? "three" : "four"} people, that happens more easily: the bigger the team, the more likely someone does it differently.`
+        : ` With ${size === 3 ? "three" : "four"} of you, that happens more easily: the more of you there are, the more likely someone does it differently.`
+      : staff
+        ? ` ${size === 3 ? "Zu dritt" : "Zu viert"} kommt das schneller vor: Je größer das Team, desto eher macht es jemand anders.`
+        : ` ${size === 3 ? "Zu dritt" : "Zu viert"} kommt das schneller vor: Je mehr ihr seid, desto eher macht es irgendwer anders.`
     : "";
   const themes = (keys: AreaKey[]) => (keys.length === 1 ? `beim Thema ${copy[keys[0]].label}` : `bei diesen Themen: ${list(keys.map((k) => copy[k].label))}`);
+  // Begleitung (03.12.2026): dieselben Aussagen in der dritten Person.
+  const head = locale === "en"
+    ? staff ? `${COUNT_EN[opposite.length]} the team should look at more closely before founding` : `${COUNT_EN[opposite.length]} you should look at more closely before you found together`
+    : staff ? `${COUNT_DE[opposite.length]} sollte sich das Team vor dem Gründen genauer anschauen` : `${COUNT_DE[opposite.length]} solltet ihr euch vor dem Gründen genauer anschauen`;
   if (opposite.length && opts.short) {
     // Kurzfassung fuer die erste Seite: nur die Zahl der Stellen; die Themen stehen als Etiketten darunter.
-    return locale === "en"
-      ? `${COUNT_EN[opposite.length]} you should look at more closely before you found together.${crowd}`
-      : `${COUNT_DE[opposite.length]} solltet ihr euch vor dem Gründen genauer anschauen.${crowd}`;
+    return `${head}.${crowd}`;
   }
   if (opposite.length) {
     const topics = list(opposite.map((k) => copy[k].topic));
     const similarPart = similar.length
-      ? locale === "en" ? ` You're quite similar when it comes to ${list(similar.map((k) => copy[k].label))}.` : ` Ziemlich ähnlich seid ihr euch ${themes(similar)}.`
+      ? locale === "en"
+        ? staff ? ` The team is quite similar when it comes to ${list(similar.map((k) => copy[k].label))}.` : ` You're quite similar when it comes to ${list(similar.map((k) => copy[k].label))}.`
+        : staff ? ` Ziemlich ähnlich ist sich das Team ${themes(similar)}.` : ` Ziemlich ähnlich seid ihr euch ${themes(similar)}.`
       : "";
-    return locale === "en"
-      ? `${COUNT_EN[opposite.length]} you should look at more closely before you found together: ${topics}.${crowd}${similarPart}`
-      : `${COUNT_DE[opposite.length]} solltet ihr euch vor dem Gründen genauer anschauen: ${topics}.${crowd}${similarPart}`;
+    return `${head}: ${topics}.${crowd}${similarPart}`;
   }
   if (nuance.length) {
     const labels = list(nuance.map((k) => copy[k].label));
+    if (staff)
+      return locale === "en"
+        ? `There are no big opposites in the team. In a few places they work differently, for example with ${labels}. It's still worth talking about, if only so everyone knows how the others tick.`
+        : `Große Gegensätze gibt es im Team nicht. An ein paar Stellen arbeiten sie unterschiedlich, etwa ${themes(nuance)}. Darüber lohnt sich trotzdem ein Gespräch, schon damit alle wissen, wie die anderen ticken.`;
     return locale === "en"
       ? `There are no big opposites between you. In a few places you work differently, for example with ${labels}. It's still worth talking about, if only so you know how the others tick.`
       : `Große Gegensätze gibt es bei euch nicht. An ein paar Stellen arbeitet ihr unterschiedlich, etwa ${themes(nuance)}. Darüber lohnt sich trotzdem ein Gespräch, schon damit ihr wisst, wie die anderen ticken.`;
   }
+  if (staff)
+    return locale === "en"
+      ? "The team approaches work in very similar ways. A look at the notes for each area is still worth it, because people who tick alike sometimes overlook the same things."
+      : "Das Team geht sehr ähnlich an die Arbeit heran. Ein Blick auf die Hinweise bei den einzelnen Bereichen lohnt sich trotzdem, denn wer gleich tickt, übersieht manchmal dieselben Dinge.";
   return locale === "en"
     ? "You approach work in very similar ways. Still, look at the notes for each area, because people who tick alike sometimes overlook the same things."
     : "Ihr geht sehr ähnlich an die Arbeit heran. Schaut euch trotzdem die Hinweise bei den einzelnen Bereichen an, denn wer gleich tickt, übersieht manchmal dieselben Dinge.";

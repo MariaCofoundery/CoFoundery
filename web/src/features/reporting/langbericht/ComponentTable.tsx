@@ -44,6 +44,7 @@ export function ComponentTable({
   typeHref,
   example = false,
   hours = null,
+  audience = "team",
 }: {
   people: CapabilityPerson[];
   areas: CapabilityArea[];
@@ -53,7 +54,10 @@ export function ComponentTable({
   example?: boolean;
   /** Stundenangaben je Person aus dem Vorhaben-Vergleich (Frage C01); nur wenn alle abgegeben und geteilt haben. */
   hours?: { name: string; text: string }[] | null;
+  /** Begleitung (03.12.2026): "das Team" statt "ihr", sonst dieselbe Tabelle. */
+  audience?: "team" | "staff";
 }) {
+  const staff = audience === "staff";
   const types = startupTypesFromParam(startupType);
   const coreIds = new Set<string>(types.flatMap((entry) => entry.core));
   const typeNames = types.map((entry) => (locale === "en" ? entry.en : entry.de));
@@ -72,8 +76,12 @@ export function ComponentTable({
       <p className="lb-lead">
         {text(
           locale,
-          "Ein Startup muss nicht alles selbst können. Viele Bausteine lassen sich als fertige, professionelle Leistung einbinden. Entscheidend ist, dass ihr die Teile könnt, die man nicht zukaufen kann, und dass ihr wisst, wo ihr Hilfe braucht.",
-          "A startup does not have to do everything itself. Many building blocks can be brought in as a ready-made, professional service. What matters is that you can do the parts that cannot be bought in, and that you know where you need help.",
+          staff
+            ? "Ein Startup muss nicht alles selbst können. Viele Bausteine lassen sich als fertige, professionelle Leistung einbinden. Entscheidend ist, dass das Team die Teile kann, die man nicht zukaufen kann, und weiß, wo es Hilfe braucht."
+            : "Ein Startup muss nicht alles selbst können. Viele Bausteine lassen sich als fertige, professionelle Leistung einbinden. Entscheidend ist, dass ihr die Teile könnt, die man nicht zukaufen kann, und dass ihr wisst, wo ihr Hilfe braucht.",
+          staff
+            ? "A startup does not have to do everything itself. Many building blocks can be brought in as a ready-made, professional service. What matters is that the team can do the parts that cannot be bought in, and knows where it needs help."
+            : "A startup does not have to do everything itself. Many building blocks can be brought in as a ready-made, professional service. What matters is that you can do the parts that cannot be bought in, and that you know where you need help.",
         )}
       </p>
       <div className="lb-callout">
@@ -93,13 +101,15 @@ export function ComponentTable({
               {h.text}
             </div>
           ))}
-          <p className="lb-muted">{text(locale, "Eigene Angabe aus „Euer Vorhaben“: so viel Zeit pro Woche kann jede:r in den nächsten zwölf Wochen verlässlich einplanen.", "Self-reported in “Your venture”: the time each person can reliably plan per week over the next twelve weeks.")}</p>
+          <p className="lb-muted">{staff
+            ? text(locale, "Eigene Angabe aus dem Vorhaben-Vergleich: so viel Zeit pro Woche kann jede:r in den nächsten zwölf Wochen verlässlich einplanen.", "Self-reported in the venture comparison: the time each person can reliably plan per week over the next twelve weeks.")
+            : text(locale, "Eigene Angabe aus „Euer Vorhaben“: so viel Zeit pro Woche kann jede:r in den nächsten zwölf Wochen verlässlich einplanen.", "Self-reported in “Your venture”: the time each person can reliably plan per week over the next twelve weeks.")}</p>
         </div>
       ) : null}
 
       {typeHref && !example ? (
         <nav className="lbc-types no-print" aria-label={text(locale, "Art des Vorhabens", "Type of venture")}>
-          <span>{text(locale, "Euer Vorhaben ist (auch mehrere)", "Your venture is (several allowed)")}</span>
+          <span>{staff ? text(locale, "Das Vorhaben ist (auch mehrere)", "The venture is (several allowed)") : text(locale, "Euer Vorhaben ist (auch mehrere)", "Your venture is (several allowed)")}</span>
           <Link href={typeHref(null)} scroll={false} className={types.length ? "" : "on"} aria-current={types.length ? undefined : "true"}>
             {text(locale, "Keine Angabe", "Not specified")}
           </Link>
@@ -112,7 +122,7 @@ export function ComponentTable({
       ) : null}
       {types.length ? (
         <p className="lb-muted">
-          {text(locale, `Kernbereiche bei „${typeNames.join(" + ")}“ sind Vorschläge, in welchen Bereichen die Verantwortung im Team liegen sollte. Das heißt nicht, dass ihr die Arbeit selbst machen müsst. Auch die Einordnung (im Team, zukaufbar, kommt darauf an) passt sich an. Bei Mischformen gilt die strengere.`, `Core areas for “${typeNames.join(" + ")}” are suggestions of the areas where responsibility should sit in the team. That does not mean you have to do the work yourselves. The classification (in the team, can be sourced, depends) adapts too. For hybrids, the stricter one applies.`)}
+          {text(locale, `Kernbereiche bei „${typeNames.join(" + ")}“ sind Vorschläge, in welchen Bereichen die Verantwortung im Team liegen sollte. ${staff ? "Das heißt nicht, dass das Team die Arbeit selbst machen muss." : "Das heißt nicht, dass ihr die Arbeit selbst machen müsst."} Auch die Einordnung (im Team, zukaufbar, kommt darauf an) passt sich an. Bei Mischformen gilt die strengere.`, `Core areas for “${typeNames.join(" + ")}” are suggestions of the areas where responsibility should sit in the team. That does not mean you have to do the work yourselves. The classification (in the team, can be sourced, depends) adapts too. For hybrids, the stricter one applies.`)}
           {unknownCore.length > 0
             ? " " + text(locale, `Dazu hat bisher niemand etwas angegeben: ${unknownCore.join(", ")}. Das heißt nicht, dass etwas fehlt, es ist unbekannt.`, `Nobody has entered anything for these yet: ${unknownCore.join(", ")}. That does not mean anything is missing; it is unknown.`)
             : ""}
@@ -144,7 +154,7 @@ export function ComponentTable({
                   const talk = needsTalk(row);
                   const withEntry = row.cells.filter((c) => c.entry);
                   const without = row.cells.filter((c) => !c.entry).map((c) => c.name);
-                  const ways = waysFor(row.sourcing as string, locale);
+                  const ways = waysFor(row.sourcing as string, locale, audience);
                   return (
                     <details key={row.area.area_id} className="lbc-row" data-gap={talk ? "1" : "0"} role="listitem">
                       <summary>
@@ -185,7 +195,7 @@ export function ComponentTable({
                           })}
                         </ul>
                         {without.length > 0 ? <p className="lb-muted">{text(locale, "Keine Angabe:", "No entry:")} {without.join(", ")}</p> : null}
-                        <p className="lb-muted">{text(locale, "Mögliche Wege: Vorschläge zum Besprechen, keine Empfehlung für euer Vorhaben.", "Possible ways: suggestions to discuss, not a recommendation for your venture.")}</p>
+                        <p className="lb-muted">{staff ? text(locale, "Mögliche Wege: Vorschläge zum Besprechen, keine Empfehlung für das Vorhaben.", "Possible ways: suggestions to discuss, not a recommendation for the venture.") : text(locale, "Mögliche Wege: Vorschläge zum Besprechen, keine Empfehlung für euer Vorhaben.", "Possible ways: suggestions to discuss, not a recommendation for your venture.")}</p>
                         <div className="lbc-ways">
                           {ways.map((way) => (
                             <div key={way.title} className={way.first ? "lbc-first" : ""}>
@@ -205,10 +215,10 @@ export function ComponentTable({
       )}
 
       <div className="lb-callout">
-        <b>{text(locale, "So lest ihr die Tabelle", "How to read the table")}</b>
+        <b>{staff ? text(locale, "So liest du die Tabelle", "How to read the table") : text(locale, "So lest ihr die Tabelle", "How to read the table")}</b>
         {text(
           locale,
-          "Die Punkte zeigen die eigene Erfahrung nach Selbstauskunft, das ◆ steht bei jedem, der den Bereich verantworten möchte. Erfahrung, Wunsch und Einordnung sind drei getrennte Angaben. Die Lage steht in Worten und entsteht nur aus den Angaben eures Teams, ohne Gesamtnote. Klappt eine Zeile auf, seht ihr mögliche Wege. Wer einen Bereich zukauft, verantwortet ihn trotzdem: Das Team bleibt für Qualität und Auswahl zuständig. Vereinbart wird im Founder Setup.",
+          `Die Punkte zeigen die eigene Erfahrung nach Selbstauskunft, das ◆ steht bei jedem, der den Bereich verantworten möchte. Erfahrung, Wunsch und Einordnung sind drei getrennte Angaben. Die Lage steht in Worten und entsteht nur aus den Angaben ${staff ? "des Teams" : "eures Teams"}, ohne Gesamtnote. Klappt eine Zeile auf, ${staff ? "siehst du" : "seht ihr"} mögliche Wege. Wer einen Bereich zukauft, verantwortet ihn trotzdem: Das Team bleibt für Qualität und Auswahl zuständig. Vereinbart wird im Founder Setup.`,
           "The dots show experience as reported by each person; the ◆ marks everyone who wants to take responsibility. Experience, wish and classification are three separate pieces of information. The situation is stated in words and comes only from your team’s entries, without an overall grade. Open a row to see possible ways. Whoever buys in an area still answers for it: the team stays responsible for quality and choice. Agreements are made in Founder Setup.",
         )}
       </div>

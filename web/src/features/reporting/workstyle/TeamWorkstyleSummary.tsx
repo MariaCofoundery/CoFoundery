@@ -33,12 +33,16 @@ export function TeamWorkstyleSummary({
   people,
   locale = "de",
   setupHref,
+  audience = "team",
 }: {
   findings: Entry[];
   people: { id: string; name: string; profile: ProductProfile }[];
   locale?: AppLocale;
   setupHref: (area: AreaKey) => string | null;
+  /** Begleitung (03.12.2026): Ueberschriften in der dritten Person, die Fragen stehen als "Frage ans Team". */
+  audience?: "team" | "staff";
 }) {
+  const staff = audience === "staff";
   const similar = findings.filter(({ finding }) => finding.kind === "similar" && /SIMILAR\.(UPPER|LOWER)/.test(finding.claim));
   const close = findings.filter(({ finding }) => finding.kind === "similar" && finding.claim.endsWith("NO_DIRECTION"));
   const opposite = findings.filter(({ finding }) => finding.kind === "opposite");
@@ -72,7 +76,7 @@ export function TeamWorkstyleSummary({
           )}
           {finding.kind === "opposite" ? (
             <Link className="ws-no-print rp-btn" href={`#k-${area.key}`}>
-              {reportText(locale, "Zur Karte „Das solltet ihr klären“", "To the card “What to settle”")}
+              {staff ? reportText(locale, "Zur Karte „Das sollte das Team klären“", "To the card “What the team should settle”") : reportText(locale, "Zur Karte „Das solltet ihr klären“", "To the card “What to settle”")}
             </Link>
           ) : finding.kind === "similar" && finding.question ? (
             <p className="rp-sit-q">
@@ -122,7 +126,7 @@ export function TeamWorkstyleSummary({
 
       {opposite.length > 0 && (
         <section aria-labelledby="ws-clarify-title" style={{ display: "grid", gap: 12 }}>
-          <h2 id="ws-clarify-title" className="rp-label">{reportText(locale, "Das solltet ihr vor dem Gründen klären", "What to settle before you found")}</h2>
+          <h2 id="ws-clarify-title" className="rp-label">{staff ? reportText(locale, "Das sollte das Team vor dem Gründen klären", "What the team should settle before founding") : reportText(locale, "Das solltet ihr vor dem Gründen klären", "What to settle before you found")}</h2>
           {opposite.map(({ area, finding }, index) => {
             const [head, rest] = splitFirst(finding.summary);
             return (
@@ -146,7 +150,7 @@ export function TeamWorkstyleSummary({
                   )}
                   {finding.question && (
                     <div className="rp-todo">
-                      <span className="rp-todo-label">{reportText(locale, "Legt vor dem Gründen fest", "Agree before you found")}</span>
+                      <span className="rp-todo-label">{staff ? reportText(locale, "Frage ans Team", "Question for the team") : reportText(locale, "Legt vor dem Gründen fest", "Agree before you found")}</span>
                       <p>{finding.question}</p>
                       {setupHref(area.key) && (
                         <Link className="ws-no-print rp-btn" href={setupHref(area.key)!}>

@@ -26,7 +26,9 @@ test("Der Zustand kommt aus dem Modell (nicht aus der Erfahrungsstufe) und steht
 });
 
 test("Mögliche Wege: je Einordnung drei Vorschläge zum Besprechen, zukaufen heißt weiter verantworten, Faltin nur als Gedanke", () => {
-  assert.match(matrix, /function waysFor\(sourcing: string, locale: AppLocale\)/);
+  // Seit 03.12.2026 mit Ansicht fuer die Begleitung ("das Team" statt "ihr"); fuer das Team unveraendert.
+  assert.match(matrix, /function waysFor\(sourcing: string, locale: AppLocale, audience: "team" \| "staff" = "team"\)/);
+  assert.match(matrix, /Das Team bleibt für Auswahl und Qualität zuständig/);
   assert.match(matrix, /Mögliche Wege/);
   assert.match(matrix, /Vorschläge zum Besprechen, keine Empfehlung für euer Vorhaben/);
   assert.match(matrix, /Ihr bleibt für Auswahl und Qualität zuständig/);

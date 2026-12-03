@@ -3247,7 +3247,7 @@
       "notesLabel": "Notizen",
       "stand": "Stand im Programm",
       "compareTabs": { "label": "Ansicht", "short": "Kurzfassung", "long": "Ausführlicher Bericht" },
-      "compareFrame": "So liest das Team seinen Bericht. Du siehst dieselbe Seite wie das Team, nur lesend und ohne die Knöpfe, die das Team betreffen. Die Ansprache bleibt deshalb in der Ihr-Form.",
+      "compareFrame": "Die Beschreibungen sprechen über das Team, die Fragen sind so formuliert, dass du sie dem Team direkt stellen kannst. Du liest nur, ohne die Knöpfe, die das Team betreffen.",
       "compareTitle": "Zusammenspiel von {team}",
       "peopleTitle": "Personen",
       "peopleText": "Erledigt heißt: abgegeben und mit dem Programm geteilt. Ein Klick auf den Namen öffnet alles, was die Person mit dem Programm teilt."

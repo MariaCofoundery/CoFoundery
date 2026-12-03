@@ -478,6 +478,160 @@ export const TEAM_V5_EN: Record<AreaKey, TeamCopyV5> = {
 };
 
 /**
+ * Fuer die Begleitung (03.12.2026, abgenommen: https://claude.ai/artifact/MKZiKDbsvVBe4demDHzzBU): alles Beschreibende in der dritten Person,
+ * die Fragen bleiben in der Ihr-Form (sie stehen unter "Frage ans Team" und lassen sich woertlich stellen). Nur die Texte, die das Team
+ * ansprechen; Saetze mit Namen sind schon in der dritten Person und bleiben. {Alle}: "Beide" / "Alle drei" / "Alle vier".
+ */
+export type TeamCopyV5Staff = {
+  similar: { upper: string; lower: string; none: string };
+  nuance?: Partial<TeamCopyV5["nuance"]>;
+  example?: string;
+  topic: string;
+};
+
+export const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
+  EVI: {
+    similar: {
+      upper: "{Alle} schauen gern noch einmal genauer hin, bevor eine Entscheidung steht. Wichtig ist nur, dass am Ende auch jemand sagt: So, jetzt ist es entschieden.",
+      lower: "{Alle} lassen Entscheidungen eher stehen, wenn sie einmal gefallen sind. Wichtig ist nur, dass trotzdem jemand die Hand hebt, wenn sich wirklich etwas Wichtiges geändert hat.",
+      none: "{Alle} machen es von der Situation abhängig, ob sie über eine gefallene Entscheidung noch einmal sprechen. Hilfreich ist, wenn sie sich dann kurz sagen, woran sie gerade sind.",
+    },
+    nuance: {
+      upper: "{D} [schaut|schauen:D] bei neuen Infos eher noch einmal genauer hin, bei {O} hängt das mehr von der Situation ab. So weit liegen sie da nicht auseinander.",
+      lower: "{D} [lässt|lassen:D] eine Entscheidung eher stehen, bei {O} hängt das mehr von der Situation ab. So weit liegen sie da nicht auseinander.",
+      none: "In einzelnen Situationen antworten sie etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung.",
+    },
+    topic: "wann Entscheidungen noch einmal aufgemacht werden",
+  },
+  EXP: {
+    similar: {
+      upper: "{Alle} verlassen sich ziemlich auf ihre Erfahrung. Spannend wird es bei Themen, die für das Team wirklich neu sind, oder wenn die Erfahrungen in verschiedene Richtungen zeigen.",
+      lower: "{Alle} schauen lieber auf die aktuelle Lage als auf frühere Erfahrungen. Wenn doch mal jemand sagt „Das kenne ich schon“, lohnt es sich, kurz nachzufragen, was damals war.",
+      none: "{Alle} gewichten Erfahrung ziemlich ähnlich: Sie zählt, aber nicht immer gleich stark.",
+    },
+    nuance: { none: "In einzelnen Situationen gewichten sie Erfahrung etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung." },
+    topic: "wie viel Gewicht frühere Erfahrungen haben",
+  },
+  EL: {
+    similar: {
+      upper: "{Alle} probieren lieber etwas aus, als lange darüber zu reden. Wichtig ist, dass jemand festhält, was ein Versuch gezeigt hat, sonst testet das Team irgendwann dasselbe zweimal.",
+      lower: "{Alle} klären Fragen gern erst, bevor sie etwas ausprobieren. Das kann heißen, dass das Team länger im Gespräch bleibt als nötig. Manchmal ist ein kleiner Test der kürzere Weg.",
+      none: "{Alle} wechseln ganz pragmatisch zwischen Ausprobieren und Klären.",
+    },
+    nuance: { none: "In einzelnen Situationen gehen sie etwas unterschiedlich vor, aber bei niemandem zeigt sich eine klare Richtung." },
+    example: "Zum Beispiel [könnte|könnten:R] {R} schon eine Testseite gebaut haben, um die Nachfrage zu prüfen, während {L} noch gar nicht sicher [ist|sind:L], ob das Team überhaupt die richtige Zielgruppe anpeilt. Das könnte sich ergänzen, wenn klar ist, wann das Team redet und wann es testet.",
+    topic: "wann ausprobiert und wann erst geklärt wird",
+  },
+  VOICE: {
+    similar: {
+      upper: "{Alle} sprechen an, was ihnen auffällt, und zwar eher früher als später. Bei vielen kleinen Einwänden hilft es, kurz zu sagen, wie wichtig einem der Punkt ist.",
+      lower: "{Alle} warten eher ab, bevor sie einen Einwand ansprechen, gerade wenn die Runde schon einig ist. Dann kann ein wichtiger Punkt auch mal länger liegen bleiben. Ein fester Moment, in dem das Team ausdrücklich nach offenen Punkten fragt, kann da viel ausmachen.",
+      none: "{Alle} sprechen Einwände je nach Situation an. Wichtig ist, dass die wichtigen Punkte nicht davon abhängen, wie die Stimmung gerade ist.",
+    },
+    nuance: { none: "In einzelnen Situationen gehen sie mit Einwänden etwas unterschiedlich um, aber bei niemandem zeigt sich eine klare Richtung." },
+    example: "Zum Beispiel könnte das Team bei der ersten Einstellung schon fast einig sein, und {L} [hat|haben:L] noch Bedenken, [sagt|sagen:L] aber nichts. Wenn die Bedenken Wochen später doch kommen, kann das für {R} ziemlich überraschend sein.",
+    topic: "wie Einwände angesprochen werden",
+  },
+  AMB: {
+    similar: {
+      upper: "{Alle} werden bei offenen Fragen eher unruhig. Das kann sich gegenseitig hochschaukeln, gerade am Anfang, wenn ohnehin vieles offen ist. Es hilft, offene Fragen bewusst aufzuschreiben, mit einem Datum, bis wann sie geklärt sein sollen.",
+      lower: "{Alle} werden bei offenen Fragen eher nicht unruhig. Wichtig ist nur, dass wichtige Punkte trotzdem irgendwann geklärt werden und nicht ewig mitlaufen.",
+      none: "{Alle} empfinden offene Situationen ähnlich: Manche machen sie unruhig, andere kaum.",
+    },
+    nuance: { none: "In einzelnen Situationen empfinden sie Offenes etwas unterschiedlich, aber bei niemandem zeigt sich eine klare Richtung." },
+    example: "Zum Beispiel könnte die Finanzierung noch offen sein. {R} geht das kaum aus dem Kopf, für {L} ist es eine offene Frage unter vielen. Das sagt noch nichts darüber, wie sie dann handeln, aber es fühlt sich für sie ziemlich unterschiedlich an.",
+    topic: "wie unruhig offene Fragen machen",
+  },
+  ORG: {
+    similar: {
+      upper: "{Alle} halten lieber Kurs und ändern einen Plan erst, wenn eine Abweichung ins Gewicht fällt. Wenn sich draußen schnell etwas ändert, braucht das Team einen Punkt, an dem es bewusst sagt: Jetzt planen wir neu.",
+      lower: "{Alle} planen gern um, wenn sich etwas ändert, und haben oft mehrere Dinge gleichzeitig in Bewegung. Damit sie nicht in verschiedene Richtungen laufen, lohnt sich ein kurzer gemeinsamer Blick auf die Prioritäten, zum Beispiel einmal die Woche.",
+      none: "{Alle} gehen ähnlich mit Plänen um: Mal halten sie Kurs, mal passen sie an.",
+    },
+    nuance: { none: "In einzelnen Situationen gehen sie mit Plänen etwas unterschiedlich um, aber bei niemandem zeigt sich eine klare Richtung." },
+    topic: "wie mit Plänen und Prioritäten umgegangen wird",
+  },
+};
+
+export const TEAM_V5_STAFF_EN: Record<AreaKey, TeamCopyV5Staff> = {
+  EVI: {
+    similar: {
+      upper: "{All} like to take another close look before a decision is final. It just matters that someone eventually says: right, that's decided.",
+      lower: "{All} tend to let decisions stand once they're made. It just matters that someone still speaks up when something important really has changed.",
+      none: "{All} decide case by case whether to talk again about a decision that's already made. It helps when they tell each other briefly where they stand.",
+    },
+    nuance: {
+      upper: "{D} [tends|tend:D] to take another close look when new information comes in; for {O} it depends more on the situation. They're not that far apart here.",
+      lower: "{D} [tends|tend:D] to let a decision stand; for {O} it depends more on the situation. They're not that far apart here.",
+      none: "They answer a little differently in some situations, but no one shows a clear direction.",
+    },
+    topic: "when decisions get reopened",
+  },
+  EXP: {
+    similar: {
+      upper: "{All} rely quite a lot on their experience. It gets interesting with topics that are genuinely new to the team, or when their experiences point in different directions.",
+      lower: "{All} prefer to look at the current situation rather than past experience. When someone does say “I've seen this before”, it's worth asking what happened back then.",
+      none: "{All} weigh experience quite similarly: it counts, but not always to the same degree.",
+    },
+    nuance: { none: "They weigh experience a little differently in some situations, but no one shows a clear direction." },
+    topic: "how much weight past experience gets",
+  },
+  EL: {
+    similar: {
+      upper: "{All} would rather try something than talk about it for long. It matters that someone writes down what a test showed, or the team will end up testing the same thing twice.",
+      lower: "{All} like to clarify questions before trying anything. That can mean the team stays in discussion longer than needed. Sometimes a small test is the shorter route.",
+      none: "{All} switch pragmatically between trying things out and clarifying first.",
+    },
+    nuance: { none: "They go about it a little differently in some situations, but no one shows a clear direction." },
+    example: "For example, {R} might already have built a test page to check demand while {L} [is|are:L] not even sure the team is aiming at the right audience. This could complement each other once it's clear when the team talks and when it tests.",
+    topic: "when things get tried out and when they get clarified first",
+  },
+  VOICE: {
+    similar: {
+      upper: "{All} raise what they notice, and sooner rather than later. With lots of small concerns it helps to say briefly how important a point is.",
+      lower: "{All} tend to wait before raising a concern, especially when the group already agrees. An important point can then sit for a while. A fixed moment where the team explicitly asks for open points can make a real difference.",
+      none: "{All} raise concerns depending on the situation. It matters that the important points don't depend on the mood of the moment.",
+    },
+    nuance: { none: "They handle concerns a little differently in some situations, but no one shows a clear direction." },
+    example: "For example, the team might almost agree on its first hire while {L} still [has|have:L] doubts but [says|say:L] nothing. If those doubts come up weeks later, that can be quite a surprise for {R}.",
+    topic: "how concerns get raised",
+  },
+  AMB: {
+    similar: {
+      upper: "Open questions tend to make {all} of them uneasy. That can build on itself, especially early on when a lot is open anyway. It helps to write open questions down deliberately, with a date by which they should be settled.",
+      lower: "Open questions tend not to make {all} of them uneasy. It just matters that important points still get settled at some point instead of running along forever.",
+      none: "{All} feel similarly about open situations: some make them uneasy, others hardly at all.",
+    },
+    nuance: { none: "They feel a little differently about open situations at times, but no one shows a clear direction." },
+    example: "For example, funding might still be open. {R} can hardly stop thinking about it; for {L} it's one open question among many. That says nothing yet about how they act, but it feels quite different to each of them.",
+    topic: "how uneasy open questions make them",
+  },
+  ORG: {
+    similar: {
+      upper: "{All} would rather hold a steady course and change a plan only when a deviation matters. When things change quickly outside, the team needs a point where it deliberately says: now we replan.",
+      lower: "{All} like to replan when things change and often have several things going at once. So they don't drift in different directions, a short shared look at priorities is worth it, say once a week.",
+      none: "{All} handle plans similarly: sometimes they hold course, sometimes they adjust.",
+    },
+    nuance: { none: "They handle plans a little differently in some situations, but no one shows a clear direction." },
+    topic: "how plans and priorities are handled",
+  },
+};
+
+/** Die Texte eines Bereichs fuer Team oder Begleitung: fuer die Begleitung die dritte Person, wo das Team angesprochen wird. */
+export function teamCopyFor(area: AreaKey, locale: "de" | "en", audience: "team" | "staff"): TeamCopyV5 {
+  const base = (locale === "en" ? TEAM_V5_EN : TEAM_V5)[area];
+  if (audience === "team") return base;
+  const staff = (locale === "en" ? TEAM_V5_STAFF_EN : TEAM_V5_STAFF)[area];
+  return {
+    ...base,
+    similar: staff.similar,
+    nuance: { ...base.nuance, ...staff.nuance },
+    opposite: { ...base.opposite, ...(staff.example ? { example: staff.example } : {}) },
+    topic: staff.topic,
+  };
+}
+
+/**
  * Setzt Namen und Verbformen ein. Namen werden mit "und"/"and" verbunden;
  * [sing|plur:X] waehlt die Form nach der Zahl der Namen in Gruppe X.
  */
@@ -491,6 +645,8 @@ export function fillTeamText(
   return text
     .replace(/\[([^|\]]+)\|([^:\]]+):([LRDOM])\]/g, (_, sing: string, plur: string, g: "L" | "R" | "D" | "O" | "M") => ((groups[g]?.length ?? 1) > 1 ? plur : sing))
     .replace(/\{([LRDOM])\}/g, (_, g: "L" | "R" | "D" | "O" | "M") => join(groups[g] ?? []))
+    .replace("{Alle}", size === 2 ? "Beide" : size === 3 ? "Alle drei" : size === 4 ? "Alle vier" : "Alle")
+    .replace("{All}", size === 2 ? "Both" : size === 3 ? "All three" : size === 4 ? "All four" : "All")
     .replace("{alle}", size === 2 ? "beide" : "alle")
     .replace("{allen}", size === 2 ? "beiden" : "allen")
     .replace("{all}", size === 2 ? "both" : "all");

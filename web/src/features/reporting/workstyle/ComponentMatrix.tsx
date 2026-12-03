@@ -87,12 +87,14 @@ export const STATE_ORDER: ComponentState[] = ["OPEN_INTERNAL", "SINGLE_POINT_OF_
  * Personen: Wer einen Bereich zukauft, verantwortet ihn trotzdem. Der Gedanke, Teile eines Startups als fertige Komponenten einzubinden,
  * geht auf Günter Faltin zurück (Kopf schlägt Kapital); die Einordnung der einzelnen Bereiche ist unsere.
  */
-export function waysFor(sourcing: string, locale: AppLocale): { title: string; text: string; first?: boolean }[] {
+export function waysFor(sourcing: string, locale: AppLocale, audience: "team" | "staff" = "team"): { title: string; text: string; first?: boolean }[] {
+  // Begleitung (03.12.2026): "das Team" statt "ihr"; dieselben Wege.
+  const staff = audience === "staff";
   if (sourcing === "component")
     return [
-      { title: text(locale, "Zukaufen", "Source it"), text: text(locale, "Als Dienstleistung oder Werkzeug einbinden, zum Beispiel Freelancer, Agentur, Kanzlei oder Software. Ihr bleibt für Auswahl und Qualität zuständig.", "Bring it in as a service or tool, such as a freelancer, agency, law firm or software. You stay responsible for choice and quality."), first: true },
+      { title: text(locale, "Zukaufen", "Source it"), text: staff ? text(locale, "Als Dienstleistung oder Werkzeug einbinden, zum Beispiel Freelancer, Agentur, Kanzlei oder Software. Das Team bleibt für Auswahl und Qualität zuständig.", "Bring it in as a service or tool, such as a freelancer, agency, law firm or software. The team stays responsible for choice and quality.") : text(locale, "Als Dienstleistung oder Werkzeug einbinden, zum Beispiel Freelancer, Agentur, Kanzlei oder Software. Ihr bleibt für Auswahl und Qualität zuständig.", "Bring it in as a service or tool, such as a freelancer, agency, law firm or software. You stay responsible for choice and quality."), first: true },
       { title: text(locale, "Später selbst aufbauen", "Build it up later"), text: text(locale, "Wächst der Bereich oder wird er teuer, kann er ins Team wandern.", "If the area grows or gets expensive, it can move into the team.") },
-      { title: text(locale, "Mit Werkzeugen vorbereiten", "Prepare with tools"), text: text(locale, "Vieles lässt sich mit Software und KI vorbereiten. Prüfen und entscheiden müsst ihr trotzdem.", "Much can be prepared with software and AI. You still have to check and decide.") },
+      { title: text(locale, "Mit Werkzeugen vorbereiten", "Prepare with tools"), text: staff ? text(locale, "Vieles lässt sich mit Software und KI vorbereiten. Prüfen und entscheiden muss das Team trotzdem.", "Much can be prepared with software and AI. The team still has to check and decide.") : text(locale, "Vieles lässt sich mit Software und KI vorbereiten. Prüfen und entscheiden müsst ihr trotzdem.", "Much can be prepared with software and AI. You still have to check and decide.") },
     ];
   if (sourcing === "internal_only")
     return [
@@ -101,8 +103,8 @@ export function waysFor(sourcing: string, locale: AppLocale): { title: string; t
       { title: text(locale, "Begleitung", "Support"), text: text(locale, "Eine Advisorin oder ein Mentor aus dem Netzwerk, zeitlich begrenzt.", "An advisor or mentor from the network, for a limited time.") },
     ];
   return [
-    { title: text(locale, "Im Gespräch klären", "Talk it through"), text: text(locale, "Ob der Bereich im Team bleiben muss oder zukaufbar ist, hängt von eurem Vorhaben ab.", "Whether the area has to stay in the team or can be sourced depends on your venture."), first: true },
-    { title: text(locale, "Teilweise zukaufen", "Source part of it"), text: text(locale, "Einzelne Aufgaben lassen sich abgeben, die Richtung bleibt bei euch.", "Single tasks can be handed over; the direction stays with you.") },
+    { title: text(locale, "Im Gespräch klären", "Talk it through"), text: staff ? text(locale, "Ob der Bereich im Team bleiben muss oder zukaufbar ist, hängt vom Vorhaben ab.", "Whether the area has to stay in the team or can be sourced depends on the venture.") : text(locale, "Ob der Bereich im Team bleiben muss oder zukaufbar ist, hängt von eurem Vorhaben ab.", "Whether the area has to stay in the team or can be sourced depends on your venture."), first: true },
+    { title: text(locale, "Teilweise zukaufen", "Source part of it"), text: staff ? text(locale, "Einzelne Aufgaben lassen sich abgeben, die Richtung bleibt beim Team.", "Single tasks can be handed over; the direction stays with the team.") : text(locale, "Einzelne Aufgaben lassen sich abgeben, die Richtung bleibt bei euch.", "Single tasks can be handed over; the direction stays with you.") },
     { title: text(locale, "Lernen", "Learn"), text: text(locale, "Ein Kurs oder eine Begleitung, wenn jemand den Bereich übernehmen will.", "A course or mentoring if someone wants to take the area on.") },
   ];
 }

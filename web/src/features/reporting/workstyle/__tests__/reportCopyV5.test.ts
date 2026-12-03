@@ -168,3 +168,37 @@ test("DE und EN haben dieselben Platzhalter je Text", () => {
       }
   }
 });
+
+test("Begleitung (03.12.2026): Beschreibungen in der dritten Person, Fragen bleiben Ihr-Form - jede Teamgroesse, beide Sprachen", () => {
+  const IHR_DE = /\b(ihr|euch|euer|eure|euren|eurem|eurer|Ihr|Euch|Euer|Eure)\b/;
+  const YOU_EN = /\b(you|your|You|Your)\b/;
+  for (const locale of ["de", "en"] as const)
+    for (const size of [2, 3, 4])
+      for (const shape of [[5, 1], [5, 5], [1, 1], [3, 5], [5, 3], [3, 3]]) {
+        const people = Array.from({ length: size }, (_, n) => person(`P${n}`, profile(String(n), shape[n % 2])));
+        for (const a of AREAS) {
+          const f = teamAreaFinding(people, a.key, locale, "staff");
+          const described = `${f.summary} ${f.hypothesis ?? ""}`;
+          assert.doesNotMatch(described, locale === "en" ? YOU_EN : IHR_DE, `${locale} ${size} ${a.key} ${shape}: ${described}`);
+          assert.doesNotMatch(described, /\{[A-Za-z]+\}|\[[^\]]*\|[^\]]*\]/, `${locale} ${size} ${a.key}: Platzhalter`);
+          // Die Frage ist dieselbe wie fuer das Team: man stellt sie woertlich.
+          assert.equal(f.question, teamAreaFinding(people, a.key, locale).question);
+        }
+        const findings = AREAS.map((a) => teamAreaFinding(people, a.key, locale, "staff"));
+        for (const short of [true, false]) {
+          const lead = teamLead(findings, locale, { short, size, audience: "staff" }) ?? "";
+          assert.doesNotMatch(lead, locale === "en" ? YOU_EN : IHR_DE, `${locale} ${size} lead: ${lead}`);
+        }
+      }
+  // "Beide" / "Alle drei" / "Alle vier" am Satzanfang.
+  const all = (n: number) => Array.from({ length: n }, (_, i) => person(`P${i}`, profile(String(i), 5)));
+  assert.match(teamAreaFinding(all(2), "EVI", "de", "staff").summary, /^Beide schauen gern/);
+  assert.match(teamAreaFinding(all(3), "EVI", "de", "staff").summary, /^Alle drei schauen gern/);
+  assert.match(teamAreaFinding(all(4), "EVI", "de", "staff").summary, /^Alle vier schauen gern/);
+  // Das Team liest weiter seine Texte.
+  assert.match(teamAreaFinding(all(2), "EVI").summary, /^Ihr schaut beide gern/);
+  // Einstieg mit Maria's Formulierungen.
+  const opposite = AREAS.map((a) => teamAreaFinding([person("A", profile("1", 5)), person("B", profile("2", 1)), person("C", profile("3", 1))], a.key, "de", "staff"));
+  assert.match(teamLead(opposite, "de", { short: true, size: 3, audience: "staff" }) ?? "", /^Sechs Themen sollte sich das Team vor dem Gründen genauer anschauen\. Zu dritt kommt das schneller vor: Je größer das Team, desto eher macht es jemand anders\.$/);
+  assert.match(teamLead(opposite, "de", { size: 3, audience: "staff" }) ?? "", /wann Entscheidungen noch einmal aufgemacht werden, .*wann ausprobiert und wann erst geklärt wird/);
+});

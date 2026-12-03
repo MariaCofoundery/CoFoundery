@@ -66,3 +66,25 @@ test("Reiter Kurzfassung | Ausfuehrlicher Bericht auf beiden Seiten", () => {
     assert.ok(tabs.label && tabs.short && tabs.long, locale);
   }
 });
+
+test("Kurzfassung und ausfuehrlicher Bericht der Begleitung in der dritten Person, das Team bleibt bei der Ihr-Form", () => {
+  const short = code("src/app/(product)/advisor/teams/[programId]/teamvergleich/page.tsx");
+  assert.match(short, /audience="staff"/);
+  // Vereinbarungen auch in der Kurzfassung nur ueber das Programm, kein Weg ins Founder Setup des Teams.
+  assert.match(short, /meta\.views\.includes\("setup"\) \? await getProgramConfirmedSetup\(client, programId\) : \[\]/);
+  assert.match(short, /setup_available: false/);
+  assert.doesNotMatch(code("src/app/(product)/teams/[teamId]/workstyle/page.tsx"), /audience="staff"/);
+  assert.doesNotMatch(code("src/app/(product)/teams/[teamId]/langbericht/page.tsx"), /audience="staff"/);
+  const report = code("src/features/reporting/workstyle/TeamWorkstyleReport.tsx");
+  assert.match(report, /teamAreaFinding\(members, area\.key, locale, audience\)/);
+  assert.match(report, /<TeamWorkstyleSummary [^>]*audience=\{audience\}/);
+  assert.match(report, /<ComponentTable [^>]*audience=\{audience\}/);
+  assert.match(report, /team\.setup_available && !staff &&/);
+  const view = code(VIEW);
+  assert.match(view, /teamAreaFinding\(members, area\.key, locale, audience\)/);
+  assert.match(view, /Frage ans Team/);
+  for (const locale of ["de", "en"]) {
+    const frame = JSON.parse(readFileSync(`messages/${locale}/advisor.json`, "utf8")).programTeams.workspace.compareFrame;
+    assert.doesNotMatch(frame, /Ihr-Form|addresses the team directly/, locale);
+  }
+});

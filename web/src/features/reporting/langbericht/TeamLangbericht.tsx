@@ -85,9 +85,10 @@ export function TeamLangbericht({
   const team = { ...input, people: distinctNames(firstNames(input.people)) };
   const members = team.people.map((p) => ({ person_id: p.person_id, name: p.name, profile: p.workstyle }));
   const areas = workstyleAreas(locale);
-  const findings = areas.map((area) => ({ area, finding: teamAreaFinding(members, area.key, locale) }));
+  // Begleitung (03.12.2026): Beschreibungen in der dritten Person, Fragen bleiben Ihr-Form.
+  const findings = areas.map((area) => ({ area, finding: teamAreaFinding(members, area.key, locale, audience) }));
   const hasOpposite = findings.some(({ finding }) => finding.kind === "opposite");
-  const lead = teamLead(findings.map(({ finding }) => finding), locale, { short: hasOpposite, size: members.length });
+  const lead = teamLead(findings.map(({ finding }) => finding), locale, { short: hasOpposite, size: members.length, audience });
   const states = STATE[locale === "en" ? "en" : "de"];
   // "Geteilt haben Nora, Carla und du." - die eigene Person zuletzt, ohne "von: dir".
   const sharedBy = (sharers: { isViewer?: boolean; name: string }[]) => {
@@ -185,7 +186,10 @@ export function TeamLangbericht({
         <p className="lb-kick">{r("Kapitel 1", "Chapter 1")}</p>
         <h2>{r("Was in diesem Bericht steht", "What this report covers")}</h2>
         <p className="lb-lead">
-          {r(
+          {staff ? r(
+            "Das ist kein Test mit richtig oder falsch und keine Aussage darüber, wie gut die Personen zusammenpassen. Der Bericht stellt ihre Selbstauskünfte nebeneinander und zeigt, wo sie ähnlich arbeiten und wo es sich lohnt, vorher zu sprechen.",
+            "This is not a test with right or wrong answers, and it says nothing about how well the people fit together. The report puts their self-reports side by side and shows where they work alike and where it is worth talking first.",
+          ) : r(
             "Das ist kein Test mit richtig oder falsch und keine Aussage darüber, wie gut ihr zusammenpasst. Der Bericht stellt eure Selbstauskünfte nebeneinander und zeigt, wo ihr ähnlich arbeitet und wo es sich lohnt, vorher zu sprechen.",
             "This is not a test with right or wrong answers, and it says nothing about how well you fit together. The report puts your self-reports side by side and shows where you work alike and where it is worth talking first.",
           )}
@@ -200,21 +204,25 @@ export function TeamLangbericht({
         </ul>
         <div className="lb-two">
           <div className="lb-callout">
-            <b>{r("Was ihr hier seht", "What you see here")}</b>
-            {r("Eure Antworten auf 29 kurze Situationen, je Bereich als Linie mit einem Punkt pro Situation. Die Wörter „ähnlich“, „etwas verschieden“ und „entgegengesetzt“ beschreiben nur, wie nah die Linien beieinander liegen.", "Your answers to 29 short situations, one line per area with a dot per situation. The words “similar”, “a bit different” and “opposite” only describe how close the lines are.")}
+            <b>{staff ? r("Was du hier siehst", "What you see here") : r("Was ihr hier seht", "What you see here")}</b>
+            {staff ? r("Die Antworten der Einzelnen auf 29 kurze Situationen, je Bereich als Linie mit einem Punkt pro Situation. Die Wörter „ähnlich“, „etwas verschieden“ und „entgegengesetzt“ beschreiben nur, wie nah die Linien beieinander liegen.", "Each person's answers to 29 short situations, one line per area with a dot per situation. The words “similar”, “a bit different” and “opposite” only describe how close the lines are.") : r("Eure Antworten auf 29 kurze Situationen, je Bereich als Linie mit einem Punkt pro Situation. Die Wörter „ähnlich“, „etwas verschieden“ und „entgegengesetzt“ beschreiben nur, wie nah die Linien beieinander liegen.", "Your answers to 29 short situations, one line per area with a dot per situation. The words “similar”, “a bit different” and “opposite” only describe how close the lines are.")}
           </div>
           <div className="lb-callout">
-            <b>{r("Was ihr hier nicht seht", "What you won’t find here")}</b>
+            <b>{staff ? r("Was du hier nicht siehst", "What you won’t find here") : r("Was ihr hier nicht seht", "What you won’t find here")}</b>
             {r("Keine Punktzahl, kein Typ, keine Rangfolge. Eine Absprache gilt erst, wenn alle sie im Founder Setup bestätigt haben.", "No score, no type, no ranking. An agreement only counts once everyone has confirmed it in Founder Setup.")}
           </div>
         </div>
-        <p className="lb-muted">{r("Selbstauskunft heißt: Es zeigt, wie ihr euch einschätzt, nicht, wie ihr euch tatsächlich verhaltet.", "Self-report means: it shows how you see yourselves, not how you actually behave.")}</p>
+        <p className="lb-muted">
+          {staff
+            ? r("Selbstauskunft heißt: Es zeigt, wie sie sich einschätzen, nicht, wie sie sich tatsächlich verhalten.", "Self-report means: it shows how they see themselves, not how they actually behave.")
+            : r("Selbstauskunft heißt: Es zeigt, wie ihr euch einschätzt, nicht, wie ihr euch tatsächlich verhaltet.", "Self-report means: it shows how you see yourselves, not how you actually behave.")}
+        </p>
         {staff ? (
           <div className="lb-callout" data-staff-frame>
             <b>{r("Für deine Begleitung", "For your support work")}</b>
             {r(
-              "Das ist derselbe Bericht, den das Team liest, deshalb spricht er das Team mit „ihr“ an. Du siehst nur die Kapitel, die alle im Team für das Programm freigegeben haben. Der Bericht beschreibt Selbstauskünfte und ist keine Grundlage, um ein Team zu bewerten oder auszuwählen.",
-              "This is the same report the team reads, which is why it addresses the team directly. You only see the chapters everyone in the team has shared with the programme. The report describes self-reports and is no basis for rating or selecting a team.",
+              "Die Beschreibungen sprechen über das Team. Die Fragen sind so formuliert, dass du sie dem Team direkt stellen kannst. Du siehst nur die Kapitel, die alle im Team für das Programm freigegeben haben. Der Bericht beschreibt Selbstauskünfte und ist keine Grundlage, um ein Team zu bewerten oder auszuwählen.",
+              "The descriptions talk about the team. The questions are worded so you can put them to the team directly. You only see the chapters everyone in the team has shared with the programme. The report describes self-reports and is no basis for rating or selecting a team.",
             )}
           </div>
         ) : null}
@@ -268,7 +276,7 @@ export function TeamLangbericht({
             <b>{r("Werte", "Values")}</b>
             {values && values.people.length > 0
               ? values.shared.length > 0
-                ? r(`Mehrere von euch nennen: ${list(values.shared)}.`, `Several of you name: ${list(values.shared)}.`)
+                ? staff ? r(`Mehrere im Team nennen: ${list(values.shared)}.`, `Several in the team name: ${list(values.shared)}.`) : r(`Mehrere von euch nennen: ${list(values.shared)}.`, `Several of you name: ${list(values.shared)}.`)
                 : r("Jede Person nennt eigene Begriffe.", "Each person names their own words.")
               : staff
                 ? r("Bisher gibt es dazu nichts, das du sehen kannst.", "Nothing here yet that you can see.")
@@ -335,7 +343,7 @@ export function TeamLangbericht({
             </div>
             {finding.question ? (
               <>
-                <h3>{r("Zum gemeinsamen Gespräch", "For your conversation")}</h3>
+                <h3>{staff ? r("Frage ans Team", "Question for the team") : r("Zum gemeinsamen Gespräch", "For your conversation")}</h3>
                 <ul className="lb-qs">
                   <li>{finding.question}</li>
                 </ul>
@@ -357,7 +365,7 @@ export function TeamLangbericht({
       <section className="lb-page lb-e lbt-wide" id="s4">
         <p className="lb-kick">{kick("s4", true)}</p>
         <h2>{title("s4")}</h2>
-        <ComponentTable hours={venture.status === "ready" ? venture.hours ?? venture.blocks.flatMap((b) => b.items).find((i) => i.itemId === "C01")?.answers ?? null : null} locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} example={example} />
+        <ComponentTable audience={audience} hours={venture.status === "ready" ? venture.hours ?? venture.blocks.flatMap((b) => b.items).find((i) => i.itemId === "C01")?.answers ?? null : null} locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} example={example} />
       </section>
       ) : null}
 
@@ -417,8 +425,11 @@ export function TeamLangbericht({
           </p>
         )}
         <div className="lb-callout">
-          <b>{r("So lest ihr das", "How to read this")}</b>
-          {r(
+          <b>{staff ? r("So liest du das", "How to read this") : r("So lest ihr das", "How to read this")}</b>
+          {staff ? r(
+            "Wo ergänzen sie sich, wo steht dieselbe Stärke mehrfach da, und was kommt gar nicht vor? Das Fehlen einer Angabe heißt nicht, dass es im Team fehlt: Wer nichts freigegeben hat, ist hier nicht zu sehen. Aus der Forschung wissen wir: Es kommt weniger auf die perfekte Mischung an als darauf, dass ein Team sein Wissen zusammenbringt.",
+            "Where do they complement each other, which strength appears several times, and what does not appear at all? Something not showing up does not mean the team lacks it: whoever shared nothing is not visible here. Research suggests the perfect mix matters less than how well a team pools what it knows.",
+          ) : r(
             "Fragt euch: Wo ergänzt ihr euch, wo steht dieselbe Stärke mehrfach da, und was kommt gar nicht vor? Das Fehlen einer Angabe heißt nicht, dass es im Team fehlt: Wer nichts freigegeben hat, ist hier nicht zu sehen. Aus der Forschung wissen wir: Es kommt weniger auf die perfekte Mischung an als darauf, dass ihr euer Wissen zusammenbringt.",
             "Ask yourselves: where do you complement each other, which strength appears several times, and what does not appear at all? Something not showing up does not mean the team lacks it: whoever shared nothing is not visible here. Research suggests the perfect mix matters less than how well you pool what you know.",
           )}
@@ -444,7 +455,9 @@ export function TeamLangbericht({
           <>
             <p className="lb-lead">
               {values.shared.length > 0
-                ? r(`Mehrere von euch nennen: ${list(values.shared)}. Gleiches Wort heißt nicht gleiche Bedeutung, fragt nach.`, `Several of you name: ${list(values.shared)}. The same word does not mean the same thing, so ask each other.`)
+                ? staff
+                  ? r(`Mehrere im Team nennen: ${list(values.shared)}. Gleiches Wort heißt nicht gleiche Bedeutung, da lohnt sich eine Nachfrage.`, `Several in the team name: ${list(values.shared)}. The same word does not mean the same thing, so it is worth asking.`)
+                  : r(`Mehrere von euch nennen: ${list(values.shared)}. Gleiches Wort heißt nicht gleiche Bedeutung, fragt nach.`, `Several of you name: ${list(values.shared)}. The same word does not mean the same thing, so ask each other.`)
                 : r("Jede Person nennt eigene Begriffe. Ein Unterschied in der Betonung ist kein Gegensatz.", "Each person names their own words. A difference in emphasis is not a contradiction.")}
             </p>
             <div className="lbs-grid">
@@ -463,7 +476,7 @@ export function TeamLangbericht({
               ))}
             </div>
             <div className="lb-callout">
-              <b>{r("Fragen für euer Gespräch", "Questions for your conversation")}</b>
+              <b>{staff ? r("Fragen ans Team", "Questions for the team") : r("Fragen für euer Gespräch", "Questions for your conversation")}</b>
               <ul className="lbv-questions">
                 {values.questions.map((question) => <li key={question}>{question}</li>)}
               </ul>
@@ -491,7 +504,10 @@ export function TeamLangbericht({
         <p className="lb-kick">{kick("s5")}</p>
         <h2>{title("s5")}</h2>
         <p className="lb-lead">
-          {r(
+          {staff ? r(
+            "Getrennt von den Arbeitsweisen: die Wünsche und Erwartungen der Einzelnen an dieses Vorhaben, kein beobachtetes Verhalten und noch keine Vereinbarung.",
+            "Separate from the work styles: each person's wishes and expectations for this venture, not observed behaviour and not yet an agreement.",
+          ) : r(
             "Getrennt von euren Arbeitsweisen: eure Wünsche und Erwartungen an dieses konkrete Vorhaben – kein beobachtetes Verhalten und noch keine Vereinbarung.",
             "Separate from your work styles: your wishes and expectations for this specific venture – not observed behavior and not yet an agreement.",
           )}
@@ -543,7 +559,10 @@ export function TeamLangbericht({
         <p className="lb-kick">{kick("s6")}</p>
         <h2>{title("s6")}</h2>
         <p className="lb-lead">
-          {r(
+          {staff ? r(
+            "Nur Vereinbarungen aus Founder Setup, die alle aktuellen Mitglieder bestätigt haben. Alles andere ist noch nicht vereinbart, auch dort, wo sie ähnlich antworten.",
+            "Only agreements from Founder Setup that all current members have confirmed. Everything else is not yet agreed, even where their answers are similar.",
+          ) : r(
             "Nur Vereinbarungen aus Founder Setup, die alle aktuellen Mitglieder bestätigt haben. Alles andere ist noch nicht vereinbart – auch dort, wo ihr ähnlich antwortet.",
             "Only agreements from Founder Setup that all current members have confirmed. Everything else is not yet agreed – even where your answers are similar.",
           )}

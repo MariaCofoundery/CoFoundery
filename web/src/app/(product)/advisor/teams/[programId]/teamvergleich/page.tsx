@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { ProgramCompareTabs } from "@/features/advisor/ProgramCompareTabs";
 import { ProgramTeamHeader } from "@/features/advisor/ProgramTeamHeader";
 import { getProgramChecklist, getProgramMeta } from "@/features/advisor/programTeamsData";
+import { getProgramConfirmedSetup } from "@/features/advisor/teamProgramData";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { ProductNavigationOverride } from "@/features/navigation/ProductShell";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
@@ -35,7 +36,12 @@ export default async function ProgramTeamComparePage({ params, searchParams }: {
     getTranslations("report.workstyle"),
   ]);
   if (!meta || !checklist || !meta.views.includes("team_compare")) notFound();
-  const team = checklist.active ? await getProductTeam(client, meta.teamId) : null;
+  const loaded = checklist.active ? await getProductTeam(client, meta.teamId) : null;
+  // Vereinbarungen nur ueber das Programm (get_program_confirmed_setup) und nur mit Founder Setup auf der Liste - wie im ausfuehrlichen Bericht.
+  const setup = loaded && loaded !== "not_ready" && meta.views.includes("setup") ? await getProgramConfirmedSetup(client, programId) : [];
+  const team = loaded && loaded !== "not_ready"
+    ? { ...loaded, setup_available: false, setup: setup.map((item) => ({ item_key: item.itemKey, resolution_status: item.resolutionStatus, note: item.note, confirmed_at: item.confirmedAt })) }
+    : loaded;
   const full = query.ansicht === "ausfuehrlich";
   const base = `/advisor/teams/${encodeURIComponent(programId)}/teamvergleich`;
 
@@ -60,6 +66,7 @@ export default async function ProgramTeamComparePage({ params, searchParams }: {
               locale={locale}
               team={team}
               canDiscuss={false}
+              audience="staff"
               full={full}
               startupType={query.art ?? null}
               typeHref={(id) => {
