@@ -1,3 +1,4 @@
+import { PinStar } from "@/features/navigation/workspace/PinStar";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { berlinToday } from "@/lib/berlinTime";
@@ -326,7 +327,10 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
       <header className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="min-w-0">
           <p className="text-[13px] text-slate-600">{org.name}</p>
-          <h1 className="font-brand text-[30px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[34px]">{t("title")}</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="font-brand text-[30px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[34px]">{t("title")}</h1>
+            {view === "plan" ? <PinStar pinKey="plan" /> : null}
+          </div>
         </div>
         <nav aria-label={t("viewLabel")} className="inline-flex rounded-xl bg-[#E9EAF3] p-[3px]">
           {CALENDAR_VIEWS.map((entry) => (

@@ -1,3 +1,4 @@
+import { PinStar } from "@/features/navigation/workspace/PinStar";
 import { OrgAiTipForm } from "@/features/aiStart/OrgAiTipForm";
 import { getOrgAiTip } from "@/features/aiStart/aiStartData";
 import Link from "next/link";
@@ -252,6 +253,8 @@ export default async function AdvisorOrganisationPage({
           </p>
           <h1 className="font-brand mt-1 break-words text-[28px] font-semibold leading-tight text-white sm:text-[30px]">{org.name}</h1>
         </div>
+        {/* Reiter ohne eigenen Eintrag in der Seitenleiste lassen sich hier anheften (Schnellzugriff). */}
+        {tab === "funding" || tab === "members" || tab === "flow" ? <div className="relative z-10 shrink-0"><PinStar pinKey={tab} tone="dark" /></div> : null}
       </header>
       <OrgAreaNav part="tabs" ariaLabel={t("orgPage.tabsLabel")} activeTab={tab} groups={areaGroups} />
 

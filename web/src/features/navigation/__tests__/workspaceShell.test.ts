@@ -233,6 +233,28 @@ test("Anheften: nur die eigene Person, hoechstens drei, Rueckkehr nur auf Seiten
   assert.match(source("messages/de/navigation.json"), /Gehört zu deinem Konto, nicht zum Programm/);
 });
 
+test("Pin am Eintrag (Entwurf mit Maria, 03.12.2026): in der Leiste beim Darueberfahren, bei Reitern als Stern am Seitentitel, nicht mehr in der Kopfzeile", () => {
+  const chrome = source("src/features/navigation/workspace/WorkspaceChrome.tsx");
+  // Kein Knopf mit Text mehr oben; der Pin liegt NEBEN dem Link (kein Knopf in einem Link) und ist am Touch-Geraet immer sichtbar.
+  assert.doesNotMatch(chrome, /pinTarget/);
+  assert.match(chrome, /group\/pin relative/);
+  assert.match(chrome, /\[@media\(hover:none\)\]:opacity-100/);
+  assert.match(chrome, /<PinContext\.Provider value=\{pinState\}>\{children\}/);
+  // Angeheftete Eintraege zeigen den Pin immer, ein volles Fach sperrt das Anheften.
+  assert.match(chrome, /disabled=\{full\}/);
+  // Die Reiter ohne eigenen Eintrag haben ihren Stern am Titel.
+  const star = (path: string, key: string) => assert.match(source(path), new RegExp(`<PinStar pinKey=${key}`), `${path} ${key}`);
+  star("src/app/(product)/advisor/teams/page.tsx", '"people"');
+  star("src/features/advisor/calendar/CalendarScreen.tsx", '"plan"');
+  star("src/features/advisor/TeamraumScreen.tsx", '"social"');
+  star("src/app/(product)/advisor/organisation/page.tsx", "\\{tab\\}");
+  // Der Stern zeigt ohne Leiste nichts und schreibt nur ueber die Aktion der eigenen Einstellung.
+  const pin = source("src/features/navigation/workspace/PinStar.tsx");
+  assert.match(pin, /if \(!state\.enabled\) return null;/);
+  assert.match(pin, /action=\{togglePinAction\}/);
+  assert.doesNotMatch(pin, /supabase|rpc\(/);
+});
+
 test("Handy (Pruefung 08.11.2026): nichts wird vom Reiter unten verdeckt, Diese Woche und Wer macht was bleiben erreichbar", () => {
   // Der Knopf "Neue Aufgabe" und das Chat-Eingabefeld liegen ueber dem Reiter unten (unter 700 Pixeln).
   assert.match(source("src/features/advisor/Teamraum.tsx"), /fixed bottom-\[calc\(4\.75rem\+env\(safe-area-inset-bottom\)\)\] right-5/);

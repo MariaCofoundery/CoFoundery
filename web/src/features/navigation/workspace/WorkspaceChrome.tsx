@@ -11,6 +11,7 @@ import { useFocusTrap } from "@/features/ui/useFocusTrap";
 import { railWidthClass, useRailMode } from "@/features/navigation/useRailMode";
 import { WorkspaceIcon } from "@/features/navigation/workspace/WorkspaceIcon";
 import { togglePinAction } from "@/features/navigation/workspace/navPrefsActions";
+import { PinContext, PinIcon } from "@/features/navigation/workspace/PinStar";
 import {
   MAX_PINS,
   MOBILE_TAB_KEYS,
@@ -107,16 +108,26 @@ export function WorkspaceChrome({
   const nav = useMemo(() => applyNavPrefs(fullNav, navPrefs), [fullNav, navPrefs]);
   const all = useMemo(() => flattenWorkspaceNav(nav), [nav]);
   const allStations = useMemo(() => flattenWorkspaceNav(fullNav), [fullNav]);
-  // Was diese Seite ist (fuer "An Schnellzugriff heften"): die genaueste passende Stelle - Reiter anderer Seiten (Plan, Foerderauflagen ...) vor dem Eintrag, zu dem sie gehoeren.
-  const pinTarget = useMemo(() => {
-    if (!hasOrg) return null;
-    const candidates = [...fullNav.extras, ...fullNav.groups.flatMap((group) => group.items), ...fullNav.personal];
-    return candidates.find((item) => (PIN_KEYS as string[]).includes(item.key) && item.match(pathname, tab, view)) ?? null;
-  }, [hasOrg, fullNav, pathname, tab, view]);
+  // Angeheftet (Schnellzugriff): das Pin-Zeichen sitzt am Eintrag selbst, Reiter ohne eigenen Eintrag haben einen Stern am Seitentitel (PinStar).
   const pinnedKeys = navPrefs?.pinned ?? [];
-  const pinnedHere = pinTarget ? pinnedKeys.includes(pinTarget.key) : false;
-  const pinsFull = !pinnedHere && pinnedKeys.length >= MAX_PINS;
+  const pinsFull = pinnedKeys.length >= MAX_PINS;
   const here = `${pathname}${params.toString() ? `?${params.toString()}` : ""}`;
+  const pinState = useMemo(() => ({ enabled: hasOrg, pinned: pinnedKeys }), [hasOrg, pinnedKeys.join(",")]);
+  const pinnable = (item: WorkspaceNavItem) => hasOrg && (PIN_KEYS as string[]).includes(item.key);
+  const pinButton = (item: WorkspaceNavItem, className: string) => {
+    const on = pinnedKeys.includes(item.key);
+    const full = !on && pinsFull;
+    const text = full ? tw("pin.full") : on ? tw("pin.unpin") : tw("pin.pin");
+    return (
+      <form action={togglePinAction} className={className}>
+        <input type="hidden" name="key" value={item.key} />
+        <input type="hidden" name="backPath" value={here} />
+        <button type="submit" disabled={full} aria-pressed={on} title={text} aria-label={`${text}: ${label(item.key)}`} className={`grid h-9 w-9 place-items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF] disabled:opacity-40 ${on ? "text-[#B9A6FF]" : "text-[#9A9DC4] hover:bg-white/[0.08] hover:text-white"}`}>
+          <PinIcon filled={on} size={15} />
+        </button>
+      </form>
+    );
+  };
   const [moreOpen, setMoreOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -190,14 +201,18 @@ export function WorkspaceChrome({
 
   const sideLink = (item: WorkspaceNavItem) => {
     const active = isActive(item);
+    const withPin = pinnable(item) && !compact;
+    const pinned = pinnedKeys.includes(item.key);
     return (
       <div className="flex flex-col gap-0.5">
+        {/* Das Pin-Zeichen liegt neben dem Link (ein Knopf gehoert nicht in einen Link): beim Darueberfahren oder Tabben sichtbar, angeheftet immer, am Touch-Geraet immer. */}
+        <div className="group/pin relative">
         <Link
           href={item.href}
           aria-current={active ? "page" : undefined}
           title={compact ? label(item.key) : undefined}
           aria-label={compact ? label(item.key) : undefined}
-          className={`relative flex min-h-[42px] items-center gap-3 rounded-[10px] px-3 text-[14.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF] ${compact ? "justify-center px-0" : ""} ${
+          className={`relative flex min-h-[42px] items-center gap-3 rounded-[10px] px-3 text-[14.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF] ${compact ? "justify-center px-0" : ""} ${withPin ? "pr-11" : ""} ${
             active ? "bg-white/[0.11] font-semibold text-white" : "font-medium text-[#C8CAE8] hover:bg-white/[0.07] hover:text-white"
           }`}
         >
@@ -205,6 +220,8 @@ export function WorkspaceChrome({
           {compact ? null : <span className="min-w-0 flex-1 truncate">{label(item.key)}</span>}
           {item.badge ? (compact ? <span aria-label={badgeLabel(item)} className="absolute right-2 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[#17173A] bg-[#B9A6FF]" /> : <Count value={item.badge} label={badgeLabel(item)} />) : null}
         </Link>
+        {withPin ? pinButton(item, `absolute right-1 top-[3px] transition-opacity focus-within:opacity-100 group-hover/pin:opacity-100 [@media(hover:none)]:opacity-100 ${pinned ? "opacity-100" : "opacity-0"}`) : null}
+        </div>
         {active && item.children && !compact ? (
           <div className="ml-[30px] flex flex-col gap-0.5 border-l border-white/10 pl-3">
             {item.children.map((child) => (
@@ -336,23 +353,6 @@ export function WorkspaceChrome({
           </button>
           <span className="hidden flex-1 min-[1100px]:block" />
 
-          {pinTarget ? (
-            <form action={togglePinAction} className="shrink-0">
-              <input type="hidden" name="key" value={pinTarget.key} />
-              <input type="hidden" name="backPath" value={here} />
-              <button
-                type="submit"
-                disabled={pinsFull}
-                aria-pressed={pinnedHere}
-                title={pinsFull ? tw("pin.full") : pinnedHere ? tw("pin.unpin") : tw("pin.pin")}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-[14px] font-semibold disabled:opacity-50 ${pinnedHere ? "border-violet-300 bg-violet-50 text-violet-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
-              >
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill={pinnedHere ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 17v5" /><path d="M9 3h6l-1 7 4 3H6l4-3z" /></svg>
-                <span className="hidden lg:inline">{pinsFull ? tw("pin.full") : pinnedHere ? tw("pin.pinned") : tw("pin.pin")}</span>
-                <span className="sr-only lg:hidden">{pinnedHere ? tw("pin.unpin") : tw("pin.pin")}</span>
-              </button>
-            </form>
-          ) : null}
           {hasOrg ? (
             <div ref={createRef} className="relative shrink-0">
               <button
@@ -403,7 +403,7 @@ export function WorkspaceChrome({
         {hasOrg && active && orgs.length > 1 ? <div className="border-b border-slate-200 bg-white px-3 pb-2 min-[700px]:hidden">{programSwitcher("light")}</div> : null}
 
         <div id="workspace-content" className="min-w-0 flex-1 pb-24 min-[700px]:pb-0">
-          {children}
+          <PinContext.Provider value={pinState}>{children}</PinContext.Provider>
           <SetupBar />
         </div>
       </div>
@@ -458,17 +458,30 @@ export function WorkspaceChrome({
               <nav aria-label={tw("navLabel")} className="flex flex-col gap-0.5">
                 {[nav.home, ...nav.pins, ...nav.groups.flatMap((group) => group.items), ...nav.personal, ...(nav.setup ? [nav.setup] : [])].filter((item, index, list) => list.findIndex((other) => other.key === item.key) === index).map((item) => {
                   const active = isActive(item);
+                  const on = pinnedKeys.includes(item.key);
+                  const full = !on && pinsFull;
+                  const text = full ? tw("pin.full") : on ? tw("pin.unpin") : tw("pin.pin");
                   return (
-                    <Link
-                      key={item.key}
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={`flex min-h-12 items-center gap-3 rounded-xl px-3 text-[15px] ${active ? "bg-violet-50 font-semibold text-violet-900" : "font-medium text-slate-900 hover:bg-slate-50"}`}
-                    >
-                      <WorkspaceIcon name={item.icon} size={20} />
-                      <span className="flex-1">{label(item.key)}</span>
-                      {item.badge ? <Count value={item.badge} label={badgeLabel(item)} /> : null}
-                    </Link>
+                    <div key={item.key} className="flex items-center">
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-3 text-[15px] ${active ? "bg-violet-50 font-semibold text-violet-900" : "font-medium text-slate-900 hover:bg-slate-50"}`}
+                      >
+                        <WorkspaceIcon name={item.icon} size={20} />
+                        <span className="flex-1">{label(item.key)}</span>
+                        {item.badge ? <Count value={item.badge} label={badgeLabel(item)} /> : null}
+                      </Link>
+                      {pinnable(item) ? (
+                        <form action={togglePinAction}>
+                          <input type="hidden" name="key" value={item.key} />
+                          <input type="hidden" name="backPath" value={here} />
+                          <button type="submit" disabled={full} aria-pressed={on} title={text} aria-label={`${text}: ${label(item.key)}`} className={`grid h-12 w-12 place-items-center rounded-xl disabled:opacity-40 ${on ? "text-violet-700" : "text-slate-500"}`}>
+                            <PinIcon filled={on} size={18} />
+                          </button>
+                        </form>
+                      ) : null}
+                    </div>
                   );
                 })}
               </nav>
