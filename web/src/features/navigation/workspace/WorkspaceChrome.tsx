@@ -10,8 +10,11 @@ import { SetupBar } from "@/features/advisor/setup/SetupSessionClient";
 import { useFocusTrap } from "@/features/ui/useFocusTrap";
 import { railWidthClass, useRailMode } from "@/features/navigation/useRailMode";
 import { WorkspaceIcon } from "@/features/navigation/workspace/WorkspaceIcon";
+import { togglePinAction } from "@/features/navigation/workspace/navPrefsActions";
 import {
+  MAX_PINS,
   MOBILE_TAB_KEYS,
+  PIN_KEYS,
   QUICK_CREATE,
   applyNavPrefs,
   buildWorkspaceNav,
@@ -104,6 +107,16 @@ export function WorkspaceChrome({
   const nav = useMemo(() => applyNavPrefs(fullNav, navPrefs), [fullNav, navPrefs]);
   const all = useMemo(() => flattenWorkspaceNav(nav), [nav]);
   const allStations = useMemo(() => flattenWorkspaceNav(fullNav), [fullNav]);
+  // Was diese Seite ist (fuer "An Schnellzugriff heften"): die genaueste passende Stelle - Reiter anderer Seiten (Plan, Foerderauflagen ...) vor dem Eintrag, zu dem sie gehoeren.
+  const pinTarget = useMemo(() => {
+    if (!hasOrg) return null;
+    const candidates = [...fullNav.extras, ...fullNav.groups.flatMap((group) => group.items), ...fullNav.personal];
+    return candidates.find((item) => (PIN_KEYS as string[]).includes(item.key) && item.match(pathname, tab, view)) ?? null;
+  }, [hasOrg, fullNav, pathname, tab, view]);
+  const pinnedKeys = navPrefs?.pinned ?? [];
+  const pinnedHere = pinTarget ? pinnedKeys.includes(pinTarget.key) : false;
+  const pinsFull = !pinnedHere && pinnedKeys.length >= MAX_PINS;
+  const here = `${pathname}${params.toString() ? `?${params.toString()}` : ""}`;
   const [moreOpen, setMoreOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -238,6 +251,14 @@ export function WorkspaceChrome({
         {orgs.length > 0 && !compact ? <div className="px-3 pb-2">{programSwitcher("dark")}</div> : null}
         <nav aria-label={tw("navLabel")} className="flex flex-1 flex-col gap-0.5 px-3 pb-5 pt-1">
           {sideLink(nav.home)}
+          {nav.pins.length > 0 ? (
+            <div className="flex flex-col gap-0.5" data-nav-pins>
+              {compact ? <span aria-hidden="true" className="mx-3 my-2 h-px bg-white/10" /> : <p className="mx-3 mb-1.5 mt-[18px] text-[11px] font-semibold uppercase tracking-[0.09em] text-[#9A9DC4]">{tw("groups.pins")}</p>}
+              {nav.pins.map((item) => (
+                <div key={`pin-${item.key}`}>{sideLink(item)}</div>
+              ))}
+            </div>
+          ) : null}
           {nav.groups.map((group) => (
             <div key={group.key} className="flex flex-col gap-0.5">
               {compact ? <span aria-hidden="true" className="mx-3 my-2 h-px bg-white/10" /> : <p className="mx-3 mb-1.5 mt-[18px] text-[11px] font-semibold uppercase tracking-[0.09em] text-[#9A9DC4]">{tw(`groups.${group.key}`)}</p>}
@@ -247,8 +268,20 @@ export function WorkspaceChrome({
             </div>
           ))}
           <span className="min-h-5 flex-1" />
-          {compact ? null : <Link href="/advisor/seitenleiste" className="mx-3 mb-1 inline-flex min-h-9 items-center text-[13px] font-medium text-[#9A9DC4] underline-offset-4 hover:text-white hover:underline">{tw("customize")}</Link>}
           {nav.setup ? sideLink(nav.setup) : null}
+          {/* "Nur fuer dich": gehoert zum Konto, nicht zum Programm - farblich abgesetzt, damit man es nicht fuer die Arbeit der Organisation haelt. */}
+          <div data-nav-personal className={`mt-3 flex flex-col gap-0.5 rounded-xl border border-[#B9A6FF]/30 bg-[#B9A6FF]/10 ${compact ? "p-1" : "px-1.5 pb-1.5 pt-2.5"}`}>
+            {compact ? null : (
+              <>
+                <p className="mx-2 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#CFC2FF]">{tw("groups.personal")}</p>
+                <p className="mx-2 mb-1.5 text-xs leading-[1.45] text-[#B4B7DA]">{tw("personalHint")}</p>
+              </>
+            )}
+            {nav.personal.map((item) => (
+              <div key={item.key}>{sideLink(item)}</div>
+            ))}
+            {compact ? null : <Link href="/advisor/seitenleiste" className="flex min-h-10 items-center rounded-[10px] px-3 text-[14px] font-medium text-[#C8CAE8] hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF]">{tw("customize")}</Link>}
+          </div>
           {/* Nur zwischen 700 und 1099 Pixeln: die Leiste aus- und einklappen. */}
           <button
             type="button"
@@ -303,6 +336,23 @@ export function WorkspaceChrome({
           </button>
           <span className="hidden flex-1 min-[1100px]:block" />
 
+          {pinTarget ? (
+            <form action={togglePinAction} className="shrink-0">
+              <input type="hidden" name="key" value={pinTarget.key} />
+              <input type="hidden" name="backPath" value={here} />
+              <button
+                type="submit"
+                disabled={pinsFull}
+                aria-pressed={pinnedHere}
+                title={pinsFull ? tw("pin.full") : pinnedHere ? tw("pin.unpin") : tw("pin.pin")}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-[14px] font-semibold disabled:opacity-50 ${pinnedHere ? "border-violet-300 bg-violet-50 text-violet-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
+              >
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill={pinnedHere ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 17v5" /><path d="M9 3h6l-1 7 4 3H6l4-3z" /></svg>
+                <span className="hidden lg:inline">{pinsFull ? tw("pin.full") : pinnedHere ? tw("pin.pinned") : tw("pin.pin")}</span>
+                <span className="sr-only lg:hidden">{pinnedHere ? tw("pin.unpin") : tw("pin.pin")}</span>
+              </button>
+            </form>
+          ) : null}
           {hasOrg ? (
             <div ref={createRef} className="relative shrink-0">
               <button
@@ -406,7 +456,7 @@ export function WorkspaceChrome({
             <div className="flex-1 overflow-y-auto px-3 pb-8" onClick={closeOnLink}>
               {orgs.length > 1 ? <div className="mb-3 px-1">{programSwitcher("light")}</div> : null}
               <nav aria-label={tw("navLabel")} className="flex flex-col gap-0.5">
-                {[nav.home, ...nav.groups.flatMap((group) => group.items), ...(nav.setup ? [nav.setup] : [])].map((item) => {
+                {[nav.home, ...nav.pins, ...nav.groups.flatMap((group) => group.items), ...nav.personal, ...(nav.setup ? [nav.setup] : [])].filter((item, index, list) => list.findIndex((other) => other.key === item.key) === index).map((item) => {
                   const active = isActive(item);
                   return (
                     <Link

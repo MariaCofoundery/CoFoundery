@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { NAV_ITEM_KEYS, buildWorkspaceNav, orderedGroups, FIXED_NAV_KEYS, type NavPrefs } from "@/features/navigation/workspace/workspaceNav";
+import { MAX_PINS, NAV_ITEM_KEYS, PIN_KEYS, buildWorkspaceNav, orderedGroups, FIXED_NAV_KEYS, isWorkspacePath, type NavPrefs } from "@/features/navigation/workspace/workspaceNav";
 
 /**
  * Die eigene Seitenleiste einrichten (20270331120000): Station ausblenden oder zeigen, nach oben oder unten schieben,
@@ -18,15 +18,23 @@ async function context(formData: FormData) {
     data: { user },
   } = await client.auth.getUser();
   const orgId = String(formData.get("orgId") ?? "");
-  const back = formData.get("back") === "setup" && UUID.test(orgId) ? `/advisor/los-gehts?org=${orgId}&schritt=sidebar` : "/advisor/seitenleiste";
+  // Zurueck: in den Schritt im Onboarding, auf die Seite, auf der man angeheftet hat (nur eine Seite des Arbeitsbereichs), sonst die Einstellungsseite.
+  const backPath = String(formData.get("backPath") ?? "");
+  const pathOnly = backPath.split("?")[0];
+  const back =
+    formData.get("back") === "setup" && UUID.test(orgId)
+      ? `/advisor/los-gehts?org=${orgId}&schritt=sidebar`
+      : backPath.startsWith("/") && !backPath.startsWith("//") && !backPath.includes("\\") && isWorkspacePath(pathOnly)
+        ? backPath
+        : "/advisor/seitenleiste";
   if (!user?.id) redirect(`/login?next=${encodeURIComponent(back)}`);
-  const { data } = await client.from("advisor_nav_prefs").select("hidden, item_order").maybeSingle();
-  const prefs: NavPrefs = { hidden: (data?.hidden as string[] | undefined) ?? [], order: (data?.item_order as string[] | undefined) ?? [] };
+  const { data } = await client.from("advisor_nav_prefs").select("hidden, item_order, pinned").maybeSingle();
+  const prefs: NavPrefs = { hidden: (data?.hidden as string[] | undefined) ?? [], order: (data?.item_order as string[] | undefined) ?? [], pinned: (data?.pinned as string[] | undefined) ?? [] };
   return { client, prefs, back, hasOrg: formData.get("hasOrg") === "1" };
 }
 
 async function save(client: Awaited<ReturnType<typeof createClient>>, prefs: NavPrefs, back: string) {
-  const { error } = await client.rpc("save_advisor_nav_prefs", { p_hidden: prefs.hidden, p_order: prefs.order });
+  const { error } = await client.rpc("save_advisor_nav_prefs", { p_hidden: prefs.hidden, p_order: prefs.order, p_pinned: prefs.pinned ?? [] });
   revalidatePath("/", "layout");
   // Ein Fehler wird gesagt (fehler=1), nicht verschluckt: sonst sieht es aus, als waere die Einstellung gespeichert.
   redirect(error ? `${back}${back.includes("?") ? "&" : "?"}fehler=1` : back);
@@ -61,7 +69,17 @@ export async function moveNavItemAction(formData: FormData) {
   await save(client, { ...prefs, order }, back);
 }
 
+/** Anheften oder loesen (Schnellzugriff, hoechstens drei): nur fuer die eigene Person. Ein viertes wird nicht angenommen. */
+export async function togglePinAction(formData: FormData) {
+  const { client, prefs, back } = await context(formData);
+  const key = String(formData.get("key") ?? "");
+  if (!(PIN_KEYS as string[]).includes(key)) redirect(back);
+  const pinned = prefs.pinned ?? [];
+  const next = pinned.includes(key) ? pinned.filter((entry) => entry !== key) : pinned.length < MAX_PINS ? [...pinned, key] : pinned;
+  await save(client, { ...prefs, pinned: next }, back);
+}
+
 export async function resetNavPrefsAction(formData: FormData) {
   const { client, back } = await context(formData);
-  await save(client, { hidden: [], order: [] }, back);
+  await save(client, { hidden: [], order: [], pinned: [] }, back);
 }

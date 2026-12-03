@@ -158,6 +158,7 @@ export async function OrgTeamProgramsSection({
             Update. Was man an einem Team einstellt, steht aufgeklappt unter seiner Zeile. */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
+            <Link href="/advisor/teams" className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">{t("backToTeams")}</Link>
             <h2 id="org-programs-title" className="text-xl font-semibold text-slate-950">{t("programsTitle")}</h2>
             <p className="mt-1 text-sm text-slate-600">
               {[t("programsActive", { count: programs.filter((program) => program.isActive).length }), waitingCount > 0 ? t("programsWaiting", { count: waitingCount }) : null, seatsText].filter(Boolean).join(" · ")}

@@ -23,7 +23,9 @@ export type WorkspaceIcon =
   | "follow"
   | "content"
   | "events"
-  | "setup";
+  | "setup"
+  | "invite"
+  | "people";
 
 export type WorkspaceItemKey =
   | "home"
@@ -40,9 +42,13 @@ export type WorkspaceItemKey =
   | "content"
   | "events"
   | "setup"
-  | "myProgram";
+  | "myProgram"
+  | "invite"
+  | "people"
+  | "members";
 
-export type WorkspaceGroupKey = "work" | "program" | "network";
+/** Gruppen der Seitenleiste (Entwurf B, 03.12.2026): Teams, Programm, Intern, Mehr; ohne Organisation "network". */
+export type WorkspaceGroupKey = "teams" | "program" | "intern" | "more" | "network";
 
 export type WorkspaceNavItem = {
   key: WorkspaceItemKey;
@@ -58,6 +64,12 @@ export type WorkspaceNavItem = {
 export type WorkspaceNav = {
   home: WorkspaceNavItem;
   groups: { key: WorkspaceGroupKey; items: WorkspaceNavItem[] }[];
+  /** "Nur fuer dich": gehoert zum Konto, nicht zum Programm (Meine Begleitung). */
+  personal: WorkspaceNavItem[];
+  /** Stellen, die nur ueber den Schnellzugriff oder die Suche in der Leiste stehen (Reiter anderer Seiten). Nach den eigenen Einstellungen leer. */
+  extras: WorkspaceNavItem[];
+  /** Angeheftet (hoechstens drei), in der gewaehlten Reihenfolge. */
+  pins: WorkspaceNavItem[];
   setup: WorkspaceNavItem | null;
 };
 
@@ -72,7 +84,8 @@ export const isFollowPath = (pathname: string) => FOLLOW_BASES.some((base) => pa
 export const isInvitePath = (pathname: string) =>
   pathname === "/advisor/einladen" || pathname === "/team-intake" || pathname.startsWith("/team-intake/") || pathname.startsWith("/advisor/intake");
 
-const SETUP_TABS = ["enroll", "page", "features", "members", "access", "profile", "settings", "success"];
+// Einstellungen (frueher "Einrichten"): ohne "enroll" - das ist jetzt "Einladen" und hat einen eigenen Eintrag (03.12.2026).
+const SETUP_TABS = ["page", "features", "members", "access", "profile", "settings", "success"];
 const CONTENT_TABS = ["materials", "learning", "partners"];
 const onOrg = (pathname: string) => pathname === ORG;
 
@@ -90,6 +103,7 @@ export function isWorkspacePath(pathname: string) {
   );
 }
 
+
 export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean; chatUnread?: number }): WorkspaceNav {
   const home: WorkspaceNavItem = {
     key: "home",
@@ -103,10 +117,15 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
     href: "/advisor/begleitung",
     icon: "follow",
     match: (pathname) => isFollowPath(pathname) || isInvitePath(pathname),
-    children: [
-      { key: "followList", href: "/advisor/begleitung", match: isFollowPath },
-      { key: "invite", href: "/advisor/einladen", match: isInvitePath },
-    ],
+    // Ohne Organisation ist die Begleitung der Hauptpunkt und hat "Einladen" darunter; mit Organisation hat "Einladen" einen eigenen Eintrag.
+    ...(hasOrg
+      ? {}
+      : {
+          children: [
+            { key: "followList" as const, href: "/advisor/begleitung", match: isFollowPath },
+            { key: "invite" as const, href: "/advisor/einladen", match: isInvitePath },
+          ],
+        }),
   };
   const events: WorkspaceNavItem = {
     key: "events",
@@ -123,104 +142,136 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
       icon: "teams",
       match: (pathname) => onOrg(pathname) || pathname.startsWith("/advisor/programm/") || pathname === "/advisor/beispiel",
     };
-    return { home, groups: [{ key: "network", items: [follow, myProgram, events] }], setup: null };
+    return { home, groups: [{ key: "network", items: [follow, myProgram, events] }], personal: [], extras: [], pins: [], setup: null };
   }
 
   const inTeamraum = (pathname: string, sections: string[]) => {
     const section = teamraumSectionOfPath(pathname);
     return section !== null && sections.includes(section);
   };
+  const onTeams = (pathname: string) => pathname === "/advisor/teams" || pathname.startsWith("/advisor/teams/") || pathname.startsWith("/advisor/programm/") || pathname === "/advisor/beispiel";
+
+  // Reiter anderer Seiten, die man anheften kann (und ueber die Suche findet): im Kalender der Plan und die Vorlagen,
+  // bei der Auswertung die Foerderauflagen, bei den Teams die Personenliste, bei den Einstellungen die Mitglieder.
+  const extras: WorkspaceNavItem[] = [
+    { key: "people", href: "/advisor/teams?ansicht=personen", icon: "people", match: (pathname, _tab, view) => pathname === "/advisor/teams" && view === "personen" },
+    { key: "plan", href: `${CALENDAR_PATH}?ansicht=${PLAN_VIEW}`, icon: "plan", match: (pathname, _tab, view) => pathname === CALENDAR_PATH && view === PLAN_VIEW },
+    { key: "social", href: `${teamraumPath("social")}?reiter=vorlagen`, icon: "social", match: (pathname) => inTeamraum(pathname, ["social"]) },
+    { key: "funding", href: tabHref("funding"), icon: "funding", match: (pathname, tab) => (onOrg(pathname) && tab === "funding") || pathname === "/advisor/organisation/foerderung" },
+    { key: "members", href: tabHref("members"), icon: "setup", match: (pathname, tab) => onOrg(pathname) && tab === "members" },
+  ];
 
   return {
     home,
     groups: [
       {
-        key: "work",
+        key: "teams",
         items: [
-          // "Diese Woche" und "Wer macht was" gehoeren zum Aufgaben-Eintrag.
-          { key: "tasks", href: teamraumPath("tasks"), icon: "tasks", match: (pathname) => inTeamraum(pathname, ["tasks", "week", "who"]) },
-          { key: "chat", href: teamraumPath("chat"), icon: "chat", ...(chatUnread > 0 ? { badge: chatUnread } : {}), match: (pathname) => inTeamraum(pathname, ["chat"]) },
-          // Der Kalender haelt auch die Posts (Ebene "Posts"); Vorlagen und Kampagnen stehen unter Programm.
-          { key: "calendar", href: CALENDAR_PATH, icon: "calendar", match: (pathname, _tab, view) => pathname === CALENDAR_PATH && view !== PLAN_VIEW },
-          { key: "pages", href: teamraumPath("pages"), icon: "pages", match: (pathname) => inTeamraum(pathname, ["pages"]) },
+          // Eine Teamliste (Teams | Personen); "Teams verwalten" ist ihre Unterseite.
+          {
+            key: "teams",
+            href: "/advisor/teams",
+            icon: "teams",
+            match: (pathname, tab) => (onOrg(pathname) && (tab === null || tab === "overview" || tab === "program")) || onTeams(pathname),
+          },
+          { key: "invite", href: tabHref("enroll"), icon: "invite", match: (pathname, tab) => onOrg(pathname) && tab === "enroll" },
         ],
       },
       {
         key: "program",
         items: [
-          {
-            key: "teams",
-            href: tabHref("program"),
-            icon: "teams",
-            match: (pathname, tab) => (onOrg(pathname) && (tab === null || tab === "overview" || tab === "program")) || pathname.startsWith("/advisor/programm/") || pathname === "/advisor/beispiel",
-          },
-          // Der Programmplan: alle Termine als Liste, hier traegt man sie ein (einzeln, mehrere auf einmal, Formate).
-          { key: "plan", href: `${CALENDAR_PATH}?ansicht=${PLAN_VIEW}`, icon: "plan", match: (pathname, _tab, view) => pathname === CALENDAR_PATH && view === PLAN_VIEW },
-          { key: "social", href: teamraumPath("social"), icon: "social", match: (pathname) => inTeamraum(pathname, ["social"]) },
-          { key: "report", href: tabHref("report"), icon: "report", match: (pathname, tab) => onOrg(pathname) && (tab === "report" || tab === "contentReport") },
-          { key: "funding", href: tabHref("funding"), icon: "funding", match: (pathname, tab) => (onOrg(pathname) && tab === "funding") || pathname === "/advisor/organisation/foerderung" },
+          // Der Kalender haelt auch den Programmplan (Ansicht "Plan") und die Posts; Vorlagen & Kampagnen sind ueber den Kalender erreichbar.
+          { key: "calendar", href: CALENDAR_PATH, icon: "calendar", match: (pathname) => pathname === CALENDAR_PATH || inTeamraum(pathname, ["social"]) },
+          { key: "content", href: tabHref("materials"), icon: "content", match: (pathname, tab) => onOrg(pathname) && tab !== null && CONTENT_TABS.includes(tab) },
+          { key: "report", href: tabHref("report"), icon: "report", match: (pathname, tab) => (onOrg(pathname) && (tab === "report" || tab === "contentReport" || tab === "funding")) || pathname === "/advisor/organisation/foerderung" },
         ],
       },
       {
-        key: "network",
+        key: "intern",
         items: [
-          follow,
-          { key: "content", href: tabHref("materials"), icon: "content", match: (pathname, tab) => onOrg(pathname) && tab !== null && CONTENT_TABS.includes(tab) },
-          events,
+          // "Diese Woche" und "Wer macht was" gehoeren zum Aufgaben-Eintrag.
+          { key: "tasks", href: teamraumPath("tasks"), icon: "tasks", match: (pathname) => inTeamraum(pathname, ["tasks", "week", "who"]) },
+          { key: "chat", href: teamraumPath("chat"), icon: "chat", ...(chatUnread > 0 ? { badge: chatUnread } : {}), match: (pathname) => inTeamraum(pathname, ["chat"]) },
+          { key: "pages", href: teamraumPath("pages"), icon: "pages", match: (pathname) => inTeamraum(pathname, ["pages"]) },
         ],
       },
+      { key: "more", items: [events] },
     ],
-    setup: { key: "setup", href: tabHref("enroll"), icon: "setup", match: (pathname, tab) => onOrg(pathname) && tab !== null && SETUP_TABS.includes(tab) },
+    personal: [follow],
+    extras,
+    pins: [],
+    setup: { key: "setup", href: tabHref("page"), icon: "setup", match: (pathname, tab) => onOrg(pathname) && tab !== null && SETUP_TABS.includes(tab) },
   };
 }
 
 /**
  * Was die Rolle sehen darf: Die Leiste bietet nur an, was die Person oeffnen darf (Anzeige - die Datenbank prueft es).
- * Gast: Heute, Kalender, Programmplan und - mit dem Recht - die Auswertung. Ohne `room` fehlen Aufgaben, Chat, Seiten und
- * Social; ohne `results` die Auswertung; "Einrichten" nur, wer etwas einrichten darf.
+ * Gast: Heute, Kalender und - mit dem Recht - die Auswertung. Ohne `room` fehlen Aufgaben, Chat, Seiten und
+ * Vorlagen; ohne `results` die Auswertung; "Einstellungen" nur, wer etwas einrichten darf.
  */
 export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, rights: OrgRights | undefined): WorkspaceNav {
   if (!role || !rights) return nav;
   const drop = new Set<WorkspaceItemKey>();
   if (role === "guest") {
-    for (const key of ["tasks", "chat", "pages", "teams", "social", "funding", "follow", "content", "events", "myProgram"] as WorkspaceItemKey[]) drop.add(key);
+    for (const key of ["tasks", "chat", "pages", "teams", "invite", "people", "social", "funding", "members", "follow", "content", "events", "myProgram"] as WorkspaceItemKey[]) drop.add(key);
   } else {
     if (!rights.room) for (const key of ["tasks", "chat", "pages", "social"] as WorkspaceItemKey[]) drop.add(key);
   }
   if (!rights.results) drop.add("report");
   const mayConfigure = role === "owner" || rights.invite || rights.teams || rights.profile || rights.plan;
+  const keep = (items: WorkspaceNavItem[]) => items.filter((item) => !drop.has(item.key));
   return {
     home: nav.home,
-    groups: nav.groups
-      .map((group) => ({ ...group, items: group.items.filter((item) => !drop.has(item.key)) }))
-      .filter((group) => group.items.length > 0),
+    groups: nav.groups.map((group) => ({ ...group, items: keep(group.items) })).filter((group) => group.items.length > 0),
+    personal: keep(nav.personal),
+    extras: keep(nav.extras).filter((item) => item.key !== "members" || mayConfigure),
+    pins: keep(nav.pins),
     setup: mayConfigure && role !== "guest" ? nav.setup : null,
   };
 }
 
 /**
- * Die eigene Seitenleiste (20270331120000): ausgeblendete Stationen fallen weg, der Rest steht in der gewaehlten
- * Reihenfolge innerhalb seiner Gruppe. "Heute" und "Einrichten" bleiben immer; Gruppen ohne Station verschwinden.
- * Reine Darstellung: Suche, Links und Adressen erreichen auch ausgeblendete Stationen.
+ * Die eigene Seitenleiste (20270331120000, Schnellzugriff 20270613120000): Ausgeblendete Stationen verschwinden nicht,
+ * sondern stehen unter "Mehr" (Auffindbarkeit); der Rest steht in der gewaehlten Reihenfolge innerhalb seiner Gruppe.
+ * Bis zu drei angeheftete Stellen stehen oben als Schnellzugriff - auch Reiter anderer Seiten (Plan, Foerderauflagen ...).
+ * "Heute" und "Einstellungen" bleiben immer; Gruppen ohne Station verschwinden. Reine Darstellung: Suche, Links und Adressen
+ * erreichen alles.
  */
-export type NavPrefs = { hidden: string[]; order: string[] };
+export type NavPrefs = { hidden: string[]; order: string[]; pinned?: string[] };
 export const FIXED_NAV_KEYS: WorkspaceItemKey[] = ["home", "setup"];
-export const NAV_ITEM_KEYS: WorkspaceItemKey[] = ["home", "tasks", "chat", "calendar", "pages", "teams", "plan", "social", "report", "funding", "follow", "content", "events", "setup", "myProgram"];
+/** Hoechstens so viele Stellen im Schnellzugriff. */
+export const MAX_PINS = 3;
+/** Stellen, die in der Leiste stehen (ausblendbar, sortierbar). */
+export const NAV_ITEM_KEYS: WorkspaceItemKey[] = ["home", "tasks", "chat", "calendar", "pages", "teams", "invite", "plan", "social", "report", "funding", "follow", "content", "events", "setup", "myProgram", "people", "members"];
+/** Stellen, die man anheften kann (alles ausser Heute, Einstellungen und dem Anlegen ohne Organisation). */
+export const PIN_KEYS: WorkspaceItemKey[] = NAV_ITEM_KEYS.filter((key) => key !== "home" && key !== "setup" && key !== "myProgram");
+/** Reiter anderer Seiten: nur ueber den Schnellzugriff oder die Suche in der Leiste, nie als eigener Eintrag. */
+export const EXTRA_KEYS: WorkspaceItemKey[] = ["people", "plan", "social", "funding", "members"];
 
 export function applyNavPrefs(nav: WorkspaceNav, prefs: NavPrefs | null): WorkspaceNav {
-  if (!prefs) return nav;
+  if (!prefs) return { ...nav, extras: [], pins: [] };
   const rank = (key: string) => {
     const index = prefs.order.indexOf(key);
     return index === -1 ? prefs.order.length : index;
   };
-  const visible = (item: WorkspaceNavItem) => FIXED_NAV_KEYS.includes(item.key) || !prefs.hidden.includes(item.key);
-  return {
-    home: nav.home,
-    groups: nav.groups
-      .map((group) => ({ ...group, items: group.items.filter(visible).map((item, index) => ({ item, index })).sort((a, b) => rank(a.item.key) - rank(b.item.key) || a.index - b.index).map((entry) => entry.item) }))
-      .filter((group) => group.items.length > 0),
-    setup: nav.setup,
-  };
+  const isHidden = (item: WorkspaceNavItem) => !FIXED_NAV_KEYS.includes(item.key) && prefs.hidden.includes(item.key);
+  const sorted = (items: WorkspaceNavItem[]) => items.map((item, index) => ({ item, index })).sort((a, b) => rank(a.item.key) - rank(b.item.key) || a.index - b.index).map((entry) => entry.item);
+  const hiddenItems = nav.groups.flatMap((group) => group.items.filter(isHidden));
+  const groups = nav.groups.map((group) => ({ ...group, items: sorted(group.items.filter((item) => !isHidden(item))) }));
+  // Ausgeblendetes landet unter "Mehr" (nicht in einer eigenen Gruppe, sonst ginge es nur dort verloren).
+  if (hiddenItems.length > 0) {
+    const more = groups.find((group) => group.key === "more" || group.key === "network");
+    if (more) more.items = [...more.items, ...hiddenItems.filter((item) => !more.items.some((existing) => existing.key === item.key))];
+    else groups.push({ key: "more", items: hiddenItems });
+  }
+  const everything = [...nav.groups.flatMap((group) => group.items), ...nav.personal, ...nav.extras];
+  const pins = (prefs.pinned ?? [])
+    .flatMap((key) => {
+      const item = everything.find((entry) => entry.key === key);
+      return item && (PIN_KEYS as string[]).includes(item.key) ? [item] : [];
+    })
+    .slice(0, MAX_PINS);
+  return { home: nav.home, groups: groups.filter((group) => group.items.length > 0), personal: nav.personal, extras: [], pins, setup: nav.setup };
 }
 
 /** Die Stationen je Gruppe in der gewaehlten Reihenfolge - auch die ausgeblendeten (fuer die Einstellungsseite). */
@@ -230,9 +281,9 @@ export function orderedGroups(nav: WorkspaceNav, prefs: NavPrefs | null) {
   return nav.groups.map((group) => ({ key: group.key, items: group.items.map((item, index) => ({ item, index })).sort((a, b) => rank(a.item.key) - rank(b.item.key) || a.index - b.index).map((entry) => entry.item) }));
 }
 
-/** Alle Eintraege in der Reihenfolge der Leiste - fuer Suche und "Mehr" auf dem Handy. */
+/** Alle Eintraege in der Reihenfolge der Leiste (mit den Reitern anderer Seiten) - fuer Suche und die Zuordnung der aktiven Seite. */
 export function flattenWorkspaceNav(nav: WorkspaceNav): WorkspaceNavItem[] {
-  return [nav.home, ...nav.groups.flatMap((group) => group.items), ...(nav.setup ? [nav.setup] : [])];
+  return [nav.home, ...nav.groups.flatMap((group) => group.items), ...nav.personal, ...nav.extras, ...(nav.setup ? [nav.setup] : [])];
 }
 
 /** Die fuenf Reiter unten auf dem Handy; der Rest steht unter "Mehr". Fehlt ein Eintrag (keine Organisation), faellt er weg. */

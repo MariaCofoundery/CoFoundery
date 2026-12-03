@@ -51,9 +51,14 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
           title={t("pageTitle")}
           text={t("pageText")}
           action={
-            <Link href="/advisor/organisation?tab=enroll" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-900">
-              {t("invite")}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/advisor/organisation?tab=program" title={t("manageHint")} className="inline-flex min-h-11 items-center rounded-xl border border-white/40 px-4 text-sm font-semibold text-white hover:bg-white/10">
+                {t("manage")}
+              </Link>
+              <Link href="/advisor/organisation?tab=enroll" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-900">
+                {t("invite")}
+              </Link>
+            </div>
           }
         />
         {programs.length === 0 ? (

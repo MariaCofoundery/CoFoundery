@@ -2,7 +2,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(8);
+select extensions.plan(14);
 
 insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 select '00000000-0000-0000-0000-000000000000', ('ef000000-0000-4000-8000-00000000000' || n)::uuid, 'authenticated', 'authenticated', 'nav' || n || '@example.com', '', now(), '{}', '{}', now(), now()
@@ -19,6 +19,15 @@ select extensions.throws_ok($$select public.save_advisor_nav_prefs(array['home']
 select extensions.throws_ok($$select public.save_advisor_nav_prefs(array['setup'], '{}')$$, '22023', 'nav_prefs_invalid', 'nor Einrichten');
 select extensions.throws_ok($$select public.save_advisor_nav_prefs(array['quatsch'], '{}')$$, '22023', 'nav_prefs_invalid', 'unknown stations are refused');
 select extensions.throws_ok($$select public.save_advisor_nav_prefs('{}', array['tasks', 'tasks'])$$, '22023', 'nav_prefs_invalid', 'a station only once');
+-- Schnellzugriff (03.12.2026): bis zu drei Pins, nur bekannte Stellen, nie Heute/Einrichten.
+select public.save_advisor_nav_prefs(array['pages'], array['calendar'], array['funding', 'plan', 'invite']);
+select extensions.is((select pinned from public.advisor_nav_prefs), array['funding', 'plan', 'invite'], 'a person pins up to three places');
+select extensions.throws_ok($$select public.save_advisor_nav_prefs('{}', '{}', array['funding', 'plan', 'invite', 'people'])$$, '22023', 'nav_prefs_invalid', 'at most three pins');
+select extensions.throws_ok($$select public.save_advisor_nav_prefs('{}', '{}', array['home'])$$, '22023', 'nav_prefs_invalid', 'Heute is not pinned');
+select extensions.throws_ok($$select public.save_advisor_nav_prefs('{}', '{}', array['quatsch'])$$, '22023', 'nav_prefs_invalid', 'unknown pins are refused');
+select extensions.throws_ok($$select public.save_advisor_nav_prefs('{}', '{}', array['plan', 'plan'])$$, '22023', 'nav_prefs_invalid', 'a pin only once');
+select public.save_advisor_nav_prefs(array['pages'], array['calendar']);
+select extensions.is((select pinned from public.advisor_nav_prefs), '{}'::text[], 'the old two-argument call clears the pins');
 set local request.jwt.claims = '{"sub":"ef000000-0000-4000-8000-000000000002","role":"authenticated"}';
 select extensions.is((select count(*)::int from public.advisor_nav_prefs), 0, 'nobody else reads it');
 

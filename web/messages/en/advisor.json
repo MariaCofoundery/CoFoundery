@@ -905,7 +905,7 @@
       "tabsLabel": "Sections of the organization",
       "groupLabels": "Care | Content for the teams | Set up",
       "groupHints": "Daily work with the teams in the program: overview, teams, dates, report and funding requirements. | What your teams read, learn and whom they can ask. | Set up once, rarely touched again: enrolling, program page, features, members, approvals and profile.",
-      "tabs": "Overview | Teams in the program | Program plan | Report | Funding requirements | Materials | Learning area | Enroll teams | Program page | Features & achievements | Members & roles | Approvals | Profile | Content report | Partners",
+      "tabs": "Overview | Manage teams | Program plan | Report | Funding requirements | Materials | Learning area | Enroll teams | Program page | Features & achievements | Members & roles | Approvals | Profile | Content report | Partners",
       "seatsLimited": "{used} of {limit} seats used",
       "seatsOpen": "{used} seats used, no upper limit",
       "statTeams": "Teams in the program",
@@ -930,7 +930,7 @@
     "inviteRevoke": "Withdraw",
     "inviteExpires": "expires on {date}",
     "inviteNoLabel": "No label",
-    "programsTitle": "Teams",
+    "programsTitle": "Manage teams",
     "programsEmpty": "No team in the program yet.",
     "programsEmptyContact": "No team has been assigned to you as a contact yet.",
     "statusActive": "active",
@@ -1242,6 +1242,7 @@
     "enrollOtherWay": "Here you enroll teams in your program. To follow a person or a team with a report instead, use “Invite”.",
     "enrollOtherWayLink": "Go to “Invite”",
     "enrollCoach": "Program codes and team links are created by the organization's leads. You find the teams you support and their founders under “Teams”.",
+    "backToTeams": "← Back to the team list",
     "enrollCoachLink": "To “Teams”",
     "programsEmptyExample": "View example",
     "dashBarsNote": "The bars show how many teams are in each batch and category. They only count, and the order is by name.",
@@ -2058,11 +2059,12 @@
       "hint": "Only for your own team, never for the startups.",
       "eyebrow": "{org} · only for your own team",
       "eyebrowWeek": "{org} · {from} – {to}",
-      "sections": {
+      "backToCalendar": "← Calendar",
+    "sections": {
         "week": "This week",
         "tasks": "Tasks",
         "chat": "Chat",
-        "social": "Social media",
+        "social": "Templates & campaigns",
         "pages": "Pages",
         "who": "Who does what"
       },
@@ -2646,6 +2648,7 @@
   },
   "calendar": {
     "title": "Calendar",
+    "templatesLink": "Templates & campaigns",
     "viewLabel": "View",
     "rangeLabel": "Period",
     "views": {
@@ -3135,6 +3138,8 @@
     "emptyText": "As soon as a team has joined through your code or invitation, it appears here.",
     "emptyCta": "Invite a team",
     "invite": "Invite a team",
+    "manage": "Manage teams",
+    "manageHint": "Contacts, batch and category, alumni, remove a team.",
     "filters": {
       "all": "All teams",
       "waiting_consent": "Waiting for agreement",

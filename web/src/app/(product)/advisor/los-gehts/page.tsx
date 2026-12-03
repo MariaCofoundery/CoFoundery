@@ -50,8 +50,8 @@ export default async function SetupPage({ searchParams }: { searchParams?: Promi
   const currentState = items[index]?.state ?? "open";
   const [people, peopleCards, peoplePrograms] = current === "people" ? await Promise.all([getOrgMembers(client, org.id), listOrgMemberCards(client, org.id), getOrgTeamPrograms(client, org.id)]) : [[], new Map(), []];
   const tTeams = await getTranslations("advisor.teamProgram");
-  const { data: navRow } = current === "sidebar" ? await client.from("advisor_nav_prefs").select("hidden, item_order").maybeSingle() : { data: null };
-  const sidebarPrefs = navRow ? { hidden: (navRow.hidden as string[]) ?? [], order: (navRow.item_order as string[]) ?? [] } : null;
+  const { data: navRow } = current === "sidebar" ? await client.from("advisor_nav_prefs").select("hidden, item_order, pinned").maybeSingle() : { data: null };
+  const sidebarPrefs = navRow ? { hidden: (navRow.hidden as string[]) ?? [], order: (navRow.item_order as string[]) ?? [], pinned: (navRow.pinned as string[]) ?? [] } : null;
   const formats = current === "plan" ? await listEventFormats(client, org.id) : [];
   const href = (step: SetupStep) => `/advisor/los-gehts?${new URLSearchParams({ org: org.id, schritt: step }).toString()}`;
 

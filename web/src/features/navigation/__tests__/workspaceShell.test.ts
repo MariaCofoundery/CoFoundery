@@ -24,15 +24,45 @@ const source = (path: string) => readFileSync(join(root, path), "utf8");
 const messages = (locale: string) => JSON.parse(source(`messages/${locale}/navigation.json`)).workspace as Record<string, unknown>;
 
 const withOrg = buildWorkspaceNav({ hasOrg: true, chatUnread: 3 });
-const activeKeys = (pathname: string, tab: string | null = null, nav = withOrg, view: string | null = null) => flattenWorkspaceNav(nav).filter((item) => item.match(pathname, tab, view)).map((item) => item.key);
+// Stationen der Leiste (ohne die Reiter anderer Seiten, die nur ueber Schnellzugriff und Suche stehen).
+const stationsOf = (nav: typeof withOrg) => flattenWorkspaceNav({ ...nav, extras: [] });
+const activeKeys = (pathname: string, tab: string | null = null, nav = withOrg, view: string | null = null) => stationsOf(nav).filter((item) => item.match(pathname, tab, view)).map((item) => item.key);
+const extraKeys = (pathname: string, tab: string | null = null, view: string | null = null) => withOrg.extras.filter((item) => item.match(pathname, tab, view)).map((item) => item.key);
 
-test("die Stationen stehen in drei Gruppen: Arbeiten, Programm, Netzwerk", () => {
-  assert.deepEqual(withOrg.groups.map((group) => group.key), ["work", "program", "network"]);
-  assert.deepEqual(withOrg.groups[0].items.map((item) => item.key), ["tasks", "chat", "calendar", "pages"]);
-  assert.deepEqual(withOrg.groups[1].items.map((item) => item.key), ["teams", "plan", "social", "report", "funding"]);
-  assert.deepEqual(withOrg.groups[2].items.map((item) => item.key), ["follow", "content", "events"]);
+test("Entwurf B (03.12.2026): Teams, Programm, Intern, Mehr - dazu Nur fuer dich und Einstellungen", () => {
+  assert.deepEqual(withOrg.groups.map((group) => group.key), ["teams", "program", "intern", "more"]);
+  assert.deepEqual(withOrg.groups[0].items.map((item) => item.key), ["teams", "invite"]);
+  assert.deepEqual(withOrg.groups[1].items.map((item) => item.key), ["calendar", "content", "report"]);
+  assert.deepEqual(withOrg.groups[2].items.map((item) => item.key), ["tasks", "chat", "pages"]);
+  assert.deepEqual(withOrg.groups[3].items.map((item) => item.key), ["events"]);
+  // Die Begleitung gehoert zum Konto, nicht zum Programm: eigener Kasten, nicht in den Gruppen.
+  assert.deepEqual(withOrg.personal.map((item) => item.key), ["follow"]);
+  assert.equal(withOrg.groups.flatMap((group) => group.items).some((item) => item.key === "follow"), false);
+  // Plan, Vorlagen, Foerderauflagen, Personenliste, Mitglieder: Reiter anderer Seiten, nur angeheftet oder per Suche in der Leiste.
+  assert.deepEqual(withOrg.extras.map((item) => item.key), ["people", "plan", "social", "funding", "members"]);
   assert.equal(withOrg.home.key, "home");
   assert.equal(withOrg.setup?.key, "setup");
+});
+
+test("Reiter anderer Seiten: die Seite markiert ihren Eintrag und den Reiter", () => {
+  assert.deepEqual(extraKeys("/advisor/kalender", null, "plan"), ["plan"]);
+  assert.deepEqual(activeKeys("/advisor/kalender", null, withOrg, "plan"), ["calendar"]);
+  assert.deepEqual(extraKeys("/advisor/organisation", "funding"), ["funding"]);
+  assert.deepEqual(activeKeys("/advisor/organisation", "funding"), ["report"]);
+  assert.deepEqual(extraKeys("/advisor/teamraum/social-media"), ["social"]);
+  assert.deepEqual(activeKeys("/advisor/teamraum/social-media"), ["calendar"]);
+  assert.deepEqual(extraKeys("/advisor/teams", null, "personen"), ["people"]);
+  assert.deepEqual(activeKeys("/advisor/teams", null, withOrg, "personen"), ["teams"]);
+  assert.deepEqual(extraKeys("/advisor/organisation", "members"), ["members"]);
+  assert.deepEqual(activeKeys("/advisor/organisation", "members"), ["setup"]);
+});
+
+test("Teams: ein Eintrag fuehrt in die eine Teamliste (Teams | Personen), das Verwalten ist ihre Unterseite", () => {
+  const teams = withOrg.groups[0].items.find((item) => item.key === "teams");
+  assert.equal(teams?.href, "/advisor/teams");
+  const page = source("src/app/(product)/advisor/teams/page.tsx");
+  assert.match(page, /tab=program/);
+  assert.match(page, /t\("manage"\)/);
 });
 
 test("ohne Organisation gibt es keinen Teamraum und kein Programm - nur Begleitung, das Anlegen und Events", () => {
@@ -52,14 +82,16 @@ test("jede Seite markiert genau eine Station", () => {
     ["/advisor/teamraum/chat/abc", null, "chat"],
     ["/advisor/kalender", null, "calendar"],
     ["/advisor/kalender", null, "calendar"],
-    ["/advisor/teamraum/social-media", null, "social"],
+    ["/advisor/teamraum/social-media", null, "calendar"],
     ["/advisor/teamraum/seiten", null, "pages"],
     ["/advisor/organisation", null, "teams"],
     ["/advisor/organisation", "program", "teams"],
     ["/advisor/programm/abc", null, "teams"],
+    ["/advisor/teams", null, "teams"],
+    ["/advisor/teams/abc/teamvergleich", null, "teams"],
     ["/advisor/organisation", "report", "report"],
-    ["/advisor/organisation", "funding", "funding"],
-    ["/advisor/organisation/foerderung", null, "funding"],
+    ["/advisor/organisation", "funding", "report"],
+    ["/advisor/organisation/foerderung", null, "report"],
     ["/advisor/begleitung", null, "follow"],
     ["/advisor/person/abc", null, "follow"],
     ["/advisor/einladen", null, "follow"],
@@ -70,11 +102,11 @@ test("jede Seite markiert genau eine Station", () => {
     ["/events/neu", null, "events"],
     ["/advisor/organisation", "members", "setup"],
     ["/advisor/organisation", "features", "setup"],
-    ["/advisor/organisation", "enroll", "setup"],
+    ["/advisor/organisation", "enroll", "invite"],
+    ["/advisor/organisation", "page", "setup"],
   ];
   for (const [pathname, tab, expected] of cases) assert.deepEqual(activeKeys(pathname, tab), [expected], `${pathname}${tab ? `?tab=${tab}` : ""}`);
-  // Der Programmplan ist der Kalender mit ?ansicht=plan - eine eigene Station, nicht beide zugleich.
-  assert.deepEqual(activeKeys("/advisor/kalender", null, withOrg, "plan"), ["plan"]);
+  // Der Programmplan ist die Ansicht "Plan" im Kalender - dieselbe Station.
   assert.deepEqual(activeKeys("/advisor/kalender", null, withOrg, "woche"), ["calendar"]);
 });
 
@@ -142,21 +174,27 @@ test("zwei Programme: das gewaehlte steht in der Seitenleiste, bleibt gemerkt un
   assert.doesNotMatch(source("src/features/advisor/activeOrg.ts"), /rpc\(|supabase/);
 });
 
-test("die eigene Seitenleiste: ausblenden und sortieren je Gruppe, Heute und Einrichten bleiben, Suche kennt alles", () => {
+test("die eigene Seitenleiste: ausblenden (steht dann unter Mehr), sortieren, anheften - Heute und Einstellungen bleiben, Suche kennt alles", () => {
   const full = buildWorkspaceNav({ hasOrg: true });
-  const mine = applyNavPrefs(full, { hidden: ["pages", "funding", "home", "setup"], order: ["calendar", "tasks"] });
-  // Ausgeblendetes faellt weg; Heute und Einrichten lassen sich nicht ausblenden.
-  assert.deepEqual(flattenWorkspaceNav(mine).map((item) => item.key).filter((key) => ["pages", "funding"].includes(key)), []);
+  const mine = applyNavPrefs(full, { hidden: ["pages", "home", "setup"], order: ["chat", "tasks"] });
+  // Ausgeblendetes faellt nicht weg, sondern steht unter "Mehr"; Heute und Einstellungen lassen sich nicht ausblenden.
+  assert.deepEqual(mine.groups.find((group) => group.key === "intern")?.items.map((item) => item.key), ["chat", "tasks"]);
+  assert.deepEqual(mine.groups.find((group) => group.key === "more")?.items.map((item) => item.key), ["events", "pages"]);
   assert.equal(mine.home.key, "home");
   assert.equal(mine.setup?.key, "setup");
-  // Reihenfolge innerhalb der Gruppe; was nicht genannt ist, folgt in der Voreinstellung.
-  assert.deepEqual(mine.groups[0].items.map((item) => item.key), ["calendar", "tasks", "chat"]);
-  assert.equal(applyNavPrefs(full, null), full);
-  // Eine Gruppe ohne Station verschwindet.
-  const bare = applyNavPrefs(full, { hidden: ["teams", "plan", "social", "report", "funding"], order: [] });
-  assert.deepEqual(bare.groups.map((group) => group.key), ["work", "network"]);
+  // Ohne eigene Einstellung: Voreinstellung ohne Schnellzugriff; die Reiter anderer Seiten stehen nicht in der Leiste.
+  assert.deepEqual(applyNavPrefs(full, null).pins, []);
+  assert.deepEqual(applyNavPrefs(full, null).extras, []);
+  // Eine Gruppe ohne Station verschwindet; "Mehr" entsteht, wenn etwas dorthin wandert.
+  const bare = applyNavPrefs(full, { hidden: ["teams", "invite", "events"], order: [] });
+  assert.deepEqual(bare.groups.map((group) => group.key), ["program", "intern", "more"]);
+  assert.deepEqual(bare.groups[2].items.map((item) => item.key), ["teams", "invite", "events"]);
+  // Schnellzugriff: bis zu drei, in der gewaehlten Reihenfolge, auch Reiter anderer Seiten; Heute, Einstellungen und Unbekanntes nie.
+  const pinned = applyNavPrefs(full, { hidden: [], order: [], pinned: ["funding", "home", "plan", "quatsch", "teams", "chat"] });
+  assert.deepEqual(pinned.pins.map((item) => item.key), ["funding", "plan", "teams"]);
+  assert.equal(pinned.groups.flatMap((group) => group.items).some((item) => item.key === "funding"), false);
   // Die Einstellungsseite zeigt auch Ausgeblendetes, in der gewaehlten Reihenfolge.
-  assert.deepEqual(orderedGroups(full, { hidden: ["tasks"], order: ["calendar", "tasks"] })[0].items.map((item) => item.key), ["calendar", "tasks", "chat", "pages"]);
+  assert.deepEqual(orderedGroups(full, { hidden: ["tasks"], order: ["chat", "tasks"] })[2].items.map((item) => item.key), ["chat", "tasks", "pages"]);
 });
 
 test("Seitenleiste einrichten: Seite, Onboarding-Schritt, Datenbank und Export", () => {
@@ -166,16 +204,31 @@ test("Seitenleiste einrichten: Seite, Onboarding-Schritt, Datenbank und Export",
   assert.match(chrome, /href="\/advisor\/seitenleiste"/);
   assert.match(source("src/app/(product)/advisor/los-gehts/page.tsx"), /<NavSettings hasOrg orgId=\{org\.id\} prefs=\{sidebarPrefs\} back="setup" \/>/);
   assert.match(source("src/features/advisor/setup/setupModel.ts"), /"teamraum", "sidebar", "phone"/);
-  const sql = source("../supabase/migrations/20270331120000_advisor_nav_prefs.sql");
+  const sql = source("../supabase/migrations/20270613120000_advisor_nav_pins.sql");
   assert.match(sql, /'home' = any \(v_hidden\) or 'setup' = any \(v_hidden\)/);
-  assert.match(sql, /using \(user_id = auth\.uid\(\)\)/);
+  assert.match(sql, /cardinality\(v_pinned\) > 3/);
+  assert.match(source("../supabase/migrations/20270331120000_advisor_nav_prefs.sql"), /using \(user_id = auth\.uid\(\)\)/);
   assert.match(source("src/features/account/accountExport.ts"), /table: "advisor_nav_prefs"/);
   // Die Schluessel in Code und Datenbank sind dieselben.
   for (const key of NAV_ITEM_KEYS) assert.match(sql, new RegExp(`'${key}'`), key);
   for (const locale of ["de", "en"]) {
     const nav = JSON.parse(source(`messages/${locale}/navigation.json`));
-    for (const key of ["title", "text", "fixed", "hide", "show", "reset"]) assert.ok(nav.settings[key], `${locale} ${key}`);
+    for (const key of ["title", "text", "fixed", "hide", "show", "reset", "pin", "unpin", "pinsText", "extrasTitle"]) assert.ok(nav.settings[key], `${locale} ${key}`);
   }
+});
+
+test("Anheften: nur die eigene Person, hoechstens drei, Rueckkehr nur auf Seiten des Arbeitsbereichs", () => {
+  const actions = source("src/features/navigation/workspace/navPrefsActions.ts");
+  assert.match(actions, /export async function togglePinAction/);
+  assert.match(actions, /pinned\.length < MAX_PINS/);
+  assert.match(actions, /PIN_KEYS as string\[\]\)\.includes\(key\)/);
+  // Die Rueckkehradresse ist nie fremd: relativ, nicht "//", und eine Seite des Arbeitsbereichs.
+  assert.match(actions, /backPath\.startsWith\("\/"\) && !backPath\.startsWith\("\/\/"\)[^\n]*isWorkspacePath\(pathOnly\)/);
+  const chrome = source("src/features/navigation/workspace/WorkspaceChrome.tsx");
+  assert.match(chrome, /<form action=\{togglePinAction\}/);
+  assert.match(chrome, /data-nav-personal/);
+  // "Nur fuer dich": farblich abgesetzt, mit dem Satz, dass es zum Konto gehoert.
+  assert.match(source("messages/de/navigation.json"), /Gehört zu deinem Konto, nicht zum Programm/);
 });
 
 test("Handy (Pruefung 08.11.2026): nichts wird vom Reiter unten verdeckt, Diese Woche und Wer macht was bleiben erreichbar", () => {

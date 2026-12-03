@@ -48,7 +48,7 @@ import { listEventCountingRequirements } from "@/features/advisor/fundingData";
 import { getContentDefaults, getOrgPost, listContentItems, listLinkableTasks, listPostTasks, listOrgCampaigns, listOrgEventPosts, listOrgPosts, listPostTemplates } from "@/features/advisor/socialCalendarData";
 import { BRAND_COLOR_STYLE, POST_STATUSES, isoWeekNumber } from "@/features/advisor/socialCalendarModel";
 import { listOrgTasks } from "@/features/advisor/teamraumData";
-import { teamraumHref } from "@/features/advisor/teamraumRoutes";
+import { teamraumHref, teamraumPath } from "@/features/advisor/teamraumRoutes";
 import { AreaTips } from "@/features/advisor/setup/AreaTips";
 
 export type CalendarQuery = Record<string, string | undefined>;
@@ -335,6 +335,8 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
             </Link>
           ))}
         </nav>
+        {/* Vorlagen & Kampagnen gehoeren zum Kalender (Entwurf B, 03.12.2026): kein eigener Eintrag in der Seitenleiste mehr. */}
+        <Link href={`${teamraumPath("social")}?reiter=vorlagen`} className="inline-flex min-h-11 items-center text-[13.5px] font-semibold text-violet-800 underline-offset-4 hover:underline">{t("templatesLink")}</Link>
         <span className="flex-1" />
         {view !== "formats" && view !== "plan" ? (
           <nav aria-label={t("rangeLabel")} className="flex items-center gap-1">

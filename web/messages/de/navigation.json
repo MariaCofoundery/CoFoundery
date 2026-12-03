@@ -105,9 +105,13 @@
   "workspace": {
     "navLabel": "Stationen",
     "groups": {
-      "work": "Arbeiten",
+      "teams": "Teams",
       "program": "Programm",
-      "network": "Netzwerk"
+      "intern": "Intern",
+      "more": "Mehr",
+      "network": "Netzwerk",
+      "pins": "Schnellzugriff",
+      "personal": "Nur für dich"
     },
     "items": {
       "home": "Heute",
@@ -119,12 +123,15 @@
       "teams": "Teams",
       "report": "Auswertung",
       "funding": "Förderauflagen",
-      "follow": "Begleitung",
+      "follow": "Meine Begleitung",
       "content": "Inhalte",
       "events": "Events",
-      "setup": "Einrichten",
+      "setup": "Einstellungen",
       "myProgram": "Mein Programm",
-      "plan": "Programmplan"
+      "plan": "Programmplan",
+      "invite": "Einladen",
+      "people": "Personen",
+      "members": "Mitglieder & Rollen"
     },
     "children": {
       "followList": "Wen du begleitest",
@@ -174,11 +181,18 @@
     "program": "Programm",
     "customize": "Seitenleiste anpassen",
     "railExpand": "Leiste mit Beschriftung ausklappen",
-    "railCollapse": "Leiste einklappen"
+    "railCollapse": "Leiste einklappen",
+    "personalHint": "Gehört zu deinem Konto, nicht zum Programm.",
+    "pin": {
+      "pin": "An Schnellzugriff heften",
+      "pinned": "Im Schnellzugriff",
+      "unpin": "Aus dem Schnellzugriff lösen",
+      "full": "Schnellzugriff ist voll"
+    }
   },
   "settings": {
     "title": "Deine Seitenleiste",
-    "text": "Blende aus, was du nicht brauchst, und schieb die Stationen in die Reihenfolge, die zu dir passt. Das gilt nur für dich und auf allen Geräten. Ausgeblendete Stationen findest du weiter über die Suche (⌘K).",
+    "text": "Blende aus, was du nicht brauchst, und schieb die Stationen in die Reihenfolge, die zu dir passt. Ausgeblendetes steht dann unter „Mehr“. Das gilt nur für dich und auf allen Geräten, nicht für die anderen in der Organisation.",
     "fixed": "Immer da",
     "hide": "Ausblenden",
     "show": "Anzeigen",
@@ -189,7 +203,14 @@
     "back": "Zurück zu Heute",
     "founderText": "Blende aus, was du nicht brauchst, und schieb die Bereiche in die Reihenfolge, die zu dir passt. „Start“ bleibt immer. Das gilt nur für dich und auf allen Geräten. Ausgeblendete Bereiche findest du weiter über die Suche (⌘K).",
     "backFounder": "Zurück zu Start",
-    "error": "Das Speichern hat nicht geklappt. Bitte versuch es noch einmal."
+    "error": "Das Speichern hat nicht geklappt. Bitte versuch es noch einmal.",
+    "pin": "Anheften",
+    "unpin": "Lösen",
+    "pinsFull": "Der Schnellzugriff ist voll. Löse erst eine Stelle.",
+    "pinsText": "Bis zu drei Stellen, die du oft brauchst, stehen ganz oben. Das gilt nur für dich. Auch Reiter wie Förderauflagen oder der Programmplan lassen sich anheften.",
+    "pinsNone": "Noch nichts angeheftet. Oben auf jeder Seite steht „An Schnellzugriff heften“.",
+    "extrasTitle": "Reiter, die du anheften kannst",
+    "extrasText": "Das sind keine eigenen Einträge, sondern Reiter anderer Seiten. Angeheftet stehen sie oben in der Leiste."
   },
   "founder": {
     "navLabel": "Bereiche",

@@ -905,7 +905,7 @@
       "tabsLabel": "Bereiche der Organisation",
       "groupLabels": "Betreuen | Inhalte für die Teams | Einrichten",
       "groupHints": "Die tägliche Arbeit mit den Teams im Programm: Überblick, Teams, Termine, Auswertung und Förderauflagen. | Was eure Teams lesen, lernen und wen sie fragen können. | Einmal einrichten, selten wieder anfassen: aufnehmen, Programmseite, Funktionen, Mitglieder, Freigaben und Profil.",
-      "tabs": "Übersicht | Teams im Programm | Programmplan | Auswertung | Förderauflagen | Unterlagen | Lernbereich | Teams aufnehmen | Programmseite | Funktionen & Erfolge | Mitglieder & Rollen | Freigaben | Profil | Content-Report | Partner",
+      "tabs": "Übersicht | Teams verwalten | Programmplan | Auswertung | Förderauflagen | Unterlagen | Lernbereich | Teams aufnehmen | Programmseite | Funktionen & Erfolge | Mitglieder & Rollen | Freigaben | Profil | Content-Report | Partner",
       "seatsLimited": "{used} von {limit} Plätzen belegt",
       "seatsOpen": "{used} Plätze belegt, ohne Obergrenze",
       "statTeams": "Teams im Programm",
@@ -930,7 +930,7 @@
     "inviteRevoke": "Zurückziehen",
     "inviteExpires": "läuft ab am {date}",
     "inviteNoLabel": "Ohne Bezeichnung",
-    "programsTitle": "Teams",
+    "programsTitle": "Teams verwalten",
     "programsEmpty": "Noch kein Team im Programm.",
     "programsEmptyContact": "Dir ist noch kein Team als Bezugsperson zugeordnet.",
     "statusActive": "aktiv",
@@ -1243,6 +1243,7 @@
     "enrollOtherWayLink": "Zu „Einladen“",
     "enrollCoach": "Codes und Teamlinks erzeugt die Führung der Organisation. Die Teams, die du begleitest, und ihre Founder findest du unter „Teams“.",
     "enrollCoachLink": "Zu „Teams“",
+    "backToTeams": "← Zur Teamliste",
     "programsEmptyExample": "Beispiel ansehen",
     "dashBarsNote": "Die Balken zeigen, wie viele Teams je Batch und Kategorie im Programm sind. Sie zählen nur, sortiert wird nach Name.",
     "dashOutcomesTitle": "Ergebnisse je Batch",
@@ -2058,11 +2059,12 @@
       "hint": "Nur für euch im Team, nie für die Startups.",
       "eyebrow": "{org} · nur für euch im Team",
       "eyebrowWeek": "{org} · {from}. – {to}",
-      "sections": {
+      "backToCalendar": "← Kalender",
+    "sections": {
         "week": "Diese Woche",
         "tasks": "Aufgaben",
         "chat": "Chat",
-        "social": "Social Media",
+        "social": "Vorlagen & Kampagnen",
         "pages": "Seiten",
         "who": "Wer macht was"
       },
@@ -2646,6 +2648,7 @@
   },
   "calendar": {
     "title": "Kalender",
+    "templatesLink": "Vorlagen & Kampagnen",
     "viewLabel": "Ansicht",
     "rangeLabel": "Zeitraum",
     "views": {
@@ -3135,6 +3138,8 @@
     "emptyText": "Sobald ein Team über euren Code oder eure Einladung beigetreten ist, steht es hier.",
     "emptyCta": "Team einladen",
     "invite": "Team einladen",
+    "manage": "Teams verwalten",
+    "manageHint": "Ansprechpersonen, Batch und Kategorie, Alumni, Team entfernen.",
     "filters": {
       "all": "Alle Teams",
       "waiting_consent": "Wartet auf Zustimmung",
