@@ -903,9 +903,9 @@
     },
     "orgPage": {
       "tabsLabel": "Sections of the organization",
-      "groupLabels": "Care | Content for the teams | Set up",
-      "groupHints": "Daily work with the teams in the program: overview, teams, dates, report and funding requirements. | What your teams read, learn and whom they can ask. | Set up once, rarely touched again: enrolling, program page, features, members, approvals and profile.",
-      "tabs": "Overview | Manage teams | Program plan | Report | Funding requirements | Materials | Learning area | Enroll teams | Program page | Features & achievements | Members & roles | Approvals | Profile | Content report | Partners",
+      "groupLabels": "Care | Content for the teams | Invite | Settings",
+      "groupHints": "Daily work with the teams in the program: overview, teams, dates, report and funding requirements. | What your teams read, learn and whom they can ask. | Bring teams into the program: codes, team links and who was invited. | Set once, rarely touched again: program flow, program page, features, members, approvals and profile.",
+      "tabs": "Overview | Manage teams | Program plan | Report | Funding requirements | Materials | Learning area | Invite | Program page | Features & achievements | Members & roles | Approvals | Profile | Content report | Partners | Program flow",
       "seatsLimited": "{used} of {limit} seats used",
       "seatsOpen": "{used} seats used, no upper limit",
       "statTeams": "Teams in the program",
@@ -1239,8 +1239,8 @@
     "programsEmptyInvite": "Invite a team",
     "programsEmptyCode": "Create a program code",
     "membersCount": "{count, plural, one {# person} other {# people}}",
-    "enrollOtherWay": "Here you enroll teams in your program. To follow a person or a team with a report instead, use “Invite”.",
-    "enrollOtherWayLink": "Go to “Invite”",
+    "enrollOtherWay": "Here you invite teams into your program. If you would rather follow a single person or a team with a report, outside the program, that is your personal coaching: it only appears for you under “My coaching”, not for your colleagues.",
+    "enrollOtherWayLink": "Follow individually, without the program →",
     "enrollCoach": "Program codes and team links are created by the organization's leads. You find the teams you support and their founders under “Teams”.",
     "backToTeams": "← Back to the team list",
     "enrollCoachLink": "To “Teams”",
@@ -2515,35 +2515,35 @@
         "title": "Your profile",
         "short": "Name, region, focus, logo",
         "text": "Who you are: region, focus and a short description. Teams you invite see it, and it is on your program page.",
-        "place": "My program › Setup › Profile",
+        "place": "Settings › Profile",
         "doneWhen": "region, focus or description are filled in"
       },
       "features": {
         "title": "What you use",
         "short": "Program plan, materials, funding requirements …",
         "text": "Choose the areas you need. What you switch off disappears for you and the teams – nothing is deleted.",
-        "place": "My program › Setup › Features & successes",
+        "place": "Settings › Features & successes",
         "doneWhen": "you have saved the choice once"
       },
       "team": {
         "title": "Your team",
         "short": "Invite colleagues, roles",
         "text": "Invite the people you run the program with. Each person gets a role; who looks after which teams you set on the teams later.",
-        "place": "My program › Setup › Members & roles",
+        "place": "Settings › Members & roles",
         "doneWhen": "someone is invited"
       },
       "plan": {
         "title": "Enter all events",
         "short": "Formats and all events of the program",
         "text": "Decide which formats you offer and enter all events of the program – type them as a list or dictate them. Teams see the plan, reply and get reminders. Later you will find everything in the program plan in the sidebar; social media suggestions and the report for your funding build on it.",
-        "place": "Sidebar › Program › Program plan",
+        "place": "Calendar › Program plan view",
         "doneWhen": "a date is in"
       },
       "teams": {
         "title": "Bring teams into the program",
         "short": "Link, email or code, program page",
         "text": "Invite teams by link, email or program code. A team only takes part once everyone in the team agreed – before that you see nothing of it.",
-        "place": "My program › Setup › Enroll teams",
+        "place": "Invite",
         "doneWhen": "an invitation or a code exists"
       },
       "teamraum": {
@@ -2571,14 +2571,14 @@
         "title": "Describe your team",
         "short": "Who is who – for the startups",
         "text": "Briefly describe who in your organization is there for what, and tick who the startups in the program may see and contact. Each person can change or withdraw their own card; they enter their own contact. If the team changes, invite people or remove them under “Members & roles”.",
-        "place": "Sidebar › Set up › Members & roles › Who is who",
+        "place": "Settings › Members & roles › Who is who",
         "doneWhen": "one card is visible to startups"
       },
       "sidebar": {
         "title": "Your sidebar",
         "short": "What you need, in your order",
         "text": "The sidebar on the left shows all stations. Hide what you do not need and sort the rest the way that suits you. It applies to each person on their own – you can change it any time. Hidden stations stay reachable through search.",
-        "place": "Sidebar › Customize sidebar",
+        "place": "Only for you › Customize sidebar",
         "doneWhen": "the sidebar has been saved once"
       }
     },
@@ -3423,6 +3423,9 @@
     },
     "inUse": "Teams see your program flow when they join and agree to it:",
     "edit": "Edit flow",
+    "currentLine": "The program flow “{name}” applies ({steps} steps).",
+    "currentLineNone": "No program flow set yet.",
+    "changeInSettings": "Change under Settings →",
     "noFlow": "Tip: with a program flow you decide once what is required and what is optional, instead of ticking boxes for each code.",
     "noFlowLink": "Set up flow",
     "founder": {

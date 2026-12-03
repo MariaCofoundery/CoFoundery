@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
  * Programmablauf (02.12.2026): speichern (Organisation), neuen Bereichen zustimmen (Founder), Team erinnern (Programmleitung).
  * Die Regeln stehen in der Datenbank (Migration 20270604120000); hier wird nur weitergereicht und zurueckgeleitet.
  */
-const flowTab = (orgId: string, extra = "") => `/advisor/organisation?org=${encodeURIComponent(orgId)}&tab=enroll${extra}#programmablauf`;
+const flowTab = (orgId: string, extra = "") => `/advisor/organisation?org=${encodeURIComponent(orgId)}&tab=flow${extra}#programmablauf`;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const flowParam = (flowId: string) => (UUID.test(flowId) ? `&flow=${flowId}` : "");
 

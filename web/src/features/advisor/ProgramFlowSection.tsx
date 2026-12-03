@@ -16,7 +16,7 @@ export async function programViewTitles(): Promise<Record<ProgramView, string>> 
 const ERRORS = ["empty", "needsWork", "forbidden", "emotionalOptional", "nameTaken", "name", "inUse", "assign"];
 
 /**
- * Programmablaeufe einstellen (02.12.2026), oben im Reiter "Teams aufnehmen". Seit dem Abend desselben Tages benannt: mehrere Ablaeufe
+ * Programmablaeufe einstellen (02.12.2026), unter Einstellungen (Reiter "Programmablauf"). Seit dem Abend desselben Tages benannt: mehrere Ablaeufe
  * je Organisation (z. B. je Batch), einer ist der Standard. Die Zustimmungsregel steht im Klartext daneben.
  */
 export async function ProgramFlowSection({ orgId, flows, selected, flow, status, error }: {
@@ -31,7 +31,7 @@ export async function ProgramFlowSection({ orgId, flows, selected, flow, status,
   const titles = await programViewTitles();
   const keys = ["requiredTitle", "optionalTitle", "offTitle", "none", "required", "optional", "up", "down", "remove", "add", "due", "dueHint", "person", "team", "needsWork", "save", "beta", "onlyOptional"] as const;
   const labels = Object.fromEntries(keys.map((key) => [key, t(key)])) as ProgramFlowLabels;
-  const base = `/advisor/organisation?org=${encodeURIComponent(orgId)}&tab=enroll`;
+  const base = `/advisor/organisation?org=${encodeURIComponent(orgId)}&tab=flow`;
   return (
     <section id="programmablauf" aria-labelledby="program-flow-title" className="scroll-mt-24 rounded-3xl border border-[#e4e2f0] bg-[#f7f6fc] p-5 sm:p-6" data-program-flow>
       <h2 id="program-flow-title" className="text-lg font-semibold text-slate-950">{t("title")}</h2>
@@ -91,7 +91,7 @@ export async function ProgramFlowSection({ orgId, flows, selected, flow, status,
 }
 
 /** Auswahl des Ablaufs beim Erzeugen eines Codes oder Teamlinks (statt der Ankreuzliste, sobald es Ablaeufe gibt), mit Vorschau der Schritte. */
-export async function ProgramFlowChooser({ flows, steps, idPrefix, locale }: { flows: ProgramFlowSummaryRow[]; steps: Record<string, FlowStepSetting[]>; idPrefix: string; locale: string }) {
+export async function ProgramFlowChooser({ flows, steps, idPrefix, locale, editHref }: { flows: ProgramFlowSummaryRow[]; steps: Record<string, FlowStepSetting[]>; idPrefix: string; locale: string; editHref: string }) {
   const t = await getTranslations("advisor.programFlow");
   const titles = await programViewTitles();
   const standard = flows.find((f) => f.isDefault) ?? flows[0];
@@ -106,6 +106,7 @@ export async function ProgramFlowChooser({ flows, steps, idPrefix, locale }: { f
       flows={previews}
       initialId={standard?.flowId ?? ""}
       idPrefix={idPrefix}
+      editHref={editHref}
       labels={{ choose: t("choose"), hint: t("chooseHint"), edit: t("edit"), title: t("previewTitle"), required: t("previewRequired"), optional: t("previewOptional"), none: t("previewNone"), beta: t("beta") }}
     />
   );

@@ -409,7 +409,7 @@ export async function OrgTeamProgramsSection({
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
               </label>
               {/* Was das Programm sehen will: genau diese Liste sehen die Teams beim Beitritt und stimmen ihr zu (Accelerator-Programm, 01.12.2026). */}
-              {flows.length > 0 ? <ProgramFlowChooser flows={flows} steps={flowSteps} locale={locale} idPrefix="invite" /> : <ProgramViewsPicker idPrefix="invite-views" />}
+              {flows.length > 0 ? <ProgramFlowChooser flows={flows} steps={flowSteps} locale={locale} idPrefix="invite" editHref={`/advisor/organisation?org=${encodeURIComponent(org.id)}&tab=flow`} /> : <ProgramViewsPicker idPrefix="invite-views" />}
               <SubmitButton label={t("inviteCreate")} pendingLabel="…" className={PRIMARY} />
             </form>
             </details>
@@ -515,7 +515,7 @@ export async function OrgTeamProgramsSection({
                 <input type="date" name="programEnd" required min={endBounds.min} max={endBounds.max} defaultValue={endBounds.default} className={INPUT} />
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
               </label>
-              {flows.length > 0 ? <ProgramFlowChooser flows={flows} steps={flowSteps} locale={locale} idPrefix="code" /> : <ProgramViewsPicker idPrefix="code-views" />}
+              {flows.length > 0 ? <ProgramFlowChooser flows={flows} steps={flowSteps} locale={locale} idPrefix="code" editHref={`/advisor/organisation?org=${encodeURIComponent(org.id)}&tab=flow`} /> : <ProgramViewsPicker idPrefix="code-views" />}
               {/* Gleich per Mail verschicken (03.12.2026): optional, je Adresse eine eigene Mail, nichts wird gespeichert. */}
               <label data-code-recipients>
                 <span className={LABEL}>{t("codeMailLabel")}</span>

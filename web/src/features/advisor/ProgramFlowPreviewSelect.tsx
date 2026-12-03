@@ -16,11 +16,14 @@ export function ProgramFlowPreviewSelect({
   flows,
   initialId,
   idPrefix,
+  editHref,
   labels,
 }: {
   flows: FlowPreview[];
   initialId: string;
   idPrefix: string;
+  /** Wo der Ablauf bearbeitet wird (Einstellungen, Reiter Programmablauf). */
+  editHref: string;
   labels: { choose: string; hint: string; edit: string; title: string; required: string; optional: string; none: string; beta: string };
 }) {
   const [selected, setSelected] = useState(initialId);
@@ -62,7 +65,7 @@ export function ProgramFlowPreviewSelect({
           <p className="text-sm text-slate-600">{labels.none}</p>
         )}
       </div>
-      <span className="text-xs leading-5 text-slate-500">{labels.hint} <a href="#programmablauf" className="font-semibold text-violet-800 underline-offset-4 hover:underline">{labels.edit}</a></span>
+      <span className="text-xs leading-5 text-slate-500">{labels.hint} <a href={editHref} className="font-semibold text-violet-800 underline-offset-4 hover:underline">{labels.edit}</a></span>
     </div>
   );
 }

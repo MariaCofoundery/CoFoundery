@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 
 const page = readFileSync("src/app/(product)/advisor/organisation/page.tsx", "utf8");
 
-test("die Organisationsseite hat fuenfzehn Reiter und waehlt zwischen mehreren Organisationen", () => {
-  assert.match(page, /\["overview", "program", "plan", "report", "funding", "materials", "learning", "enroll", "page", "features", "members", "access", "profile", "contentReport", "partners"\]/);
+test("die Organisationsseite hat sechzehn Reiter und waehlt zwischen mehreren Organisationen", () => {
+  assert.match(page, /\["overview", "program", "plan", "report", "funding", "materials", "learning", "enroll", "page", "features", "members", "access", "profile", "contentReport", "partners", "flow"\]/);
   // "Teams" und "Personen" (die eigene Begleitung) leben unter "Begleitung"; alte Adressen fuehren dorthin.
   assert.match(page, /teams: "\/advisor\/begleitung\?art=teams", people: "\/advisor\/begleitung\?art=personen"/);
   assert.match(page, /value === "success" \? "features"/);
@@ -384,19 +384,19 @@ test("Erfolge sind optional: standardmaessig aus, Teams sehen bei aus nichts, de
   assert.match(privacy, /Funktion „Erfolge“ einschaltet \(sie ist freiwillig und standardmäßig aus\)/);
 });
 
-test("Organisation: die fuenfzehn Reiter stehen in drei Gruppen, jeder Reiter genau einmal", () => {
+test("Organisation: die sechzehn Reiter stehen in vier Gruppen (Einladen und Einstellungen getrennt), jeder Reiter genau einmal", () => {
   const page = readFileSync("src/app/(product)/advisor/organisation/page.tsx", "utf8");
   const block = page.slice(page.indexOf("const AREA_GROUPS"), page.indexOf("\n];", page.indexOf("const AREA_GROUPS")));
-  const used = [...block.matchAll(/"([a-zA-Z]+)"/g)].map((match) => match[1]).filter((key) => !["care", "content", "setup"].includes(key));
-  const tabs = ["overview", "program", "plan", "report", "funding", "materials", "learning", "enroll", "page", "features", "members", "access", "profile", "contentReport", "partners"];
+  const used = [...block.matchAll(/"([a-zA-Z]+)"/g)].map((match) => match[1]).filter((key) => !["care", "content", "invite", "setup"].includes(key));
+  const tabs = ["overview", "program", "plan", "report", "funding", "materials", "learning", "enroll", "page", "features", "members", "access", "profile", "contentReport", "partners", "flow"];
   // "plan" ist seit dem 05.11.2026 der Kalender: kein Reiter mehr, die alte Adresse leitet dorthin (Beschriftungen bleiben an ihrer Stelle).
   assert.deepEqual([...used].sort(), tabs.filter((tab) => tab !== "plan").sort());
   assert.match(page, /if \(query\.tab === "plan"\) \{[\s\S]*redirect\(\s*calendarHref\(/);
   assert.match(page, /<OrgAreaNav/);
   for (const locale of ["de", "en"]) {
     const messages = JSON.parse(readFileSync(`messages/${locale}/advisor.json`, "utf8"));
-    assert.equal(messages.area.orgPage.groupLabels.split(" | ").length, 3, locale);
-    assert.equal(messages.area.orgPage.groupHints.split(" | ").length, 3, locale);
+    assert.equal(messages.area.orgPage.groupLabels.split(" | ").length, 4, locale);
+    assert.equal(messages.area.orgPage.groupHints.split(" | ").length, 4, locale);
     assert.equal(messages.area.orgPage.tabs.split(" | ").length, tabs.length, locale);
   }
   // Einladungen und Codes liegen im Reiter "Teams aufnehmen", die Teamkarten im Reiter "Programm".
@@ -605,7 +605,7 @@ test("Eine Liste fuer Partner, Experten und Speaker: Recht Personen, Teams sehen
   for (const locale of ["de", "en"]) {
     const messages = JSON.parse(readFileSync(`messages/${locale}/advisor.json`, "utf8"));
     assert.ok(messages.partners.footnote.length > 100 && /third|Dritte/.test(messages.partners.footnote), locale);
-    assert.equal(messages.area.orgPage.tabs.split(" | ").length, 15, locale);
+    assert.equal(messages.area.orgPage.tabs.split(" | ").length, 16, locale);
   }
 });
 
@@ -738,7 +738,7 @@ test("Gespraech zum Stand gehoert zur Begleitung: im Ueberblick der Team-Seite, 
 });
 
 test("Einrichten fuer alle lesbar: wer nicht fuehrt, sieht einen Hinweis und das Profil statt einer leeren Seite", () => {
-  assert.match(page, /\(!canTeams && tab === "enroll"\) \|\| \(!canProfile && \(tab === "page" \|\| tab === "profile"\)\) \|\| \(!isOwner && tab === "features"\)/);
+  assert.match(page, /\(!canTeams && \(tab === "enroll" \|\| tab === "flow"\)\) \|\| \(!canProfile && \(tab === "page" \|\| tab === "profile"\)\) \|\| \(!isOwner && tab === "features"\)/);
   assert.match(page, /orgPage\.ownerOnlyNote/);
   const section = readFileSync("src/features/advisor/AdvisorOrgSection.tsx", "utf8");
   assert.match(section, /\) : showProfile && part === "profile" \? \(/);

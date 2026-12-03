@@ -87,7 +87,7 @@ test("Oberflaeche: Founder sehen Haekchen statt Zahl, Accelerator ohne Ampel und
   const section = code("src/features/advisor/OrgTeamProgramsSection.tsx");
   // Seit den benannten Ablaeufen (02.12.2026): Auswahl des Ablaufs statt Ankreuzen, sobald es Ablaeufe gibt.
   // Mit Vorschau (02.12.2026): beim Waehlen des Ablaufs stehen die Schritte samt Pflicht/optional darunter.
-  assert.equal((section.match(/flows\.length > 0 \? <ProgramFlowChooser flows=\{flows\} steps=\{flowSteps\} locale=\{locale\} idPrefix="(invite|code)" \/> : <ProgramViewsPicker/g) ?? []).length, 2);
+  assert.equal((section.match(/flows\.length > 0 \? <ProgramFlowChooser flows=\{flows\} steps=\{flowSteps\} locale=\{locale\} idPrefix="(invite|code)" editHref=\{`[^`]*tab=flow`\} \/> : <ProgramViewsPicker/g) ?? []).length, 2);
   const preview = code("src/features/advisor/ProgramFlowPreviewSelect.tsx");
   assert.match(preview, /steps\.filter\(\(s\) => s\.required\)/);
   assert.match(preview, /steps\.filter\(\(s\) => !s\.required\)/);
@@ -173,4 +173,26 @@ test("Benannte Ablaeufe je Batch: Team bleibt an seinem Ablauf, Aenderungen blei
   const list = code("src/features/advisor/OrgTeamProgramsSection.tsx");
   assert.match(list, /data-code-flow/);
   assert.match(list, /flows\.length > 0 && !invite\.teamFormed \?/);
+});
+
+test("Entwurf B (03.12.2026): der Programmablauf wird unter Einstellungen bearbeitet, beim Einladen steht nur eine Zeile", () => {
+  const page = code("src/app/(product)/advisor/organisation/page.tsx");
+  // Eigener Reiter in der Gruppe Einstellungen; Einladen ist eine eigene Gruppe mit dem Reiter enroll.
+  assert.match(page, /\{ key: "invite", tabs: \["enroll"\] \}/);
+  assert.match(page, /\{ key: "setup", tabs: \["flow", "page", "features", "members", "access", "profile"\] \}/);
+  assert.match(page, /tab === "flow" && canTeams \? \(\s*<ProgramFlowSection/);
+  // Beim Einladen: nur die Zeile mit dem geltenden Ablauf und der Weg zum Aendern - der Editor steht dort nicht mehr.
+  const enroll = page.slice(page.indexOf("data-flow-summary") - 200, page.indexOf("data-flow-summary") + 900);
+  assert.match(enroll, /programFlow\.currentLine/);
+  assert.match(enroll, /tab=flow/);
+  assert.equal((page.match(/<ProgramFlowSection/g) ?? []).length, 1);
+  // Speichern, Anlegen, Loeschen kommen in den Reiter Programmablauf zurueck; das Zuweisen zu einem Code bleibt beim Einladen.
+  const actions = code("src/features/advisor/programFlowActions.ts");
+  assert.match(actions, /tab=flow\$\{extra\}#programmablauf/);
+  assert.match(actions, /const back = `\/advisor\/organisation\?org=\$\{encodeURIComponent\(orgId\)\}&tab=enroll`;/);
+  assert.match(code("src/features/advisor/ProgramFlowSection.tsx"), /tab=flow`;/);
+  for (const locale of ["de", "en"]) {
+    const messages = JSON.parse(readFileSync(`messages/${locale}/advisor.json`, "utf8"));
+    for (const key of ["currentLine", "currentLineNone", "changeInSettings"]) assert.ok(messages.programFlow[key], `${locale} ${key}`);
+  }
 });

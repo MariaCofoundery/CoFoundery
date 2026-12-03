@@ -49,7 +49,7 @@ import { OrgPeopleCards } from "@/features/advisor/OrgPeopleCards";
 import { listOrgMemberCards } from "@/features/advisor/orgPeopleData";
 import { AreaTips } from "@/features/advisor/setup/AreaTips";
 
-const TABS = ["overview", "program", "plan", "report", "funding", "materials", "learning", "enroll", "page", "features", "members", "access", "profile", "contentReport", "partners"] as const;
+const TABS = ["overview", "program", "plan", "report", "funding", "materials", "learning", "enroll", "page", "features", "members", "access", "profile", "contentReport", "partners", "flow"] as const;
 type Tab = (typeof TABS)[number];
 
 /**
@@ -60,7 +60,9 @@ type Tab = (typeof TABS)[number];
 const AREA_GROUPS: { key: string; tabs: Tab[] }[] = [
   { key: "care", tabs: ["overview", "program", "report", "contentReport", "funding"] },
   { key: "content", tabs: ["materials", "learning", "partners"] },
-  { key: "setup", tabs: ["enroll", "page", "features", "members", "access", "profile"] },
+  // Einladen (Teams ins Programm holen) und Einstellungen (einmal einrichten) sind seit dem 03.12.2026 getrennt (Entwurf B).
+  { key: "invite", tabs: ["enroll"] },
+  { key: "setup", tabs: ["flow", "page", "features", "members", "access", "profile"] },
 ];
 // Alte Adressen: "settings" (bis 31.10.2026) -> Mitglieder, "success" -> Funktionen & Erfolge.
 const TAB_OF = (value: string | undefined): Tab =>
@@ -181,7 +183,7 @@ export default async function AdvisorOrganisationPage({
 
   // Programmablauf (20270604120000): einmal je Organisation; steht oben im Reiter "Teams aufnehmen".
   // Seit dem Abend des 02.12.2026 benannt: mehrere Ablaeufe (z. B. je Batch); bearbeitet wird der gewaehlte, sonst der Standard.
-  const flows = tab === "enroll" && canTeams ? await getProgramFlows(client, org.id) : [];
+  const flows = (tab === "enroll" || tab === "flow") && canTeams ? await getProgramFlows(client, org.id) : [];
   // Wer eingeladen wurde und welche Teams ueber Code/Link kamen (03.12.2026).
   const [inviteRecipients, entryTeams] = tab === "enroll" && canTeams ? await Promise.all([listProgramInviteRecipients(client, org.id), listProgramEntryTeams(client, org.id)]) : [[], []];
   const selectedFlow = flows.find((f) => f.flowId === query.flow) ?? flows.find((f) => f.isDefault) ?? null;
@@ -255,14 +257,14 @@ export default async function AdvisorOrganisationPage({
 
       <div className="mt-6">
         <AreaTips area="program" />
-        {["enroll", "page", "features", "members", "access", "profile"].includes(tab) && query.losgehts !== "1" ? (
+        {["enroll", "flow", "page", "features", "members", "access", "profile"].includes(tab) && query.losgehts !== "1" ? (
           <p className="mb-4 text-[14px] text-slate-700">
             {tAdvisor("setup.findAgain")}{" "}
             <Link href={`/advisor/los-gehts?org=${encodeURIComponent(org.id)}`} className="font-semibold text-violet-800 underline-offset-4 hover:underline">{tAdvisor("setup.title")} →</Link>
           </p>
         ) : null}
         {/* Eingerichtet wird von der Fuehrung; andere Mitglieder lesen mit und wissen, wen sie fragen. */}
-        {(!canTeams && tab === "enroll") || (!canProfile && (tab === "page" || tab === "profile")) || (!isOwner && tab === "features") ? (
+        {(!canTeams && (tab === "enroll" || tab === "flow")) || (!canProfile && (tab === "page" || tab === "profile")) || (!isOwner && tab === "features") ? (
           <p role="note" className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
             {t("orgPage.ownerOnlyNote", { names: ownerNames.join(", ") || t("kinds.unnamed") })}
           </p>
@@ -490,6 +492,10 @@ export default async function AdvisorOrganisationPage({
 
         {tab === "profile" ? <AdvisorOrgSection orgs={[org]} members={members} error={orgError} saved={query.saved === "1"} part="profile" /> : null}
 
+        {tab === "flow" && canTeams ? (
+          <ProgramFlowSection orgId={org.id} flows={flows} selected={selectedFlow} flow={flow} status={flowStatus} error={query.flowError ?? null} />
+        ) : null}
+
         {tab === "program" || tab === "enroll" ? (
           <>
             {orgError ? (
@@ -498,9 +504,13 @@ export default async function AdvisorOrganisationPage({
               </p>
             ) : null}
             {query.teamRemoved === "1" ? <p role="status" className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{tAdvisor("teamProgram.teamRemoved")}</p> : null}
+            {/* Vom Programmablauf steht beim Einladen nur eine Zeile; bearbeitet wird er unter Einstellungen. */}
             {tab === "enroll" && canTeams ? (
-              <div className="mb-6">
-                <ProgramFlowSection orgId={org.id} flows={flows} selected={selectedFlow} flow={flow} status={flowStatus} error={query.flowError ?? null} />
+              <div className="mb-5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-700" data-flow-summary>
+                {flowStatus === "assigned" ? <p role="status" className="mb-1 font-medium text-emerald-800">{tAdvisor("programFlow.assigned")}</p> : null}
+                {query.flowError ? <p role="alert" className="mb-1 font-medium text-rose-800">{tAdvisor("programFlow.errors.assign")}</p> : null}
+                {tAdvisor(selectedFlow ? "programFlow.currentLine" : "programFlow.currentLineNone", { name: selectedFlow?.name ?? "", steps: selectedFlow?.steps ?? 0 })}{" "}
+                <Link href={`/advisor/organisation?org=${encodeURIComponent(org.id)}&tab=flow`} className="font-semibold text-violet-800 underline-offset-4 hover:underline">{tAdvisor("programFlow.changeInSettings")}</Link>
               </div>
             ) : null}
             <OrgTeamProgramsSection flows={flows} flowSteps={flowSteps} inviteRecipients={inviteRecipients} entryTeams={entryTeams} part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} codeMail={/^(sent-\d{1,2}|partial-\d{1,2}|invalid|toomany|failed)$/.test(query.programCodeMail ?? "") ? (query.programCodeMail as string) : null} codeNew={/^[0-9a-f-]{36}$/.test(query.programCodeNew ?? "") ? (query.programCodeNew as string) : null} />

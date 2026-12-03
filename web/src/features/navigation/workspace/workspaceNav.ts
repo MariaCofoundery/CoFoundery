@@ -85,7 +85,7 @@ export const isInvitePath = (pathname: string) =>
   pathname === "/advisor/einladen" || pathname === "/team-intake" || pathname.startsWith("/team-intake/") || pathname.startsWith("/advisor/intake");
 
 // Einstellungen (frueher "Einrichten"): ohne "enroll" - das ist jetzt "Einladen" und hat einen eigenen Eintrag (03.12.2026).
-const SETUP_TABS = ["page", "features", "members", "access", "profile", "settings", "success"];
+const SETUP_TABS = ["flow", "page", "features", "members", "access", "profile", "settings", "success"];
 const CONTENT_TABS = ["materials", "learning", "partners"];
 const onOrg = (pathname: string) => pathname === ORG;
 
@@ -200,7 +200,7 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
     personal: [follow],
     extras,
     pins: [],
-    setup: { key: "setup", href: tabHref("page"), icon: "setup", match: (pathname, tab) => onOrg(pathname) && tab !== null && SETUP_TABS.includes(tab) },
+    setup: { key: "setup", href: tabHref("flow"), icon: "setup", match: (pathname, tab) => onOrg(pathname) && tab !== null && SETUP_TABS.includes(tab) },
   };
 }
 

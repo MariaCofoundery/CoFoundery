@@ -480,8 +480,8 @@
       "title": "Funktionen",
       "text": "Wähle, welche Bereiche eure Organisation nutzt. Was du ausschaltest, verschwindet für dich und für die Teams, wird aber nicht gelöscht.",
       "setupTitle": "Was brauchst du?",
-      "setupText": "Wähle die Bereiche, die du nutzen willst. Du kannst das jederzeit unter Einrichten → Funktionen ändern, und es geht dabei nichts verloren.",
-      "alwaysOn": "Immer dabei: Teams aufnehmen, das Programm mit den Teamkarten, Meilensteine, Updates, Gespräche zum Stand, Mitglieder und Profil.",
+      "setupText": "Wähle die Bereiche, die du nutzen willst. Du kannst das jederzeit unter Einstellungen → Funktionen ändern, und es geht dabei nichts verloren.",
+      "alwaysOn": "Immer dabei: Teams einladen, das Programm mit den Teamkarten, Meilensteine, Updates, Gespräche zum Stand, Mitglieder und Profil.",
       "planTitle": "Programmplan und Teilnahme",
       "planText": "Termine und Aufgaben für eure Teams. Die Teilnahme tragt ihr von Hand ein.",
       "materialsTitle": "Unterlagen",
@@ -903,9 +903,9 @@
     },
     "orgPage": {
       "tabsLabel": "Bereiche der Organisation",
-      "groupLabels": "Betreuen | Inhalte für die Teams | Einrichten",
-      "groupHints": "Die tägliche Arbeit mit den Teams im Programm: Überblick, Teams, Termine, Auswertung und Förderauflagen. | Was eure Teams lesen, lernen und wen sie fragen können. | Einmal einrichten, selten wieder anfassen: aufnehmen, Programmseite, Funktionen, Mitglieder, Freigaben und Profil.",
-      "tabs": "Übersicht | Teams verwalten | Programmplan | Auswertung | Förderauflagen | Unterlagen | Lernbereich | Teams aufnehmen | Programmseite | Funktionen & Erfolge | Mitglieder & Rollen | Freigaben | Profil | Content-Report | Partner",
+      "groupLabels": "Betreuen | Inhalte für die Teams | Einladen | Einstellungen",
+      "groupHints": "Die tägliche Arbeit mit den Teams im Programm: Überblick, Teams, Termine, Auswertung und Förderauflagen. | Was eure Teams lesen, lernen und wen sie fragen können. | Teams ins Programm holen: Codes, Teamlinks und wer eingeladen wurde. | Einmal einstellen, selten wieder anfassen: Programmablauf, Programmseite, Funktionen, Mitglieder, Freigaben und Profil.",
+      "tabs": "Übersicht | Teams verwalten | Programmplan | Auswertung | Förderauflagen | Unterlagen | Lernbereich | Einladen | Programmseite | Funktionen & Erfolge | Mitglieder & Rollen | Freigaben | Profil | Content-Report | Partner | Programmablauf",
       "seatsLimited": "{used} von {limit} Plätzen belegt",
       "seatsOpen": "{used} Plätze belegt, ohne Obergrenze",
       "statTeams": "Teams im Programm",
@@ -1239,8 +1239,8 @@
     "programsEmptyInvite": "Team einladen",
     "programsEmptyCode": "Programmcode erzeugen",
     "membersCount": "{count, plural, one {# Person} other {# Personen}}",
-    "enrollOtherWay": "Hier nimmst du Teams in dein Programm auf. Möchtest du stattdessen eine Person oder ein Team mit Report begleiten, geht das unter „Einladen“.",
-    "enrollOtherWayLink": "Zu „Einladen“",
+    "enrollOtherWay": "Hier lädst du Teams in dein Programm ein. Möchtest du stattdessen eine einzelne Person oder ein Team mit Report begleiten, ohne Programm, ist das deine persönliche Begleitung: Sie steht nur bei dir unter „Meine Begleitung“, nicht bei den Kolleg:innen.",
+    "enrollOtherWayLink": "Einzeln begleiten, ohne Programm →",
     "enrollCoach": "Codes und Teamlinks erzeugt die Führung der Organisation. Die Teams, die du begleitest, und ihre Founder findest du unter „Teams“.",
     "enrollCoachLink": "Zu „Teams“",
     "backToTeams": "← Zur Teamliste",
@@ -2515,35 +2515,35 @@
         "title": "Euer Profil",
         "short": "Name, Region, Schwerpunkte, Logo",
         "text": "Wer ihr seid: Region, Schwerpunkte und eine kurze Beschreibung. Das sehen Teams, die ihr einladet, und es steht auf eurer Programmseite.",
-        "place": "Mein Programm › Einrichten › Profil",
+        "place": "Einstellungen › Profil",
         "doneWhen": "Region, Schwerpunkte oder Beschreibung eingetragen sind"
       },
       "features": {
         "title": "Was ihr nutzt",
         "short": "Programmplan, Unterlagen, Förderauflagen …",
         "text": "Wählt die Bereiche, die ihr braucht. Was ihr ausschaltet, verschwindet für euch und die Teams – gelöscht wird nichts.",
-        "place": "Mein Programm › Einrichten › Funktionen & Erfolge",
+        "place": "Einstellungen › Funktionen & Erfolge",
         "doneWhen": "ihr die Auswahl einmal gespeichert habt"
       },
       "team": {
         "title": "Euer Team",
         "short": "Kolleginnen und Kollegen einladen, Rollen",
         "text": "Ladet die Menschen ein, mit denen ihr das Programm macht. Jede Person bekommt eine Rolle; wer welche Teams betreut, legt ihr später an den Teams fest.",
-        "place": "Mein Programm › Einrichten › Mitglieder & Rollen",
+        "place": "Einstellungen › Mitglieder & Rollen",
         "doneWhen": "jemand eingeladen ist"
       },
       "plan": {
         "title": "Alle Events eintragen",
         "short": "Formate und alle Termine des Programms",
         "text": "Legt fest, welche Formate ihr anbietet, und tragt alle Events des Programms ein – tippt sie als Liste oder diktiert sie. Die Teams sehen den Plan, sagen zu und bekommen Erinnerungen. Später findet ihr alles im Programmplan, links in der Seitenleiste; dazu kommen Vorschläge für Social Media und die Auswertung für eure Förderung.",
-        "place": "Seitenleiste › Programm › Programmplan",
+        "place": "Kalender › Ansicht Programmplan",
         "doneWhen": "ein Termin steht"
       },
       "teams": {
         "title": "Teams ins Programm holen",
         "short": "Link, E-Mail oder Code, Programmseite",
         "text": "Ladet Teams per Link, E-Mail oder Programmcode ein. Ein Team ist erst dabei, wenn alle im Team zugestimmt haben – vorher seht ihr nichts von ihm.",
-        "place": "Mein Programm › Einrichten › Teams aufnehmen",
+        "place": "Einladen",
         "doneWhen": "eine Einladung oder ein Code erstellt ist"
       },
       "teamraum": {
@@ -2571,14 +2571,14 @@
         "title": "Euer Team beschreiben",
         "short": "Wer ist wer – für die Startups",
         "text": "Beschreibt kurz, wer in eurer Organisation wofür da ist, und klickt an, wen die Startups im Programm sehen und kontaktieren dürfen. Jede Person kann ihre Karte selbst ändern oder zurücknehmen; den Kontakt trägt sie selbst ein. Hat sich das Team geändert, ladet ihr Leute ein oder nehmt sie heraus – unter „Mitglieder & Rollen“.",
-        "place": "Seitenleiste › Einrichten › Mitglieder & Rollen › Wer ist wer",
+        "place": "Einstellungen › Mitglieder & Rollen › Wer ist wer",
         "doneWhen": "eine Karte für die Startups sichtbar ist"
       },
       "sidebar": {
         "title": "Eure Seitenleiste",
         "short": "Was ihr braucht, in eurer Reihenfolge",
         "text": "Die Seitenleiste links zeigt alle Stationen. Blendet aus, was ihr nicht braucht, und sortiert den Rest, wie es zu euch passt. Das gilt für jede Person einzeln – ihr könnt es jederzeit ändern. Ausgeblendetes findet ihr weiter über die Suche.",
-        "place": "Seitenleiste › Seitenleiste anpassen",
+        "place": "Nur für dich › Seitenleiste anpassen",
         "doneWhen": "die Seitenleiste einmal gespeichert ist"
       }
     },
@@ -3413,7 +3413,7 @@
     "errors": {
       "empty": "Nehmt mindestens einen Bereich in den Ablauf.",
       "needsWork": "Der Teamvergleich braucht die Arbeitsweise im Ablauf.",
-      "forbidden": "Den Ablauf kann nur ändern, wer Teams aufnehmen darf.",
+      "forbidden": "Den Ablauf kann nur ändern, wer Teams einladen darf.",
       "invalid": "Das hat nicht geklappt. Bitte versucht es noch einmal.",
       "emotionalOptional": "Emotionale Kompetenzen können nur optional im Ablauf stehen.",
       "nameTaken": "Diesen Namen gibt es schon.",
@@ -3423,6 +3423,9 @@
     },
     "inUse": "Teams sehen beim Beitritt euren Programmablauf und stimmen ihm zu:",
     "edit": "Ablauf bearbeiten",
+      "currentLine": "Es gilt der Programmablauf „{name}“ ({steps} Schritte).",
+      "currentLineNone": "Noch kein Programmablauf festgelegt.",
+      "changeInSettings": "Ändern unter Einstellungen →",
     "noFlow": "Tipp: Mit einem Programmablauf legt ihr einmal fest, was Pflicht und was optional ist, statt bei jedem Code anzukreuzen.",
     "noFlowLink": "Ablauf anlegen",
     "founder": {
