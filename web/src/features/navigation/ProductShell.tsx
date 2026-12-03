@@ -44,7 +44,7 @@ type Props = {
   advisorOrgList?: AdvisorOrgListEntry[];
   activeOrgId?: string | null;
   /** Die eigene Seitenleiste des Advisor-Arbeitsbereichs (20270331120000). */
-  advisorNavPrefs?: { hidden: string[]; order: string[]; pinned?: string[] } | null;
+  advisorNavPrefs?: { hidden: string[]; order: string[]; pinned?: string[]; pinnedPages?: { href: string; label: string }[] } | null;
   /** Die eigene Founder-Leiste (20270402120000): ausgeblendet und Reihenfolge. */
   founderNavPrefs?: FounderNavPrefs | null;
   hasConnect: boolean;

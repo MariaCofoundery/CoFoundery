@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { normalizePinHref, cleanPinLabel } from "@/features/navigation/workspace/pinHref";
 import { MAX_PINS, NAV_ITEM_KEYS, PIN_KEYS, buildWorkspaceNav, orderedGroups, FIXED_NAV_KEYS, isWorkspacePath, type NavPrefs } from "@/features/navigation/workspace/workspaceNav";
 
 /**
@@ -28,13 +29,13 @@ async function context(formData: FormData) {
         ? backPath
         : "/advisor/seitenleiste";
   if (!user?.id) redirect(`/login?next=${encodeURIComponent(back)}`);
-  const { data } = await client.from("advisor_nav_prefs").select("hidden, item_order, pinned").maybeSingle();
-  const prefs: NavPrefs = { hidden: (data?.hidden as string[] | undefined) ?? [], order: (data?.item_order as string[] | undefined) ?? [], pinned: (data?.pinned as string[] | undefined) ?? [] };
+  const { data } = await client.from("advisor_nav_prefs").select("hidden, item_order, pinned, pinned_pages").maybeSingle();
+  const prefs: NavPrefs = { hidden: (data?.hidden as string[] | undefined) ?? [], order: (data?.item_order as string[] | undefined) ?? [], pinned: (data?.pinned as string[] | undefined) ?? [], pinnedPages: (data?.pinned_pages as { href: string; label: string }[] | undefined) ?? [] };
   return { client, prefs, back, hasOrg: formData.get("hasOrg") === "1" };
 }
 
 async function save(client: Awaited<ReturnType<typeof createClient>>, prefs: NavPrefs, back: string) {
-  const { error } = await client.rpc("save_advisor_nav_prefs", { p_hidden: prefs.hidden, p_order: prefs.order, p_pinned: prefs.pinned ?? [] });
+  const { error } = await client.rpc("save_advisor_nav_prefs", { p_hidden: prefs.hidden, p_order: prefs.order, p_pinned: prefs.pinned ?? [], p_pages: prefs.pinnedPages ?? [] });
   revalidatePath("/", "layout");
   // Ein Fehler wird gesagt (fehler=1), nicht verschluckt: sonst sieht es aus, als waere die Einstellung gespeichert.
   redirect(error ? `${back}${back.includes("?") ? "&" : "?"}fehler=1` : back);
@@ -75,11 +76,29 @@ export async function togglePinAction(formData: FormData) {
   const key = String(formData.get("key") ?? "");
   if (!(PIN_KEYS as string[]).includes(key)) redirect(back);
   const pinned = prefs.pinned ?? [];
-  const next = pinned.includes(key) ? pinned.filter((entry) => entry !== key) : pinned.length < MAX_PINS ? [...pinned, key] : pinned;
+  const total = pinned.length + (prefs.pinnedPages ?? []).length;
+  const next = pinned.includes(key) ? pinned.filter((entry) => entry !== key) : total < MAX_PINS ? [...pinned, key] : pinned;
   await save(client, { ...prefs, pinned: next }, back);
+}
+
+/**
+ * Eine einzelne Seite anheften oder loesen (Stern am Seitentitel): Adresse und Name beim Anheften. Die Adresse wird auf die stabilen Teile
+ * gekuerzt und nur angenommen, wenn sie eine Seite des Arbeitsbereichs ist; hoechstens fuenf Pins zusammen mit den Eintraegen.
+ */
+export async function togglePagePinAction(formData: FormData) {
+  const { client, prefs, back } = await context(formData);
+  const href = normalizePinHref(String(formData.get("href") ?? ""));
+  const label = cleanPinLabel(formData.get("label"));
+  if (!href) redirect(back);
+  const pages = prefs.pinnedPages ?? [];
+  const on = pages.some((page) => page.href === href);
+  if (!on && !label) redirect(back);
+  const total = (prefs.pinned ?? []).length + pages.length;
+  const next = on ? pages.filter((page) => page.href !== href) : total < MAX_PINS ? [...pages, { href, label }] : pages;
+  await save(client, { ...prefs, pinnedPages: next }, back);
 }
 
 export async function resetNavPrefsAction(formData: FormData) {
   const { client, back } = await context(formData);
-  await save(client, { hidden: [], order: [], pinned: [] }, back);
+  await save(client, { hidden: [], order: [], pinned: [], pinnedPages: [] }, back);
 }

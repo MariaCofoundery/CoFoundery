@@ -62,6 +62,8 @@ export type WorkspaceNavItem = {
   match: (pathname: string, tab: string | null, view?: string | null) => boolean;
 };
 
+export type PinPage = { href: string; label: string };
+
 export type WorkspaceNav = {
   home: WorkspaceNavItem;
   groups: { key: WorkspaceGroupKey; items: WorkspaceNavItem[] }[];
@@ -69,8 +71,10 @@ export type WorkspaceNav = {
   personal: WorkspaceNavItem[];
   /** Stellen, die nur ueber den Schnellzugriff oder die Suche in der Leiste stehen (Reiter anderer Seiten). Nach den eigenen Einstellungen leer. */
   extras: WorkspaceNavItem[];
-  /** Angeheftet (hoechstens drei), in der gewaehlten Reihenfolge. */
+  /** Angeheftete Eintraege, in der gewaehlten Reihenfolge (zusammen mit den Seiten hoechstens fuenf). */
   pins: WorkspaceNavItem[];
+  /** Angeheftete einzelne Seiten (Adresse + Name beim Anheften), nach den Eintraegen. */
+  pinPages: PinPage[];
   setup: WorkspaceNavItem | null;
 };
 
@@ -143,7 +147,7 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
       icon: "teams",
       match: (pathname) => onOrg(pathname) || pathname.startsWith("/advisor/programm/") || pathname === "/advisor/beispiel",
     };
-    return { home, groups: [{ key: "network", items: [follow, myProgram, events] }], personal: [], extras: [], pins: [], setup: null };
+    return { home, groups: [{ key: "network", items: [follow, myProgram, events] }], personal: [], extras: [], pins: [], pinPages: [], setup: null };
   }
 
   const inTeamraum = (pathname: string, sections: string[]) => {
@@ -202,6 +206,7 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
     personal: [follow],
     extras,
     pins: [],
+    pinPages: [],
     setup: { key: "setup", href: tabHref("flow"), icon: "setup", match: (pathname, tab) => onOrg(pathname) && tab !== null && SETUP_TABS.includes(tab) },
   };
 }
@@ -229,6 +234,7 @@ export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, r
     // Mitglieder und Programmablauf stehen nur, wer sie auch oeffnen darf (Einstellungen bzw. Recht "Teams einladen").
     extras: keep(nav.extras).filter((item) => (item.key !== "members" || mayConfigure) && (item.key !== "flow" || role === "owner" || rights.teams)),
     pins: keep(nav.pins),
+    pinPages: nav.pinPages,
     setup: mayConfigure && role !== "guest" ? nav.setup : null,
   };
 }
@@ -240,10 +246,10 @@ export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, r
  * "Heute" und "Einstellungen" bleiben immer; Gruppen ohne Station verschwinden. Reine Darstellung: Suche, Links und Adressen
  * erreichen alles.
  */
-export type NavPrefs = { hidden: string[]; order: string[]; pinned?: string[] };
+export type NavPrefs = { hidden: string[]; order: string[]; pinned?: string[]; pinnedPages?: PinPage[] };
 export const FIXED_NAV_KEYS: WorkspaceItemKey[] = ["home", "setup"];
-/** Hoechstens so viele Stellen im Schnellzugriff. */
-export const MAX_PINS = 3;
+/** Hoechstens so viele Stellen im Schnellzugriff - Eintraege und einzelne Seiten zusammen. */
+export const MAX_PINS = 5;
 /** Stellen, die in der Leiste stehen (ausblendbar, sortierbar). */
 export const NAV_ITEM_KEYS: WorkspaceItemKey[] = ["home", "tasks", "chat", "calendar", "pages", "teams", "invite", "plan", "social", "report", "funding", "follow", "content", "events", "setup", "myProgram", "people", "members", "flow"];
 /** Stellen, die man anheften kann (alles ausser Heute, Einstellungen und dem Anlegen ohne Organisation). */
@@ -252,7 +258,7 @@ export const PIN_KEYS: WorkspaceItemKey[] = NAV_ITEM_KEYS.filter((key) => key !=
 export const EXTRA_KEYS: WorkspaceItemKey[] = ["people", "plan", "social", "funding", "members", "flow"];
 
 export function applyNavPrefs(nav: WorkspaceNav, prefs: NavPrefs | null): WorkspaceNav {
-  if (!prefs) return { ...nav, extras: [], pins: [] };
+  if (!prefs) return { ...nav, extras: [], pins: [], pinPages: [] };
   const rank = (key: string) => {
     const index = prefs.order.indexOf(key);
     return index === -1 ? prefs.order.length : index;
@@ -274,7 +280,8 @@ export function applyNavPrefs(nav: WorkspaceNav, prefs: NavPrefs | null): Worksp
       return item && (PIN_KEYS as string[]).includes(item.key) ? [item] : [];
     })
     .slice(0, MAX_PINS);
-  return { home: nav.home, groups: groups.filter((group) => group.items.length > 0), personal: nav.personal, extras: [], pins, setup: nav.setup };
+  const pinPages = (prefs.pinnedPages ?? []).slice(0, Math.max(0, MAX_PINS - pins.length));
+  return { home: nav.home, groups: groups.filter((group) => group.items.length > 0), personal: nav.personal, extras: [], pins, pinPages, setup: nav.setup };
 }
 
 /** Die Stationen je Gruppe in der gewaehlten Reihenfolge - auch die ausgeblendeten (fuer die Einstellungsseite). */

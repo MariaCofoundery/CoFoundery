@@ -12,6 +12,8 @@ import { railWidthClass, useRailMode } from "@/features/navigation/useRailMode";
 import { WorkspaceIcon } from "@/features/navigation/workspace/WorkspaceIcon";
 import { togglePinAction } from "@/features/navigation/workspace/navPrefsActions";
 import { PinContext, PinIcon } from "@/features/navigation/workspace/PinStar";
+import { normalizePinHref } from "@/features/navigation/workspace/pinHref";
+import { togglePagePinAction } from "@/features/navigation/workspace/navPrefsActions";
 import {
   MAX_PINS,
   MOBILE_TAB_KEYS,
@@ -23,6 +25,7 @@ import {
   limitNavByRights,
   type NavPrefs,
   type WorkspaceItemKey,
+  type PinPage,
   type WorkspaceNavItem,
 } from "@/features/navigation/workspace/workspaceNav";
 import type { AdvisorOrgListEntry } from "@/features/dashboard/dashboardRoleData";
@@ -110,9 +113,23 @@ export function WorkspaceChrome({
   const allStations = useMemo(() => flattenWorkspaceNav(fullNav), [fullNav]);
   // Angeheftet (Schnellzugriff): das Pin-Zeichen sitzt am Eintrag selbst, Reiter ohne eigenen Eintrag haben einen Stern am Seitentitel (PinStar).
   const pinnedKeys = navPrefs?.pinned ?? [];
-  const pinsFull = pinnedKeys.length >= MAX_PINS;
+  const pinnedPages = navPrefs?.pinnedPages ?? [];
+  const pinsFull = pinnedKeys.length + pinnedPages.length >= MAX_PINS;
   const here = `${pathname}${params.toString() ? `?${params.toString()}` : ""}`;
-  const pinState = useMemo(() => ({ enabled: hasOrg, pinned: pinnedKeys }), [hasOrg, pinnedKeys.join(",")]);
+  // Welche gekuerzte Adresse gehoert genau zu welchem Eintrag der Leiste? (Der Stern am Titel heftet dann den Eintrag statt der Seite an.)
+  const keyByHref = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of [...fullNav.extras, ...fullNav.groups.flatMap((group) => group.items), ...fullNav.personal]) {
+      const href = normalizePinHref(item.href);
+      if (href && (PIN_KEYS as string[]).includes(item.key) && !map.has(href)) map.set(href, item.key);
+    }
+    return map;
+  }, [fullNav]);
+  const pinState = useMemo(
+    () => ({ enabled: hasOrg, pinned: pinnedKeys, pages: pinnedPages, keyFor: (href: string) => keyByHref.get(href) ?? null }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hasOrg, pinnedKeys.join(","), JSON.stringify(pinnedPages), keyByHref],
+  );
   const pinnable = (item: WorkspaceNavItem) => hasOrg && (PIN_KEYS as string[]).includes(item.key);
   const pinButton = (item: WorkspaceNavItem, className: string) => {
     const on = pinnedKeys.includes(item.key);
@@ -199,6 +216,39 @@ export function WorkspaceChrome({
   };
   const badgeLabel = (item: WorkspaceNavItem) => (item.key === "chat" ? t("teamraumChatCount", { count: item.badge ?? 0 }) : "");
 
+  // Eine angeheftete einzelne Seite: Name vom Anheften, Pin-Zeichen immer sichtbar (loesen); aktiv, wenn die Adresse die der Seite ist.
+  const currentHref = normalizePinHref(here);
+  const pagePinLink = (page: PinPage, tone: "dark" | "light") => {
+    const active = currentHref === page.href;
+    const text = tw("pin.unpin");
+    const dark = tone === "dark";
+    return (
+      <div className="relative">
+        <Link
+          href={page.href}
+          aria-current={active ? "page" : undefined}
+          title={compact ? page.label : undefined}
+          aria-label={compact ? page.label : undefined}
+          className={`relative flex ${dark ? "min-h-[42px] rounded-[10px] text-[14.5px] focus-visible:ring-[#B9A6FF]" : "min-h-12 rounded-xl text-[15px]"} items-center gap-3 px-3 ${compact ? "justify-center px-0" : "pr-11"} focus-visible:outline-none focus-visible:ring-2 ${
+            dark ? (active ? "bg-white/[0.11] font-semibold text-white" : "font-medium text-[#C8CAE8] hover:bg-white/[0.07] hover:text-white") : active ? "bg-violet-50 font-semibold text-violet-900" : "font-medium text-slate-900 hover:bg-slate-50"
+          }`}
+        >
+          <span className={dark ? (active ? "text-[#B9A6FF]" : undefined) : "text-violet-700"}><PinIcon filled size={dark ? 16 : 18} /></span>
+          {compact ? null : <span className="min-w-0 flex-1 truncate">{page.label}</span>}
+        </Link>
+        {compact ? null : (
+          <form action={togglePagePinAction} className={dark ? "absolute right-1 top-[3px]" : "absolute right-0 top-0"}>
+            <input type="hidden" name="href" value={page.href} />
+            <input type="hidden" name="backPath" value={here} />
+            <button type="submit" title={text} aria-label={`${text}: ${page.label}`} aria-pressed className={`grid ${dark ? "h-9 w-9 rounded-lg text-[#B9A6FF] hover:bg-white/[0.08] focus-visible:ring-[#B9A6FF]" : "h-12 w-12 rounded-xl text-violet-700"} place-items-center focus-visible:outline-none focus-visible:ring-2`}>
+              <PinIcon filled size={15} />
+            </button>
+          </form>
+        )}
+      </div>
+    );
+  };
+
   const sideLink = (item: WorkspaceNavItem) => {
     const active = isActive(item);
     const withPin = pinnable(item) && !compact;
@@ -268,11 +318,14 @@ export function WorkspaceChrome({
         {orgs.length > 0 && !compact ? <div className="px-3 pb-2">{programSwitcher("dark")}</div> : null}
         <nav aria-label={tw("navLabel")} className="flex flex-1 flex-col gap-0.5 px-3 pb-5 pt-1">
           {sideLink(nav.home)}
-          {nav.pins.length > 0 ? (
+          {nav.pins.length + nav.pinPages.length > 0 ? (
             <div className="flex flex-col gap-0.5" data-nav-pins>
               {compact ? <span aria-hidden="true" className="mx-3 my-2 h-px bg-white/10" /> : <p className="mx-3 mb-1.5 mt-[18px] text-[11px] font-semibold uppercase tracking-[0.09em] text-[#9A9DC4]">{tw("groups.pins")}</p>}
               {nav.pins.map((item) => (
                 <div key={`pin-${item.key}`}>{sideLink(item)}</div>
+              ))}
+              {nav.pinPages.map((page) => (
+                <div key={`page-${page.href}`}>{pagePinLink(page, "dark")}</div>
               ))}
             </div>
           ) : null}
@@ -484,6 +537,9 @@ export function WorkspaceChrome({
                     </div>
                   );
                 })}
+                {nav.pinPages.map((page) => (
+                  <div key={`mehr-page-${page.href}`}>{pagePinLink(page, "light")}</div>
+                ))}
               </nav>
               <div className="mt-3 flex flex-col gap-1 border-t border-slate-200 pt-3">
                 <Link href="/advisor/seitenleiste" className="flex min-h-12 items-center rounded-xl px-3 text-[15px] font-medium text-slate-900 hover:bg-slate-50">{tw("customize")}</Link>

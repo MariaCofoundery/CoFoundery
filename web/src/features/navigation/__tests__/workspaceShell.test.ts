@@ -191,9 +191,12 @@ test("die eigene Seitenleiste: ausblenden (steht dann unter Mehr), sortieren, an
   const bare = applyNavPrefs(full, { hidden: ["teams", "invite", "events"], order: [] });
   assert.deepEqual(bare.groups.map((group) => group.key), ["program", "intern", "more"]);
   assert.deepEqual(bare.groups[2].items.map((item) => item.key), ["teams", "invite", "events"]);
-  // Schnellzugriff: bis zu drei, in der gewaehlten Reihenfolge, auch Reiter anderer Seiten; Heute, Einstellungen und Unbekanntes nie.
+  // Schnellzugriff: bis zu fuenf zusammen mit einzelnen Seiten, in der gewaehlten Reihenfolge, auch Reiter anderer Seiten; Heute, Einstellungen und Unbekanntes nie.
   const pinned = applyNavPrefs(full, { hidden: [], order: [], pinned: ["funding", "home", "plan", "quatsch", "teams", "chat"] });
-  assert.deepEqual(pinned.pins.map((item) => item.key), ["funding", "plan", "teams"]);
+  assert.deepEqual(pinned.pins.map((item) => item.key), ["funding", "plan", "teams", "chat"]);
+  // Einzelne Seiten stehen nach den Eintraegen und teilen sich die fuenf Plaetze.
+  const withPages = applyNavPrefs(full, { hidden: [], order: [], pinned: ["funding", "plan", "teams"], pinnedPages: [{ href: "/advisor/teams/x", label: "A" }, { href: "/advisor/teams/y", label: "B" }, { href: "/advisor/teams/z", label: "C" }] });
+  assert.deepEqual(withPages.pinPages.map((page) => page.label), ["A", "B"]);
   assert.equal(pinned.groups.flatMap((group) => group.items).some((item) => item.key === "funding"), false);
   // Die Einstellungsseite zeigt auch Ausgeblendetes, in der gewaehlten Reihenfolge.
   assert.deepEqual(orderedGroups(full, { hidden: ["tasks"], order: ["chat", "tasks"] })[2].items.map((item) => item.key), ["chat", "tasks", "pages"]);
@@ -222,7 +225,9 @@ test("Seitenleiste einrichten: Seite, Onboarding-Schritt, Datenbank und Export",
 test("Anheften: nur die eigene Person, hoechstens drei, Rueckkehr nur auf Seiten des Arbeitsbereichs", () => {
   const actions = source("src/features/navigation/workspace/navPrefsActions.ts");
   assert.match(actions, /export async function togglePinAction/);
-  assert.match(actions, /pinned\.length < MAX_PINS/);
+  assert.match(actions, /total < MAX_PINS/);
+  assert.match(actions, /export async function togglePagePinAction/);
+  assert.match(actions, /normalizePinHref\(String\(formData\.get\("href"\)/);
   assert.match(actions, /PIN_KEYS as string\[\]\)\.includes\(key\)/);
   // Die Rueckkehradresse ist nie fremd: relativ, nicht "//", und eine Seite des Arbeitsbereichs.
   assert.match(actions, /backPath\.startsWith\("\/"\) && !backPath\.startsWith\("\/\/"\)[^\n]*isWorkspacePath\(pathOnly\)/);
@@ -240,18 +245,21 @@ test("Pin am Eintrag (Entwurf mit Maria, 03.12.2026): in der Leiste beim Daruebe
   assert.match(chrome, /group\/pin relative/);
   assert.match(chrome, /\[@media\(hover:none\)\]:opacity-100/);
   assert.match(chrome, /<PinContext\.Provider value=\{pinState\}>\{children\}/);
+  // Einzelne angeheftete Seiten stehen in der Leiste und unter Mehr, mit Pin zum Loesen.
+  assert.match(chrome, /nav\.pinPages\.map\(\(page\) => \(\s*<div key=\{`page-/);
   // Angeheftete Eintraege zeigen den Pin immer, ein volles Fach sperrt das Anheften.
   assert.match(chrome, /disabled=\{full\}/);
-  // Die Reiter ohne eigenen Eintrag haben ihren Stern am Titel.
-  const star = (path: string, key: string) => assert.match(source(path), new RegExp(`<PinStar pinKey=${key}`), `${path} ${key}`);
-  star("src/app/(product)/advisor/teams/page.tsx", '"people"');
-  star("src/features/advisor/calendar/CalendarScreen.tsx", '"plan"');
-  star("src/features/advisor/TeamraumScreen.tsx", '"social"');
-  star("src/app/(product)/advisor/organisation/page.tsx", "\\{tab\\}");
+  // Jede Seite des Arbeitsbereichs hat ihren Stern am Titel: ueber die gemeinsamen Koepfe und die Seiten mit eigenem Titel.
+  for (const path of ["src/features/advisor/AdvisorPageHeader.tsx", "src/features/advisor/AdvisorDetailHeader.tsx", "src/features/advisor/calendar/CalendarScreen.tsx", "src/features/advisor/TeamraumScreen.tsx", "src/app/(product)/advisor/organisation/page.tsx"]) {
+    assert.match(source(path), /<PinStar/, path);
+  }
+  // Team-Seiten nennen sich "Team › Reiter", Organisations-Reiter "Organisation › Reiter".
+  assert.match(source("src/features/advisor/ProgramTeamHeader.tsx"), /pinTitle=\{`\$\{meta\.teamName \?\? "—"\} › \$\{t\(`tabs\.\$\{active\}`\)\}`\}/);
+  assert.match(source("src/app/(product)/advisor/organisation/page.tsx"), /title=\{`\$\{org\.name\} › \$\{tabLabels\[TABS\.indexOf\(tab\)\] \?\? tab\}`\}/);
   // Der Stern zeigt ohne Leiste nichts und schreibt nur ueber die Aktion der eigenen Einstellung.
   const pin = source("src/features/navigation/workspace/PinStar.tsx");
   assert.match(pin, /if \(!state\.enabled\) return null;/);
-  assert.match(pin, /action=\{togglePinAction\}/);
+  assert.match(pin, /action=\{key \? togglePinAction : togglePagePinAction\}/);
   assert.doesNotMatch(pin, /supabase|rpc\(/);
 });
 

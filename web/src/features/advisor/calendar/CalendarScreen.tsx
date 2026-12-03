@@ -329,7 +329,7 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
           <p className="text-[13px] text-slate-600">{org.name}</p>
           <div className="flex items-center gap-3">
             <h1 className="font-brand text-[30px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[34px]">{t("title")}</h1>
-            {view === "plan" ? <PinStar pinKey="plan" /> : null}
+            <PinStar title={view === "month" ? t("title") : `${t("title")} › ${t(`views.${view}`)}`} />
           </div>
         </div>
         <nav aria-label={t("viewLabel")} className="inline-flex rounded-xl bg-[#E9EAF3] p-[3px]">

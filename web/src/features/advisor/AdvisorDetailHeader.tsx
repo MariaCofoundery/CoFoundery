@@ -1,3 +1,4 @@
+import { PinStar } from "@/features/navigation/workspace/PinStar";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -42,7 +43,10 @@ export function AdvisorDetailHeader({
       </Link>
       <div className="brand-panel mt-2 rounded-[28px] p-6 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white">{eyebrow}</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+        <div className="mt-3 flex items-start gap-3">
+          <h1 className="min-w-0 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+          <PinStar tone="dark" />
+        </div>
         {subtitle ? <p className="mt-2 text-base text-white">{subtitle}</p> : null}
         {chips.length > 0 ? (
           <ul className="mt-5 flex flex-wrap gap-2">

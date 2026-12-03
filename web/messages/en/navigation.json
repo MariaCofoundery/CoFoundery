@@ -208,7 +208,7 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "pinsFull": "Quick access is full. Unpin one first.",
-    "pinsText": "Up to three places you use often sit at the very top. This only applies to you. Tabs such as funding requirements or the program plan can be pinned too.",
+    "pinsText": "Up to five places you use often sit at the very top. This only applies to you. You can pin any page, including a single team or a tab such as funding requirements: there is a small pin next to every page title.",
     "pinsNone": "Nothing pinned yet. At the top of every page there is “Pin to quick access”.",
     "extrasTitle": "Tabs you can pin",
     "extrasText": "These are not entries of their own but tabs of other pages. Pinned, they appear at the top of the sidebar."

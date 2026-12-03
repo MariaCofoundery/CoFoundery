@@ -254,7 +254,7 @@ export default async function AdvisorOrganisationPage({
           <h1 className="font-brand mt-1 break-words text-[28px] font-semibold leading-tight text-white sm:text-[30px]">{org.name}</h1>
         </div>
         {/* Reiter ohne eigenen Eintrag in der Seitenleiste lassen sich hier anheften (Schnellzugriff). */}
-        {tab === "funding" || tab === "members" || tab === "flow" ? <div className="relative z-10 shrink-0"><PinStar pinKey={tab} tone="dark" /></div> : null}
+        <div className="relative z-10 shrink-0"><PinStar tone="dark" title={`${org.name} › ${tabLabels[TABS.indexOf(tab)] ?? tab}`} /></div>
       </header>
       <OrgAreaNav part="tabs" ariaLabel={t("orgPage.tabsLabel")} activeTab={tab} groups={areaGroups} />
 

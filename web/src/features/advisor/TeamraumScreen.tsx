@@ -238,7 +238,7 @@ export async function TeamraumScreen({ section, searchParams }: { section: Teamr
           {section === "social" ? <Link href={calendarHref(org.id, {})} className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">{t("backToCalendar")}</Link> : null}
           <div className="mt-1 flex items-center gap-3">
             <h1 className="font-brand text-[30px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[34px]">{t(`sections.${section}`)}</h1>
-            {section === "social" ? <PinStar pinKey="social" /> : null}
+            <PinStar />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">

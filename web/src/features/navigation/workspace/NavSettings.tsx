@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { WorkspaceIcon } from "@/features/navigation/workspace/WorkspaceIcon";
-import { moveNavItemAction, resetNavPrefsAction, toggleNavItemAction, togglePinAction } from "@/features/navigation/workspace/navPrefsActions";
+import { moveNavItemAction, resetNavPrefsAction, toggleNavItemAction, togglePagePinAction, togglePinAction } from "@/features/navigation/workspace/navPrefsActions";
 import { FIXED_NAV_KEYS, MAX_PINS, PIN_KEYS, buildWorkspaceNav, orderedGroups, type NavPrefs } from "@/features/navigation/workspace/workspaceNav";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
@@ -17,7 +17,8 @@ export async function NavSettings({ hasOrg, prefs, orgId, back, error = false }:
   const groups = orderedGroups(nav, prefs);
   const hidden = new Set(prefs?.hidden ?? []);
   const pinned = prefs?.pinned ?? [];
-  const pinsFull = pinned.length >= MAX_PINS;
+  const pinnedPages = prefs?.pinnedPages ?? [];
+  const pinsFull = pinned.length + pinnedPages.length >= MAX_PINS;
   const allItems = [...nav.groups.flatMap((group) => group.items), ...nav.personal, ...nav.extras];
   const pinButton = (key: string) => {
     const on = pinned.includes(key);
@@ -50,9 +51,9 @@ export async function NavSettings({ hasOrg, prefs, orgId, back, error = false }:
       </div>
       {error ? <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-900">{ts("error")}</p> : null}
       <div className="rounded-2xl border border-violet-200 bg-violet-50/40 p-4" data-nav-pin-settings>
-        <h3 className="text-xs font-bold uppercase tracking-[0.08em] text-violet-900">{t("groups.pins")} · {pinned.length} / {MAX_PINS}</h3>
+        <h3 className="text-xs font-bold uppercase tracking-[0.08em] text-violet-900">{t("groups.pins")} · {pinned.length + pinnedPages.length} / {MAX_PINS}</h3>
         <p className="mt-1 text-[13.5px] leading-6 text-slate-700">{ts("pinsText")}</p>
-        {pinned.length > 0 ? (
+        {pinned.length + pinnedPages.length > 0 ? (
           <ul className="mt-2 grid gap-1.5">
             {pinned.map((key) => {
               const item = allItems.find((entry) => entry.key === key);
@@ -65,6 +66,18 @@ export async function NavSettings({ hasOrg, prefs, orgId, back, error = false }:
                 </li>
               );
             })}
+            {pinnedPages.map((page) => (
+              <li key={page.href} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-violet-200 bg-white px-3 py-2">
+                <span className="text-violet-700"><WorkspaceIcon name="pages" size={20} /></span>
+                <span className="min-w-0 flex-1 basis-32 text-[15px] font-semibold text-slate-950">{page.label}</span>
+                <form action={togglePagePinAction}>
+                  <input type="hidden" name="href" value={page.href} />
+                  {orgId ? <input type="hidden" name="orgId" value={orgId} /> : null}
+                  {back ? <input type="hidden" name="back" value={back} /> : null}
+                  <SubmitButton label={ts("unpin")} pendingLabel="…" className="inline-flex min-h-10 min-w-24 items-center justify-center rounded-[10px] border border-violet-400 bg-violet-50 px-3 text-[13.5px] font-semibold text-violet-900" />
+                </form>
+              </li>
+            ))}
           </ul>
         ) : (
           <p className="mt-2 text-[13.5px] text-slate-600">{ts("pinsNone")}</p>

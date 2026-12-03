@@ -35,7 +35,7 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
   return (
     <>
       <Link href="/advisor/teams" className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">{t("back")}</Link>
-      <AdvisorPageHeader eyebrow={meta.orgName} title={meta.teamName ?? "—"} text={t("header.meta", { names: names.filter(Boolean).join(", ") || "—", date })}>
+      <AdvisorPageHeader eyebrow={meta.orgName} title={meta.teamName ?? "—"} pinTitle={`${meta.teamName ?? "—"} › ${t(`tabs.${active}`)}`} text={t("header.meta", { names: names.filter(Boolean).join(", ") || "—", date })}>
         <nav aria-label={meta.teamName ?? t("nav")} className="flex flex-wrap gap-2" data-team-workspace-nav>
           {keys.map((key) => (
             <Link

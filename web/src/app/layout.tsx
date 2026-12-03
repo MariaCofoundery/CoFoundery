@@ -208,8 +208,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     : 0;
   // Die eigene Seitenleiste (20270331120000): ausgeblendet und Reihenfolge, nur fuer den Advisor-Arbeitsbereich.
   const advisorNavPrefs = user && roleViews.hasAdvisor
-    ? await Promise.resolve(supabase.from("advisor_nav_prefs").select("hidden, item_order, pinned").maybeSingle())
-        .then(({ data }) => (data ? { hidden: (data.hidden as string[]) ?? [], order: (data.item_order as string[]) ?? [], pinned: (data.pinned as string[]) ?? [] } : null))
+    ? await Promise.resolve(supabase.from("advisor_nav_prefs").select("hidden, item_order, pinned, pinned_pages").maybeSingle())
+        .then(({ data }) => (data ? { hidden: (data.hidden as string[]) ?? [], order: (data.item_order as string[]) ?? [], pinned: (data.pinned as string[]) ?? [], pinnedPages: (data.pinned_pages as { href: string; label: string }[]) ?? [] } : null))
         .catch(() => null)
     : null;
   // Die Frage nach der Forschung kommt hoechstens EINMAL je Konto (20270403120000): Wurde sie schon gezeigt, bleibt das

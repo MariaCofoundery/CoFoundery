@@ -1,4 +1,3 @@
-import { PinStar } from "@/features/navigation/workspace/PinStar";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -53,7 +52,6 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
           text={t("pageText")}
           action={
             <div className="flex flex-wrap gap-2">
-              {peopleView ? <PinStar pinKey="people" tone="dark" /> : null}
               <Link href="/advisor/organisation?tab=program" title={t("manageHint")} className="inline-flex min-h-11 items-center rounded-xl border border-white/40 px-4 text-sm font-semibold text-white hover:bg-white/10">
                 {t("manage")}
               </Link>
