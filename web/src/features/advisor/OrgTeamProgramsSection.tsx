@@ -1,4 +1,5 @@
 import { ProgramViewsPicker } from "@/features/advisor/ProgramViewsPicker";
+import { MAIL_NOTE_MAX } from "@/features/advisor/programMailNote";
 import { ProgramFlowChooser } from "@/features/advisor/ProgramFlowSection";
 import { assignProgramFlowAction } from "@/features/advisor/programFlowActions";
 import { CODE_MAIL_MAX } from "@/features/advisor/programCodeMailModel";
@@ -404,6 +405,11 @@ export async function OrgTeamProgramsSection({
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("inviteEmailHint")}</span>
               </label>
               <label>
+                <span className={LABEL}>{t("mailNoteLabel")}</span>
+                <textarea name="note" rows={3} maxLength={MAIL_NOTE_MAX} autoComplete="off" placeholder={t("mailNotePlaceholder")} className={INPUT} />
+                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("mailNoteHint", { max: MAIL_NOTE_MAX })}</span>
+              </label>
+              <label>
                 <span className={LABEL}>{t("codeProgramEnd")}</span>
                 <input type="date" name="programEnd" required min={endBounds.min} max={endBounds.max} defaultValue={endBounds.default} className={INPUT} />
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeProgramEndHint")}</span>
@@ -470,6 +476,11 @@ export async function OrgTeamProgramsSection({
                             <textarea name="recipients" rows={2} maxLength={4000} required autoComplete="off" placeholder={t("codeMailPlaceholder")} className={INPUT} />
                             <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeMailHint", { max: CODE_MAIL_MAX })}</span>
                           </label>
+                          <label>
+                            <span className={LABEL}>{t("mailNoteLabel")}</span>
+                            <textarea name="note" rows={3} maxLength={MAIL_NOTE_MAX} autoComplete="off" placeholder={t("mailNotePlaceholder")} className={INPUT} />
+                            <span className="mt-1 block text-xs leading-5 text-slate-500">{t("mailNoteHint", { max: MAIL_NOTE_MAX })}</span>
+                          </label>
                           <SubmitButton label={t("codeMailSendButton")} pendingLabel="…" className={PRIMARY} />
                         </form>
                       </details>
@@ -521,6 +532,11 @@ export async function OrgTeamProgramsSection({
                 <span className={LABEL}>{t("codeMailLabel")}</span>
                 <textarea name="recipients" rows={2} maxLength={4000} autoComplete="off" placeholder={t("codeMailPlaceholder")} className={INPUT} />
                 <span className="mt-1 block text-xs leading-5 text-slate-500">{t("codeMailHint", { max: CODE_MAIL_MAX })}</span>
+              </label>
+              <label>
+                <span className={LABEL}>{t("mailNoteLabel")}</span>
+                <textarea name="note" rows={3} maxLength={MAIL_NOTE_MAX} autoComplete="off" placeholder={t("mailNotePlaceholder")} className={INPUT} />
+                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("mailNoteHint", { max: MAIL_NOTE_MAX })}</span>
               </label>
               <SubmitButton label={t("codeCreate")} pendingLabel="…" className={PRIMARY} />
             </form>

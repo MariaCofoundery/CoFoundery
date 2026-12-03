@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sendTeamProgramInviteEmail } from "@/lib/email/sendTeamProgramInviteEmail";
 import { sendTeamProgramCodeEmail } from "@/lib/email/sendTeamProgramCodeEmail";
+import { cleanMailNote } from "@/features/advisor/programMailNote";
 import { codeMailUrl, parseRecipientList } from "@/features/advisor/programCodeMailModel";
 import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
 import { parseAccent } from "@/features/advisor/programAccent";
@@ -118,6 +119,7 @@ export async function createTeamProgramInviteAction(formData: FormData) {
         recipientEmail: email,
         orgName: String((org as { name?: string } | null)?.name ?? ""),
         url: `${getPublicAppOrigin()}/programm/einladung/${token}`,
+        note: cleanMailNote(formData.get("note")),
       });
       mailed = result.ok ? "&programInviteMail=sent" : "&programInviteMail=failed";
       // Wer eingeladen wurde, steht am Teamlink (Variante B, 03.12.2026).
@@ -425,7 +427,7 @@ export async function createTeamProgramCodeAction(formData: FormData) {
   // Gleich per Mail verschicken (03.12.2026, optional): der Code ist angelegt, auch wenn der Versand scheitert.
   const recipients = String(formData.get("recipients") ?? "");
   // Zurueck direkt zu den Codes (Anker), der neue Code ist hervorgehoben (03.12.2026).
-  const mailPart = recipients.trim() && typeof createdCodeId === "string" ? await mailProgramCode(client, orgId, createdCodeId, code, recipients) : "";
+  const mailPart = recipients.trim() && typeof createdCodeId === "string" ? await mailProgramCode(client, orgId, createdCodeId, code, recipients, cleanMailNote(formData.get("note"))) : "";
   const fresh = typeof createdCodeId === "string" && UUID_RE.test(createdCodeId) ? `&programCodeNew=${createdCodeId}` : "";
   redirect(orgEnrollTab(orgId, `${mailPart}${fresh}#org-codes-title`));
 }
@@ -434,7 +436,7 @@ export async function createTeamProgramCodeAction(formData: FormData) {
  * Den Code an eine oder mehrere Adressen schicken: je Adresse eine eigene Mail, nichts wird gespeichert. Gibt den Zusatz fuer die
  * Rueckkehr-Adresse zurueck (programCodeMail=sent-3 | invalid | toomany | failed | partial-2).
  */
-async function mailProgramCode(client: Awaited<ReturnType<typeof createClient>>, orgId: string, codeId: string, code: string, raw: string): Promise<string> {
+async function mailProgramCode(client: Awaited<ReturnType<typeof createClient>>, orgId: string, codeId: string, code: string, raw: string, note = ""): Promise<string> {
   const list = parseRecipientList(raw);
   if (list.tooMany) return "&programCodeMail=toomany";
   if (list.invalid.length > 0 || list.emails.length === 0) return "&programCodeMail=invalid";
@@ -445,7 +447,7 @@ async function mailProgramCode(client: Awaited<ReturnType<typeof createClient>>,
   let sent = 0;
   const delivered: boolean[] = [];
   for (const email of list.emails) {
-    const result = await sendTeamProgramCodeEmail({ recipientEmail: email, orgName: String(row.name ?? ""), code, url, isProgramPage: page.published && !!page.slug });
+    const result = await sendTeamProgramCodeEmail({ recipientEmail: email, orgName: String(row.name ?? ""), code, url, isProgramPage: page.published && !!page.slug, note });
     delivered.push(result.ok);
     if (result.ok) sent += 1;
   }
@@ -463,7 +465,7 @@ export async function sendTeamProgramCodeAction(formData: FormData) {
   const { data } = await client.rpc("list_team_program_codes", { p_org_id: orgId });
   const entry = ((data ?? []) as { code_id?: string; code?: string; status?: string }[]).find((row) => row.code_id === codeId);
   if (!entry?.code || entry.status !== "active") redirect(orgEnrollTab(orgId, "&programCodeMail=failed"));
-  redirect(orgEnrollTab(orgId, `${await mailProgramCode(client, orgId, codeId, entry.code, String(formData.get("recipients") ?? ""))}&programCodeNew=${codeId}#org-codes-title`));
+  redirect(orgEnrollTab(orgId, `${await mailProgramCode(client, orgId, codeId, entry.code, String(formData.get("recipients") ?? ""), cleanMailNote(formData.get("note")))}&programCodeNew=${codeId}#org-codes-title`));
 }
 
 export async function revokeTeamProgramCodeAction(formData: FormData) {

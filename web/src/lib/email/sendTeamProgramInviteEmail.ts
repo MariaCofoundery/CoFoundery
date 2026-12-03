@@ -11,7 +11,7 @@ import { PRODUCT_NAME } from "@/features/brand";
  *
  * Zweisprachig, weil die Sprache einer Person ohne Konto unbekannt ist.
  */
-type Params = { recipientEmail: string; orgName: string; url: string };
+type Params = { recipientEmail: string; orgName: string; url: string; note?: string };
 type Result = { ok: true; id: string | null } | { ok: false; error: string };
 
 function escapeHtml(value: string) {
@@ -33,8 +33,10 @@ export async function sendTeamProgramInviteEmail(params: Params): Promise<Result
   const org = escapeHtml(params.orgName);
   const url = escapeHtml(params.url);
 
+  const noteHtml = params.note ? [`<p style="margin-bottom:4px"><i>Eine persönliche Nachricht von ${org}:</i></p>`, `<p style="white-space:pre-wrap;background:#f4f5fb;padding:12px 14px;border-radius:8px;margin-top:0">${escapeHtml(params.note)}</p>`] : [];
   const html = [
     `<p>Hallo,</p>`,
+    ...noteHtml,
     `<p>${org} lädt euer Team über ${PRODUCT_NAME} zu seinem Programm ein.</p>`,
     `<p><a href="${url}">Einladung ansehen</a></p>`,
     `<p>Der Link öffnet nur die Einladung. Euer Team ist erst dabei, wenn alle im Team zugestimmt haben. Weitere Freigaben werden dadurch nicht geöffnet, und ihr könnt die Teilnahme jederzeit beenden.</p>`,
@@ -44,6 +46,7 @@ export async function sendTeamProgramInviteEmail(params: Params): Promise<Result
     `<p style="color:#64748b;font-size:13px">${org} entered your address to send you this invitation and can see it with its link. It is deleted once the link is no longer valid and this email is 30 days old, at the latest when the program ends.</p>`,
   ].join("\n");
   const text =
+    (params.note ? `Eine persönliche Nachricht von ${params.orgName}:\n${params.note}\n\n` : "") +
     `${params.orgName} lädt euer Team über ${PRODUCT_NAME} zu seinem Programm ein.\n\n${params.url}\n\n` +
     "Der Link öffnet nur die Einladung. Euer Team ist erst dabei, wenn alle im Team zugestimmt haben. " +
     "Weitere Freigaben werden dadurch nicht geöffnet, und ihr könnt die Teilnahme jederzeit beenden.\n\n" +

@@ -9,7 +9,7 @@ import { PRODUCT_NAME } from "@/features/brand";
  * Code, wenn sie veroeffentlicht ist, sonst direkt zum Beitritt. Und dass das Team erst dabei ist, wenn alle zugestimmt haben, und
  * vorher genau sieht, was die Organisation sehen moechte. Zweisprachig, weil die Sprache einer Person ohne Konto unbekannt ist.
  */
-type Params = { recipientEmail: string; orgName: string; code: string; url: string; isProgramPage: boolean };
+type Params = { recipientEmail: string; orgName: string; code: string; url: string; isProgramPage: boolean; note?: string };
 type Result = { ok: true; id: string | null } | { ok: false; error: string };
 
 function escapeHtml(value: string) {
@@ -29,8 +29,10 @@ export async function sendTeamProgramCodeEmail(params: Params): Promise<Result> 
   const linkDe = params.isProgramPage ? "Zur Programmseite" : "Zum Programm";
   const linkEn = params.isProgramPage ? "Open the program page" : "Open the program";
 
+  const noteHtml = params.note ? [`<p style="margin-bottom:4px"><i>Eine persönliche Nachricht von ${org}:</i></p>`, `<p style="white-space:pre-wrap;background:#f4f5fb;padding:12px 14px;border-radius:8px;margin-top:0">${escapeHtml(params.note)}</p>`] : [];
   const html = [
     `<p>Hallo,</p>`,
+    ...noteHtml,
     `<p>${org} lädt euer Team über ${PRODUCT_NAME} zu seinem Programm ein.</p>`,
     `<p>Euer Programmcode: <b style="font-family:monospace;letter-spacing:.15em">${escapeHtml(shown)}</b></p>`,
     `<p><a href="${url}">${linkDe}</a>${params.isProgramPage ? " (der Code ist dort schon eingetragen)" : ""}</p>`,
@@ -41,6 +43,7 @@ export async function sendTeamProgramCodeEmail(params: Params): Promise<Result> 
     `<p style="color:#64748b;font-size:13px">${org} entered your address to send you this invitation and can see it with its code. It is deleted once the code is no longer valid and this email is 30 days old, at the latest when the program ends.</p>`,
   ].join("\n");
   const text =
+    (params.note ? `Eine persönliche Nachricht von ${params.orgName}:\n${params.note}\n\n` : "") +
     `${params.orgName} lädt euer Team über ${PRODUCT_NAME} zu seinem Programm ein.\n\n` +
     `Euer Programmcode: ${shown}\n${params.url}\n\n` +
     `Mit dem Code legt ihr euer Team an und tretet dem Programm bei. Vorher seht ihr genau, was ${params.orgName} sehen möchte. ` +
