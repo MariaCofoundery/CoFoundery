@@ -788,3 +788,29 @@ export async function getProgramEntrySteps(client: SupabaseClient, entry: { code
   const { data, error } = await client.rpc("get_program_entry_steps", "code" in entry ? { p_code: entry.code } : { p_token_hash: entry.tokenHash });
   return error ? [] : parseFlowSettings(data);
 }
+
+/** An wen eine Einladung per Mail ging (seit 03.12.2026, Variante B) - nur fuer die eigene Organisation, mit Loeschregel. */
+export type ProgramInviteRecipient = { recipientId: string; kind: "code" | "invite"; entryId: string; email: string; delivered: boolean; sentAt: string };
+
+export async function listProgramInviteRecipients(client: SupabaseClient, orgId: string): Promise<ProgramInviteRecipient[]> {
+  const { data, error } = await client.rpc("list_program_invite_recipients", { p_org_id: orgId });
+  if (error || !Array.isArray(data)) return [];
+  return (data as Record<string, unknown>[]).flatMap((row) =>
+    row.kind === "code" || row.kind === "invite"
+      ? [{ recipientId: String(row.recipient_id), kind: row.kind, entryId: String(row.entry_id), email: String(row.email ?? ""), delivered: row.delivered === true, sentAt: String(row.sent_at ?? "") }]
+      : [],
+  );
+}
+
+/** Welche Teams ueber welchen Code/Link kamen (Codes erst seit 03.12.2026 zugeordnet). */
+export type ProgramEntryTeam = { kind: "code" | "invite"; entryId: string; teamName: string | null; memberCount: number; joinedAt: string };
+
+export async function listProgramEntryTeams(client: SupabaseClient, orgId: string): Promise<ProgramEntryTeam[]> {
+  const { data, error } = await client.rpc("list_program_entry_teams", { p_org_id: orgId });
+  if (error || !Array.isArray(data)) return [];
+  return (data as Record<string, unknown>[]).flatMap((row) =>
+    row.kind === "code" || row.kind === "invite"
+      ? [{ kind: row.kind, entryId: String(row.entry_id), teamName: (row.team_name as string | null) ?? null, memberCount: Number(row.member_count ?? 0), joinedAt: String(row.joined_at ?? "") }]
+      : [],
+  );
+}

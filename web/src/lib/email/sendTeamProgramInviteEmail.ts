@@ -2,8 +2,8 @@ import { PRODUCT_NAME } from "@/features/brand";
 
 /**
  * Die Einladung einer Organisation an ein Team, per Mail an eine Gruenderin
- * oder einen Gruender. Die Adresse wird nur fuer diesen Versand benutzt und
- * nirgends gespeichert.
+ * oder einen Gruender. Seit 03.12.2026 sieht die Organisation die Adresse an ihrem Link (program_invite_recipients); die Mail sagt das
+ * und nennt die Loeschregel (Information nach Art. 14 DSGVO).
  *
  * WAS DRINSTEHT: wer einlaedt (der Name der Organisation) und der Link. Und
  * dass der Link nur die Einladung oeffnet - das Team ist erst dabei, wenn ALLE
@@ -38,13 +38,17 @@ export async function sendTeamProgramInviteEmail(params: Params): Promise<Result
     `<p>${org} lädt euer Team über ${PRODUCT_NAME} zu seinem Programm ein.</p>`,
     `<p><a href="${url}">Einladung ansehen</a></p>`,
     `<p>Der Link öffnet nur die Einladung. Euer Team ist erst dabei, wenn alle im Team zugestimmt haben. Weitere Freigaben werden dadurch nicht geöffnet, und ihr könnt die Teilnahme jederzeit beenden.</p>`,
+    `<p style="color:#64748b;font-size:13px">${org} hat deine Adresse eingetragen, um dir diese Einladung zu schicken, und sieht sie bei ihrem Link. Gelöscht wird sie, sobald der Link nicht mehr gilt und diese Mail 30 Tage alt ist, spätestens zum Programmende. Fragen dazu beantwortet ${org}.</p>`,
     `<hr>`,
     `<p>${org} invites your team to its program via ${PRODUCT_NAME}. The link only opens the invitation. Your team only joins once everyone on it has agreed.</p>`,
+    `<p style="color:#64748b;font-size:13px">${org} entered your address to send you this invitation and can see it with its link. It is deleted once the link is no longer valid and this email is 30 days old, at the latest when the program ends.</p>`,
   ].join("\n");
   const text =
     `${params.orgName} lädt euer Team über ${PRODUCT_NAME} zu seinem Programm ein.\n\n${params.url}\n\n` +
     "Der Link öffnet nur die Einladung. Euer Team ist erst dabei, wenn alle im Team zugestimmt haben. " +
     "Weitere Freigaben werden dadurch nicht geöffnet, und ihr könnt die Teilnahme jederzeit beenden.\n\n" +
+    `${params.orgName} hat deine Adresse eingetragen, um dir diese Einladung zu schicken, und sieht sie bei ihrem Link. ` +
+    "Gelöscht wird sie, sobald der Link nicht mehr gilt und diese Mail 30 Tage alt ist, spätestens zum Programmende.\n\n" +
     `${params.orgName} invites your team to its program via ${PRODUCT_NAME}. The link only opens the invitation. ` +
     "Your team only joins once everyone on it has agreed.";
 

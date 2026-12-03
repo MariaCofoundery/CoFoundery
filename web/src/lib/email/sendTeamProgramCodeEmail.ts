@@ -2,7 +2,8 @@ import { PRODUCT_NAME } from "@/features/brand";
 
 /**
  * Ein Programmcode per Mail an eine Gruenderin oder einen Gruender (03.12.2026). Jede Adresse bekommt eine eigene Mail, damit niemand
- * die anderen Adressen sieht; gespeichert wird keine.
+ * die anderen Adressen sieht. Die Organisation sieht die Adresse an ihrem Code (program_invite_recipients); die Mail sagt das und
+ * nennt die Loeschregel (Information nach Art. 14 DSGVO).
  *
  * WAS DRINSTEHT: wer einlaedt (Name der Organisation), der Code und der Link - zur Programmseite der Organisation mit eingetragenem
  * Code, wenn sie veroeffentlicht ist, sonst direkt zum Beitritt. Und dass das Team erst dabei ist, wenn alle zugestimmt haben, und
@@ -34,14 +35,18 @@ export async function sendTeamProgramCodeEmail(params: Params): Promise<Result> 
     `<p>Euer Programmcode: <b style="font-family:monospace;letter-spacing:.15em">${escapeHtml(shown)}</b></p>`,
     `<p><a href="${url}">${linkDe}</a>${params.isProgramPage ? " (der Code ist dort schon eingetragen)" : ""}</p>`,
     `<p>Mit dem Code legt ihr euer Team an und tretet dem Programm bei. Vorher seht ihr genau, was ${org} sehen möchte. Euer Team ist erst dabei, wenn alle im Team zugestimmt haben, und ihr könnt die Teilnahme jederzeit beenden.</p>`,
+    `<p style="color:#64748b;font-size:13px">${org} hat deine Adresse eingetragen, um dir diese Einladung zu schicken, und sieht sie bei ihrem Code. Gelöscht wird sie, sobald der Code nicht mehr gilt und diese Mail 30 Tage alt ist, spätestens zum Programmende. Fragen dazu beantwortet ${org}.</p>`,
     `<hr>`,
     `<p>${org} invites your team to its program via ${PRODUCT_NAME}. Your program code: <b style="font-family:monospace">${escapeHtml(shown)}</b>. <a href="${url}">${linkEn}</a>. Before joining you see exactly what ${org} would like to see; your team only joins once everyone on it has agreed.</p>`,
+    `<p style="color:#64748b;font-size:13px">${org} entered your address to send you this invitation and can see it with its code. It is deleted once the code is no longer valid and this email is 30 days old, at the latest when the program ends.</p>`,
   ].join("\n");
   const text =
     `${params.orgName} lädt euer Team über ${PRODUCT_NAME} zu seinem Programm ein.\n\n` +
     `Euer Programmcode: ${shown}\n${params.url}\n\n` +
     `Mit dem Code legt ihr euer Team an und tretet dem Programm bei. Vorher seht ihr genau, was ${params.orgName} sehen möchte. ` +
     "Euer Team ist erst dabei, wenn alle im Team zugestimmt haben, und ihr könnt die Teilnahme jederzeit beenden.\n\n" +
+    `${params.orgName} hat deine Adresse eingetragen, um dir diese Einladung zu schicken, und sieht sie bei ihrem Code. ` +
+    "Gelöscht wird sie, sobald der Code nicht mehr gilt und diese Mail 30 Tage alt ist, spätestens zum Programmende.\n\n" +
     `${params.orgName} invites your team to its program via ${PRODUCT_NAME}. Your program code: ${shown}. ${params.url}`;
 
   try {

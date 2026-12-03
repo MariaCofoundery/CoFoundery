@@ -5,6 +5,7 @@ import { getInterests } from "@/features/profile/interestsData";
 import { saveInterestsAction } from "@/features/profile/interestsActions";
 import { ConnectSubmitButton as SubmitButton } from "@/features/connect/ConnectSubmitButton";
 import { IconTile, type IconName, type IconTone } from "@/features/ui/Icons";
+import { isFounderOnlyAccount } from "@/features/profile/founderOnly";
 
 const ICONS: Record<(typeof INTEREST_AREAS)[number], { icon: IconName; tone: IconTone }> = {
   align: { icon: "team", tone: "violet" },
@@ -22,14 +23,16 @@ const ICONS: Record<(typeof INTEREST_AREAS)[number], { icon: IconName; tone: Ico
  * nicht verschachteln.
  */
 export async function InterestsCard({ client, userId }: { client: SupabaseClient; userId: string }) {
-  const [t, current] = await Promise.all([getTranslations("capability.interests"), getInterests(client, userId)]);
+  const [t, current, founderOnly] = await Promise.all([getTranslations("capability.interests"), getInterests(client, userId), isFounderOnlyAccount(client, userId)]);
+  // Konto aus einem Programmbeitritt (Code/Link): "Gruendende begleiten" gibt es nicht (03.12.2026).
+  const areas = INTEREST_AREAS.filter((area) => !(founderOnly && area === "advise"));
   return (
     <section aria-labelledby="interests-title" className="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
       <h2 id="interests-title" className="text-lg font-semibold text-slate-950">{t("title")}</h2>
       <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("text")}</p>
       <form action={saveInterestsAction} className="mt-4">
         <ul className="grid gap-3 sm:grid-cols-2">
-          {INTEREST_AREAS.map((area) => (
+          {areas.map((area) => (
             <li key={area}>
               <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 p-4 has-[:checked]:border-violet-400 has-[:checked]:bg-violet-50/50">
                 <input type="checkbox" name="interest" value={area} defaultChecked={current.includes(area)} className="mt-1 h-4 w-4" />

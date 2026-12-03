@@ -2,6 +2,7 @@ import { ProgramViewsPicker } from "@/features/advisor/ProgramViewsPicker";
 import { ProgramFlowChooser } from "@/features/advisor/ProgramFlowSection";
 import { assignProgramFlowAction } from "@/features/advisor/programFlowActions";
 import { CODE_MAIL_MAX } from "@/features/advisor/programCodeMailModel";
+import type { ProgramEntryTeam, ProgramInviteRecipient } from "@/features/advisor/teamProgramData";
 import type { ProgramFlowSummaryRow } from "@/features/advisor/programFlowData";
 import type { FlowStepSetting } from "@/features/advisor/programFlowModel";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { getPresentationLocale } from "@/i18n/presentationLocale";
 import {
   createTeamProgramCodeAction,
   createTeamProgramInviteAction,
-  revokeTeamProgramCodeAction, sendTeamProgramCodeAction,
+  revokeTeamProgramCodeAction, sendTeamProgramCodeAction, deleteProgramInviteRecipientAction,
   revokeTeamProgramInviteAction,
   setProgramMetaAction,
   removeTeamFromProgramAction,
@@ -55,10 +56,15 @@ export async function OrgTeamProgramsSection({
   seatsText = null,
   lastActivity = {},
   flows = [],
+  inviteRecipients = [],
+  entryTeams = [],
   flowSteps = {},
 }: {
   /** Benannte Programmablaeufe (02.12.2026): sobald es welche gibt, waehlt man beim Code bzw. Teamlink einen aus statt anzukreuzen. */
   flows?: ProgramFlowSummaryRow[];
+  /** An wen eine Einladung per Mail ging, und welche Teams ueber Code/Link kamen (03.12.2026). */
+  inviteRecipients?: ProgramInviteRecipient[];
+  entryTeams?: ProgramEntryTeam[];
   /** Die Schritte jedes Ablaufs (fuer die Vorschau beim Erzeugen von Code und Teamlink). */
   flowSteps?: Record<string, FlowStepSetting[]>;
   org: AdvisorOrg;
@@ -100,6 +106,42 @@ export async function OrgTeamProgramsSection({
   const activeMembers = members.filter((member) => member.status === "active");
   const nameOf = (userId: string) => activeMembers.find((member) => member.userId === userId)?.displayName ?? t("unnamedPerson");
   const freshUrl = freshToken && /^[0-9a-f]{48}$/.test(freshToken) ? `${getPublicAppOrigin()}/programm/einladung/${freshToken}` : null;
+  // Wer ueber diesen Code/Link kam und an wen eine Mail ging (03.12.2026). Adressen nur fuer die eigene Organisation, einzeln loeschbar.
+  const dayFmt = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "numeric", timeZone: "Europe/Berlin" });
+  const entryDetails = (kind: "code" | "invite", entryId: string) => {
+    const teams = entryTeams.filter((team) => team.kind === kind && team.entryId === entryId);
+    const people = inviteRecipients.filter((recipient) => recipient.kind === kind && recipient.entryId === entryId);
+    if (teams.length === 0 && people.length === 0) return null;
+    return (
+      <div className="mt-1.5 grid w-full gap-1 text-xs text-slate-600" data-entry-details={kind}>
+        {teams.length > 0 ? (
+          <p data-entry-teams>
+            <b className="font-semibold text-slate-800">{t("entryTeams")}</b>{" "}
+            {teams.map((team) => `${team.teamName ?? t("inviteNoLabel")} (${t("entryTeamMembers", { count: team.memberCount })})`).join(" · ")}
+          </p>
+        ) : null}
+        {people.length > 0 ? (
+          <div data-entry-recipients>
+            <b className="font-semibold text-slate-800">{t("entryInvited")}</b>
+            <ul className="mt-0.5 grid gap-0.5">
+              {people.map((recipient) => (
+                <li key={recipient.recipientId} className="flex flex-wrap items-center gap-x-2">
+                  <span className="break-all text-slate-800">{recipient.email}</span>
+                  <span>{recipient.sentAt ? dayFmt.format(new Date(recipient.sentAt)) : ""}{recipient.delivered ? "" : ` · ${t("recipientNotDelivered")}`}</span>
+                  <form action={deleteProgramInviteRecipientAction}>
+                    <input type="hidden" name="orgId" value={org.id} />
+                    <input type="hidden" name="recipientId" value={recipient.recipientId} />
+                    <input type="hidden" name="anchor" value={kind} />
+                    <SubmitButton label={t("recipientRemove")} pendingLabel="…" className="inline-flex min-h-8 items-center px-1 text-xs font-medium text-slate-500 underline-offset-4 hover:text-rose-800 hover:underline" />
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+    );
+  };
   const openInvites = invites.filter((invite) => invite.status === "open");
   const waitingCount = programs.filter((program) => !program.isActive).length;
   const locale = getPresentationLocale(await getLocale());
@@ -315,6 +357,7 @@ export async function OrgTeamProgramsSection({
                           {invite.teamFormed ? t("inviteTeamFormed", { count: invite.memberCount }) : t("inviteTeamOpen")} · {t("inviteExpires", { date: invite.expiresAt.slice(0, 10) })}
                         </span>
                       </span>
+                      {entryDetails("invite", invite.inviteId)}
                       {flows.length > 0 && !invite.teamFormed ? (
                         <form action={assignProgramFlowAction} className="flex items-center gap-1.5" data-invite-flow>
                           <input type="hidden" name="orgId" value={org.id} />
@@ -350,6 +393,7 @@ export async function OrgTeamProgramsSection({
               <label>
                 <span className={LABEL}>{t("inviteEmail")}</span>
                 <input name="email" type="email" maxLength={200} autoComplete="off" className={INPUT} />
+                <span className="mt-1 block text-xs leading-5 text-slate-500">{t("inviteEmailHint")}</span>
               </label>
               <label>
                 <span className={LABEL}>{t("codeProgramEnd")}</span>
@@ -395,6 +439,7 @@ export async function OrgTeamProgramsSection({
                         {entry.status === "revoked" ? ` · ${t("codeRevoked")}` : entry.status === "expired" ? ` · ${t("codeExpired")}` : ""}
                       </span>
                     </span>
+                    {entryDetails("code", entry.codeId)}
                     {flows.length > 0 && entry.status === "active" ? (
                       <form action={assignProgramFlowAction} className="flex items-center gap-1.5" data-code-flow>
                         <input type="hidden" name="orgId" value={org.id} />

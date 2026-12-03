@@ -43,6 +43,7 @@ export async function IdentityEditor({
   showPhoto = true,
   photoUsage = null,
   cards = false,
+  founderOnly = false,
 }: {
   core: PersonCore | null;
   currentRoles: ProfileRole[];
@@ -57,6 +58,8 @@ export async function IdentityEditor({
   photoUsage?: PhotoUsage | null;
   /** Die Gruppen tragen `data-card` fuer den Rahmen `IdentityCardFlow` (nur im eigenen Profil, nicht eingebettet). */
   cards?: boolean;
+  /** Konto aus einem Programmbeitritt (Code/Link): nur Founder, "Advisor" wird nicht angeboten (03.12.2026). */
+  founderOnly?: boolean;
 }) {
   const t = await getTranslations("capability");
   // Die Rollenwahl steuert die Plattform, nicht Connect oder FIND - eingebettet (`inline`) wird keine angeboten.
@@ -303,8 +306,9 @@ export async function IdentityEditor({
             <fieldset id="roles" className="scroll-mt-24">
               <legend className="text-sm font-medium">{t("identity.rolesLegend")}</legend>
               <p className={hint}>{t("identity.rolesHint")}</p>
+              {founderOnly ? <p className={hint} data-founder-only>{t("identity.founderOnlyHint")}</p> : null}
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                {PROFILE_ROLE_OPTIONS.map((role) => (
+                {PROFILE_ROLE_OPTIONS.filter((role) => !founderOnly || role === "founder").map((role) => (
                   <label
                     key={role}
                     className="flex min-h-11 items-center gap-3 rounded-xl border border-slate-200 px-3 text-sm"

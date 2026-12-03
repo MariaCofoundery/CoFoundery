@@ -80,7 +80,7 @@ const orgPageTab = (orgId: string, extra = "") =>
 /**
  * Der Link steht NUR in der Antwort dieses Aufrufs - gespeichert wird nur der
  * Hash. Optional geht er zusaetzlich per Mail an eine Gruenderin oder einen
- * Gruender; die Adresse wird nur dafuer benutzt und nicht gespeichert.
+ * Gruender; seit 03.12.2026 steht die Adresse am Link (program_invite_recipients, mit Loeschregel).
  */
 export async function createTeamProgramInviteAction(formData: FormData) {
   const orgId = String(formData.get("orgId") ?? "");
@@ -120,6 +120,10 @@ export async function createTeamProgramInviteAction(formData: FormData) {
         url: `${getPublicAppOrigin()}/programm/einladung/${token}`,
       });
       mailed = result.ok ? "&programInviteMail=sent" : "&programInviteMail=failed";
+      // Wer eingeladen wurde, steht am Teamlink (Variante B, 03.12.2026).
+      if (typeof createdInviteId === "string") {
+        await client.rpc("record_program_invite_recipients", { p_kind: "invite", p_entry_id: createdInviteId, p_emails: [email], p_delivered: [result.ok] });
+      }
     }
   }
   redirect(orgEnrollTab(orgId, `&programInvite=${token}${mailed}#org-invite-title`));
@@ -421,7 +425,7 @@ export async function createTeamProgramCodeAction(formData: FormData) {
   // Gleich per Mail verschicken (03.12.2026, optional): der Code ist angelegt, auch wenn der Versand scheitert.
   const recipients = String(formData.get("recipients") ?? "");
   // Zurueck direkt zu den Codes (Anker), der neue Code ist hervorgehoben (03.12.2026).
-  const mailPart = recipients.trim() ? await mailProgramCode(client, orgId, code, recipients) : "";
+  const mailPart = recipients.trim() && typeof createdCodeId === "string" ? await mailProgramCode(client, orgId, createdCodeId, code, recipients) : "";
   const fresh = typeof createdCodeId === "string" && UUID_RE.test(createdCodeId) ? `&programCodeNew=${createdCodeId}` : "";
   redirect(orgEnrollTab(orgId, `${mailPart}${fresh}#org-codes-title`));
 }
@@ -430,7 +434,7 @@ export async function createTeamProgramCodeAction(formData: FormData) {
  * Den Code an eine oder mehrere Adressen schicken: je Adresse eine eigene Mail, nichts wird gespeichert. Gibt den Zusatz fuer die
  * Rueckkehr-Adresse zurueck (programCodeMail=sent-3 | invalid | toomany | failed | partial-2).
  */
-async function mailProgramCode(client: Awaited<ReturnType<typeof createClient>>, orgId: string, code: string, raw: string): Promise<string> {
+async function mailProgramCode(client: Awaited<ReturnType<typeof createClient>>, orgId: string, codeId: string, code: string, raw: string): Promise<string> {
   const list = parseRecipientList(raw);
   if (list.tooMany) return "&programCodeMail=toomany";
   if (list.invalid.length > 0 || list.emails.length === 0) return "&programCodeMail=invalid";
@@ -439,10 +443,14 @@ async function mailProgramCode(client: Awaited<ReturnType<typeof createClient>>,
   const page = { slug: row.program_slug ?? null, published: row.program_page_published === true };
   const url = codeMailUrl(getPublicAppOrigin(), code, page);
   let sent = 0;
+  const delivered: boolean[] = [];
   for (const email of list.emails) {
     const result = await sendTeamProgramCodeEmail({ recipientEmail: email, orgName: String(row.name ?? ""), code, url, isProgramPage: page.published && !!page.slug });
+    delivered.push(result.ok);
     if (result.ok) sent += 1;
   }
+  // Wer eingeladen wurde, steht am Code (Variante B, 03.12.2026) - auch nicht zugestellte, damit man sie erneut versuchen kann.
+  await client.rpc("record_program_invite_recipients", { p_kind: "code", p_entry_id: codeId, p_emails: list.emails, p_delivered: delivered });
   if (sent === 0) return "&programCodeMail=failed";
   return sent === list.emails.length ? `&programCodeMail=sent-${sent}` : `&programCodeMail=partial-${sent}`;
 }
@@ -455,7 +463,7 @@ export async function sendTeamProgramCodeAction(formData: FormData) {
   const { data } = await client.rpc("list_team_program_codes", { p_org_id: orgId });
   const entry = ((data ?? []) as { code_id?: string; code?: string; status?: string }[]).find((row) => row.code_id === codeId);
   if (!entry?.code || entry.status !== "active") redirect(orgEnrollTab(orgId, "&programCodeMail=failed"));
-  redirect(orgEnrollTab(orgId, `${await mailProgramCode(client, orgId, entry.code, String(formData.get("recipients") ?? ""))}&programCodeNew=${codeId}#org-codes-title`));
+  redirect(orgEnrollTab(orgId, `${await mailProgramCode(client, orgId, codeId, entry.code, String(formData.get("recipients") ?? ""))}&programCodeNew=${codeId}#org-codes-title`));
 }
 
 export async function revokeTeamProgramCodeAction(formData: FormData) {
@@ -1047,4 +1055,14 @@ export async function decideProgramExtensionAction(formData: FormData) {
   await client.rpc("decide_program_extension", { p_extension_id: extensionId, p_approve: formData.get("intent") === "approve" });
   revalidatePath("/programm");
   redirect("/programm");
+}
+
+/** Eine eingetragene Adresse loeschen (nur die eigene Organisation, Recht "teams"). */
+export async function deleteProgramInviteRecipientAction(formData: FormData) {
+  const orgId = String(formData.get("orgId") ?? "");
+  const client = await requireUser(orgEnrollTab(orgId));
+  const recipientId = String(formData.get("recipientId") ?? "");
+  if (UUID_RE.test(recipientId)) await client.rpc("delete_program_invite_recipient", { p_recipient_id: recipientId });
+  revalidatePath("/advisor/organisation");
+  redirect(orgEnrollTab(orgId, String(formData.get("anchor") ?? "") === "invite" ? "#org-invite-title" : "#org-codes-title"));
 }

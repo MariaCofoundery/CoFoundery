@@ -21,6 +21,7 @@
     "publishedNote": "Dein Connect-Profil ist veröffentlicht. Änderungen hier sind dort sofort sichtbar.",
     "rolesLegend": "Wofür bist du hier?",
     "rolesHint": "Das steuert, welche Bereiche dir angeboten werden – nicht, worauf du Zugriff hast. Advisor-Einblicke bleiben an die Teams gebunden, die dich dazu eingeladen haben.",
+    "founderOnlyHint": "Dein Konto ist über die Einladung in ein Programm entstanden und bleibt ein Founder-Zugang. Einen Advisor- oder Accelerator-Zugang gibt es nur, wenn eine Organisation dich ausdrücklich einlädt.",
     "roles": {
       "founder": "Founder – ich gründe oder suche dafür",
       "advisor": "Advisor – ich begleite Gründungsteams"

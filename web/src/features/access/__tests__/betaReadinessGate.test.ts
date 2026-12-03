@@ -13,7 +13,8 @@ test("Einladungs-Einstieg bietet nur Plaene mit Founder-Rolle an", () => {
   // Optionale Liste; ohne Angabe bleiben alle vier Plaene (freie Registrierung).
   assert.match(form, /plans\?: readonly OnboardingPlan\[\];/);
   assert.match(form, /plans = ONBOARDING_PLANS,/);
-  assert.match(form, /\{plans\.map\(\(planOption\) =>/);
+  // Seit 03.12.2026: Konten aus einem Programmbeitritt (Code/Link) sehen nur die Plaene ohne Advisor-Rolle.
+  assert.match(form, /\{plans\.filter\(\(planOption\) => !founderOnly \|\| \(planOption !== "advisor" && planOption !== "both"\)\)\.map\(\(planOption\) =>/);
   assert.match(form, /const ONBOARDING_PLANS: OnboardingPlan\[\] = \["founder", "advisor", "both", "connect"\];/);
 
   const join = read("src/app/join/welcome/page.tsx");

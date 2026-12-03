@@ -70,6 +70,7 @@ import { FounderProfileBase } from "@/features/reporting/FounderProfileBase";
 import { ConfirmSubmitButton } from "@/features/ui/ConfirmSubmitButton";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { UserText } from "@/features/ui/UserText";
+import { isFounderOnlyAccount } from "@/features/profile/founderOnly";
 
 const field =
   "mt-2 min-h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:ring-4 focus:ring-slate-100";
@@ -666,6 +667,7 @@ export default async function ProfilePage({
             avatarId={basisProfil.avatarId ?? null}
             avatarUrl={basisProfil.avatarUrl ?? null}
             photoUsage={await getPhotoUsage(supabase, user.id, core?.photo_visible_to_members ?? false)}
+            founderOnly={await isFounderOnlyAccount(supabase, user.id)}
           />
           {/* WOFUER ICH HIER BIN - eine Absicht, die nur die Startseite steuert.
               Eigenes Formular mit eigener Aktion; ein eigener Schritt der Karten. */}

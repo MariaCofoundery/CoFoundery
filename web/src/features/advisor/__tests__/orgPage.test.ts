@@ -114,18 +114,24 @@ test("Anfrage pro Team ist keine Freigabe: dieselbe Review-Anfrage, das Team ent
   assert.match(actions, /rpc\("request_program_team_review"/);
 });
 
-test("Einladung per Mail: Adresse wird nicht gespeichert, Link bleibt ein Hash, offene Einladungen sind begrenzt", () => {
+test("Einladung per Mail: Adresse nur ueber die eine Eintragsfunktion (seit 03.12.2026), Link bleibt ein Hash, offene Einladungen sind begrenzt", () => {
   const actions = readFileSync("src/features/advisor/teamProgramActions.ts", "utf8");
   assert.match(actions, /sendTeamProgramInviteEmail/);
-  // Die Adresse einer eingeladenen Person wird nie gespeichert. Ausgenommen ist der Block der Experten-Liste: dort ist die
-  // E-Mail der Kontakt einer Expertin oder eines Experten, den die Organisation bewusst fuehrt (Einladungen gehoeren nicht dazu).
+  // Seit 03.12.2026 (Entscheidung Maria, Variante B) steht die Adresse am Link/Code - aber nur ueber record_program_invite_recipients
+  // (Recht "teams", Loeschregel in der Datenbank), nie direkt in eine Tabelle und nie in der Einladung selbst. Ausgenommen ist der
+  // Block der Experten-Liste: dort ist die E-Mail der Kontakt einer Expertin oder eines Experten, den die Organisation bewusst fuehrt.
   const withoutExperts = actions.replace(/\/\*\* Ohne Schema wird https:\/\/[\s\S]*?(?=\/\*\* Teilnahme eintragen)/, "");
   assert.notEqual(withoutExperts.length, actions.length);
-  assert.doesNotMatch(withoutExperts, /p_email|invitee_email/);
+  assert.doesNotMatch(withoutExperts, /p_email\b|invitee_email/);
+  assert.doesNotMatch(withoutExperts, /from\("program_invite_recipients"\)/);
+  assert.equal((withoutExperts.match(/rpc\("record_program_invite_recipients"/g) ?? []).length, 2, "Teamlink und Code, sonst nirgends");
   const sql = readFileSync("../supabase/migrations/20270127120000_team_program_invite_cap.sql", "utf8");
   assert.match(sql, />= 25/);
+  // Die Mail sagt der eingeladenen Person, dass die Organisation die Adresse eingetragen hat und wann sie geloescht wird.
   const mail = readFileSync("src/lib/email/sendTeamProgramInviteEmail.ts", "utf8");
-  assert.match(mail, /nirgends gespeichert/);
+  assert.match(mail, /hat deine Adresse eingetragen/);
+  assert.match(mail, /spätestens zum Programmende/);
+  assert.match(readFileSync("src/lib/email/sendTeamProgramCodeEmail.ts", "utf8"), /hat deine Adresse eingetragen/);
 });
 
 test("Programmcode: begrenzt, sperrbar, Fehlversuche gezaehlt, das Team stimmt weiter selbst zu", () => {

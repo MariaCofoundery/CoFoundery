@@ -21,6 +21,7 @@
     "publishedNote": "Your Connect profile is published. Changes here are visible there immediately.",
     "rolesLegend": "What are you here for?",
     "rolesHint": "This controls which areas are offered to you – not what you have access to. What you can see as an advisor stays tied to the teams that invited you.",
+    "founderOnlyHint": "Your account was created through an invitation to a program and stays a founder account. An advisor or accelerator account is only possible if an organization explicitly invites you.",
     "roles": {
       "founder": "Founder – I'm founding or looking for co-founders",
       "advisor": "Advisor – I support founding teams"

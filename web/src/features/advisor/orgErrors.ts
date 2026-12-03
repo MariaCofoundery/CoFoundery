@@ -12,10 +12,12 @@ export type OrgActionErrorCode =
   | "email"
   | "already_member"
   | "suggestion_duplicate"
+  | "founder_only"
   | "org_failed";
 
 export function orgErrorCode(message: string | null | undefined): OrgActionErrorCode {
   const text = message ?? "";
+  if (/founder_only_account/.test(text)) return "founder_only";
   if (/advisor_org_needs_an_owner/.test(text)) return "org_last_owner";
   if (/advisor_org_not_a_member/.test(text)) return "org_not_member";
   if (/advisor_org_not_yours|advisor_org_owner_required/.test(text)) return "org_forbidden";
@@ -34,6 +36,7 @@ const KNOWN_CODES: readonly OrgActionErrorCode[] = [
   "email",
   "already_member",
   "suggestion_duplicate",
+  "founder_only",
   "org_failed",
 ];
 

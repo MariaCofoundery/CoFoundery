@@ -28,6 +28,8 @@ type ProfileBasicsValues = {
 };
 
 type Props = {
+  /** Konto aus einem Programmbeitritt (Code/Link): nur Founder, "Advisor" wird nicht angeboten (03.12.2026). */
+  founderOnly?: boolean;
   mode: "onboarding" | "edit";
   initialValues: ProfileBasicsValues;
   submitLabel: string;
@@ -171,6 +173,7 @@ export function ProfileBasicsForm({
   welcomeVisual,
   welcomeLetter,
   plans = ONBOARDING_PLANS,
+  founderOnly = false,
 }: Props) {
   const t = useTranslations("profile.basicsForm");
   const successRedirect = normalizePath(onSuccessRedirectTo, "/dashboard");
@@ -466,7 +469,7 @@ export function ProfileBasicsForm({
   function renderPlanStep() {
     return (
       <div className="grid gap-3">
-        {plans.map((planOption) => {
+        {plans.filter((planOption) => !founderOnly || (planOption !== "advisor" && planOption !== "both")).map((planOption) => {
           const selected = plan === planOption;
           return (
             <button
@@ -824,7 +827,7 @@ export function ProfileBasicsForm({
             {t("edit.rolesHelp")}
           </p>
           <div className="grid gap-3 md:grid-cols-2">
-            {PROFILE_ROLE_OPTIONS.map((role) => {
+            {PROFILE_ROLE_OPTIONS.filter((role) => !founderOnly || role === "founder").map((role) => {
               const checked = normalizedRoles.includes(role);
               return (
                 <label
@@ -897,7 +900,7 @@ export function ProfileBasicsForm({
                 {plan === "both" ? (
                   <>
                     <input type="hidden" name="roles" value="founder" />
-                    <input type="hidden" name="roles" value="advisor" />
+                    {founderOnly ? null : <input type="hidden" name="roles" value="advisor" />}
                   </>
                 ) : null}
               </>

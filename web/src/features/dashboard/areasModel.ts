@@ -28,6 +28,8 @@ type Input = {
   /** Stand des Connect-Profils: keins, Entwurf oder aktiv. */
   connect: "draft" | "active" | null;
   hasAdvisor: boolean;
+  /** Konto aus einem Programmbeitritt (Code/Link): keine Kachel "Gruendende begleiten" (03.12.2026). */
+  founderOnly?: boolean;
 };
 
 export function areaCards(input: Input): AreaCard[] {
@@ -52,7 +54,7 @@ export function areaCards(input: Input): AreaCard[] {
   const detail = (key: InterestArea): AreaCard["detail"] => (key === "find" ? input.find : key === "connect" ? input.connect : null);
   const doneParts = ALIGN_PART_KEYS.filter((key) => input.alignParts[key]);
   const missingParts = ALIGN_PART_KEYS.filter((key) => !input.alignParts[key]);
-  return INTEREST_AREAS.map((key) => ({
+  return INTEREST_AREAS.filter((key) => !(input.founderOnly && key === "advise")).map((key) => ({
     key, chosen: states[key].state !== "open", ...states[key], detail: detail(key),
     doneParts: key === "align" ? [...doneParts] : [], missingParts: key === "align" ? [...missingParts] : [],
   }));

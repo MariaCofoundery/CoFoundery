@@ -49,6 +49,7 @@ import { getFounderTeamDashboardSummaries } from "@/features/teams/founderTeamHo
 import { alignWorkProfileState } from "@/features/instruments/align/AlignCard";
 import { getAlignDashboardState } from "@/features/instruments/align/dashboardData";
 import type { AppLocale } from "@/i18n/config";
+import { isFounderOnlyAccount } from "@/features/profile/founderOnly";
 
 const INVITATION_ERROR_KEYS = new Set(["expired", "revoked", "invitation_not_found"]);
 
@@ -326,6 +327,7 @@ export default async function DashboardPage({
                       /profile. */}
                   {needsOnboarding ? (
                     <ProfileBasicsForm
+                      founderOnly={await isFounderOnlyAccount(supabase, user.id)}
                       mode="onboarding"
                       initialValues={{
                         display_name: profileData?.display_name ?? null,
@@ -355,6 +357,7 @@ export default async function DashboardPage({
             find: findConnect.find,
             connect: findConnect.connect,
             hasAdvisor: roleViews.hasAdvisor,
+            founderOnly: await isFounderOnlyAccount(supabase, user.id),
           })}
         />
 

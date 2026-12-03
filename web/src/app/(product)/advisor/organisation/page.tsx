@@ -35,7 +35,7 @@ import { OrgProgramReport } from "@/features/advisor/OrgProgramReport";
 import { OrgContentReport } from "@/features/advisor/contentReport/OrgContentReport";
 import { OrgPartners } from "@/features/advisor/partners/OrgPartners";
 import { parseReportRange } from "@/features/advisor/programReport";
-import { getOrgMilestoneDeadlines, getOrgOutcomeCounts, getOrgTeamPrograms, getOrgProgramStars, getOrgRewards, getOutcomeCatalog, getProgramAccess, listLearning, listModuleShares, listProgramMaterials, listEventFormats, listProgramUpdates, listTeamProgramCodes, listTeamProgramInvites } from "@/features/advisor/teamProgramData";
+import { getOrgMilestoneDeadlines, getOrgOutcomeCounts, getOrgTeamPrograms, getOrgProgramStars, getOrgRewards, getOutcomeCatalog, getProgramAccess, listLearning, listModuleShares, listProgramMaterials, listEventFormats, listProgramUpdates, listProgramEntryTeams, listProgramInviteRecipients, listTeamProgramCodes, listTeamProgramInvites } from "@/features/advisor/teamProgramData";
 import {
   countOrgSeatsUsed,
   getAccompaniedPeople,
@@ -182,6 +182,8 @@ export default async function AdvisorOrganisationPage({
   // Programmablauf (20270604120000): einmal je Organisation; steht oben im Reiter "Teams aufnehmen".
   // Seit dem Abend des 02.12.2026 benannt: mehrere Ablaeufe (z. B. je Batch); bearbeitet wird der gewaehlte, sonst der Standard.
   const flows = tab === "enroll" && canTeams ? await getProgramFlows(client, org.id) : [];
+  // Wer eingeladen wurde und welche Teams ueber Code/Link kamen (03.12.2026).
+  const [inviteRecipients, entryTeams] = tab === "enroll" && canTeams ? await Promise.all([listProgramInviteRecipients(client, org.id), listProgramEntryTeams(client, org.id)]) : [[], []];
   const selectedFlow = flows.find((f) => f.flowId === query.flow) ?? flows.find((f) => f.isDefault) ?? null;
   const flow = selectedFlow ? await getProgramFlowSteps(client, selectedFlow.flowId) : [];
   // Fuer die Vorschau beim Erzeugen von Code und Teamlink: die Schritte jedes Ablaufs.
@@ -501,7 +503,7 @@ export default async function AdvisorOrganisationPage({
                 <ProgramFlowSection orgId={org.id} flows={flows} selected={selectedFlow} flow={flow} status={flowStatus} error={query.flowError ?? null} />
               </div>
             ) : null}
-            <OrgTeamProgramsSection flows={flows} flowSteps={flowSteps} part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} codeMail={/^(sent-\d{1,2}|partial-\d{1,2}|invalid|toomany|failed)$/.test(query.programCodeMail ?? "") ? (query.programCodeMail as string) : null} codeNew={/^[0-9a-f-]{36}$/.test(query.programCodeNew ?? "") ? (query.programCodeNew as string) : null} />
+            <OrgTeamProgramsSection flows={flows} flowSteps={flowSteps} inviteRecipients={inviteRecipients} entryTeams={entryTeams} part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} codeMail={/^(sent-\d{1,2}|partial-\d{1,2}|invalid|toomany|failed)$/.test(query.programCodeMail ?? "") ? (query.programCodeMail as string) : null} codeNew={/^[0-9a-f-]{36}$/.test(query.programCodeNew ?? "") ? (query.programCodeNew as string) : null} />
           </>
         ) : null}
       </div>
