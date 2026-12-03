@@ -61,6 +61,11 @@
 .pc-detail ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
 .pc-detail li { font-size: 14.5px; display: grid; gap: 1px; }
 .pc-detail li small { color: var(--pc-mut); font-size: 12.5px; }
+/* Aufgeklappte Zeilen im Stil der Vorschau-Chips (03.12.2026): getoente Flaeche in der Farbe der Karte, statt einer losen Liste. */
+.pc-detail ul.pc-rows { gap: 7px; }
+.pc-detail ul.pc-rows li { background: var(--t); border-radius: 14px; padding: 9px 14px; gap: 2px; }
+.pc-detail ul.pc-rows li b { font-weight: 600; color: var(--pc-ink); }
+.pc-detail ul.pc-rows li small { color: var(--pc-ink2); }
 .pc-lvl { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 6px; }
 .pc-lvl i { width: 8px; height: 8px; border-radius: 50%; background: var(--t); border: 1px solid var(--c); display: block; }
 .pc-lvl i.f { background: var(--c); }

@@ -294,7 +294,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
           </div>
           {rows.length > 0 ? (
             <More label={t("capability.moreLabel")}>
-              <ul>
+              <ul className="pc-rows">
                 {rows.map((row) => (
                   <li key={row.areaId}>
                     <span>
