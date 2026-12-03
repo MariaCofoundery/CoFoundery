@@ -39,7 +39,7 @@ test("Entwurf B (03.12.2026): Teams, Programm, Intern, Mehr - dazu Nur fuer dich
   assert.deepEqual(withOrg.personal.map((item) => item.key), ["follow"]);
   assert.equal(withOrg.groups.flatMap((group) => group.items).some((item) => item.key === "follow"), false);
   // Plan, Vorlagen, Foerderauflagen, Personenliste, Mitglieder: Reiter anderer Seiten, nur angeheftet oder per Suche in der Leiste.
-  assert.deepEqual(withOrg.extras.map((item) => item.key), ["people", "plan", "social", "funding", "members"]);
+  assert.deepEqual(withOrg.extras.map((item) => item.key), ["people", "plan", "social", "funding", "members", "flow"]);
   assert.equal(withOrg.home.key, "home");
   assert.equal(withOrg.setup?.key, "setup");
 });
@@ -53,6 +53,8 @@ test("Reiter anderer Seiten: die Seite markiert ihren Eintrag und den Reiter", (
   assert.deepEqual(activeKeys("/advisor/teamraum/social-media"), ["calendar"]);
   assert.deepEqual(extraKeys("/advisor/teams", null, "personen"), ["people"]);
   assert.deepEqual(activeKeys("/advisor/teams", null, withOrg, "personen"), ["teams"]);
+  assert.deepEqual(extraKeys("/advisor/organisation", "flow"), ["flow"]);
+  assert.deepEqual(activeKeys("/advisor/organisation", "flow"), ["setup"]);
   assert.deepEqual(extraKeys("/advisor/organisation", "members"), ["members"]);
   assert.deepEqual(activeKeys("/advisor/organisation", "members"), ["setup"]);
 });
@@ -204,7 +206,7 @@ test("Seitenleiste einrichten: Seite, Onboarding-Schritt, Datenbank und Export",
   assert.match(chrome, /href="\/advisor\/seitenleiste"/);
   assert.match(source("src/app/(product)/advisor/los-gehts/page.tsx"), /<NavSettings hasOrg orgId=\{org\.id\} prefs=\{sidebarPrefs\} back="setup" \/>/);
   assert.match(source("src/features/advisor/setup/setupModel.ts"), /"teamraum", "sidebar", "phone"/);
-  const sql = source("../supabase/migrations/20270613120000_advisor_nav_pins.sql");
+  const sql = source("../supabase/migrations/20270615120000_advisor_nav_pin_flow.sql");
   assert.match(sql, /'home' = any \(v_hidden\) or 'setup' = any \(v_hidden\)/);
   assert.match(sql, /cardinality\(v_pinned\) > 3/);
   assert.match(source("../supabase/migrations/20270331120000_advisor_nav_prefs.sql"), /using \(user_id = auth\.uid\(\)\)/);

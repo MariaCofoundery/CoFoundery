@@ -2,7 +2,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(14);
+select extensions.plan(15);
 
 insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 select '00000000-0000-0000-0000-000000000000', ('ef000000-0000-4000-8000-00000000000' || n)::uuid, 'authenticated', 'authenticated', 'nav' || n || '@example.com', '', now(), '{}', '{}', now(), now()
@@ -28,6 +28,8 @@ select extensions.throws_ok($$select public.save_advisor_nav_prefs('{}', '{}', a
 select extensions.throws_ok($$select public.save_advisor_nav_prefs('{}', '{}', array['plan', 'plan'])$$, '22023', 'nav_prefs_invalid', 'a pin only once');
 select public.save_advisor_nav_prefs(array['pages'], array['calendar']);
 select extensions.is((select pinned from public.advisor_nav_prefs), '{}'::text[], 'the old two-argument call clears the pins');
+select public.save_advisor_nav_prefs('{}', '{}', array['flow']);
+select extensions.is((select pinned from public.advisor_nav_prefs), array['flow'], 'the program flow can be pinned');
 set local request.jwt.claims = '{"sub":"ef000000-0000-4000-8000-000000000002","role":"authenticated"}';
 select extensions.is((select count(*)::int from public.advisor_nav_prefs), 0, 'nobody else reads it');
 

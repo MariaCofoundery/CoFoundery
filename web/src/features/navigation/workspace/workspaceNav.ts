@@ -45,7 +45,8 @@ export type WorkspaceItemKey =
   | "myProgram"
   | "invite"
   | "people"
-  | "members";
+  | "members"
+  | "flow";
 
 /** Gruppen der Seitenleiste (Entwurf B, 03.12.2026): Teams, Programm, Intern, Mehr; ohne Organisation "network". */
 export type WorkspaceGroupKey = "teams" | "program" | "intern" | "more" | "network";
@@ -159,6 +160,7 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
     { key: "social", href: `${teamraumPath("social")}?reiter=vorlagen`, icon: "social", match: (pathname) => inTeamraum(pathname, ["social"]) },
     { key: "funding", href: tabHref("funding"), icon: "funding", match: (pathname, tab) => (onOrg(pathname) && tab === "funding") || pathname === "/advisor/organisation/foerderung" },
     { key: "members", href: tabHref("members"), icon: "setup", match: (pathname, tab) => onOrg(pathname) && tab === "members" },
+    { key: "flow", href: tabHref("flow"), icon: "setup", match: (pathname, tab) => onOrg(pathname) && tab === "flow" },
   ];
 
   return {
@@ -213,7 +215,7 @@ export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, r
   if (!role || !rights) return nav;
   const drop = new Set<WorkspaceItemKey>();
   if (role === "guest") {
-    for (const key of ["tasks", "chat", "pages", "teams", "invite", "people", "social", "funding", "members", "follow", "content", "events", "myProgram"] as WorkspaceItemKey[]) drop.add(key);
+    for (const key of ["tasks", "chat", "pages", "teams", "invite", "people", "social", "funding", "members", "flow", "follow", "content", "events", "myProgram"] as WorkspaceItemKey[]) drop.add(key);
   } else {
     if (!rights.room) for (const key of ["tasks", "chat", "pages", "social"] as WorkspaceItemKey[]) drop.add(key);
   }
@@ -224,7 +226,8 @@ export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, r
     home: nav.home,
     groups: nav.groups.map((group) => ({ ...group, items: keep(group.items) })).filter((group) => group.items.length > 0),
     personal: keep(nav.personal),
-    extras: keep(nav.extras).filter((item) => item.key !== "members" || mayConfigure),
+    // Mitglieder und Programmablauf stehen nur, wer sie auch oeffnen darf (Einstellungen bzw. Recht "Teams einladen").
+    extras: keep(nav.extras).filter((item) => (item.key !== "members" || mayConfigure) && (item.key !== "flow" || role === "owner" || rights.teams)),
     pins: keep(nav.pins),
     setup: mayConfigure && role !== "guest" ? nav.setup : null,
   };
@@ -242,11 +245,11 @@ export const FIXED_NAV_KEYS: WorkspaceItemKey[] = ["home", "setup"];
 /** Hoechstens so viele Stellen im Schnellzugriff. */
 export const MAX_PINS = 3;
 /** Stellen, die in der Leiste stehen (ausblendbar, sortierbar). */
-export const NAV_ITEM_KEYS: WorkspaceItemKey[] = ["home", "tasks", "chat", "calendar", "pages", "teams", "invite", "plan", "social", "report", "funding", "follow", "content", "events", "setup", "myProgram", "people", "members"];
+export const NAV_ITEM_KEYS: WorkspaceItemKey[] = ["home", "tasks", "chat", "calendar", "pages", "teams", "invite", "plan", "social", "report", "funding", "follow", "content", "events", "setup", "myProgram", "people", "members", "flow"];
 /** Stellen, die man anheften kann (alles ausser Heute, Einstellungen und dem Anlegen ohne Organisation). */
 export const PIN_KEYS: WorkspaceItemKey[] = NAV_ITEM_KEYS.filter((key) => key !== "home" && key !== "setup" && key !== "myProgram");
 /** Reiter anderer Seiten: nur ueber den Schnellzugriff oder die Suche in der Leiste, nie als eigener Eintrag. */
-export const EXTRA_KEYS: WorkspaceItemKey[] = ["people", "plan", "social", "funding", "members"];
+export const EXTRA_KEYS: WorkspaceItemKey[] = ["people", "plan", "social", "funding", "members", "flow"];
 
 export function applyNavPrefs(nav: WorkspaceNav, prefs: NavPrefs | null): WorkspaceNav {
   if (!prefs) return { ...nav, extras: [], pins: [] };
