@@ -2,12 +2,12 @@ import { getTranslations } from "next-intl/server";
 import "@/features/reporting/emotional/ec-report.css";
 import { EcBetaNote } from "@/features/instruments/emotional/EcBetaNote";
 import { EC_FAMILIES, EC_FAMILY_COLOR, type EcFamily } from "@/features/reporting/emotional/families";
-import { EcMap } from "@/features/reporting/emotional/EcVisuals";
+import { EcWays } from "@/features/reporting/emotional/EcWays";
 import { buildEcReport, ecAreaTop } from "@/features/reporting/emotional/model";
 import type { ProgramEmotional } from "@/features/reporting/emotional/programData";
 
 /**
- * Emotionale Kompetenzen einer Person, wie das Programm sie sieht (seit 02.12.2026). Dritte Person statt "du": die Landkarte, wie oft
+ * Emotionale Kompetenzen einer Person, wie das Programm sie sieht (seit 02.12.2026). Dritte Person statt "du": die sieben Wege (seit 03.12.2026 statt der Landkarte), wie oft
  * welche Vorgehensweise gewaehlt wurde, je Bereich die haeufigste und Fragen fuer das Gespraech mit dem Team. Deutlich Beta; kein Urteil,
  * keine Stufe, nicht fuer die Auswahl. Belastung/Erholung und Vertrauen kommen hier nie an (die Datenbank liefert sie nicht).
  */
@@ -30,7 +30,6 @@ export async function EcProgramView({ data, name, locale }: { data: ProgramEmoti
   const by = new Map(data.answers.map((a) => [a.item_key, a]));
   const uns = (["caught", "spreading", "sharing", "steadying"] as const).filter((q) => agrees(by.get({ caught: "UNS-01", spreading: "UNS-04", sharing: "UNS-02", steadying: "UNS-03" }[q])?.scale_value));
   const date = data.submittedAt ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(data.submittedAt)) : null;
-  const labels = { own: t("map.axisOwn"), others: t("map.axisOthers"), title: tp("mapTitle", { name }) };
 
   return (
     <div className="ec-report ec-program" data-ec-program>
@@ -39,16 +38,7 @@ export async function EcProgramView({ data, name, locale }: { data: ProgramEmoti
 
       <section className="ec-block" aria-label={tp("mapTitle", { name })}>
         <h3>{tp("mapTitle", { name })}</h3>
-        <EcMap states={m.families} names={names} labels={labels} />
-        <EcMap compact states={m.families} names={names} labels={labels} />
-        <ol className="ec-families">
-          {EC_FAMILIES.map((f) => (
-            <li key={f} style={{ borderLeftColor: EC_FAMILY_COLOR[f] }} data-ec-family={f} data-state={m.families[f]}>
-              <p className="ec-family-head"><b>{names[f]}</b><span className={`ec-chip ec-chip-${m.families[f]}`}>{tp(`state.${m.families[f]}`)}</span></p>
-              <p className="ec-muted"><b>{t("map.strength")}:</b> {t(`families.${f}.strength`)} <b>{t("map.limit")}:</b> {t(`families.${f}.limit`)}</p>
-            </li>
-          ))}
-        </ol>
+        <EcWays t={t} families={m.families} stateLabels={{ oft: tp("state.oft"), manchmal: tp("state.manchmal"), selten: tp("state.selten") }} withShort={false} />
       </section>
 
       <section className="ec-block-plain">

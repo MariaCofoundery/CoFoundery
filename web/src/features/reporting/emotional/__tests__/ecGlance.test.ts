@@ -100,3 +100,21 @@ test("Darstellung: Auf einen Blick oben, sieben Wege statt Landkarte, Bogen auch
   assert.match(card, /<EcGlanceList t=\{tEc\} rows=\{emotional\.glance\} className="pc-ec-glance" \/>/);
   assert.match(readFileSync("src/app/me/profile/page.tsx", "utf8"), /ecPreviewGlance\(ecState\.submitted\.answers\)/);
 });
+
+test("Programm- und Teamansicht (03.12.2026): sieben Wege statt Landkarte, Programm in der dritten Person, nichts Neues dort, wo die Datenbank nichts liefert", () => {
+  const program = readFileSync("src/features/reporting/emotional/EcProgramView.tsx", "utf8");
+  assert.match(program, /<EcWays t=\{t\} families=\{m\.families\} stateLabels=\{\{ oft: tp\("state\.oft"\)/);
+  assert.match(program, /withShort=\{false\}/);
+  // Das Programm sieht keinen Satz in der Du-Form und nie Vertrauen oder Erholung.
+  assert.doesNotMatch(program, /EcGlance|glance|ecPreviewGlance|\.VER|\.BEL/);
+  const team = readFileSync("src/features/reporting/emotional/EcTeamView.tsx", "utf8");
+  assert.doesNotMatch(team, /TeamMap|<svg|EC_MAP|mapPoint/);
+  assert.match(team, /data-ec-team-maplist/);
+  assert.match(team, /ec-team-letter-rare/);
+  // Die Landkarte gibt es nirgends mehr.
+  for (const file of ["EcReportView.tsx", "EcProgramView.tsx", "EcTeamView.tsx", "EcVisuals.tsx", "model.ts"]) {
+    assert.doesNotMatch(readFileSync(`src/features/reporting/emotional/${file}`, "utf8"), /EcMap\b|mapLayout|EC_MAP|EcMapRegion/, file);
+  }
+  const ways = readFileSync("src/features/reporting/emotional/EcWays.tsx", "utf8");
+  assert.match(ways, /withShort \? <p>\{t\(`families\.\$\{f\}\.short`\)\}<\/p> : null/);
+});

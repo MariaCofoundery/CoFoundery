@@ -10,6 +10,7 @@ import { EC_MANIFEST, ecItem, type EcLocale, type EcScenarioOption } from "@/fea
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import { EcArc, arcDotTop, familyColor } from "@/features/reporting/emotional/EcVisuals";
 import { EcGlanceList } from "@/features/reporting/emotional/EcGlance";
+import { EcWays } from "@/features/reporting/emotional/EcWays";
 import { EC_FAMILIES, EC_FAMILY_COLOR, type EcFamily } from "@/features/reporting/emotional/families";
 import { EC_TAKEAWAY_TOPIC, buildEcReport, type EcAreaReport, type EcFrequency, type EcReportModel } from "@/features/reporting/emotional/model";
 
@@ -88,23 +89,7 @@ export async function EcReportView({ state, locale, teamId, sharedWithTeam = fal
       <section className="ec-block" aria-labelledby="ec-ways-title" data-ec-ways>
         <h2 id="ec-ways-title">{t("ways.title")}</h2>
         <p className="ec-ways-intro" data-ec-summary>{summaryText(t, m)}</p>
-        <div className="ec-ways">
-          {(["oft", "manchmal", "selten"] as const).map(state => {
-            const list = EC_FAMILIES.filter(f => m.families[f] === state);
-            return <div key={state} className="ec-ways-col" data-state={state}>
-              <h3>{t(`map.state.${state}`)}</h3>
-              {list.length === 0 ? <p className="ec-muted">–</p> : <ul>
-                {list.map(f => <li key={f} data-ec-family={f} data-state={state} style={{ borderLeftColor: EC_FAMILY_COLOR[f] }}>
-                  <p className="ec-ways-head"><i className="ec-ways-dot" style={{ background: EC_FAMILY_COLOR[f] }} aria-hidden="true" /><b>{names[f]}</b></p>
-                  {state === "oft" ? <>
-                    <p>{t(`families.${f}.short`)}</p>
-                    <p className="ec-muted"><b>{t("map.strength")}:</b> {t(`families.${f}.strength`)} <b>{t("map.limit")}:</b> {t(`families.${f}.limit`)}</p>
-                  </> : null}
-                </li>)}
-              </ul>}
-            </div>;
-          })}
-        </div>
+        <EcWays t={t} families={m.families} stateLabels={{ oft: t("map.state.oft"), manchmal: t("map.state.manchmal"), selten: t("map.state.selten") }} withShort />
         <p className="ec-muted ec-ways-explain">{t("ways.explain")}</p>
       </section>
     </>}

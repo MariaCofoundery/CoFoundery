@@ -50,26 +50,13 @@
 .ec-ways-explain { margin: 14px 0 0; }
 .ec-arc-num { position: absolute; bottom: -4px; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: var(--mut); }
 /* Landkarte */
-.ec-map-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.ec-map-grid > div { max-width: 72ch; }
-.ec-map-grid p { line-height: 1.55; }
-.ec-map { width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto; }
-.ec-map-axis { font-size: 13px; fill: var(--ink2); }
-.ec-map-label { font-size: 13.5px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: #f7f6fb; stroke-width: 4px; stroke-linejoin: round; }
-.ec-map-num { font-size: 13px; font-weight: 700; }
-.ec-map-compact { display: none; }
-.ec-map-compact .ec-map-axis { font-size: 11.5px; }
 .ec-legend { list-style: none; padding: 0; margin: 14px 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--ink2); }
 .ec-legend li { display: flex; align-items: center; gap: 8px; }
-.ec-lg { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
-.ec-lg-oft { background: var(--v); } .ec-lg-manchmal { border: 3px solid var(--v); } .ec-lg-selten { border: 1.5px dashed var(--mut); }
 .ec-families { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; counter-reset: fam; }
 .ec-families li { border-left: 4px solid; border-radius: 12px; background: var(--paper); padding: 10px 14px; counter-increment: fam; }
 .ec-families p { margin: 2px 0; font-size: 15px; line-height: 1.45; }
 .ec-family-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ec-family-head b::before { content: counter(fam) " · "; color: var(--mut); font-weight: 500; }
-.ec-chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink2); }
-.ec-chip-oft { background: var(--v); border-color: var(--v); color: #fff; }
 /* Bereiche */
 .ec-areas { columns: 2; column-gap: 18px; margin-top: 16px; }
 .ec-area { background: #fff; border: 1px solid var(--line); border-top: 5px solid; border-radius: 20px; padding: clamp(16px, 2.2vw, 24px); break-inside: avoid; margin-bottom: 18px; display: inline-block; width: 100%; }
@@ -120,7 +107,8 @@
 /* Programmansicht (02.12.2026): nur die Gespraechsfrage, ohne zweite Spalte. */
 .ec-program .ec-think { grid-template-columns: minmax(0, 1fr); }
 .ec-program .ec-block h3, .ec-program .ec-block-plain h3 { font-size: 20px; margin: 0 0 12px; }
-.ec-team-maplist { display: none; list-style: none; padding: 0; margin: 12px 0 0; }
+.ec-team-maplist { display: block; list-style: none; padding: 0; margin: 12px 0 0; }
+.ec-team-letter-rare { background: #fff; color: #14152b; box-shadow: inset 0 0 0 2px #14152b; }
 .ec-team-maplist li { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; padding: 6px 0 6px 12px; border-left: 4px solid; border-bottom: 1px solid var(--line); font-size: 15px; }
 .ec-team-maplist-people { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .ec-team-maplabel { font-size: 13px; fill: var(--ink2); paint-order: stroke; stroke: #f7f6fb; stroke-width: 4px; }
@@ -135,8 +123,6 @@
   .ec-ways { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-  .ec-map-wide { display: none; }
-  .ec-map-compact { display: block; }
   .ec-team-maplist { display: block; }
   .ec-share-grid { grid-template-columns: minmax(0, 1fr); }
   .ec-stations, .ec-families, .ec-two, .ec-think, .ec-quad { grid-template-columns: minmax(0, 1fr); }

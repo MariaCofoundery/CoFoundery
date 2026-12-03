@@ -41,20 +41,6 @@ export const EC_SCENARIOS: Readonly<Record<string, Row>> = Object.freeze({
   "REF-06": row(4, "laufen", "struktur", "ausgleichen", "behaupten"),
 });
 
-/**
- * Feste Plaetze auf der Landkarte (angelehnt an das Dual-Concern-Modell der Konfliktforschung):
- * x = Anliegen der anderen aufnehmen, y = eigenes Anliegen einbringen, beides 0 bis 1. Nie ein Punkt „fuer dich“.
- */
-export const EC_MAP_POSITION: Readonly<Record<EcFamily, { x: number; y: number }>> = Object.freeze({
-  behaupten: { x: 0.12, y: 0.86 },
-  ansprechen: { x: 0.62, y: 0.86 },
-  struktur: { x: 0.84, y: 0.64 },
-  verstehen: { x: 0.82, y: 0.38 },
-  abstand: { x: 0.44, y: 0.36 },
-  ausgleichen: { x: 0.74, y: 0.12 },
-  laufen: { x: 0.17, y: 0.14 },
-});
-
 /** Die Farben je Vorgehensweise (Profilkarten-Palette; keine Ampel, keine Wertung). */
 export const EC_FAMILY_COLOR: Readonly<Record<EcFamily, string>> = Object.freeze({
   verstehen: "#4f46e5",

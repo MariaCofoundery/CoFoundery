@@ -211,21 +211,10 @@
       }
     },
     "map": {
-      "title": "Deine Landkarte",
-      "explain": "In jeder schwierigen Situation laufen zwei Fragen mit: Wie sehr bringe ich mein eigenes Anliegen ein, und wie sehr nehme ich das Anliegen der anderen auf? Jede Vorgehensweise hat auf dieser Karte ihren Platz. Keine Ecke ist die richtige; gute Gespräche bewegen sich je nach Lage über die Karte.",
-      "axisOwn": "Eigenes Anliegen einbringen",
-      "axisOthers": "Anliegen der anderen aufnehmen",
       "state": {
         "oft": "Das wählst du oft",
         "manchmal": "Kommt auf die Lage an",
         "selten": "Das wählst du selten"
-      },
-      "region": {
-        "rechtsUnten": "Bei dir liegt der Schwerpunkt rechts unten. Du schenkst den Anliegen der anderen viel Aufmerksamkeit und nimmst dein eigenes eher zurück.",
-        "rechtsOben": "Bei dir liegt der Schwerpunkt rechts oben. Du bringst dein Anliegen ein und nimmst zugleich auf, was die anderen brauchen.",
-        "linksOben": "Bei dir liegt der Schwerpunkt links oben. Du bringst dein eigenes Anliegen kräftig ein; was die anderen brauchen, steht dabei etwas weiter hinten.",
-        "linksUnten": "Bei dir liegt der Schwerpunkt links unten. In schwierigen Momenten nimmst du dich eher heraus, mit Abstand oder indem du Dinge laufen lässt.",
-        "none": "Bei dir gibt es keinen klaren Schwerpunkt. Du bewegst dich je nach Lage über die ganze Karte."
       },
       "strength": "Stärke",
       "limit": "Grenze"
@@ -594,8 +583,11 @@
       },
       "waiting": "Noch gibt es nichts zu vergleichen. Sobald mindestens zwei von euch denselben Bereich teilen, steht hier, wie ihr vorgeht.",
       "map": {
-        "title": "Eure Landkarte",
-        "text": "Wer welche Vorgehensweise oft wählt, aus den Bereichen, die ihr teilt. Jede Person hat ihren Buchstaben."
+        "title": "Eure Wege",
+        "text": "Wer welche Vorgehensweise oft oder selten wählt, aus den Bereichen, die ihr teilt. Jede Person hat ihren Buchstaben.",
+        "legend": "Gefüllt: wird oft gewählt. Umrandet: wird selten gewählt.",
+        "oftTitle": "wählt das oft",
+        "seltenTitle": "wählt das selten"
       },
       "together": {
         "title": "Was ihr gemeinsam habt",

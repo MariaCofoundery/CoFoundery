@@ -211,21 +211,10 @@
       }
     },
     "map": {
-      "title": "Your map",
-      "explain": "Two questions run through every difficult situation: how much do I bring in my own concern, and how much do I take in the concerns of others? Every approach has its place on this map. No corner is the right one; good conversations move across the map depending on the situation.",
-      "axisOwn": "Bringing in your own concern",
-      "axisOthers": "Taking in the concerns of others",
       "state": {
         "oft": "You choose this often",
         "manchmal": "Depends on the situation",
         "selten": "You rarely choose this"
-      },
-      "region": {
-        "rechtsUnten": "Your focus lies at the bottom right. You pay a lot of attention to the concerns of others and tend to hold back your own.",
-        "rechtsOben": "Your focus lies at the top right. You bring in your concern and at the same time take in what the others need.",
-        "linksOben": "Your focus lies at the top left. You bring in your own concern strongly; what the others need comes a little further back.",
-        "linksUnten": "Your focus lies at the bottom left. In difficult moments you tend to step out, with distance or by letting things be.",
-        "none": "There is no clear focus for you. You move across the whole map depending on the situation."
       },
       "strength": "Strength",
       "limit": "Limit"
@@ -594,8 +583,11 @@
       },
       "waiting": "There is nothing to compare yet. As soon as at least two of you share the same area, you will see here how you go about things.",
       "map": {
-        "title": "Your shared map",
-        "text": "Who often chooses which approach, from the areas you share. Each person has their own letter."
+        "title": "Your ways",
+        "text": "Who often or rarely chooses which approach, from the areas you share. Each person has their own letter.",
+        "legend": "Filled: chosen often. Outlined: chosen rarely.",
+        "oftTitle": "chooses this often",
+        "seltenTitle": "chooses this rarely"
       },
       "together": {
         "title": "What you have in common",

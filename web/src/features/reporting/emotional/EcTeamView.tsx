@@ -5,7 +5,6 @@ import { EcBetaNote } from "@/features/instruments/emotional/EcBetaNote";
 import { setEcTeamShareAction } from "@/features/instruments/emotional/actions";
 import { EC_FLOW_HREF, EC_REPORT_HREF } from "@/features/instruments/emotional/current";
 import { EC_FAMILIES, EC_FAMILY_COLOR, type EcFamily } from "@/features/reporting/emotional/families";
-import { EC_MAP, mapPoint } from "@/features/reporting/emotional/mapLayout";
 import type { EcTeamData } from "@/features/reporting/emotional/teamData";
 import { EC_SHAREABLE_AREAS, EC_TEAM_TALK_TOPIC, buildEcTeam, type EcTeamModel } from "@/features/reporting/emotional/teamModel";
 
@@ -13,8 +12,6 @@ import { EC_SHAREABLE_AREAS, EC_TEAM_TALK_TOPIC, buildEcTeam, type EcTeamModel }
  * Teamvergleich „Emotionale Kompetenzen“ (02.12.2026). Oben die eigene Freigabe je Bereich, darunter der Vergleich aus
  * dem, was get_ec_team liefert (gegenseitig je Bereich). Vorgehensweisen nebeneinander, keine Bewertung von Personen.
  */
-/** Personen bekommen einen neutralen dunklen Punkt mit Buchstaben; Farben gehoeren den Vorgehensweisen. */
-const PERSON_COLOR = "#14152b";
 
 export async function EcTeamView({ teamId, data, status }: { teamId: string; data: EcTeamData; status: string | null }) {
   const [t, tBeta] = await Promise.all([getTranslations("emotional.report"), getTranslations("emotional.beta")]);
@@ -51,12 +48,16 @@ export async function EcTeamView({ teamId, data, status }: { teamId: string; dat
       {m.people.filter(p => p.states).length >= 2 && <section className="ec-block" data-ec-team-map>
         <h2>{t("team.map.title")}</h2>
         <p className="ec-muted">{t("team.map.text")}</p>
-        <TeamMap model={m} names={names} title={t("team.map.title")} />
-        {/* Handy: dieselbe Aussage als Liste, damit nichts winzig wird oder sich ueberschneidet. */}
+        {/* Statt der Landkarte mit zwei Achsen (03.12.2026): je Weg die Personen mit ihrem Buchstaben, gefuellt = oft, umrandet = selten. */}
         <ul className="ec-team-maplist" data-ec-team-maplist>{EC_FAMILIES.map(f => <li key={f} style={{ borderLeftColor: EC_FAMILY_COLOR[f] }}>
-          <span>{names[f]}</span>
-          <span className="ec-team-maplist-people">{m.people.filter(p => p.states?.[f] === "oft").map(p => <i key={p.personId} className="ec-team-letter" title={p.name}>{p.initial}</i>)}</span>
+          <span><i className="ec-ways-dot" style={{ background: EC_FAMILY_COLOR[f] }} aria-hidden="true" /> {names[f]}</span>
+          <span className="ec-team-maplist-people">
+            {m.people.filter(p => p.states?.[f] === "oft").map(p => <i key={p.personId} className="ec-team-letter" title={`${p.name}: ${t("team.map.oftTitle")}`}>{p.initial}</i>)}
+            {m.people.filter(p => p.states?.[f] === "selten").map(p => <i key={p.personId} className="ec-team-letter ec-team-letter-rare" title={`${p.name}: ${t("team.map.seltenTitle")}`}>{p.initial}</i>)}
+            {m.people.every(p => p.states?.[f] !== "oft" && p.states?.[f] !== "selten") ? <span className="ec-muted">–</span> : null}
+          </span>
         </li>)}</ul>
+        <p className="ec-muted">{t("team.map.legend")}</p>
         <ul className="ec-legend">{m.people.filter(p => p.states).map(p => <li key={p.personId}><i className="ec-team-letter">{p.initial}</i>{p.name}</li>)}</ul>
       </section>}
 
@@ -104,27 +105,4 @@ export async function EcTeamView({ teamId, data, status }: { teamId: string; dat
       </section>
     </>}
   </div>;
-}
-
-/** Eure Landkarte: feste Plaetze wie im eigenen Bericht; je Person ein Buchstabe dort, wo sie etwas oft waehlt. */
-function TeamMap({ model, names, title }: { model: EcTeamModel; names: Record<EcFamily, string>; title: string }) {
-  const { x0, y0, x1, y1 } = EC_MAP;
-  const people = model.people.filter(p => p.states);
-  return <svg className="ec-map ec-map-wide" viewBox={`0 0 ${EC_MAP.width} ${EC_MAP.height - 40}`} role="img" aria-label={title}>
-    <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="18" fill="#f7f6fb" />
-    <line x1={(x0 + x1) / 2} y1={y0 + 10} x2={(x0 + x1) / 2} y2={y1 - 10} stroke="#e3e8f2" strokeDasharray="3 6" />
-    <line x1={x0 + 10} y1={(y0 + y1) / 2} x2={x1 - 10} y2={(y0 + y1) / 2} stroke="#e3e8f2" strokeDasharray="3 6" />
-    {EC_FAMILIES.map(f => {
-      const { x, y } = mapPoint(f);
-      const here = people.filter(p => p.states![f] === "oft");
-      return <g key={f} data-ec-team-family={f}>
-        <circle cx={x} cy={y} r="5" fill="#cbd5e1" />
-        {here.map((p, k) => {
-          const dx = (k - (here.length - 1) / 2) * 30;
-          return <g key={p.personId}><circle cx={x + dx} cy={y} r="14" fill={PERSON_COLOR} /><text x={x + dx} y={y + 5} textAnchor="middle" className="ec-team-initial">{p.initial}</text></g>;
-        })}
-        <text x={x} y={y + 34} textAnchor="middle" className="ec-team-maplabel">{names[f]}</text>
-      </g>;
-    })}
-  </svg>;
 }

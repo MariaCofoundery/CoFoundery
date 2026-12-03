@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import type { EcStoredAnswer } from "@/features/instruments/emotional/answers";
 import { EC_ITEMS, type EcOptionId } from "@/features/instruments/emotional/registry";
 import { EC_FAMILIES, EC_SCENARIOS, type EcFamily } from "@/features/reporting/emotional/families";
-import { EC_MAP, mapLabelBoxes } from "@/features/reporting/emotional/mapLayout";
 import { EC_TAKEAWAY_TOPIC, buildEcReport, ecEnough, ecOftFamilies, type EcReportModel } from "@/features/reporting/emotional/model";
 
 /**
@@ -47,7 +46,6 @@ function keysOf(m: EcReportModel): string[] {
   for (const f of EC_FAMILIES) k.push(`families.${f}.name`, `families.${f}.short`, `families.${f}.strength`, `families.${f}.limit`, `map.state.${m.families[f]}`);
   for (const s of m.stations) k.push(`arc.stations.${s.station}.name`, `arc.stations.${s.station}.line`, `arc.sentences.${s.station}.${s.top}`);
   if (m.callout) k.push(`arc.callouts.${m.callout}`);
-  k.push(`map.region.${m.region}`);
   for (const a of m.areas) {
     const b = `areas.${a.area}`;
     k.push(`${b}.title`, `${b}.why`);
@@ -124,25 +122,6 @@ test("Fehlende Antworten: nichts wird aufgefüllt; zu wenig heißt „noch nicht
   assert.equal(buildEcReport(few, null).enough, false);
   const ver = answers(seeded(5)).map(a => (a.item_key.startsWith("VER-") ? { item_key: a.item_key, item_version: "v1.0", did_not_occur: true } : a));
   assert.equal(buildEcReport(ver, null).areas.find(a => a.area === "VER")!.enough, false);
-});
-
-test("Landkarte: keine Beschriftung überschneidet eine andere oder einen Punkt, auf Deutsch und Englisch", () => {
-  for (const loc of ["de", "en"] as const) {
-    const names = Object.fromEntries(EC_FAMILIES.map(f => [f, messages[loc].families[f].name])) as Record<EcFamily, string>;
-    const boxes = mapLabelBoxes(names);
-    for (const a of boxes) {
-      assert.ok(a.box.l >= 0 && a.box.r <= EC_MAP.width && a.box.t >= 0 && a.box.b <= EC_MAP.height, `${loc} ${a.family} im Bild`);
-      for (const b of boxes) {
-        if (a === b) continue;
-        const overlap = a.box.l < b.box.r && b.box.l < a.box.r && a.box.t < b.box.b && b.box.t < a.box.b;
-        assert.ok(!overlap, `${loc}: ${a.family} und ${b.family} überschneiden sich`);
-        // Mindestens acht Pixel Luft zwischen Beschriftung und fremdem Punkt.
-        const r = EC_MAP.dot + 8, d = b.dot;
-        const hitsDot = d.x + r > a.box.l && d.x - r < a.box.r && d.y + r > a.box.t && d.y - r < a.box.b;
-        assert.ok(!hitsDot, `${loc}: ${a.family} liegt auf dem Punkt von ${b.family}`);
-      }
-    }
-  }
 });
 
 test("Kein Urteil: keine Prozente, Punkte, Noten, Typen oder Kompatibilität in den Berichtstexten", () => {

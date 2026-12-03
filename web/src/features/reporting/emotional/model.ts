@@ -1,6 +1,6 @@
 import type { EcStoredAnswer } from "@/features/instruments/emotional/answers";
 import { EC_ITEMS, type EcOptionId } from "@/features/instruments/emotional/registry";
-import { EC_FAMILIES, EC_MAP_POSITION, EC_SCENARIOS, type EcFamily, type EcStation } from "@/features/reporting/emotional/families";
+import { EC_FAMILIES, EC_SCENARIOS, type EcFamily, type EcStation } from "@/features/reporting/emotional/families";
 
 /**
  * Bericht „Emotionale Kompetenzen“ (Textkatalog abgenommen am 02.12.2026).
@@ -18,7 +18,6 @@ import { EC_FAMILIES, EC_MAP_POSITION, EC_SCENARIOS, type EcFamily, type EcStati
  */
 export type EcFamilyState = "oft" | "manchmal" | "selten";
 export type EcTop = EcFamily | "mixed";
-export type EcMapRegion = "rechtsUnten" | "rechtsOben" | "linksOben" | "linksUnten" | "none";
 export type EcRefGroup = "selbst" | "aussen" | "ausgleichen" | "mixed";
 export type EcFacetState = "both" | "one" | "none";
 export type EcStatement = { key: string; agrees: boolean; value: number };
@@ -67,7 +66,6 @@ export type EcReportModel = {
   enough: boolean;
   summary: { first: EcFamily | null; second: EcFamily | null; avoided: EcFamily | null };
   families: Record<EcFamily, EcFamilyState>;
-  region: EcMapRegion;
   stations: { station: EcStation; top: EcTop }[];
   callout: EcCallout | null;
   areas: EcAreaReport[];
@@ -142,15 +140,6 @@ function areaItems(area: string) {
 function exampleFor(picks: ReturnType<typeof scenarioPicks>, accept: (f: EcFamily | null) => boolean): EcExample | null {
   const hit = picks.find(p => accept(p.row.options[p.most]));
   return hit ? { itemKey: hit.key, option: hit.most } : null;
-}
-
-function region(families: Record<EcFamily, EcFamilyState>): EcMapRegion {
-  const oft = EC_FAMILIES.filter(f => families[f] === "oft");
-  if (oft.length === 0) return "none";
-  const x = oft.reduce((s, f) => s + EC_MAP_POSITION[f].x, 0) / oft.length;
-  const y = oft.reduce((s, f) => s + EC_MAP_POSITION[f].y, 0) / oft.length;
-  if (Math.abs(x - 0.5) < 0.12 && Math.abs(y - 0.5) < 0.12) return "none";
-  return x >= 0.5 ? (y >= 0.5 ? "rechtsOben" : "rechtsUnten") : (y >= 0.5 ? "linksOben" : "linksUnten");
 }
 
 export function buildEcReport(answers: EcStoredAnswer[], strainAnswers: EcStoredAnswer[] | null): EcReportModel {
@@ -303,7 +292,7 @@ export function buildEcReport(answers: EcStoredAnswer[], strainAnswers: EcStored
     glance.push({ area: "BEL", key: good >= 3 ? "good" : good >= 1 ? "mixed" : "hard" });
   }
 
-  return { enough, summary, families, region: region(families), stations, callout, areas, secondLooks: looks.slice(0, 2), takeaways, strain, glance };
+  return { enough, summary, families, stations, callout, areas, secondLooks: looks.slice(0, 2), takeaways, strain, glance };
 }
 
 /** Die Vorschau auf der Ich-Seite (03.12.2026): hoechstens vier Saetze aus verschiedenen Bereichen; Vertrauen und Erholung nie. */
