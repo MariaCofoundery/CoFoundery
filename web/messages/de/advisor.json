@@ -1496,6 +1496,10 @@
     },
     "viewsEmpty": "Wählt mindestens einen Bereich aus, den ihr sehen wollt.",
     "viewsNotice": {
+      "required": "Pflicht",
+      "optional": "optional",
+      "due": "bis {date}",
+      "stepsNote": "Pflicht heißt: {org} erwartet diesen Schritt von euch, gesperrt wird nichts. Optional machst du nur, wenn du magst. Auch optionale Bereiche sieht {org}, sobald du sie ausfüllst.",
       "title": "Das sieht {org}",
       "person": "Je Person",
       "team": "Fürs Team",

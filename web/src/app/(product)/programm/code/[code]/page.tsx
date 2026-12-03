@@ -5,7 +5,7 @@ import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { createTeamForProgramCodeAction, startTeamProgramByCodeAction } from "@/features/advisor/teamProgramActions";
 import { ProgramBrandHeader } from "@/features/advisor/ProgramBrandHeader";
 import { accentStyles } from "@/features/advisor/programAccent";
-import { getProgramBrandingForCode, getTeamProgramCodeOptions, getTeamProgramCodeSummary } from "@/features/advisor/teamProgramData";
+import { getProgramBrandingForCode, getProgramEntrySteps, getTeamProgramCodeOptions, getTeamProgramCodeSummary } from "@/features/advisor/teamProgramData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
@@ -42,6 +42,8 @@ export default async function TeamProgramCodePage({
   const notice = options[0]
     ? { views: options[0].views, orgName: options[0].orgName, endsAt: options[0].programEndsAt }
     : summary ? { views: summary.views, orgName: summary.orgName, endsAt: summary.programEndsAt } : null;
+  // Pflicht und optional schon vor dem Beitritt (03.12.2026).
+  const steps = notice ? await getProgramEntrySteps(supabase, { code }) : [];
   const tPage = await getTranslations("advisor.programPage");
   const look = accentStyles(branding?.accent ?? null, branding?.accentB ?? null);
   // Der Kopf der Organisation traegt die Hauptueberschrift; ohne ihn tut es diese Seite.
@@ -60,7 +62,7 @@ export default async function TeamProgramCodePage({
       {errorKey ? <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800">{t(`joinError.${errorKey}`)}</p> : null}
       {!notice ? <p className="mt-4 text-sm leading-7 text-slate-700">{t("joinError.ungueltig")}</p> : <>
         {/* Die genaue Liste VOR der Zustimmung - fuer beide Wege darunter (Accelerator-Programm, 01.12.2026). */}
-        <ProgramViewsNotice className="mt-4" views={notice.views} orgName={notice.orgName} endsAt={notice.endsAt} locale={locale} />
+        <ProgramViewsNotice className="mt-4" views={notice.views} orgName={notice.orgName} endsAt={notice.endsAt} locale={locale} steps={steps} />
 
         {/* Programmcode = jedes Team legt sich selbst an (02.12.2026): immer zuerst, auch wer schon Teams hat. */}
         <form action={createTeamForProgramCodeAction} className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5">

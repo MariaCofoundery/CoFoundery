@@ -1,3 +1,4 @@
+import { parseFlowSettings, type FlowStepSetting } from "@/features/advisor/programFlowModel";
 import { viewsFromDb, type ProgramView } from "@/features/advisor/programViews";
 import { buildAdvisorConfirmedFounderSetup, type AdvisorConfirmedFounderSetupItem, type AdvisorConfirmedFounderSetupRow } from "@/features/teams/founderSetupAdvisorAccessModel";
 import "server-only";
@@ -778,3 +779,12 @@ export async function getMyLearning(client: SupabaseClient): Promise<(LearningMo
   return groupLearning(rows.map((row) => ({ ...row, published: true }))).map((entry) => ({ ...entry, orgName: orgOf.get(entry.moduleId) ?? "" }));
 }
 
+
+/**
+ * Pflicht und optional VOR dem Beitritt (03.12.2026): die Schritte des Ablaufs fuer genau diesen Code oder Link, nur seine Bereiche.
+ * Leer, wenn der Code/Link nicht gilt oder die Organisation keinen Ablauf hat - dann zeigt die Seite die Liste ohne Einteilung.
+ */
+export async function getProgramEntrySteps(client: SupabaseClient, entry: { code: string } | { tokenHash: string }): Promise<FlowStepSetting[]> {
+  const { data, error } = await client.rpc("get_program_entry_steps", "code" in entry ? { p_code: entry.code } : { p_token_hash: entry.tokenHash });
+  return error ? [] : parseFlowSettings(data);
+}

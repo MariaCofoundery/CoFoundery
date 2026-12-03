@@ -1496,6 +1496,10 @@
     },
     "viewsEmpty": "Choose at least one area you want to see.",
     "viewsNotice": {
+      "required": "Required",
+      "optional": "optional",
+      "due": "by {date}",
+      "stepsNote": "Required means {org} expects this step from you; nothing is locked. Optional is up to you. {org} also sees optional areas once you fill them in.",
       "title": "What {org} sees",
       "person": "Per person",
       "team": "For the team",

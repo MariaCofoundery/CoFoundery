@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ProgramViewsNotice } from "@/features/advisor/ProgramViewsNotice";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { joinTeamProgramInviteAction, startTeamProgramAction } from "@/features/advisor/teamProgramActions";
-import { getTeamProgramInvite, getTeamProgramInviteOptions } from "@/features/advisor/teamProgramData";
+import { getProgramEntrySteps, getTeamProgramInvite, getTeamProgramInviteOptions } from "@/features/advisor/teamProgramData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
@@ -41,6 +41,8 @@ export default async function TeamProgramInvitePage({
   // Eigene bestehende Teams nur, solange aus dem Link noch kein Team entstanden ist.
   const ownTeams = invite && !invite.teamFormed ? await getTeamProgramInviteOptions(client, hash) : [];
   const teamLabel = invite?.teamName ?? t("unnamedTeam");
+  // Pflicht und optional schon vor dem Beitritt (03.12.2026).
+  const steps = invite && !invite.isMember && !invite.teamFull ? await getProgramEntrySteps(client, { tokenHash: hash }) : [];
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
@@ -59,7 +61,7 @@ export default async function TeamProgramInvitePage({
       ) : (
         <>
           {/* Die genaue Liste VOR der Zustimmung (Accelerator-Programm, 01.12.2026). */}
-          <ProgramViewsNotice className="mt-4" views={invite.views} orgName={invite.orgName} endsAt={invite.programEndsAt} locale={locale} />
+          <ProgramViewsNotice className="mt-4" views={invite.views} orgName={invite.orgName} endsAt={invite.programEndsAt} locale={locale} steps={steps} />
           <form action={joinTeamProgramInviteAction} className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5" data-invite-state={invite.teamFormed ? "join" : "create"}>
             <input type="hidden" name="token" value={token} />
             <p className="text-sm leading-7 text-slate-700">
