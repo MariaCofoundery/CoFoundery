@@ -179,7 +179,9 @@ test("Teamseite: dunkler Kopf mit Reitern, Kacheln im Ueberblick, Freigaben als 
   // Seit 02.12.2026 der gemeinsame Kopf des Team-Arbeitsplatzes (dunkel, mit Reitern) - derselbe auf allen Teamseiten.
   assert.match(page, /<ProgramTeamHeader/);
   assert.match(readFileSync("src/features/advisor/ProgramTeamHeader.tsx", "utf8"), /<AdvisorPageHeader/);
-  assert.match(page, /<ProgramOverviewTiles/);
+  // Seit 04.12.2026 gibt es die vier Kacheln im Team-Arbeitsplatz nicht mehr; sie stehen noch im Beispiel der Begleitung.
+  assert.doesNotMatch(page, /<ProgramOverviewTiles/);
+  assert.match(readFileSync("src/app/(product)/advisor/beispiel/page.tsx", "utf8"), /<ProgramOverviewTiles/);
   const tiles = readFileSync("src/features/advisor/ProgramOverviewTiles.tsx", "utf8");
   assert.match(tiles, /tileOpenMilestones/);
   const access = readFileSync("src/features/advisor/ProgramAccess.tsx", "utf8");
@@ -560,8 +562,11 @@ test("Stammdaten: die Organisation schreibt ueber die Datenbankfunktion, das Tea
   const teamPage = readFileSync("src/app/(product)/programm/page.tsx", "utf8");
   assert.match(teamPage, /<ProgramOrgDataTeamView/);
   assert.doesNotMatch(teamPage, /<ProgramOrgDataForm/);
-  const advisorPage = readFileSync("src/app/(product)/advisor/programm/[programId]/page.tsx", "utf8");
-  assert.match(advisorPage, /<ProgramOrgDataForm/);
+  // Seit 04.12.2026 steht das Formular in der Verwaltung der Uebersicht (ProgramTeamAdmin), nicht mehr auf „Ziele & Aufgaben“.
+  const admin = readFileSync("src/features/advisor/ProgramTeamAdmin.tsx", "utf8");
+  assert.match(admin, /<ProgramOrgDataForm/);
+  assert.match(readFileSync("src/app/(product)/advisor/teams/[programId]/page.tsx", "utf8"), /<ProgramTeamAdmin/);
+  assert.doesNotMatch(readFileSync("src/app/(product)/advisor/programm/[programId]/page.tsx", "utf8"), /<ProgramOrgDataForm/);
   assert.doesNotMatch(ui, /score|rank|percent|compatib/i);
   const sql = readFileSync("../supabase/migrations/20270214120000_program_org_data.sql", "utf8");
   assert.match(sql, /can_manage_team_program\(p_program_id\)/);
@@ -721,9 +726,10 @@ test("Beispiel Gruppenauswertung: nur lesend, dieselben Bauteile wie die echte S
 
 test("Gespraech zum Stand gehoert zur Begleitung: im Ueberblick der Team-Seite, auch ohne Erfolge", () => {
   const team = readFileSync("src/app/(product)/advisor/programm/[programId]/page.tsx", "utf8");
-  const overview = team.slice(team.indexOf('tab === "overview" ? ('), team.indexOf('tab === "erfolge" ? ('));
-  // Zurueck auf "Stand im Programm" (ohne Reiter fuehrt die Adresse seit 02.12.2026 in die Uebersicht des Team-Arbeitsplatzes).
-  assert.match(overview, /<ProgramCheckIn programId=\{programId\} checkIns=\{checkIns\} returnTo=\{`\$\{base\}\?tab=overview`\} \/>/);
+  // Seit 04.12.2026 steht es in der Uebersicht des Team-Arbeitsplatzes (vorher „Ziele & Aufgaben › Stand im Programm“) und kehrt dorthin zurueck.
+  const overview = readFileSync("src/app/(product)/advisor/teams/[programId]/page.tsx", "utf8");
+  assert.match(overview, /<ProgramCheckIn programId=\{programId\} checkIns=\{checkIns\} returnTo=\{`\/advisor\/teams\/\$\{programId\}`\} \/>/);
+  assert.doesNotMatch(team, /<ProgramCheckIn/);
   const success = team.slice(team.indexOf('tab === "erfolge" ? ('), team.indexOf('tab === "notizen" ? ('));
   assert.doesNotMatch(success, /ProgramCheckIn/);
   // Die Aktion fuehrt zur Team-Seite zurueck, nicht nach /programm.

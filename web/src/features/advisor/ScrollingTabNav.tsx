@@ -19,7 +19,7 @@ export function ScrollingTabNav({ label, subnav = false, children }: { label: st
       ref={ref}
       aria-label={label}
       {...(subnav ? { "data-team-workspace-subnav": "" } : { "data-team-workspace-nav": "" })}
-      className={`relative flex flex-nowrap gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible ${subnav ? "mt-4" : ""}`}
+      className={`relative flex flex-nowrap ${subnav ? "mt-6 gap-6 border-b border-slate-200" : "gap-2"} overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible`}
     >
       {children}
     </nav>

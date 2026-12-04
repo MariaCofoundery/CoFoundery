@@ -26,7 +26,11 @@ test("Ein Kopf auf allen Teamseiten; die fruehere zweite Seite leitet weiter und
     assert.match(code(`src/app/(product)/advisor/teams/[programId]/${page}`), /<ProgramTeamHeader /, page);
   }
   const old = code("src/app/(product)/advisor/programm/[programId]/page.tsx");
-  assert.match(old, /if \(!tabParam && !query\.extension && !query\.saved && !query\.error\) redirect\(programTeamHref\(programId, "overview"\)\)/);
+  // Seit 04.12.2026 gibt es „Stand im Programm“ nicht mehr: ohne Reiter und mit ?tab=overview geht es in die Uebersicht, Freigaben und
+  // Rueckmeldungen zum Verlaengern in deren Verwaltung.
+  assert.match(old, /if \(!tabParam \|\| tabParam === "overview"\) redirect\(programTeamHref\(programId, "overview"\)\)/);
+  assert.match(old, /if \(tabParam === "freigaben"\) redirect\(`\$\{programTeamHref\(programId, "overview"\)\}\?verwaltung=1#verwaltung`\)/);
+  assert.match(old, /if \(query\.extension\) redirect\(`\$\{programTeamHref\(programId, "overview"\)\}\?extension=/);
   assert.match(old, /if \(tabParam === "setup"\) redirect\(programTeamHref\(programId, "setup"\)\)/);
   assert.match(old, /<ProgramTeamHeader/);
 });

@@ -1446,8 +1446,8 @@
     "rowTasks": "{count, plural, =0 {No open tasks} one {One open task} other {# open tasks}}",
     "rowDates": "Dates and attendance",
     "teamLinks": "About this team",
-    "teamTasks": "Tasks for this team",
-    "teamDates": "Dates and attendance",
+    "teamTasks": "Internal tasks for this team",
+    "teamDates": "Dates & attendance",
     "tabTasks": "Tasks",
     "tabGoals": "Goals",
     "codeProgramEnd": "Programme end",
@@ -3205,6 +3205,9 @@
       "notes": "Notes"
     },
     "overview": {
+      "teamInfoTitle": "About the team",
+      "adminTitle": "Administration",
+      "adminText": "Extend the programme, master data and what the team shares with you. You rarely need this.",
       "perPerson": "Per person",
       "perPersonText": "Done means: submitted and shared with the program. Click a name to open that person’s overview.",
       "step": "Step",

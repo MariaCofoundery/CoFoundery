@@ -6,6 +6,14 @@ import { ProgramFlowStatus } from "@/features/advisor/ProgramFlowStatus";
 import { getProgramFlowStatus } from "@/features/advisor/programFlowData";
 import { openFor, stepsOf, type PersonStep } from "@/features/advisor/programChecklistModel";
 import { getProgramChecklist, getProgramMeta } from "@/features/advisor/programTeamsData";
+import { ProgramCheckIn } from "@/features/advisor/ProgramCheckIn";
+import { ProgramProfileView } from "@/features/advisor/ProgramProfile";
+import { ProgramTeamAdmin } from "@/features/advisor/ProgramTeamAdmin";
+import { findMyProgram } from "@/features/advisor/programWorkspace";
+import { getOrgMembers } from "@/features/advisor/orgData";
+import { hasOrgFeature } from "@/features/advisor/orgFeatures";
+import { getOrgProgramEnd, getOrgProgramExtension } from "@/features/advisor/programExtensionData";
+import { getCheckIns, getProgramAccess, getProgramOrgData, getProgramProfile } from "@/features/advisor/teamProgramData";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { ProductNavigationOverride } from "@/features/navigation/ProductShell";
 import { getRequestLocale } from "@/i18n/getLocale";
@@ -18,21 +26,54 @@ export const metadata = { robots: { index: false, follow: false } };
  * Ein Team im Programm: Checkliste je Person (Tabelle: Schritt × Person, "erledigt" oder "offen") und der Stand der Werkzeuge.
  * Ohne Zustimmung aller im Team steht nur, wer schon zugestimmt hat. Nur lesen.
  */
-export default async function ProgramTeamPage({ params }: { params: Promise<{ programId: string }> }) {
+export default async function ProgramTeamPage({ params, searchParams }: { params: Promise<{ programId: string }>; searchParams?: Promise<{ extension?: string; verwaltung?: string }> }) {
   const { programId } = await params;
+  const query = (await searchParams) ?? {};
   const {
     data: { user },
   } = await getRequestUser();
   if (!user) redirect(buildLoginRedirectPath(`/advisor/teams/${programId}`));
   const client = await createClient();
-  const [meta, checklist, t, tViews, locale] = await Promise.all([
+  const [meta, checklist, t, tViews, tp, locale] = await Promise.all([
     getProgramMeta(client, programId),
     getProgramChecklist(client, programId),
     getTranslations("advisor.programTeams"),
     getTranslations("advisor.teamProgram.views"),
+    getTranslations("advisor.teamProgram"),
     getRequestLocale(),
   ]);
   if (!meta || !checklist) notFound();
+  // Umbau 04.12.2026: Gespraech zum Stand, Programmprofil, „Zum Team“ und die Verwaltung (Verlaengern, Stammdaten, Freigaben) stehen jetzt
+  // hier statt auf „Ziele & Aufgaben“ und „Notizen“. Sieht die Person das Team ueber keine Organisation, fehlen nur diese Teile.
+  const found = await findMyProgram(client, programId);
+  const isActive = Boolean(found?.program.isActive && checklist.active);
+  const [members, checkIns, profile, orgData, programEnd, programExtension, accessRows] = found
+    ? await Promise.all([
+        getOrgMembers(client, found.org.id),
+        isActive ? getCheckIns(client, programId) : Promise.resolve([]),
+        isActive ? getProgramProfile(client, programId) : Promise.resolve(null),
+        isActive ? getProgramOrgData(client, programId) : Promise.resolve(null),
+        isActive ? getOrgProgramEnd(client, programId) : Promise.resolve(null),
+        isActive ? getOrgProgramExtension(client, programId) : Promise.resolve(null),
+        getProgramAccess(client, found.org.id),
+      ])
+    : [[], [], null, null, null, null, []];
+  const contactNames = found ? found.program.contactUserIds.map((id) => members.find((member) => member.userId === id)?.displayName ?? tp("unnamedPerson")) : [];
+  const facts = found ? [found.program.batch, found.program.category, found.program.isAlumni ? tp("metaAlumni") : null].filter(Boolean).join(" · ") : "";
+  const admin = found ? (
+    <ProgramTeamAdmin
+      programId={programId}
+      teamId={found.program.teamId}
+      active={isActive}
+      orgData={hasOrgFeature(found.org, "orgdata")}
+      data={orgData}
+      end={programEnd}
+      extension={programExtension}
+      extensionStatus={query.extension}
+      access={accessRows}
+      open={Boolean(query.extension || query.verwaltung)}
+    />
+  ) : null;
   const names = checklist.members.map((m) => m.name);
   const steps = stepsOf(checklist);
   const fmt = (iso: string) => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(iso));
@@ -71,6 +112,7 @@ export default async function ProgramTeamPage({ params }: { params: Promise<{ pr
           </section>
         ) : (
           <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+            <div className="grid min-w-0 gap-5">
             <section aria-labelledby="program-people" className="min-w-0 rounded-3xl border border-[#e4e2f0] bg-white p-5 sm:p-6">
               <h2 id="program-people" className="text-xl font-semibold text-[#0b1f3a]">{t("overview.perPerson")}</h2>
               <p className="mt-1 text-sm text-slate-500">{t("overview.perPersonText")}</p>
@@ -124,6 +166,10 @@ export default async function ProgramTeamPage({ params }: { params: Promise<{ pr
                 </table>
               </div>
             </section>
+            {/* Gespraech zum Stand und Programmprofil (vorher „Ziele & Aufgaben › Stand im Programm“). */}
+            {isActive ? <ProgramCheckIn programId={programId} checkIns={checkIns} returnTo={`/advisor/teams/${programId}`} /> : null}
+            {isActive ? <ProgramProfileView profile={profile} /> : null}
+            </div>
 
             <aside className="grid gap-3">
               <div className="rounded-3xl bg-[#14152b] p-5 text-white">
@@ -149,9 +195,22 @@ export default async function ProgramTeamPage({ params }: { params: Promise<{ pr
                   {tool.href ? <Link href={tool.href} className="mt-2 inline-flex min-h-9 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">{t("overview.toolOpen")}</Link> : null}
                 </div>
               ))}
+              {found ? (
+                <div className="rounded-2xl border border-[#e4e2f0] bg-white p-4" data-team-info>
+                  <p className="text-[15px] font-semibold text-[#0b1f3a]">{t("overview.teamInfoTitle")}</p>
+                  <p className="mt-2">
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${found.program.isActive ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
+                      {found.program.isActive ? tp("statusActive") : tp("statusWaiting", { approved: found.program.approvedCount, total: found.program.memberCount })}
+                    </span>
+                  </p>
+                  {facts ? <p className="mt-2 text-sm leading-5 text-slate-600">{facts}</p> : null}
+                  {contactNames.length > 0 ? <p className="mt-1 text-sm leading-5 text-slate-600">{tp("contactsLabel")}: {contactNames.join(", ")}</p> : null}
+                </div>
+              ) : null}
             </aside>
           </div>
         )}
+        {admin}
       </main>
     </>
   );

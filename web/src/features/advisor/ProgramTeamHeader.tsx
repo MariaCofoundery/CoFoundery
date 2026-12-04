@@ -13,7 +13,8 @@ export type ProgramTeamSubNav = { label: string; items: { key: string; label: st
  * Der Team-Arbeitsplatz der Begleitung (02.12.2026, Konzept https://claude.ai/artifact/KbtFdMsfXgKiEvvTMCskP6): EIN Kopf und feste Reiter
  * fuer alle Seiten eines Teams im Programm. Vorher gab es zwei Teamseiten (/advisor/teams/… und /advisor/programm/…), und der
  * Teamvergleich oeffnete sich in der Founder-Ansicht. Reiter fuer Bereiche gibt es nur, wenn das Programm sie sehen darf.
- * "Ziele & Aufgaben" und "Notizen" buendeln die Reiter der frueheren zweiten Seite als Unterreiter.
+ * "Ziele & Aufgaben" hat Unterreiter (Ziele, Aufgaben, Meilensteine, Updates); sie sind unterstrichene Textreiter im Inhalt und sehen
+ * absichtlich anders aus als die Reiter im Kopf (Umbau 04.12.2026). "Notizen" hat keine zweite Reihe mehr.
  */
 
 export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { meta: ProgramMeta; active: ProgramTeamTab; names: string[]; locale: string; sub?: ProgramTeamSubNav }) {
@@ -57,7 +58,7 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
               key={item.key}
               href={item.href}
               aria-current={item.key === sub.active ? "page" : undefined}
-              className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-sm font-medium ${item.key === sub.active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
+              className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-0.5 text-sm font-semibold ${item.key === sub.active ? "border-violet-700 text-slate-950" : "border-transparent text-slate-600 hover:text-slate-900"}`}
             >
               {item.label}
             </Link>

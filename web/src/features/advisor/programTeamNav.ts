@@ -10,7 +10,7 @@ export function programTeamHref(programId: string, tab: ProgramTeamTab): string 
     case "people": return `/advisor/teams/${id}/personen`;
     case "setup": return `/advisor/teams/${id}/setup`;
     case "tools": return `/advisor/teams/${id}/werkzeuge`;
-    case "work": return `/advisor/programm/${id}?tab=overview`;
+    case "work": return `/advisor/programm/${id}?tab=ziele`;
     case "notes": return `/advisor/programm/${id}?tab=notizen`;
   }
 }

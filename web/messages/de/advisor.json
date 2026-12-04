@@ -1446,8 +1446,8 @@
     "rowTasks": "{count, plural, =0 {Keine offenen Aufgaben} one {Eine offene Aufgabe} other {# offene Aufgaben}}",
     "rowDates": "Termine und Teilnahme",
     "teamLinks": "Zu diesem Team",
-    "teamTasks": "Aufgaben zu diesem Team",
-    "teamDates": "Termine und Teilnahme",
+    "teamTasks": "Interne Aufgaben zum Team",
+    "teamDates": "Termine & Teilnahme",
     "tabTasks": "Aufgaben",
     "tabGoals": "Ziele",
     "codeProgramEnd": "Programmende",
@@ -3205,6 +3205,9 @@
       "notes": "Notizen"
     },
     "overview": {
+      "teamInfoTitle": "Zum Team",
+      "adminTitle": "Verwaltung",
+      "adminText": "Programm verlängern, Stammdaten und was das Team mit euch teilt. Das brauchst du selten.",
       "perPerson": "Je Person",
       "perPersonText": "Erledigt heißt: abgegeben und mit dem Programm geteilt. Ein Klick auf den Namen öffnet die Übersicht der Person.",
       "step": "Schritt",

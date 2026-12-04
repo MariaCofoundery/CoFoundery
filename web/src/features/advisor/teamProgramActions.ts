@@ -209,7 +209,8 @@ export async function endTeamProgramAction(formData: FormData) {
 /** Zurueck nur auf die eigenen Programmseiten - kein freies Ziel aus dem Formular. */
 const safeReturn = (value: FormDataEntryValue | null) => {
   const text = String(value ?? "");
-  return text === "/programm" || /^\/advisor\/programm\/[0-9a-f-]{36}(\?tab=(meilensteine|updates|freigaben))?$/.test(text) ? text : "/programm";
+  // Seit 04.12.2026 auch die Uebersicht des Team-Arbeitsplatzes (Gespraech zum Stand, Verwaltung).
+  return text === "/programm" || /^\/advisor\/programm\/[0-9a-f-]{36}(\?tab=(meilensteine|updates|freigaben))?$/.test(text) || /^\/advisor\/teams\/[0-9a-f-]{36}(\?verwaltung=1)?$/.test(text) ? text : "/programm";
 };
 const toInt = (value: FormDataEntryValue | null) => {
   const text = String(value ?? "").trim();
@@ -299,7 +300,8 @@ export async function saveProgramProfileAction(formData: FormData) {
 /** Die Organisation pflegt ihre Stammdaten zum Team; die Datenbank prueft, wer das darf. */
 export async function saveProgramOrgDataAction(formData: FormData) {
   const programId = String(formData.get("programId") ?? "");
-  const back = `/advisor/programm/${encodeURIComponent(programId)}`;
+  // Die Stammdaten stehen in der Verwaltung der Uebersicht (Umbau 04.12.2026); sie bleibt nach dem Speichern offen.
+  const back = `/advisor/teams/${encodeURIComponent(programId)}?verwaltung=1`;
   const client = await requireUser(back);
   const text = (name: string, max: number) => String(formData.get(name) ?? "").slice(0, max);
   const admitted = text("admittedOn", 10);
@@ -367,14 +369,14 @@ export async function setTeamProgramSoloAction(formData: FormData) {
 /** Die Anfrage ist keine Freigabe: Das Team entscheidet selbst, die Datenbank legt dieselbe Review-Anfrage an wie bisher. */
 export async function requestProgramTeamReviewAction(formData: FormData) {
   const programId = String(formData.get("programId") ?? "");
-  const back = `/advisor/programm/${programId}?tab=freigaben`;
+  const back = `/advisor/teams/${programId}?verwaltung=1`;
   const client = await requireUser(back);
   await client.rpc("request_program_team_review", {
     p_program_id: programId,
     p_note: String(formData.get("note") ?? "").slice(0, 400),
   });
   revalidatePath("/advisor/programm");
-  redirect(/^\/advisor\/programm\/[0-9a-f-]{36}\?tab=freigaben$/.test(back) ? back : "/advisor/organisation");
+  redirect(/^\/advisor\/teams\/[0-9a-f-]{36}\?verwaltung=1$/.test(back) ? back : "/advisor/organisation");
 }
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1021,7 +1023,7 @@ export async function saveCheckInAction(formData: FormData) {
 
 export async function proposeProgramExtensionAction(formData: FormData) {
   const programId = String(formData.get("programId") ?? "");
-  const back = `/advisor/programm/${encodeURIComponent(programId)}`;
+  const back = `/advisor/teams/${encodeURIComponent(programId)}`;
   if (!UUID_RE.test(programId)) redirect(back);
   const client = await requireUser(back);
   const endDate = String(formData.get("newEnd") ?? "");
@@ -1041,7 +1043,7 @@ export async function proposeProgramExtensionAction(formData: FormData) {
 export async function withdrawProgramExtensionAction(formData: FormData) {
   const programId = String(formData.get("programId") ?? "");
   const extensionId = String(formData.get("extensionId") ?? "");
-  const back = `/advisor/programm/${encodeURIComponent(programId)}`;
+  const back = `/advisor/teams/${encodeURIComponent(programId)}`;
   if (!UUID_RE.test(programId) || !UUID_RE.test(extensionId)) redirect(back);
   const client = await requireUser(back);
   await client.rpc("withdraw_program_extension", { p_extension_id: extensionId });
