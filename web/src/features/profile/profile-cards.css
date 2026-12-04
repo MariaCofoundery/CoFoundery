@@ -50,6 +50,7 @@
 .pc-lane u { position: absolute; top: 50%; height: 12px; margin-top: -6px; border-radius: 999px; background: var(--c); opacity: .16; }
 .pc-poles { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; line-height: 1.3; color: var(--pc-mut); }
 .pc-poles span { max-width: 46%; } .pc-poles span:last-child { text-align: right; }
+.pc-poles .pc-pole-on { font-weight: 600; color: var(--c); }
 .pc-more { border-top: 1px solid var(--pc-line2); margin-top: 6px; }
 .pc-more > summary { list-style: none; cursor: pointer; padding: 12px 20px; display: flex; align-items: center; gap: 8px; font: 600 13px/1.3 var(--font-inter, ui-sans-serif), sans-serif; color: var(--c); user-select: none; min-height: 44px; }
 .pc-more > summary::-webkit-details-marker { display: none; }

@@ -69,10 +69,10 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
     },
     mixedBoth: "Mal schaust du bei einer Entscheidung noch einmal genauer hin, mal lässt du sie einfach stehen. Das hängt bei dir ziemlich von der Situation ab.",
     teamHint: {
-      upper: "Sag ruhig dazu, ob du gerade nur laut nachdenkst oder bei einer schon gefallenen Entscheidung wirklich noch einmal umlenken willst. Für die anderen ist das ein ziemlicher Unterschied.",
-      lower: "Wenn jemand einen Gegenpunkt bringt, sag ruhig, dass du ihn gehört hast, auch wenn du nicht gleich umschwenkst. Dann ist klar, dass er bei dir angekommen ist.",
+      upper: "Sag dazu, ob du gerade nur laut nachdenkst oder bei einer schon gefallenen Entscheidung wirklich noch einmal umlenken willst. Für die anderen ist das ein ziemlicher Unterschied.",
+      lower: "Wenn jemand einen Gegenpunkt bringt, sag kurz, dass du ihn gehört hast, auch wenn du nicht gleich umschwenkst. Dann ist klar, dass er bei dir angekommen ist.",
     },
-    teamHintOpen: "Sag ruhig dazu, ob eine Entscheidung für dich schon steht oder ob du sie noch einmal ansehen willst. Bei dir hängt das ja von der Situation ab.",
+    teamHintOpen: "Sag dazu, ob eine Entscheidung für dich schon steht oder ob du sie noch einmal ansehen willst. Bei dir hängt das ja von der Situation ab.",
   },
   EXP: {
     direction: {
@@ -82,11 +82,11 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
     mixedBoth: "Manchmal stützt du dich stark auf das, was du schon erlebt hast, in anderen Situationen spielt es kaum eine Rolle.",
     teamHint: {
       upper: "Erzähl ruhig, woher dein Eindruck kommt, also was damals eigentlich passiert ist. Dann können die anderen besser einschätzen, ob es diesmal genauso ist.",
-      lower: "Wenn jemand im Team mit „Das kenne ich schon“ kommt, frag ruhig nach, was genau damals war. Da steckt manchmal mehr drin, als man im ersten Moment denkt.",
+      lower: "Wenn jemand im Team mit „Das kenne ich schon“ kommt, frag nach, was genau damals war. Da steckt manchmal mehr drin, als man im ersten Moment denkt.",
     },
-    teamHintOpen: "Wenn du dich auf frühere Erfahrung stützt, erzähl kurz, woher sie kommt. Und wenn nicht, sag ruhig, warum du diesmal lieber frisch hinschaust.",
+    teamHintOpen: "Wenn du dich auf frühere Erfahrung stützt, erzähl kurz, woher sie kommt. Und wenn nicht, sag auch, warum du diesmal lieber frisch hinschaust.",
     middle: "Frühere Erfahrungen zählen bei dir mit, geben aber selten allein den Ausschlag. Sie sind eher ein Hinweis unter mehreren.",
-    teamHintMiddle: "Frag ruhig nach, woher ein „Das kenne ich schon“ kommt, und erzähl deine eigenen Erfahrungen dazu. Dann liegt beides auf dem Tisch.",
+    teamHintMiddle: "Frag nach, woher ein „Das kenne ich schon“ kommt, und erzähl deine eigenen Erfahrungen dazu. Dann liegt beides auf dem Tisch.",
     mixedLower: "In manchen Situationen spielt Erfahrung für dich kaum eine Rolle, in anderen zählt sie ein Stück weit mit.",
     short: { middle: "Erfahrung zählt mit." },
     clearer: { upper: "zählt Erfahrung für dich deutlich mehr", lower: "zählt Erfahrung für dich deutlich weniger" },
@@ -99,7 +99,7 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
     mixedBoth: "Mal probierst du etwas einfach aus, mal willst du es vorher klären. Das entscheidest du je nach Situation ziemlich unterschiedlich.",
     teamHint: {
       upper: "Sag vorher kurz, was du mit dem Versuch herausfinden willst. Dann können die anderen besser mitgehen und wissen, was danach mit dem Ergebnis passiert.",
-      lower: "Wenn die anderen schon loslegen wollen, sag ruhig, welche Frage du vorher noch geklärt haben möchtest. Dann gibt es einen konkreten Punkt, über den ihr reden könnt.",
+      lower: "Wenn die anderen schon loslegen wollen, sag, welche Frage du vorher noch klären möchtest. Dann gibt es einen konkreten Punkt, über den ihr reden könnt.",
     },
     teamHintOpen: "Sag dazu, ob du gerade etwas ausprobieren oder erst klären willst. Dann wissen die anderen, worauf sie sich einstellen können.",
   },
@@ -110,7 +110,7 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
     },
     mixedBoth: "Manches sprichst du gleich an, bei anderem wartest du lieber erst mal ab.",
     teamHint: {
-      upper: "Sag ruhig dazu, wie wichtig dir ein Punkt wirklich ist. Dann wiegt nicht jeder Einwand gleich schwer, und die anderen können besser einordnen, worum es dir geht.",
+      upper: "Sag dazu, wie wichtig dir ein Punkt wirklich ist. Dann wiegt nicht jeder Einwand gleich schwer, und die anderen können besser einordnen, worum es dir geht.",
       lower: "Es kann dir helfen, wenn ihr vor wichtigen Entscheidungen ausdrücklich nach offenen Punkten fragt. Und du darfst Dinge ruhig auch mal unfertig ansprechen.",
     },
     teamHintOpen: "Überleg dir, bei welchen Themen du Einwände lieber gleich ansprichst. Und vereinbart im Team einen festen Moment für offene Punkte, dann hängt es nicht von der Situation ab.",
@@ -123,12 +123,12 @@ export const ICH_V5: Record<AreaKey, IchCopyV5> = {
     },
     mixedBoth: "Manche offenen Situationen machen dich ziemlich unruhig, andere kaum.",
     teamHint: {
-      upper: "Es hilft dir wahrscheinlich, wenn offene Punkte wenigstens benannt und irgendwo festgehalten sind. Sag das ruhig so, das ist für die anderen leicht zu machen.",
-      lower: "Was dich nicht unruhig macht, kann für andere ganz anders sein. Frag ruhig mal nach, wie es den anderen mit offenen Fragen geht.",
+      upper: "Es hilft dir wahrscheinlich, wenn offene Punkte wenigstens benannt und irgendwo festgehalten sind. Sag das offen, für die anderen ist das leicht zu machen.",
+      lower: "Was dich nicht unruhig macht, kann für andere ganz anders sein. Frag mal nach, wie es den anderen mit offenen Fragen geht.",
     },
-    teamHintOpen: "Sag ruhig, welche offenen Fragen dich gerade unruhig machen. Die anderen können das sonst nicht wissen.",
+    teamHintOpen: "Sprich an, welche offenen Fragen dich gerade unruhig machen. Die anderen können das sonst nicht wissen.",
     middle: "Wenn wichtige Fragen offen bleiben, macht dich das etwas unruhig, aber nicht sehr.",
-    teamHintMiddle: "Was dich etwas unruhig macht, kann andere schon ziemlich beunruhigen oder gar nicht. Fragt euch ruhig gegenseitig, wie es euch mit offenen Fragen geht.",
+    teamHintMiddle: "Was dich etwas unruhig macht, kann andere schon ziemlich beunruhigen oder gar nicht. Fragt euch gegenseitig, wie es euch mit offenen Fragen geht.",
     mixedUpper: "Manche offenen Situationen machen dich ziemlich unruhig, andere nur etwas.",
     mixedLower: "Manche offenen Situationen lassen dich ziemlich ruhig, andere machen dich etwas unruhig.",
     short: { upper: "Offenes macht dich eher unruhig.", lower: "Offenes lässt dich eher ruhig.", middle: "Offenes macht dich etwas unruhig." },
@@ -329,7 +329,7 @@ export const TEAM_V5: Record<AreaKey, TeamCopyV5> = {
   },
   AMB: {
     similar: {
-      upper: "Offene Fragen machen euch {alle} eher unruhig. Das kann sich gegenseitig hochschaukeln, gerade am Anfang, wenn ohnehin vieles offen ist. Schreibt offene Fragen ruhig bewusst auf, mit einem Datum, bis wann ihr sie klären wollt.",
+      upper: "Offene Fragen machen euch {alle} eher unruhig. Das kann sich gegenseitig hochschaukeln, gerade am Anfang, wenn ohnehin vieles offen ist. Schreibt offene Fragen bewusst auf, mit einem Datum, bis wann ihr sie klären wollt.",
       lower: "Offene Fragen machen euch {alle} eher nicht unruhig. Passt nur auf, dass wichtige Punkte trotzdem irgendwann geklärt werden und nicht einfach ewig mitlaufen.",
       none: "Ihr empfindet offene Situationen {alle} ähnlich: Manche machen euch unruhig, andere kaum.",
     },

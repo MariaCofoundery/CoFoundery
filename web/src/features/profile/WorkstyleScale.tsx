@@ -17,6 +17,8 @@ export function WorkstyleScale({
   locale,
   labels,
   showName = true,
+  markPole = false,
+  showPoles = true,
 }: {
   profile: ProductProfile;
   areaKey: AreaKey;
@@ -24,14 +26,20 @@ export function WorkstyleScale({
   labels: WorkstyleScaleLabels;
   /** Ohne Namen (der Titel steht schon daneben): nur Richtung, Linie und Pole. */
   showName?: boolean;
+  /** Ausfuehrlicher Bericht (Paket 5, 04.12.2026): statt „← Pol“ ueber der Linie den Pol darunter hervorheben. Mitte und „je nach Situation“ behalten ihr Etikett. */
+  markPole?: boolean;
+  /** Team-Bericht: die Pole nur einmal, unter der letzten Person. */
+  showPoles?: boolean;
 }) {
   const area = workstyleAreas(locale).find((entry) => entry.key === areaKey);
   const pole = workstylePoles(locale)[areaKey];
   const mark = overviewMark(profile, areaKey, locale);
   const dots = situationDots(profile, areaKey, locale);
   const lean = mark.kind === "point" ? (mark.position <= 1 ? "left" : mark.position >= 3 ? "right" : "middle") : null;
-  const direction =
-    mark.kind === "range"
+  const marked = markPole && (lean === "left" || lean === "right") ? lean : null;
+  const direction = marked
+    ? null
+    : mark.kind === "range"
       ? labels.depends
       : lean === "left"
         ? `← ${pole.left}`
@@ -44,7 +52,7 @@ export function WorkstyleScale({
     <div className="pc-ax">
       <div className="pc-axh">
         {showName ? <b>{area?.team}</b> : <span />}
-        <span className={`pc-dir ${mark.kind === "range" ? "pc-mix" : ""}`}>{direction}</span>
+        {direction ? <span className={`pc-dir ${mark.kind === "range" ? "pc-mix" : ""}`}>{direction}</span> : <span className="sr-only">{marked === "left" ? pole.left : pole.right}</span>}
       </div>
       <div className="pc-lane" aria-hidden="true">
         {mark.kind === "range" ? <u style={{ left: `${6 + (88 * mark.from) / 4}%`, width: `${(88 * (mark.to - mark.from)) / 4}%` }} /> : null}
@@ -54,10 +62,12 @@ export function WorkstyleScale({
           return <i key={dot.itemKey} title={`${dot.situation}: ${dot.answer}`} style={{ left: `calc(${6 + (88 * dot.position) / 4}% + ${offset}px)`, zIndex: index + 1 }} />;
         })}
       </div>
-      <div className="pc-poles" aria-hidden="true">
-        <span>{pole.left}</span>
-        <span>{pole.right}</span>
-      </div>
+      {showPoles ? (
+        <div className="pc-poles" aria-hidden="true">
+          <span className={marked === "left" ? "pc-pole-on" : undefined}>{pole.left}</span>
+          <span className={marked === "right" ? "pc-pole-on" : undefined}>{pole.right}</span>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -42,7 +42,9 @@ test("keine Zahl, kein Gesamtwert, keine Typen - und die Zustaende sind nur Woer
   // Eine Vereinbarung gilt erst mit Bestaetigung aller.
   assert.match(view, /alle aktuellen Mitglieder bestätigt haben/);
   // Je Bereich eine Seite, je Person eine Linie.
-  assert.match(view, /team\.people\.map\(\(person\) =>[\s\S]*<WorkstyleScale/);
+  // Seit Paket 5 (04.12.2026) mit Index: die Pole stehen nur unter der letzten Person.
+  assert.match(view, /team\.people\.map\(\(person, personIndex\) =>[\s\S]*<WorkstyleScale/);
+  assert.match(view, /showPoles=\{personIndex === team\.people\.length - 1\}/);
   assert.match(view, /findings\.map\(\(\{ area, finding \}, index\)/);
 });
 

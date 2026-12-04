@@ -267,13 +267,13 @@ export async function Langbericht(props: LangberichtProps) {
             <section className="lb-page" key={area.key} aria-labelledby={`lb-area-${area.key}`}>
               <p className="lb-kick">{r(`Kapitel 3 · Bereich ${index + 1} von ${narratives.length}`, `Chapter 3 · Area ${index + 1} of ${narratives.length}`)}</p>
               <h2 id={`lb-area-${area.key}`}>{meta?.team}</h2>
-              <p className="lb-lead">{meta?.title}</p>
               <div className="lb-scale">
                 <WorkstyleScale
                   profile={work}
                   areaKey={area.key}
                   locale={locale}
                   showName={false}
+                  markPole
                   labels={{ depends: r("↔ kommt auf die Situation an", "↔ depends on the situation"), middle: r("in der Mitte", "in the middle"), notEnough: r("noch zu wenige Antworten", "not enough answers yet") }}
                 />
               </div>
@@ -293,7 +293,15 @@ export async function Langbericht(props: LangberichtProps) {
                     {narrative.situations.length > 0 ? (
                       <details className="lb-more">
                         <summary>{r("Die Situationen dahinter", "The situations behind it")}</summary>
-                        <p>{narrative.situations.map((situation) => `${situation.label}: ${situation.items.join("; ")}`).join(" · ")}</p>
+                        {/* Paket 5 (04.12.2026): je Gruppe eine kurze Liste statt einer Kette mit Punkten und Strichpunkten. */}
+                        {narrative.situations.map((situation) => (
+                          <div key={situation.band} className="lb-sit">
+                            <b>{situation.label}:</b>
+                            <ul>
+                              {situation.items.map((item) => <li key={item}>{item ? item[0].toLocaleUpperCase("de") + item.slice(1) : item}</li>)}
+                            </ul>
+                          </div>
+                        ))}
                       </details>
                     ) : null}
                   </div>

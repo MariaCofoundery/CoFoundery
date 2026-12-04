@@ -584,10 +584,19 @@ export function situationDots(profile: ProductProfile, area: AreaKey, locale: Ap
  * Skalenantworten der Fassung 5 mit ihrem Bezug: "Unruhe: eher viel", "Einfluss der Erfahrung: teilweise" - nackt ("sehr viel")
  * war unklar, was gemeint ist. Zweierwahlen tragen ihre Seite schon im Text.
  */
+const SCALE_EN_AMB: Record<string, string> = { "None at all": "no unease at all", "A little": "a little unease", Some: "some unease", "Quite a lot": "quite a lot of unease", "A lot": "a lot of unease" };
+const SCALE_EN_EXP: Record<string, string> = { "Not at all": "experience doesn't count", "A little": "experience counts a little", Somewhat: "experience counts somewhat", "Quite strongly": "experience counts quite strongly", "Very strongly": "experience counts very strongly" };
 function scaleAnswer(profile: ProductProfile, area: AreaKey, label: string, locale: AppLocale) {
   if (!label || workstyleGeneration(profile) !== "v5") return label;
-  if (area === "AMB") return locale === "en" ? `Unease: ${label.toLowerCase()}` : `Unruhe: ${label}`;
-  if (area === "EXP") return locale === "en" ? `Influence of experience: ${label.toLowerCase()}` : `Einfluss der Erfahrung: ${label}`;
+  // Paket 5 (04.12.2026): als kurze Aussage statt „Unruhe: überhaupt keine“; „teils/teils“ heisst im Bericht „etwas“.
+  if (area === "AMB") {
+    if (locale === "en") return SCALE_EN_AMB[label] ?? `unease: ${label.toLowerCase()}`;
+    return `${label === "teils/teils" ? "etwas" : label} Unruhe`;
+  }
+  if (area === "EXP") {
+    if (locale === "en") return SCALE_EN_EXP[label] ?? `experience: ${label.toLowerCase()}`;
+    return `Erfahrung zählt ${label}`;
+  }
   return label;
 }
 
@@ -756,12 +765,18 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
       : i.response_format === "comparative"
         ? (locale === "en" ? PREFERENCES_EN : PREFERENCES)[i.item_key]?.context ?? (locale === "en" ? SITUATIONS_EN : SITUATIONS)[i.item_key] ?? i.prompt
         : (locale === "en" ? SITUATIONS_EN : SITUATIONS)[i.item_key] ?? i.prompt,
+    // Je Antwort eine Gruppe (Paket 5, 04.12.2026): Wer dasselbe geantwortet hat, steht zusammen; verschiedene Antworten im
+    // selben Bereich („überhaupt keine“ und „eher wenig“) stehen nicht mehr in einer Zeile. Reihenfolge nach Bereich der Antwort.
     groups: [...new Set(bandsOf(i.item_key))]
       .sort((a, b) => BAND_ORDER.indexOf(a) - BAND_ORDER.indexOf(b))
-      .map((band) => ({
-        names: people.filter((p) => responseBand(p.profile, i.item_key) === band).map((p) => p.name),
-        answers: [...new Set(people.filter((p) => responseBand(p.profile, i.item_key) === band).map((p) => displayChoiceLabel(p.profile, i.item_key, locale)!))],
-      })),
+      .flatMap((band) => {
+        const inBand = people.filter((p) => responseBand(p.profile, i.item_key) === band);
+        const labels = [...new Set(inBand.map((p) => displayChoiceLabel(p.profile, i.item_key, locale)!))];
+        return labels.map((label) => ({
+          names: inBand.filter((p) => displayChoiceLabel(p.profile, i.item_key, locale) === label).map((p) => p.name),
+          answers: [label],
+        }));
+      }),
   }));
 
   if (shared.length < Math.min(3, items.length)) {

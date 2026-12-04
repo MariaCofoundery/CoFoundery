@@ -33,6 +33,8 @@ import "@/features/reporting/langbericht/langbericht.css";
  * Dieselbe Auswertung wie der Teambericht (`teamAreaFinding`, der Vorhaben-Vergleich der Beta, `ComponentMatrix`); diese Datei rechnet nichts neu.
  * Auf dem Bildschirm Blaetter, im Druck eine Seite je Blatt (A4) - "Als PDF speichern" ist der Druckdialog.
  */
+const capitalize = (text: string) => (text ? text[0].toLocaleUpperCase("de") + text.slice(1) : text);
+
 const STATE = {
   de: { similar: "Ähnlich", nuance: "Etwas verschieden", opposite: "Entgegengesetzt", insufficient: "Noch zu wenige Antworten" },
   en: { similar: "Similar", nuance: "A bit different", opposite: "Opposite", insufficient: "Not enough answers yet" },
@@ -359,7 +361,7 @@ export function TeamLangbericht({
             <h2 id={`lbt-area-${area.key}`}>{area.team}</h2>
             <p className="lb-kick" style={{ color: "var(--lb-mut)" }}>{states[finding.kind]}</p>
             <div className="lb-scale" role="group" aria-label={r("Die Linien aller Personen", "Everyone's lines")}>
-              {team.people.map((person) => (
+              {team.people.map((person, personIndex) => (
                 <div key={person.person_id} className="lbt-person">
                   <b className="lbt-name">{person.name}</b>
                   <WorkstyleScale
@@ -367,6 +369,7 @@ export function TeamLangbericht({
                     areaKey={area.key}
                     locale={locale}
                     showName={false}
+                    showPoles={personIndex === team.people.length - 1}
                     labels={{ depends: r("↔ kommt auf die Situation an", "↔ depends on the situation"), middle: r("in der Mitte", "in the middle"), notEnough: r("noch zu wenige Antworten", "not enough answers yet") }}
                   />
                 </div>
@@ -383,15 +386,18 @@ export function TeamLangbericht({
               {finding.situations.length > 0 ? (
                 <details className="lb-more">
                   <summary>{r("Die Situationen dahinter", "The situations behind it")}</summary>
+                  {/* Paket 5 (04.12.2026): Situation fett, darunter eine Zeile je Antwort - statt Namen, Doppelpunkten und Strichpunkten in einer Kette. */}
                   {finding.situations.map((situation) => (
-                    <span key={situation.item} style={{ display: "block", marginTop: 6 }}>
-                      {situation.label}
-                      {situation.groups.map((group) => (
-                        <span key={group.names.join()} style={{ display: "block", color: "var(--lb-mut)" }}>
-                          {group.names.join(", ")}: {group.answers.join("; ")}
-                        </span>
-                      ))}
-                    </span>
+                    <div key={situation.item} className="lb-sit">
+                      <b>{capitalize(situation.label)}</b>
+                      <ul>
+                        {situation.groups.map((group) => (
+                          <li key={group.names.join()}>
+                            {list(group.names)}: {group.answers.join(", ")}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ))}
                 </details>
               ) : null}
