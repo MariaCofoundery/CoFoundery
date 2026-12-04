@@ -74,7 +74,26 @@ export default async function ProgramTeamPage({ params }: { params: Promise<{ pr
             <section aria-labelledby="program-people" className="min-w-0 rounded-3xl border border-[#e4e2f0] bg-white p-5 sm:p-6">
               <h2 id="program-people" className="text-xl font-semibold text-[#0b1f3a]">{t("overview.perPerson")}</h2>
               <p className="mt-1 text-sm text-slate-500">{t("overview.perPersonText")}</p>
-              <div className="mt-4 overflow-x-auto">
+              {/* Handy (Durchsicht 04.12.2026): je Person eine Karte statt einer Tabelle, die breiter ist als der Bildschirm. */}
+              <ul className="mt-4 grid gap-3 sm:hidden" data-people-cards>
+                {checklist.members.map((m, index) => (
+                  <li key={m.personId ?? `p${index}`} className="rounded-2xl border border-slate-200 p-4">
+                    <p className="text-sm font-semibold">
+                      {m.personId ? <Link href={`/advisor/teams/${programId}/person/${m.personId}`} className="text-violet-800 underline-offset-4 hover:underline">{m.name || "—"}</Link> : "—"}
+                    </p>
+                    <ul className="mt-2 grid gap-1.5 text-sm">
+                      <li className="flex items-baseline justify-between gap-3"><span className="text-slate-800">{t("overview.consent")}</span><span className="shrink-0 font-semibold text-[#0b5f57]">✓ {t("overview.done")}</span></li>
+                      {steps.map((step) => (
+                        <li key={step} className="flex items-baseline justify-between gap-3">
+                          <span className="text-slate-800">{stepLabel(step)}</span>
+                          <span className={`shrink-0 ${m.steps[step] ? "font-semibold text-[#0b5f57]" : "text-[#8a4300]"}`}>{m.steps[step] ? `✓ ${t("overview.done")}` : `○ ${t("overview.open")}`}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[420px] border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-slate-200">

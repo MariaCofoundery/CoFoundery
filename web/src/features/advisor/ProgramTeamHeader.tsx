@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
 import type { ProgramMeta } from "@/features/advisor/programTeamsData";
 
+import { ScrollingTabNav } from "@/features/advisor/ScrollingTabNav";
 import { programTeamHref, type ProgramTeamTab } from "@/features/advisor/programTeamNav";
 
 export { programTeamHref, type ProgramTeamTab };
@@ -36,32 +37,32 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
     <>
       <Link href="/advisor/teams" className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">{t("back")}</Link>
       <AdvisorPageHeader eyebrow={meta.orgName} title={meta.teamName ?? "—"} pinTitle={`${meta.teamName ?? "—"} › ${t(`tabs.${active}`)}`} text={t("header.meta", { names: names.filter(Boolean).join(", ") || "—", date })}>
-        <nav aria-label={meta.teamName ?? t("nav")} className="flex flex-wrap gap-2" data-team-workspace-nav>
+        <ScrollingTabNav label={meta.teamName ?? t("nav")}>
           {keys.map((key) => (
             <Link
               key={key}
               href={programTeamHref(meta.programId, key)}
               aria-current={key === active ? "page" : undefined}
-              className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium ${key === active ? "bg-white text-slate-900" : "bg-white/15 text-white hover:bg-white/25"}`}
+              className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium ${key === active ? "bg-white text-slate-900" : "bg-white/15 text-white hover:bg-white/25"}`}
             >
               {t(`tabs.${key}`)}
             </Link>
           ))}
-        </nav>
+        </ScrollingTabNav>
       </AdvisorPageHeader>
       {sub ? (
-        <nav aria-label={sub.label} className="mt-4 flex flex-wrap gap-2" data-team-workspace-subnav>
+        <ScrollingTabNav label={sub.label} subnav>
           {sub.items.map((item) => (
             <Link
               key={item.key}
               href={item.href}
               aria-current={item.key === sub.active ? "page" : undefined}
-              className={`inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm font-medium ${item.key === sub.active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
+              className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-sm font-medium ${item.key === sub.active ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
             >
               {item.label}
             </Link>
           ))}
-        </nav>
+        </ScrollingTabNav>
       ) : null}
     </>
   );

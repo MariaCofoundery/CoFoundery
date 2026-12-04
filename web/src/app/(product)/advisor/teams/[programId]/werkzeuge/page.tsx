@@ -94,7 +94,9 @@ export default async function ProgramToolsPage({ params }: { params: Promise<{ p
                     ))
                   )}
                 </>
-              ) : null}
+              ) : (
+                <p className="mt-3 text-sm text-slate-500">{t("tools.financingNone")}</p>
+              )}
             </section>
           ) : null}
 
@@ -119,7 +121,9 @@ export default async function ProgramToolsPage({ params }: { params: Promise<{ p
                     </div>
                   ))}
                 </>
-              ) : null}
+              ) : (
+                <p className="mt-3 text-sm text-slate-500">{t("tools.checkinNone")}</p>
+              )}
             </section>
           ) : null}
 

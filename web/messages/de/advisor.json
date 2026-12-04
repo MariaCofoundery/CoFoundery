@@ -1254,7 +1254,7 @@
     "dashOutcomesTeams": "{count, plural, one {# Team} other {# Teams}}",
     "dashOutcomesOf": "{done} von {total}",
     "outcomesCountedNote": "Eure bestätigten Ergebnisse fließen ohne Teamnamen in Zählungen je Batch ein, die nur die Organisation sieht, zum Beispiel „3 von 5 Teams haben einen Pilotkunden“.",
-    "orgDataTitle": "Stammdaten des Teams (nur für euch)",
+    "orgDataTitle": "Stammdaten des Teams",
     "orgDataText": "Die Liste, die ihr ohnehin über eure Startups führt: Name, Rechtsform, Adresse, Ansprechperson, Kontakt, Aufnahmedatum, interne Nummer und eine Notiz.",
     "orgDataTeamSees": "Das Team sieht diese Angaben in seinem Programm, kann sie aber nicht ändern. Schreibe deshalb nichts hinein, was das Team nicht lesen soll. Mit dem Ende des Programms werden sie gelöscht.",
     "orgDataCompany": "Unternehmens- oder Fantasiename",
