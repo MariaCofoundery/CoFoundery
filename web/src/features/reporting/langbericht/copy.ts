@@ -178,6 +178,8 @@ export type EcLbCopy = {
   steady: { template: string; singular: string; plural: string };
   /** Team: "**{names}** {verb}, {so}." */
   wayLine: string;
+  /** Stimmung im Team ohne den Ruhe-Halbsatz, wenn „Ruhe reinbringen“ schon bei den Stärken steht (Maria, 04.12.2026). */
+  unsShort: { caught: string; calm: string };
   /** Team: "Ben spricht oft offen an, so staut sich wenig auf …" - Verb im Singular/Plural und der Satz mit "so". */
   wayOften: Record<EcWay, [singular: string, plural: string]>;
   waySo: Record<EcWay, string>;
@@ -229,6 +231,7 @@ export const EC_LB: Record<"de" | "en", EcLbCopy> = {
     },
     steady: { template: "**Ruhe reinbringen** {verb} {names}.", singular: "kann", plural: "können" },
     wayLine: "**{names}** {verb}, {so}.",
+    unsShort: { caught: "überträgt sich das schnell auf dich.", calm: "bleibst du selbst eher gelassen." },
     wayOften: {
       verstehen: ["will oft erst verstehen", "wollen oft erst verstehen"],
       ansprechen: ["spricht oft offen an", "sprechen oft offen an"],
@@ -339,6 +342,7 @@ export const EC_LB: Record<"de" | "en", EcLbCopy> = {
     },
     steady: { template: "**{names}** {verb} calm into a restless team.", singular: "can bring", plural: "can bring" },
     wayLine: "**{names}** {verb}, {so}.",
+    unsShort: { caught: "it quickly rubs off on you.", calm: "you stay fairly calm yourself." },
     wayOften: {
       verstehen: ["often wants to understand first", "often want to understand first"],
       ansprechen: ["often speaks openly", "often speak openly"],

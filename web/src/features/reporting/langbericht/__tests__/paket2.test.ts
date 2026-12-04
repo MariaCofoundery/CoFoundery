@@ -142,3 +142,12 @@ test("Einbau: Teambericht - nur fürs Team, nie für die Begleitung, Namen wie i
   const chapter = code("src/features/reporting/langbericht/EcLongChapter.tsx") + code("src/features/reporting/langbericht/ecLong.ts");
   assert.doesNotMatch(chapter, /"VER"|"BEL"|strain|ec_strain/);
 });
+
+test("Ruhe reinbringen nur einmal: steht es bei den Stärken, fällt der Halbsatz bei der Stimmung im Team weg", () => {
+  const src = code("src/features/reporting/langbericht/EcLongChapter.tsx");
+  assert.match(src, /hasSteady = strengths\.some\(\(s\) => s\.kind === "self" && s\.key === "steady"\)/);
+  assert.match(src, /row\.area === "UNS" && hasSteady && row\.key\.endsWith\("_steady"\)/);
+  for (const locale of ["de", "en"] as const) {
+    assert.doesNotMatch(EC_LB[locale].unsShort.caught + EC_LB[locale].unsShort.calm, /Ruhe|calm into/);
+  }
+});

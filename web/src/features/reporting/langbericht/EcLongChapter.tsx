@@ -95,6 +95,7 @@ export async function IchEcChapter({ locale, id, kick, state, answers, noLinks }
   const m = buildEcReport(answers, null);
   const names = Object.fromEntries(EC_FAMILIES.map((f) => [f, t(`families.${f}.name`)])) as Record<EcFamily, string>;
   const strengths = ecStrengths(answers);
+  const hasSteady = strengths.some((s) => s.kind === "self" && s.key === "steady");
   const rows = ecLongGlance(answers);
   return (
     <section className="lb-page lb-i" id={id} data-lb-ec="done">
@@ -114,7 +115,11 @@ export async function IchEcChapter({ locale, id, kick, state, answers, noLinks }
           <ul className="lb-glance">
             {rows.map((row) => {
               const { lead, text } = ecGlanceSentence(t, row);
-              return <li key={row.area} data-area={row.area}><b>{lead}</b> {text}</li>;
+              // Steht „Ruhe reinbringen“ schon oben bei den Staerken, nicht noch einmal (04.12.2026).
+              const short = row.area === "UNS" && hasSteady && row.key.endsWith("_steady")
+                ? copy.unsShort[row.key.startsWith("caught") ? "caught" : "calm"]
+                : null;
+              return <li key={row.area} data-area={row.area}><b>{lead}</b> {short ?? text}</li>;
             })}
           </ul>
           <div className="ec-report lb-ec-embed" data-lb-ec-arc>
