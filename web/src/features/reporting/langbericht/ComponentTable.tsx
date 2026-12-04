@@ -2,25 +2,16 @@ import Link from "next/link";
 import type { AppLocale } from "@/i18n/config";
 import { AI_LEVEL, STARTUP_TYPES, areasForTypes, startupTypesFromParam, toggleStartupType } from "@/features/capability/areaAssessments";
 import type { CapabilityArea } from "@/features/capability/capabilityTypes";
-import { COMPONENT_LABELS, componentRows, type CapabilityPerson } from "@/features/reporting/workstyle/componentsModel";
+import { componentRows, type CapabilityPerson } from "@/features/reporting/workstyle/componentsModel";
+import { componentSituation, ownershipLines, sourcingKinds } from "@/features/reporting/langbericht/componentCopy";
 // Eigene Styles, damit die Tabelle auch ausserhalb des Langberichts (im Teambericht) richtig aussieht.
 import "@/features/reporting/langbericht/langbericht.css";
-import {
-  AI_CHIP,
-  SOURCING_CHIP,
-  STATE_EN,
-  STATE_ORDER,
-  WISH,
-  WISH_EN,
-  areaName,
-  experienceChip,
-  familyName,
-  waysFor,
-} from "@/features/reporting/workstyle/ComponentMatrix";
+import { AI_CHIP, SOURCING_CHIP, WISH, WISH_EN, areaName, experienceChip, familyName } from "@/features/reporting/workstyle/ComponentMatrix";
 
 /**
- * "Euer Team als Komponenten" im Team-Langbericht: eine Tabelle, nach Fähigkeitsfamilien gruppiert, je Bereich eine Zeile
- * (Einordnung, wer was angegeben hat, Lage in Worten). Aufklappen zeigt mögliche Wege. Dieselbe Auswertung wie `ComponentMatrix`
+ * "Wer was übernimmt (Komponenten)" im Team-Langbericht: eine Tabelle, nach Fähigkeitsfamilien gruppiert, je Bereich eine Zeile
+ * (Einordnung, wer was angegeben hat, Lage in einem Satz mit Namen). Paket 3 (04.12.2026): oben, wer was verantworten möchte, und
+ * die drei Arten von Bereichen mit ihren Wegen einmal statt in jeder Zeile; der Hintergrund (Faltin, KI-Einstufung) steht am Schluss. Dieselbe Auswertung wie `ComponentMatrix`
  * (`componentRows`), nur anders gezeigt: Erfahrung, Verantwortungswunsch und Einordnung bleiben getrennte Angaben, keine Note,
  * keine Ampel. „Nur Klärungsbedarf zeigen“ ist reines CSS (Kontrollkästchen), es wird nichts gespeichert.
  */
@@ -71,27 +62,43 @@ export function ComponentTable({
   const families = [...new Set(rows.map((r) => r.area.family_id))].map((id) => ({ id, rows: rows.filter((r) => r.area.family_id === id) }));
   const unknownCore = types.length ? all.filter((r) => coreIds.has(r.area.area_id) && !r.cells.some((c) => c.entry)).map((r) => areaName(r.area.area_id, locale)) : [];
 
+  const own = ownershipLines(rows, (id) => areaName(id, locale), locale);
+  const kinds = sourcingKinds(locale, audience);
+
   return (
     <div className="lbc">
       <p className="lb-lead">
         {text(
           locale,
           staff
-            ? "Ein Startup muss nicht alles selbst können. Viele Bausteine lassen sich als fertige, professionelle Leistung einbinden. Entscheidend ist, dass das Team die Teile kann, die man nicht zukaufen kann, und weiß, wo es Hilfe braucht."
-            : "Ein Startup muss nicht alles selbst können. Viele Bausteine lassen sich als fertige, professionelle Leistung einbinden. Entscheidend ist, dass ihr die Teile könnt, die man nicht zukaufen kann, und dass ihr wisst, wo ihr Hilfe braucht.",
+            ? "Ein Startup muss nicht alles selbst können. Manches gehört ins Team, vieles lässt sich zukaufen: als Dienstleistung, als Werkzeug oder als Software. Hier siehst du, wer im Team wo Erfahrung mitbringt, wer etwas verantworten möchte und wo noch etwas offen ist."
+            : "Ein Startup muss nicht alles selbst können. Manches gehört ins Team, vieles lässt sich zukaufen: als Dienstleistung, als Werkzeug oder als Software. Hier seht ihr, wer von euch wo Erfahrung mitbringt, wer etwas verantworten möchte und wo noch etwas offen ist.",
           staff
-            ? "A startup does not have to do everything itself. Many building blocks can be brought in as a ready-made, professional service. What matters is that the team can do the parts that cannot be bought in, and knows where it needs help."
-            : "A startup does not have to do everything itself. Many building blocks can be brought in as a ready-made, professional service. What matters is that you can do the parts that cannot be bought in, and that you know where you need help.",
+            ? "A startup does not have to do everything itself. Some things belong in the team, a lot can be sourced: as a service, a tool or software. Here you can see who in the team brings experience where, who wants to take responsibility for something and what is still open."
+            : "A startup does not have to do everything itself. Some things belong in the team, a lot can be sourced: as a service, a tool or software. Here you can see who of you brings experience where, who wants to take responsibility for something and what is still open.",
         )}
       </p>
-      <div className="lb-callout">
-        <b>{text(locale, "Der Gedanke dahinter", "The idea behind it")}</b>
-        {text(
-          locale,
-          "stammt von Günter Faltin („Kopf schlägt Kapital“): Gründen aus Komponenten, mit einem guten Konzept statt viel Kapital. Die Einordnung der einzelnen Bereiche (muss im Team sein, zukaufbar, kommt darauf an) ist unsere eigene, redaktionell und je Bereich, nicht je Person. Die Forschung belegt keine feste Besetzung für Gründungsteams, und Faltins Modell ist ein Gestaltungsprinzip, kein getestetes Erfolgsrezept.",
-          "goes back to Günter Faltin (“Kopf schlägt Kapital”): founding from components, with a good concept instead of a lot of capital. The classification of each area (has to be in the team, can be sourced, depends) is our own, editorial and per area, not per person. Research does not establish a fixed line-up for founding teams, and Faltin’s model is a design principle, not a tested recipe for success.",
-        )}
-      </div>
+
+      {rows.length > 0 ? (
+        <div className="lbc-own" data-lbc-own>
+          <h3>{text(locale, "Wer was verantworten möchte", "Who wants to take responsibility for what")}</h3>
+          {own.none ? (
+            <p className="lb-body">{own.none}</p>
+          ) : (
+            <ul className="lb-glance">
+              {own.people.map((person, index) => (
+                <li key={person.name}>
+                  <b>{person.name}</b>{" "}
+                  {index === 0
+                    ? text(locale, `möchte Verantwortung übernehmen für ${person.areas}.`, `wants to take responsibility for ${person.areas}.`)
+                    : text(locale, `für ${person.areas}.`, `for ${person.areas}.`)}
+                </li>
+              ))}
+              {own.shared.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+          )}
+        </div>
+      ) : null}
 
       {hours && hours.length > 0 ? (
         <div className="lbc-hours" role="group" aria-label={text(locale, "Zeit im Team", "Time in the team")}>
@@ -122,18 +129,41 @@ export function ComponentTable({
       ) : null}
       {types.length ? (
         <p className="lb-muted">
-          {text(locale, `Kernbereiche bei „${typeNames.join(" + ")}“ sind Vorschläge, in welchen Bereichen die Verantwortung im Team liegen sollte. ${staff ? "Das heißt nicht, dass das Team die Arbeit selbst machen muss." : "Das heißt nicht, dass ihr die Arbeit selbst machen müsst."} Auch die Einordnung (im Team, zukaufbar, kommt darauf an) passt sich an. Bei Mischformen gilt die strengere.`, `Core areas for “${typeNames.join(" + ")}” are suggestions of the areas where responsibility should sit in the team. That does not mean you have to do the work yourselves. The classification (in the team, can be sourced, depends) adapts too. For hybrids, the stricter one applies.`)}
+          {text(locale, `Bei „${typeNames.join(" + ")}“ sollte die Verantwortung für die Kernbereiche im Team liegen, die Arbeit selbst nicht unbedingt. Auch die Etiketten passen sich an; bei mehreren Arten gilt jeweils das strengere.`, `For “${typeNames.join(" + ")}”, responsibility for the core areas should sit in the team, not necessarily the work itself. The labels adapt too; for several types, the stricter one applies.`)}
           {unknownCore.length > 0
-            ? " " + text(locale, `Dazu hat bisher niemand etwas angegeben: ${unknownCore.join(", ")}. Das heißt nicht, dass etwas fehlt, es ist unbekannt.`, `Nobody has entered anything for these yet: ${unknownCore.join(", ")}. That does not mean anything is missing; it is unknown.`)
+            ? " " + text(locale, `Zu diesen Kernbereichen hat bisher niemand etwas angegeben: ${unknownCore.join(", ")}.`, `Nobody has entered anything yet for these core areas: ${unknownCore.join(", ")}.`)
             : ""}
         </p>
       ) : null}
 
-      <div className="lbc-legend">
-        <span><span className="lbc-k lbc-in">{text(locale, "muss im Team sein", "has to be in the team")}</span> {text(locale, "liegt im Kern", "core of the team")}</span>
-        <span><span className="lbc-k lbc-co">{text(locale, "lässt sich zukaufen", "can be sourced")}</span> {text(locale, "als Komponente einbinden", "bring in as a component")}</span>
-        <span><span className="lbc-k lbc-de">{text(locale, "kommt aufs Vorhaben an", "depends on the venture")}</span> {text(locale, "im Gespräch klären", "talk it through")}</span>
-        <span><span className="lbc-ai lbc-ai-support">{text(locale, "KI", "AI")}</span> {text(locale, "was Maschinen übernehmen können", "what machines can take on")}</span>
+      <div className="lb-callout lbc-kinds" data-lbc-kinds>
+        <b>{text(locale, "Drei Arten von Bereichen", "Three kinds of areas")}</b>
+        <dl>
+          {kinds.map((kind) => {
+            const chip = SOURCING_CHIP[kind.sourcing];
+            return (
+              <div key={kind.sourcing}>
+                <dt><span className={`lbc-k lbc-${chip.tone}`}>{locale === "en" ? chip.en : chip.de}</span></dt>
+                <dd>
+                  {kind.meaning}
+                  <span className="lbc-kinds-ways">{text(locale, "Mögliche Wege: ", "Possible ways: ")}{kind.ways.join(" · ")}</span>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+        <p className="lb-muted">
+          {staff
+            ? text(locale, "Auch was das Team zukauft, verantwortet jemand im Team: Auswahl und Qualität bleiben dort. Das KI-Etikett sagt, wie viel KI in einem Bereich übernehmen kann.", "Even what the team sources, someone in the team answers for: choice and quality stay there. The AI label says how much AI can take on in an area.")
+            : text(locale, "Auch was ihr zukauft, verantwortet jemand von euch: Auswahl und Qualität bleiben bei euch. Das KI-Etikett sagt, wie viel KI in einem Bereich übernehmen kann.", "Even what you source, one of you answers for: choice and quality stay with you. The AI label says how much AI can take on in an area.")}
+        </p>
+      </div>
+
+      <div className="lb-callout">
+        <b>{staff ? text(locale, "So liest du die Tabelle", "How to read the table") : text(locale, "So lest ihr die Tabelle", "How to read the table")}</b>
+        {staff
+          ? text(locale, "Die Punkte zeigen, wie viel Erfahrung jede:r nach eigener Angabe mitbringt, die Raute ◆, wer den Bereich verantworten möchte. Aufgeklappt siehst du die Angaben im Einzelnen. Wer was übernimmt, vereinbart das Team im Founder Setup.", "The dots show how much experience each person brings, by their own account; the ◆ marks who wants to take responsibility for the area. Open a row to see the details. Who takes on what, the team agrees in Founder Setup.")
+          : text(locale, "Die Punkte zeigen, wie viel Erfahrung jede:r nach eigener Angabe mitbringt, die Raute ◆, wer den Bereich verantworten möchte. Aufgeklappt seht ihr die Angaben im Einzelnen. Wer was übernimmt, vereinbart ihr im Founder Setup.", "The dots show how much experience each person brings, by their own account; the ◆ marks who wants to take responsibility for the area. Open a row to see the details. Who takes on what, you agree in Founder Setup.")}
       </div>
 
       {rows.length === 0 ? (
@@ -148,13 +178,12 @@ export function ComponentTable({
                 <div className="lbc-grp">{familyName(group.id, locale)}</div>
                 {group.rows.map((row) => {
                   const source = SOURCING_CHIP[row.sourcing as string] ?? null;
-                  const state = STATE_ORDER.find((entry) => row.states.includes(entry)) ?? null;
+                  const situation = componentSituation(row, locale, audience);
                   const ai = AI_LEVEL[row.area.area_id] ?? null;
                   const core = coreIds.has(row.area.area_id);
                   const talk = needsTalk(row);
                   const withEntry = row.cells.filter((c) => c.entry);
                   const without = row.cells.filter((c) => !c.entry).map((c) => c.name);
-                  const ways = waysFor(row.sourcing as string, locale, audience);
                   return (
                     <details key={row.area.area_id} className="lbc-row" data-gap={talk ? "1" : "0"} role="listitem">
                       <summary>
@@ -175,7 +204,7 @@ export function ComponentTable({
                           ))}
                         </span>
                         <span className="lbc-st">
-                          {state ? <span className={talk ? "lbc-state lbc-state-talk" : "lbc-state"}>{locale === "en" ? STATE_EN[state] : COMPONENT_LABELS[state]}</span> : null}
+                          <span className={talk ? "lbc-state lbc-state-talk" : "lbc-state"}>{situation}</span>
                           {ai ? <span className={`lbc-ai lbc-ai-${ai}`}>{locale === "en" ? AI_CHIP[ai].en : AI_CHIP[ai].de}</span> : null}
                         </span>
                         <svg className="lbc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -194,16 +223,7 @@ export function ComponentTable({
                             );
                           })}
                         </ul>
-                        {without.length > 0 ? <p className="lb-muted">{text(locale, "Keine Angabe:", "No entry:")} {without.join(", ")}</p> : null}
-                        <p className="lb-muted">{staff ? text(locale, "Mögliche Wege: Vorschläge zum Besprechen, keine Empfehlung für das Vorhaben.", "Possible ways: suggestions to discuss, not a recommendation for the venture.") : text(locale, "Mögliche Wege: Vorschläge zum Besprechen, keine Empfehlung für euer Vorhaben.", "Possible ways: suggestions to discuss, not a recommendation for your venture.")}</p>
-                        <div className="lbc-ways">
-                          {ways.map((way) => (
-                            <div key={way.title} className={way.first ? "lbc-first" : ""}>
-                              <b>{way.title}</b>
-                              {way.text}
-                            </div>
-                          ))}
-                        </div>
+                        {without.length > 0 ? <p className="lb-muted">{text(locale, "Ohne Angabe:", "No entry:")} {without.join(", ")}</p> : null}
                       </div>
                     </details>
                   );
@@ -214,22 +234,22 @@ export function ComponentTable({
         </>
       )}
 
-      <div className="lb-callout">
-        <b>{staff ? text(locale, "So liest du die Tabelle", "How to read the table") : text(locale, "So lest ihr die Tabelle", "How to read the table")}</b>
+      {empty > 0 ? (
+        <p className="lb-muted">
+          {empty === 1
+            ? text(locale, "Zu einem weiteren Bereich hat bisher niemand etwas angegeben.", "Nobody has entered anything yet for one other area.")
+            : text(locale, `Zu ${empty} weiteren Bereichen hat bisher niemand etwas angegeben.`, `Nobody has entered anything yet for ${empty} other areas.`)}
+        </p>
+      ) : null}
+
+      <div className="lb-callout" data-lbc-background>
+        <b>{text(locale, "Hintergrund", "Background")}</b>
         {text(
           locale,
-          `Die Punkte zeigen die eigene Erfahrung nach Selbstauskunft, das ◆ steht bei jedem, der den Bereich verantworten möchte. Erfahrung, Wunsch und Einordnung sind drei getrennte Angaben. Die Lage steht in Worten und entsteht nur aus den Angaben ${staff ? "des Teams" : "eures Teams"}, ohne Gesamtnote. Klappt eine Zeile auf, ${staff ? "siehst du" : "seht ihr"} mögliche Wege. Wer einen Bereich zukauft, verantwortet ihn trotzdem: Das Team bleibt für Qualität und Auswahl zuständig. Vereinbart wird im Founder Setup.`,
-          "The dots show experience as reported by each person; the ◆ marks everyone who wants to take responsibility. Experience, wish and classification are three separate pieces of information. The situation is stated in words and comes only from your team’s entries, without an overall grade. Open a row to see possible ways. Whoever buys in an area still answers for it: the team stays responsible for quality and choice. Agreements are made in Founder Setup.",
+          "Gründen aus Komponenten geht auf Günter Faltin zurück („Kopf schlägt Kapital“): ein gutes Konzept statt viel Kapital, fertige Bausteine statt alles selbst aufzubauen. Welcher Bereich wohin gehört, haben wir eingeordnet, je Bereich und nicht je Person. Auch wie viel KI übernehmen kann, haben wir selbst eingeschätzt (Fassung 2, Stand 30. November 2026, noch ohne Prüfung durch Fachleute). Ein Denkmodell, kein Rezept.",
+          "Founding from components goes back to Günter Faltin (“Kopf schlägt Kapital”): a good concept instead of a lot of capital, ready-made building blocks instead of building everything yourself. We sorted which area belongs where, per area and not per person. We also estimated ourselves how much AI can take on (version 2, 30 November 2026, not yet reviewed by experts). A way of thinking, not a recipe.",
         )}
       </div>
-      <p className="lb-muted">
-        {empty > 0 ? text(locale, `Zu ${empty} weiteren Bereichen hat niemand etwas angegeben, das heißt nicht, dass etwas fehlt. `, `Nobody has entered anything for ${empty} other areas; that does not mean anything is missing. `) : ""}
-        {text(
-          locale,
-          "Die KI-Einstufung je Bereich ist eine redaktionelle Einschätzung (Fassung 2, Stand 30. November 2026, noch nicht von Fachleuten geprüft), kein Messwert und kein Versprechen. Sie ist ein Anlass, über Automatisierung zu sprechen, und löst nie von selbst etwas aus.",
-          "The AI rating per area is an editorial assessment (version 2, 30 November 2026, not yet reviewed by experts), not a measurement or a promise. It is a prompt to talk about automation and never triggers anything by itself.",
-        )}
-      </p>
     </div>
   );
 }

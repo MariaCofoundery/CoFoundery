@@ -549,7 +549,7 @@ export async function Langbericht(props: LangberichtProps) {
           )}
         </p>
         <div className="lb-callout">
-          <b>{r("Euer Team als Komponenten", "Your team as components")}</b>
+          <b>{r("Wer was übernimmt", "Who takes on what")}</b>
           {r(
             "Im Teambericht gibt es eine Übersicht je Fähigkeitsbereich: was im Team liegen muss, was sich zukaufen lässt und welche Wege ihr besprechen könnt, zum Beispiel Mitarbeitende, Externe oder Schulungen. Dort siehst du auch, was dein Team jeweils übernehmen möchte.",
             "The team report has an overview per skill area: what has to stay in the team, what can be sourced and which ways you could discuss, such as employees, externals or training. There you also see what your team wants to take on.",

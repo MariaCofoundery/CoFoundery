@@ -94,8 +94,13 @@
 .lbc-types a { font: 500 13px/1 var(--font-inter, ui-sans-serif), sans-serif; padding: 0 14px; min-height: 38px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--lb-line); background: #fff; color: var(--lb-ink2); text-decoration: none; }
 .lbc-types a:hover { border-color: var(--c); }
 .lbc-types a.on { background: var(--c); border-color: var(--c); color: #fff; }
-.lbc-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12.5px; color: var(--lb-ink2); }
-.lbc-legend > span { display: inline-flex; align-items: center; gap: 8px; }
+/* Wer was uebernimmt (Paket 3, 04.12.2026): wer was verantworten moechte, die drei Arten von Bereichen */
+.lbc-own { display: grid; gap: 4px; }
+.lbc-kinds dl { margin: 8px 0 6px; display: grid; gap: 10px; }
+.lbc-kinds dl > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 14px; align-items: start; }
+.lbc-kinds dt { margin: 0; } .lbc-kinds dd { margin: 0; display: grid; gap: 2px; }
+.lbc-kinds-ways { color: var(--lb-mut); font-size: 13px; }
+@media (max-width: 560px) { .lbc-kinds dl > div { grid-template-columns: 1fr; } }
 .lbc-k { font: 600 11.5px/1 var(--font-inter, ui-sans-serif), sans-serif; padding: 5px 9px; border-radius: 999px; white-space: nowrap; display: inline-block; }
 .lbc-in { background: var(--lbc-in-t); color: var(--lbc-in); } .lbc-co { background: var(--lbc-co-t); color: var(--lbc-co); } .lbc-de { background: var(--lbc-de-t); color: var(--lbc-de); }
 .lbc-ai { font: 600 11.5px/1 var(--font-inter, ui-sans-serif), sans-serif; padding: 5px 9px; border-radius: 999px; white-space: nowrap; display: inline-block; }
@@ -126,7 +131,7 @@
 .lbc-own { color: #5b21b6; text-decoration: none; font-size: 11px; }
 .lbc-none { color: var(--lb-mut); }
 .lbc-st { display: grid; gap: 6px; justify-items: end; min-width: 0; }
-.lbc-state { font: 500 12.5px/1.4 var(--font-inter, ui-sans-serif), sans-serif; color: var(--lb-ink2); }
+.lbc-state { max-width: 34ch; font: 500 12.5px/1.4 var(--font-inter, ui-sans-serif), sans-serif; color: var(--lb-ink2); }
 .lbc-state-talk { font-weight: 600; color: var(--lb-ink); }
 .lbc-chev { width: 16px; height: 16px; stroke: var(--lb-mut); fill: none; stroke-width: 2; transition: transform .15s; }
 .lbc-row[open] .lbc-chev { transform: rotate(180deg); }

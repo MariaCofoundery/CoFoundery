@@ -129,7 +129,8 @@ export function TeamLangbericht({
     ["s1", r("Was in diesem Bericht steht", "What this report covers"), true],
     ["s2", r("Auf einen Blick", "At a glance"), true],
     ["s3", staff ? r("Arbeitsweise: sechs Bereiche, je eine Seite", "Work styles: six areas, one page each") : r("Eure Arbeitsweise: sechs Bereiche, je eine Seite", "Your work styles: six areas, one page each"), true],
-    ["s4", staff ? r("Das Team als Komponenten", "The team as components") : r("Euer Team als Komponenten", "Your team as components"), sees("components")],
+    // Paket 3 (04.12.2026): der Titel sagt, worum es geht; der Fachbegriff steht in der Ueberschrift in Klammern.
+    ["s4", r("Wer was übernimmt", "Who takes on what"), sees("components")],
     ["s4s", staff ? r("Stärken und Antrieb", "Strengths and drive") : r("Eure Stärken und euer Antrieb", "Your strengths and drive"), sees("strengths")],
     ["s4v", staff ? r("Werte", "Values") : r("Eure Werte", "Your values"), sees("values")],
     ["s4e", EC_LB[locale === "en" ? "en" : "de"].title, !staff && ecTeam !== undefined],
@@ -418,7 +419,7 @@ export function TeamLangbericht({
       {sees("components") ? (
       <section className="lb-page lb-e lbt-wide" id="s4">
         <p className="lb-kick">{kick("s4", true)}</p>
-        <h2>{title("s4")}</h2>
+        <h2>{title("s4")} <span className="lb-ec-sub">({r("Komponenten", "Components")})</span></h2>
         <ComponentTable audience={audience} hours={venture.status === "ready" ? venture.hours ?? venture.blocks.flatMap((b) => b.items).find((i) => i.itemId === "C01")?.answers ?? null : null} locale={locale} people={team.people} areas={team.taxonomy.areas} startupType={startupType} typeHref={typeHref} example={example} />
       </section>
       ) : null}
