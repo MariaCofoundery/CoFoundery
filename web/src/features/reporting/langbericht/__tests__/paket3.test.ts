@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { componentRows, type CapabilityPerson } from "@/features/reporting/workstyle/componentsModel";
 import type { CapabilityArea } from "@/features/capability/capabilityTypes";
-import { componentSituation, ownershipLines, sourcingKinds } from "@/features/reporting/langbericht/componentCopy";
+import { componentSituation, ownershipLines, someMissing, sourcingKinds } from "@/features/reporting/langbericht/componentCopy";
 
 /**
  * Paket 3 der ausfuehrlichen Berichte (04.12.2026): „Wer was übernimmt (Komponenten)“. Die Wege stehen einmal oben statt in
@@ -28,7 +28,10 @@ test("Lage je Zeile: abgenommene Sätze mit Namen, mit „das“", () => {
   assert.equal(componentSituation(team("depends", ["own", "own", "own"]), "de"), "Ben, Nora und Carla möchten das alle drei verantworten. Sprecht ab, wer was übernimmt.");
   assert.equal(componentSituation(team("internal_only", ["own", "contribute"]), "de"), "Nur Ben möchte das verantworten. Klärt, wer einspringt, wenn Ben mal ausfällt.");
   assert.equal(componentSituation(team("internal_only", ["contribute", "prefer_other"]), "de"), "Bisher möchte das niemand verantworten.");
-  assert.equal(componentSituation(team("internal_only", ["contribute", undefined]), "de"), "Bisher möchte das niemand verantworten, und nicht alle haben dazu etwas angegeben.");
+  // Seit 04.12.2026 steht „nicht alle haben … angegeben“ einmal unter der Tabelle, nicht in jeder Zeile.
+  assert.equal(componentSituation(team("internal_only", ["contribute", undefined]), "de"), "Bisher möchte das niemand verantworten.");
+  assert.equal(someMissing([team("internal_only", ["contribute", undefined])]), true);
+  assert.equal(someMissing([team("internal_only", ["contribute", "unclear"])]), false, "„noch offen“ ist eine Angabe");
   assert.equal(componentSituation(team("component", ["contribute", "prefer_external"]), "de"), "Bisher möchte das niemand verantworten. Nora würde den Bereich lieber extern vergeben.");
   assert.equal(componentSituation(team("depends", ["own", "grow_into"]), "de"), "Ben möchte das verantworten. Nora möchte hineinwachsen.");
 });
@@ -77,6 +80,7 @@ test("Einbau: Wege einmal oben, nicht mehr je Zeile; keine Absicherungen; Hinter
   assert.doesNotMatch(table, /redaktionelle Einschätzung|kein Messwert|ohne Gesamtnote|Erfolgsrezept|das heißt nicht, dass etwas fehlt|Das heißt nicht, dass etwas fehlt/);
   assert.doesNotMatch(table, /\d+\s*%|Score|Note\b|Ampel/);
   assert.match(table, /componentSituation\(row, locale, audience\)/);
+  assert.match(table, /Nicht alle haben zu jedem Bereich etwas angegeben\./);
   assert.ok(table.indexOf("data-lbc-own") < table.indexOf("data-lbc-kinds"), "erst wer was möchte, dann die drei Arten");
   assert.ok(table.indexOf("data-lbc-kinds") < table.indexOf('className="lbc-matrix"'), "die Wege stehen vor der Tabelle");
   assert.ok(table.indexOf('className="lbc-matrix"') < table.indexOf("data-lbc-background"), "der Hintergrund steht am Schluss");

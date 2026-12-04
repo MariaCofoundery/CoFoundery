@@ -3,7 +3,7 @@ import type { AppLocale } from "@/i18n/config";
 import { AI_LEVEL, STARTUP_TYPES, areasForTypes, startupTypesFromParam, toggleStartupType } from "@/features/capability/areaAssessments";
 import type { CapabilityArea } from "@/features/capability/capabilityTypes";
 import { componentRows, type CapabilityPerson } from "@/features/reporting/workstyle/componentsModel";
-import { componentSituation, ownershipLines, sourcingKinds } from "@/features/reporting/langbericht/componentCopy";
+import { componentSituation, ownershipLines, someMissing, sourcingKinds } from "@/features/reporting/langbericht/componentCopy";
 // Eigene Styles, damit die Tabelle auch ausserhalb des Langberichts (im Teambericht) richtig aussieht.
 import "@/features/reporting/langbericht/langbericht.css";
 import { AI_CHIP, SOURCING_CHIP, WISH, WISH_EN, areaName, experienceChip, familyName } from "@/features/reporting/workstyle/ComponentMatrix";
@@ -234,11 +234,14 @@ export function ComponentTable({
         </>
       )}
 
-      {empty > 0 ? (
+      {empty > 0 || (rows.length > 0 && someMissing(rows)) ? (
         <p className="lb-muted">
-          {empty === 1
-            ? text(locale, "Zu einem weiteren Bereich hat bisher niemand etwas angegeben.", "Nobody has entered anything yet for one other area.")
-            : text(locale, `Zu ${empty} weiteren Bereichen hat bisher niemand etwas angegeben.`, `Nobody has entered anything yet for ${empty} other areas.`)}
+          {rows.length > 0 && someMissing(rows) ? text(locale, "Nicht alle haben zu jedem Bereich etwas angegeben. ", "Not everyone has entered something for every area. ") : ""}
+          {empty === 0
+            ? ""
+            : empty === 1
+              ? text(locale, "Zu einem weiteren Bereich hat bisher niemand etwas angegeben.", "Nobody has entered anything yet for one other area.")
+              : text(locale, `Zu ${empty} weiteren Bereichen hat bisher niemand etwas angegeben.`, `Nobody has entered anything yet for ${empty} other areas.`)}
         </p>
       ) : null}
 

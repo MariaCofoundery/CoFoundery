@@ -21,8 +21,6 @@ export function componentSituation(row: Row, locale: AppLocale | string, audienc
   const l = loc(locale);
   const staff = audience === "staff";
   const owners = row.owners.map((c) => c.name);
-  // Fehlt bei jemandem die Angabe oder der Wunsch ganz: „nicht alle haben dazu etwas angegeben“. „Noch offen“ ist eine Angabe.
-  const missing = row.cells.some((c) => !c.entry || !c.entry.ownership_wish);
   const sentences: string[] = [];
   if (owners.length > 1) {
     sentences.push(
@@ -42,15 +40,8 @@ export function componentSituation(row: Row, locale: AppLocale | string, audienc
           : `${name} wants to take responsibility for this.`,
     );
   } else {
-    sentences.push(
-      missing
-        ? l === "de"
-          ? "Bisher möchte das niemand verantworten, und nicht alle haben dazu etwas angegeben."
-          : "Nobody wants to take responsibility for this yet, and not everyone has entered something for it."
-        : l === "de"
-          ? "Bisher möchte das niemand verantworten."
-          : "Nobody wants to take responsibility for this yet.",
-    );
+    // Dass nicht alle etwas angegeben haben, steht einmal unter der Tabelle (`someMissing`), nicht in jeder Zeile (Maria, 04.12.2026).
+    sentences.push(l === "de" ? "Bisher möchte das niemand verantworten." : "Nobody wants to take responsibility for this yet.");
   }
   const grow = row.cells.filter((c) => c.entry?.ownership_wish === "grow_into").map((c) => c.name);
   if (grow.length) sentences.push(l === "de" ? `${listOf(l, grow)} ${grow.length === 1 ? "möchte" : "möchten"} hineinwachsen.` : `${listOf(l, grow)} ${grow.length === 1 ? "wants" : "want"} to grow into it.`);
@@ -110,4 +101,9 @@ export function sourcingKinds(locale: AppLocale | string, audience: Audience = "
     { sourcing: "component", meaning: "Kann als Dienstleistung, Werkzeug oder Software dazukommen.", ways: ["Freelancer, Agentur, Kanzlei oder Software", "später ins Team holen, wenn der Bereich wächst oder teuer wird", "mit Software und KI vorbereiten"] },
     { sourcing: "depends", meaning: staff ? "Hängt davon ab, was das Team baut." : "Hängt davon ab, was ihr baut.", ways: ["gemeinsam klären", "einzelne Aufgaben abgeben und die Richtung behalten", "lernen, wenn jemand den Bereich übernehmen will"] },
   ];
+}
+
+/** Fehlt in mindestens einer Zeile bei jemandem die Angabe oder der Wunsch ganz? Dann steht einmal unter der Tabelle ein Hinweis. */
+export function someMissing(rows: Row[]): boolean {
+  return rows.some((row) => row.cells.some((c) => !c.entry || !c.entry.ownership_wish));
 }
