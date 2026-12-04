@@ -11,6 +11,7 @@ import { loadBetaClarifyItems } from "@/features/modules/ventureBeta/clarify";
 import { BETA_BLOCKS } from "@/features/modules/ventureBeta/registry";
 import type { AppLocale } from "@/i18n/config";
 import { getProductTeam } from "@/features/reporting/workstyle/data";
+import { getEcTeam } from "@/features/reporting/emotional/teamData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -78,6 +79,9 @@ export default async function TeamLangberichtPage({
       })
     : null;
 
+  // Emotionale Kompetenzen (Paket 2): nur ueber get_ec_team (gegenseitig je Bereich); null = noch nichts zu sehen.
+  const ecTeam = await getEcTeam(client, teamId).catch(() => null);
+
   const latest = current.people.map((person) => person.workstyle.completed_at).sort().at(-1) ?? null;
   const asOf = latest
     ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(latest))
@@ -99,6 +103,7 @@ export default async function TeamLangberichtPage({
         strengthsHref={`${base}/staerken`}
         values={values}
         valuesHref={`${base}/werte`}
+        ecTeam={ecTeam}
       />
     </main>
   );

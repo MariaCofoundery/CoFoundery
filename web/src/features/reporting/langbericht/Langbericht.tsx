@@ -9,7 +9,9 @@ import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
 import { AI_LEVEL, type AiLevel } from "@/features/capability/areaAssessments";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import type { CapabilityMap } from "@/features/reporting/capabilityMapModel";
-import { ICH_GLANCE, REFLECTION } from "@/features/reporting/langbericht/copy";
+import { EC_LB, ICH_GLANCE, REFLECTION } from "@/features/reporting/langbericht/copy";
+import { IchEcBox, IchEcChapter } from "@/features/reporting/langbericht/EcLongChapter";
+import type { EcStoredAnswer } from "@/features/instruments/emotional/answers";
 import { VentureSnapshot as VentureSnapshotView } from "@/features/reporting/VentureSnapshot";
 import type { VentureSnapshot } from "@/features/reporting/ventureSnapshotData";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
@@ -48,6 +50,8 @@ export type LangberichtProps = {
   teamHref?: string | null;
   ventureBeta?: { state: "draft" | "submitted"; blocks: { key: string; title: string; lines: string[] }[] } | null;
   backHref: string;
+  /** Emotionale Kompetenzen (Paket 2, 04.12.2026): nur die eigenen Antworten; fehlt im Beispielbericht (dann kein Kapitel). */
+  emotional?: { state: "done" | "started" | "open"; answers: EcStoredAnswer[] | null };
 };
 
 /** Ein Datum aus den Vorhaben-Antworten ("ab Datum"): JJJJ-MM-TT. Bewusst lokal, damit der Bericht den alten Pilotfragebogen nicht einbindet. */
@@ -101,18 +105,25 @@ export async function Langbericht(props: LangberichtProps) {
   const WORDS_DE = ["keinen", "einen", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"];
   const countDe = (n: number, one: string, many: string) => (n === 1 ? one : `${WORDS_DE[n] ?? n}${many ? ` ${many}` : ""}`);
 
-  const chapters: [string, string, string][] = [
-    ["1", "s1", r("Was in diesem Bericht steht", "What this report covers")],
-    ["2", "s2", r("Auf einen Blick", "At a glance")],
-    ["3", "s3", r("Wie du arbeitest: sechs Bereiche, je eine Seite", "How you work: six areas, one page each")],
-    ["4", "s4", r("Was du mitbringst: Hard Skills und Soft Skills", "What you bring: hard skills and soft skills")],
-    ["5", "s5", r("Deine Stärken", "Your strengths")],
-    ["6", "s6", r("Werte und Antrieb", "Values and drive")],
-    ["7", "s7", r("So willst du gründen", "How you want to found")],
-    ["8", "s8", r("KI im Startup", "AI in a startup")],
-    ["9", "s9", r("Für dein Team", "For your team")],
-    ["10", "s10", r("Nächste Schritte", "Next steps")],
+  // Kapitelnummern zaehlen mit: "Im Miteinander" (Emotionale Kompetenzen) steht nach Kapitel 6, wenn es vorkommt (Paket 2).
+  const chapterList: [string, string][] = [
+    ["s1", r("Was in diesem Bericht steht", "What this report covers")],
+    ["s2", r("Auf einen Blick", "At a glance")],
+    ["s3", r("Wie du arbeitest: sechs Bereiche, je eine Seite", "How you work: six areas, one page each")],
+    ["s4", r("Was du mitbringst: Hard Skills und Soft Skills", "What you bring: hard skills and soft skills")],
+    ["s5", r("Deine Stärken", "Your strengths")],
+    ["s6", r("Werte und Antrieb", "Values and drive")],
+    ...(props.emotional ? ([["s6e", EC_LB[locale === "en" ? "en" : "de"].title]] as [string, string][]) : []),
+    ["s7", r("So willst du gründen", "How you want to found")],
+    ["s8", r("KI im Startup", "AI in a startup")],
+    ["s9", r("Für dein Team", "For your team")],
+    ["s10", r("Nächste Schritte", "Next steps")],
   ];
+  const chapters: [string, string, string][] = chapterList.map(([id, title], index) => [String(index + 1), id, title]);
+  const kick = (id: string) => {
+    const n = chapterList.findIndex(([chapterId]) => chapterId === id) + 1;
+    return r(`Kapitel ${n}`, `Chapter ${n}`);
+  };
 
   return (
     <div className="lb-shell">
@@ -150,7 +161,7 @@ export async function Langbericht(props: LangberichtProps) {
 
       {/* 1 SO LIEST DU DIESEN BERICHT */}
       <section className="lb-page" id="s1">
-        <p className="lb-kick">{r("Kapitel 1", "Chapter 1")}</p>
+        <p className="lb-kick">{kick("s1")}</p>
         <h2>{r("Was in diesem Bericht steht", "What this report covers")}</h2>
         <p className="lb-lead">
           {r(
@@ -186,7 +197,7 @@ export async function Langbericht(props: LangberichtProps) {
 
       {/* 2 AUF EINEN BLICK */}
       <section className="lb-page" id="s2">
-        <p className="lb-kick">{r("Kapitel 2", "Chapter 2")}</p>
+        <p className="lb-kick">{kick("s2")}</p>
         <h2>{r("Auf einen Blick", "At a glance")}</h2>
         <div className="lb-callout lb-glance-box" data-lb-glance>
           <b>{r("Arbeitsweise", "Way of working")}</b>
@@ -202,6 +213,7 @@ export async function Langbericht(props: LangberichtProps) {
             r("Noch kein aktuelles Arbeitsprofil.", "No current work profile yet.")
           )}
         </div>
+        {props.emotional?.state === "done" ? <IchEcBox locale={locale} answers={props.emotional.answers} /> : null}
         <div className="lb-two">
           <div className="lb-callout">
             <b>{r("Fähigkeiten", "Skills")}</b>
@@ -300,7 +312,7 @@ export async function Langbericht(props: LangberichtProps) {
         })
       ) : (
         <section className="lb-page">
-          <p className="lb-kick">{r("Kapitel 3", "Chapter 3")}</p>
+          <p className="lb-kick">{kick("s3")}</p>
           <h2>{r("Wie du arbeitest", "How you work")}</h2>
           <p className="lb-lead">{r("Dazu fehlt noch ein aktuelles Arbeitsprofil. Es entsteht aus 29 kurzen Situationen.", "A current work profile is still missing. It comes from 29 short situations.")}</p>
         </section>
@@ -308,7 +320,7 @@ export async function Langbericht(props: LangberichtProps) {
 
       {/* 4 FAEHIGKEITEN */}
       <section className="lb-page lb-e" id="s4">
-        <p className="lb-kick">{r("Kapitel 4", "Chapter 4")}</p>
+        <p className="lb-kick">{kick("s4")}</p>
         <h2>{r("Was du mitbringst: Hard Skills und Soft Skills", "What you bring: hard skills and soft skills")}</h2>
         <p className="lb-lead">{tf("bring.intro")}</p>
         {rows.length ? (
@@ -342,7 +354,7 @@ export async function Langbericht(props: LangberichtProps) {
 
       {/* 5 STAERKEN */}
       <section className="lb-page lb-a" id="s5">
-        <p className="lb-kick">{r("Kapitel 5", "Chapter 5")}</p>
+        <p className="lb-kick">{kick("s5")}</p>
         <h2>{r("Deine Stärken", "Your strengths")}</h2>
         <p className="lb-lead">{tCap("strengths.text")}</p>
         {strengths.length ? (
@@ -365,7 +377,7 @@ export async function Langbericht(props: LangberichtProps) {
 
       {/* 6 WERTE UND ANTRIEB */}
       <section className="lb-page lb-i" id="s6">
-        <p className="lb-kick">{r("Kapitel 6", "Chapter 6")}</p>
+        <p className="lb-kick">{kick("s6")}</p>
         <h2>{r("Werte und Antrieb", "Values and drive")}</h2>
         <div className="lb-two">
           <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
@@ -420,9 +432,14 @@ export async function Langbericht(props: LangberichtProps) {
         </div>
       </section>
 
+      {/* IM MITEINANDER (Emotionale Kompetenzen, Paket 2) */}
+      {props.emotional ? (
+        <IchEcChapter locale={locale} id="s6e" kick={kick("s6e")} state={props.emotional.state} answers={props.emotional.answers} noLinks={Boolean(props.example)} />
+      ) : null}
+
       {/* 7 VORHABEN */}
       <section className="lb-page lb-r" id="s7">
-        <p className="lb-kick">{r("Kapitel 7", "Chapter 7")}</p>
+        <p className="lb-kick">{kick("s7")}</p>
         <h2>{r("So willst du gründen", "How you want to found")}</h2>
         {props.ventureBeta && props.ventureBeta.blocks.length > 0 ? (
           <>
@@ -485,7 +502,7 @@ export async function Langbericht(props: LangberichtProps) {
 
       {/* 8 KI IM STARTUP */}
       <section className="lb-page lb-f" id="s8">
-        <p className="lb-kick">{r("Kapitel 8", "Chapter 8")}</p>
+        <p className="lb-kick">{kick("s8")}</p>
         <h2>{r("KI im Startup", "AI in a startup")}</h2>
         <p className="lb-lead">
           {r(
@@ -523,7 +540,7 @@ export async function Langbericht(props: LangberichtProps) {
 
       {/* 9 FUER DEIN TEAM */}
       <section className="lb-page lb-s" id="s9">
-        <p className="lb-kick">{r("Kapitel 9", "Chapter 9")}</p>
+        <p className="lb-kick">{kick("s9")}</p>
         <h2>{r("Für dein Team", "For your team")}</h2>
         <p className="lb-lead">
           {r(
@@ -542,7 +559,7 @@ export async function Langbericht(props: LangberichtProps) {
 
       {/* 10 NAECHSTE SCHRITTE */}
       <section className="lb-page" id="s10">
-        <p className="lb-kick">{r("Kapitel 10", "Chapter 10")}</p>
+        <p className="lb-kick">{kick("s10")}</p>
         <h2>{r("Nächste Schritte", "Next steps")}</h2>
         <ul className="lb-list">
           <li>

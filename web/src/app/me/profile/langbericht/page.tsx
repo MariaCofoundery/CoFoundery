@@ -8,6 +8,7 @@ import { getVentureSnapshot, type VentureSnapshot } from "@/features/reporting/v
 import { getOwnValues } from "@/features/values/valuesData";
 import { loadBetaPageState } from "@/features/modules/ventureBeta/data";
 import { betaCardBlocks } from "@/features/modules/ventureBeta/cardBlocks";
+import { getMyEmotionalCompetence } from "@/features/instruments/emotional/data";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +55,12 @@ export default async function LangberichtPage() {
   // Wer schon in einem Team ist, bekommt in den naechsten Schritten den Teamvergleich statt der Einladung.
   const { data: myTeams } = await supabase.from("founder_team_members").select("team_id").eq("user_id", user.id).limit(2);
   const teamHref = !myTeams?.length ? null : myTeams.length === 1 ? `/teams/${encodeURIComponent(myTeams[0].team_id)}/workstyle` : "/teams";
+  // Emotionale Kompetenzen (Paket 2): nur der eigene abgeschlossene Durchgang; ein Ladefehler laesst das Kapitel leer statt den Bericht zu brechen.
+  const ecState = await getMyEmotionalCompetence().catch(() => null);
+  const emotional = {
+    state: ecState?.submitted ? ("done" as const) : ecState?.current ? ("started" as const) : ("open" as const),
+    answers: ecState?.submitted?.answers ?? null,
+  };
   const asOf = freshness ? t("head.asOf", { date: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(freshness)) }) : null;
 
   return (
@@ -72,6 +79,7 @@ export default async function LangberichtPage() {
         ventureName={venture?.name ?? null}
         ventureBeta={ventureBeta}
         teamHref={teamHref}
+        emotional={emotional}
         ventureAnswersHref={venture ? `/founder-alignment/vorhaben/${ventureBeta ? "beta" : "antworten"}?venture=${encodeURIComponent(venture.id)}` : null}
         backHref="/me/profile"
       />

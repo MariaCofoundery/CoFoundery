@@ -25,7 +25,8 @@ test("B3: der Team-Langbericht hat ein Werte-Kapitel - nur Geteiltes, Fragen nac
   const numbers = [...report.matchAll(/r\(["`]Kapitel (\d+)/g)].map((m) => Number(m[1]));
   assert.deepEqual(numbers, [1, 2, 3], "nur Kapitel 1 bis 3 (immer sichtbar) tragen eine feste Zahl im Text");
   const order = [...report.slice(report.indexOf("const allChapters"), report.indexOf("const chapters:")).matchAll(/\["(s[0-9a-z]+)",/g)].map((m) => m[1]);
-  assert.deepEqual(order, ["s1", "s2", "s3", "s4", "s4s", "s4v", "s5", "s6", "s7"]);
+  // Seit Paket 2 (04.12.2026) steht „Im Miteinander“ (s4e) zwischen Werten und Vorhaben.
+  assert.deepEqual(order, ["s1", "s2", "s3", "s4", "s4s", "s4v", "s4e", "s5", "s6", "s7"]);
   assert.match(report, /const num = \(id: string\) => chapters\.findIndex\(\(\[chapter\]\) => chapter === id\) \+ 1;/);
   assert.doesNotMatch(report.slice(report.indexOf('id="s4v"'), report.indexOf('id="s5"')), /slot|Platz \{|score|%/);
 

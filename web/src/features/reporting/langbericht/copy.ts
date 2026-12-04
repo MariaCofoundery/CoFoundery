@@ -139,3 +139,274 @@ export const ICH_GLANCE: Record<"de" | "en", Record<AreaKey, IchGlance>> = {
     },
   },
 };
+
+/**
+ * Kapitel „Im Miteinander (Emotionale Kompetenzen)“ in beiden ausfuehrlichen Berichten (Paket 2, abgenommen am 04.12.2026:
+ * https://claude.ai/artifact/2LBvWDVwykgYyn3oNQBgri). Zuerst, was jemand gut einbringt (mit einem Satz fuer den Alltag), dann
+ * „Wenn es schwierig wird“. Vertrauen und Erholung stehen hier nie (nur im eigenen Bericht), die Fassung fuer Begleitung und
+ * Programme bekommt das Kapitel nicht. Die Staerke-Saetze der Wege kommen aus messages (emotional.report.families.*.strength).
+ */
+type Phrase = [singular: string, plural: string, rest: string];
+type EcWay = "verstehen" | "ansprechen" | "struktur" | "abstand" | "behaupten" | "ausgleichen" | "laufen";
+export type EcLbCopy = {
+  title: string;
+  subtitle: string;
+  beta: string;
+  ichLead: string;
+  teamLead: string;
+  base: string;
+  you: string;
+  strengthsIch: string;
+  strengthsTeam: string;
+  hard: string;
+  arc: string;
+  fullIch: string;
+  fullTeam: string;
+  talk: string;
+  more: string;
+  open: string;
+  openCta: string;
+  started: string;
+  startedCta: string;
+  waiting: string;
+  waitingCta: string;
+  /** Staerken aus Aussagen und Haeufigkeiten: was jemand selbst beschreibt, mit einem Satz fuer den Alltag. */
+  strengths: Record<"steady" | "rebound" | "praise" | "askImpact" | "ownShare", { text: string; use: string }>;
+  /** Je Weg, den jemand oft waehlt: wie man die Staerke im Alltag nutzt. */
+  wayUse: Record<EcWay, string>;
+  /** Team: Satz mit **fett** und {names}/{verb}, Verb im Singular/Plural ("Ruhe reinbringen kann/koennen …"). */
+  steady: { template: string; singular: string; plural: string };
+  /** Team: "**{names}** {verb}, {so}." */
+  wayLine: string;
+  /** Team: "Ben spricht oft offen an, so staut sich wenig auf …" - Verb im Singular/Plural und der Satz mit "so". */
+  wayOften: Record<EcWay, [singular: string, plural: string]>;
+  waySo: Record<EcWay, string>;
+  /** Team, „Wenn es schwierig wird“: fetter Anfang je Bereich und Halbsatz je Weg. */
+  leads: Record<"WAHR" | "REG" | "KON" | "FB" | "REF", string>;
+  phrases: Record<"WAHR" | "REG" | "KON" | "FB", Record<EcWay | "mixed", Phrase>> & { REF: Record<"selbst" | "aussen" | "ausgleichen" | "mixed", Phrase> };
+  all: Record<2 | 3 | 4, string>;
+  and: string;
+};
+
+export const EC_LB: Record<"de" | "en", EcLbCopy> = {
+  de: {
+    title: "Im Miteinander",
+    subtitle: "Emotionale Kompetenzen",
+    beta: "Beta",
+    ichLead: "Was du im Miteinander gut einbringst und wie du mit Druck, Konflikten und der Stimmung im Team umgehst, aus deinen Antworten auf kurze Szenarien und auf Fragen zu den letzten Monaten.",
+    teamLead: "Was ihr im Miteinander gut einbringt und wie ihr mit Druck, Konflikten und der Stimmung im Team umgeht.",
+    base: "Grundlage sind die Angaben von {names}.",
+    you: "dir",
+    strengthsIch: "Was du gut einbringst",
+    strengthsTeam: "Was ihr gut einbringt",
+    hard: "Wenn es schwierig wird",
+    arc: "Dein Bogen in schwierigen Situationen",
+    fullIch: "Den ganzen Bericht ansehen →",
+    fullTeam: "Eure ganze Teamansicht →",
+    talk: "Worüber ihr sprechen könnt",
+    more: "Mehr in Kapitel {n}.",
+    open: "Diesen Teil hast du noch nicht gemacht. Er ist freiwillig und dauert etwa 20 bis 25 Minuten.",
+    openCta: "Fragen beantworten →",
+    started: "Du hast angefangen, deine Antworten sind gespeichert.",
+    startedCta: "Weitermachen →",
+    waiting: "Hier steht, wie ihr im Miteinander vorgeht, sobald mindestens zwei von euch ihre Angaben geteilt haben.",
+    waitingCta: "Was du teilst, legst du hier fest →",
+    strengths: {
+      steady: { text: "Du bringst in unsicheren Phasen Ruhe rein, ohne schönzureden.", use: "Wenn eine Finanzierung wackelt oder ein Kunde abspringt, kann genau das deine Rolle im Team sein." },
+      rebound: { text: "Nach Rückschlägen findest du wieder ins Handeln.", use: "Nach einer Absage kannst du den anderen helfen, den nächsten Schritt zu sehen." },
+      praise: { text: "Du sagst anderen konkret, was sie gut gemacht haben.", use: "Das trägt ein Team durch zähe Phasen. Mach es auch im Weekly sichtbar, nicht nur unter vier Augen." },
+      askImpact: { text: "Du fragst nach, wie du rüberkommst.", use: "So erfährst du früh, was im Team ankommt, und andere trauen sich eher, dasselbe zu tun." },
+      ownShare: { text: "Wenn etwas schiefgeht, schaust du zuerst auf deinen eigenen Anteil.", use: "Das macht Fehler im Team besprechbar, ohne Schuldfrage." },
+    },
+    wayUse: {
+      verstehen: "Nutze das bei neuen Leuten im Team und in Kundengesprächen: Du merkst früh, wenn etwas nicht stimmt.",
+      ansprechen: "Du kannst in Retros das Thema eröffnen, das sonst liegen bleibt.",
+      struktur: "Gut, wenn ihr Entscheidungsregeln, Rollen oder einen festen Rhythmus braucht: Du bringst Ordnung in Fragen, die sonst im Kreis laufen.",
+      abstand: "In hitzigen Momenten kannst du vorschlagen, kurz zu unterbrechen und mit klarem Kopf weiterzumachen.",
+      behaupten: "Gut in Verhandlungen und wenn eine Entscheidung Rückgrat braucht.",
+      ausgleichen: "Wenn die Stimmung kippt, hältst du die Zusammenarbeit am Laufen und baust Brücken.",
+      laufen: "So bleibt Kraft für die Themen, die wirklich zählen.",
+    },
+    steady: { template: "**Ruhe reinbringen** {verb} {names}.", singular: "kann", plural: "können" },
+    wayLine: "**{names}** {verb}, {so}.",
+    wayOften: {
+      verstehen: ["will oft erst verstehen", "wollen oft erst verstehen"],
+      ansprechen: ["spricht oft offen an", "sprechen oft offen an"],
+      struktur: ["schafft oft Struktur", "schaffen oft Struktur"],
+      abstand: ["gewinnt oft erst Abstand", "gewinnen oft erst Abstand"],
+      behaupten: ["behauptet oft den eigenen Standpunkt", "behaupten oft den eigenen Standpunkt"],
+      ausgleichen: ["gleicht oft aus", "gleichen oft aus"],
+      laufen: ["lässt Dinge oft laufen", "lassen Dinge oft laufen"],
+    },
+    waySo: {
+      verstehen: "so klären sich Missverständnisse, bevor sie persönlich werden",
+      ansprechen: "so staut sich wenig auf, und alle wissen, woran sie sind",
+      struktur: "so wird aus einem Streit eine Frage, die sich lösen lässt",
+      abstand: "so wird seltener etwas gesagt, das man später bereut",
+      behaupten: "so bekommt die Sache Gewicht, und Wichtiges wird nicht leichtfertig aufgegeben",
+      ausgleichen: "so bleibt das Team handlungsfähig, und die Beziehung wird geschont",
+      laufen: "so werden Kleinigkeiten nicht größer gemacht, als sie sind",
+    },
+    leads: { WAHR: "Wenn bei jemandem etwas nicht stimmt,", REG: "Unter Druck", KON: "Im Konflikt", FB: "Bei Rückmeldungen", REF: "Wenn etwas schiefgeht," },
+    phrases: {
+      WAHR: {
+        verstehen: ["fragt", "fragen", "nach, statt etwas anzunehmen"],
+        ansprechen: ["spricht", "sprechen", "es direkt an"],
+        struktur: ["holt", "holen", "es in eine Runde, in der man darüber reden kann"],
+        abstand: ["lässt", "lassen", "der Person erst einmal Raum"],
+        behaupten: ["hat", "haben", "sich schnell ein Bild gemacht"],
+        ausgleichen: ["stellt", "stellen", "sich auf die Person ein"],
+        laufen: ["nimmt", "nehmen", "das Gesagte eher beim Wort"],
+        mixed: ["geht", "gehen", "je nach Lage verschieden vor"],
+      },
+      REG: {
+        verstehen: ["schaut", "schauen", "erst, was eigentlich los ist"],
+        ansprechen: ["spricht", "sprechen", "Ärger direkt an"],
+        struktur: ["vertagt", "vertagen", "das Gespräch auf einen festen Zeitpunkt"],
+        abstand: ["schläft", "schlafen", "erst eine Nacht darüber"],
+        behaupten: ["hält", "halten", "sofort dagegen"],
+        ausgleichen: ["lenkt", "lenken", "eher ein, damit die Lage ruhig bleibt"],
+        laufen: ["behält", "behalten", "es eher für sich"],
+        mixed: ["reagiert", "reagieren", "je nach Lage verschieden"],
+      },
+      KON: {
+        verstehen: ["will", "wollen", "zuerst verstehen, worum es der anderen Seite geht"],
+        ansprechen: ["spricht", "sprechen", "an, was zwischen euch steht"],
+        struktur: ["sucht", "suchen", "nach klaren Kriterien oder Hilfe von außen"],
+        abstand: ["vertagt", "vertagen", "lieber, wenn es hitzig wird"],
+        behaupten: ["vertritt", "vertreten", "die eigene Position mit Nachdruck"],
+        ausgleichen: ["kommt", "kommen", "eher entgegen"],
+        laufen: ["lässt", "lassen", "die Sache lieber ruhen"],
+        mixed: ["geht", "gehen", "je nach Thema verschieden vor"],
+      },
+      FB: {
+        verstehen: ["fragt", "fragen", "nach Beispielen, statt sich zu verteidigen"],
+        ansprechen: ["sagt", "sagen", "Kritisches direkt und konkret"],
+        struktur: ["holt", "holen", "sich Rückmeldung lieber in einem festen Rahmen"],
+        abstand: ["lässt", "lassen", "Kritik erst einmal sacken"],
+        behaupten: ["erklärt", "erklären", "eher, warum es so gemacht wurde"],
+        ausgleichen: ["kommt", "kommen", "schnell entgegen"],
+        laufen: ["lässt", "lassen", "Kritik eher an sich vorbeiziehen"],
+        mixed: ["geht", "gehen", "je nach Lage verschieden damit um"],
+      },
+      REF: {
+        selbst: ["schaut", "schauen", "zuerst auf den eigenen Anteil"],
+        aussen: ["schaut", "schauen", "eher auf die Umstände oder gleich nach vorn"],
+        ausgleichen: ["nimmt", "nehmen", "schnell alles auf sich"],
+        mixed: ["schaut", "schauen", "mal auf sich, mal auf die Umstände"],
+      },
+    },
+    all: { 2: "beide", 3: "alle drei", 4: "alle vier" },
+    and: "und",
+  },
+  en: {
+    title: "Working with others",
+    subtitle: "Emotional skills",
+    beta: "Beta",
+    ichLead: "What you bring to working with others and how you handle pressure, conflict and the mood in the team, from your answers to short scenarios and to questions about the last few months.",
+    teamLead: "What you bring to working together and how you handle pressure, conflict and the mood in the team.",
+    base: "Based on what {names} shared.",
+    you: "you",
+    strengthsIch: "What you bring",
+    strengthsTeam: "What you bring as a team",
+    hard: "When things get difficult",
+    arc: "Your arc in difficult situations",
+    fullIch: "See the full report →",
+    fullTeam: "Your full team view →",
+    talk: "What you can talk about",
+    more: "More in chapter {n}.",
+    open: "You haven't done this part yet. It is optional and takes about 20 to 25 minutes.",
+    openCta: "Answer the questions →",
+    started: "You have started; your answers are saved.",
+    startedCta: "Continue →",
+    waiting: "This shows how you work together once at least two of you have shared their answers.",
+    waitingCta: "Choose what you share here →",
+    strengths: {
+      steady: { text: "You bring calm into uncertain phases without sugar-coating.", use: "When funding wobbles or a customer drops out, that can be exactly your role in the team." },
+      rebound: { text: "After setbacks you find your way back into action.", use: "After a rejection you can help the others see the next step." },
+      praise: { text: "You tell others concretely what they did well.", use: "That carries a team through tough phases. Make it visible in the weekly too, not only one-to-one." },
+      askImpact: { text: "You ask how you come across.", use: "That way you learn early what lands in the team, and others are more likely to do the same." },
+      ownShare: { text: "When something goes wrong, you look at your own part first.", use: "That makes mistakes discussable in the team without blame." },
+    },
+    wayUse: {
+      verstehen: "Use it with new people in the team and in customer conversations: you notice early when something is off.",
+      ansprechen: "In retros you can open the topic that would otherwise stay on the table.",
+      struktur: "Useful when you need decision rules, roles or a fixed rhythm: you bring order to questions that would otherwise go round in circles.",
+      abstand: "In heated moments you can suggest a short break so everyone continues with a clear head.",
+      behaupten: "Useful in negotiations and when a decision needs backbone.",
+      ausgleichen: "When the mood tips, you keep the collaboration going and build bridges.",
+      laufen: "That leaves energy for the topics that really matter.",
+    },
+    steady: { template: "**{names}** {verb} calm into a restless team.", singular: "can bring", plural: "can bring" },
+    wayLine: "**{names}** {verb}, {so}.",
+    wayOften: {
+      verstehen: ["often wants to understand first", "often want to understand first"],
+      ansprechen: ["often speaks openly", "often speak openly"],
+      struktur: ["often creates structure", "often create structure"],
+      abstand: ["often steps back first", "often step back first"],
+      behaupten: ["often holds their ground", "often hold their ground"],
+      ausgleichen: ["often balances things out", "often balance things out"],
+      laufen: ["often lets things run", "often let things run"],
+    },
+    waySo: {
+      verstehen: "so misunderstandings clear up before they get personal",
+      ansprechen: "so little builds up and everyone knows where they stand",
+      struktur: "so a dispute turns into a question that can be solved",
+      abstand: "so less gets said that people later regret",
+      behaupten: "so the matter carries weight and important things are not given up lightly",
+      ausgleichen: "so the team stays able to act and the relationship is protected",
+      laufen: "so small things don't get bigger than they are",
+    },
+    leads: { WAHR: "When something is off with someone,", REG: "Under pressure,", KON: "In a conflict,", FB: "With feedback,", REF: "When something goes wrong," },
+    phrases: {
+      WAHR: {
+        verstehen: ["asks", "ask", "rather than assuming"],
+        ansprechen: ["raises", "raise", "it directly"],
+        struktur: ["brings", "bring", "it into a meeting where it can be talked about"],
+        abstand: ["gives", "give", "the person some room first"],
+        behaupten: ["forms", "form", "a picture quickly"],
+        ausgleichen: ["adjusts", "adjust", "to the person"],
+        laufen: ["takes", "take", "what is said at face value"],
+        mixed: ["handles", "handle", "it differently depending on the situation"],
+      },
+      REG: {
+        verstehen: ["first looks", "first look", "at what is really going on"],
+        ansprechen: ["raises", "raise", "anger directly"],
+        struktur: ["postpones", "postpone", "the conversation to a fixed time"],
+        abstand: ["sleeps", "sleep", "on it first"],
+        behaupten: ["pushes", "push", "back straight away"],
+        ausgleichen: ["gives", "give", "way so things stay calm"],
+        laufen: ["keeps", "keep", "it to themselves"],
+        mixed: ["reacts", "react", "differently depending on the situation"],
+      },
+      KON: {
+        verstehen: ["first wants", "first want", "to understand what the other side is after"],
+        ansprechen: ["names", "name", "what stands between you"],
+        struktur: ["looks", "look", "for clear criteria or outside help"],
+        abstand: ["prefers", "prefer", "to postpone when it heats up"],
+        behaupten: ["argues", "argue", "their position with emphasis"],
+        ausgleichen: ["tends", "tend", "to meet the other side halfway"],
+        laufen: ["prefers", "prefer", "to let the matter rest"],
+        mixed: ["handles", "handle", "it differently depending on the topic"],
+      },
+      FB: {
+        verstehen: ["asks", "ask", "for examples rather than defending themselves"],
+        ansprechen: ["says", "say", "critical things directly and concretely"],
+        struktur: ["prefers", "prefer", "to get feedback in a set format"],
+        abstand: ["lets", "let", "criticism sink in first"],
+        behaupten: ["tends", "tend", "to explain why it was done that way"],
+        ausgleichen: ["quickly meets", "quickly meet", "the other side halfway"],
+        laufen: ["tends", "tend", "to let criticism pass by"],
+        mixed: ["deals", "deal", "with it differently depending on the situation"],
+      },
+      REF: {
+        selbst: ["looks", "look", "at their own part first"],
+        aussen: ["tends", "tend", "to look at the circumstances or straight ahead"],
+        ausgleichen: ["quickly takes", "quickly take", "everything on themselves"],
+        mixed: ["looks", "look", "sometimes at themselves, sometimes at the circumstances"],
+      },
+    },
+    all: { 2: "both", 3: "all three", 4: "all four" },
+    and: "and",
+  },
+};

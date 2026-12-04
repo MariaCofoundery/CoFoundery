@@ -5,6 +5,9 @@ import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import { openResponsibilityList } from "@/features/reporting/workstyle/ComponentMatrix";
 import { areasForTypes, startupTypesFromParam } from "@/features/capability/areaAssessments";
 import { ComponentTable } from "@/features/reporting/langbericht/ComponentTable";
+import { EC_LB } from "@/features/reporting/langbericht/copy";
+import { TeamEcBox, TeamEcChapter } from "@/features/reporting/langbericht/EcLongChapter";
+import type { EcTeamData } from "@/features/reporting/emotional/teamData";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
 import { distinctNames, firstNames, validProductTeam, type ProductTeam } from "@/features/reporting/workstyle/model";
 import { teamAreaFinding, teamLead } from "@/features/reporting/workstyle/narrative";
@@ -52,6 +55,7 @@ export function TeamLangbericht({
   example = false,
   audience = "team",
   show = {},
+  ecTeam,
 }: {
   team: ProductTeam;
   locale: AppLocale;
@@ -78,6 +82,11 @@ export function TeamLangbericht({
   audience?: "team" | "staff";
   /** Welche Kapitel erscheinen (Begleitung: nur, was auf der Liste des Programms steht). Ohne Angabe: alle. */
   show?: Partial<Record<"components" | "strengths" | "values" | "venture" | "setup", boolean>>;
+  /**
+   * Emotionale Kompetenzen (Paket 2, 04.12.2026): was get_ec_team liefert (gegenseitig je Bereich); `null` = nicht lesbar oder noch
+   * nichts geteilt, ohne Angabe = kein Kapitel (Beispiel). Die Begleitung bekommt das Kapitel nie, auch wenn es uebergeben wird.
+   */
+  ecTeam?: EcTeamData | null;
 }) {
   const r = (de: string, en: string) => reportText(locale, de, en);
   if (!validProductTeam(input)) {
@@ -85,6 +94,9 @@ export function TeamLangbericht({
   }
   const team = { ...input, people: distinctNames(firstNames(input.people)) };
   const members = team.people.map((p) => ({ person_id: p.person_id, name: p.name, profile: p.workstyle }));
+  // Emotionale Kompetenzen mit denselben Namen wie der Rest des Berichts (Vornamen, eindeutig).
+  const teamNameById = new Map(team.people.map((p) => [p.person_id, p.name]));
+  const ecData = ecTeam ? { ...ecTeam, people: distinctNames(firstNames(ecTeam.people)).map((p) => ({ ...p, name: teamNameById.get(p.personId) ?? p.name })) } : ecTeam;
   const areas = workstyleAreas(locale);
   // Begleitung (03.12.2026): Beschreibungen in der dritten Person, Fragen bleiben Ihr-Form.
   const findings = areas.map((area) => ({ area, finding: teamAreaFinding(members, area.key, locale, audience) }));
@@ -120,6 +132,7 @@ export function TeamLangbericht({
     ["s4", staff ? r("Das Team als Komponenten", "The team as components") : r("Euer Team als Komponenten", "Your team as components"), sees("components")],
     ["s4s", staff ? r("Stärken und Antrieb", "Strengths and drive") : r("Eure Stärken und euer Antrieb", "Your strengths and drive"), sees("strengths")],
     ["s4v", staff ? r("Werte", "Values") : r("Eure Werte", "Your values"), sees("values")],
+    ["s4e", EC_LB[locale === "en" ? "en" : "de"].title, !staff && ecTeam !== undefined],
     ["s5", staff ? r("Vorhaben", "Venture") : r("Euer Vorhaben", "Your venture"), sees("venture")],
     ["s6", staff ? r("Was das Team schon vereinbart hat", "What the team has already agreed") : r("Was ihr schon vereinbart habt", "What you have already agreed"), sees("setup")],
     ["s7", staff ? r("Fürs Gespräch mit dem Team", "For your conversation with the team") : r("Nächste Schritte", "Next steps"), true],
@@ -305,6 +318,7 @@ export function TeamLangbericht({
                 : r("Bisher hat niemand Werte mit dem Team geteilt.", "Nobody has shared values with the team yet.")}
           </div>
           ) : null}
+          {!staff && ecTeam !== undefined ? <TeamEcBox locale={locale} data={ecData ?? null} chapterNumber={num("s4e")} /> : null}
           {sees("setup") ? (
           <div className="lb-callout">
             <b>{r("Vereinbarungen", "Agreements")}</b>
@@ -536,6 +550,11 @@ export function TeamLangbericht({
         </p>
         <div className="lb-foot"><span>{title("s4v")}</span></div>
       </section>
+      ) : null}
+
+      {/* IM MITEINANDER (Emotionale Kompetenzen, Paket 2): nur fuers Team selbst, nie fuer die Begleitung. */}
+      {!staff && ecTeam !== undefined ? (
+        <TeamEcChapter locale={locale} id="s4e" kick={kick("s4e", true)} data={ecData ?? null} teamId={team.team_id} noLinks={noLinks} />
       ) : null}
 
       {/* 7 VORHABEN */}

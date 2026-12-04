@@ -188,3 +188,17 @@
 .lbv-list span { display: block; font-size: 13px; color: var(--lb-mut); }
 .lbv-questions { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
 @media print { #s4v .lbs-card, #s4v .lb-callout { break-inside: avoid; } }
+
+/* Im Miteinander (Emotionale Kompetenzen, Paket 2, 04.12.2026) */
+.lb-ec-sub { font-weight: 400; color: var(--lb-mut); font-size: .62em; white-space: nowrap; }
+.lb-callout .lb-inline b { display: inline; margin: 0; }
+.lb-ec-strengths { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; }
+.lb-ec-strengths li { display: grid; gap: 2px; padding: 8px 12px; border-left: 3px solid var(--c, #4f46e5); background: var(--t, #e8e9fd); border-radius: 0 8px 8px 0; }
+.lb-ec-strengths li b { font: 600 15px/1.4 var(--font-inter, ui-sans-serif), sans-serif; color: var(--lb-ink); }
+.lb-ec-strengths li span { font: 400 15px/1.5 var(--font-body, Georgia), Georgia, serif; color: var(--lb-ink2); }
+.lb .lb-ec-embed { padding: 0; max-width: none; margin: 0; background: none; }
+.lb-ec-stations { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lb-ec-stations li { display: grid; gap: 2px; padding-top: 6px; border-top: 3px solid rgba(16,26,42,.12); }
+.lb-ec-stations li span { font: 500 12px/1.3 var(--font-inter, ui-sans-serif), sans-serif; color: var(--lb-mut); }
+.lb-ec-stations li b { font: 600 14px/1.35 var(--font-inter, ui-sans-serif), sans-serif; }
+@media (max-width: 560px) { .lb-ec-stations { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

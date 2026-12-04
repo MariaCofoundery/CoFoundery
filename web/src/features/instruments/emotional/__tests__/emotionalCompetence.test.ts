@@ -78,6 +78,8 @@ test("Privat: nur die eigenen Seiten lesen den Teil; FIND, Advisor, Programme un
     "src/app/me/profile/emotionale-kompetenzen/page.tsx",
     // „Das bist du“: die eigene Karte, nur der eigene Stand.
     "src/app/me/profile/page.tsx",
+    // Der eigene ausfuehrliche Bericht (Paket 2, 04.12.2026): nur der eigene abgeschlossene Durchgang, ohne Vertrauen und Erholung.
+    "src/app/me/profile/langbericht/page.tsx",
     "src/features/account/accountExport.ts",
     "src/features/instruments/emotional/data.ts",
   ].sort());

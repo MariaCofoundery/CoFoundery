@@ -318,3 +318,29 @@ export function ecAreaTop(answers: EcStoredAnswer[], area: EcScenarioArea): EcTo
 export function ecFamilyStates(answers: EcStoredAnswer[]): Record<EcFamily, EcFamilyState> {
   return buildEcReport(answers, null).families;
 }
+
+/**
+ * Was jemand gut einbringt (ausfuehrlicher Bericht, Paket 2, 04.12.2026). Zuerst, was die Person direkt beschrieben hat (Ruhe
+ * reinbringen, nach Rueckschlaegen wieder ins Handeln, konkret loben, nachfragen, wie sie wirkt, zuerst auf den eigenen Anteil
+ * schauen), dann die Wege, die sie oft waehlt (nach Anteil). Hoechstens `max`. Beschreibt, bewertet nicht. Nutzt nur die Antworten,
+ * die uebergeben werden - im Team also nur, was geteilt ist. Vertrauen und Belastung kommen hier nie vor.
+ */
+export const EC_SELF_STRENGTHS = ["steady", "rebound", "praise", "askImpact", "ownShare"] as const;
+export type EcStrength = { kind: "self"; key: (typeof EC_SELF_STRENGTHS)[number] } | { kind: "way"; family: EcFamily };
+export function ecStrengths(answers: EcStoredAnswer[], max = 3): EcStrength[] {
+  const byKey = new Map(answers.map(a => [a.item_key, a]));
+  const freq = (k: string) => { const a = byKey.get(k); return a && !a.did_not_occur ? scale(a) : null; };
+  const m = buildEcReport(answers, null);
+  const refPicks = scenarioPicks(byKey, areaItems("REF").filter(i => i.format === "most_least").map(i => i.key));
+  const self: EcStrength[] = [];
+  if (agrees(byKey.get("UNS-03"))) self.push({ kind: "self", key: "steady" });
+  if (agrees(byKey.get("REG-02"))) self.push({ kind: "self", key: "rebound" });
+  if ((freq("FB-04") ?? 0) >= 4) self.push({ kind: "self", key: "praise" });
+  if (Math.max(freq("FB-01") ?? 0, freq("FB-03") ?? 0) >= 4) self.push({ kind: "self", key: "askImpact" });
+  if (refPicks.length === 2 && m.areas.find(a => a.area === "REF")?.top === "selbst") self.push({ kind: "self", key: "ownShare" });
+  const oftOrdered = [m.summary.first, m.summary.second, ...EC_FAMILIES.filter(f => m.families[f] === "oft")].filter((f): f is EcFamily => Boolean(f));
+  const ways: EcStrength[] = [...new Set(oftOrdered)].map(family => ({ kind: "way", family }));
+  // Mindestens ein Weg, wenn es einen gibt: Sonst stuende bei vielen Aussagen nie, was jemand in schwierigen Momenten mitbringt.
+  const selfShare = ways.length > 0 ? max - 1 : max;
+  return [...self.slice(0, selfShare), ...ways].slice(0, max);
+}
