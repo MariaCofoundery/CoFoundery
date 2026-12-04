@@ -689,7 +689,7 @@ export function TeamLangbericht({
         <ul className="lb-qs">
           <li>{r("Lest zuerst die Bereiche mit „entgegengesetzt“ und sprecht darüber, bevor ihr etwas festlegt.", "Read the areas marked “opposite” first and talk about them before you decide anything.")}</li>
           <li>{r("Haltet im Founder Setup fest, welche Absprache ihr ausprobiert und wann ihr sie gemeinsam überprüft.", "Record in Founder Setup which agreement you will try and when you will review it together.")}</li>
-          <li>{r("Klärt, wer welche Komponente verantworten will, und was ihr einkaufen oder ausbilden wollt.", "Clarify who wants to take responsibility for which component, and what you want to buy in or train for.")}</li>
+          <li>{r("Klärt, wer welchen Bereich verantworten will und was ihr zukaufen oder lernen wollt.", "Agree who wants to take responsibility for which area and what you want to source or learn.")}</li>
         </ul>
         )}
         <p className={noLinks ? "hidden" : "no-print"}>

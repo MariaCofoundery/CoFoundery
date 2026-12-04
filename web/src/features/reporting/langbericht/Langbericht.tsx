@@ -591,27 +591,28 @@ export async function Langbericht(props: LangberichtProps) {
           )}
         </p>
 
-        <h3 style={{ marginTop: 10 }}>{r("Anhang: Methodik und Sicht", "Appendix: method and visibility")}</h3>
+        <h3 style={{ marginTop: 10 }}>{r("Anhang: Wie der Bericht entsteht und wer was sieht", "Appendix: how this report is made and who sees what")}</h3>
         <div className="lb-two">
           <div className="lb-callout">
-            <b>{r("Methodik", "Method")}</b>
+            <b>{r("So entsteht der Bericht", "How this report is made")}</b>
+            {/* Paket 6 (04.12.2026): „Im Miteinander“ nur, wenn das Kapitel im Bericht steht. */}
             {r(
-              "Die Arbeitsweise stammt aus 29 Situationen mit zwei Polen. Fähigkeiten, Stärken, Werte und Vorhaben stammen aus deinen eigenen Angaben. Die Fragen sind noch in Entwicklung und nicht wissenschaftlich geprüft. Sie zeigen, wie du dich selbst einschätzt, nicht, wie du dich verhältst.",
-              "Your work style comes from 29 situations with two poles. Skills, strengths, values and venture come from your own entries. The questions are still in development and have not been scientifically tested. They show how you see yourself, not how you behave.",
+              `Die Arbeitsweise kommt aus 29 kurzen Situationen: Meist hast du zwischen zwei Möglichkeiten gewählt, sonst eingeschätzt, wie stark dich etwas beeinflusst oder unruhig macht.${props.emotional ? " „Im Miteinander“ kommt aus kurzen Szenarien und Fragen zu den letzten drei Monaten." : ""} Fähigkeiten, Stärken, Werte und Vorhaben hast du selbst beschrieben. Die Fragen sind noch in Entwicklung und nicht wissenschaftlich geprüft.`,
+              `Your work style comes from 29 short situations: mostly you chose between two options, otherwise you rated how strongly something influences you or makes you uneasy.${props.emotional ? " “Working with others” comes from short scenarios and questions about the last three months." : ""} You described your skills, strengths, values and venture yourself. The questions are still in development and have not been scientifically tested.`,
             )}
           </div>
           <div className="lb-callout">
             <b>{r("Wer was sieht", "Who sees what")}</b>
             {r(
-              "Alles ist zuerst nur für dich. Dein Team sieht, was du beim Beitritt freigegeben hast. Advisor und Programme sehen nur, was du ihnen ausdrücklich freigibst, mit Frist. Jede Freigabe nimmst du einzeln zurück.",
-              "Everything is first only for you. Your team sees what you shared when you joined. Advisors and programmes only see what you explicitly share with them, with an end date. You can withdraw each share on its own.",
+              "Alles ist zuerst nur für dich. Was dein Team sieht, gibst du selbst frei, Teil für Teil und jederzeit. Advisor und Programme sehen nur, was du ihnen ausdrücklich freigibst, mit Frist. Jede Freigabe kannst du einzeln zurücknehmen.",
+              "Everything is first only for you. You decide yourself what your team sees, part by part and at any time. Advisors and programmes only see what you explicitly share with them, with an end date. You can withdraw each share on its own.",
             )}
           </div>
           <div className="lb-callout">
             <b>{r("Zu den Stärken", "On strengths")}</b>
             {r(
-              "Stärken sind hier beobachtbare Arbeitsweisen aus Situationen, die du erzählt hast, keine Persönlichkeitseigenschaften und keine Punkte. „Wie oft“ ist deine eigene Einschätzung, daneben steht, was andere sagen würden. Aus der Forschung zu Gründungsteams wissen wir vor allem, dass Entscheiden unter Unsicherheit, sachlicher Umgang mit Konflikten und das Zusammenführen unterschiedlichen Wissens zählen. Eine ideale Mischung oder ein Wert für „Durchhaltevermögen“ lässt sich daraus nicht ableiten.",
-              "Strengths here are observable ways of working from situations you described, not personality traits and not points. “How often” is your own estimate, with what others would say next to it. Research on founding teams mainly suggests that what matters is deciding under uncertainty, handling conflict factually and bringing together different knowledge. It does not support an ideal mix or a single number for “perseverance”.",
+              "Stärken beschreiben, was du in erzählten Situationen gezeigt hast, nicht, wie du als Person bist. „Wie oft“ ist deine eigene Einschätzung, daneben steht, was andere sagen würden. Die Forschung zu Gründungsteams zeigt vor allem, dass Entscheiden unter Unsicherheit, ein sachlicher Umgang mit Konflikten und das Zusammenführen unterschiedlichen Wissens zählen. Eine ideale Mischung lässt sich daraus nicht ableiten.",
+              "Strengths describe what you showed in situations you described, not what you are like as a person. “How often” is your own estimate, with what others would say next to it. Research on founding teams mainly shows that deciding under uncertainty, handling conflict factually and bringing together different knowledge matter. An ideal mix cannot be derived from it.",
             )}
           </div>
         </div>
