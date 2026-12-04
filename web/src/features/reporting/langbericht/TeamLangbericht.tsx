@@ -93,6 +93,9 @@ export function TeamLangbericht({
     return <p>{r("Die geteilten Arbeitsprofile sind noch nicht gemeinsam auswertbar.", "The shared work style profiles cannot be summarized together yet.")}</p>;
   }
   const team = { ...input, people: distinctNames(firstNames(input.people)) };
+  // Stärken und Werte kommen mit dem vollen Anzeigenamen; im Bericht stehen dieselben Vornamen wie überall (Paket 4).
+  const shortNames = new Map(input.people.map((p, index) => [p.name, team.people[index].name]));
+  const short = (name: string) => shortNames.get(name) ?? name;
   const members = team.people.map((p) => ({ person_id: p.person_id, name: p.name, profile: p.workstyle }));
   // Emotionale Kompetenzen mit denselben Namen wie der Rest des Berichts (Vornamen, eindeutig).
   const teamNameById = new Map(team.people.map((p) => [p.person_id, p.name]));
@@ -105,7 +108,7 @@ export function TeamLangbericht({
   const states = STATE[locale === "en" ? "en" : "de"];
   // "Geteilt haben Nora, Carla und du." - die eigene Person zuletzt, ohne "von: dir".
   const sharedBy = (sharers: { isViewer?: boolean; name: string }[]) => {
-    const others = sharers.filter((p) => !p.isViewer).map((p) => p.name);
+    const others = sharers.filter((p) => !p.isViewer).map((p) => short(p.name));
     const self = sharers.some((p) => p.isViewer);
     const more = r(` Sie stehen in Kapitel ${num("s4s")}.`, ` They are in chapter ${num("s4s")}.`);
     // Fuer die Begleitung: nicht "geteilt" (das meint das Team), sondern von wem es etwas zu sehen gibt.
@@ -145,6 +148,15 @@ export function TeamLangbericht({
   const kick = (id: string, forTeam = false) => `${r("Kapitel", "Chapter")} ${num(id)}${forTeam && !staff ? r(" · für euer Team", " · for your team") : ""}`;
 
   const list = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
+  // Hat bisher nur eine Person Werte geteilt, stimmt „Ihr nennt jeweils eigene Werte“ nicht (Paket 4, 04.12.2026).
+  const onlyValues = values && values.people.length === 1 ? values.people[0] : null;
+  const onlyValuesLine = onlyValues
+    ? onlyValues.isViewer
+      ? r("Bisher hast nur du deine Werte mit dem Team geteilt.", "So far only you have shared your values with the team.")
+      : staff
+        ? r(`Bisher gibt es Werte nur von ${short(onlyValues.name)}.`, `So far there are values only from ${short(onlyValues.name)}.`)
+        : r(`Bisher hat nur ${short(onlyValues.name)} Werte mit dem Team geteilt.`, `So far only ${short(onlyValues.name)} has shared values with the team.`)
+    : null;
   // Wie in Kapitel 5: wer geteilt, aber weder Stärken noch Antrieb festgehalten hat, wird nicht genannt.
   const strengthPeople = (strengths?.people ?? []).filter((person) => person.strengths.length > 0 || person.direction.length > 0);
   const typeFilter = startupTypesFromParam(startupType);
@@ -311,7 +323,9 @@ export function TeamLangbericht({
           <div className="lb-callout">
             <b>{r("Werte", "Values")}</b>
             {values && values.people.length > 0
-              ? values.shared.length > 0
+              ? onlyValuesLine
+                ? onlyValuesLine
+                : values.shared.length > 0
                 ? staff ? r(`${list(values.shared)} nennen mehrere im Team.`, `Several in the team name ${list(values.shared)}.`) : r(`${list(values.shared)} nennen mehrere von euch.`, `Several of you name ${list(values.shared)}.`)
                 : staff ? r("Die Personen nennen jeweils eigene Werte, bisher keinen doppelt.", "Each person names their own values, none twice so far.") : r("Ihr nennt jeweils eigene Werte, bisher keinen doppelt.", "You each name your own values, none twice so far.")
               : staff
@@ -431,8 +445,8 @@ export function TeamLangbericht({
         <h2>{title("s4s")}</h2>
         <p className="lb-lead">
           {r(
-            "Stärken sind Arbeitsweisen, die in erzählten Situationen sichtbar wurden, der Antrieb ist das, was die Person bewegt: beides in den Worten der Person. Es steht nebeneinander, ohne Rangfolge, ohne Punkte und ohne Aussage darüber, wer was „besser“ kann.",
-            "Strengths are ways of working that showed up in situations people described, drive is what moves the person: both in their own words. They stand side by side, without ranking, points or any statement about who is “better” at what.",
+            "Stärken und Antrieb in den eigenen Worten jeder Person: Stärken aus erzählten Situationen, Antrieb als das, was jemanden bewegt.",
+            "Strengths and drive in each person's own words: strengths from situations they described, drive as what moves someone.",
           )}
         </p>
         {strengths && strengths.people.some((person) => person.strengths.length > 0 || person.direction.length > 0) ? (
@@ -442,7 +456,7 @@ export function TeamLangbericht({
               .map((person) => (
                 <div key={person.personId} className="lbs-card">
                   <h3>
-                    {person.name}
+                    {short(person.name)}
                     {person.isViewer ? <small> · {r("du", "you")}</small> : null}
                   </h3>
                   <ul>
@@ -480,13 +494,13 @@ export function TeamLangbericht({
           </p>
         )}
         <div className="lb-callout">
-          <b>{staff ? r("So liest du das", "How to read this") : r("So lest ihr das", "How to read this")}</b>
+          <b>{r("Zum Gespräch", "For your conversation")}</b>
           {staff ? r(
-            "Wo ergänzen sie sich, wo steht dieselbe Stärke mehrfach da, und was kommt gar nicht vor? Das Fehlen einer Angabe heißt nicht, dass es im Team fehlt: Wer nichts freigegeben hat, ist hier nicht zu sehen. Aus der Forschung wissen wir: Es kommt weniger auf die perfekte Mischung an als darauf, dass ein Team sein Wissen zusammenbringt.",
-            "Where do they complement each other, which strength appears several times, and what does not appear at all? Something not showing up does not mean the team lacks it: whoever shared nothing is not visible here. Research suggests the perfect mix matters less than how well a team pools what it knows.",
+            "Wo ergänzen sie sich, wo steht dieselbe Stärke mehrfach, und was kommt gar nicht vor? Wer nichts geteilt hat, ist hier nicht zu sehen. Es kommt weniger auf die perfekte Mischung an als darauf, dass ein Team sein Wissen zusammenbringt.",
+            "Where do they complement each other, which strength appears several times, and what does not appear at all? Whoever shared nothing is not visible here. The perfect mix matters less than how well a team pools what it knows.",
           ) : r(
-            "Fragt euch: Wo ergänzt ihr euch, wo steht dieselbe Stärke mehrfach da, und was kommt gar nicht vor? Das Fehlen einer Angabe heißt nicht, dass es im Team fehlt: Wer nichts freigegeben hat, ist hier nicht zu sehen. Aus der Forschung wissen wir: Es kommt weniger auf die perfekte Mischung an als darauf, dass ihr euer Wissen zusammenbringt.",
-            "Ask yourselves: where do you complement each other, which strength appears several times, and what does not appear at all? Something not showing up does not mean the team lacks it: whoever shared nothing is not visible here. Research suggests the perfect mix matters less than how well you pool what you know.",
+            "Wo ergänzt ihr euch, wo steht dieselbe Stärke mehrfach, und was kommt gar nicht vor? Wer nichts geteilt hat, ist hier nicht zu sehen. Es kommt weniger auf die perfekte Mischung an als darauf, dass ihr euer Wissen zusammenbringt.",
+            "Where do you complement each other, which strength appears several times, and what does not appear at all? Whoever shared nothing is not visible here. The perfect mix matters less than how well you pool what you know.",
           )}
         </div>
         <p className={noLinks ? "hidden" : "no-print"}>
@@ -509,16 +523,23 @@ export function TeamLangbericht({
         {values && values.people.length > 0 ? (
           <>
             <p className="lb-lead">
-              {values.shared.length > 0
+              {onlyValuesLine
+                ? onlyValuesLine
+                : values.shared.length > 0
                 ? staff
-                  ? r(`Mehrere im Team nennen: ${list(values.shared)}. Gleiches Wort heißt nicht gleiche Bedeutung, da lohnt sich eine Nachfrage.`, `Several in the team name: ${list(values.shared)}. The same word does not mean the same thing, so it is worth asking.`)
-                  : r(`Mehrere von euch nennen: ${list(values.shared)}. Gleiches Wort heißt nicht gleiche Bedeutung, fragt nach.`, `Several of you name: ${list(values.shared)}. The same word does not mean the same thing, so ask each other.`)
-                : r("Jede Person nennt eigene Begriffe. Ein Unterschied in der Betonung ist kein Gegensatz.", "Each person names their own words. A difference in emphasis is not a contradiction.")}
+                  ? r(`${list(values.shared)} mehrere im Team. Dasselbe Wort kann für jede:n etwas anderes heißen, da lohnt sich eine Nachfrage.`, `Several in the team name ${list(values.shared)}. The same word can mean something different to each person, so it is worth asking.`)
+                  : r(`${list(values.shared)} nennen mehrere von euch. Dasselbe Wort kann für jede:n etwas anderes heißen, fragt nach, was es für die anderen bedeutet.`, `Several of you name ${list(values.shared)}. The same word can mean something different to each of you, so ask what it means to the others.`)
+                : staff
+                  ? r("Die Personen nennen jeweils eigene Werte. Andere Begriffe heißen nicht, dass sie Gegensätzliches wollen.", "Each person names their own values. Different words do not mean they want opposite things.")
+                  : r("Ihr nennt jeweils eigene Werte. Andere Begriffe heißen nicht, dass ihr Gegensätzliches wollt.", "You each name your own values. Different words do not mean you want opposite things.")}
             </p>
             <div className="lbs-grid">
               {values.people.map((person) => (
                 <article key={`${person.name}-${person.isViewer}`} className="lbs-card">
-                  <h3>{person.isViewer ? r("Du", "You") : person.name}</h3>
+                  <h3>
+                    {short(person.name)}
+                    {person.isViewer ? <small> · {r("du", "you")}</small> : null}
+                  </h3>
                   <ol className="lbv-list">
                     {person.values.map((value) => (
                       <li key={value.name}>

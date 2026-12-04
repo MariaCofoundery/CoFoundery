@@ -32,13 +32,15 @@ test("Fragen zum Nachdenken: zwei je Bereich in beiden Sprachen, ohne Richtung v
   assert.doesNotMatch(english, /[äöüß]|\b(?:oder|noch|wird|nicht|und|du|dein)\b/);
 });
 
-test("Kapitel: Deckblatt, zehn Kapitel mit Sprungmarken, Anhang, eine Seite je Arbeitsweise-Bereich", () => {
+test("Kapitel: Deckblatt, Kapitel mit Sprungmarken, Anhang, eine Seite je Arbeitsweise-Bereich", () => {
   const report = codeOnly(REPORT);
-  for (const id of ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10"]) assert.match(report, new RegExp(`id="${id}"`));
+  // Seit Paket 4 (04.12.2026) ist „Für dein Team“ (s9) in „Nächste Schritte“ (s10) aufgegangen.
+  for (const id of ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s10"]) assert.match(report, new RegExp(`id="${id}"`));
+  assert.doesNotMatch(report, /id="s9"/);
   assert.match(report, /lb-cover/);
   // KI im Startup: nach Stufe sortiert, ausdrücklich als ungeprüfte Einschätzung.
   assert.match(report, /AI_LEVEL\[row\.areaId\]/);
-  assert.match(report, /noch nicht von Fachleuten geprüft/);
+  assert.match(report, /noch ohne Prüfung durch Fachleute/);
   assert.match(report, /narratives\.map\(\(\{ area, narrative \}, index\)/);
   assert.match(report, /REFLECTION\[locale === "en" \? "en" : "de"\]/);
   assert.match(report, /<WorkstyleScale/);
@@ -47,7 +49,8 @@ test("Kapitel: Deckblatt, zehn Kapitel mit Sprungmarken, Anhang, eine Seite je A
   assert.doesNotMatch(report, /\bscore\b|percent|persönlichkeitstyp|personality type|traffic|\.sort\(/i);
   // Seit Paket 1 (04.12.2026) steht die Zusage genau einmal, im Kasten "Was er nicht ist".
   assert.match(report, /Kein Test mit richtig oder falsch, kein Typ, keine Note/);
-  assert.match(report, /Erfahrung ist kein Verantwortungswunsch/);
+  // Erfahrung ist kein Verantwortungswunsch - seit Paket 4 in Alltagssprache.
+  assert.match(report, /Man kann etwas gut können und es trotzdem lieber abgeben/);
 });
 
 test("Seite: nur angemeldet, noindex, nur die eigenen Daten über das Lesemodell, Druck als Blatt je Seite", () => {

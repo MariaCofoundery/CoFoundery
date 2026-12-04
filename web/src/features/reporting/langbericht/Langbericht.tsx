@@ -10,6 +10,7 @@ import { AI_LEVEL, type AiLevel } from "@/features/capability/areaAssessments";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import type { CapabilityMap } from "@/features/reporting/capabilityMapModel";
 import { EC_LB, ICH_GLANCE, REFLECTION } from "@/features/reporting/langbericht/copy";
+import { facetYou, strengthLine, strengthsDiffer } from "@/features/reporting/langbericht/ichCopy";
 import { IchEcBox, IchEcChapter } from "@/features/reporting/langbericht/EcLongChapter";
 import type { EcStoredAnswer } from "@/features/instruments/emotional/answers";
 import { VentureSnapshot as VentureSnapshotView } from "@/features/reporting/VentureSnapshot";
@@ -70,11 +71,10 @@ function Level({ level }: { level: number | null }) {
 
 export async function Langbericht(props: LangberichtProps) {
   const { locale, workstyle, strengths, capabilityMap, direction, values, snapshot } = props;
-  const [tf, tCap, tVal, tDir] = await Promise.all([
+  const [tf, tCap, tVal] = await Promise.all([
     getTranslations("profile.founderProfile"),
     getTranslations("capability"),
     getTranslations("profile.values"),
-    getTranslations("direction.statements.facets"),
   ]);
   const r = (de: string, en: string) => reportText(locale, de, en);
   const areas = workstyleAreas(locale);
@@ -110,13 +110,12 @@ export async function Langbericht(props: LangberichtProps) {
     ["s1", r("Was in diesem Bericht steht", "What this report covers")],
     ["s2", r("Auf einen Blick", "At a glance")],
     ["s3", r("Wie du arbeitest: sechs Bereiche, je eine Seite", "How you work: six areas, one page each")],
-    ["s4", r("Was du mitbringst: Hard Skills und Soft Skills", "What you bring: hard skills and soft skills")],
+    ["s4", r("Was du mitbringst", "What you bring")],
     ["s5", r("Deine Stärken", "Your strengths")],
     ["s6", r("Werte und Antrieb", "Values and drive")],
     ...(props.emotional ? ([["s6e", EC_LB[locale === "en" ? "en" : "de"].title]] as [string, string][]) : []),
     ["s7", r("So willst du gründen", "How you want to found")],
     ["s8", r("KI im Startup", "AI in a startup")],
-    ["s9", r("Für dein Team", "For your team")],
     ["s10", r("Nächste Schritte", "Next steps")],
   ];
   const chapters: [string, string, string][] = chapterList.map(([id, title], index) => [String(index + 1), id, title]);
@@ -321,8 +320,13 @@ export async function Langbericht(props: LangberichtProps) {
       {/* 4 FAEHIGKEITEN */}
       <section className="lb-page lb-e" id="s4">
         <p className="lb-kick">{kick("s4")}</p>
-        <h2>{r("Was du mitbringst: Hard Skills und Soft Skills", "What you bring: hard skills and soft skills")}</h2>
-        <p className="lb-lead">{tf("bring.intro")}</p>
+        <h2>{r("Was du mitbringst", "What you bring")} <span className="lb-ec-sub">({r("Fähigkeiten", "Skills")})</span></h2>
+        <p className="lb-lead">
+          {r(
+            "Je Bereich zwei Angaben: wie viel Erfahrung du mitbringst und was du dort übernehmen möchtest. Man kann etwas gut können und es trotzdem lieber abgeben, oder in etwas hineinwachsen wollen, das man noch nicht kann.",
+            "Two entries per area: how much experience you bring and what you want to take on there. You can be good at something and still prefer to hand it over, or want to grow into something you can't do yet.",
+          )}
+        </p>
         {rows.length ? (
           <div className="lb-famgrid">
             {capabilityMap.families.map((family) => (
@@ -332,7 +336,7 @@ export async function Langbericht(props: LangberichtProps) {
                   <div className="lb-row" key={row.areaId}>
                     <span>
                       {props.areaLabel(row.areaId)}
-                      <small className="lb-muted"> · {tf(`bring.roles.${row.role}`)}</small>
+                      <small className="lb-muted"> · {row.role === "unset" ? r("noch ohne Rolle", "no role yet") : tf(`bring.roles.${row.role}`)}</small>
                     </span>
                     <Level level={row.level} />
                   </div>
@@ -344,10 +348,10 @@ export async function Langbericht(props: LangberichtProps) {
           <p className="lb-body">{r("Noch keine Fähigkeitsbereiche beschrieben.", "No skill areas described yet.")}</p>
         )}
         <div className="lb-callout">
-          <b>{r("Hard Skills und Soft Skills in einem Bild", "Hard skills and soft skills in one picture")}</b>
+          <b>{r("So liest du das", "How to read this")}</b>
           {r(
-            "Fachliche Bereiche (zum Beispiel Finanzen oder Technik) und Zusammenarbeit (zum Beispiel Entscheiden, wenn Informationen fehlen) stehen im selben Modell. Die Punkte zeigen deine eigene Angabe, keinen Messwert. Erfahrung ist kein Verantwortungswunsch: Was du übernehmen möchtest, steht daneben.",
-            "Professional areas (such as finance or technology) and collaboration (such as deciding when information is missing) sit in the same model. The dots show your own entry, not a measurement. Experience is not a wish to take responsibility: what you want to take on is shown next to it.",
+            "Ein Punkt heißt: noch keine praktische Erfahrung. Fünf Punkte: auch in schwierigen Lagen angewandt, du kannst andere dabei unterstützen. Fachliches wie Finanzen oder Technik steht hier neben Zusammenarbeit und Verantwortung.",
+            "One dot means: no practical experience yet. Five dots: applied even in difficult situations, and you can support others in it. Professional areas such as finance or technology sit here next to collaboration and responsibility.",
           )}
         </div>
       </section>
@@ -356,23 +360,25 @@ export async function Langbericht(props: LangberichtProps) {
       <section className="lb-page lb-a" id="s5">
         <p className="lb-kick">{kick("s5")}</p>
         <h2>{r("Deine Stärken", "Your strengths")}</h2>
-        <p className="lb-lead">{tCap("strengths.text")}</p>
+        <p className="lb-lead">
+          {r(
+            "Deine Stärken, so wie du sie aus erzählten Situationen festgehalten hast. Zu jeder steht, wie oft sie sich nach deiner Einschätzung zeigt und was andere sagen würden, die dich erlebt haben.",
+            "Your strengths, as you recorded them from situations you described. Each one shows how often it shows up in your own view and what others who have experienced you would say.",
+          )}
+        </p>
         {strengths.length ? (
           <ul className="lb-list">
             {strengths.map((strength) => (
               <li key={strength.id}>
                 <b>{strength.label ?? strength.statement}</b>
-                <small>
-                  {tf("strengths.self")}: {strength.selfFrequency ? tCap(`strengths.frequencies.${strength.selfFrequency}`) : tf("strengths.unanswered")}
-                  {strength.reflectedWho && strength.reflectedFrequency ? ` · ${tCap(`strengths.groups.${strength.reflectedWho}`)}: ${tCap(`strengths.frequencies.${strength.reflectedFrequency}`)}` : ""}
-                </small>
+                <small>{strengthLine(strength, locale)}</small>
               </li>
             ))}
           </ul>
         ) : (
           <p className="lb-body">{r("Noch keine Stärken festgehalten.", "No strengths recorded yet.")}</p>
         )}
-        <p className="lb-muted">{r("Unterschiede zwischen deiner Einschätzung und der von anderen sind ein guter Anlass zum Gespräch, kein Befund.", "Differences between your view and that of others are a good reason for a conversation, not a finding.")}</p>
+        {strengthsDiffer(strengths) ? <p className="lb-muted">{r("Wo andere es anders sehen als du, lohnt sich ein Gespräch.", "Where others see it differently from you, it's worth a conversation.")}</p> : null}
       </section>
 
       {/* 6 WERTE UND ANTRIEB */}
@@ -381,27 +387,17 @@ export async function Langbericht(props: LangberichtProps) {
         <h2>{r("Werte und Antrieb", "Values and drive")}</h2>
         <div className="lb-two">
           <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
-            <h3>{tVal("title")}</h3>
+            <h3>{r("Was dir wichtig ist", "What matters to you")}</h3>
             {values.length ? (
-              <>
-                <ol className="lb-chips">
-                  {valueNames.map((valueText, index) => (
-                    <li className="lb-chip" key={`${index}-${valueText}`}>
-                      <b>{index + 1}</b> {valueText}
-                    </li>
-                  ))}
-                </ol>
-                <ul className="lb-list">
-                  {values.map((value, index) =>
-                    value.meaning ? (
-                      <li key={`${index}-${valueNames[index]}`}>
-                        <b>{valueNames[index]}</b>
-                        <small>{value.meaning}</small>
-                      </li>
-                    ) : null,
-                  )}
-                </ul>
-              </>
+              // Paket 4: jeder Wert einmal - nummeriert, darunter, was er fuer dich heisst (vorher Chips und darunter noch einmal).
+              <ol className="lb-list" data-lb-values>
+                {values.map((value, index) => (
+                  <li key={`${index}-${valueNames[index]}`}>
+                    <b>{index + 1}. {valueNames[index]}</b>
+                    {value.meaning ? <small>{value.meaning}</small> : null}
+                  </li>
+                ))}
+              </ol>
             ) : (
               <p className="lb-body">{r("Noch keine Werte festgehalten.", "No values recorded yet.")}</p>
             )}
@@ -418,7 +414,7 @@ export async function Langbericht(props: LangberichtProps) {
                       .filter((statement) => statement.facet === facet && statement.id !== direction[0].id)
                       .map((statement) => (
                         <li key={statement.id}>
-                          <small>{tDir(facet)}</small>
+                          <small>{facetYou(facet, locale)}</small>
                           {statement.statement}
                         </li>
                       )),
@@ -506,8 +502,8 @@ export async function Langbericht(props: LangberichtProps) {
         <h2>{r("KI im Startup", "AI in a startup")}</h2>
         <p className="lb-lead">
           {r(
-            "Immer mehr Abläufe lassen sich mit KI übernehmen oder gestalten. Das verändert, was du selbst können musst und was du automatisieren kannst. Hier siehst du deine Bereiche danach, was Maschinen heute übernehmen können.",
-            "More and more processes can be taken over or shaped with AI. That changes what you have to be able to do yourself and what you can automate. Here you see your areas by what machines can take over today.",
+            "Vieles lässt sich heute mit KI vorbereiten oder ganz übernehmen. Das verändert, was du selbst können musst. Hier stehen deine Bereiche danach sortiert, wie viel davon Maschinen tragen können.",
+            "A lot can be prepared or taken over completely by AI today. That changes what you have to be able to do yourself. Here your areas are sorted by how much of them machines can carry.",
           )}
         </p>
         {rows.length ? (
@@ -530,37 +526,30 @@ export async function Langbericht(props: LangberichtProps) {
           <p className="lb-body">{r("Sobald du Fähigkeitsbereiche beschrieben hast, siehst du sie hier nach KI-Stufe.", "Once you have described skill areas, you will see them here by AI level.")}</p>
         )}
         <div className="lb-callout">
-          <b>{r("Was das heißt", "What this means")}</b>
+          <b>{r("Zum Nachdenken", "To think about")}</b>
           {r(
-            "Die Einstufung ist eine redaktionelle Einschätzung (Fassung 2, Stand 30. November 2026, noch nicht von Fachleuten geprüft), kein Messwert und kein Versprechen. Sie ist ein Anlass zum Nachdenken: Was davon willst du früh an Werkzeuge geben, und wo bleibst du bewusst selbst dran? Sie löst nie von selbst etwas aus. In der KI-Checkliste deines Teams haltet ihr Werkzeuge und Abläufe gemeinsam fest.",
-            "The rating is an editorial assessment (version 2, 30 November 2026, not yet reviewed by experts), not a measurement and not a promise. It is a prompt to think about: what do you want to hand to tools early, and where do you deliberately stay involved? It never triggers anything by itself. Your team's AI checklist is where you record tools and processes.",
+            "Was davon willst du früh an Werkzeuge geben, und wo bleibst du bewusst selbst dran? In der KI-Checkliste deines Teams haltet ihr gemeinsam fest, welche Werkzeuge und Abläufe ihr nutzt.",
+            "What do you want to hand to tools early, and where do you deliberately stay involved? In your team's AI checklist you record together which tools and processes you use.",
           )}
         </div>
-      </section>
-
-      {/* 9 FUER DEIN TEAM */}
-      <section className="lb-page lb-s" id="s9">
-        <p className="lb-kick">{kick("s9")}</p>
-        <h2>{r("Für dein Team", "For your team")}</h2>
-        <p className="lb-lead">
+        <p className="lb-muted">
           {r(
-            "Was in diesem Bericht steht, ist zuerst nur für dich. Wenn du es mit deinem Team teilst, entsteht daraus ein gemeinsamer Teambericht: wo ihr ähnlich arbeitet, wo ihr verschieden seid und welche Fähigkeiten ihr als Team mitbringt.",
-            "What is in this report is first only for you. If you share it with your team, it becomes a shared team report: where you work alike, where you differ and which skills you bring as a team.",
+            "Die Einstufung haben wir selbst vorgenommen (Fassung 2, Stand 30. November 2026, noch ohne Prüfung durch Fachleute).",
+            "We made the rating ourselves (version 2, 30 November 2026, not yet reviewed by experts).",
           )}
         </p>
-        <div className="lb-callout">
-          <b>{r("Wer was übernimmt", "Who takes on what")}</b>
-          {r(
-            "Im Teambericht gibt es eine Übersicht je Fähigkeitsbereich: was im Team liegen muss, was sich zukaufen lässt und welche Wege ihr besprechen könnt, zum Beispiel Mitarbeitende, Externe oder Schulungen. Dort siehst du auch, was dein Team jeweils übernehmen möchte.",
-            "The team report has an overview per skill area: what has to stay in the team, what can be sourced and which ways you could discuss, such as employees, externals or training. There you also see what your team wants to take on.",
-          )}
-        </div>
       </section>
 
-      {/* 10 NAECHSTE SCHRITTE */}
+      {/* NAECHSTE SCHRITTE - seit Paket 4 (04.12.2026) mit dem frueheren Kapitel "Für dein Team" */}
       <section className="lb-page" id="s10">
         <p className="lb-kick">{kick("s10")}</p>
         <h2>{r("Nächste Schritte", "Next steps")}</h2>
+        <p className="lb-lead">
+          {r(
+            "Dieser Bericht gehört erst einmal dir. Was du mit deinem Team teilst, fließt in euren gemeinsamen Teambericht.",
+            "This report is yours first. Whatever you share with your team goes into your shared team report.",
+          )}
+        </p>
         <ul className="lb-list">
           <li>
             <b>{r("Profil vervollständigen", "Complete your profile")}</b>
@@ -569,12 +558,12 @@ export async function Langbericht(props: LangberichtProps) {
           {props.teamHref ? (
             <li>
               <b>{r("Euren Teamvergleich ansehen", "Look at your team comparison")}</b>
-              <small>{r("Dort seht ihr, wo ihr ähnlich arbeitet und wo ihr verschieden seid.", "There you see where you work alike and where you differ.")}</small>
+              <small>{r("Dort seht ihr, wo ihr ähnlich arbeitet, wo ihr verschieden seid und wer was übernehmen möchte.", "There you see where you work alike, where you differ and who wants to take on what.")}</small>
             </li>
           ) : (
             <li>
               <b>{r("Mit dem Team vergleichen", "Compare with your team")}</b>
-              <small>{r("Lade deine Mitgründerin oder deinen Mitgründer ein und teilt eure Profile, dann entsteht der Teambericht.", "Invite your co-founder and share your profiles; the team report follows.")}</small>
+              <small>{r("Lade deine Mitgründerin oder deinen Mitgründer ein und teilt eure Profile. Im Teambericht seht ihr dann, wo ihr ähnlich arbeitet, wo ihr verschieden seid und wer was übernehmen möchte.", "Invite your co-founder and share your profiles. In the team report you then see where you work alike, where you differ and who wants to take on what.")}</small>
             </li>
           )}
           <li>
