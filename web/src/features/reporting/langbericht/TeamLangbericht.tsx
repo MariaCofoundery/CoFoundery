@@ -95,11 +95,13 @@ export function TeamLangbericht({
   const sharedBy = (sharers: { isViewer?: boolean; name: string }[]) => {
     const others = sharers.filter((p) => !p.isViewer).map((p) => p.name);
     const self = sharers.some((p) => p.isViewer);
-    const more = r(` Mehr in Kapitel ${num("s4s")}.`, ` More in chapter ${num("s4s")}.`);
+    const more = r(` Sie stehen in Kapitel ${num("s4s")}.`, ` They are in chapter ${num("s4s")}.`);
     // Fuer die Begleitung: nicht "geteilt" (das meint das Team), sondern von wem es etwas zu sehen gibt.
-    if (staff) return r(`Angaben gibt es von ${list(others)}.`, `There are entries from ${list(others)}.`) + more;
-    if (!others.length) return r("Geteilt hast bisher nur du.", "So far only you have shared.") + more;
-    return r(`Geteilt ${others.length === 1 && !self ? "hat" : "haben"} ${list([...others, ...(self ? ["du"] : [])])}.`, `Shared by ${list([...others, ...(self ? ["you"] : [])])}.`) + more;
+    if (staff) return r(`Stärken und Antrieb gibt es von ${list(others)}.`, `Strengths and drive are available from ${list(others)}.`) + more;
+    if (!others.length) return r("Bisher hast nur du deine Stärken und deinen Antrieb geteilt.", "So far only you have shared your strengths and drive.") + more;
+    // Ohne Fuerwort ("ihre/seine"): das Objekt steht vorn, wenn die eigene Person nicht dabei ist.
+    if (!self) return r(`Stärken und Antrieb ${others.length === 1 ? "hat" : "haben"} ${list(others)} geteilt.`, `${list(others)} ${others.length === 1 ? "has" : "have"} shared strengths and drive.`) + more;
+    return r(`${list([...others, "du"])} habt eure Stärken und euren Antrieb geteilt.`, `${list([...others, "you"])} have shared your strengths and drive.`) + more;
   };
   const names = new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(team.people.map((p) => p.name));
   const setupCopy = locale === "en" ? setupEn : setupDe;
@@ -131,7 +133,6 @@ export function TeamLangbericht({
   const list = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
   // Wie in Kapitel 5: wer geteilt, aber weder Stärken noch Antrieb festgehalten hat, wird nicht genannt.
   const strengthPeople = (strengths?.people ?? []).filter((person) => person.strengths.length > 0 || person.direction.length > 0);
-  const byKind = (kind: string) => findings.filter(({ finding }) => finding.kind === kind).map(({ area }) => area.team);
   const typeFilter = startupTypesFromParam(startupType);
   const openAreas = openResponsibilityList(team.people, areasForTypes(team.taxonomy.areas, typeFilter)).map((row) => row.area.area_id);
   return (
@@ -171,8 +172,8 @@ export function TeamLangbericht({
                   "The same report the team reads, for your support work: from the team's own answers, to prepare a conversation.",
                 )
               : r(
-                  "Ein Bericht über euch als Team, geschrieben aus euren eigenen Antworten. Zum Nachlesen, zum gemeinsamen Gespräch und als Grundlage für das Founder Setup.",
-                  "A report about you as a team, written from your own answers. To read, to talk through together and as a basis for your Founder Setup.",
+                  "Geschrieben aus euren eigenen Antworten: wie ihr arbeitet, wo ihr euch ähnlich seid und worüber ihr sprechen solltet. Zum gemeinsamen Lesen und als Grundlage fürs Founder Setup.",
+                  "Written from your own answers: how you work, where you are alike and what you should talk about. To read together and as a basis for your Founder Setup.",
                 )}
           </p>
         </div>
@@ -188,11 +189,11 @@ export function TeamLangbericht({
         <h2>{r("Was in diesem Bericht steht", "What this report covers")}</h2>
         <p className="lb-lead">
           {staff ? r(
-            "Das ist kein Test mit richtig oder falsch und keine Aussage darüber, wie gut die Personen zusammenpassen. Der Bericht stellt ihre Selbstauskünfte nebeneinander und zeigt, wo sie ähnlich arbeiten und wo es sich lohnt, vorher zu sprechen.",
-            "This is not a test with right or wrong answers, and it says nothing about how well the people fit together. The report puts their self-reports side by side and shows where they work alike and where it is worth talking first.",
+            "Hier stehen die Antworten des Teams nebeneinander: wo es ähnlich arbeitet, wo es verschieden ist und worüber es reden sollte, bevor es im Alltag knirscht.",
+            "Here the team's answers sit side by side: where it works alike, where it differs and what it should talk about before things start to grate in everyday work.",
           ) : r(
-            "Das ist kein Test mit richtig oder falsch und keine Aussage darüber, wie gut ihr zusammenpasst. Der Bericht stellt eure Selbstauskünfte nebeneinander und zeigt, wo ihr ähnlich arbeitet und wo es sich lohnt, vorher zu sprechen.",
-            "This is not a test with right or wrong answers, and it says nothing about how well you fit together. The report puts your self-reports side by side and shows where you work alike and where it is worth talking first.",
+            "Hier stehen eure Antworten nebeneinander: wo ihr ähnlich arbeitet, wo ihr verschieden seid und worüber ihr reden solltet, bevor es im Alltag knirscht.",
+            "Here your answers sit side by side: where you work alike, where you differ and what you should talk about before things start to grate in everyday work.",
           )}
         </p>
         <ul className="lb-toc" aria-label={r("Inhalt", "Contents")}>
@@ -205,19 +206,18 @@ export function TeamLangbericht({
         </ul>
         <div className="lb-two">
           <div className="lb-callout">
-            <b>{staff ? r("Was du hier siehst", "What you see here") : r("Was ihr hier seht", "What you see here")}</b>
-            {staff ? r("Die Antworten der Einzelnen auf 29 kurze Situationen, je Bereich als Linie mit einem Punkt pro Situation. Die Wörter „ähnlich“, „etwas verschieden“ und „entgegengesetzt“ beschreiben nur, wie nah die Linien beieinander liegen.", "Each person's answers to 29 short situations, one line per area with a dot per situation. The words “similar”, “a bit different” and “opposite” only describe how close the lines are.") : r("Eure Antworten auf 29 kurze Situationen, je Bereich als Linie mit einem Punkt pro Situation. Die Wörter „ähnlich“, „etwas verschieden“ und „entgegengesetzt“ beschreiben nur, wie nah die Linien beieinander liegen.", "Your answers to 29 short situations, one line per area with a dot per situation. The words “similar”, “a bit different” and “opposite” only describe how close the lines are.")}
+            <b>{staff ? r("So liest du ihn", "How to read it") : r("So lest ihr ihn", "How to read it")}</b>
+            {staff
+              ? r("Je Bereich zeigt eine Linie, wo jede Person zwischen zwei Polen steht. „Ähnlich“, „etwas verschieden“ und „entgegengesetzt“ sagen nur, wie weit die Personen auseinanderliegen, nicht, ob das gut oder schlecht ist.", "For each area, a line shows where each person sits between two poles. “Similar”, “a bit different” and “opposite” only say how far apart the people are, not whether that is good or bad.")
+              : r("Je Bereich zeigt eine Linie, wo jede Person zwischen zwei Polen steht. „Ähnlich“, „etwas verschieden“ und „entgegengesetzt“ sagen nur, wie weit ihr auseinanderliegt, nicht, ob das gut oder schlecht ist.", "For each area, a line shows where each of you sits between two poles. “Similar”, “a bit different” and “opposite” only say how far apart you are, not whether that is good or bad.")}
           </div>
           <div className="lb-callout">
-            <b>{staff ? r("Was du hier nicht siehst", "What you won’t find here") : r("Was ihr hier nicht seht", "What you won’t find here")}</b>
-            {r("Keine Punktzahl, kein Typ, keine Rangfolge. Eine Absprache gilt erst, wenn alle sie im Founder Setup bestätigt haben.", "No score, no type, no ranking. An agreement only counts once everyone has confirmed it in Founder Setup.")}
+            <b>{r("Was er nicht ist", "What it is not")}</b>
+            {staff
+              ? r("Kein Test, keine Note und keine Aussage darüber, ob das Team zusammenpasst. Er zeigt, wie sich die Personen selbst sehen. Vereinbart ist erst, was das Team im Founder Setup gemeinsam bestätigt hat.", "Not a test, no grade and no statement about whether the team fits together. It shows how the people see themselves. Only what the team has confirmed together in Founder Setup is agreed.")
+              : r("Kein Test, keine Note und keine Aussage darüber, ob ihr zusammenpasst. Er zeigt, wie ihr euch selbst seht. Und vereinbart ist erst, was ihr im Founder Setup gemeinsam bestätigt habt.", "Not a test, no grade and no statement about whether you fit together. It shows how you see yourselves. And only what you have confirmed together in Founder Setup is agreed.")}
           </div>
         </div>
-        <p className="lb-muted">
-          {staff
-            ? r("Selbstauskunft heißt: Es zeigt, wie sie sich einschätzen, nicht, wie sie sich tatsächlich verhalten.", "Self-report means: it shows how they see themselves, not how they actually behave.")
-            : r("Selbstauskunft heißt: Es zeigt, wie ihr euch einschätzt, nicht, wie ihr euch tatsächlich verhaltet.", "Self-report means: it shows how you see yourselves, not how you actually behave.")}
-        </p>
         {staff ? (
           <div className="lb-callout" data-staff-frame>
             <b>{r("Für deine Begleitung", "For your support work")}</b>
@@ -234,22 +234,37 @@ export function TeamLangbericht({
         <p className="lb-kick">{r("Kapitel 2", "Chapter 2")}</p>
         <h2>{r("Auf einen Blick", "At a glance")}</h2>
         {lead ? <p className="lb-lead">{lead}</p> : null}
+        {/* Zusammenspiel (Paket 1, 04.12.2026): je Bereich der Satz aus Kapitel 3, in zwei Gruppen - auch die aehnlichen Bereiche mit
+            ganzem Satz, damit man sieht, in welche Richtung ihr gemeinsam geht. Der Bereichsname steht vorn, weil der Satz mit Namen beginnt. */}
+        <div className="lb-callout lb-glance-box" data-lbt-glance>
+          <b>{r("Zusammenspiel", "Working together")}</b>
+          {[
+            { key: "differ", title: staff ? r("Hier ist das Team verschieden", "Where the team differs") : r("Hier seid ihr verschieden", "Where you differ"), items: findings.filter(({ finding }) => finding.kind === "opposite") },
+            { key: "close", title: staff ? r("Hier liegt das Team nah beieinander", "Where the team is close") : r("Hier liegt ihr nah beieinander", "Where you are close"), items: findings.filter(({ finding }) => finding.kind !== "opposite") },
+          ]
+            .filter((group) => group.items.length > 0)
+            .map((group) => (
+              <div key={group.key} data-lbt-glance-group={group.key}>
+                <p className="lb-glance-group">{group.title}</p>
+                <ul className="lb-glance">
+                  {group.items.map(({ area, finding }) => (
+                    <li key={area.key} data-area={area.key}>
+                      <b>{area.team}:</b> {finding.summary}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+        </div>
         <div className="lb-two">
-          <div className="lb-callout">
-            <b>{r("Zusammenspiel", "Working together")}</b>
-            {[
-              // Bereichsnamen mit Punkt getrennt: in einem Satz stand sonst "… und Die Arbeit steuern".
-              byKind("opposite").length ? r(`Entgegengesetzt: ${byKind("opposite").join(" · ")}.`, `Opposite: ${byKind("opposite").join(" · ")}.`) : "",
-              byKind("nuance").length ? r(`Etwas verschieden: ${byKind("nuance").join(" · ")}.`, `A bit different: ${byKind("nuance").join(" · ")}.`) : "",
-              byKind("similar").length ? r(`Ähnlich: ${byKind("similar").join(" · ")}.`, `Similar: ${byKind("similar").join(" · ")}.`) : "",
-            ].filter(Boolean).join(" ")}
-          </div>
           {sees("components") ? (
           <div className="lb-callout">
             <b>{r("Fähigkeiten & Verantwortung", "Skills & responsibility")}</b>
             {openAreas.length > 0
-              ? r(`Hier ist Verantwortung noch zu klären${typeFilter.length > 0 ? " (für die gewählte Art)" : ""}: ${list(openAreas.map((id) => areaLabel(id)))}.`, `Responsibility is still to be clarified here${typeFilter.length > 0 ? " (for the selected type)" : ""}: ${list(openAreas.map((id) => areaLabel(id)))}.`)
-              : r("In den Bereichen mit Angaben ist keine Verantwortung offen.", "No responsibility is open in the areas with entries.")}
+              ? r(`Für ${list(openAreas.map((id) => areaLabel(id)))} möchte bisher noch niemand die Verantwortung übernehmen${typeFilter.length > 0 ? " (für die gewählte Art)" : ""}.`, `So far nobody wants to take responsibility for ${list(openAreas.map((id) => areaLabel(id)))}${typeFilter.length > 0 ? " (for the selected type)" : ""}.`)
+              : staff
+                ? r("Für jeden Bereich, zu dem das Team etwas angegeben hat, will jemand die Verantwortung übernehmen.", "For every area the team has entered, someone wants to take responsibility.")
+                : r("Für jeden Bereich, zu dem ihr etwas angegeben habt, will jemand die Verantwortung übernehmen.", "For every area you have entered, someone wants to take responsibility.")}
           </div>
           ) : null}
           {sees("venture") ? (
@@ -257,9 +272,15 @@ export function TeamLangbericht({
             <b>{r("Vorhaben", "Venture")}</b>
             {venture.status === "ready"
               ? venture.blocks.length > 0
-                ? r(`Hier lohnt ein Gespräch: ${list(venture.blocks.map((block) => block.title))}.`, `Worth a conversation: ${list(venture.blocks.map((block) => block.title))}.`)
-                : r("Nichts, das ihr unbedingt vorher klären müsstet.", "Nothing you absolutely have to clarify first.")
-              : r("Der Vergleich erscheint, sobald alle abgegeben und geteilt haben.", "The comparison appears once everyone has submitted and shared.")}
+                ? staff
+                  ? r(`Beim Vorhaben lohnt ein Gespräch über ${list(venture.blocks.map((block) => block.title))}.`, `On the venture, a conversation about ${list(venture.blocks.map((block) => block.title))} is worthwhile.`)
+                  : r(`Bei eurem Vorhaben lohnt ein Gespräch über ${list(venture.blocks.map((block) => block.title))}.`, `On your venture, a conversation about ${list(venture.blocks.map((block) => block.title))} is worthwhile.`)
+                : staff
+                  ? r("Beim Vorhaben gibt es nichts, das das Team unbedingt vorher klären müsste.", "On the venture there is nothing the team absolutely has to clarify first.")
+                  : r("Bei eurem Vorhaben gibt es nichts, das ihr unbedingt vorher klären müsstet.", "On your venture there is nothing you absolutely have to clarify first.")
+              : staff
+                ? r("Das Vorhaben vergleicht der Bericht, sobald alle ihre Sicht abgegeben und geteilt haben.", "The report compares the venture once everyone has submitted and shared their view.")
+                : r("Euer Vorhaben vergleicht der Bericht, sobald alle ihre Sicht abgegeben und geteilt haben.", "The report compares your venture once everyone has submitted and shared their view.")}
           </div>
           ) : null}
           {sees("strengths") ? (
@@ -277,8 +298,8 @@ export function TeamLangbericht({
             <b>{r("Werte", "Values")}</b>
             {values && values.people.length > 0
               ? values.shared.length > 0
-                ? staff ? r(`Mehrere im Team nennen: ${list(values.shared)}.`, `Several in the team name: ${list(values.shared)}.`) : r(`Mehrere von euch nennen: ${list(values.shared)}.`, `Several of you name: ${list(values.shared)}.`)
-                : r("Jede Person nennt eigene Begriffe.", "Each person names their own words.")
+                ? staff ? r(`${list(values.shared)} nennen mehrere im Team.`, `Several in the team name ${list(values.shared)}.`) : r(`${list(values.shared)} nennen mehrere von euch.`, `Several of you name ${list(values.shared)}.`)
+                : staff ? r("Die Personen nennen jeweils eigene Werte, bisher keinen doppelt.", "Each person names their own values, none twice so far.") : r("Ihr nennt jeweils eigene Werte, bisher keinen doppelt.", "You each name your own values, none twice so far.")
               : staff
                 ? r("Bisher gibt es dazu nichts, das du sehen kannst.", "Nothing here yet that you can see.")
                 : r("Bisher hat niemand Werte mit dem Team geteilt.", "Nobody has shared values with the team yet.")}
@@ -288,8 +309,12 @@ export function TeamLangbericht({
           <div className="lb-callout">
             <b>{r("Vereinbarungen", "Agreements")}</b>
             {team.setup.length > 0
-              ? r(`${team.setup.length} ${team.setup.length === 1 ? "Thema ist" : "Themen sind"} von allen bestätigt.`, `${team.setup.length} ${team.setup.length === 1 ? "topic is" : "topics are"} confirmed by everyone.`)
-              : r("Noch nichts ist von allen bestätigt.", "Nothing is confirmed by everyone yet.")}
+              ? staff
+                ? r(`Im Founder Setup hat das Team ${team.setup.length === 1 ? "ein Thema" : `${team.setup.length} Themen`} gemeinsam bestätigt.`, `In Founder Setup the team has confirmed ${team.setup.length === 1 ? "one topic" : `${team.setup.length} topics`} together.`)
+                : r(`Im Founder Setup habt ihr ${team.setup.length === 1 ? "ein Thema" : `${team.setup.length} Themen`} gemeinsam bestätigt.`, `In Founder Setup you have confirmed ${team.setup.length === 1 ? "one topic" : `${team.setup.length} topics`} together.`)
+              : staff
+                ? r("Im Founder Setup hat das Team noch nichts gemeinsam bestätigt.", "In Founder Setup the team has not confirmed anything together yet.")
+                : r("Im Founder Setup habt ihr noch nichts gemeinsam bestätigt.", "In Founder Setup you have not confirmed anything together yet.")}
           </div>
           ) : null}
         </div>

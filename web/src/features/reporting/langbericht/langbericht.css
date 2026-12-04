@@ -17,6 +17,11 @@
 @media (max-width: 700px) { .lb-two { grid-template-columns: minmax(0, 1fr); } }
 .lb-callout { background: var(--t); border-radius: 14px; padding: 14px 16px; font-size: 14.5px; line-height: 1.55; color: var(--lb-ink2); }
 .lb-callout b { color: var(--lb-ink); display: block; margin-bottom: 2px; }
+/* Auf einen Blick (Paket 1, 04.12.2026): ein Satz je Bereich, fetter Anfang im Satz, nicht als eigene Zeile. */
+.lb-glance { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.lb-glance li { font: 400 16px/1.55 var(--font-body, Georgia), Georgia, serif; color: var(--lb-ink2); padding-left: 12px; border-left: 3px solid rgba(16,26,42,.12); }
+.lb-callout .lb-glance li b { display: inline; margin: 0; color: var(--lb-ink); }
+.lb-glance-group { font: 600 12px/1.3 var(--font-inter, ui-sans-serif), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--lb-mut); margin: 12px 0 0; }
 .lb-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 0; list-style: none; }
 .lb-chip { font: 500 12.5px/1.35 var(--font-inter, ui-sans-serif), sans-serif; padding: 4px 10px; border-radius: 999px; background: var(--t); color: var(--lb-ink); }
 .lb-chip b { color: var(--c); font-weight: 600; }

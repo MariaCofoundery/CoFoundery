@@ -9,7 +9,7 @@ import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
 import { AI_LEVEL, type AiLevel } from "@/features/capability/areaAssessments";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import type { CapabilityMap } from "@/features/reporting/capabilityMapModel";
-import { REFLECTION } from "@/features/reporting/langbericht/copy";
+import { ICH_GLANCE, REFLECTION } from "@/features/reporting/langbericht/copy";
 import { VentureSnapshot as VentureSnapshotView } from "@/features/reporting/VentureSnapshot";
 import type { VentureSnapshot } from "@/features/reporting/ventureSnapshotData";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
@@ -77,10 +77,8 @@ export async function Langbericht(props: LangberichtProps) {
   const work = workstyle && validProductProfile(workstyle) ? workstyle : null;
   const narratives = work ? individualNarratives(work, locale) : [];
   const rows = capabilityMap.families.flatMap((family) => family.rows);
-  const ownCount = rows.filter((row) => row.role === "own").length;
   const valueNames = values.map((value) => valueName(value, (key: ValueKey) => tVal(`names.${key}`)));
   const dateLabel = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Europe/Berlin" }).format(new Date(value));
-  const nameOf = (key: string) => areas.find((area) => area.key === key)?.team ?? key;
 
   const byAi = (level: AiLevel) => rows.filter((row) => AI_LEVEL[row.areaId] === level).map((row) => props.areaLabel(row.areaId));
   const aiGroups: { level: AiLevel; title: string; text: string; areas: string[] }[] = [
@@ -88,8 +86,17 @@ export async function Langbericht(props: LangberichtProps) {
     { level: "support", title: r("KI unterstützt", "AI supports"), text: r("Die Maschine bereitet vor, entwirft und wertet aus. Du entscheidest und verantwortest das Ergebnis.", "The machine prepares, drafts and analyses. You decide and answer for the result."), areas: byAi("support") },
     { level: "human", title: r("Mensch bleibt zentral", "People stay central"), text: r("Beziehung, Urteil, Verantwortung oder körperliche Arbeit. KI kann sparren, aber nicht tragen.", "Relationships, judgement, responsibility or physical work. AI can be a sparring partner, but it cannot carry it."), areas: byAi("human") },
   ];
-  const consistent = narratives.filter(({ narrative }) => narrative.pattern.kind === "direction").map(({ area }) => nameOf(area.key));
-  const mixed = narratives.filter(({ narrative }) => narrative.pattern.kind === "mixed").map(({ area }) => nameOf(area.key));
+  // Auf einen Blick (Paket 1, 04.12.2026): je Bereich EIN Satz mit der Richtung statt einer Liste von Bereichsnamen.
+  const glanceCopy = ICH_GLANCE[locale === "en" ? "en" : "de"];
+  const glance = narratives.flatMap(({ area, narrative }) => {
+    const copy = glanceCopy[area.key as keyof typeof glanceCopy];
+    const p = narrative.pattern;
+    const line = !copy ? null : p.kind === "mixed" ? copy.mixed : p.kind === "direction" ? (p.band === "middle" ? copy.middle ?? null : copy[p.band]) : null;
+    return line ? [{ key: area.key, lead: line[0], text: line[1] }] : [];
+  });
+  const listOf = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
+  const ownAreas = rows.filter((row) => row.role === "own").map((row) => props.areaLabel(row.areaId));
+  const quote = (text: string) => (locale === "en" ? `“${text.replace(/[.!?]$/, "")}”` : `„${text.replace(/[.!?]$/, "")}“`);
   // Kleine Zahlen als Wort ("sechs Bereiche"), groessere als Ziffer.
   const WORDS_DE = ["keinen", "einen", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"];
   const countDe = (n: number, one: string, many: string) => (n === 1 ? one : `${WORDS_DE[n] ?? n}${many ? ` ${many}` : ""}`);
@@ -133,7 +140,7 @@ export async function Langbericht(props: LangberichtProps) {
         <p className="lb-kick">{r("Das bist du · ausführlicher Bericht", "This is you · full report")}</p>
         <div style={{ display: "grid", gap: 18 }}>
           <h1>{r("Wie du arbeitest, was du mitbringst und wohin du willst", "How you work, what you bring and where you are going")}</h1>
-          <p>{r("Ein Bericht über dich, geschrieben aus deinen eigenen Antworten. Zum Nachlesen, zum Nachdenken und als Grundlage für das Gespräch im Team.", "A report about you, written from your own answers. To read, to reflect on and as a basis for a conversation in your team.")}</p>
+          <p>{r("Geschrieben aus deinen eigenen Antworten: wie du arbeitest, was du kannst und willst und was dich antreibt. Zum Nachlesen, zum Weiterdenken und fürs Gespräch mit deinem Team.", "Written from your own answers: how you work, what you can do and want to do, and what drives you. To read, to think further and for the conversation with your team.")}</p>
         </div>
         <p className="lb-who">
           {props.name}
@@ -147,23 +154,23 @@ export async function Langbericht(props: LangberichtProps) {
         <h2>{r("Was in diesem Bericht steht", "What this report covers")}</h2>
         <p className="lb-lead">
           {r(
-            "Das ist kein Test mit richtig oder falsch und keine Typologie. Es ist ein Bild aus deinen eigenen Antworten, über das du nachdenken und mit anderen sprechen kannst.",
-            "This is not a test with right or wrong answers and not a typology. It is a picture drawn from your own answers that you can reflect on and discuss with others.",
+            "Alles hier kommt aus deinen eigenen Antworten. Der Bericht beschreibt, wie du arbeitest und was dir wichtig ist, und was das für die Arbeit im Team heißen kann.",
+            "Everything here comes from your own answers. The report describes how you work and what matters to you, and what that can mean for working in a team.",
           )}
         </p>
         <div className="lb-two">
           <div className="lb-callout">
-            <b>{r("Was der Bericht tut", "What the report does")}</b>
+            <b>{r("So ist er aufgebaut", "How it is built")}</b>
             {r(
-              "Er ordnet deine Antworten, sagt, wo du dich zwischen zwei Polen bewegst, und beschreibt, was das im Team heißen kann. Jede Aussage lässt sich auf eine Antwort von dir zurückführen.",
-              "It organises your answers, shows where you sit between two poles and describes what that can mean in a team. Every statement traces back to an answer of yours.",
+              "Erst ein Überblick, dann deine Arbeitsweise in sechs Bereichen, je eine Seite. Danach, was du mitbringst, deine Stärken, Werte und wie du gründen willst. Jeder Satz geht auf eine Antwort von dir zurück.",
+              "First an overview, then your way of working in six areas, one page each. After that, what you bring, your strengths, values and how you want to found. Every sentence goes back to an answer of yours.",
             )}
           </div>
           <div className="lb-callout">
-            <b>{r("Was er nicht tut", "What it does not do")}</b>
+            <b>{r("Was er nicht ist", "What it is not")}</b>
             {r(
-              "Er gibt keine Note, keinen Typ und keine Rangfolge. Er sagt nicht, wie du auf andere wirkst. Und er ersetzt kein Gespräch.",
-              "It gives no grade, no type and no ranking. It does not say how you come across to others. And it does not replace a conversation.",
+              "Kein Test mit richtig oder falsch, kein Typ, keine Note. Er zeigt, wie du dich selbst siehst, nicht, wie andere dich erleben.",
+              "Not a test with right or wrong answers, no type, no grade. It shows how you see yourself, not how others experience you.",
             )}
           </div>
         </div>
@@ -181,41 +188,60 @@ export async function Langbericht(props: LangberichtProps) {
       <section className="lb-page" id="s2">
         <p className="lb-kick">{r("Kapitel 2", "Chapter 2")}</p>
         <h2>{r("Auf einen Blick", "At a glance")}</h2>
+        <div className="lb-callout lb-glance-box" data-lb-glance>
+          <b>{r("Arbeitsweise", "Way of working")}</b>
+          {work && glance.length > 0 ? (
+            <ul className="lb-glance">
+              {glance.map((line) => (
+                <li key={line.key} data-area={line.key}>
+                  <b>{line.lead}</b> {line.text}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            r("Noch kein aktuelles Arbeitsprofil.", "No current work profile yet.")
+          )}
+        </div>
         <div className="lb-two">
-          <div className="lb-callout">
-            <b>{r("Arbeitsweise", "Way of working")}</b>
-            {work
-              ? [
-                  // Bereichsnamen mit Punkt getrennt: in einem Satz stand sonst "… und Die Arbeit steuern".
-                  consistent.length ? r(`Durchgehend in eine Richtung: ${consistent.join(" · ")}.`, `Consistently in one direction: ${consistent.join(" · ")}.`) : "",
-                  mixed.length ? r(`Je nach Situation: ${mixed.join(" · ")}.`, `Depends on the situation: ${mixed.join(" · ")}.`) : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")
-              : r("Noch kein aktuelles Arbeitsprofil.", "No current work profile yet.")}
-          </div>
           <div className="lb-callout">
             <b>{r("Fähigkeiten", "Skills")}</b>
             {rows.length
-              ? r(
-                  ownCount === 0
-                    ? `Du hast ${countDe(capabilityMap.counts.areas, "einen Bereich", "Bereiche")} beschrieben, Verantwortung übernehmen möchtest du bisher in keinem davon.`
-                    : `Du hast ${countDe(capabilityMap.counts.areas, "einen Bereich", "Bereiche")} beschrieben und möchtest in ${countDe(ownCount, "einem", "")} davon Verantwortung übernehmen.`,
-                  ownCount === 0
-                    ? `You've described ${capabilityMap.counts.areas === 1 ? "one area" : `${capabilityMap.counts.areas} areas`}; so far you don't want to take responsibility in any of them.`
-                    : `You've described ${capabilityMap.counts.areas === 1 ? "one area" : `${capabilityMap.counts.areas} areas`} and want to take responsibility in ${ownCount} of them.`,
-                )
+              ? ownAreas.length === 0
+                ? r(
+                    `Du hast ${countDe(capabilityMap.counts.areas, "einen Bereich", "Bereiche")} beschrieben, Verantwortung übernehmen möchtest du bisher in keinem davon.`,
+                    `You've described ${capabilityMap.counts.areas === 1 ? "one area" : `${capabilityMap.counts.areas} areas`}; so far you don't want to take responsibility in any of them.`,
+                  )
+                : ownAreas.length <= 3
+                  ? r(
+                      `Du hast ${countDe(capabilityMap.counts.areas, "einen Bereich", "Bereiche")} beschrieben. Verantwortung übernehmen möchtest du für ${listOf(ownAreas)}.`,
+                      `You've described ${capabilityMap.counts.areas === 1 ? "one area" : `${capabilityMap.counts.areas} areas`}. You want to take responsibility for ${listOf(ownAreas)}.`,
+                    )
+                  : r(
+                      `Du hast ${countDe(capabilityMap.counts.areas, "einen Bereich", "Bereiche")} beschrieben und möchtest in ${countDe(ownAreas.length, "einem", "")} davon Verantwortung übernehmen, darunter ${listOf(ownAreas.slice(0, 3))}.`,
+                      `You've described ${capabilityMap.counts.areas} areas and want to take responsibility in ${ownAreas.length} of them, including ${listOf(ownAreas.slice(0, 3))}.`,
+                    )
               : r("Noch keine Bereiche beschrieben.", "No areas described yet.")}
           </div>
           <div className="lb-callout">
             <b>{r("Stärken", "Strengths")}</b>
-            {strengths.length ? strengths.slice(0, 10).map((strength) => strength.label ?? strength.statement).join(" · ") : r("Noch keine Stärken festgehalten.", "No strengths recorded yet.")}
+            {strengths.length
+              ? (() => {
+                  const labels = strengths.map((strength) => quote(strength.label ?? strength.statement));
+                  const shown = labels.length > 4 ? [...labels.slice(0, 4), r(`${labels.length - 4} weitere`, `${labels.length - 4} more`)] : labels;
+                  return r(`Deine Stärken, wie du sie festgehalten hast: ${listOf(shown)}.`, `Your strengths, as you recorded them: ${listOf(shown)}.`);
+                })()
+              : r("Noch keine Stärken festgehalten.", "No strengths recorded yet.")}
           </div>
           <div className="lb-callout">
             <b>{r("Werte und Antrieb", "Values and drive")}</b>
-            {r("Werte: ", "Values: ")}
-            {values.length ? valueNames.map((name, index) => `${index + 1} ${name}`).join(" · ") : r("noch keine festgehalten", "none recorded yet")}.
-            {direction[0] ? ` ${r("Antrieb", "Drive")}: ${direction[0].statement.replace(/[.!?]$/, "")}.` : ""}
+            {[
+              values.length
+                ? r(`Am wichtigsten sind dir ${listOf(valueNames.slice(0, 3))}.`, `What matters most to you: ${listOf(valueNames.slice(0, 3))}.`)
+                : r("Werte hast du noch nicht festgehalten.", "You haven't recorded values yet."),
+              direction[0] ? r(`Was dich antreibt: ${quote(direction[0].statement)}.`, `What drives you: ${quote(direction[0].statement)}.`) : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
           </div>
         </div>
       </section>
@@ -376,7 +402,8 @@ export async function Langbericht(props: LangberichtProps) {
                 <ul className="lb-list">
                   {DIRECTION_FACETS.flatMap((facet) =>
                     direction
-                      .filter((statement) => statement.facet === facet)
+                      // Der erste Satz steht schon gross darueber - nicht noch einmal in der Liste (Paket 1, 04.12.2026).
+                      .filter((statement) => statement.facet === facet && statement.id !== direction[0].id)
                       .map((statement) => (
                         <li key={statement.id}>
                           <small>{tDir(facet)}</small>
@@ -468,21 +495,17 @@ export async function Langbericht(props: LangberichtProps) {
         </p>
         {rows.length ? (
           <div className="lb-famgrid">
-            {aiGroups.map((group) => (
+            {aiGroups.filter((group) => group.areas.length > 0).map((group) => (
               <div className="lb-fam" key={group.level}>
                 <h3>{group.title}</h3>
                 <p className="lb-muted">{group.text}</p>
-                {group.areas.length ? (
-                  <ul className="lb-chips">
-                    {group.areas.map((area) => (
-                      <li className="lb-chip" key={area}>
-                        {area}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="lb-muted">{r("Keiner deiner Bereiche.", "None of your areas.")}</p>
-                )}
+                <ul className="lb-chips">
+                  {group.areas.map((area) => (
+                    <li className="lb-chip" key={area}>
+                      {area}
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>

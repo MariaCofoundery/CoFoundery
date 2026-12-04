@@ -45,7 +45,8 @@ test("Kapitel: Deckblatt, zehn Kapitel mit Sprungmarken, Anhang, eine Seite je A
   // Keine Typologie, keine Zahl, keine Rangfolge: die Texte sagen es, und der Code rechnet nichts.
   // ("no ranking" im Text ist die Zusage selbst; verboten ist alles, was etwas bewertet oder zählt.)
   assert.doesNotMatch(report, /\bscore\b|percent|persönlichkeitstyp|personality type|traffic|\.sort\(/i);
-  assert.match(report, /keine Typologie/);
+  // Seit Paket 1 (04.12.2026) steht die Zusage genau einmal, im Kasten "Was er nicht ist".
+  assert.match(report, /Kein Test mit richtig oder falsch, kein Typ, keine Note/);
   assert.match(report, /Erfahrung ist kein Verantwortungswunsch/);
 });
 
