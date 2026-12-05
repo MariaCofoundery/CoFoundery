@@ -15,9 +15,12 @@ export function WorkstyleSignature({
   people,
   locale = "de",
   compact = false,
+  other = false,
 }: {
   people: { id: string; name: string; profile: ProductProfile }[];
   compact?: boolean;
+  /** Fuer andere Lesende (Begleitung): Ueberschriften ohne „Deine“/„Wie du …“; die Fragen selbst bleiben so, wie die Person sie gesehen hat. */
+  other?: boolean;
   locale?: AppLocale;
 }) {
   return (
@@ -25,14 +28,14 @@ export function WorkstyleSignature({
       className="ws-signature"
       aria-label={
         people.length === 1
-          ? reportText(locale, "Deine Antworten im Detail", "Your responses in detail")
+          ? other ? reportText(locale, "Die Antworten im Detail", "Responses in detail") : reportText(locale, "Deine Antworten im Detail", "Your responses in detail")
           : reportText(locale, "Eure Antworten im Detail", "Your team\u2019s responses in detail")
       }
     >
       <figcaption className="mb-5">
         <h3 className="text-xl font-semibold">
           {people.length === 1
-            ? reportText(locale, "Deine Antworten im Detail", "Your responses in detail")
+            ? other ? reportText(locale, "Die Antworten im Detail", "Responses in detail") : reportText(locale, "Deine Antworten im Detail", "Your responses in detail")
             : reportText(locale, "Eure Antworten im Detail", "Your team\u2019s responses in detail")}
         </h3>
         <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -43,7 +46,7 @@ export function WorkstyleSignature({
         {workstyleAreas(locale).map((area) => (
           <section key={area.key} className="ws-area">
             <h4 className="mb-3 text-base font-semibold">
-              {people.length === 1 ? area.title : area.team}
+              {people.length === 1 && !other ? area.title : area.team}
             </h4>
             {(people.length ? productItemsFor(people[0].profile) : PRODUCT_ITEMS).filter((i) => i.area_key === area.key).map(
               (item) => {

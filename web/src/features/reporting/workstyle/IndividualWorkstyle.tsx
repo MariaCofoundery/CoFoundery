@@ -3,6 +3,7 @@ import { reportText, workstyleAreas } from "./display";
 import { WorkstyleGlance } from "@/features/reporting/workstyle/WorkstyleGlance";
 import { validProductProfile, type ProductProfile } from "@/features/reporting/workstyle/model";
 import { glanceSentence, individualNarratives, questionForYou } from "@/features/reporting/workstyle/narrative";
+import { shortNameFor } from "@/features/reporting/workstyle/reportCopyV5Other";
 import { individualTileDetails } from "@/features/reporting/workstyle/individualTileDetails";
 import { WorkstyleSignature } from "@/features/reporting/workstyle/WorkstyleSignature";
 import "@/features/reporting/workstyle/report.css";
@@ -29,22 +30,28 @@ export function IndividualWorkstyle({
   locale = "de",
   full = false,
   perspective = "self",
+  shortName,
   sheet = false,
 }: {
   profile: ProductProfile;
   name?: string;
   locale?: AppLocale;
   full?: boolean;
-  /** "other": eine freigegebene Ansicht fuer jemand anderen (Advisor). */
+  /** "other": eine freigegebene Ansicht fuer jemand anderen (Advisor). Seit 05.12.2026 in der dritten Person mit Vornamen. */
   perspective?: "self" | "other";
+  /** Name in den Saetzen (Vorname, bei gleichen Vornamen im Team der volle). Ohne Angabe der erste Teil von `name`. */
+  shortName?: string;
   /** Eigenes weisses Berichtsblatt - nur auf der eigenen Berichtsseite, nicht eingebettet. */
   sheet?: boolean;
 }) {
   if (!validProductProfile(profile)) return null;
   const name = suppliedName ?? reportText(locale, "Du", "You");
-  const narratives = individualNarratives(profile, locale).map(entry => ({...entry, area: workstyleAreas(locale).find(a => a.key === entry.area.key)!}));
-  const question = questionForYou(profile, locale);
   const other = perspective === "other";
+  // Andere Lesende (Begleitung, Programm): Beschreibungen in der dritten Person mit Vornamen; die Frage bleibt in der Du-Form (05.12.2026).
+  const reader = other ? { name: shortName ?? shortNameFor(name) } : undefined;
+  const narratives = individualNarratives(profile, locale, reader).map(entry => ({...entry, area: workstyleAreas(locale).find(a => a.key === entry.area.key)!}));
+  const question = questionForYou(profile, locale);
+  const sentences = reader ? Object.fromEntries(workstyleAreas(locale).map((area) => [area.key, glanceSentence(profile, area.key, locale, reader)])) : undefined;
   return (
     <div className={`ws-report ${sheet ? "rp-sheet" : "space-y-10"} ${full ? "ws-print-full" : ""}`} lang={locale}>
       <header className="rp-cover">
@@ -59,7 +66,7 @@ export function IndividualWorkstyle({
         </svg>
         <p className="rp-lead" style={{ fontSize: 18 }}>
           {other
-            ? locale === "en" ? `This report describes how ${name} approaches everyday work situations, based on their own responses. The descriptions address ${name} directly.` : `So geht ${name} in typischen Situationen des Gründeralltags vor – nach eigenen Antworten. Die Beschreibungen sind an ${name} gerichtet formuliert.`
+            ? locale === "en" ? `This is how ${reader?.name ?? name} approaches everyday work situations, based on their own responses.` : `So geht ${reader?.name ?? name} in typischen Situationen des Gründeralltags vor, nach den eigenen Antworten.`
             : reportText(locale, "So gehst du in typischen Situationen des Gründeralltags vor – nach deinen eigenen Antworten. Kein Test mit richtig oder falsch, sondern ein Bild, über das du nachdenken und sprechen kannst.", "This report describes how you approach everyday situations, based on your own responses. There are no right or wrong answers. Use it to reflect and start a conversation.")}
         </p>
       </header>
@@ -71,24 +78,31 @@ export function IndividualWorkstyle({
         // Eigene Berichtsseite: drei Spalten; eingebettet (schmale Spalte, z. B. auf der Profilseite): zwei.
         columns={sheet ? 3 : 2}
         hideNote
-        details={individualTileDetails({ profile, locale, other, narratives })}
+        sentences={sentences}
+        details={individualTileDetails({ profile, locale, other, narratives, reader })}
       />
 
       <details className="ws-details rp-how">
         <summary>{reportText(locale, "Was das bedeuten kann", "What this can mean")}</summary>
         <p>
-          {reportText(
-            locale,
-            "Jeder Punkt ist eine Situation aus dem Fragebogen. Liegen die Punkte beieinander, geht deine Richtung durchgehend dorthin; liegen sie verstreut, kommt es auf die Situation an. Links und rechts sind gleichwertig. Unter „Mehr dazu“ steht je Bereich, was das für dich und für ein Team heißen kann.",
-            "Each dot is one situation from the questionnaire. When the dots sit together, your direction is consistent; when they are spread out, it depends on the situation. Neither end is better. Under “More” you find what each area can mean for you and for a team.",
-          )}
+          {other
+            ? reportText(
+                locale,
+                "Jeder Punkt ist eine Situation aus dem Fragebogen. Liegen die Punkte beieinander, geht die Richtung durchgehend dorthin; liegen sie verstreut, kommt es auf die Situation an. Links und rechts sind gleichwertig. Unter „Mehr dazu“ steht je Bereich, was das heißen kann.",
+                "Each dot is one situation from the questionnaire. When the dots sit together, the direction is consistent; when they are spread out, it depends on the situation. Neither end is better. Under “More” you find what each area can mean.",
+              )
+            : reportText(
+                locale,
+                "Jeder Punkt ist eine Situation aus dem Fragebogen. Liegen die Punkte beieinander, geht deine Richtung durchgehend dorthin; liegen sie verstreut, kommt es auf die Situation an. Links und rechts sind gleichwertig. Unter „Mehr dazu“ steht je Bereich, was das für dich und für ein Team heißen kann.",
+                "Each dot is one situation from the questionnaire. When the dots sit together, your direction is consistent; when they are spread out, it depends on the situation. Neither end is better. Under “More” you find what each area can mean for you and for a team.",
+              )}
         </p>
       </details>
 
       {question && (
         <section aria-labelledby="ws-question-title" className="ws-text-card rp-todo" data-claim={question.claim}>
           <h2 id="ws-question-title" className="rp-todo-label">
-            {other ? reportText(locale, "Eine Frage zum Weiterdenken", "A question to reflect on") : reportText(locale, "Eine Frage für dich", "A question to reflect on")}
+            {other ? (locale === "en" ? `A question for ${reader?.name ?? name}` : `Eine Frage an ${reader?.name ?? name}`) : reportText(locale, "Eine Frage für dich", "A question to reflect on")}
           </h2>
           <p>{question.question}</p>
         </section>
@@ -98,7 +112,7 @@ export function IndividualWorkstyle({
         <h2 id="ws-method-title" className="rp-label">{reportText(locale, "Was der Bericht aussagt und was nicht", "What this report says and what it does not")}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           {other
-            ? locale === "en" ? `Everything here comes from ${name}’s responses to specific work situations.` : `Alles hier stammt aus den Antworten von ${name} zu konkreten Arbeitssituationen.`
+            ? locale === "en" ? `Everything here comes from ${reader?.name ?? name}’s responses to specific work situations.` : `Alles hier stammt aus den Antworten von ${reader?.name ?? name} zu konkreten Arbeitssituationen.`
             : reportText(locale, "Alles hier stammt aus deinen eigenen Antworten zu konkreten Arbeitssituationen.", "Everything here comes from your own responses to specific work situations.")}{" "}
           {reportText(locale, "Es beschreibt, wie in diesen Situationen typischerweise vorgegangen wird – keine Persönlichkeit, keine Eignung und keine Rangfolge. Das Instrument ist noch in Entwicklung und nicht validiert.", "It describes typical approaches in these situations, not personality or suitability, and does not rank people. The instrument is still in development and has not been validated.")}{" "}
           {other
@@ -110,7 +124,7 @@ export function IndividualWorkstyle({
       <details className="ws-appendix rp-how" open={full}>
         <summary>{reportText(locale, "Alle Antworten im Detail", "All responses in detail")}</summary>
         <div className="mt-5">
-          <WorkstyleSignature locale={locale} people={[{ id: profile.person_id, name, profile }]} />
+          <WorkstyleSignature locale={locale} people={[{ id: profile.person_id, name, profile }]} other={other} />
         </div>
       </details>
     </div>

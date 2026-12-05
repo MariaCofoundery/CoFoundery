@@ -1544,7 +1544,7 @@
       "purposeLabel": "Wofür:",
       "purpose": "Damit {org} euch im Programm gut begleiten kann, zum Beispiel im Coaching oder bei Fragen zu eurer Zusammenarbeit. Für die Auswahl sind die Einblicke nicht gedacht, also nicht dafür, ob ihr ins Programm kommt oder Geld bekommt, etwa ein Stipendium oder ein Investment.",
       "gate": "Der Zugang öffnet sich erst, wenn alle im Team zugestimmt haben. Bis dahin sieht das Programm nur, wer schon zugestimmt hat. Ein neues Mitglied schließt den Zugang wieder, bis es ebenfalls zugestimmt hat.",
-      "emotionalBeta": "Emotionale Kompetenzen sind noch in der Testphase: Die Fragen werden gerade von Fachleuten geprüft. {org} sieht deine Antworten in sechs Bereichen, als Anlass zum Gespräch, nicht zur Bewertung oder Auswahl. Belastung und Erholung sowie „Was du zu Vertrauen beiträgst“ sieht {org} nie."
+      "emotionalBeta": "Emotionale Kompetenzen sind in der Testphase. Die Fragen sind noch in Entwicklung und nicht wissenschaftlich geprüft. {org} sieht deine Antworten in sechs Bereichen, als Anlass zum Gespräch, nicht zur Bewertung oder Auswahl. Belastung und Erholung sowie „Was du zu Vertrauen beiträgst“ sieht {org} nie."
     },
     "codeViews": "sieht: {list}",
     "inviteLabelHint": "Die erste Person im Team kann den Namen ändern, und später jedes Mitglied. Andere Teams im Programm sehen sie nicht. Für mehrere Teams nimm einen Programmcode oder je Team einen eigenen Link.",

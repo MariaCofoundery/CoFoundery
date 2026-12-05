@@ -1,7 +1,7 @@
 {
   "beta": {
     "badge": "Beta · Testphase",
-    "text": "Dieser Teil ist noch in der Testphase. Die Fragen werden gerade von Fachleuten geprüft, danach können sich Fragen und Texte noch ändern. Übungen zu zweit kommen später in einem eigenen Trainingsbereich."
+    "text": "Dieser Teil ist in der Testphase. Die Fragen sind noch in Entwicklung und nicht wissenschaftlich geprüft, deshalb können sich Fragen und Texte ändern. Übungen zu zweit kommen später in einem eigenen Trainingsbereich."
   },
   "flow": {
     "title": "Emotionale Kompetenzen",
@@ -666,7 +666,7 @@
     "program": {
       "title": "Emotionale Kompetenzen",
       "beta": "Beta · Testphase",
-      "betaText": "Die Fragen werden gerade noch von Fachleuten geprüft. Das hier beschreibt, wie {name} geantwortet hat. Es misst keine Fähigkeit und ist kein Urteil, und es ist nicht für die Auswahl gedacht. Nutzt es als Anlass, miteinander zu sprechen.",
+      "betaText": "Die Fragen sind noch in Entwicklung und nicht wissenschaftlich geprüft. Das hier beschreibt, wie {name} geantwortet hat. Es misst keine Fähigkeit und ist kein Urteil, und es ist nicht für die Auswahl gedacht. Nutzt es als Anlass, miteinander zu sprechen.",
       "never": "Belastung und Erholung sowie „Was ich zu Vertrauen beitrage“ sind nie Teil dieser Sicht.",
       "none": "{name} hat diesen Teil noch nicht gemacht. Er ist freiwillig.",
       "notEnough": "{name} hat noch nicht genug Szenarien beantwortet, um Vorgehensweisen zu beschreiben.",

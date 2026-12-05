@@ -1544,7 +1544,7 @@
       "purposeLabel": "What for:",
       "purpose": "So that {org} can support you well during the program, for example in coaching or with questions about how you work together. The insights are not meant for selection, so not for deciding whether you get into the program or receive money, such as a stipend or an investment.",
       "gate": "Access opens only once everyone on the team has agreed. Until then the program only sees who has agreed. A new member closes it again until they have agreed too.",
-      "emotionalBeta": "Emotional skills are still in a test phase: experts are reviewing the questions. {org} sees your answers in six areas, as a starting point for conversation, not for assessment or selection. {org} never sees strain and recovery or “What you contribute to trust”."
+      "emotionalBeta": "Emotional skills are in a test phase. The questions are still in development and have not been scientifically tested. {org} sees your answers in six areas, as a starting point for conversation, not for assessment or selection. {org} never sees strain and recovery or “What you contribute to trust”."
     },
     "codeViews": "sees: {list}",
     "inviteLabelHint": "The first person in the team can change the name, and later any member. They do not see other teams in the program. For several teams, use a program code or one link per team.",

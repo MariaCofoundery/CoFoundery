@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { AppLocale } from "@/i18n/config";
 import { reportText } from "./display";
 import type { AreaKey, ProductProfile } from "@/features/reporting/workstyle/model";
-import { glanceSentence, type individualNarratives } from "@/features/reporting/workstyle/narrative";
+import { glanceSentence, type individualNarratives, type OtherReader } from "@/features/reporting/workstyle/narrative";
 
 /**
  * "Mehr dazu" je Bereich fuer die Kacheln der Einzelperson (Align-Berichte 11/2026).
@@ -16,11 +16,14 @@ export function individualTileDetails({
   locale,
   other,
   narratives,
+  reader,
 }: {
   profile: ProductProfile;
   locale: AppLocale;
   other: boolean;
   narratives: { area: { key: AreaKey }; narrative: ReturnType<typeof individualNarratives>[number]["narrative"] }[];
+  /** Andere Lesende: derselbe Kurzsatz in der dritten Person wie auf der Kachel (05.12.2026). */
+  reader?: OtherReader;
 }): Partial<Record<AreaKey, ReactNode>> {
   return Object.fromEntries(
     narratives
@@ -28,7 +31,7 @@ export function individualTileDetails({
       .map(({ area, narrative: n }) => [
         area.key,
         <div key={area.key} className="rp-more-body" data-claim={n.claim}>
-          {n.core !== glanceSentence(profile, area.key, locale) && <p>{n.core}</p>}
+          {n.core !== glanceSentence(profile, area.key, locale, reader) && <p>{n.core}</p>}
           {n.exception && <p>{n.exception}</p>}
           {n.note && <p className="rp-sit-q" style={{ color: "var(--rp-mut)" }}>{n.note}</p>}
           {!other && n.teamHint && (

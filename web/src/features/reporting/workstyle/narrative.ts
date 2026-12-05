@@ -1,6 +1,10 @@
 import type { AppLocale } from "@/i18n/config";
 import { COPY_EN, COPY_V5_EN, POLES_EN, SITUATIONS_EN, PREFERENCES_EN, TEAM_EN, EVI_DIRECTION_V3_EN } from "@/features/reporting/workstyle/displayCopyEn";
 import { ICH_V5, ICH_V5_EN, SITUATIONS_V5, SITUATIONS_V5_EN, fillTeamText, teamCopyFor } from "@/features/reporting/workstyle/reportCopyV5";
+import { ICH_V5_OTHER, ICH_V5_OTHER_EN, LESS_DEFINITE_OTHER, PREFERENCES_OTHER, PREFERENCES_OTHER_EN, fillName } from "@/features/reporting/workstyle/reportCopyV5Other";
+
+/** Wer die Arbeitsweise einer anderen Person liest (Begleitung, Programm): dritte Person mit Vornamen - nur Fassung 5 (05.12.2026). */
+export type OtherReader = { name: string };
 import { workstyleDisplayOptions } from "@/features/instruments/workstyle/display";
 /**
  * Report-Aussagen fuer workstyle-report/1.0.0 - deterministisch, ohne LLM.
@@ -257,11 +261,25 @@ const COPY: Record<AreaKey, AreaCopy> = {
 };
 
 /** Welche Texte zu welchem Profil gehoeren: die der Fassung, aus der es stammt. */
-function areaCopy(profile: ProductProfile, area: AreaKey, locale: AppLocale): AreaCopy {
+function areaCopy(profile: ProductProfile, area: AreaKey, locale: AppLocale, other?: OtherReader): AreaCopy {
   if (workstyleGeneration(profile) !== "v5") return locale === "en" ? COPY_EN[area] : COPY_LEGACY[area];
   // Fassung 5: Richtung und gemischtes Muster in der Sprache der Align-Berichte (reportCopyV5).
   const base = locale === "en" ? COPY_V5_EN[area] : COPY[area];
   const v5 = (locale === "en" ? ICH_V5_EN : ICH_V5)[area];
+  if (other) {
+    // Fuer andere Lesende: dieselbe Auswertung, Beschreibungen in der dritten Person; die Fragen bleiben in der Du-Form.
+    const o = (locale === "en" ? ICH_V5_OTHER_EN : ICH_V5_OTHER)[area];
+    const f = <K extends string>(texts: Record<K, string>) => Object.fromEntries(Object.entries(texts).map(([k, v]) => [k, fillName(v as string, other.name)])) as Record<K, string>;
+    return {
+      ...base,
+      direction: f(o.direction),
+      mixedBy: f(o.mixedBy),
+      short: f(o.short),
+      bands: f(o.bands),
+      question: { ...base.question, ...v5.question },
+      note: o.note ? fillName(o.note, other.name) : (base as AreaCopy).note,
+    };
+  }
   return {
     ...base,
     direction: { ...base.direction, ...v5.direction, ...(v5.middle ? { middle: v5.middle } : {}) },
@@ -366,7 +384,7 @@ export function areaPattern(profile: ProductProfile, area: AreaKey): AreaPattern
 }
 
 /** Einzelantworten, die nicht in die Bereichsrichtung eingehen - woertlich wiedergegeben. */
-function itemNotes(profile: ProductProfile, area: AreaKey, locale: AppLocale): { claim: string; text: string }[] {
+function itemNotes(profile: ProductProfile, area: AreaKey, locale: AppLocale, other?: OtherReader): { claim: string; text: string }[] {
   const items = productItemsFor(profile);
   if (area === "EXP") {
     // Nur v3: dort hat EXP-01 ein eigenes Format; seit v4 zaehlt es zur Richtung.
@@ -384,6 +402,12 @@ function itemNotes(profile: ProductProfile, area: AreaKey, locale: AppLocale): {
     const side = choice.value.endsWith("_a") ? "A" : choice.value.endsWith("_b") ? "B" : null;
     if (!side) return [];
     const strong = choice.value.startsWith("strong_");
+    // Andere Lesende (05.12.2026): derselbe Satz in der dritten Person, wo es ihn gibt (Fassung 5: ORG-01, ORG-02).
+    const otherCopy = other ? (locale === "en" ? PREFERENCES_OTHER_EN : PREFERENCES_OTHER)[key] : undefined;
+    if (other && otherCopy) {
+      const text = fillName(otherCopy[side], other.name).replace("{eher}", strong ? "deutlich eher" : "eher").replace("{preference}", strong ? "strongly prefers to" : "tends to");
+      return [{ claim: `${area}.ITEM.${key}`, text }];
+    }
     return [{ claim: `${area}.ITEM.${key}`, text: locale === "en" ? `${PREFERENCES_EN[key].context}, ${PREFERENCES_EN[key][side].replace("{preference}", strong ? "strongly prefer to" : "tend to")}.` : `${copy.context}, ${copy[side].replace("{eher}", strong ? "deutlich eher" : "eher")}.` }];
   });
 }
@@ -409,10 +433,10 @@ export type AreaNarrative = {
   teamHint: string | null;
 };
 
-export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: AppLocale = "de"): AreaNarrative {
-  const copy = areaCopy(profile, area, locale);
+export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: AppLocale = "de", other?: OtherReader): AreaNarrative {
+  const copy = areaCopy(profile, area, locale, other);
   const pattern = areaPattern(profile, area);
-  const notes = itemNotes(profile, area, locale);
+  const notes = itemNotes(profile, area, locale, other);
   const missing = productItemsFor(profile).filter((i) => i.area_key === area && !rawChoice(profile, i.item_key)).length;
   const base = { key: area, pattern, itemNotes: notes, missing, exception: null, situations: [], teamHint: null };
   if (pattern.kind === "insufficient") {
@@ -443,7 +467,9 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
   const v5 = workstyleGeneration(profile) === "v5" ? (locale === "en" ? ICH_V5_EN : ICH_V5)[area] : null;
   const teamHint = v5 ? (side ? v5.teamHint[side] : v5.teamHintMiddle ?? null) : null;
   const sit = pattern.exception ? situationLabel(profile, pattern.exception, locale) ?? pattern.exception : "";
-  const clearer = pattern.exceptionSide && v5?.clearer ? v5.clearer[pattern.exceptionSide] : null;
+  const otherCopy = other && v5 ? (locale === "en" ? ICH_V5_OTHER_EN : ICH_V5_OTHER)[area] : null;
+  const clearerCopy = otherCopy ? otherCopy.clearer : v5?.clearer;
+  const clearer = pattern.exceptionSide && clearerCopy ? fillName(clearerCopy[pattern.exceptionSide], other?.name ?? "") : null;
   return {
     ...base,
     teamHint,
@@ -457,7 +483,9 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
             ? `Only in one situation is it clearer (${lcFirst(copy.bands[pattern.exceptionSide])}): ${sit}.`
             : `Nur in einer Situation ist es klarer (${lcFirst(copy.bands[pattern.exceptionSide])}): ${sit}.`
         : v5
-          ? locale === "en" ? `Only in one situation are you less definite: ${sit}.` : `Nur in einer Situation bist du weniger eindeutig: ${sit}.`
+          ? other
+            ? fillName(LESS_DEFINITE_OTHER[locale === "en" ? "en" : "de"], other.name).replace("{sit}", sit)
+            : locale === "en" ? `Only in one situation are you less definite: ${sit}.` : `Nur in einer Situation bist du weniger eindeutig: ${sit}.`
           : locale === "en" ? `In one situation you are less definite: ${sit}.` : `Nur in einer Situation legst du dich weniger fest: ${sit}.`
       : null,
     note: copy.note ?? null,
@@ -468,10 +496,10 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
 const lcFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** Ein kurzer Satz fuer die Bereichskarte - nie staerker als die Kernaussage. */
-export function glanceSentence(profile: ProductProfile, area: AreaKey, locale: AppLocale = "de"): string {
+export function glanceSentence(profile: ProductProfile, area: AreaKey, locale: AppLocale = "de", other?: OtherReader): string {
   const pattern = areaPattern(profile, area);
   if (pattern.kind === "insufficient") return locale === "en" ? "Not enough responses yet." : "Noch zu wenige Antworten.";
-  const copy = areaCopy(profile, area, locale);
+  const copy = areaCopy(profile, area, locale, other);
   return pattern.kind === "mixed" ? copy.mixedBy[mixedVariant(pattern)] : copy.short[pattern.band];
 }
 
@@ -495,8 +523,8 @@ export function questionForYou(profile: ProductProfile, locale: AppLocale = "de"
   return pick && pick.n.question ? { area: pick.area, question: pick.n.question, claim: pick.n.claim } : null;
 }
 
-export function individualNarratives(profile: ProductProfile, locale: AppLocale = "de") {
-  return AREAS.map((area) => ({ area, narrative: areaNarrative(profile, area.key, locale) }));
+export function individualNarratives(profile: ProductProfile, locale: AppLocale = "de", other?: OtherReader) {
+  return AREAS.map((area) => ({ area, narrative: areaNarrative(profile, area.key, locale, other) }));
 }
 
 /** Die Richtung einer Person in einem Bereich - nur, wenn sie getragen ist. */

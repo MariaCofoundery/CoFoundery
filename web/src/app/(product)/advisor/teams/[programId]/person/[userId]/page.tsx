@@ -9,6 +9,7 @@ import { betaCardBlocks } from "@/features/modules/ventureBeta/cardBlocks";
 import { ProductNavigationOverride } from "@/features/navigation/ProductShell";
 import { getProductWorkstyle } from "@/features/reporting/workstyle/data";
 import { IndividualWorkstyle } from "@/features/reporting/workstyle/IndividualWorkstyle";
+import { shortNameFor } from "@/features/reporting/workstyle/reportCopyV5Other";
 import { valueName, type ValueKey } from "@/features/values/valuesModel";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { EcProgramView } from "@/features/reporting/emotional/EcProgramView";
@@ -154,7 +155,7 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
         {has("work") ? (
           <section className="mt-8" aria-label={t("person.work")}>
             <h2 className="sr-only">{t("person.work")}</h2>
-            {workstyle ? <IndividualWorkstyle locale={locale} profile={workstyle} name={name} perspective="other" /> : none}
+            {workstyle ? <IndividualWorkstyle locale={locale} profile={workstyle} name={name} shortName={shortNameFor(name, checklist.members.map((m) => m.name))} perspective="other" /> : none}
           </section>
         ) : null}
 

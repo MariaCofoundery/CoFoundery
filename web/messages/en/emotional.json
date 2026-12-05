@@ -1,7 +1,7 @@
 {
   "beta": {
     "badge": "Beta · test phase",
-    "text": "This part is still in its test phase. Experts are reviewing the questions, so questions and texts may still change. Exercises for two will follow later in a separate training area."
+    "text": "This part is in a test phase. The questions are still in development and have not been scientifically tested, so questions and texts may change. Exercises for two will follow later in a separate training area."
   },
   "flow": {
     "title": "Emotional skills",
@@ -666,7 +666,7 @@
     "program": {
       "title": "Emotional skills",
       "beta": "Beta · test phase",
-      "betaText": "Experts are still reviewing the questions. This describes how {name} answered. It does not measure an ability and is not a judgement, and it is not meant for selection. Use it as a starting point for a conversation.",
+      "betaText": "The questions are still in development and have not been scientifically tested. This describes how {name} answered. It does not measure an ability and is not a judgement, and it is not meant for selection. Use it as a starting point for a conversation.",
       "never": "Strain and recovery and “What I contribute to trust” are never part of this view.",
       "none": "{name} has not done this part yet. It is optional.",
       "notEnough": "{name} has not answered enough scenarios yet to describe approaches.",
