@@ -30,7 +30,7 @@ export default async function ValuesPage({ searchParams }: { searchParams?: Prom
 
   const copy = {
     count: t.raw("count") as string, hint: t.raw("hint") as string, custom: t("custom"), customPlaceholder: t("customPlaceholder"), customAdd: t("customAdd"), yourOrder: t("yourOrder"), orderHint: t("orderHint"),
-    meaning: t("meaning"), up: t("up"), down: t("down"), remove: t("remove"), violated: t("violated"), violatedPlaceholder: t("violatedPlaceholder"), save: t("save"), saveNote: t("saveNote"), names,
+    meaning: t("meaning"), up: t("up"), down: t("down"), remove: t("remove"), violated: t("violated"), violatedPlaceholder: t("violatedPlaceholder"), save: t("save"), saving: t("saving"), saveNote: t("saveNote"), names,
   };
   const switchClass = "relative inline-flex h-8 w-14 shrink-0 items-center rounded-full bg-slate-400 p-[3px] transition peer-checked:bg-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2 after:block after:h-7 after:w-7 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-6";
 

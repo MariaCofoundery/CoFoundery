@@ -642,6 +642,7 @@
       "add": "Hinzufügen",
       "remove": "{email} entfernen",
       "hint": "Mehrere Adressen mit Enter, Komma oder Leerzeichen trennen; du kannst eine Liste einfügen. Es sind noch bis zu {count} Plätze im Team frei.",
+      "added": "Steht auf der Liste. Wenn alle Adressen drauf sind, unten auf „Einladungen senden“ klicken.",
       "invalid": "Mindestens eine Adresse sieht nicht richtig aus. Bitte prüfe sie.",
       "submit": "Einladungen senden",
       "resultTitle": "Ergebnis",

@@ -15,6 +15,9 @@ export async function buildProgramTeamChips(checklist: ProgramChecklist, locale:
   if (!checklist.active) {
     // Zu: nur der Grund in Worten. "Alle haben zugestimmt" stünde sonst neben "noch zu" (Durchsicht 01.12.2026).
     const missing = consentMissing(checklist);
+    // Wer schon zugestimmt hat, steht mit Namen da (05.12.2026); wer noch nicht, bleibt ohne Namen.
+    const agreed = checklist.members.filter((m) => m.consented && m.name).map((m) => m.name);
+    if (checklist.reason === "waiting_consent" && agreed.length > 0) chips.push({ key: "agreed", text: t("consentDone", { names: agreed.join(", ") }), tone: "ok" });
     if (checklist.reason === "waiting_consent" && missing > 0) chips.push({ key: "consent", text: t("consentMissing", { count: missing }), tone: "wait" });
     return { chips, more: 0 };
   }

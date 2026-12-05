@@ -24,7 +24,8 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
     : "—";
   const has = (view: string) => meta.views.includes(view as never);
   const tools = ["financing", "checkin", "testproject"].some(has);
-  const keys: ProgramTeamTab[] = [
+  // Solange das Team noch nicht ganz zugestimmt hat, nur die Reiter, die schon etwas zeigen (05.12.2026).
+  const keys: ProgramTeamTab[] = !meta.isActive ? ["overview", "notes"] : [
     "overview",
     ...(has("team_compare") ? (["team_compare"] as const) : []),
     ...(has("venture_compare") ? (["venture_compare"] as const) : []),

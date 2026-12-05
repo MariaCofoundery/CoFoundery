@@ -17,6 +17,7 @@ export function EmailChipsField({
   hint,
   invalidLabel,
   maxCount = 20,
+  addedLabel,
 }: {
   label: string;
   addLabel: string;
@@ -25,6 +26,11 @@ export function EmailChipsField({
   hint: string;
   invalidLabel: string;
   maxCount?: number;
+  /**
+   * Rueckmeldung, sobald Adressen auf der Liste stehen - Probelauf 05.12.2026: „Hinzufuegen“ fuenfmal geklickt, weil nicht
+   * klar war, dass danach noch „Einladungen senden“ kommt.
+   */
+  addedLabel?: string;
 }) {
   const [emails, setEmails] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
@@ -106,7 +112,13 @@ export function EmailChipsField({
           {addLabel}
         </button>
       </div>
-      {invalid ? <p role="alert" className="mt-1 text-xs text-rose-700">{invalidLabel}</p> : <p className="mt-1 text-xs leading-5 text-slate-500">{hint}</p>}
+      {invalid ? (
+        <p role="alert" className="mt-1 text-xs text-rose-700">{invalidLabel}</p>
+      ) : addedLabel && emails.length > 0 ? (
+        <p role="status" className="mt-1 text-xs font-semibold leading-5 text-violet-800" data-emails-added>{addedLabel}</p>
+      ) : (
+        <p className="mt-1 text-xs leading-5 text-slate-500">{hint}</p>
+      )}
     </div>
   );
 }

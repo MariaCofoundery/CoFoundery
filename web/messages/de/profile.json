@@ -961,6 +961,7 @@
     "violated": "Woran merkst du, dass ein Wert verletzt wird? (optional)",
     "violatedPlaceholder": "Zum Beispiel: Wenn Entscheidungen hinter dem Rücken getroffen werden.",
     "save": "Speichern",
+    "saving": "Wird gespeichert …",
     "saveNote": "Deine Werte sind zuerst nur für dich. Wer sie sehen darf, entscheidest du weiter unten.",
     "saved": "Gespeichert.",
     "error": "Das hat nicht geklappt. Prüfe bitte die Angaben.",

@@ -44,6 +44,7 @@ import { getMyTeamPrograms } from "@/features/advisor/teamProgramData";
 import { getMyProgramTodos } from "@/features/advisor/programTodoData";
 import { getMyProgramFlows } from "@/features/advisor/programFlowData";
 import { ProgramTodoDashboard } from "@/features/advisor/ProgramTodoDashboard";
+import { ProgramConsentPending } from "@/features/advisor/ProgramConsentPending";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { getFounderTeamDashboardSummaries } from "@/features/teams/founderTeamHomebaseData";
 import { alignWorkProfileState } from "@/features/instruments/align/AlignCard";
@@ -264,7 +265,8 @@ export default async function DashboardPage({
     : new Map<string, InvitationReadinessDebug>();
 
   // Aufgaben im Programm (20270329120000): meine offenen, ueber meine aktiven Programme.
-  const myPrograms = (await getMyTeamPrograms(supabase).catch(() => [])).filter((program) => program.isActive);
+  const allMyPrograms = await getMyTeamPrograms(supabase).catch(() => []);
+  const myPrograms = allMyPrograms.filter((program) => program.isActive);
   const myProgramTasks = myPrograms.length > 0 ? await listMyProgramTasks(supabase, user.id) : [];
   // Was fuer das Programm noch fehlt (nur die Schritte, die das Programm gewaehlt hat; verschwindet, wenn alles erledigt ist).
   const programTodos = await getMyProgramTodos(supabase).catch(() => []);
@@ -294,6 +296,8 @@ export default async function DashboardPage({
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-1">
+          {/* Programm-Zustimmung, die noch fehlt (05.12.2026): sonst wartet das Team, ohne dass es jemand merkt. */}
+          <ProgramConsentPending programs={allMyPrograms} />
           <ProgramTodoDashboard todos={programTodos} flows={programFlows} />
           <MyProgramTasks
             tasks={myProgramTasks}

@@ -142,7 +142,10 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
         </p>
       ) : null}
 
-      <form action={openTeamProgramCodeAction} className="mt-6 grid gap-2 rounded-2xl border border-dashed border-slate-300 bg-white/70 p-4 sm:max-w-md">
+      {/* Probelauf 05.12.2026: Das grosse Codefeld oben wirkte wie der naechste Schritt - wer schon in einem Programm ist, sieht es eingeklappt. */}
+      <details className="mt-6" open={programs.length === 0 || query.code === "invalid"} data-program-code-entry>
+      <summary className={programs.length === 0 ? "hidden" : "inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline"}>{t("codeEntryAnother")}</summary>
+      <form action={openTeamProgramCodeAction} className="mt-2 grid gap-2 rounded-2xl border border-dashed border-slate-300 bg-white/70 p-4 sm:max-w-md">
         <label>
           <span className="block text-sm font-semibold text-slate-900">{t("codeEntryTitle")}</span>
           <span className="block text-xs leading-5 text-slate-600">{t("codeEntryText")}</span>
@@ -151,6 +154,7 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
         {query.code === "invalid" ? <p role="alert" className="text-xs text-rose-800">{t("codeEntryInvalid")}</p> : null}
         <SubmitButton label={t("codeEntryGo")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white" />
       </form>
+      </details>
 
       <ProgramExtensionForTeam extensions={programExtensions} />
 
@@ -198,7 +202,7 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
       ) : (
         <ul className="mt-6 grid gap-4">
           {programs.map((program) => (
-            <li key={program.programId} className="rounded-3xl border border-slate-200 bg-white p-5">
+            <li key={program.programId} id={`programm-${program.programId}`} className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold text-slate-950">{program.orgName}</h2>
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${program.isActive ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>

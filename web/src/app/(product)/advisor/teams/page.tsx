@@ -103,11 +103,8 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
                   <li key={program.programId} className="grid gap-4 rounded-3xl border border-[#e4e2f0] bg-white p-5 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)_auto] sm:items-center sm:p-6">
                     <div className="min-w-0">
                       <h2 className="break-words text-lg font-semibold text-[#0b1f3a]">
-                        {closed ? (
-                          <span>{program.teamName ?? "—"}</span>
-                        ) : (
-                          <Link href={`/advisor/teams/${program.programId}`} className="hover:underline">{program.teamName ?? "—"}</Link>
-                        )}
+                        {/* Auch ein Team, das noch auf Zustimmung wartet, laesst sich oeffnen: Die Seite zeigt, wer schon zugestimmt hat (05.12.2026). */}
+                        <Link href={`/advisor/teams/${program.programId}`} className="hover:underline">{program.teamName ?? "—"}</Link>
                       </h2>
                       <p className="mt-1 text-sm text-slate-500">
                         {t("people", { count: program.memberCount })} · {program.orgName}
@@ -117,7 +114,10 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
                     </div>
                     {program.checklist ? <ProgramTeamChips checklist={program.checklist} locale={locale} optional={(flowStatus.get(program.programId)?.steps ?? []).filter((step) => !step.required).map((step) => step.view)} /> : <span />}
                     {closed ? (
-                      <span className="text-sm text-slate-500 sm:max-w-[10rem] sm:text-right">{t(`reasons.${program.checklist?.reason ?? "waiting_consent"}.list`)}</span>
+                      <span className="grid gap-1 text-sm text-slate-500 sm:max-w-[11rem] sm:justify-items-end sm:text-right">
+                        <span>{t(`reasons.${program.checklist?.reason ?? "waiting_consent"}.list`)}</span>
+                        <Link href={`/advisor/teams/${program.programId}`} className="inline-flex min-h-10 items-center font-semibold text-violet-800 underline-offset-4 hover:underline">{t("open")}</Link>
+                      </span>
                     ) : (
                       <Link href={`/advisor/teams/${program.programId}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline sm:justify-self-end">
                         {t("open")}

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { SubmitButton } from "@/features/ui/SubmitButton";
 import { VALUES_MAX, VALUES_MIN, VALUE_KEYS, type PersonValue, type ValueKey } from "@/features/values/valuesModel";
 
 type Item = { id: string; key: ValueKey | "custom"; label: string; meaning: string };
 type Copy = {
   count: string; hint: string; custom: string; customPlaceholder: string; customAdd: string; yourOrder: string; orderHint: string;
-  meaning: string; up: string; down: string; remove: string; violated: string; violatedPlaceholder: string; save: string; saveNote: string;
+  meaning: string; up: string; down: string; remove: string; violated: string; violatedPlaceholder: string; save: string; saving: string; saveNote: string;
   names: Record<ValueKey, string>;
 };
 
@@ -109,7 +110,8 @@ export function ValuesEditor({ initial, violated, copy, action }: { initial: Per
       </label>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className="inline-flex min-h-12 items-center rounded-xl bg-[#6D49E0] px-7 text-[15px] font-semibold text-white">{copy.save}</button>
+        {/* Probelauf 05.12.2026: ohne Rueckmeldung sah Speichern aus wie „geht nicht“ - jetzt sperrt der Knopf und sagt, dass gespeichert wird. */}
+        <SubmitButton label={copy.save} pendingLabel={copy.saving} className="inline-flex min-h-12 items-center rounded-xl bg-[#6D49E0] px-7 text-[15px] font-semibold text-white disabled:opacity-80" />
         <span className="text-[13px] text-slate-600">{copy.saveNote}</span>
       </div>
     </form>

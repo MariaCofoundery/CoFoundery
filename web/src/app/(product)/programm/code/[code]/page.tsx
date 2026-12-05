@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ProgramViewsNotice } from "@/features/advisor/ProgramViewsNotice";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -5,7 +6,7 @@ import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { createTeamForProgramCodeAction, startTeamProgramByCodeAction } from "@/features/advisor/teamProgramActions";
 import { ProgramBrandHeader } from "@/features/advisor/ProgramBrandHeader";
 import { accentStyles } from "@/features/advisor/programAccent";
-import { getProgramBrandingForCode, getProgramEntrySteps, getTeamProgramCodeOptions, getTeamProgramCodeSummary } from "@/features/advisor/teamProgramData";
+import { getMyTeamPrograms, getProgramBrandingForCode, getProgramEntrySteps, getTeamProgramCodeOptions, getTeamProgramCodeSummary } from "@/features/advisor/teamProgramData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
@@ -44,6 +45,8 @@ export default async function TeamProgramCodePage({
     : summary ? { views: summary.views, orgName: summary.orgName, endsAt: summary.programEndsAt } : null;
   // Pflicht und optional schon vor dem Beitritt (03.12.2026).
   const steps = notice ? await getProgramEntrySteps(supabase, { code }) : [];
+  // Schon mit einem eigenen Team im Programm dieser Organisation? (Name der Organisation - mehr gibt die Liste nicht her.)
+  const alreadyIn = notice ? (await getMyTeamPrograms(supabase).catch(() => [])).some((program) => program.orgName === notice.orgName) : false;
   const tPage = await getTranslations("advisor.programPage");
   const look = accentStyles(branding?.accent ?? null, branding?.accentB ?? null);
   // Der Kopf der Organisation traegt die Hauptueberschrift; ohne ihn tut es diese Seite.
@@ -64,8 +67,19 @@ export default async function TeamProgramCodePage({
         {/* Die genaue Liste VOR der Zustimmung - fuer beide Wege darunter (Accelerator-Programm, 01.12.2026). */}
         <ProgramViewsNotice className="mt-4" views={notice.views} orgName={notice.orgName} endsAt={notice.endsAt} locale={locale} steps={steps} />
 
+        {/* Probelauf 05.12.2026: Wer mit einem Team schon in diesem Programm ist und den Code noch einmal eingibt, landete wieder bei
+            „Euer Team anlegen“. Jetzt steht zuerst, dass man schon dabei ist; ein weiteres Team geht weiter, aber eingeklappt. */}
+        {alreadyIn ? (
+          <div className="mt-5 grid gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-5" data-program-already-in>
+            <p className="text-sm font-semibold text-emerald-900">{t("codeAlreadyInTitle", { org: notice.orgName })}</p>
+            <p className="text-sm leading-6 text-emerald-900">{t("codeAlreadyInText")}</p>
+            <Link href="/programm" className="brand-cta mt-1 inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold">{t("codeAlreadyInLink")}</Link>
+          </div>
+        ) : null}
         {/* Programmcode = jedes Team legt sich selbst an (02.12.2026): immer zuerst, auch wer schon Teams hat. */}
-        <form action={createTeamForProgramCodeAction} className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5">
+        <details className="group mt-5" open={!alreadyIn}>
+        {alreadyIn ? <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">{t("codeAlreadyInAnother")}</summary> : <summary className="hidden" />}
+        <form action={createTeamForProgramCodeAction} className="mt-2 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="text-lg font-semibold text-slate-950">{t("codeNewTitle")}</h2>
           <p className="text-sm leading-6 text-slate-700">{t("newTeamIntro")}</p>
           <input type="hidden" name="code" value={code} />
@@ -75,8 +89,9 @@ export default async function TeamProgramCodePage({
             <span className="mt-1 block text-xs leading-5 text-slate-600">{t("newTeamNameLater")}</span>
           </label>
           <p className="text-xs leading-6 text-slate-600">{t("newTeamHint")}</p>
-          <SubmitButton label={t("newTeamCreate")} pendingLabel="…" style={buttonStyle} className={`${branding ? "" : "brand-cta "}inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold`} />
+          <SubmitButton label={t("newTeamCreate")} pendingLabel={t("newTeamCreating")} style={buttonStyle} className={`${branding ? "" : "brand-cta "}inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold`} />
         </form>
+        </details>
 
         {options.length > 0 ? (
           <section className="mt-6">
@@ -92,7 +107,7 @@ export default async function TeamProgramCodePage({
                   <form action={startTeamProgramByCodeAction}>
                     <input type="hidden" name="code" value={code} />
                     <input type="hidden" name="teamId" value={option.teamId} />
-                    <SubmitButton label={t("inviteJoin")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50" />
+                    <SubmitButton label={t("inviteJoin")} pendingLabel={t("joinPending")} className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50" />
                   </form>
                 </li>
               ))}

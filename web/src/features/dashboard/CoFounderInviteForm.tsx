@@ -101,6 +101,7 @@ export function CoFounderInviteForm({
           removeLabel={t.raw("many.remove") as string}
           hint={t("many.hint", { count: targetTeam ? Math.max(1, freeSlots) : 3 })}
           invalidLabel={t("many.invalid")}
+          addedLabel={t("many.added")}
           maxCount={targetTeam ? Math.max(1, freeSlots) : 3}
         />
 

@@ -961,6 +961,7 @@
     "violated": "How do you notice a value being violated? (optional)",
     "violatedPlaceholder": "For example: When decisions are made behind your back.",
     "save": "Save",
+    "saving": "Saving …",
     "saveNote": "Your values are only for you at first. You decide below who may see them.",
     "saved": "Saved.",
     "error": "That did not work. Please check your entries.",

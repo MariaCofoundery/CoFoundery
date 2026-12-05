@@ -26,6 +26,8 @@ import { TeamDepartureCard } from "@/features/teams/TeamDepartureCard";
 import { getOpenTeamDepartures } from "@/features/teams/teamDepartureData";
 import { parseTeamReadiness } from "@/features/reporting/workstyle/teamReadiness";
 import { FounderRelationshipAdvisorPanel } from "@/features/teams/FounderRelationshipAdvisorPanel";
+import { ProgramConsentPending } from "@/features/advisor/ProgramConsentPending";
+import { getMyTeamPrograms } from "@/features/advisor/teamProgramData";
 import {
   getFounderTeamHomebase,
   type FounderTeamHomebase,
@@ -85,6 +87,7 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
 
   const team = await getFounderTeamHomebase(teamId, user.id, supabase);
   if (!team) return <TeamUnavailable teamId={teamId} />;
+  const myTeamPrograms = await getMyTeamPrograms(supabase).catch(() => []);
   const [setup, setupAdvisorAccess, labStateResult, shareReadinessResult] = await Promise.all([
     // Das bestehende Setup-Readmodel - dieselbe Quelle wie die Setup-Seite.
     // Nicht lesbar heisst "Status nicht verfuegbar", nicht "offen".
@@ -204,6 +207,8 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
           und ganz unten eingeklappt: Uebungen zu zweit, fruehere Auswertungen, Teamfreigabe.
           ----------------------------------------------------------------- */}
       <TeamPageHeader teamId={teamId} active="overview" title={title} eyebrow={t("eyebrow")} hideTitle />
+      {/* Programm-Zustimmung, die noch fehlt (05.12.2026) - nur fuer dieses Team. */}
+      <div className="mt-3 empty:hidden"><ProgramConsentPending programs={myTeamPrograms} teamId={teamId} /></div>
 
       <TeamOverview
         teamId={team.id}
