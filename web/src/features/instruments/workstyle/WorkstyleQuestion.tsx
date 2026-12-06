@@ -2,7 +2,7 @@
 
 import { useTranslations, useLocale } from "next-intl";
 
-import { workstyleDisplayItem, workstyleDisplayOptions } from "./display";
+import { workstyleAlternativeHint, workstyleDisplayItem, workstyleDisplayOptions } from "./display";
 import type { AppLocale } from "@/i18n/config";
 import { useEffect, useRef, useState } from "react";
 import type { WorkstyleItem } from "@/features/instruments/workstyle/registry";
@@ -73,7 +73,7 @@ export function WorkstyleQuestion({ item: sourceItem, initial, pending, last, ca
         {item.response_format === "comparative" && <div className="mb-6 grid gap-3" aria-label={t("comparative_label")}>
           {item.alternatives?.map(alternative => <p key={alternative.option_id} className="flex gap-3 rounded-2xl bg-slate-50 p-4 leading-7 text-slate-800">
             <span aria-hidden="true" className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-sm font-semibold text-violet-800 ring-1 ring-violet-200">{alternative.option_id}</span>
-            <span><span className="sr-only">{alternative.option_id}: </span>{alternative.label}</span>
+            <span><span className="sr-only">{alternative.option_id}: </span>{alternative.label}{workstyleAlternativeHint(item, alternative.option_id, locale) && <span className="text-slate-500" data-workstyle-alternative-hint> ({workstyleAlternativeHint(item, alternative.option_id, locale)})</span>}</span>
           </p>)}
         </div>}
         <div className="grid gap-2.5">

@@ -60,3 +60,26 @@ test("Tims Rückmeldungen: Wartezustände, Code-Kreislauf, Einladen", () => {
     assert.ok(json(`messages/${locale}/profile.json`).values.saving, `${locale} saving`);
   }
 });
+
+test("EL-01: Lesehilfe in Klammern nur in der Anzeige, eingefrorener Fragetext und Fassung bleiben", () => {
+  const display = code("src/features/instruments/workstyle/display.ts");
+  assert.match(display, /"EL-01": \{\s*de: \{ A: "Erst im Kleinen loslegen, dann gegebenenfalls korrigieren\.", B: "Erst durchdenken und planen, dann loslegen\." \}/);
+  assert.match(code("src/features/instruments/workstyle/WorkstyleQuestion.tsx"), /workstyleAlternativeHint\(item, alternative\.option_id, locale\)/);
+  const manifest = json("docs/founder-workstyle-pretest-8.5a-v5.json");
+  const el01 = manifest.items.find((item: { item_key: string }) => item.item_key === "EL-01");
+  assert.equal(el01.alternatives[0].label, "Ich teste erst eine kleine Variante in der Praxis, bevor ich mich festlege.");
+  assert.equal(el01.item_version, "v5.0");
+});
+
+test("Persönliche Notiz vor dem ersten Fragebogen: hervorgehoben, nichts zum Schließen, nur für Neue", () => {
+  const flow = code("src/features/instruments/workstyle/WorkstyleV5Flow.tsx");
+  assert.match(flow, /\{!previousVersion && <aside [^>]*data-workstyle-welcome-note>/);
+  const note = flow.slice(flow.indexOf("data-workstyle-welcome-note"), flow.indexOf("</aside>"));
+  assert.doesNotMatch(note, /<button|onClick|dismiss|schließen/i, "keine Schließen-Pflicht");
+  assert.ok(flow.indexOf("data-workstyle-welcome-note") < flow.indexOf('t("lets_begin")'));
+  for (const locale of ["de", "en"]) {
+    const t = json(`messages/${locale}/workstyleFlow.json`);
+    for (const key of ["welcome_note_title", "welcome_note_text", "welcome_note_story", "welcome_note_signature", "each_response_saved_private"]) assert.ok(t[key], `${locale} ${key}`);
+  }
+  assert.match(json("messages/de/workstyleFlow.json").welcome_note_story, /Papa/);
+});

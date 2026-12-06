@@ -148,5 +148,10 @@
   "pause_no": "Nein, ich melde mich selbst",
   "pause_back": "Doch weitermachen",
   "interim_strong": "Deutlich eher",
-  "interim_lean": "Eher"
+  "interim_lean": "Eher",
+  "welcome_note_title": "Schön, dass du da bist",
+  "welcome_note_text": "Du willst ein Startup aufbauen und genau hinschauen, mit wem du gründest. Das hier braucht ein bisschen Zeit. Du kannst jederzeit unterbrechen und später weitermachen.",
+  "welcome_note_story": "Nimm dir die Zeit trotzdem. Ich habe vor meiner Gründung vieles nicht besprochen und musste mit 40 meinen Papa fragen, ob er mir mit der Miete aushilft. Wer die wichtigen Dinge vorher klärt, hat eine viel bessere Basis. Genau deshalb gibt es MADE2FOUND.",
+  "welcome_note_signature": "Maria, Gründerin von MADE2FOUND",
+  "each_response_saved_private": "Jede Antwort wird sofort gespeichert. Dein Arbeitsprofil bleibt privat, bis du selbst etwas freigibst."
 }

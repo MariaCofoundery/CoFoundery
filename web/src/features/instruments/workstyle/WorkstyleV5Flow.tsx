@@ -84,12 +84,20 @@ export function WorkstyleV5Flow({ initialSession, context = null, previousVersio
         setSession(result.session); setStarted(true); setPosition(firstOpen(result.session));
       });
     }}>
+      {/* Persoenliche Notiz von Maria vor dem ersten Fragebogen (06.12.2026): hervorgehoben, aber nichts zum Wegklicken. Nur fuer Neue. */}
+      {!previousVersion && <aside className="relative overflow-hidden rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-amber-50 p-5 shadow-[0_12px_32px_rgba(91,33,182,0.10)] sm:p-6" data-workstyle-welcome-note>
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-violet-500 to-amber-400" />
+        <p className="text-lg font-semibold tracking-[-0.01em] text-slate-950">{t("welcome_note_title")}</p>
+        <p className="mt-2 leading-7 text-slate-700">{t("welcome_note_text")}</p>
+        <p className="mt-2 leading-7 text-slate-700">{t("welcome_note_story")}</p>
+        <p className="mt-3 text-sm font-medium italic text-violet-800">{t("welcome_note_signature")}</p>
+      </aside>}
       <div className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-[-0.01em]">{t("take_a_moment_to_settle_in")}</h2>
         <p className="leading-7 text-slate-700">{t("feel_free_to_grab_a_coffee_tea")}</p>
         <p className="leading-7 text-slate-700">{t("there_are_no_right_or_wrong_answers")}</p>
         <p className="rounded-2xl bg-violet-50/60 p-4 font-medium leading-7 text-slate-900" data-workstyle-instruction>{WORKSTYLE_PRETEST_V5.instruction?.[locale === "en" ? "en" : "de"]}</p>
-        <p className="leading-7 text-slate-700">{t("each_response_is_saved_straight_away_you")}</p>
+        <p className="leading-7 text-slate-700">{previousVersion ? t("each_response_is_saved_straight_away_you") : t("each_response_saved_private")}</p>
         <p className="rounded-2xl bg-emerald-50 p-4 leading-7 text-slate-900 min-[700px]:hidden" data-workstyle-phone-preview>{t("phone_preview_note")}</p>
       </div>
       <div className="space-y-3 rounded-2xl bg-violet-50/60 p-5">

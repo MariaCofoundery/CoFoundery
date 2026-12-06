@@ -31,6 +31,23 @@ export function workstyleDisplayOptions(item: WorkstyleItem, locale: AppLocale) 
   return options.map((o, index) => ({ ...o, label: labels[index] }));
 }
 
+/**
+ * Kurze Lesehilfe in Klammern hinter einer Antwort (Probelauf HIT 05.12.2026: bei EL-01 wirkten A und B gleich). Nur Anzeige:
+ * Der eingefrorene Fragetext (Quelle, Manifest, Datenbank) bleibt unverändert, die Fassung bleibt dieselbe (Marias Entscheidung 06.12.2026).
+ */
+const ALTERNATIVE_HINTS: Record<string, Record<string, Record<"de" | "en", Record<string, string>>>> = {
+  "8.5a-v5": {
+    "EL-01": {
+      de: { A: "Erst im Kleinen loslegen, dann gegebenenfalls korrigieren.", B: "Erst durchdenken und planen, dann loslegen." },
+      en: { A: "Start small first, then adjust if needed.", B: "Think it through and plan first, then get going." },
+    },
+  },
+};
+
+export function workstyleAlternativeHint(item: WorkstyleItem, optionId: string, locale: AppLocale): string | null {
+  return ALTERNATIVE_HINTS[item.assessment_version]?.[item.item_key]?.[locale === "en" ? "en" : "de"]?.[optionId] ?? null;
+}
+
 export function workstyleMissingLabel(locale: AppLocale) {
   return locale === "en" ? en.cannot_assess : "Kann ich noch nicht einschätzen";
 }

@@ -148,5 +148,10 @@
   "pause_no": "No thanks, I'll come back myself",
   "pause_back": "Keep going",
   "interim_strong": "Clearly more",
-  "interim_lean": "More"
+  "interim_lean": "More",
+  "welcome_note_title": "Good to have you here",
+  "welcome_note_text": "You want to build a startup and take a close look at who you found it with. This takes a bit of time. You can pause at any point and pick up later.",
+  "welcome_note_story": "Please take the time anyway. Before founding, I left a lot undiscussed, and at 40 I had to ask my dad to help me out with the rent. If you sort out the important things first, you have a much better foundation. That is exactly why MADE2FOUND exists.",
+  "welcome_note_signature": "Maria, founder of MADE2FOUND",
+  "each_response_saved_private": "Each response is saved straight away. Your workstyle profile stays private until you choose to share something."
 }
