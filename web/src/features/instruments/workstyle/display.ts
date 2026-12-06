@@ -38,8 +38,8 @@ export function workstyleDisplayOptions(item: WorkstyleItem, locale: AppLocale) 
 const ALTERNATIVE_HINTS: Record<string, Record<string, Record<"de" | "en", Record<string, string>>>> = {
   "8.5a-v5": {
     "EL-01": {
-      de: { A: "Erst im Kleinen loslegen, dann gegebenenfalls korrigieren.", B: "Erst durchdenken und planen, dann loslegen." },
-      en: { A: "Start small first, then adjust if needed.", B: "Think it through and plan first, then get going." },
+      de: { A: "Direkt mit etwas Kleinem starten, später gegebenenfalls korrigieren.", B: "Erst genauer planen, dann loslegen." },
+      en: { A: "Start right away with something small, adjust later if needed.", B: "Plan in more detail first, then get going." },
     },
   },
 };

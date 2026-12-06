@@ -63,7 +63,7 @@ test("Tims Rückmeldungen: Wartezustände, Code-Kreislauf, Einladen", () => {
 
 test("EL-01: Lesehilfe in Klammern nur in der Anzeige, eingefrorener Fragetext und Fassung bleiben", () => {
   const display = code("src/features/instruments/workstyle/display.ts");
-  assert.match(display, /"EL-01": \{\s*de: \{ A: "Erst im Kleinen loslegen, dann gegebenenfalls korrigieren\.", B: "Erst durchdenken und planen, dann loslegen\." \}/);
+  assert.match(display, /"EL-01": \{\s*de: \{ A: "Direkt mit etwas Kleinem starten, später gegebenenfalls korrigieren\.", B: "Erst genauer planen, dann loslegen\." \}/);
   assert.match(code("src/features/instruments/workstyle/WorkstyleQuestion.tsx"), /workstyleAlternativeHint\(item, alternative\.option_id, locale\)/);
   const manifest = json("docs/founder-workstyle-pretest-8.5a-v5.json");
   const el01 = manifest.items.find((item: { item_key: string }) => item.item_key === "EL-01");
