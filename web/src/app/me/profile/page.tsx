@@ -225,11 +225,14 @@ export default async function FounderProfilePage({
   // Die Beta ist seit 12.11.2026 die einzige Fassung des Vorhaben-Abgleichs (`/founder-alignment/vorhaben` leitet dorthin): Was dort
   // eingetragen ist, steht auf der Karte. Nur wenn es dort nichts gibt, bleibt die Karte bei den früheren Antworten (v1) - ohne Vermischung.
   const betaState = aktuellesVorhaben ? await loadBetaPageState(supabase, user.id, aktuellesVorhaben.id) : null;
-  const betaRows = betaState?.submitted?.answers ?? betaState?.draft?.answers ?? null;
+  // Seit 07.12.2026 (Beta 2): Wer nur die frühere Fassung (Beta 1) abgegeben hat, sieht ihre unveränderten Antworten weiter - als
+  // „frühere Fassung“ mit dem Hinweis auf die neuen Fragen, nie still als aktueller Stand. Die geänderten Fragen (Stunden) fehlen dort.
+  const earlierRows = betaState?.takeoverSource === "beta1" ? betaState.takeover : null;
+  const betaRows = betaState?.submitted?.answers ?? betaState?.draft?.answers ?? earlierRows ?? null;
   const tBeta = await getTranslations("ventureBeta");
   const ventureBeta = betaRows
     ? {
-        state: betaState?.submitted ? ("submitted" as const) : ("draft" as const),
+        state: betaState?.submitted ? ("submitted" as const) : betaState?.draft ? ("draft" as const) : ("earlier" as const),
         blocks: betaCardBlocks(betaRows, (key, values) => (tBeta as unknown as (k: string, v?: Record<string, string>) => string)(key, values), locale as AppLocale),
         ...betaCardFacts(betaRows, locale as AppLocale),
       }
@@ -555,7 +558,7 @@ export default async function FounderProfilePage({
             {ventureBeta ? (
               <p className="no-print mt-4 flex flex-wrap gap-x-5">
                 <Link href={fragebogenHref} className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-2">
-                  {ventureBeta.state === "draft" ? t("venture.continue") : t("venture.allAnswers")}
+                  {ventureBeta.state === "draft" ? t("venture.continue") : ventureBeta.state === "earlier" ? t("venture.extendedCta") : t("venture.allAnswers")}
                 </Link>
               </p>
             ) : snapshot.status !== "none" && snapshot.cards.length > 0 ? (

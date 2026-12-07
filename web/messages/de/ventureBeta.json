@@ -159,7 +159,9 @@
     "continue": "Weitermachen",
     "share": "Für den Vorhaben-Vergleich freigeben",
     "manage": "Freigabe verwalten",
-    "view": "Gemeinsamen Vergleich ansehen"
+    "view": "Gemeinsamen Vergleich ansehen",
+    "extended": "Du hast die frühere Fassung abgegeben. Neu sind nur ein paar Fragen; dein Bisheriges übernimmst du mit einem Klick.",
+    "extendedCta": "Neue Fragen beantworten"
   },
   "report": {
     "back": "Zurück zum Team",
@@ -294,7 +296,8 @@
     "pairGapHoursYouOffer": "{expectedBy} erwartet {expected} Stunden pro Woche pro Person, du planst {offered} ein.",
     "single": {
       "title": "Betrifft nur eine Person"
-    }
+    },
+    "notReadyExtended": "Die Fragen zum Vorhaben sind erweitert worden. Der Vergleich erscheint wieder, sobald alle die neuen Fragen beantwortet und mit dem Team geteilt haben."
   },
   "errors": {
     "setup_missing": "Die Fragen sind hier noch nicht verfügbar.",

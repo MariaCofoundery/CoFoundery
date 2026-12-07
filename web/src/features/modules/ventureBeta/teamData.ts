@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID } from "@/features/instruments/instruments";
+import { VENTURE_ALIGNMENT_BETA1_INSTRUMENT_ID, VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID } from "@/features/instruments/instruments";
 import {
   parseTradeoffsComparison,
   parseTradeoffsReadiness,
@@ -28,6 +28,26 @@ export async function loadBetaReadiness(client: SupabaseClient, teamId: string):
     return error ? null : parseTradeoffsReadiness(data);
   } catch {
     return null;
+  }
+}
+
+/**
+ * Hat die lesende Person fuer dieses Team die fruehere Fassung (Beta 1) abgegeben? Dann sagt der Wartezustand, dass die Fragen erweitert
+ * wurden und das Bisherige mit einem Klick uebernommen wird - statt „noch nicht begonnen“. Nur die eigenen Zeilen (Zeilensicherheit).
+ */
+export async function hasEarlierVentureSubmission(client: SupabaseClient, userId: string, teamId: string): Promise<boolean> {
+  try {
+    const { data } = await client
+      .from("assessments")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("venture_id", teamId)
+      .eq("instrument_id", VENTURE_ALIGNMENT_BETA1_INSTRUMENT_ID)
+      .not("submitted_at", "is", null)
+      .limit(1);
+    return (data ?? []).length > 0;
+  } catch {
+    return false;
   }
 }
 

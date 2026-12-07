@@ -83,6 +83,8 @@ export const IN_APP_NOTICE_KINDS = [
   "program_compare_ready",
   "program_setup_confirmed",
   "program_step_overdue",
+  // Neue Fassung der Vorhaben-Fragen (20270618120000): einmalig fuer alle mit Beta-1-Abgabe, erledigt sich mit der Abgabe der Beta 2.
+  "venture_questions_extended",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

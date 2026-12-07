@@ -18,6 +18,8 @@ export function TeamSideBySide({ data, locale = "de" }: { data: NonNullable<Team
     opposite: r("entgegengesetzt", "opposite"),
     insufficient: r("noch zu wenige Antworten", "not enough answers yet"),
   };
+  // Vorhaben: nur die Klasse des Vergleichs in einem Wort - „besprechen“ statt einer Wertung.
+  const VENTURE_TONE = { same: r("gleich", "same"), different: r("verschieden", "different"), clarify: r("besprechen", "talk it through") };
   const notShared = <span className="pc-muted">{r("noch nicht geteilt", "not shared yet")}</span>;
   const cells = (render: (index: number) => React.ReactNode) =>
     people.map((person, index) => (
@@ -84,6 +86,22 @@ export function TeamSideBySide({ data, locale = "de" }: { data: NonNullable<Team
               {cells((index) => (data.strengths[index]?.drive ? data.strengths[index]!.drive : notShared))}
               <td />
             </tr>
+            {group(r("Vorhaben", "Venture"))}
+            {data.venture ? (
+              data.venture.rows.map((row) => (
+                <tr key={row.itemId}>
+                  <th scope="row" className="pc-sbs-k">{row.label}</th>
+                  {cells((index) => row.words[index])}
+                  <td className="pc-sbs-state">{row.tone ? <span className={`pc-sbs-chip pc-sbs-v-${row.tone}`}>{VENTURE_TONE[row.tone]}</span> : null}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={people.length + 2} className="pc-muted">
+                  {r("Der Vergleich erscheint, sobald alle ihre Angaben zum Vorhaben abgegeben und mit dem Team geteilt haben.", "The comparison appears once everyone has submitted their venture answers and shared them with the team.")}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

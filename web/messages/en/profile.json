@@ -390,7 +390,8 @@
         "S04": "To achieve in twelve months",
         "S03": "External investors",
         "L01": "Off the table for you"
-      }
+      },
+      "extendedCta": "Answer the new questions"
     },
     "details": {
       "intro": "Everything the profile above doesn't need to repeat: the detailed report, coverage by area, and earlier versions to look back on.",
@@ -1075,7 +1076,8 @@
         "O01": "{count, plural, one {Role} other {Roles}}",
         "M01": "Money from the venture",
         "M02": "Own money, at most"
-      }
+      },
+      "earlier": "These are your answers from the earlier version. The venture questions have been extended; take over your answers with one click and answer only what is new."
     },
     "direction": {
       "title": "What drives you",

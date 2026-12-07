@@ -159,7 +159,9 @@
     "continue": "Continue",
     "share": "Share for the venture comparison",
     "manage": "Manage sharing",
-    "view": "View the joint comparison"
+    "view": "View the joint comparison",
+    "extended": "You submitted the earlier version. Only a few questions are new; take over what you answered with one click.",
+    "extendedCta": "Answer the new questions"
   },
   "report": {
     "back": "Back to the team",
@@ -294,7 +296,8 @@
     "pairGapHoursYouOffer": "{expectedBy} expects {expected} hours per week per person, you plan {offered}.",
     "single": {
       "title": "Applies to one person only"
-    }
+    },
+    "notReadyExtended": "The venture questions have been extended. The comparison appears again once everyone has answered the new questions and shared them with the team."
   },
   "errors": {
     "setup_missing": "The questions are not available here yet.",

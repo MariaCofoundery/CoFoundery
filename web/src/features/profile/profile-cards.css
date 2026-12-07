@@ -134,3 +134,7 @@
   .pc-sbs-group { display: block; }
   .pc-sbs-group th { display: block; }
 }
+.pc-sbs-v-different { background: var(--pc-st); color: var(--pc-ink2); }
+.pc-sbs-v-clarify { background: var(--pc-at); color: var(--pc-a); }
+/* So willst du gründen: nur die frühere Fassung der Vorhaben-Fragen ist abgegeben (07.12.2026). */
+.pc-earlier { font-size: 13.5px; line-height: 1.5; color: var(--pc-ink2); background: var(--t); border-radius: 12px; padding: 10px 12px; margin: 0; }

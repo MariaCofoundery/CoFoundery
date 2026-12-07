@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { TeamUnavailable } from "@/features/access/TeamUnavailable";
 import { BetaTeamReport } from "@/features/modules/ui/BetaTeamReport";
 import { compareBeta } from "@/features/modules/ventureBeta/compare";
-import { loadBetaComparison, loadBetaReadiness } from "@/features/modules/ventureBeta/teamData";
+import { hasEarlierVentureSubmission, loadBetaComparison, loadBetaReadiness } from "@/features/modules/ventureBeta/teamData";
 import { getFounderTeamHomebase } from "@/features/teams/founderTeamHomebaseData";
 import { TeamComparisonHeader } from "@/features/teams/TeamComparisonHeader";
 import { getTeamLabel } from "@/features/teams/TeamPageHeader";
@@ -39,6 +39,8 @@ export default async function BetaTeamPage({ params }: { params: Promise<{ teamI
   const t = await getTranslations("ventureBeta");
   const tc = await getTranslations("teams.comparison");
   const comparison = readiness.status === "ready" ? await loadBetaComparison(client, teamId) : null;
+  // Seit 07.12.2026: Wer die fruehere Fassung schon abgegeben hat, liest, dass die Fragen erweitert wurden - nicht „noch nicht begonnen“.
+  const extended = readiness.status !== "ready" && readiness.own.state === "not_started" && (await hasEarlierVentureSubmission(client, auth.user.id, teamId));
   const results = comparison?.status === "ready" ? compareBeta(comparison.people) : null;
 
   // Die Uebungen im Team: Commitment Lab gibt es je Paar. Gibt es fuer diese Person genau EIN Paar, geht der
@@ -77,11 +79,13 @@ export default async function BetaTeamPage({ params }: { params: Promise<{ teamI
           <WaitingNotice
             id="venture-waiting-title"
             title={t("report.notReadyTitle")}
-            text={t("report.notReady")}
+            text={extended ? t("report.notReadyExtended") : t("report.notReady")}
             yourPartLabel={t("report.yourPart")}
             yourPart={
               readiness.own.state === "not_started"
-                ? t("team.not_started")
+                ? extended
+                  ? t("team.extended")
+                  : t("team.not_started")
                 : readiness.own.state === "in_progress"
                   ? t("team.in_progress")
                   : readiness.own.shared
@@ -97,7 +101,9 @@ export default async function BetaTeamPage({ params }: { params: Promise<{ teamI
                     : t("team.share")
                   : readiness.own.state === "in_progress"
                     ? t("team.continue")
-                    : t("team.start"),
+                    : extended
+                      ? t("team.extendedCta")
+                      : t("team.start"),
             }}
           >
             <div className="rounded-xl border border-[#cfe8f0] bg-[#f1fafc] p-4">

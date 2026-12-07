@@ -40,7 +40,8 @@
     "program_team_active": "A team in your programme is active: everyone has agreed.",
     "program_compare_ready": "A team's comparison is ready.",
     "program_setup_confirmed": "A team has confirmed an agreement in Founder Setup.",
-    "program_step_overdue": "A team has passed the deadline of a required step."
+    "program_step_overdue": "A team has passed the deadline of a required step.",
+    "venture_questions_extended": "The questions about your venture have been extended: a few new ones on your starting point, hours and expectations. You take over your previous answers with one click. Once everyone has answered and shared the new questions, you will see the venture comparison again."
   },
   "announcements": {
     "eyebrow": "Announcement",

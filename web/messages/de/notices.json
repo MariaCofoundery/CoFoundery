@@ -40,7 +40,8 @@
     "program_team_active": "Ein Team in deinem Programm ist aktiv: Alle haben zugestimmt.",
     "program_compare_ready": "Der Teamvergleich eines Teams ist bereit.",
     "program_setup_confirmed": "Ein Team hat eine Vereinbarung im Founder Setup bestätigt.",
-    "program_step_overdue": "Bei einem Team ist die Frist eines Pflichtschritts vorbei."
+    "program_step_overdue": "Bei einem Team ist die Frist eines Pflichtschritts vorbei.",
+    "venture_questions_extended": "Die Fragen zu eurem Vorhaben sind erweitert worden: ein paar neue zu Ausgangslage, Stunden und Erwartungen. Deine bisherigen Antworten übernimmst du mit einem Klick. Sobald alle die neuen Fragen beantwortet und geteilt haben, seht ihr den Vorhaben-Vergleich wieder."
   },
   "announcements": {
     "eyebrow": "Mitteilung",

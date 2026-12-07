@@ -195,10 +195,14 @@ export function TeamGlance({
               )
             ) : data.venture.state === "waiting" ? (
               <>
-                <p className="pc-muted">{r("Der Vergleich erscheint, sobald alle ihre Angaben zum Vorhaben abgegeben und mit dem Team geteilt haben.", "The comparison appears once everyone has submitted their venture answers and shared them with the team.")}</p>
+                <p className="pc-muted">
+                  {data.venture.extended
+                    ? r("Die Fragen zum Vorhaben sind erweitert worden. Der Vergleich erscheint wieder, sobald alle die neuen Fragen beantwortet und geteilt haben.", "The venture questions have been extended. The comparison appears again once everyone has answered and shared the new questions.")
+                    : r("Der Vergleich erscheint, sobald alle ihre Angaben zum Vorhaben abgegeben und mit dem Team geteilt haben.", "The comparison appears once everyone has submitted their venture answers and shared them with the team.")}
+                </p>
                 <ul className="pc-chips">
                   <li className="pc-chip pc-line">
-                    {you} · <b>{data.venture.own === "completed" ? (data.venture.ownShared ? r("abgegeben und geteilt", "submitted and shared") : r("abgegeben, noch nicht geteilt", "submitted, not shared yet")) : data.venture.own === "in_progress" ? r("in Arbeit", "in progress") : r("noch nicht begonnen", "not started yet")}</b>
+                    {you} · <b>{data.venture.own === "completed" ? (data.venture.ownShared ? r("abgegeben und geteilt", "submitted and shared") : r("abgegeben, noch nicht geteilt", "submitted, not shared yet")) : data.venture.own === "in_progress" ? r("in Arbeit", "in progress") : data.venture.extended ? r("neue Fragen offen", "new questions open") : r("noch nicht begonnen", "not started yet")}</b>
                   </li>
                 </ul>
               </>
@@ -210,7 +214,7 @@ export function TeamGlance({
             <span className="pc-muted">{r("Eure Wünsche und Erwartungen, keine Vereinbarung.", "Your wishes and expectations, not an agreement.")}</span>
             {/* Durchsicht 30.11.2026: Seit die Extra-Karte entfallen ist, ist das hier der Einstieg - direkt in die Fragen bzw. zur Freigabe, ohne Umweg. */}
             <Link href={data.venture.state === "waiting" && (data.venture.own !== "completed" || !data.venture.ownShared) ? `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(teamId)}${data.venture.own === "completed" ? "#teilen" : ""}` : `${base}/vorhaben-beta`}>
-              {data.venture.state === "waiting" && data.venture.own !== "completed" ? r("Meine Angaben machen →", "Enter my answers →") : data.venture.state === "waiting" && !data.venture.ownShared ? r("Für den Vergleich freigeben →", "Share for the comparison →") : r("Zum Vergleich →", "To the comparison →")}
+              {data.venture.state === "waiting" && data.venture.extended ? r("Neue Fragen beantworten →", "Answer the new questions →") : data.venture.state === "waiting" && data.venture.own !== "completed" ? r("Meine Angaben machen →", "Enter my answers →") : data.venture.state === "waiting" && !data.venture.ownShared ? r("Für den Vergleich freigeben →", "Share for the comparison →") : r("Zum Vergleich →", "To the comparison →")}
             </Link>
           </div>
         </article>

@@ -203,9 +203,19 @@ export async function submitBeta(ventureId: string): Promise<Result & { missing?
     .is("submitted_at", null);
   if (error) return { ok: false, reason: error.code === "23514" ? "incomplete" : "submit_failed", detail: error.message };
 
+  // Der Hinweis „Die Fragen zu eurem Vorhaben sind erweitert worden“ (20270618120000) ist mit der Abgabe erledigt. Nur die eigene Zeile
+  // (Zeilensicherheit); scheitert es, bleibt der Hinweis stehen und laesst sich per „Erledigt“ wegraeumen.
+  await session.supabase
+    .from("in_app_notices")
+    .update({ read_at: new Date().toISOString() })
+    .eq("kind", "venture_questions_extended")
+    .eq("subject_id", ventureId)
+    .is("read_at", null);
+
   revalidatePath(PAGE);
   revalidatePath("/me/profile");
   revalidatePath(`/teams/${ventureId}`);
+  revalidatePath("/messages");
   return { ok: true };
 }
 

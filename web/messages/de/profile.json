@@ -390,7 +390,8 @@
         "S04": "In zwölf Monaten erreichen",
         "S03": "Externe Investor:innen",
         "L01": "Kommt für dich nicht infrage"
-      }
+      },
+      "extendedCta": "Neue Fragen beantworten"
     },
     "details": {
       "intro": "Hier liegt, was das Profil oben nicht wiederholen soll: die ausführliche Auswertung, die Abdeckung nach Bereichen und frühere Stände zum Nachlesen.",
@@ -1075,7 +1076,8 @@
         "O01": "{count, plural, one {Rolle} other {Rollen}}",
         "M01": "Geld aus dem Vorhaben",
         "M02": "Eigenes Geld, höchstens"
-      }
+      },
+      "earlier": "Das sind deine Antworten aus der früheren Fassung. Die Fragen zum Vorhaben sind erweitert worden; deine Antworten übernimmst du mit einem Klick und beantwortest nur das Neue."
     },
     "direction": {
       "title": "Was dich antreibt",

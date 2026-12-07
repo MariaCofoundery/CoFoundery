@@ -40,7 +40,8 @@ export type ProfileCardsProps = {
   snapshot: VentureSnapshot;
   /** Die eigenen Antworten der Beta (die einzige Fassung seit 12.11.2026); hat Vorrang vor den früheren Antworten (`snapshot`, v1). */
   ventureBeta: {
-    state: "draft" | "submitted";
+    /** `earlier`: nur die frühere Fassung (Beta 1) ist abgegeben - ihre unveränderten Antworten, mit Hinweis auf die neuen Fragen. */
+    state: "draft" | "submitted" | "earlier";
     blocks: { key: string; title: string; lines: string[] }[];
     figures: { id: string; value: string; unit: string | null }[];
     chips: { id: string; text: string; count: number }[];
@@ -332,6 +333,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
             {props.ventureBeta && props.ventureBeta.blocks.length > 0 ? (
               <>
                 {props.ventureBeta.state === "draft" ? <p className="pc-chip pc-line">{t("venture.draft")}</p> : null}
+                {props.ventureBeta.state === "earlier" ? <p className="pc-earlier" data-venture-earlier>{t("venture.earlier")}</p> : null}
                 {props.ventureBeta.figures.length > 0 ? (
                   <div className="pc-facts">
                     {props.ventureBeta.figures.map((figure) => (

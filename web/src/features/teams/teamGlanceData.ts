@@ -5,7 +5,8 @@ import { getTranslations } from "next-intl/server";
 
 import { getTeamCapabilityForTeam } from "@/features/capability/capabilityTeamData";
 import { loadBetaClarifyItems } from "@/features/modules/ventureBeta/clarify";
-import { loadBetaReadiness } from "@/features/modules/ventureBeta/teamData";
+import { hasEarlierVentureSubmission, loadBetaComparison, loadBetaReadiness } from "@/features/modules/ventureBeta/teamData";
+import { ventureSideBySideRows } from "@/features/modules/ventureBeta/sideBySideRows";
 import { BETA_BLOCKS } from "@/features/modules/ventureBeta/registry";
 import { workstyleAreas } from "@/features/reporting/workstyle/display";
 import { getProductTeam } from "@/features/reporting/workstyle/data";
@@ -35,7 +36,7 @@ export type TeamGlanceData = {
   capability: { state: "ready"; contributing: number; memberCount: number; open: { areaId: string; name: string; several: boolean }[] } | { state: "empty" } | { state: "unavailable" };
   venture:
     | { state: "ready"; blocks: string[] }
-    | { state: "waiting"; own: "not_started" | "in_progress" | "completed"; ownShared: boolean }
+    | { state: "waiting"; own: "not_started" | "in_progress" | "completed"; ownShared: boolean; /** Frühere Fassung abgegeben, die neue noch nicht begonnen (07.12.2026). */ extended?: boolean }
     | { state: "unavailable" };
   values: { people: { name: string; isViewer: boolean; shared: boolean; values: string[] }[] } | { state: "unavailable" };
   /** Nur wer geteilt hat (das RPC liefert niemanden sonst); wer weder Stärken noch Antrieb festgehalten hat, steht nicht da. */
@@ -50,6 +51,8 @@ export type TeamGlanceData = {
     workstyle: { rows: { key: string; name: string; kind: "similar" | "nuance" | "opposite" | "insufficient"; words: string[] }[] } | null;
     values: (string[] | null)[];
     strengths: ({ strengths: string[]; drive: string | null } | null)[];
+    /** Vorhaben (Beta 2): nur wenn alle die aktuelle Fassung geteilt haben; je Frage ein Wort je Person (gleiche Reihenfolge wie `people`). */
+    venture: { rows: { itemId: string; label: string; words: string[]; tone: "same" | "different" | "clarify" | null }[] } | null;
   } | null;
 };
 
@@ -119,7 +122,8 @@ export async function loadTeamGlance(params: { client: SupabaseClient; teamId: s
       blocks: BETA_BLOCKS.flatMap((block) => (clarify.items.some((item) => item.blockKey === block.key) ? [(tBeta as unknown as (k: string) => string)(`blocks.${block.key}.title`)] : [])),
     };
   } else if (betaReadiness) {
-    venture = { state: "waiting", own: betaReadiness.own.state, ownShared: betaReadiness.own.shared };
+    const extended = betaReadiness.own.state === "not_started" && (await hasEarlierVentureSubmission(client, userId, teamId));
+    venture = { state: "waiting", own: betaReadiness.own.state, ownShared: betaReadiness.own.shared, extended };
   }
 
   // Werte
@@ -170,6 +174,15 @@ export async function loadTeamGlance(params: { client: SupabaseClient; teamId: s
         })
       : null;
     const strengthsPeople = "people" in strengthsOut ? strengthsOut.people : [];
+    // Vorhaben: derselbe Lesepfad wie der Vorhaben-Vergleich - nur bei Bereitschaft, nur die Bloecke der Team-Allowlist.
+    const comparison = betaReadiness?.status === "ready" ? await safe(() => loadBetaComparison(client, teamId)) : null;
+    const ventureRows =
+      comparison?.status === "ready" && roster.every((person) => comparison.people.some((p) => p.personId === person.id))
+        ? ventureSideBySideRows(comparison.people, roster.map((person) => person.id), locale).map((row) => ({
+            ...row,
+            label: (tBeta as unknown as (k: string) => string)(`report.itemShort.${row.itemId}`),
+          }))
+        : null;
     sideBySide = {
       people: roster,
       workstyle: wsRows ? { rows: wsRows } : null,
@@ -181,6 +194,7 @@ export async function loadTeamGlance(params: { client: SupabaseClient; teamId: s
         const entry = strengthsPeople.find((s) => (person.isViewer ? s.isViewer : !s.isViewer && s.name === person.name));
         return entry ? { strengths: entry.strengths, drive: entry.drive } : null;
       }),
+      venture: ventureRows ? { rows: ventureRows } : null,
     };
   }
 
