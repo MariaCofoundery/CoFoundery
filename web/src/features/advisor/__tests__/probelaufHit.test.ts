@@ -79,7 +79,8 @@ test("Persönliche Notiz vor dem ersten Fragebogen: hervorgehoben, nichts zum Sc
   assert.ok(flow.indexOf("data-workstyle-welcome-note") < flow.indexOf('t("lets_begin")'));
   for (const locale of ["de", "en"]) {
     const t = json(`messages/${locale}/workstyleFlow.json`);
-    for (const key of ["welcome_note_title", "welcome_note_text", "welcome_note_story", "welcome_note_signature", "each_response_saved_private"]) assert.ok(t[key], `${locale} ${key}`);
+    for (const key of ["welcome_note_title", "welcome_note_text", "welcome_note_story", "welcome_note_signature", "welcome_note_greeting", "each_response_saved_private"]) assert.ok(t[key], `${locale} ${key}`);
   }
-  assert.match(json("messages/de/workstyleFlow.json").welcome_note_story, /Papa/);
+  assert.match(json("messages/de/workstyleFlow.json").welcome_note_story, /gönn dir zwischendurch auch Pausen/);
+  assert.doesNotMatch(json("messages/de/workstyleFlow.json").welcome_note_story, /Papa|Miete/, "Marias Wunsch 07.12.2026");
 });

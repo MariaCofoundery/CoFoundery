@@ -90,7 +90,7 @@ export function WorkstyleV5Flow({ initialSession, context = null, previousVersio
         <p className="text-lg font-semibold tracking-[-0.01em] text-slate-950">{t("welcome_note_title")}</p>
         <p className="mt-2 leading-7 text-slate-700">{t("welcome_note_text")}</p>
         <p className="mt-2 leading-7 text-slate-700">{t("welcome_note_story")}</p>
-        <p className="mt-3 text-sm font-medium italic text-violet-800">{t("welcome_note_signature")}</p>
+        <p className="mt-3 text-sm font-medium text-violet-800">{t("welcome_note_greeting")}<br />{t("welcome_note_signature")}</p>
       </aside>}
       <div className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-[-0.01em]">{t("take_a_moment_to_settle_in")}</h2>
