@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { AppLocale } from "@/i18n/config";
 import { reportText } from "@/features/reporting/workstyle/display";
 import { ExpandAllButton } from "@/features/profile/ExpandAllButton";
+import { GlanceViewSwitch } from "@/features/teams/GlanceViewSwitch";
+import { TeamSideBySide } from "@/features/teams/TeamSideBySide";
 import type { TeamGlanceData } from "@/features/teams/teamGlanceData";
 import "@/features/profile/profile-cards.css";
 
@@ -74,6 +76,10 @@ export function TeamGlance({
 
   return (
     <div className="pc-root" id="blick" aria-label={r(`${teamName} auf einen Blick`, `${teamName} at a glance`)}>
+      <GlanceViewSwitch
+        labels={{ group: r("Ansicht", "View"), cards: r("Karten", "Cards"), sideBySide: r("Nebeneinander", "Side by side") }}
+        sideBySide={data.sideBySide ? <TeamSideBySide data={data.sideBySide} locale={locale} /> : <p className="pc-muted">{r("Gerade nicht verfügbar.", "Not available right now.")}</p>}
+        cards={<>
       <div className="pc-bar">
         <ExpandAllButton target="#blick" openLabel={r("Alles aufklappen", "Expand all")} closeLabel={r("Alles zuklappen", "Collapse all")} />
       </div>
@@ -289,6 +295,8 @@ export function TeamGlance({
           </div>
         </article>
       </div>
+        </>}
+      />
       <p className="pc-muted">
         <Link href={`${base}/klaeren`}>{r("Vor dem Gründen klären →", "Clarify before you found →")}</Link>
         {" · "}

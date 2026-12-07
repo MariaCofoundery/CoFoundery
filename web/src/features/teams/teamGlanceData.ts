@@ -10,7 +10,8 @@ import { BETA_BLOCKS } from "@/features/modules/ventureBeta/registry";
 import { workstyleAreas } from "@/features/reporting/workstyle/display";
 import { getProductTeam } from "@/features/reporting/workstyle/data";
 import { distinctNames, firstNames, validProductTeam } from "@/features/reporting/workstyle/model";
-import { teamAreaFinding } from "@/features/reporting/workstyle/narrative";
+import { overviewMark, teamAreaFinding } from "@/features/reporting/workstyle/narrative";
+import { tableWord } from "@/features/reporting/workstyle/areaWords";
 import { openResponsibilityList } from "@/features/reporting/workstyle/ComponentMatrix";
 import { parseTeamReadiness } from "@/features/reporting/workstyle/teamReadiness";
 import { getTeamStrengthsOverview } from "@/features/teams/teamStrengthsData";
@@ -39,6 +40,17 @@ export type TeamGlanceData = {
   values: { people: { name: string; isViewer: boolean; shared: boolean; values: string[] }[] } | { state: "unavailable" };
   /** Nur wer geteilt hat (das RPC liefert niemanden sonst); wer weder Stärken noch Antrieb festgehalten hat, steht nicht da. */
   strengths: { people: { name: string; isViewer: boolean; strengths: string[]; drive: string | null }[]; ownShared: boolean } | { state: "unavailable" };
+  /**
+   * "Nebeneinander" (07.12.2026): dieselben Angaben, eine Spalte je Person (2 bis 4). Jede Person erscheint nur mit dem, was sie selbst fürs Team
+   * geteilt hat; was fehlt, ist `null` und steht ruhig als "noch nicht geteilt" da. Nichts wird neu gerechnet oder bewertet.
+   */
+  sideBySide: {
+    people: { id: string; name: string; isViewer: boolean }[];
+    /** Je Bereich ein Wort je Person (gleiche Reihenfolge wie `people`); nur wenn alle ihre Arbeitsweise geteilt haben. */
+    workstyle: { rows: { key: string; name: string; kind: "similar" | "nuance" | "opposite" | "insufficient"; words: string[] }[] } | null;
+    values: (string[] | null)[];
+    strengths: ({ strengths: string[]; drive: string | null } | null)[];
+  } | null;
 };
 
 const safe = async <T>(run: () => Promise<T>): Promise<T | null> => {
@@ -141,5 +153,36 @@ export async function loadTeamGlance(params: { client: SupabaseClient; teamId: s
       }
     : { state: "unavailable" };
 
-  return { workstyle, capability: cap, venture, values: valuesOut, strengths: strengthsOut };
+  // Nebeneinander: die Mitglieder kommen aus der Werte-Freigabeliste (sie führt alle Mitglieder auf); Arbeitsweise über die Nutzer-ID, Stärken über den Namen.
+  let sideBySide: TeamGlanceData["sideBySide"] = null;
+  if (values && values.sharing.length > 0) {
+    const roster = values.sharing.slice(0, 4).map((person) => ({ id: person.userId, name: person.isSelf ? "" : person.name, isViewer: person.isSelf }));
+    const productPeople = product && product !== "not_ready" && validProductTeam(product) ? distinctNames(firstNames(product.people)) : null;
+    const wsRows = productPeople && roster.every((person) => productPeople.some((p) => p.person_id === person.id))
+      ? workstyleAreas(locale).map((area) => {
+          const members = productPeople.map((p) => ({ person_id: p.person_id, name: p.name, profile: p.workstyle }));
+          return {
+            key: area.key,
+            name: area.team,
+            kind: teamAreaFinding(members, area.key, locale).kind,
+            words: roster.map((person) => tableWord(area.key, overviewMark(productPeople.find((p) => p.person_id === person.id)!.workstyle, area.key, locale), locale)),
+          };
+        })
+      : null;
+    const strengthsPeople = "people" in strengthsOut ? strengthsOut.people : [];
+    sideBySide = {
+      people: roster,
+      workstyle: wsRows ? { rows: wsRows } : null,
+      values: roster.map((person) => {
+        const entry = valuesOut && "people" in valuesOut ? valuesOut.people.find((v) => (person.isViewer ? v.isViewer : !v.isViewer && v.name === person.name)) : null;
+        return entry?.shared ? entry.values.slice(0, 5) : null;
+      }),
+      strengths: roster.map((person) => {
+        const entry = strengthsPeople.find((s) => (person.isViewer ? s.isViewer : !s.isViewer && s.name === person.name));
+        return entry ? { strengths: entry.strengths, drive: entry.drive } : null;
+      }),
+    };
+  }
+
+  return { workstyle, capability: cap, venture, values: valuesOut, strengths: strengthsOut, sideBySide };
 }

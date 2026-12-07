@@ -100,3 +100,37 @@
 .pc-lines .pc-sub { display: block; font-size: 13.5px; }
 
 .pc-s12 { grid-column: span 12; }
+
+/* Wir auf einen Blick: Umschalter Karten | Nebeneinander (07.12.2026) */
+.pc-viewbar { display: flex; gap: 8px; flex-wrap: wrap; }
+.pc-viewtab { min-height: 44px; }
+.pc-viewtab-on { background: var(--pc-vt); border-color: var(--pc-v); color: var(--pc-ink); font-weight: 600; }
+.pc-root [role="tabpanel"]:not([hidden]) { display: grid; gap: 14px; }
+.pc-sbs { display: grid; gap: 12px; --p0: #7c3aed; --p1: #0891b2; --p2: #1d4ed8; --p3: #be185d; }
+.pc-sbs-scroll { overflow-x: auto; background: var(--pc-card); border: 1px solid var(--pc-line); border-radius: 20px; padding: 6px 18px 14px; }
+.pc-sbs-table { width: 100%; border-collapse: collapse; font: 400 15px/1.45 var(--font-inter, ui-sans-serif), system-ui, sans-serif; color: var(--pc-ink); }
+.pc-sbs-table thead th { text-align: left; padding: 12px 10px 10px; border-bottom: 2px solid var(--pc-line); vertical-align: bottom; }
+.pc-sbs-name { font-weight: 600; font-size: 14.5px; }
+.pc-sbs-name i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; background: var(--c, var(--pc-mut)); }
+.pc-sbs-group th { text-align: left; font: 600 19px/1.3 var(--font-body, Georgia), Georgia, serif; padding: 22px 10px 6px; border: 0; }
+.pc-sbs-table tbody tr:not(.pc-sbs-group) > * { padding: 10px; border-bottom: 1px solid var(--pc-line2); vertical-align: top; }
+.pc-sbs-k { text-align: left; font-weight: 400; color: var(--pc-ink2); font-size: 14px; width: 20%; }
+.pc-sbs-p { border-left: 3px solid var(--c, var(--pc-line)); }
+.pc-sbs-c0 { --c: var(--p0); } .pc-sbs-c1 { --c: var(--p1); } .pc-sbs-c2 { --c: var(--p2); } .pc-sbs-c3 { --c: var(--p3); }
+.pc-sbs-state { white-space: nowrap; }
+.pc-sbs-chip { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 9px; background: var(--pc-st); color: var(--pc-ink2); }
+.pc-sbs-nuance { background: var(--pc-at); color: var(--pc-a); }
+.pc-sbs-opposite { background: var(--pc-vt); color: var(--pc-v); }
+@media (max-width: 700px) {
+  .pc-sbs-scroll { padding: 4px 14px 12px; }
+  .pc-sbs-table thead { display: none; }
+  .pc-sbs-table, .pc-sbs-table tbody { display: block; }
+  .pc-sbs-table tr:not(.pc-sbs-group) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--pc-line2); }
+  .pc-sbs-table tbody tr:not(.pc-sbs-group) > * { display: block; border-bottom: 0; padding: 3px 10px; width: auto; }
+  .pc-sbs-table .pc-sbs-k { font-weight: 600; color: var(--pc-ink); padding-left: 0; }
+  .pc-sbs-p::before { content: attr(data-l) ": "; font-weight: 600; color: var(--c); }
+  .pc-sbs-state { padding-left: 0; }
+  .pc-sbs-table tr > td:empty { display: none; }
+  .pc-sbs-group { display: block; }
+  .pc-sbs-group th { display: block; }
+}

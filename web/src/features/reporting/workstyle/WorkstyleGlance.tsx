@@ -3,6 +3,7 @@ import type { AppLocale } from "@/i18n/config";
 import { workstyleAreas, workstylePoles, reportText } from "./display";
 import { type AreaKey, type ProductProfile } from "@/features/reporting/workstyle/model";
 import { glanceSentence, overviewMark, situationDots, type OverviewMark, type SituationDot } from "@/features/reporting/workstyle/narrative";
+import { describeMark as describe } from "./areaWords";
 
 /**
  * "Deine Arbeitsweise auf einen Blick" / "Euer Zusammenspiel auf einen Blick"
@@ -19,18 +20,6 @@ import { glanceSentence, overviewMark, situationDots, type OverviewMark, type Si
  * Kreise = Unterschied. Es ist ein Wort-Symbol und keine Zahl.
  */
 type Person = { id: string; name: string; profile: ProductProfile };
-
-function poleFor(area: AreaKey, position: number, locale: AppLocale) {
-  return position <= 1 ? workstylePoles(locale)[area].left : position >= 3 ? workstylePoles(locale)[area].right : reportText(locale, "in der Mitte", "in the middle");
-}
-
-function describe(area: AreaKey, mark: OverviewMark, locale: AppLocale) {
-  // Eine Richtung in der Mitte ist keine "klare Richtung": dann "meist in der Mitte".
-  if (mark.kind === "point" && mark.position === 2) return reportText(locale, "meist in der Mitte", "mostly in the middle");
-  if (mark.kind === "point") return locale === "en" ? `Consistently: ${poleFor(area, mark.position, locale)}` : `durchgehend: ${poleFor(area, mark.position, locale)}`;
-  if (mark.kind === "range") return locale === "en" ? `Depends on the situation, between “${poleFor(area, mark.from, locale)}” and “${poleFor(area, mark.to, locale)}”` : `je nach Situation, zwischen „${poleFor(area, mark.from, locale)}“ und „${poleFor(area, mark.to, locale)}“`;
-  return reportText(locale, "noch zu wenige Antworten", "Not enough responses yet");
-}
 
 export type AreaState = { label: string; tone: "opposite" | "nuance" | "similar" };
 
