@@ -175,8 +175,30 @@ export const EXAMPLE_VENTURE = exampleVenture("de");
  * aber gültige Wahl (ohne Freitext- und Datumsoptionen), Zahlen für Stunden und Monate; so kommen Übereinstimmungen und Unterschiede vor.
  */
 export function exampleVenturePeople(): TradeoffsComparisonPerson[] {
-  const picks: Record<string, [number, number, number]> = {};
-  const numbers: Record<string, [number, number, number]> = { C01: [30, 12, 20], C02: [30, 25, 20], M03: [6, 3, 6] };
+  // Beta 2 (07.12.2026): Anna macht das Vorhaben schon hauptberuflich, Ben hat einen Vollzeitjob und will ihn behalten, Carla studiert.
+  // So zeigt das Beispiel Tims realen Fall: Anna erwartet „ab Finanzierung hauptberuflich“, Ben plant das nicht (Positionen 0-basiert).
+  const picks: Record<string, [number, number, number]> = {
+    A01: [0, 1, 2],
+    A02: [0, 1, 4],
+    C07: [4, 2, 3],
+    C09: [4, 2, 2],
+    C05: [1, 4, 3],
+    C06: [1, 0, 2],
+  };
+  const numbers: Record<string, [number, number, number]> = { M03: [6, 3, 6] };
+  // Die Anschlussfragen je nach Ausgangslage: nur Ben (Job) und Carla (Studium) bekommen sie.
+  const followUps: Record<number, { item_key: string; value: Record<string, unknown>; missing_reason: null }[]> = {
+    0: [],
+    1: [
+      { item_key: "C08", value: { optionId: "C08_o5" }, missing_reason: null },
+      { item_key: "C10", value: { optionIds: ["C10_o2"] }, missing_reason: null },
+      { item_key: "C11", value: { optionId: "C11_o3" }, missing_reason: null },
+    ],
+    2: [
+      { item_key: "C08", value: { optionId: "C08_o4" }, missing_reason: null },
+      { item_key: "C10", value: { optionIds: ["C10_o1"] }, missing_reason: null },
+    ],
+  };
   const plain = (itemId: string) => (findBetaItem(itemId)?.options ?? []).filter((option) => !option.requiresText && !(option as { requiresDate?: boolean }).requiresDate);
   const answersFor = (index: number) =>
     BETA_CORE_ITEM_IDS.flatMap((itemId) => {
@@ -197,7 +219,7 @@ export function exampleVenturePeople(): TradeoffsComparisonPerson[] {
         },
       ];
     });
-  return EXAMPLE_PEOPLE.map((name, index) => ({ personId: `example-${name.toLowerCase()}`, name, isViewer: index === 0, answers: answersFor(index) }));
+  return EXAMPLE_PEOPLE.map((name, index) => ({ personId: `example-${name.toLowerCase()}`, name, isViewer: index === 0, answers: [...answersFor(index), ...(followUps[index] ?? [])] }));
 }
 
 /** Beispiel für "Eure Stärken" im Team-Bericht: erfundene Personen, in ihren Worten, ohne Rangfolge. */

@@ -1,7 +1,7 @@
 import type { CompareMethod, CompareStance } from "@/features/modules/types";
 
 /**
- * Die Vergleichsregeln von Venture Alignment v2 (Beta 1) - an EINER Stelle.
+ * Die Vergleichsregeln von Venture Alignment v2 (Beta 2, seit 07.12.2026) - an EINER Stelle.
  *
  * ALLE SCHWELLEN SIND BETA-HYPOTHESEN, keine Produktzusage. Wer sie nach der Erprobung aendert,
  * aendert diese Datei - weder die Engine noch die Oberflaeche noch die Texte enthalten Schwellen.
@@ -47,7 +47,15 @@ export type ItemRule =
       /** 0 gegen einen Wert > 0 ist immer `needs_clarification`. */
       zeroVersusPositive?: boolean;
     }
-  | { method: "crosscheck"; against: string };
+  | {
+      method: "crosscheck";
+      against: string;
+      /**
+       * `numbers` (Beta 1): Zahl gegen Zahl. `bands` (Beta 2, Stunden): Stufe gegen Stufe derselben Skala.
+       * `main_occupation` (Beta 2, C05): die Erwartung „ab wann hauptberuflich“ gegen Lage und Plan der anderen (A02, C10, C11).
+       */
+      kind?: "numbers" | "bands" | "main_occupation";
+    };
 
 /** „Einkommensbedarf ab“: Monate, die „nicht innerhalb von zwölf Monaten“ ordnend gilt (nur zum Ordnen). */
 export const INCOME_NOT_WITHIN_YEAR_MONTHS = 13;
@@ -69,13 +77,28 @@ export const COMPARE_RULES: Readonly<Record<string, ItemRule>> = {
     steps: [{ minDistance: 1, signal: "neutral_difference" }, { minDistance: 2, signal: "needs_clarification" }],
   },
   O01: { method: "set_overlap", difference: "conversation_only" },
-  C01: { method: "numeric_range", steps: [{ minDistance: 1, signal: "neutral_difference" }] },
-  C02: { method: "crosscheck", against: "C01" },
-  C03: {
-    method: "set_overlap",
-    difference: "neutral_difference",
-    escalatePairs: [["C03_o1", "C03_o7"]],
+  // Beta 2 (07.12.2026): Ausgangslage, Stunden als Stufen, Haupttaetigkeit nach Lage, Erwartungen an die anderen.
+  // Lage und Stunden sind fuer sich kein Konflikt (neutral); Klaerung entsteht erst, wo eine Erwartung auf einen anderen Plan trifft.
+  A01: { method: "equality", difference: "neutral_difference" },
+  A02: { method: "equality", difference: "neutral_difference" },
+  C07: {
+    method: "ordinal_distance",
+    scale: ["C07_o1", "C07_o2", "C07_o3", "C07_o4", "C07_o5", "C07_o6", "C07_o7"],
+    steps: [{ minDistance: 1, signal: "neutral_difference" }],
   },
+  // Anschlussfrage: verglichen wird nur unter denen, fuer die sie gilt (`compareBeta`).
+  C08: {
+    method: "ordinal_distance",
+    scale: ["C08_o1", "C08_o2", "C08_o3", "C08_o4", "C08_o5", "C08_o6", "C08_o7"],
+    steps: [{ minDistance: 1, signal: "neutral_difference" }],
+  },
+  C10: { method: "set_overlap", difference: "neutral_difference" },
+  C11: { method: "equality", difference: "neutral_difference" },
+  // Erwartete Stunden der anderen gegen die eigenen Stunden JEDES anderen - Stufe gegen Stufe, nie ein Durchschnitt.
+  C09: { method: "crosscheck", against: "C07", kind: "bands" },
+  // Ab wann die anderen hauptberuflich dabei sein sollen - gegen Lage und Plan JEDES anderen (Tims „sehr wichtig, realer Fall“).
+  C05: { method: "crosscheck", against: "A02", kind: "main_occupation" },
+  C06: { method: "equality", difference: "conversation_only" },
   C04: {
     method: "equality",
     difference: "neutral_difference",

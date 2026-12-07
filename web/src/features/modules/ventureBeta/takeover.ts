@@ -1,6 +1,6 @@
 import { answerableOf } from "@/features/instruments/align/questionnaireData";
 import { VENTURE_ALIGNMENT, type RegistryItemV22 } from "@/features/instruments/align/registries";
-import { findBetaItem } from "@/features/modules/ventureBeta/registry";
+import { betaItems, findBetaItem, VENTURE_ALIGNMENT_BETA1 } from "@/features/modules/ventureBeta/registry";
 
 /**
  * Uebernahme aus `venture-alignment-v1` - nur fuer WIRKLICH identische Items.
@@ -68,3 +68,15 @@ export function translateV1Value(
   if (!v1Id || value === null) return value;
   return JSON.parse(JSON.stringify(value).replace(new RegExp(`"${v1Id}_o(\\d+)"`, "g"), `"${betaId}_o$1"`));
 }
+
+/**
+ * Uebernahme aus Beta 1 (seit 07.12.2026): jede Frage der aktuellen Fassung, die es in Beta 1 WOERTLICH gleich gab (gleiche Kennung, gleicher
+ * Wortlaut, gleiche Optionen und Auslassungsgruende - dieselbe Pruefung wie oben). C01, C02, C03 aus Beta 1 gibt es in Beta 2 nicht mehr;
+ * sie werden nicht umgerechnet. Nur auf ausdrueckliche Aktion, in einen neuen Entwurf, den die Person prueft und selbst abgibt.
+ */
+export const BETA1_TAKEOVER_IDS: readonly string[] = betaItems()
+  .filter((item) => {
+    const old = VENTURE_ALIGNMENT_BETA1.items.find((entry) => entry.itemId === item.itemId);
+    return Boolean(old && itemsAreIdentical(item, old));
+  })
+  .map((item) => item.itemId);

@@ -234,7 +234,7 @@ const venture = (rows: readonly AssessmentRow[] | null | undefined, ventureId: s
   ventureAssessments: rows,
 });
 
-const betaZeile = (teil: Partial<AssessmentRow> = {}): AssessmentRow => zeile({ instrument_id: "venture-alignment-v2-beta1", ...teil });
+const betaZeile = (teil: Partial<AssessmentRow> = {}): AssessmentRow => zeile({ instrument_id: "venture-alignment-v2-beta2", ...teil });
 const ventureBeta = (rows: readonly AssessmentRow[] | null | undefined, ventureId: string | null = "v-1"): ModuleContext => ({
   ventureId,
   betaAssessments: rows,

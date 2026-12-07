@@ -1,7 +1,7 @@
 import type { FounderSetupItemKey } from "@/features/teams/founderSetupCatalog";
 
 /**
- * Setup-Handoffs von Venture Alignment v2 (Beta 1).
+ * Setup-Handoffs von Venture Alignment v2 (Beta 2, seit 07.12.2026).
  *
  * KEINE ANTWORT WIRD JE ZU EINER VEREINBARUNG. Das ist nur die Zuordnung „zu welchem Founder-Setup-Thema
  * gehoert das Gespraech" - sie erzeugt einen Verweis („Im Founder Setup vereinbaren"), nie einen Eintrag.
@@ -14,9 +14,15 @@ export const BETA_ITEM_HANDOFFS: Readonly<Record<string, readonly BetaHandoff[]>
   F01: [{ target: "founder_exit", when: "difference" }, { target: "equity", when: "difference" }],
   F02: [{ target: "equity", when: "difference" }],
   O01: [{ target: "roles_responsibilities", when: "always" }],
-  C01: [{ target: "time_commitment", when: "always" }],
-  C02: [{ target: "time_commitment", when: "always" }],
-  C03: [{ target: "changing_commitment", when: "difference" }, { target: "time_commitment", when: "difference" }],
+  A01: [{ target: "time_commitment", when: "difference" }],
+  A02: [{ target: "time_commitment", when: "always" }],
+  C07: [{ target: "time_commitment", when: "always" }],
+  C08: [{ target: "time_commitment", when: "difference" }],
+  C10: [{ target: "changing_commitment", when: "difference" }, { target: "time_commitment", when: "difference" }],
+  C11: [{ target: "changing_commitment", when: "difference" }, { target: "time_commitment", when: "difference" }],
+  C09: [{ target: "time_commitment", when: "always" }],
+  C05: [{ target: "time_commitment", when: "always" }, { target: "changing_commitment", when: "difference" }],
+  C06: [{ target: "equity", when: "difference" }, { target: "time_commitment", when: "difference" }],
   C04: [{ target: "changing_commitment", when: "always" }],
   M01: [{ target: "compensation", when: "difference" }],
   M02: [{ target: "personal_financial_risk", when: "always" }, { target: "contributions_expenses", when: "difference" }],

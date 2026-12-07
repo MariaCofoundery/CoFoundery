@@ -102,6 +102,12 @@ export const INSTRUMENT_IDS = [
    */
   "venture-alignment-v2-beta1",
   /**
+   * Seit 07.12.2026: Venture Alignment v2 - BETA 2, die aktuelle Fassung der Vorhaben-Fragen. Neu: Ausgangslage (seit wann dabei,
+   * berufliche Haupttätigkeit), Stunden als feste Stufen, Haupttätigkeit nach Lage, Erwartungen an die anderen. Alle übrigen Fragen
+   * wörtlich aus Beta 1 und per Klick übernehmbar. Nur mit sich selbst vergleichbar; Beta 1 bleibt für die eigene Person lesbar.
+   */
+  "venture-alignment-v2-beta2",
+  /**
    * Seit 02.12.2026: „Emotionale Kompetenzen“, der fünfte Ich-Teil (Fassung 2 vom 01.12.2026, vor der Bewertung durch
    * Fachleute). 51 Fragen, davon 23 Szenarien mit „am ehesten“ und „am wenigsten“. Eigene Tabellen (`ec_*`), nicht
    * `assessments`: privat, keine Freigabe, kein FIND, keine Advisor und Programme. Block 8 nur mit eigener Einwilligung.
@@ -152,8 +158,16 @@ export const VENTURE_ALIGNMENT_INSTRUMENT_ID: InstrumentId = "venture-alignment-
 /** Werte & Zielkonflikte - eine Vertiefung des Vorhabens, nicht Teil von `venture-alignment-v1`. */
 export const VENTURE_TRADEOFFS_INSTRUMENT_ID: InstrumentId = "venture-tradeoffs-v1";
 
-/** Venture Alignment v2 (Beta 1) - die erprobbare Beta des Venture-Core. */
-export const VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID: InstrumentId = "venture-alignment-v2-beta1";
+/** Venture Alignment v2 (Beta 1) - bis 07.12.2026 die Fassung der Vorhaben-Fragen; seitdem nur noch Quelle der Übernahme und eigene Historie. */
+export const VENTURE_ALIGNMENT_BETA1_INSTRUMENT_ID: InstrumentId = "venture-alignment-v2-beta1";
+/** Venture Alignment v2 (Beta 2) - seit 07.12.2026 die aktuelle Fassung. */
+export const VENTURE_ALIGNMENT_BETA2_INSTRUMENT_ID: InstrumentId = "venture-alignment-v2-beta2";
+/**
+ * DIE AKTUELLE Fassung der Vorhaben-Fragen - die eine Stelle, an der gewechselt wird (in der Datenbank:
+ * `public.current_venture_instrument()`). Seit 07.12.2026 Beta 2. Alle Leser des Vorhaben-Moduls meinen diese Fassung;
+ * wer ausdrücklich Beta 1 meint (Übernahme), schreibt `VENTURE_ALIGNMENT_BETA1_INSTRUMENT_ID`.
+ */
+export const VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID: InstrumentId = VENTURE_ALIGNMENT_BETA2_INSTRUMENT_ID;
 
 export function isInstrumentId(value: unknown): value is InstrumentId {
   return typeof value === "string" && (INSTRUMENT_IDS as readonly string[]).includes(value);

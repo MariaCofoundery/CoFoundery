@@ -30,8 +30,10 @@ export function personInitial(name: string, isViewer: boolean): string {
   return isViewer ? "Du".charAt(0) : name.trim().charAt(0).toUpperCase() || "?";
 }
 
-export function PersonDot({ index, cell, viewerLabel }: { index: number; cell: Pick<CompareCell, "name" | "isViewer">; viewerLabel: string }) {
+export function PersonDot({ index, cell, viewerLabel }: { index: number; cell: Pick<CompareCell, "name" | "isViewer" | "slot">; viewerLabel: string }) {
   const name = cell.isViewer ? viewerLabel : cell.name;
+  // Die feste Stelle im Team gewinnt: Bei einer Anschlussfrage, die nur einen Teil betrifft, behaelt jede Person ihre Farbe.
+  index = cell.slot ?? index;
   return (
     <span
       title={name}
@@ -156,17 +158,28 @@ function numberOf(cell: CompareCell): number | null {
   return cell.answer.kind === "number" ? (cell.answer.to ?? cell.answer.number) : null;
 }
 
+/** Beta 2: die Stufe einer Stundenantwort (`C07_o3` -> 3). */
+function bandOf(cell: CompareCell | undefined): number | null {
+  if (!cell || cell.answer.kind !== "option") return null;
+  const match = /_o(\d+)$/.exec(cell.answer.optionId);
+  return match ? Number(match[1]) : null;
+}
+
 export function HoursChart({
   offered,
   expected,
   gaps,
   viewerLabel,
+  bands,
 }: {
   offered: readonly CompareCell[];
   expected: readonly CompareCell[];
   gaps: readonly PairGap[];
   viewerLabel: string;
+  /** Beta 2: die Stufen in der Sprache der Lesenden („bis 5“ … „mehr als 50“). Dann stehen Stufen statt Zahlen da. */
+  bands?: readonly string[];
 }) {
+  if (bands) return <HoursBands offered={offered} expected={expected} gaps={gaps} viewerLabel={viewerLabel} bands={bands} />;
   const values = [...offered.map(numberOf), ...expected.map((cell) => (cell.answer.kind === "number" ? cell.answer.number : null))].filter(
     (value): value is number => value !== null
   );
@@ -187,6 +200,37 @@ export function HoursChart({
             </div>
             <span className="w-28 shrink-0 text-xs text-slate-600">
               {give ?? "–"} · {want ?? "–"}
+              {hasGap ? <span className="ml-1 text-amber-700">◆</span> : null}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * Stunden als Stufen (Beta 2): je Person ein Balken bis zur eigenen Stufe, der Strich zeigt, was die Person von den anderen erwartet.
+ * Die Stufe ist nur eine Position auf derselben Skala, kein Wert; daneben stehen die Stufen in Worten.
+ */
+function HoursBands({ offered, expected, gaps, viewerLabel, bands }: { offered: readonly CompareCell[]; expected: readonly CompareCell[]; gaps: readonly PairGap[]; viewerLabel: string; bands: readonly string[] }) {
+  const pct = (band: number) => `${Math.round((band / bands.length) * 100)}%`;
+  const word = (band: number | null) => (band === null ? "–" : bands[band - 1] ?? "–");
+  return (
+    <ul className="mt-3 space-y-3" data-chart="hours-bands">
+      {offered.map((cell, index) => {
+        const give = bandOf(cell);
+        const want = bandOf(expected.find((entry) => entry.personId === cell.personId));
+        const hasGap = gaps.some((gap) => gap.expectedBy.personId === cell.personId || gap.offeredBy.personId === cell.personId);
+        return (
+          <li key={cell.personId} className="flex items-center gap-3">
+            <PersonDot index={index} cell={cell} viewerLabel={viewerLabel} />
+            <div className="relative h-5 min-w-0 flex-1 rounded-full bg-slate-100" role="img" aria-label={`${word(give)} / ${word(want)}`}>
+              {give !== null ? <div className={`h-5 rounded-full ${TONES[index % TONES.length]}`} style={{ width: pct(give) }} /> : null}
+              {want !== null ? <i className="absolute -bottom-1 -top-1 w-0.5 bg-slate-900" style={{ left: pct(want) }} /> : null}
+            </div>
+            <span className="w-28 shrink-0 text-xs text-slate-600">
+              {word(give)} · {word(want)}
               {hasGap ? <span className="ml-1 text-amber-700">◆</span> : null}
             </span>
           </li>

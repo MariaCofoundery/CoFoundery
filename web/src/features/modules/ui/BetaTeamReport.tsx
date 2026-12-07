@@ -4,9 +4,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { alignmentDisplayText } from "@/features/instruments/align/display";
 import { HoursChart, ChoiceMatrix, NumberBars, OptionRows, PersonLegend } from "@/features/modules/ui/BetaCharts";
 import { answerText, type AnswerTextContext } from "@/features/modules/ventureBeta/answerText";
-import type { CompareCell, ItemResult } from "@/features/modules/ventureBeta/compare";
+import type { CompareCell, ItemResult, PairGap } from "@/features/modules/ventureBeta/compare";
 import { setupTopicFor } from "@/features/modules/ventureBeta/handoff";
-import { BETA_REPORT_GROUPS, findBetaItem } from "@/features/modules/ventureBeta/registry";
+import { BETA_FOLLOW_UP_IDS, BETA_REPORT_GROUPS, findBetaItem } from "@/features/modules/ventureBeta/registry";
 import { classOfResult, summarizeReport, type SignalClass } from "@/features/modules/ventureBeta/reportSummary";
 import { answerContextFor } from "@/features/modules/ui/betaFormat";
 import type { AppLocale } from "@/i18n/config";
@@ -29,9 +29,11 @@ import "@/features/modules/ui/betaReportPrint.css";
  * Mitglied; nur der eigene Punkt heisst „Du". Antworten werden nie automatisch zu einer Vereinbarung - nur der
  * Verweis „Im Founder Setup vereinbaren".
  */
-type Bucket = "clarify" | "impulse" | "differences" | "common";
+type Bucket = "clarify" | "impulse" | "differences" | "single" | "common";
 
-const bucketOf = (result: Pick<ItemResult, "itemId" | "signal">): Bucket => {
+const bucketOf = (result: Pick<ItemResult, "itemId" | "signal" | "cells">): Bucket => {
+  // Nur eine Person hat diese Anschlussfrage bekommen: ihre Antwort steht ruhig bei den übrigen Angaben, ohne Vergleich.
+  if ((BETA_FOLLOW_UP_IDS as readonly string[]).includes(result.itemId) && result.cells.length < 2) return "single";
   const cls = classOfResult(result);
   return cls === "clarify" ? "clarify" : cls === "talk" ? "impulse" : cls === "different" ? "differences" : "common";
 };
@@ -77,6 +79,21 @@ export async function BetaTeamReport({
   const label = (itemId: string) => t(`report.itemShort.${itemId}` as never);
   const names = (ids: readonly string[]) => ids.map(label).join(" · ");
 
+  /** Eine Erwartungsluecke in Worten: Beta 2 nennt die Antworten selbst (Stufen, Lage, Plan), Beta 1 die Zahlen. */
+  const gapText = (gap: PairGap) => {
+    const suffix = gap.expectedBy.isViewer ? "YouExpect" : gap.offeredBy.isViewer ? "YouOffer" : "";
+    const names = { expectedBy: who(gap.expectedBy), offeredBy: who(gap.offeredBy) };
+    if (!gap.expectedFrom) return t(`report.pairGap${suffix}` as never, { ...names, expected: gap.expected, offered: gap.offered });
+    const textOf = (entry: { itemId: string; answer: CompareCell["answer"] }) => {
+      const item = findBetaItem(entry.itemId);
+      return item ? answerText(item, entry.answer, ctx) : "";
+    };
+    const expected = textOf(gap.expectedFrom);
+    const offered = (gap.offeredFrom ?? []).map(textOf).filter(Boolean).join(", ");
+    const base = gap.expectedFrom.itemId === "C09" ? "report.pairGapHours" : "report.pairGapText";
+    return t(`${base}${suffix}` as never, { ...names, expected, offered });
+  };
+
   const topicLink = (itemId: string) => {
     const topic = example || readOnly ? null : setupTopicFor(itemId, true);
     return topic ? (
@@ -93,11 +110,13 @@ export async function BetaTeamReport({
   const chart = (result: ItemResult) => {
     const item = findBetaItem(result.itemId);
     if (!item) return null;
-    if (result.itemId === "C02") {
-      const offered = byId.get("C01")?.cells ?? [];
-      return <HoursChart offered={offered} expected={result.cells} gaps={result.pairGaps} viewerLabel={viewer} />;
+    // Beta 2: Stunden als Stufen. Die eigenen Stunden (C07) stehen im Diagramm der erwarteten Stunden (C09).
+    if (result.itemId === "C09") {
+      const offered = byId.get("C07")?.cells ?? [];
+      const bands = (findBetaItem("C07")?.options ?? []).map((option) => ctx.show(option.label));
+      return <HoursChart offered={offered} expected={result.cells} gaps={result.pairGaps} viewerLabel={viewer} bands={bands} />;
     }
-    if (result.itemId === "C01") return null; // steht im Stundendiagramm von „Erwartete Stunden"
+    if (result.itemId === "C07") return null;
     if (item.answerFormat === "multi_choice") return <ChoiceMatrix item={item} cells={result.cells} ctx={ctx} viewerLabel={viewer} />;
     if (item.answerFormat === "number_range") {
       return <NumberBars cells={result.cells} unit={ctx.formatUnit(item.unit ?? "")} viewerLabel={viewer} />;
@@ -144,10 +163,7 @@ export async function BetaTeamReport({
           <ul className="mt-3 space-y-1">
             {result.pairGaps.map((gap) => (
               <li key={`${gap.expectedBy.personId}-${gap.offeredBy.personId}`} className="rounded-lg bg-amber-50 px-3 py-2 text-sm leading-6 text-slate-900">
-                {t(
-                  gap.expectedBy.isViewer ? "report.pairGapYouExpect" : gap.offeredBy.isViewer ? "report.pairGapYouOffer" : "report.pairGap",
-                  { expectedBy: who(gap.expectedBy), offeredBy: who(gap.offeredBy), expected: gap.expected, offered: gap.offered }
-                )}
+                {gapText(gap)}
               </li>
             ))}
           </ul>
@@ -233,7 +249,7 @@ export async function BetaTeamReport({
       <div className="mt-10 space-y-12">
         {BETA_REPORT_GROUPS.map((group) => {
           const items = group.itemIds.map((id) => byId.get(id)).filter((r): r is ItemResult => Boolean(r));
-          const buckets: Record<Bucket, ItemResult[]> = { clarify: [], impulse: [], differences: [], common: [] };
+          const buckets: Record<Bucket, ItemResult[]> = { clarify: [], impulse: [], differences: [], single: [], common: [] };
           for (const result of items) buckets[bucketOf(result)].push(result);
           return (
             <section key={group.key} aria-labelledby={`report-${group.key}`} data-group={group.key}>
@@ -262,6 +278,14 @@ export async function BetaTeamReport({
                 <div className="mt-6" data-bucket="differences">
                   <h3 className="text-sm font-semibold text-slate-900">{t("report.differences.title")}</h3>
                   <ul className="mt-3 grid gap-3 lg:grid-cols-2">{buckets.differences.map((result) => card(result, true))}</ul>
+                </div>
+              ) : null}
+
+              {/* Beta 2: eine Anschlussfrage, die nur eine Person bekommen hat (z. B. der Plan mit dem Job) - kein Vergleich, aber gut zu wissen. */}
+              {buckets.single.length > 0 ? (
+                <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4" data-bucket="single">
+                  <h3 className="text-sm font-semibold text-slate-900">{t("report.single.title")}</h3>
+                  <ul className="mt-2 space-y-1.5">{buckets.single.map((result) => compactLine(result))}</ul>
                 </div>
               ) : null}
 

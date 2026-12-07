@@ -16,13 +16,16 @@ export function StepShell({
   steps,
   renderStep,
   privacyNote,
+  initialIndex = 0,
 }: {
   steps: readonly Step[];
   renderStep: (key: string) => ReactNode;
   privacyNote: string;
+  /** Wo der Durchlauf beginnt (Vorhaben-Fragen nach einer Uebernahme: beim ersten offenen Schritt). Nur der Start, danach frei. */
+  initialIndex?: number;
 }) {
   const t = useTranslations("questionnaires.flow");
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => Math.min(Math.max(initialIndex, 0), steps.length - 1));
   const current = steps[index];
   const last = index === steps.length - 1;
   const go = (next: number) => {

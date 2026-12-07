@@ -17,6 +17,7 @@ import { BETA_ITEM_HANDOFFS } from "@/features/modules/ventureBeta/handoff";
 import {
   BETA_BLOCKS,
   BETA_CORE_ITEM_IDS,
+  BETA_FOLLOW_UP_IDS,
   BETA_PRIVATE_BLOCK_IDS,
   BETA_REPORT_GROUPS,
   betaItems,
@@ -25,7 +26,7 @@ import {
 } from "@/features/modules/ventureBeta/registry";
 
 /**
- * Venture Alignment v2 (Beta 1): Instrument, Registry, Gate, Texte.
+ * Venture Alignment v2 (seit 07.12.2026 Beta 2): Instrument, Registry, Gate, Texte.
  *
  * Die Beta ist ein ECHTES Assessment (pgTAP: `venture_alignment_v2_beta.sql`). Hier steht, was die
  * Anwendung daraus macht: die 19 Items mit den zuletzt korrigierten Fassungen, die Exklusivoptionen, die
@@ -39,7 +40,9 @@ const walk = (dir: string): string[] =>
     return statSync(full).isDirectory() ? walk(full) : [full];
   });
 const BETA_DIR = join("src", "features", "modules", "ventureBeta");
-const MIGRATION = join("..", "supabase", "migrations", "20261207120000_assessment_share_instruments.sql");
+const MIGRATION = join("..", "supabase", "migrations", "20270617120000_venture_alignment_beta2.sql");
+/** Alles, was das Team sehen kann: die 22 Pflichtfragen und die Anschlussfragen je nach Ausgangslage. */
+const SHARED = [...BETA_CORE_ITEM_IDS, ...BETA_FOLLOW_UP_IDS] as string[];
 
 const item = (id: string) => findBetaItem(id)!;
 const sample = (id: string): AlignmentAnswerV21 => {
@@ -59,8 +62,9 @@ const sample = (id: string): AlignmentAnswerV21 => {
 };
 
 test("Instrument: eigene ID, nur mit sich selbst vergleichbar, v1 bleibt unberuehrt", () => {
-  assert.ok((INSTRUMENT_IDS as readonly string[]).includes("venture-alignment-v2-beta1"));
-  assert.equal(VENTURE_ALIGNMENT_BETA.instrumentId, "venture-alignment-v2-beta1");
+  assert.ok((INSTRUMENT_IDS as readonly string[]).includes("venture-alignment-v2-beta1"), "Beta 1 bleibt als Kennung (Historie, Uebernahme)");
+  assert.ok((INSTRUMENT_IDS as readonly string[]).includes("venture-alignment-v2-beta2"));
+  assert.equal(VENTURE_ALIGNMENT_BETA.instrumentId, "venture-alignment-v2-beta2");
   // NICHT die endgueltige ID.
   assert.ok(!(INSTRUMENT_IDS as readonly string[]).includes("venture-alignment-v2"));
   // Die Beta steht nicht in `REGISTRIES` (kein Leser ueber den Scope sieht sie), v1 ist unveraendert.
@@ -68,15 +72,18 @@ test("Instrument: eigene ID, nur mit sich selbst vergleichbar, v1 bleibt unberue
   assert.equal(VENTURE_ALIGNMENT.items.length, 43);
   assert.ok(VENTURE_ALIGNMENT.items.every((i) => !BETA_CORE_ITEM_IDS.includes(i.itemId as never)));
   // Das Modul: nativ, nur mit sich selbst vergleichbar (eine Version, eine Kompatibilitaetsgruppe).
-  assert.deepEqual(VENTURE_CORE_BETA_MODULE.versions.map((v) => v.compatGroup), ["venture-alignment-v2-beta1"]);
+  assert.deepEqual(VENTURE_CORE_BETA_MODULE.versions.map((v) => v.compatGroup), ["venture-alignment-v2-beta2"]);
   assert.equal(VENTURE_CORE_BETA_MODULE.sharing.bindsTo, "assessment");
   assert.equal(VENTURE_CORE_BETA_MODULE.legacyAdapter, undefined);
   assert.deepEqual(validateModuleRegistry(MODULE_REGISTRY).filter(Boolean), []);
 });
 
-test("alle 19 Core-Items und zwei private Felder; IDs passen in die Datenbank-Spalte", () => {
-  assert.equal(BETA_CORE_ITEM_IDS.length, 19);
-  assert.deepEqual(betaItems().map((i) => i.itemId).filter((id) => !(BETA_PRIVATE_BLOCK_IDS as readonly string[]).includes(id)), [...BETA_CORE_ITEM_IDS]);
+test("Beta 2: 22 Pflichtfragen, drei Anschlussfragen und zwei private Felder; IDs passen in die Datenbank-Spalte", () => {
+  assert.equal(BETA_CORE_ITEM_IDS.length, 22);
+  assert.deepEqual([...BETA_FOLLOW_UP_IDS], ["C08", "C10", "C11"]);
+  assert.deepEqual(betaItems().map((i) => i.itemId).filter((id) => !(BETA_PRIVATE_BLOCK_IDS as readonly string[]).includes(id)).sort(), [...SHARED].sort());
+  // Die Anschlussfragen haengen an der beruflichen Lage (A02).
+  for (const id of BETA_FOLLOW_UP_IDS) assert.equal(item(id).showAfter, "A02", id);
   for (const i of betaItems()) {
     // alignment_answers_block_shape
     assert.match(i.itemId, /^[A-Z][0-9]{2}([a-z]|_[a-z]+)?$/, i.itemId);
@@ -84,37 +91,35 @@ test("alle 19 Core-Items und zwei private Felder; IDs passen in die Datenbank-Sp
   }
   // Jedes Item nimmt eine gueltige Antwort an.
   for (const i of betaItems()) assert.deepEqual(validateAnswerV21(sample(i.itemId), answerableOf(i)), { ok: true }, i.itemId);
-  // Die Blocke und die Report-Gruppen decken genau die 19 ab - jedes Item in genau einem Block.
+  // Die Bloecke und die Report-Gruppen decken genau die team-sichtbaren Fragen ab - jede in genau einem Block.
   const blocks = BETA_BLOCKS.flatMap((b) => [...b.itemIds]);
-  assert.deepEqual([...blocks].sort(), [...BETA_CORE_ITEM_IDS].sort());
-  assert.equal(BETA_BLOCKS.length, 8);
+  assert.deepEqual([...blocks].sort(), [...SHARED].sort());
+  assert.equal(BETA_BLOCKS.length, 9);
   const groups = BETA_REPORT_GROUPS.flatMap((g) => [...g.itemIds]);
-  assert.deepEqual([...groups].sort(), [...BETA_CORE_ITEM_IDS].sort());
+  assert.deepEqual([...groups].sort(), [...SHARED].sort());
   assert.equal(BETA_REPORT_GROUPS.length, 5);
 });
 
 test("Datenbank-Allowlist und Registry sind dieselbe Liste (keine zwei Wahrheiten)", () => {
   const sql = read(MIGRATION);
   const arrays = [...sql.matchAll(/array\[([^\]]+)\]/g)].map((m) => [...m[1]!.matchAll(/'([^']+)'/g)].map((x) => x[1]!));
-  // Reihenfolge im Seed: tradeoffs (3), beta (required, allowed, visible)
-  const beta = arrays.slice(3, 6);
+  // Reihenfolge in der Migration der Beta 2: required, allowed, visible.
+  const beta = arrays.slice(0, 3);
   assert.deepEqual(beta[0], [...BETA_CORE_ITEM_IDS], "Pflichtbloecke");
-  assert.deepEqual(beta[1], [...BETA_CORE_ITEM_IDS, ...BETA_PRIVATE_BLOCK_IDS], "erlaubte Bloecke");
-  assert.deepEqual(beta[2], [...BETA_CORE_ITEM_IDS], "team-sichtbar: die privaten Felder fehlen absichtlich");
+  assert.deepEqual([...beta[1]!].sort(), [...SHARED, ...BETA_PRIVATE_BLOCK_IDS].sort(), "erlaubte Bloecke");
+  assert.deepEqual([...beta[2]!].sort(), [...SHARED].sort(), "team-sichtbar: die privaten Felder fehlen absichtlich");
   assert.ok(!(beta[2] as string[]).includes("M01p") && !(beta[2] as string[]).includes("M02p"));
 });
 
 test("zuletzt korrigierte Fassungen: ZC03, EN03, TQ01, ZB01, GR02-B", () => {
-  // C03 (ZC03): „bereits Haupttaetigkeit" und „aktuell nicht geplant" exklusiv, 2-6 kombinierbar.
-  const c03 = item("C03");
-  assert.deepEqual(c03.options.filter((o) => o.exclusive).map((o) => o.optionId), ["C03_o1", "C03_o7"]);
-  const ans = (ids: string[]) => validateAnswerV21({ blockId: "C03", value: { optionIds: ids } }, answerableOf(c03));
-  assert.equal(ans(["C03_o2", "C03_o3", "C03_o5"]).ok, true);
-  assert.equal(ans(["C03_o1"]).ok, true);
-  assert.equal(ans(["C03_o7"]).ok, true);
-  assert.equal(ans(["C03_o1", "C03_o2"]).ok, false);
-  assert.equal(ans(["C03_o7", "C03_o3"]).ok, false);
-  assert.equal(ans(["C03_o1", "C03_o7"]).ok, false);
+  // C10 (Beta 2, vorher ZC03): „bereits Haupttaetigkeit" steht jetzt in A02; „aktuell nicht geplant" bleibt exklusiv, der Rest kombinierbar.
+  const c10 = item("C10");
+  assert.deepEqual(c10.options.filter((o) => o.exclusive).map((o) => o.label), ["Aktuell nicht geplant"]);
+  assert.ok(!c10.options.some((o) => /bereits meine Haupttätigkeit/.test(o.label)));
+  const ans = (ids: string[]) => validateAnswerV21({ blockId: "C10", value: { optionIds: ids } }, answerableOf(c10));
+  assert.equal(ans(["C10_o1", "C10_o2", "C10_o4"]).ok, true);
+  assert.equal(ans(["C10_o6"]).ok, true);
+  assert.equal(ans(["C10_o6", "C10_o2"]).ok, false);
   // E03 (EN03): „Keine davon" exklusiv.
   const e03 = item("E03");
   assert.deepEqual(e03.options.filter((o) => o.exclusive).map((o) => o.label), ["Keine davon"]);
@@ -160,7 +165,8 @@ test("DE/EN: jeder Text der Registry hat eine englische Fassung; Sprachbundles h
   for (const i of betaItems()) {
     [i.prompt, i.hint, i.unit, i.section, i.shortLabel, ...i.options.map((o) => o.label), ...i.missing.map((m) => m.label)].forEach((s) => s && strings.add(s));
   }
-  const untranslated = [...strings].filter((s) => alignmentDisplayText(s, "en") === s);
+  // Reine Zahlenbereiche („6–10“, Stundenstufen der Beta 2) sind in beiden Sprachen gleich.
+  const untranslated = [...strings].filter((s) => alignmentDisplayText(s, "en") === s && !/^[\d–\s]+$/.test(s));
   assert.deepEqual(untranslated, []);
 
   const keys = (o: unknown, p = ""): string[] =>
@@ -169,8 +175,8 @@ test("DE/EN: jeder Text der Registry hat eine englische Fassung; Sprachbundles h
   const en = JSON.parse(read("messages/en/ventureBeta.json"));
   assert.deepEqual(keys(de).sort(), keys(en).sort());
   for (const loc of [de, en]) {
-    for (const id of [...BETA_CORE_ITEM_IDS, ...BETA_PRIVATE_BLOCK_IDS] as string[]) assert.ok(loc.summary[id], `summary.${id}`);
-    for (const id of BETA_CORE_ITEM_IDS as readonly string[]) assert.ok(loc.report.itemShort[id], `report.itemShort.${id}`);
+    for (const id of [...SHARED, ...BETA_PRIVATE_BLOCK_IDS] as string[]) assert.ok(loc.summary[id], `summary.${id}`);
+    for (const id of SHARED) assert.ok(loc.report.itemShort[id], `report.itemShort.${id}`);
   }
   assert.deepEqual(keys(JSON.parse(read("messages/de/modules.json"))).sort(), keys(JSON.parse(read("messages/en/modules.json"))).sort());
 });
@@ -206,7 +212,7 @@ test("Kein Feature-Schalter mehr: die Beta ist fuer alle Angemeldeten sichtbar, 
 
 test("Setup-Handoffs: nur bestehende Themen, nur Verweise - keine Antwort wird zur Vereinbarung", () => {
   for (const [itemId, handoffs] of Object.entries(BETA_ITEM_HANDOFFS)) {
-    assert.ok((BETA_CORE_ITEM_IDS as readonly string[]).includes(itemId), itemId);
+    assert.ok(SHARED.includes(itemId), itemId);
     for (const h of handoffs) assert.ok((FOUNDER_SETUP_ITEM_KEYS as readonly string[]).includes(h.target), `${itemId}: ${h.target}`);
   }
   // Das Modul deklariert dieselben Ziele.
@@ -220,10 +226,10 @@ test("Setup-Handoffs: nur bestehende Themen, nur Verweise - keine Antwort wird z
   assert.doesNotMatch(report, /\.(insert|update|upsert|delete)\(|\.rpc\(|from\(/);
 });
 
-test("Vergleichsregeln: jedes der 19 Items hat genau eine Regel, an EINER Stelle", () => {
-  assert.deepEqual(Object.keys(COMPARE_RULES).sort(), [...BETA_CORE_ITEM_IDS].sort());
+test("Vergleichsregeln: jede team-sichtbare Frage hat genau eine Regel, an EINER Stelle", () => {
+  assert.deepEqual(Object.keys(COMPARE_RULES).sort(), [...SHARED].sort());
   // Die Modulbeschreibung leitet ihren Vertrag aus derselben Datei ab - keine zweite Liste.
-  assert.deepEqual(VENTURE_CORE_BETA_MODULE.compare!.map((r) => r.target).sort(), [...BETA_CORE_ITEM_IDS].sort());
+  assert.deepEqual(VENTURE_CORE_BETA_MODULE.compare!.map((r) => r.target).sort(), [...SHARED].sort());
   // Keine Schwellen ausserhalb der Konfiguration.
   for (const file of [join(BETA_DIR, "compare.ts"), join("src", "features", "modules", "ui", "BetaTeamReport.tsx")]) {
     assert.doesNotMatch(code(file), /minDistance:\s*\d|>=\s*[3-9]\b.*months|distance\s*>=\s*\d/i, file);

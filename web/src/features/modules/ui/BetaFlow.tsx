@@ -9,6 +9,7 @@ import { AnswerFieldV21, type DraftV21 } from "@/features/instruments/v21/Answer
 import { completenessV21, type AlignmentAnswerV21, type AnswerableItem } from "@/features/instruments/v21/answersV21";
 import type { ItemView } from "@/features/instruments/v21/questionnaireDataV21";
 import { clearBetaAnswer, saveBetaAnswer, submitBeta } from "@/features/modules/ventureBeta/actions";
+import { followUpApplies } from "@/features/instruments/align/followUps";
 import { StepShell } from "@/features/modules/ui/StepShell";
 import type { AppLocale } from "@/i18n/config";
 
@@ -53,6 +54,8 @@ export function BetaFlow({
   earlierSource,
   coreIds,
   privateIds,
+  followUpIds = [],
+  startAtOpen = false,
 }: {
   ventureId: string;
   blocks: readonly Block[];
@@ -64,6 +67,10 @@ export function BetaFlow({
   earlierSource: "takeover" | "previous" | null;
   coreIds: readonly string[];
   privateIds: readonly string[];
+  /** Anschlussfragen je nach Ausgangslage (Beta 2: C08, C10, C11): erscheinen nur, wenn sie gelten, und werden nur dann verlangt. */
+  followUpIds?: readonly string[];
+  /** Nach einer Uebernahme beim ersten offenen Schritt beginnen - wer schon abgegeben hatte, sieht so gleich die neuen Fragen. */
+  startAtOpen?: boolean;
 }) {
   const t = useTranslations("ventureBeta");
   const locale = useLocale() as AppLocale;
@@ -79,6 +86,11 @@ export function BetaFlow({
 
   const byId = Object.fromEntries(answerables.map((item) => [item.itemId, item]));
   const viewById = Object.fromEntries(items.map((item) => [item.itemId, item]));
+  const appliesWith = (current: Record<string, DraftV21>) => (itemId: string) => {
+    const view = viewById[itemId];
+    if (!view || !followUpIds.includes(itemId)) return true;
+    return followUpApplies({ showAfter: view.basisItemId, showAfterOptions: view.basisOptionIds }, (basis) => current[basis] ?? null);
+  };
 
   const isComplete = (itemId: string, draft: DraftV21 | undefined) =>
     Boolean(draft?.missingCode) || completenessV21(itemId, draft?.value, byId[itemId]) === "complete";
@@ -119,6 +131,18 @@ export function BetaFlow({
     setError(null);
     persist(itemId, next);
 
+    // Eine Anschlussfrage gehoert zu ihrer Ausgangsfrage: Gilt sie nach der neuen Antwort nicht mehr, faellt ihre Antwort weg.
+    const applies = appliesWith({ ...drafts, [itemId]: next });
+    for (const followUpId of followUpIds) {
+      if (viewById[followUpId]?.basisItemId !== itemId || applies(followUpId) || !drafts[followUpId]) continue;
+      setDrafts((current) => {
+        const copy = { ...current };
+        delete copy[followUpId];
+        return copy;
+      });
+      persist(followUpId, null);
+    }
+
     // Ein privater Betrag gehoert zu seiner Hauptfrage: Passt die Antwort dort nicht mehr, faellt er weg.
     for (const privateId of privateIds) {
       const view = viewById[privateId];
@@ -136,7 +160,8 @@ export function BetaFlow({
     }
   }
 
-  const allComplete = coreIds.every((itemId) => isComplete(itemId, drafts[itemId]));
+  const applies = appliesWith(drafts);
+  const allComplete = [...coreIds, ...followUpIds.filter(applies)].every((itemId) => isComplete(itemId, drafts[itemId]));
   const busy = Object.values(states).some((state) => state === "saving" || state === "failed");
 
   async function submit() {
@@ -164,7 +189,7 @@ export function BetaFlow({
     </p>
   );
 
-  const blockDone = (block: Block) => block.itemIds.every((itemId) => isComplete(itemId, drafts[itemId]));
+  const blockDone = (block: Block) => block.itemIds.filter(applies).every((itemId) => isComplete(itemId, drafts[itemId]));
   const steps = [
     ...blocks.map((block) => ({ key: block.key, label: t(`blocks.${block.key}.title`), done: blockDone(block) })),
     { key: "submit", label: t("flow.submit"), done: false },
@@ -204,7 +229,8 @@ export function BetaFlow({
           <div className="mt-4 space-y-4">
             {block.itemIds.map((itemId) => {
               const item = viewById[itemId];
-              if (!item) return null;
+              // Eine Anschlussfrage erscheint erst, wenn sie zur Ausgangslage passt.
+              if (!item || !applies(itemId)) return null;
               const attached = privateIds.filter((privateId) => viewById[privateId]?.basisItemId === itemId);
               return (
                 <article key={itemId} data-item-id={itemId} className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -253,5 +279,7 @@ export function BetaFlow({
     );
   };
 
-  return <StepShell steps={steps} renderStep={renderStep} privacyNote={t("flow.privacyNote")} />;
+  // Nach einer Uebernahme: beim ersten Block, in dem noch etwas offen ist (der Abgabe-Schritt zaehlt nicht).
+  const firstOpen = startAtOpen ? steps.findIndex((step) => step.key !== "submit" && !step.done) : 0;
+  return <StepShell steps={steps} renderStep={renderStep} privacyNote={t("flow.privacyNote")} initialIndex={firstOpen === -1 ? steps.length - 1 : firstOpen} />;
 }

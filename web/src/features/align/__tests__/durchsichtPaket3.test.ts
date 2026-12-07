@@ -88,7 +88,7 @@ test("Komponenten: eine Darstellung (die Tabelle) im Teambericht und im Langberi
 
 test("B9/B11: die Stundenleiste kommt aus dem vollen Vergleich; leere Profilkarten haben nur einen Weg", () => {
   // Die Rechnung liegt seit 30.11.2026 in clarifyModel.ts (echter Bericht und Beispiel nutzen dieselbe).
-  assert.match(read("src/features/modules/ventureBeta/clarifyModel.ts"), /hoursResult = results\.find\(\(result\) => result\.itemId === "C01"\)/);
+  assert.match(read("src/features/modules/ventureBeta/clarifyModel.ts"), /hoursResult = results\.find\(\(result\) => result\.itemId === "C07"\)/);
   assert.match(read("src/features/modules/ventureBeta/clarify.ts"), /clarifyFromPeople\(comparison\.people, locale\)/);
   assert.match(read("src/features/examples/exampleReport.ts"), /clarifyFromPeople\(exampleVenturePeople\(\), locale\)/);
   const cards = read("src/features/profile/ProfileCards.tsx");

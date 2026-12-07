@@ -23,10 +23,16 @@ export function clarifyFromPeople(people: readonly TradeoffsComparisonPerson[], 
   const ctx = answerContextFor(locale);
   const blockOf = (itemId: string) => BETA_BLOCKS.find((block) => (block.itemIds as readonly string[]).includes(itemId))?.key ?? "";
   const results = compareBeta(people);
-  const hoursItem = findBetaItem("C01");
-  const hoursResult = results.find((result) => result.itemId === "C01");
+  // Beta 2: die eigenen Stunden als Stufe (C07) - als Satzteil mit Einheit, damit „31–40“ nicht allein dasteht.
+  const hoursItem = findBetaItem("C07");
+  const hoursResult = results.find((result) => result.itemId === "C07");
   const hours = hoursItem && hoursResult
-    ? hoursResult.cells.map((cell) => ({ name: cell.name, text: answerText(hoursItem, cell.answer, ctx) })).filter((a) => a.text)
+    ? hoursResult.cells
+        .map((cell) => {
+          const text = answerText(hoursItem, cell.answer, ctx);
+          return { name: cell.name, text: text && cell.answer.kind === "option" ? `${text} ${locale === "en" ? "h/week" : "Std./Woche"}` : text };
+        })
+        .filter((a) => a.text)
     : null;
   const items = results.flatMap((result) => {
     const cls = classOfResult(result);

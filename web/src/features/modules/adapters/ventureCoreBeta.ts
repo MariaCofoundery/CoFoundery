@@ -36,7 +36,7 @@ function teaserLines(context: ModuleContext): string[] | undefined {
   const { translate, betaAnswers } = context;
   if (!translate || !betaAnswers) return undefined;
   const ctx = answerContextFor(context.locale ?? "de");
-  return ["Z01", "C01"]
+  return ["Z01", "C07"]
     .map((itemId) => {
       const item = findBetaItem(itemId);
       const row = betaAnswers.find((candidate) => candidate.block_id === itemId);

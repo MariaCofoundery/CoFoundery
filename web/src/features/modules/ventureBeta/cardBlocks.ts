@@ -42,7 +42,8 @@ export function betaCardBlocks(
 export type BetaCardFigure = { id: string; value: string; unit: string | null };
 export type BetaCardChip = { id: string; text: string; /** Wie viele Antworten gewaehlt sind (Einzahl/Mehrzahl der Beschriftung). */ count: number };
 
-const FIGURE_IDS = ["C01", "C02", "M03"] as const;
+// Beta 2: Stunden als Stufen (C07, C09) - als Kachel mit der Stufe („31–40“), die Einheit steht in der Beschriftung.
+const FIGURE_IDS = ["C07", "C09", "M03"] as const;
 const CHIP_IDS = ["Z01", "F02", "O01", "M01", "M02"] as const;
 
 export function betaCardFacts(rows: readonly Row[], locale: AppLocale): { figures: BetaCardFigure[]; chips: BetaCardChip[] } {

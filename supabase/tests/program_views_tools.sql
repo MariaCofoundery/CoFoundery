@@ -2,7 +2,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(20);
+select extensions.plan(21);
 
 -- Accelerator-Programm, Schritt 1b: Werte, Vorhaben, Vorhaben-Vergleich und die Werkzeuge des Teams. Der Accelerator sieht nie
 -- mehr als das Team: nur Abgeschlossenes, keine privaten Betraege, keine Einzelantworten im Check-in, nur Bereiche auf der Liste
@@ -48,13 +48,15 @@ create function pg_temp.beta(n integer, id uuid, m01p int) returns void language
 begin
  perform pg_temp.act(n); execute 'set local role authenticated';
  insert into public.assessments (id, user_id, module, instrument_id, venture_id)
-  values (id, pg_temp.u(n), 'venture_alignment', 'venture-alignment-v2-beta1', 'a6000000-0000-4000-8000-0000000000b0');
+  values (id, pg_temp.u(n), 'venture_alignment', 'venture-alignment-v2-beta2', 'a6000000-0000-4000-8000-0000000000b0');
  insert into public.alignment_answers (assessment_id, block_id, answer_format, value) values
   (id,'Z01','single_choice','{"optionId":"Z01_o1"}'),(id,'Z02','multi_choice','{"optionIds":["Z02_o1"]}'),
   (id,'Z03','single_choice','{"optionId":"Z03_o1"}'),(id,'F01','single_choice','{"optionId":"F01_o1"}'),
   (id,'F02','single_choice','{"optionId":"F02_o1"}'),(id,'O01','multi_choice','{"optionIds":["O01_o2"]}'),
-  (id,'C01','number_range','{"number":30,"unit":"Stunden pro Woche"}'),(id,'C02','number_range','{"number":20,"unit":"Stunden pro Woche"}'),
-  (id,'C03','multi_choice','{"optionIds":["C03_o2"]}'),(id,'C04','single_choice','{"optionId":"C04_o1"}'),
+  (id,'A01','single_choice','{"optionId":"A01_o1"}'),(id,'A02','single_choice','{"optionId":"A02_o1"}'),
+  (id,'C07','single_choice','{"optionId":"C07_o5"}'),(id,'C09','single_choice','{"optionId":"C09_o4"}'),
+  (id,'C05','single_choice','{"optionId":"C05_o2"}'),(id,'C06','single_choice','{"optionId":"C06_o2"}'),
+  (id,'C04','single_choice','{"optionId":"C04_o1"}'),
   (id,'M01','single_choice','{"optionId":"M01_o1"}'),(id,'M02','single_choice','{"optionId":"M02_o2"}'),
   (id,'M03','number_range','{"number":6,"unit":"Monate"}'),(id,'T01','single_choice','{"optionId":"T01_o2"}'),
   (id,'T02','single_choice','{"optionId":"T02_o2"}'),(id,'E01','single_choice','{"optionId":"E01_o3"}'),
@@ -133,18 +135,20 @@ select extensions.ok((pg_temp.call(2, $$select jsonb_agg(v) from public.get_prog
 select extensions.is(pg_temp.call(1, $$select public.get_program_person_venture('a6000000-0000-4000-8000-000000000004','a6000000-0000-4000-8000-0000000000b0')$$), null,
   'before Anna shares her venture answers with the team, the program sees nothing (never more than the team)');
 
-select extensions.is(pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-alignment-v2-beta1')$$)->>'status', 'not_ready',
+select extensions.is(pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-alignment-v2-beta2')$$)->>'status', 'not_ready',
   'the venture comparison waits until everybody shared with the team');
 select pg_temp.act(4); set local role authenticated; select public.set_assessment_team_share('a6000000-0000-4000-8000-0000000000c4', true); reset role;
 select pg_temp.act(5); set local role authenticated; select public.set_assessment_team_share('a6000000-0000-4000-8000-0000000000c5', true); reset role;
-select extensions.is(jsonb_array_length(pg_temp.call(1, $$select public.get_program_person_venture('a6000000-0000-4000-8000-000000000004','a6000000-0000-4000-8000-0000000000b0')$$)->'answers'), 19,
-  'the leadership reads Anna''s submitted venture answers');
+select extensions.is(jsonb_array_length(pg_temp.call(1, $$select public.get_program_person_venture('a6000000-0000-4000-8000-000000000004','a6000000-0000-4000-8000-0000000000b0')$$)->'answers'), 22,
+  'the leadership reads Anna''s submitted venture answers (Beta 2: the 22 questions for someone whose venture is already the main occupation)');
 select extensions.ok(not (pg_temp.call(1, $$select public.get_program_person_venture('a6000000-0000-4000-8000-000000000004','a6000000-0000-4000-8000-0000000000b0')$$)::text like '%M01p%'),
   'private amounts never reach the program');
-select extensions.is(pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-alignment-v2-beta1')$$)->>'status', 'ready',
+select extensions.is(pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-alignment-v2-beta2')$$)->>'status', 'ready',
   'then the program reads the venture comparison');
-select extensions.ok(not (pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-alignment-v2-beta1')$$)::text like '%M01p%'),
+select extensions.ok(not (pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-alignment-v2-beta2')$$)::text like '%M01p%'),
   'the comparison carries no private amounts');
+select extensions.is(pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-alignment-v2-beta1')$$), null,
+  'since 07.12.2026 the program reads only the current venture version (Beta 2), never Beta 1');
 select extensions.is(pg_temp.call(1, $$select public.get_assessment_team_comparison('a6000000-0000-4000-8000-0000000000b0','venture-tradeoffs-v1')$$), null,
   'the trade-offs comparison is not part of the program');
 select extensions.is(pg_temp.call(1, $$select public.get_workstyle_product_profile('a6000000-0000-4000-8000-000000000004')$$), null,

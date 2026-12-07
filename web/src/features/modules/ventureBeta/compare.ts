@@ -6,7 +6,7 @@ import {
   type ItemRule,
   type Signal,
 } from "@/features/modules/ventureBeta/compareConfig";
-import { betaCoreItems } from "@/features/modules/ventureBeta/registry";
+import { BETA_FOLLOW_UP_IDS, betaCoreItems } from "@/features/modules/ventureBeta/registry";
 import type { TradeoffsComparisonPerson } from "@/features/modules/tradeoffs/teamParse";
 
 /**
@@ -25,14 +25,22 @@ export type ParsedAnswer =
   | { kind: "missing"; code: string }
   | { kind: "none" };
 
-export type CompareCell = { personId: string; name: string; isViewer: boolean; answer: ParsedAnswer };
+/** `slot`: die Stelle der Person im Team (feste Farbe), auch wenn eine Anschlussfrage nur einen Teil des Teams betrifft. */
+export type CompareCell = { personId: string; name: string; isViewer: boolean; answer: ParsedAnswer; slot?: number };
 
-/** Eine Erwartungsluecke von ZC02 gegen ZC01 - je Paar, nie ein Teamdurchschnitt. */
+/**
+ * Eine Erwartungsluecke - je Paar, nie ein Teamdurchschnitt. Beta 1: Stunden als Zahlen (`expected`, `offered`).
+ * Beta 2: Stunden als Stufen und „ab wann hauptberuflich“ gegen Lage und Plan - dann stehen die Antworten selbst dabei
+ * (`expectedFrom`, `offeredFrom`), damit die Oberflaeche sie in der Sprache der Lesenden zeigt; `expected`/`offered` sind dann
+ * nur die Stufen (1 = niedrigste) und nie ein Wert fuer sich.
+ */
 export type PairGap = {
   expectedBy: { personId: string; name: string; isViewer: boolean };
   offeredBy: { personId: string; name: string; isViewer: boolean };
   expected: number;
   offered: number;
+  expectedFrom?: { itemId: string; answer: ParsedAnswer };
+  offeredFrom?: { itemId: string; answer: ParsedAnswer }[];
 };
 
 export type ItemResult = {
@@ -169,28 +177,89 @@ function evaluate(rule: ItemRule, cells: CompareCell[], now: Date): Signal {
   }
 }
 
-/** ZC02 jeder Person gegen ZC01 JEDES anderen aktuellen Mitglieds - nie gegen einen Durchschnitt. */
+/** Die Stufe einer Wahlantwort (`C07_o3` -> 3) - nur zum Ordnen innerhalb derselben Skala, nie als Wert. */
+const bandOf = (answer: ParsedAnswer): number | null => {
+  if (answer.kind !== "option") return null;
+  const match = /_o(\d+)$/.exec(answer.optionId);
+  return match ? Number(match[1]) : null;
+};
+const who = (person: TradeoffsComparisonPerson) => ({ personId: person.personId, name: person.name, isViewer: person.isViewer });
+
+/**
+ * Erwartung jeder Person gegen das Angebot JEDES anderen aktuellen Mitglieds - nie gegen einen Durchschnitt.
+ * Beta 1 (`numbers`): ZC02 gegen ZC01 als Zahlen. Beta 2 (`bands`): C09 gegen C07 als Stufen derselben Skala.
+ * Eine Luecke gibt es nur, wenn das Angebot UNTER der Erwartung liegt - ein hoeheres Angebot ist keine.
+ */
 export function pairGapsOf(expectedItemId: string, againstItemId: string, people: readonly TradeoffsComparisonPerson[]): PairGap[] {
   const gaps: PairGap[] = [];
   const answerOf = (person: TradeoffsComparisonPerson, itemId: string) =>
     parseAnswer(person.answers.find((entry) => entry.item_key === itemId));
   for (const expectedBy of people) {
     const expectation = answerOf(expectedBy, expectedItemId);
-    if (expectation.kind !== "number") continue;
     for (const offeredBy of people) {
       if (offeredBy.personId === expectedBy.personId) continue;
       const offer = answerOf(offeredBy, againstItemId);
-      if (offer.kind !== "number") continue;
-      const offered = offer.to ?? offer.number;
-      // Eine Luecke gibt es nur, wenn das Angebot UNTER der Erwartung liegt - ein hoeheres Angebot ist keine.
-      if (offered < expectation.number) {
+      if (expectation.kind === "number" && offer.kind === "number") {
+        const offered = offer.to ?? offer.number;
+        if (offered < expectation.number) gaps.push({ expectedBy: who(expectedBy), offeredBy: who(offeredBy), expected: expectation.number, offered });
+        continue;
+      }
+      const expectedBand = bandOf(expectation);
+      const offeredBand = bandOf(offer);
+      if (expectedBand !== null && offeredBand !== null && offeredBand < expectedBand) {
         gaps.push({
-          expectedBy: { personId: expectedBy.personId, name: expectedBy.name, isViewer: expectedBy.isViewer },
-          offeredBy: { personId: offeredBy.personId, name: offeredBy.name, isViewer: offeredBy.isViewer },
-          expected: expectation.number,
-          offered,
+          expectedBy: who(expectedBy),
+          offeredBy: who(offeredBy),
+          expected: expectedBand,
+          offered: offeredBand,
+          expectedFrom: { itemId: expectedItemId, answer: expectation },
+          offeredFrom: [{ itemId: againstItemId, answer: offer }],
         });
       }
+    }
+  }
+  return gaps;
+}
+
+/**
+ * Beta 2, C05: „Ab wann sollten die anderen hauptberuflich dabei sein?“ gegen Lage (A02) und Plan (C10, C11) JEDES anderen.
+ *   - „Ab sofort“ (C05_o1) trifft auf jemanden, dessen Haupttaetigkeit nicht das Vorhaben ist.
+ *   - „Ab Finanzierung, Meilenstein oder Datum“ (C05_o2-o4) trifft auf jemanden, der den Job dauerhaft behalten will (C11_o3)
+ *     oder es aktuell nicht plant (C10_o6).
+ * „Nebenher ist in Ordnung“ und „haengt von der Rolle ab“ erzeugen nie eine Luecke. Wer seine Lage nicht teilt, wird nicht
+ * geraten - dann gibt es fuer dieses Paar keine Luecke.
+ */
+export function mainOccupationGapsOf(people: readonly TradeoffsComparisonPerson[]): PairGap[] {
+  const gaps: PairGap[] = [];
+  const answerOf = (person: TradeoffsComparisonPerson, itemId: string) =>
+    parseAnswer(person.answers.find((entry) => entry.item_key === itemId));
+  for (const expectedBy of people) {
+    const expectation = answerOf(expectedBy, "C05");
+    if (expectation.kind !== "option") continue;
+    for (const offeredBy of people) {
+      if (offeredBy.personId === expectedBy.personId) continue;
+      const situation = answerOf(offeredBy, "A02");
+      const condition = answerOf(offeredBy, "C10");
+      const plan = answerOf(offeredBy, "C11");
+      const notYetMain = situation.kind === "option" && situation.optionId !== "A02_o1";
+      const keepsJob = plan.kind === "option" && plan.optionId === "C11_o3";
+      const notPlanned = condition.kind === "options" && condition.optionIds.includes("C10_o6");
+      const gap =
+        (expectation.optionId === "C05_o1" && notYetMain) ||
+        (["C05_o2", "C05_o3", "C05_o4"].includes(expectation.optionId) && (keepsJob || notPlanned));
+      if (!gap) continue;
+      gaps.push({
+        expectedBy: who(expectedBy),
+        offeredBy: who(offeredBy),
+        expected: 0,
+        offered: 0,
+        expectedFrom: { itemId: "C05", answer: expectation },
+        offeredFrom: [
+          { itemId: "A02", answer: situation },
+          ...(keepsJob ? [{ itemId: "C11", answer: plan }] : []),
+          ...(notPlanned ? [{ itemId: "C10", answer: condition }] : []),
+        ],
+      });
     }
   }
   return gaps;
@@ -201,22 +270,31 @@ export function compareBeta(
   options: { now?: Date; items?: readonly RegistryItemV22[] } = {}
 ): ItemResult[] {
   const now = options.now ?? new Date();
-  return (options.items ?? betaCoreItems()).map((item) => {
+  return (options.items ?? betaCoreItems()).flatMap((item): ItemResult[] => {
     const rule = COMPARE_RULES[item.itemId];
-    const cells: CompareCell[] = people.map((person) => ({
+    const cells: CompareCell[] = people.map((person, slot) => ({
       personId: person.personId,
       name: person.name,
       isViewer: person.isViewer,
+      slot,
       answer: parseAnswer(person.answers.find((entry) => entry.item_key === item.itemId)),
     }));
-    if (!rule) return { itemId: item.itemId, signal: "none" as Signal, cells, pairGaps: [] };
+    if (!rule) return [{ itemId: item.itemId, signal: "none" as Signal, cells, pairGaps: [] }];
+    // Anschlussfragen (Beta 2: C08, C10, C11) gelten nur je nach Ausgangslage: verglichen wird unter denen, fuer die sie gelten.
+    // Wer sie nicht bekommen hat, steht nicht als „keine Antwort“ da; gilt sie fuer weniger als zwei, gibt es keinen Vergleich.
+    if ((BETA_FOLLOW_UP_IDS as readonly string[]).includes(item.itemId)) {
+      const asked = cells.filter((cell) => cell.answer.kind !== "none");
+      // Hat niemand sie bekommen, gibt es nichts zu zeigen; hat sie nur eine Person, steht ihre Antwort da - ohne Vergleich.
+      if (asked.length === 0) return [];
+      return [{ itemId: item.itemId, signal: asked.length < 2 ? ("none" as Signal) : evaluate(rule, asked, now), cells: asked, pairGaps: [] }];
+    }
     if (rule.method === "crosscheck") {
-      const pairGaps = pairGapsOf(item.itemId, rule.against, people);
+      const pairGaps = rule.kind === "main_occupation" ? mainOccupationGapsOf(people) : pairGapsOf(item.itemId, rule.against, people);
       const missing = cells.some((cell) => cell.answer.kind === "missing" || cell.answer.kind === "none");
       const signal: Signal = pairGaps.length > 0 ? "needs_clarification" : missing ? "conversation_only" : "none";
-      return { itemId: item.itemId, signal, cells, pairGaps };
+      return [{ itemId: item.itemId, signal, cells, pairGaps }];
     }
-    return { itemId: item.itemId, signal: evaluate(rule, cells, now), cells, pairGaps: [] };
+    return [{ itemId: item.itemId, signal: evaluate(rule, cells, now), cells, pairGaps: [] }];
   });
 }
 

@@ -3,11 +3,13 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
+  VENTURE_ALIGNMENT_BETA1_INSTRUMENT_ID,
   VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID,
   VENTURE_ALIGNMENT_INSTRUMENT_ID,
 } from "@/features/instruments/instruments";
 import { betaItems } from "@/features/modules/ventureBeta/registry";
-import { takeoverRowsFrom } from "@/features/modules/ventureBeta/dataPure";
+import { takeoverRowsFrom, takeoverRowsFromBeta1 } from "@/features/modules/ventureBeta/dataPure";
+import { BETA1_TAKEOVER_IDS } from "@/features/modules/ventureBeta/takeover";
 import { TAKEOVER_ELIGIBLE } from "@/features/modules/ventureBeta/takeover";
 
 /**
@@ -27,8 +29,10 @@ export type BetaPageState = {
   draft: { id: string; answers: BetaAnswerRow[] } | null;
   /** Die neueste Abgabe - bleibt gueltig, auch neben einem neuen Entwurf. */
   submitted: { id: string; submittedAt: string; answers: BetaAnswerRow[] } | null;
-  /** v1-Antworten, die uebernommen werden koennten (in Beta-IDs uebersetzt) - leer, wenn es nichts gibt. */
+  /** Antworten, die uebernommen werden koennten - aus der letzten Beta-1-Abgabe, sonst aus v1 (in Beta-IDs uebersetzt); leer, wenn es nichts gibt. */
   takeover: BetaAnswerRow[];
+  /** Woher `takeover` stammt: Beta 1 (die Vorhaben-Fragen wurden erweitert) oder v1. */
+  takeoverSource: "beta1" | "v1" | null;
 };
 
 const COLUMNS = "block_id, answer_format, value, missing_code";
@@ -54,13 +58,14 @@ export async function loadBetaPageState(client: SupabaseClient, userId: string, 
     return chain.order(submitted ? "submitted_at" : "created_at", { ascending: false }).limit(1).maybeSingle();
   };
 
-  const [{ data: draft }, { data: submitted }, { data: legacy }] = await Promise.all([
+  const [{ data: draft }, { data: submitted }, { data: legacy }, { data: beta1 }] = await Promise.all([
     latest(VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID, false),
     latest(VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID, true),
     latest(VENTURE_ALIGNMENT_INSTRUMENT_ID, true),
+    latest(VENTURE_ALIGNMENT_BETA1_INSTRUMENT_ID, true),
   ]);
 
-  const [draftAnswers, submittedAnswers, legacyAnswers] = await Promise.all([
+  const [draftAnswers, submittedAnswers, legacyAnswers, beta1Answers] = await Promise.all([
     draft?.id ? answersOf(client, draft.id as string) : Promise.resolve(null),
     submitted?.id ? answersOf(client, submitted.id as string) : Promise.resolve(null),
     legacy?.id
@@ -71,7 +76,17 @@ export async function loadBetaPageState(client: SupabaseClient, userId: string, 
           .in("block_id", TAKEOVER_ELIGIBLE.map(([, v1Id]) => v1Id))
           .then(({ data }) => (data ?? []) as BetaAnswerRow[])
       : Promise.resolve(null),
+    beta1?.id
+      ? client
+          .from("alignment_answers")
+          .select(COLUMNS)
+          .eq("assessment_id", beta1.id as string)
+          .in("block_id", [...BETA1_TAKEOVER_IDS])
+          .then(({ data }) => (data ?? []) as BetaAnswerRow[])
+      : Promise.resolve(null),
   ]);
+  const fromBeta1 = beta1Answers ? takeoverRowsFromBeta1(beta1Answers) : [];
+  const fromV1 = legacyAnswers ? takeoverRowsFrom(legacyAnswers) : [];
 
   return {
     draft: draft?.id && draftAnswers ? { id: draft.id as string, answers: draftAnswers } : null,
@@ -79,7 +94,9 @@ export async function loadBetaPageState(client: SupabaseClient, userId: string, 
       submitted?.id && submittedAnswers
         ? { id: submitted.id as string, submittedAt: submitted.submitted_at as string, answers: submittedAnswers }
         : null,
-    takeover: legacyAnswers ? takeoverRowsFrom(legacyAnswers) : [],
+    // Beta 1 geht vor: Sie ist die juengere Abgabe und deckt fast alle Fragen ab. Nie beides gemischt.
+    takeover: fromBeta1.length > 0 ? fromBeta1 : fromV1,
+    takeoverSource: fromBeta1.length > 0 ? "beta1" : fromV1.length > 0 ? "v1" : null,
   };
 }
 

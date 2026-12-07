@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { answerableOf } from "@/features/instruments/align/questionnaireData";
 import { VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID } from "@/features/instruments/instruments";
 import { validateAnswerV21, type AlignmentAnswerV21 } from "@/features/instruments/v21/answersV21";
-import { BETA_CORE_ITEM_IDS, findBetaItem } from "@/features/modules/ventureBeta/registry";
+import { BETA_CORE_ITEM_IDS, BETA_FOLLOW_UP_IDS, findBetaItem } from "@/features/modules/ventureBeta/registry";
+import { followUpApplies } from "@/features/instruments/align/followUps";
 import { loadBetaPageState, loadOtherVentureAnswers } from "@/features/modules/ventureBeta/data";
 import { createClient } from "@/lib/supabase/server";
 
@@ -151,7 +152,7 @@ export async function clearBetaAnswer(ventureId: string, itemId: string): Promis
 /**
  * Abgeben.
  *
- * Verlangt alle 19 Core-Fragen - notfalls mit einem Auslassungsgrund; die privaten Betragsfelder sind
+ * Verlangt alle 22 Pflichtfragen und die Anschlussfragen, die nach der Ausgangslage gelten - notfalls mit einem Auslassungsgrund; die privaten Betragsfelder sind
  * freiwillig. Ein privater Betrag, dessen Hauptfrage inzwischen keinen Betrag mehr zulaesst
  * (z. B. „voraussichtlich nicht innerhalb von zwölf Monaten“), wird vor der Abgabe entfernt: Er soll
  * nicht als Rest einer frueheren Antwort in der Abgabe stehen. Die Datenbank prueft die Vollstaendigkeit
@@ -171,13 +172,25 @@ export async function submitBeta(ventureId: string): Promise<Result & { missing?
   if (readError) return { ok: false, reason: "read_failed", detail: readError.message };
 
   const byBlock = new Map((rows ?? []).map((row) => [row.block_id as string, row]));
-  const missing = BETA_CORE_ITEM_IDS.filter((itemId) => !byBlock.has(itemId));
+  // Anschlussfragen (Beta 2: C08, C10, C11) gelten je nach Ausgangslage - dieselbe Regel wie in der Oberflaeche (`followUpApplies`).
+  const answerFor = (itemId: string) => {
+    const row = byBlock.get(itemId);
+    return row ? { value: row.value, missingCode: row.missing_code as string | null } : null;
+  };
+  const applies = (itemId: string) => {
+    const item = findBetaItem(itemId);
+    return Boolean(item && followUpApplies(item, answerFor));
+  };
+  const required = [...BETA_CORE_ITEM_IDS, ...BETA_FOLLOW_UP_IDS.filter(applies)];
+  const missing = required.filter((itemId) => !byBlock.has(itemId));
   if (missing.length > 0) return { ok: false, reason: "incomplete", missing: [...missing] };
 
   const optionOf = (blockId: string) => (byBlock.get(blockId)?.value as { optionId?: string } | null)?.optionId;
   const stale = [
     byBlock.has("M01p") && !["M01_o1", "M01_o2"].includes(optionOf("M01") ?? "") ? "M01p" : null,
     byBlock.has("M02p") && ["M02_o1", undefined].includes(optionOf("M02")) ? "M02p" : null,
+    // Eine Anschlussfrage, die nach der heutigen Ausgangslage nicht mehr gilt, soll nicht als Rest in der Abgabe stehen.
+    ...BETA_FOLLOW_UP_IDS.filter((itemId) => byBlock.has(itemId) && !applies(itemId)),
   ].filter((blockId): blockId is string => blockId !== null);
   if (stale.length > 0) {
     await session.supabase.from("alignment_answers").delete().eq("assessment_id", draft.id).in("block_id", stale);

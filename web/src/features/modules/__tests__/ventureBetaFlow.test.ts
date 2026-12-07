@@ -4,10 +4,10 @@ import { join } from "node:path";
 import test from "node:test";
 
 import { VENTURE_ALIGNMENT } from "@/features/instruments/align/registries";
-import { takeoverRowsFrom } from "@/features/modules/ventureBeta/dataPure";
+import { takeoverRowsFrom, takeoverRowsFromBeta1 } from "@/features/modules/ventureBeta/dataPure";
 import { answerText } from "@/features/modules/ventureBeta/answerText";
 import { answerContextFor } from "@/features/modules/ventureBeta/answerContext";
-import { itemsAreIdentical, TAKEOVER_ELIGIBLE, TAKEOVER_PAIRS, takeoverSourceOf, translateV1Value } from "@/features/modules/ventureBeta/takeover";
+import { BETA1_TAKEOVER_IDS, itemsAreIdentical, TAKEOVER_ELIGIBLE, TAKEOVER_PAIRS, takeoverSourceOf, translateV1Value } from "@/features/modules/ventureBeta/takeover";
 import { findBetaItem } from "@/features/modules/ventureBeta/registry";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -16,17 +16,17 @@ const UI = join("src", "features", "modules", "ui");
 const BETA = join("src", "features", "modules", "ventureBeta");
 const PAGE = join("src", "app", "(product)", "founder-alignment", "vorhaben", "beta", "page.tsx");
 
-test("v1-Uebernahme: genau die sechs wirklich identischen Items", () => {
-  assert.deepEqual(TAKEOVER_ELIGIBLE.map(([beta, v1]) => `${beta}<-${v1}`), ["E01<-U01", "E02<-G01", "C01<-R01", "C02<-R02", "C04<-R09", "F02<-S03"]);
-  // Jedes Kandidatenpaar besteht die Identitaetspruefung (Wortlaut, Optionen, Format, Validierung, Auslassungsgruende).
-  assert.equal(TAKEOVER_ELIGIBLE.length, TAKEOVER_PAIRS.length);
+test("v1-Uebernahme: genau die wirklich identischen Items (seit Beta 2 ohne die Stunden, die jetzt Stufen sind)", () => {
+  assert.deepEqual(TAKEOVER_ELIGIBLE.map(([beta, v1]) => `${beta}<-${v1}`), ["E01<-U01", "E02<-G01", "C04<-R09", "F02<-S03"]);
+  // Jedes Kandidatenpaar, dessen Frage es in der aktuellen Fassung noch gibt, besteht die Identitaetspruefung.
+  assert.equal(TAKEOVER_ELIGIBLE.length, TAKEOVER_PAIRS.filter(([beta]) => findBetaItem(beta)).length);
   // Nicht uebernahmefaehig: veraenderte oder neue Items - auch wenn sie aus v1 stammen.
-  for (const id of ["C03", "E03", "O01", "F01", "M01", "M02", "M03", "Z01", "Z02", "Z03", "T01", "T02", "N01"]) {
+  for (const id of ["C01", "C02", "C03", "C07", "C09", "C10", "E03", "O01", "F01", "M01", "M02", "M03", "Z01", "Z02", "Z03", "T01", "T02", "N01"]) {
     assert.equal(takeoverSourceOf(id), null, id);
   }
-  // C03 (R06): zusaetzliche exklusive Option -> nicht identisch. E03 (G05): „Keine davon".
+  // C10 (frueher R06/ZC03): andere Optionen -> nicht identisch. E03 (G05): „Keine davon".
   const v1 = (id: string) => VENTURE_ALIGNMENT.items.find((i) => i.itemId === id)!;
-  assert.equal(itemsAreIdentical(findBetaItem("C03")!, v1("R06")), false);
+  assert.equal(itemsAreIdentical(findBetaItem("C10")!, v1("R06")), false);
   assert.equal(itemsAreIdentical(findBetaItem("E03")!, v1("G05")), false);
   assert.equal(itemsAreIdentical(findBetaItem("O01")!, v1("S06")), false, "Limit 2");
   assert.equal(itemsAreIdentical(findBetaItem("E01")!, v1("U01")), true);
@@ -44,6 +44,28 @@ test("v1-Uebernahme: nur die Option-Kennungen werden uebersetzt, Auslassungen we
     { block_id: "R06", answer_format: "multi_choice", value: { optionIds: ["R06_o1"] }, missing_code: null },
   ]);
   assert.deepEqual(rows, [{ block_id: "E01", answer_format: "ordinal_choice", value: { optionId: "E01_o2" }, missing_code: null }]);
+});
+
+test("Beta-1-Uebernahme (07.12.2026): alle woertlich gleichen Fragen, auch bewusste Auslassungen; geaenderte Fragen nie", () => {
+  assert.deepEqual([...BETA1_TAKEOVER_IDS], ["Z01", "Z02", "Z03", "F01", "F02", "O01", "C04", "M01", "M01p", "M02", "M02p", "M03", "T01", "T02", "E01", "E02", "E03", "N01"]);
+  for (const id of ["A01", "A02", "C05", "C06", "C07", "C08", "C09", "C10", "C11"]) assert.ok(!BETA1_TAKEOVER_IDS.includes(id), id);
+  const rows = takeoverRowsFromBeta1([
+    { block_id: "Z01", answer_format: "single_choice", value: { optionId: "Z01_o2" }, missing_code: null },
+    { block_id: "M03", answer_format: "number_range", value: null, missing_code: "not_decided" },
+    { block_id: "C01", answer_format: "number_range", value: { number: 20, unit: "Stunden pro Woche" }, missing_code: null },
+    { block_id: "C03", answer_format: "multi_choice", value: { optionIds: ["C03_o1"] }, missing_code: null },
+  ]);
+  assert.deepEqual(rows.map((row) => row.block_id), ["Z01", "M03"], "Stunden und Haupttaetigkeit werden nicht umgerechnet");
+  assert.equal(rows[1]!.missing_code, "not_decided");
+  // Die Seite: Beta 1 geht vor v1, nie gemischt; der Bogen beginnt nach der Uebernahme beim ersten offenen Block.
+  const data = code(join(BETA, "data.ts"));
+  assert.match(data, /takeover: fromBeta1\.length > 0 \? fromBeta1 : fromV1/);
+  const page = code(PAGE);
+  assert.match(page, /startAtOpen=\{from === "takeover"\}/);
+  assert.match(page, /takeover\.beta1Title/);
+  const de = JSON.parse(read("messages/de/ventureBeta.json"));
+  assert.match(de.takeover.beta1Text, /nur noch die neuen Fragen offen/);
+  assert.match(de.takeover.beta1Text, /Abgeben und teilen musst du selbst/);
 });
 
 test("v1-Uebernahme nur auf ausdrueckliche Aktion - nie automatisch, nie in einen bestehenden Entwurf", () => {
@@ -69,12 +91,15 @@ test("v1-Uebernahme nur auf ausdrueckliche Aktion - nie automatisch, nie in eine
   assert.match(de.takeover.text, /Abgeben musst du selbst/);
 });
 
-test("Flow: Autosave je Frage, Abgabe nur mit allen 19, kein Fortschritt in Zahlen", () => {
+test("Flow: Autosave je Frage, Abgabe nur mit allen 22 und den geltenden Anschlussfragen, kein Fortschritt in Zahlen", () => {
   const flow = code(join(UI, "BetaFlow.tsx"));
   assert.match(flow, /saveBetaAnswer/);
   assert.match(flow, /clearBetaAnswer/);
   assert.match(flow, /submitBeta/);
-  assert.match(flow, /coreIds\.every/);
+  assert.match(flow, /\[\.\.\.coreIds, \.\.\.followUpIds\.filter\(applies\)\]\.every/);
+  // Anschlussfragen erscheinen nur, wenn sie zur Ausgangslage passen - dieselbe Regel wie bei der Abgabe.
+  assert.match(flow, /followUpApplies/);
+  assert.match(flow, /!item \|\| !applies\(itemId\)/);
   assert.match(flow, /SAVE_DELAY_MS/);
   assert.doesNotMatch(flow, /progress|prozent|percent|%|\bof\s+\d|von\s+\d|\.length\s*\/|\/\s*coreIds/i);
   // Die privaten Betragsfelder: eigene Kennzeichnung, nur unter ihrer Hauptfrage.
@@ -88,7 +113,8 @@ test("Flow: Autosave je Frage, Abgabe nur mit allen 19, kein Fortschritt in Zahl
   assert.match(de.flow.privateBadge, /Nur für dich/);
   // Abgabe: serverseitig alle 19 verlangt; ein veralteter privater Betrag faellt vor der Abgabe weg.
   const actions = code(join(BETA, "actions.ts"));
-  assert.match(actions, /BETA_CORE_ITEM_IDS\.filter/);
+  assert.match(actions, /const required = \[\.\.\.BETA_CORE_ITEM_IDS, \.\.\.BETA_FOLLOW_UP_IDS\.filter\(applies\)\]/);
+  assert.match(actions, /followUpApplies\(item, answerFor\)/);
   assert.match(actions, /reason: "incomplete"/);
   assert.match(actions, /stale/);
   // Eine Abgabe teilt nichts: keine Freigabe im Lebenszyklus.
@@ -106,7 +132,8 @@ test("Ergebnis: acht Bloecke, deterministische Saetze, die privaten Betraege nur
   const ctx = answerContextFor("de");
   const z03 = findBetaItem("Z03")!;
   assert.equal(answerText(z03, { kind: "option", optionId: "Z03_o6", text: "ein Meilenstein" }, ctx), "Etwas anderes: ein Meilenstein");
-  assert.equal(answerText(findBetaItem("C01")!, { kind: "number", number: 12, unit: "Stunden pro Woche" }, ctx), "12 Stunden pro Woche");
+  assert.equal(answerText(findBetaItem("M03")!, { kind: "number", number: 6, unit: "Monate" }, ctx), "6 Monate");
+  assert.equal(answerText(findBetaItem("C07")!, { kind: "option", optionId: "C07_o5" }, ctx), "31–40");
   const en = answerContextFor("en");
   assert.equal(answerText(findBetaItem("C01")!, { kind: "number", number: 12, unit: "Stunden pro Woche" }, en), "12 hours per week");
   assert.equal(answerText(findBetaItem("M01")!, { kind: "option", optionId: "M01_o2", date: "2027-03-01" }, ctx).startsWith("Ab einem Datum ("), true);

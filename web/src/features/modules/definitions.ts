@@ -257,13 +257,14 @@ export const VENTURE_CORE_BETA_MODULE: ModuleDefinition = {
   input: {
     method: "questionnaire",
     storage: "assessments",
-    writesTo: "assessments + alignment_answers (module = venture_alignment, instrument venture-alignment-v2-beta1)",
+    writesTo: "assessments + alignment_answers (module = venture_alignment, instrument venture-alignment-v2-beta2 seit 07.12.2026)",
   },
   versions: [
     {
       versionId: VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID,
       instrumentId: VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID,
-      compatGroup: "venture-alignment-v2-beta1",
+      // Nur mit sich selbst vergleichbar: Beta 2 nie mit Beta 1.
+      compatGroup: VENTURE_ALIGNMENT_BETA_INSTRUMENT_ID,
     },
   ],
   completion: { source: "assessments.submitted_at je Vorhaben und Instrument" },

@@ -2,7 +2,7 @@
   "backToProfile": "Zurück zu „So willst du gründen“",
   "eyebrow": "So willst du gründen",
   "title": "Wie möchtest du dieses Vorhaben aufbauen?",
-  "intro": "19 kurze Fragen dazu, wie du dieses konkrete Vorhaben aufbauen möchtest. Es geht darum, Erwartungen sichtbar zu machen – nicht darum, richtig oder falsch zu antworten.",
+  "intro": "Rund 25 kurze Fragen dazu, wie du dieses konkrete Vorhaben aufbauen möchtest. Es geht darum, Erwartungen sichtbar zu machen – nicht darum, richtig oder falsch zu antworten.",
   "points": {
     "noRight": "Es gibt keine richtigen oder falschen Antworten.",
     "thisVenture": "Deine Antworten gelten für dieses Vorhaben und diesen Zeitraum.",
@@ -14,12 +14,15 @@
     "title": "Einige deiner bisherigen Antworten können als Ausgangspunkt übernommen werden.",
     "text": "Das betrifft Fragen, die in der bisherigen Fassung genau so gestellt wurden. Du kannst sie prüfen und ändern. Abgeben musst du selbst.",
     "take": "Bisherige Antworten als Ausgangspunkt übernehmen",
-    "fresh": "Neu beginnen"
+    "fresh": "Neu beginnen",
+    "beta1Title": "Die Vorhaben-Fragen sind erweitert worden",
+    "beta1Text": "Neu sind ein paar Fragen zu deiner Ausgangslage, zu deinen Stunden und zu dem, was du von den anderen erwartest. Übernimm deine bisherigen Antworten mit einem Klick, dann sind nur noch die neuen Fragen offen. Du kannst alles prüfen und ändern. Abgeben und teilen musst du selbst."
   },
   "from": {
     "takeover": "Einige Antworten stehen hier als Ausgangspunkt aus deiner bisherigen Fassung. Prüfe sie und ändere, was heute anders ist.",
     "previous": "Deine letzte Abgabe steht hier als Ausgangspunkt. Prüfe sie und ändere, was heute anders ist.",
-    "other": "Deine Angaben aus dem anderen Vorhaben stehen hier als Ausgangspunkt. Prüfe sie und ändere, was bei diesem Vorhaben anders ist."
+    "other": "Deine Angaben aus dem anderen Vorhaben stehen hier als Ausgangspunkt. Prüfe sie und ändere, was bei diesem Vorhaben anders ist.",
+    "takeoverBeta1": "Deine bisherigen Antworten sind übernommen. Offen sind nur noch die neuen Fragen zu Ausgangslage und Zeit. Wenn du sie beantwortet hast, gibst du ab und teilst wieder mit deinem Team."
   },
   "same": {
     "takeover": "Wie in deiner früheren Antwort",
@@ -40,7 +43,7 @@
     },
     "time": {
       "title": "Zeit und Commitment",
-      "lead": "Wie viel Einsatz ist realistisch, und was erwartest du von anderen?"
+      "lead": "Was du von den anderen erwartest, und wie ihr mit einem verfehlten Meilenstein umgeht."
     },
     "money": {
       "title": "Geld und Risiko",
@@ -57,6 +60,10 @@
     "communication": {
       "title": "Kommunikation",
       "lead": "Wann möchtest du von Änderungen anderswo erfahren?"
+    },
+    "situation": {
+      "title": "Deine Ausgangslage",
+      "lead": "Wo du gerade stehst und wie viel Zeit realistisch ist."
     }
   },
   "flow": {
@@ -106,7 +113,16 @@
     "E01": "Im eigenen Bereich entscheidest du so: {answer}",
     "E02": "Bei Uneinigkeit soll gelten: {answer}",
     "E03": "Immer alle zustimmen sollten bei: {answer}",
-    "N01": "Von Änderungen anderswo möchtest du erfahren: {answer}"
+    "N01": "Von Änderungen anderswo möchtest du erfahren: {answer}",
+    "A01": "Dabei seit: {answer}",
+    "A02": "Berufliche Haupttätigkeit: {answer}",
+    "C07": "Du planst ein: {answer} Stunden pro Woche",
+    "C08": "Als Haupttätigkeit würdest du einbringen: {answer} Stunden pro Woche",
+    "C10": "Haupttätigkeit, wenn: {answer}",
+    "C11": "Mit deinem Job: {answer}",
+    "C09": "Von anderen erwartest du pro Person: {answer} Stunden pro Woche",
+    "C05": "Hauptberuflich sollten die anderen dabei sein: {answer}",
+    "C06": "Mehr Zeit als die anderen einbringen: {answer}"
   },
   "share": {
     "title": "Vorhaben-Vergleich",
@@ -214,7 +230,16 @@
       "E01": "Entscheidungsspielraum",
       "E02": "Regel bei Uneinigkeit",
       "E03": "Immer einstimmig",
-      "N01": "Information über Änderungen"
+      "N01": "Information über Änderungen",
+      "A01": "Dabei seit",
+      "A02": "Berufliche Lage",
+      "C07": "Eigene Stunden",
+      "C08": "Stunden als Haupttätigkeit",
+      "C10": "Haupttätigkeit, wenn",
+      "C11": "Plan mit dem Job",
+      "C09": "Erwartete Stunden der anderen",
+      "C05": "Hauptberuflich ab",
+      "C06": "Mehr Zeit als die anderen"
     },
     "pairGapYouExpect": "Du erwartest {expected} Stunden pro Woche pro Person, {offeredBy} plant {offered} ein.",
     "pairGapYouOffer": "{expectedBy} erwartet {expected} Stunden pro Woche pro Person, du planst {offered} ein.",
@@ -260,6 +285,15 @@
         "text": "Read My Mind und Founder in the Wild: kleine Übungen, wie ihr einander besser versteht.",
         "cta": "Übungen ansehen"
       }
+    },
+    "pairGapText": "{expectedBy} erwartet „{expected}“, bei {offeredBy} steht: {offered}.",
+    "pairGapTextYouExpect": "Du erwartest „{expected}“, bei {offeredBy} steht: {offered}.",
+    "pairGapTextYouOffer": "{expectedBy} erwartet „{expected}“, bei dir steht: {offered}.",
+    "pairGapHours": "{expectedBy} erwartet {expected} Stunden pro Woche pro Person, {offeredBy} plant {offered} ein.",
+    "pairGapHoursYouExpect": "Du erwartest {expected} Stunden pro Woche pro Person, {offeredBy} plant {offered} ein.",
+    "pairGapHoursYouOffer": "{expectedBy} erwartet {expected} Stunden pro Woche pro Person, du planst {offered} ein.",
+    "single": {
+      "title": "Betrifft nur eine Person"
     }
   },
   "errors": {

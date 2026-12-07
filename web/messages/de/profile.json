@@ -1065,7 +1065,9 @@
       "betaFacts": {
         "C01": "pro Woche einplanbar",
         "C02": "erwartest du von anderen",
-        "M03": "Kosten gedeckt, bevor ihr mehr investiert"
+        "M03": "Kosten gedeckt, bevor ihr mehr investiert",
+        "C07": "Stunden pro Woche einplanbar",
+        "C09": "Stunden erwartest du von anderen"
       },
       "betaChips": {
         "Z01": "In drei Jahren",

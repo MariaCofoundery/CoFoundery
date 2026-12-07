@@ -2,7 +2,7 @@
   "backToProfile": "Back to “How you want to build”",
   "eyebrow": "How you want to build",
   "title": "How do you want to build this venture?",
-  "intro": "19 short questions about how you want to build this specific venture. The point is to make expectations visible – not to answer right or wrong.",
+  "intro": "About 25 short questions about how you want to build this specific venture. The point is to make expectations visible – not to answer right or wrong.",
   "points": {
     "noRight": "There are no right or wrong answers.",
     "thisVenture": "Your answers apply to this venture and this period.",
@@ -14,12 +14,15 @@
     "title": "Some of your earlier answers can be taken over as a starting point.",
     "text": "This applies to questions that were asked in exactly this way in the earlier version. You can review and change them. Submitting is up to you.",
     "take": "Take earlier answers over as a starting point",
-    "fresh": "Start fresh"
+    "fresh": "Start fresh",
+    "beta1Title": "The venture questions have been extended",
+    "beta1Text": "There are a few new questions about your starting point, your hours and what you expect from the others. Take over your previous answers with one click, and only the new questions remain open. You can check and change everything. You submit and share yourself."
   },
   "from": {
     "takeover": "Some answers are here as a starting point from your earlier version. Review them and change what is different today.",
     "previous": "Your last submission is here as a starting point. Review it and change what is different today.",
-    "other": "Your answers from the other venture are here as a starting point. Check them and change what is different for this venture."
+    "other": "Your answers from the other venture are here as a starting point. Check them and change what is different for this venture.",
+    "takeoverBeta1": "Your previous answers have been taken over. Only the new questions about your starting point and time are still open. Once you have answered them, submit and share with your team again."
   },
   "same": {
     "takeover": "Same as your earlier answer",
@@ -40,7 +43,7 @@
     },
     "time": {
       "title": "Time and commitment",
-      "lead": "How much commitment is realistic, and what do you expect from others?"
+      "lead": "What you expect from the others, and how you deal with a missed milestone."
     },
     "money": {
       "title": "Money and risk",
@@ -57,6 +60,10 @@
     "communication": {
       "title": "Communication",
       "lead": "When do you want to hear about changes elsewhere?"
+    },
+    "situation": {
+      "title": "Your starting point",
+      "lead": "Where you stand right now and how much time is realistic."
     }
   },
   "flow": {
@@ -106,7 +113,16 @@
     "E01": "In your own area you decide like this: {answer}",
     "E02": "When you disagree, this should apply: {answer}",
     "E03": "Everyone should always agree on: {answer}",
-    "N01": "You want to hear about changes elsewhere: {answer}"
+    "N01": "You want to hear about changes elsewhere: {answer}",
+    "A01": "Involved since: {answer}",
+    "A02": "Main occupation: {answer}",
+    "C07": "You plan: {answer} hours per week",
+    "C08": "As your main occupation you would put in: {answer} hours per week",
+    "C10": "Main occupation if: {answer}",
+    "C11": "Your job: {answer}",
+    "C09": "You expect from each of the others: {answer} hours per week",
+    "C05": "The others should work on it full-time: {answer}",
+    "C06": "Putting in more time than the others: {answer}"
   },
   "share": {
     "title": "Venture comparison",
@@ -214,7 +230,16 @@
       "E01": "Room to decide",
       "E02": "Rule when you disagree",
       "E03": "Always unanimous",
-      "N01": "Information about changes"
+      "N01": "Information about changes",
+      "A01": "Involved since",
+      "A02": "Work situation",
+      "C07": "Own hours",
+      "C08": "Hours as main occupation",
+      "C10": "Main occupation if",
+      "C11": "Plan for the job",
+      "C09": "Hours expected from the others",
+      "C05": "Main occupation from",
+      "C06": "More time than the others"
     },
     "pairGapYouExpect": "You expect {expected} hours per week per person, {offeredBy} plans {offered}.",
     "pairGapYouOffer": "{expectedBy} expects {expected} hours per week per person, you plan {offered}.",
@@ -260,6 +285,15 @@
         "text": "Read My Mind and Founder in the Wild: small exercises to understand each other better.",
         "cta": "See exercises"
       }
+    },
+    "pairGapText": "{expectedBy} expects “{expected}”, {offeredBy} says: {offered}.",
+    "pairGapTextYouExpect": "You expect “{expected}”, {offeredBy} says: {offered}.",
+    "pairGapTextYouOffer": "{expectedBy} expects “{expected}”, you say: {offered}.",
+    "pairGapHours": "{expectedBy} expects {expected} hours per week per person, {offeredBy} plans {offered}.",
+    "pairGapHoursYouExpect": "You expect {expected} hours per week per person, {offeredBy} plans {offered}.",
+    "pairGapHoursYouOffer": "{expectedBy} expects {expected} hours per week per person, you plan {offered}.",
+    "single": {
+      "title": "Applies to one person only"
     }
   },
   "errors": {

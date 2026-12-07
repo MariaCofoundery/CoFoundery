@@ -1065,7 +1065,9 @@
       "betaFacts": {
         "C01": "per week you can plan",
         "C02": "you expect from others",
-        "M03": "of costs covered before you invest more"
+        "M03": "of costs covered before you invest more",
+        "C07": "hours per week you can plan",
+        "C09": "hours you expect from others"
       },
       "betaChips": {
         "Z01": "In three years",

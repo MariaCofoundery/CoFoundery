@@ -1,6 +1,6 @@
 import type { ItemResult } from "@/features/modules/ventureBeta/compare";
 import { COMPARE_RULES, type Signal } from "@/features/modules/ventureBeta/compareConfig";
-import { BETA_REPORT_GROUPS } from "@/features/modules/ventureBeta/registry";
+import { BETA_FOLLOW_UP_IDS, BETA_REPORT_GROUPS } from "@/features/modules/ventureBeta/registry";
 
 /**
  * Die Kurzfassung des Teamreports - rein aus den Vergleichssignalen, ohne Wert.
@@ -52,7 +52,8 @@ export function summarizeReport(results: readonly ItemResult[]): ReportSummary {
     const classes: SignalClass[] = [];
     for (const id of group.itemIds) {
       const result = byId.get(id);
-      if (!result) continue;
+      // Eine Anschlussfrage, die nur eine Person bekommen hat, ist kein Vergleich - sie zaehlt weder als einig noch als verschieden.
+      if (!result || ((BETA_FOLLOW_UP_IDS as readonly string[]).includes(id) && result.cells.length < 2)) continue;
       const cls = classOfResult(result);
       classes.push(cls);
       summary[cls].push(id);

@@ -15,14 +15,14 @@ const translate = (key: string, values?: Record<string, string>) => {
 test("eingetragene Antworten stehen als Zeilen je Block, in der Reihenfolge der Beta", () => {
   const blocks = betaCardBlocks(
     [
-      { block_id: "C01", value: { number: 25, unit: "Stunden pro Woche" }, missing_code: null },
+      { block_id: "C07", value: { optionId: "C07_o4" }, missing_code: null },
       { block_id: "Z01", value: { optionId: "Z01_o1" }, missing_code: null },
     ],
     translate,
     "de",
   );
-  assert.deepEqual(blocks.map((block) => block.key), ["vision", "time"]);
-  assert.match(blocks[1]!.lines[0]!, /25/);
+  assert.deepEqual(blocks.map((block) => block.key), ["vision", "situation"]);
+  assert.equal(blocks[1]!.lines[0]!, "Du planst ein: 21–30 Stunden pro Woche");
   assert.match(blocks[0]!.lines[0]!, /Bewusst klein bleiben/);
 });
 
@@ -46,14 +46,14 @@ test("Zahlen werden Kacheln, Wahlantworten kurze Sätze (bei langen Beschriftung
   const { betaCardFacts } = await import("@/features/modules/ventureBeta/cardBlocks");
   const facts = betaCardFacts(
     [
-      { block_id: "C01", value: { number: 25, unit: "Stunden pro Woche" }, missing_code: null },
+      { block_id: "C07", value: { optionId: "C07_o4" }, missing_code: null },
       { block_id: "M03", value: { number: 6, unit: "Monate" }, missing_code: null },
       { block_id: "Z01", value: { optionId: "Z01_o1" }, missing_code: null },
       { block_id: "M02p", value: { amount: 15000, currency: "EUR" }, missing_code: null },
     ],
     "de",
   );
-  assert.deepEqual(facts.figures.map((f) => [f.id, f.value]), [["C01", "25"], ["M03", "6"]]);
+  assert.deepEqual(facts.figures.map((f) => [f.id, f.value]), [["C07", "21–30"], ["M03", "6"]]);
   assert.equal(facts.chips[0]?.id, "Z01");
   assert.equal(facts.chips[0]?.text, "Bewusst klein bleiben");
   assert.equal(facts.chips[0]?.count, 1);

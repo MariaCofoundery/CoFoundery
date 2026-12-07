@@ -16,6 +16,7 @@ import { loadBetaPageState, loadOtherVentureAnswers } from "@/features/modules/v
 import {
   BETA_BLOCKS,
   BETA_CORE_ITEM_IDS,
+  BETA_FOLLOW_UP_IDS,
   BETA_PRIVATE_BLOCK_IDS,
   betaItems,
   betaViews,
@@ -127,8 +128,8 @@ export default async function BetaPage({
       {state.draft ? (
         <>
           {from && state.draft.answers.length > 0 ? (
-            <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
-              {t(`from.${from}`)}
+            <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700" data-beta-from={from === "takeover" && state.takeoverSource === "beta1" ? "beta1" : from}>
+              {from === "takeover" && state.takeoverSource === "beta1" ? t("from.takeoverBeta1") : t(`from.${from}`)}
             </p>
           ) : null}
           {state.submitted ? <p className="mt-5 text-sm leading-6 text-slate-600">{t("result.draftText")}</p> : null}
@@ -148,6 +149,8 @@ export default async function BetaPage({
             earlierSource={from === "other" ? null : from}
             coreIds={BETA_CORE_ITEM_IDS}
             privateIds={BETA_PRIVATE_BLOCK_IDS}
+            followUpIds={BETA_FOLLOW_UP_IDS}
+            startAtOpen={from === "takeover"}
           />
           {sharePanel}
         </>
@@ -200,9 +203,10 @@ export default async function BetaPage({
           ) : null}
 
           {state.takeover.length > 0 ? (
-            <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
-              <h2 className="text-base font-semibold text-slate-900">{t("takeover.title")}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{t("takeover.text")}</p>
+            <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-5" data-beta-takeover={state.takeoverSource ?? undefined}>
+              {/* Seit 07.12.2026: Wer Beta 1 schon abgegeben hat, übernimmt mit einem Klick und beantwortet nur noch die neuen Fragen. */}
+              <h2 className="text-base font-semibold text-slate-900">{state.takeoverSource === "beta1" ? t("takeover.beta1Title") : t("takeover.title")}</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{state.takeoverSource === "beta1" ? t("takeover.beta1Text") : t("takeover.text")}</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <form action={startBeta}>
                   <input type="hidden" name="ventureId" value={venture.id} />
