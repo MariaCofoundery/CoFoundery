@@ -1,4 +1,5 @@
 import { getTeamStrengthsOverview } from "@/features/teams/teamStrengthsData";
+import { TeamDepthNav } from "@/features/teams/TeamDepthNav";
 import { getTeamValues } from "@/features/values/valuesData";
 import { buildTeamValuesReport, type ValueKey } from "@/features/values/valuesModel";
 import { redirect } from "next/navigation";
@@ -89,6 +90,9 @@ export default async function TeamLangberichtPage({
 
   return (
     <main className="report-print-root mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
+      <div className="ws-no-print mb-6">
+        <TeamDepthNav teamId={teamId} current="full" locale={locale} />
+      </div>
       <TeamLangbericht
         team={current}
         locale={locale}

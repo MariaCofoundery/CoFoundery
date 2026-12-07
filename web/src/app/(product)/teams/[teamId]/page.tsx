@@ -15,6 +15,7 @@ import { FounderLibraryHomebaseCard } from "@/features/founderLibrary/FounderLib
 import { TeamPageHeader } from "@/features/teams/TeamPageHeader";
 import { TeamOverview } from "@/features/teams/TeamOverview";
 import { TeamGlance } from "@/features/teams/TeamGlance";
+import { TeamDepthNav } from "@/features/teams/TeamDepthNav";
 import { loadTeamGlance } from "@/features/teams/teamGlanceData";
 import type { AppLocale } from "@/i18n/config";
 import { IconTile } from "@/features/ui/Icons";
@@ -281,6 +282,9 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
         <section aria-labelledby="team-glance-title">
           <h2 id="team-glance-title" className={GROUP_TITLE_CLASS}>{t("glance.title")}</h2>
           <p className={GROUP_TEXT_CLASS}>{t("glance.text")}</p>
+          <div className="mt-4">
+            <TeamDepthNav teamId={team.id} current="short" locale={locale as AppLocale} />
+          </div>
           <div className="mt-5">
             <TeamGlance
               data={glance}

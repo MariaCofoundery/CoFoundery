@@ -1,0 +1,17 @@
+/* Stufen-Leiste Kurz · Je Thema · Ausführlich · Klären (07.12.2026, Variante A) */
+.tdn { --tdn-ink: #101a2a; --tdn-ink2: #3b4d66; --tdn-line: #e3e8f2; --tdn-v: #6d49e0; --tdn-vt: #f1ebfe; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tdn li { min-width: 0; display: flex; }
+.tdn a { flex: 1; min-width: 0; display: grid; align-content: start; gap: 5px; padding: 11px 12px 12px; border: 1px solid var(--tdn-line); border-radius: 14px; background: #fff; color: var(--tdn-ink); text-decoration: none; transition: border-color .15s; }
+.tdn a:hover { border-color: var(--tdn-v); }
+.tdn a:focus-visible { outline: 2px solid var(--tdn-v); outline-offset: 2px; }
+.tdn a[aria-current="page"] { border-color: var(--tdn-v); background: var(--tdn-vt); }
+.tdn-t { display: flex; align-items: center; gap: 8px; font: 600 14.5px/1.25 var(--font-inter, ui-sans-serif), system-ui, sans-serif; min-width: 0; }
+.tdn-d { font-size: 12.5px; line-height: 1.4; color: var(--tdn-ink2); overflow-wrap: break-word; }
+.tdn-here { font-size: 11.5px; font-weight: 600; color: var(--tdn-v); }
+.tdn-ico { flex: 0 0 auto; display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.tdn-ico i { width: 4px; border-radius: 2px; background: var(--tdn-line); }
+.tdn-ico i.on { background: var(--tdn-v); }
+.tdn-ico i:nth-child(1) { height: 5px; } .tdn-ico i:nth-child(2) { height: 9px; } .tdn-ico i:nth-child(3) { height: 14px; }
+.tdn-ico.tdn-check i { width: 12px; height: 12px; border-radius: 3px; background: var(--tdn-v); }
+@media (max-width: 760px) { .tdn { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { .tdn { display: none; } }

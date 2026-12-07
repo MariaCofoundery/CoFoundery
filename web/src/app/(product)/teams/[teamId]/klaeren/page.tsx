@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { TeamDepthNav } from "@/features/teams/TeamDepthNav";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { TeamUnavailable } from "@/features/access/TeamUnavailable";
 import { getRequestLocale } from "@/i18n/getLocale";
@@ -56,6 +57,9 @@ export default async function KlaerenPage({ params }: { params: Promise<{ teamId
 
   return (
     <main className="report-print-root mx-auto min-h-screen w-full max-w-4xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
+      <div className="ws-no-print mb-6">
+        <TeamDepthNav teamId={teamId} current="clarify" locale={locale} />
+      </div>
       <KlaerBlatt
         team={team && team !== "not_ready" ? team : null}
         setup={setup}
