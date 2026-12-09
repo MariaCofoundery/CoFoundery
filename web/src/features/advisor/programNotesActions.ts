@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { parseProgramNotes } from "@/features/advisor/programNotesData";
 
 /**
  * Zettel anlegen, aendern, Sichtbarkeit setzen, erledigen, loeschen (09.12.2026). Alle Pruefungen macht die Datenbank (`save_program_note`,
@@ -57,4 +58,36 @@ export async function deleteProgramNoteAction(formData: FormData) {
   const { error } = await client.rpc("delete_program_note", { p_note_id: noteId });
   revalidatePath(back.split("?")[0]!);
   redirect(withStatus(back, error ? "fehler" : "geloescht"));
+}
+
+/**
+ * „→ Aufgabe“ (09.12.2026): aus einem Zettel eine Aufgabe in „Ziele & Aufgaben“. Die Sichtbarkeit kommt aus dem Zettel selbst, gelesen von der
+ * Datenbank - nie aus dem Formular: ein Team-Zettel wird eine Aufgabe fuers Team, jeder andere eine interne Aufgabe der Begleitung. So wird
+ * kein privater oder interner Text ueber den Umweg einer Aufgabe sichtbar.
+ */
+export async function noteToTaskAction(formData: FormData) {
+  const back = safeBack(formData.get("back"));
+  const noteId = String(formData.get("noteId") ?? "");
+  const programId = String(formData.get("programId") ?? "");
+  if (!UUID.test(noteId) || !UUID.test(programId)) redirect(withStatus(back, "fehler"));
+  const client = await session(back);
+  const { data } = await client.rpc("list_program_notes", { p_program_id: programId });
+  const note = parseProgramNotes(data).find((entry) => entry.id === noteId);
+  if (!note) redirect(withStatus(back, "fehler"));
+  const firstLine = note.body.split("\n")[0]!.trim();
+  const title = (note.topic ? `${note.topic}: ${firstLine}` : firstLine).slice(0, 200);
+  const { error } = await client.rpc("save_program_task", {
+    p_task_id: null,
+    p_program_id: programId,
+    p_title: title,
+    p_details: note.body.slice(0, 4000),
+    p_status: "open",
+    p_due_on: null,
+    p_assignee_user_id: null,
+    p_visibility: note.visibility === "team" ? "shared" : "private",
+    p_checklist: [],
+  });
+  revalidatePath("/advisor/programm/[programId]", "page");
+  revalidatePath("/programm");
+  redirect(withStatus(back, error ? "fehler" : note.visibility === "team" ? "aufgabe-team" : "aufgabe-intern"));
 }

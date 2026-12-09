@@ -248,7 +248,7 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
       {/* Programm-Zustimmung, die noch fehlt (05.12.2026) - nur fuer dieses Team. */}
       <div className="mt-3 empty:hidden"><ProgramConsentPending programs={myTeamPrograms} teamId={teamId} /></div>
       <OpenSetupHints teamId={teamId} itemKeys={await openHintKeysPromise} />
-      <TeamConversationNotes notes={await conversationNotesPromise} locale={locale as AppLocale} />
+      <TeamConversationNotes notes={await conversationNotesPromise} locale={locale as AppLocale} teamId={teamId} topicLabel={(key) => setupT(`items.${key}.title`)} />
 
       <TeamOverview
         teamId={team.id}

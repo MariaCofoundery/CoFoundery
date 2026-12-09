@@ -61,3 +61,20 @@ test("Oberflaeche: Notizblock ueber alle Teams und je Team, Teilen mit Rueckfrag
     for (const key of ["visLabel", "visMe", "visOrg", "visTeam", "visTeamInfo"]) assert.ok(live[key], `${locale} ${key}`);
   }
 });
+
+test("Paket 2: Zettel → Aufgabe (Sichtbarkeit aus der Datenbank, nie aus dem Formular) und Team-Zettel → Entwurf im Founder Setup", () => {
+  const actions = read("src/features/advisor/programNotesActions.ts");
+  assert.match(actions, /export async function noteToTaskAction/);
+  assert.match(actions, /client\.rpc\("list_program_notes", \{ p_program_id: programId \}\)/, "der Zettel wird neu gelesen");
+  assert.match(actions, /p_visibility: note\.visibility === "team" \? "shared" : "private"/);
+  assert.doesNotMatch(actions.slice(actions.indexOf("noteToTaskAction")), /formData\.get\("visibility"\)/, "die Sichtbarkeit kommt nie aus dem Formular");
+  assert.match(read("src/features/advisor/NotesBoard.tsx"), /data-note-to-task/);
+  // Team: Thema waehlen, die Setup-Uebersicht leitet weiter, das Thema setzt den Zettel als Entwurf ins Gespraechsfeld - nichts wird gespeichert.
+  const team = read("src/features/teams/TeamConversationNotes.tsx");
+  assert.match(team, /<form method="get" action=\{`\/teams\/\$\{encodeURIComponent\(teamId\)\}\/setup`\}/);
+  const overview = read("src/app/(product)/teams/[teamId]/setup/page.tsx");
+  assert.match(overview, /isFounderSetupItemKey\(thema\)\) redirect\(`\/teams\/\$\{encodeURIComponent\(teamId\)\}\/setup\/\$\{thema\}\?notiz=\$\{notiz\}#discussion`\)/);
+  const item = read("src/app/(product)/teams/[teamId]/setup/[itemKey]/page.tsx");
+  assert.match(item, /getTeamProgramNotes\(supabase, teamId\)/, "nur Zettel, die das Team sehen darf");
+  assert.match(item, /initialBody=\{handoff\?\.draft \?\? noteDraft \?\? ""\}/);
+});

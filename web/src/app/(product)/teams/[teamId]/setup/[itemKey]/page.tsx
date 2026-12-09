@@ -1,5 +1,6 @@
 import { SetupValuesCard } from "@/features/values/SetupValuesCard";
 import { workstyleSetupHandoff } from "@/features/reporting/workstyle/setupHandoff";
+import { getTeamProgramNotes } from "@/features/teams/teamProgramNotes";
 import { TeamUnavailable } from "@/features/access/TeamUnavailable";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -33,7 +34,7 @@ import { SetupHintThread } from "@/features/teams/SetupHintThread";
 
 type Props = {
   params: Promise<{ teamId: string; itemKey: string }>;
-  searchParams: Promise<{ result?: string; workstyle?: string }>;
+  searchParams: Promise<{ result?: string; workstyle?: string; notiz?: string }>;
 };
 
 const CARD = "rounded-3xl border border-[#e4e2f0] bg-white p-5 shadow-[0_10px_25px_rgba(15,23,42,0.035)] sm:p-6";
@@ -41,7 +42,7 @@ const INPUT = "mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2
 
 export default async function FounderSetupItemPage({ params, searchParams }: Props) {
   const { teamId, itemKey } = await params;
-  const { result, workstyle } = await searchParams;
+  const { result, workstyle, notiz } = await searchParams;
   const proposedHandoff = workstyleSetupHandoff(workstyle ?? "", (await getLocale()) === "en" ? "en" : "de");
   const handoff = proposedHandoff?.topic === itemKey ? proposedHandoff : null;
   if (!isFounderSetupItemKey(itemKey)) notFound();
@@ -52,7 +53,17 @@ export default async function FounderSetupItemPage({ params, searchParams }: Pro
   if (!user) redirect(`/login?next=${encodeURIComponent(`/teams/${teamId}/setup/${itemKey}`)}`);
   const setup = await getFounderSetup(teamId, user.id, supabase);
   if (!setup) return <TeamUnavailable teamId={teamId} />;
-  const [programHints, tHints, hintsLocale] = await Promise.all([getTeamSetupHints(supabase, teamId, itemKey), getTranslations("teams.programHints"), getLocale()]);
+  const [programHints, tHints, hintsLocale, sharedNotes] = await Promise.all([
+    getTeamSetupHints(supabase, teamId, itemKey),
+    getTranslations("teams.programHints"),
+    getLocale(),
+    // Ein geteilter Zettel aus dem Programm als Entwurf (09.12.2026): nur einer, den das Team sehen darf (get_team_program_notes prueft Mitgliedschaft und Sichtbarkeit).
+    notiz && /^[0-9a-f-]{36}$/.test(notiz) ? getTeamProgramNotes(supabase, teamId) : Promise.resolve([]),
+  ]);
+  const takenNote = sharedNotes.find((note) => note.id === notiz) ?? null;
+  const noteDraft = takenNote
+    ? `${hintsLocale === "en" ? "From our conversation with" : "Aus dem Gespräch mit"} ${takenNote.orgName || takenNote.author}${takenNote.topic ? ` (${takenNote.topic})` : ""}:\n${takenNote.body}`
+    : null;
   const item = setup.items.find((entry) => entry.key === itemKey);
   if (!item) notFound();
   const [t, teamLabel, locale, discussionEntries] = await Promise.all([
@@ -335,7 +346,7 @@ export default async function FounderSetupItemPage({ params, searchParams }: Pro
                 ) : (
                   <p className="mt-4 rounded-2xl border border-dashed border-slate-300 px-4 py-4 text-sm text-slate-600">{t("discussion.empty")}</p>
                 )}
-                <div id="discussion" className="mt-4 border-t border-[#e4e2f0] pt-4"><FounderSetupDiscussionComposer key={workstyle ?? "empty"} action={discussionAction} initialBody={handoff?.draft ?? ""} /></div>
+                <div id="discussion" className="mt-4 border-t border-[#e4e2f0] pt-4"><FounderSetupDiscussionComposer key={workstyle ?? notiz ?? "empty"} action={discussionAction} initialBody={handoff?.draft ?? noteDraft ?? ""} /></div>
               </section>
             </div>
 

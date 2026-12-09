@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TeamUnavailable } from "@/features/access/TeamUnavailable";
 import { redirect } from "next/navigation";
+import { isFounderSetupItemKey } from "@/features/teams/founderSetupCatalog";
 import { getTranslations } from "next-intl/server";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { FOUNDER_SETUP_CONFLICT_PRONE, FOUNDER_SETUP_PHASE_KEYS, getFounderSetupCatalogItem } from "@/features/teams/founderSetupCatalog";
@@ -14,7 +15,7 @@ import { TeamPageHeader, getTeamLabel } from "@/features/teams/TeamPageHeader";
 import { getTeamSetupHints } from "@/features/teams/programSetupHintsData";
 import { getCollaborationConversationPointCounts } from "@/features/collaborationLab/collaborationConversationPoints";
 
-type Props = { params: Promise<{ teamId: string }>; searchParams: Promise<{ filter?: string }> };
+type Props = { params: Promise<{ teamId: string }>; searchParams: Promise<{ filter?: string; notiz?: string; thema?: string }> };
 
 const FILTERS = ["all", "waiting_for_you", "working", "open", "settled"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -29,7 +30,9 @@ const DOT = {
 
 export default async function FounderSetupPage({ params, searchParams }: Props) {
   const { teamId } = await params;
-  const { filter: rawFilter } = await searchParams;
+  const { filter: rawFilter, notiz, thema } = await searchParams;
+  // „Ins Founder Setup übernehmen“ (09.12.2026): ein Zettel der Begleitung als Entwurf im gewaehlten Thema - nur weiterleiten, nichts speichern.
+  if (notiz && /^[0-9a-f-]{36}$/.test(notiz) && thema && isFounderSetupItemKey(thema)) redirect(`/teams/${encodeURIComponent(teamId)}/setup/${thema}?notiz=${notiz}#discussion`);
   const filter: Filter = (FILTERS as readonly string[]).includes(rawFilter ?? "") ? (rawFilter as Filter) : "all";
   const supabase = await createClient();
   const { data: { user } } = await getRequestUser();

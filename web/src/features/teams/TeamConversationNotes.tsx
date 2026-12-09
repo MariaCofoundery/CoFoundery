@@ -1,4 +1,5 @@
 import type { TeamProgramNote } from "@/features/advisor/programNotesData";
+import { FOUNDER_SETUP_ITEM_KEYS } from "@/features/teams/founderSetupCatalog";
 import { reportText } from "@/features/reporting/workstyle/display";
 import { UserText } from "@/features/ui/UserText";
 import type { AppLocale } from "@/i18n/config";
@@ -8,7 +9,7 @@ import type { AppLocale } from "@/i18n/config";
  * Tag geordnet. Alle im Team sehen dasselbe; private und interne Notizen der Begleitung erscheinen hier nie. Nichts davon ist eine Vereinbarung -
  * die entsteht im Founder Setup.
  */
-export function TeamConversationNotes({ notes, locale }: { notes: TeamProgramNote[]; locale: AppLocale }) {
+export function TeamConversationNotes({ notes, locale, teamId, topicLabel }: { notes: TeamProgramNote[]; locale: AppLocale; teamId: string; topicLabel: (key: string) => string }) {
   if (notes.length === 0) return null;
   const r = (de: string, en: string) => reportText(locale, de, en);
   const day = (iso: string | null) =>
@@ -29,6 +30,21 @@ export function TeamConversationNotes({ notes, locale }: { notes: TeamProgramNot
                   <p className="text-[11.5px] font-semibold uppercase tracking-wide">{note.topic ?? r("Allgemein", "General")}</p>
                   <p className="whitespace-pre-wrap text-[15px] leading-6"><UserText text={note.body} /></p>
                   <p className="text-xs opacity-80">{[note.author, note.orgName].filter(Boolean).join(" · ")}</p>
+                  {/* „Ins Founder Setup übernehmen“: Thema waehlen, der Zettel steht dann als Entwurf im Gespraechsfeld - vereinbart ist erst, was alle bestaetigen. */}
+                  <details className="mt-1">
+                    <summary className="inline-flex min-h-9 cursor-pointer list-none items-center rounded-lg bg-white/75 px-2.5 text-xs font-semibold text-emerald-950 ring-1 ring-black/5">{r("Ins Founder Setup übernehmen", "Take into Founder Setup")}</summary>
+                    <form method="get" action={`/teams/${encodeURIComponent(teamId)}/setup`} className="mt-2 grid gap-2 rounded-xl bg-white/85 p-3" data-take-note>
+                      <input type="hidden" name="notiz" value={note.id} />
+                      <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                        {r("Zu welchem Thema?", "Which topic?")}
+                        <select name="thema" className="min-h-10 rounded-lg border border-slate-300 bg-white px-2 text-sm font-normal text-slate-900">
+                          {FOUNDER_SETUP_ITEM_KEYS.map((key) => <option key={key} value={key}>{topicLabel(key)}</option>)}
+                        </select>
+                      </label>
+                      <button type="submit" className="inline-flex min-h-9 w-fit items-center rounded-lg bg-emerald-800 px-3 text-xs font-semibold text-white">{r("Als Entwurf übernehmen", "Use as draft")}</button>
+                      <span className="text-[11.5px] leading-4 text-slate-600">{r("Der Text steht dann im Gesprächsfeld des Themas. Vereinbart ist erst, was alle bestätigen.", "The text then appears in the topic's discussion field. Only what everyone confirms is agreed.")}</span>
+                    </form>
+                  </details>
                 </li>
               ))}
             </ul>

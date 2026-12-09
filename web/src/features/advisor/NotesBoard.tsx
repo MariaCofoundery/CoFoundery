@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ProgramNote, NoteVisibility } from "@/features/advisor/programNotesData";
-import { deleteProgramNoteAction, saveProgramNoteFormAction, setProgramNoteStateAction } from "@/features/advisor/programNotesActions";
+import { deleteProgramNoteAction, noteToTaskAction, saveProgramNoteFormAction, setProgramNoteStateAction } from "@/features/advisor/programNotesActions";
 import { reportText } from "@/features/reporting/workstyle/display";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 import { UserText } from "@/features/ui/UserText";
@@ -53,7 +53,7 @@ export function NotesBoard({
     ? [{ programId: programFilter ?? "", teamName: "", notes: shown }]
     : [...new Map(shown.map((note) => [note.programId, note.teamName || "—"])).entries()].map(([programId, teamName]) => ({ programId, teamName, notes: shown.filter((note) => note.programId === programId) }));
   const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium ${on ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`;
-  const message = status === "gespeichert" ? r("Gespeichert.", "Saved.") : status === "geteilt" ? r("Der Zettel ist jetzt fürs Team sichtbar. Das Team hat eine Nachricht bekommen.", "The note is now visible to the team. The team got a message.") : status === "geloescht" ? r("Gelöscht.", "Deleted.") : status === "leer" ? r("Bitte schreib etwas.", "Please write something.") : status === "fehler" ? r("Das hat nicht geklappt. Begleitest du dieses Team noch?", "That did not work. Are you still supporting this team?") : null;
+  const message = status === "aufgabe-team" ? r("Aufgabe angelegt, fürs Team sichtbar: unter „Ziele & Aufgaben“.", "Task created, visible to the team: under “Goals & tasks”.") : status === "aufgabe-intern" ? r("Interne Aufgabe angelegt: unter „Ziele & Aufgaben“, nur für die Begleitung.", "Internal task created: under “Goals & tasks”, only for the support team.") : status === "gespeichert" ? r("Gespeichert.", "Saved.") : status === "geteilt" ? r("Der Zettel ist jetzt fürs Team sichtbar. Das Team hat eine Nachricht bekommen.", "The note is now visible to the team. The team got a message.") : status === "geloescht" ? r("Gelöscht.", "Deleted.") : status === "leer" ? r("Bitte schreib etwas.", "Please write something.") : status === "fehler" ? r("Das hat nicht geklappt. Begleitest du dieses Team noch?", "That did not work. Are you still supporting this team?") : null;
   const visibilityField = (name: string, current: NoteVisibility = "me") => (
     <fieldset className="flex flex-wrap gap-2">
       <legend className="sr-only">{r("Wer sieht den Zettel", "Who sees the note")}</legend>
@@ -138,6 +138,12 @@ export function NotesBoard({
                     </div>
                     <p className={`whitespace-pre-wrap text-[15px] leading-6 ${note.done ? "line-through decoration-1" : ""}`}><UserText text={note.body} /></p>
                     {note.isMine ? null : <p className="text-xs opacity-80">{note.author}</p>}
+                    {note.done ? null : (
+                      <form action={noteToTaskAction} data-note-to-task>
+                        <input type="hidden" name="back" value={back} /><input type="hidden" name="noteId" value={note.id} /><input type="hidden" name="programId" value={note.programId} />
+                        <SubmitButton label={note.visibility === "team" ? r("→ Aufgabe fürs Team", "→ Task for the team") : r("→ Interne Aufgabe", "→ Internal task")} pendingLabel="…" className="inline-flex min-h-9 items-center rounded-lg bg-white/75 px-2.5 text-xs font-semibold text-slate-800 ring-1 ring-black/5" />
+                      </form>
+                    )}
                     {note.isMine ? (
                       <div className="flex flex-wrap gap-1.5">
                         <form action={setProgramNoteStateAction}>
