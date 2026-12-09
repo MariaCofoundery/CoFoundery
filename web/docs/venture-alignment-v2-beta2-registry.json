@@ -738,6 +738,12 @@
           "exclusive": false
         },
         {
+          "optionId": "C05_o7",
+          "label": "Sobald eine bestimmte Auszahlung gesichert ist",
+          "requiresText": false,
+          "exclusive": false
+        },
+        {
           "optionId": "C05_o2",
           "label": "Sobald Finanzierung oder Förderung da ist",
           "requiresText": false,
@@ -753,6 +759,12 @@
           "optionId": "C05_o4",
           "label": "Ab einem bestimmten Datum",
           "requiresText": false,
+          "exclusive": false
+        },
+        {
+          "optionId": "C05_o8",
+          "label": "Sobald eine andere Bedingung erfüllt ist",
+          "requiresText": true,
           "exclusive": false
         },
         {
@@ -774,7 +786,7 @@
           "label": "haben wir noch nicht geklärt"
         }
       ],
-      "note": "Neu in Beta 2 (07.12.2026, Konzept https://claude.ai/artifact/HrMfKGxjL894MscA119H28). Spec C05 (Tims Rückmeldung, Probelauf HIT).",
+      "note": "Neu in Beta 2 (07.12.2026, Konzept https://claude.ai/artifact/HrMfKGxjL894MscA119H28). Spec C05 (Tims Rückmeldung, Probelauf HIT). 09.12.2026: C05_o7 (Auszahlung) und C05_o8 (andere Bedingung) ergänzt, damit jede Bedingung aus C10 auch als Erwartung an die anderen wählbar ist (Rückmeldung Probelauf: Gehalt fehlte). Bestehende Kennungen unverändert, die neuen stehen in der Reihenfolge von C10.",
       "shortLabel": "Hauptberuflich ab",
       "order": 14
     },

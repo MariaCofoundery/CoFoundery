@@ -224,7 +224,7 @@ export function pairGapsOf(expectedItemId: string, againstItemId: string, people
 /**
  * Beta 2, C05: „Ab wann sollten die anderen hauptberuflich dabei sein?“ gegen Lage (A02) und Plan (C10, C11) JEDES anderen.
  *   - „Ab sofort“ (C05_o1) trifft auf jemanden, dessen Haupttaetigkeit nicht das Vorhaben ist.
- *   - „Ab Finanzierung, Meilenstein oder Datum“ (C05_o2-o4) trifft auf jemanden, der den Job dauerhaft behalten will (C11_o3)
+ *   - „Ab Finanzierung, Meilenstein oder Datum“ (C05_o2-o4) und seit 09.12.2026 „Ab einer bestimmten Auszahlung“ (C05_o7) oder „einer anderen Bedingung“ (C05_o8) trifft auf jemanden, der den Job dauerhaft behalten will (C11_o3)
  *     oder es aktuell nicht plant (C10_o6).
  * „Nebenher ist in Ordnung“ und „haengt von der Rolle ab“ erzeugen nie eine Luecke. Wer seine Lage nicht teilt, wird nicht
  * geraten - dann gibt es fuer dieses Paar keine Luecke.
@@ -246,7 +246,7 @@ export function mainOccupationGapsOf(people: readonly TradeoffsComparisonPerson[
       const notPlanned = condition.kind === "options" && condition.optionIds.includes("C10_o6");
       const gap =
         (expectation.optionId === "C05_o1" && notYetMain) ||
-        (["C05_o2", "C05_o3", "C05_o4"].includes(expectation.optionId) && (keepsJob || notPlanned));
+        (["C05_o2", "C05_o3", "C05_o4", "C05_o7", "C05_o8"].includes(expectation.optionId) && (keepsJob || notPlanned));
       if (!gap) continue;
       gaps.push({
         expectedBy: who(expectedBy),

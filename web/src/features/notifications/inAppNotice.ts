@@ -85,6 +85,8 @@ export const IN_APP_NOTICE_KINDS = [
   "program_step_overdue",
   // Neue Fassung der Vorhaben-Fragen (20270618120000): einmalig fuer alle mit Beta-1-Abgabe, erledigt sich mit der Abgabe der Beta 2.
   "venture_questions_extended",
+  // Neue Antworten bei C05 „Ab wann sollten die anderen hauptberuflich dabei sein?“ (20270619120000): einmalig fuer alle, die C05 schon beantwortet haben.
+  "venture_payout_option_added",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

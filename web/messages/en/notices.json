@@ -41,7 +41,8 @@
     "program_compare_ready": "A team's comparison is ready.",
     "program_setup_confirmed": "A team has confirmed an agreement in Founder Setup.",
     "program_step_overdue": "A team has passed the deadline of a required step.",
-    "venture_questions_extended": "The questions about your venture have been extended: a few new ones on your starting point, hours and expectations. You take over your previous answers with one click. Once everyone has answered and shared the new questions, you will see the venture comparison again."
+    "venture_questions_extended": "The questions about your venture have been extended: a few new ones on your starting point, hours and expectations. You take over your previous answers with one click. Once everyone has answered and shared the new questions, you will see the venture comparison again.",
+    "venture_payout_option_added": "The question “From when should the others work on the venture full time?” has two new answers: “Once a certain payout is secured” and “Once another condition is met”. If one fits better, go through the questions once more: your previous answers are pre-filled, and your last submission stays valid until you submit and share again. Otherwise there is nothing to do."
   },
   "announcements": {
     "eyebrow": "Announcement",

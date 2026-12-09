@@ -41,7 +41,8 @@
     "program_compare_ready": "Der Teamvergleich eines Teams ist bereit.",
     "program_setup_confirmed": "Ein Team hat eine Vereinbarung im Founder Setup bestätigt.",
     "program_step_overdue": "Bei einem Team ist die Frist eines Pflichtschritts vorbei.",
-    "venture_questions_extended": "Die Fragen zu eurem Vorhaben sind erweitert worden: ein paar neue zu Ausgangslage, Stunden und Erwartungen. Deine bisherigen Antworten übernimmst du mit einem Klick. Sobald alle die neuen Fragen beantwortet und geteilt haben, seht ihr den Vorhaben-Vergleich wieder."
+    "venture_questions_extended": "Die Fragen zu eurem Vorhaben sind erweitert worden: ein paar neue zu Ausgangslage, Stunden und Erwartungen. Deine bisherigen Antworten übernimmst du mit einem Klick. Sobald alle die neuen Fragen beantwortet und geteilt haben, seht ihr den Vorhaben-Vergleich wieder.",
+    "venture_payout_option_added": "Bei der Frage „Ab wann sollten die anderen hauptberuflich dabei sein?“ gibt es zwei neue Antworten: „Sobald eine bestimmte Auszahlung gesichert ist“ und „Sobald eine andere Bedingung erfüllt ist“. Passt eine davon besser zu dir, geh die Fragen noch einmal durch: Deine bisherigen Antworten sind vorbelegt, und deine letzte Abgabe bleibt gültig, bis du neu abgibst und teilst. Sonst musst du nichts tun."
   },
   "announcements": {
     "eyebrow": "Mitteilung",

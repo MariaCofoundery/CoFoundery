@@ -24,7 +24,7 @@ test("Hinweis im Nachrichtenfeld: einmal je Person und Vorhaben, nur mit Beta-1-
   assert.match(sql, /on conflict on constraint in_app_notices_unique do nothing/);
   assert.match(sql, /'\/founder-alignment\/vorhaben\/beta\?venture=' \|\| a\.venture_id::text/);
   const actions = code("src/features/modules/ventureBeta/actions.ts");
-  assert.match(actions, /\.eq\("kind", "venture_questions_extended"\)\s*\.eq\("subject_id", ventureId\)/);
+  assert.match(actions, /\.in\("kind", \["venture_questions_extended", "venture_payout_option_added"\]\)\s*\.eq\("subject_id", ventureId\)/);
   for (const locale of ["de", "en"]) assert.ok(JSON.parse(read(`messages/${locale}/notices.json`)).kinds.venture_questions_extended, locale);
 });
 
@@ -65,4 +65,33 @@ test("Nebeneinander: Vorhaben-Zeilen je Person, „–“ wo eine Anschlussfrage
   const view = code("src/features/teams/TeamSideBySide.tsx");
   assert.ok(view.indexOf('group(r("Stärken und Antrieb"') < view.indexOf('group(r("Vorhaben"'), "Vorhaben steht zuletzt");
   assert.doesNotMatch(view, /\d\s?%|score|kompatibel|Gesamtwert/i);
+});
+
+test("C05 (09.12.2026): die Auszahlung als Erwartung an die anderen - gleiche Bedingungen wie bei C10, Hinweis an alle, die C05 schon beantwortet haben", () => {
+  const registry = JSON.parse(read("docs/venture-alignment-v2-beta2-registry.json")) as { items: { itemId: string; options?: { optionId: string; label: string; requiresText: boolean }[] }[] };
+  const c05 = registry.items.find((item) => item.itemId === "C05")!.options!;
+  // Bestehende Kennungen unveraendert (abgegebene Antworten bleiben gueltig), die neuen stehen in der Reihenfolge von C10.
+  assert.deepEqual(c05.map((option) => option.optionId), ["C05_o1", "C05_o7", "C05_o2", "C05_o3", "C05_o4", "C05_o8", "C05_o5", "C05_o6"]);
+  assert.equal(c05.find((option) => option.optionId === "C05_o2")!.label, "Sobald Finanzierung oder Förderung da ist");
+  assert.equal(c05.find((option) => option.optionId === "C05_o7")!.requiresText, false);
+  assert.equal(c05.find((option) => option.optionId === "C05_o8")!.requiresText, true);
+  // Jede Bedingung aus C10 hat bei C05 ihr Gegenstueck: Auszahlung, Finanzierung, Meilenstein, Datum, andere Bedingung.
+  const c10 = registry.items.find((item) => item.itemId === "C10")!.options!;
+  assert.equal(c10.filter((option) => option.optionId !== "C10_o6").length, 5);
+  assert.deepEqual(["C05_o7", "C05_o2", "C05_o3", "C05_o4", "C05_o8"].map((id) => c05.some((option) => option.optionId === id)), [true, true, true, true, true]);
+  // Englische Texte fuer die beiden neuen Antworten.
+  const en = JSON.parse(read("src/features/instruments/align/display.beta.en.json")) as Record<string, string>;
+  assert.ok(en["Sobald eine bestimmte Auszahlung gesichert ist"] && en["Sobald eine andere Bedingung erfüllt ist"]);
+  // Vergleich: die neuen Erwartungen zaehlen wie „Sobald Finanzierung da ist“.
+  assert.match(code("src/features/modules/ventureBeta/compare.ts"), /\["C05_o2", "C05_o3", "C05_o4", "C05_o7", "C05_o8"\]\.includes\(expectation\.optionId\)/);
+  // Hinweis: einmal je Person und Vorhaben, nur fuer aktuelle Mitglieder mit einer C05-Antwort der Beta 2; erledigt sich mit der Abgabe.
+  assert.ok((IN_APP_NOTICE_KINDS as readonly string[]).includes("venture_payout_option_added"));
+  const sql = read("../supabase/migrations/20270619120000_venture_c05_notice.sql");
+  assert.match(sql, /'venture_questions_extended', 'venture_payout_option_added'\n\]::text\[\]\)\);/, "die Liste der Arten behaelt die bisherigen");
+  assert.match(sql, /join public\.alignment_answers c on c\.assessment_id = a\.id and c\.block_id = 'C05'/);
+  assert.match(sql, /where a\.instrument_id = 'venture-alignment-v2-beta2'/);
+  assert.match(sql, /join public\.founder_team_members m on m\.team_id = a\.venture_id and m\.user_id = a\.user_id/);
+  assert.match(sql, /on conflict on constraint in_app_notices_unique do nothing/);
+  assert.match(code("src/features/modules/ventureBeta/actions.ts"), /\.in\("kind", \["venture_questions_extended", "venture_payout_option_added"\]\)/);
+  for (const locale of ["de", "en"]) assert.ok(JSON.parse(read(`messages/${locale}/notices.json`)).kinds.venture_payout_option_added, locale);
 });
