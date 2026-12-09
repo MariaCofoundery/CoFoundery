@@ -43,7 +43,7 @@ test("Werte, Staerken, Faehigkeiten, Setup: Schritte ohne Wertung - kein Prozent
   assert.match(values.lead ?? "", /kein Gegensatz/);
   assert.equal(values.setupTopic, null);
   const strengths = strengthsStep([{ name: "Anna", strengths: ["Zuhören"], drive: "Wirkung" }, { name: "Ben", strengths: [], drive: null }], "de");
-  assert.deepEqual(strengths.rows, [{ label: "Anna", text: "Zuhören — Antrieb: Wirkung" }]);
+  assert.deepEqual(strengths.rows, [{ label: "Anna", text: "Zuhören · Antrieb: Wirkung" }], "als Chips: eine Stärke und der Antrieb");
   const capability = capabilityStep([{ name: "Vertrieb", several: false }, { name: "Technik", several: true }], "de");
   assert.deepEqual(capability.rows.map((row) => row.text), ["noch niemand im Team", "mehrere wollen es übernehmen"]);
   assert.equal(capability.tone, "talk");
@@ -76,4 +76,21 @@ test("Einbau: Reiter Durchgang nur mit Teamvergleich oder Vorhaben-Vergleich, Au
     const advisor = JSON.parse(read(`messages/${locale}/advisor.json`)).programTeams;
     assert.ok(advisor.tabs.durchgang && advisor.tabs.team_compare, locale);
   }
+});
+
+test("Grafiken im Durchgang (09.12.2026): Linien je Person bei der Arbeitsweise, Stundenbild vorn im Vorhaben, Chips bei Werten, Staerken, Faehigkeiten", async () => {
+  const { hoursStep, orderSteps: order, ventureSteps: venture, workstyleSteps: work, valuesStep: values, capabilityStep: capability } = await import("@/features/advisor/durchgangModel");
+  const steps = work([{ key: "ORG", name: "Organisieren", finding: { kind: "similar", summary: "", question: null, hint: null, proposal: null }, words: [] }], "de");
+  assert.deepEqual(steps[0]!.visual, { kind: "workstyle", area: "ORG" });
+  assert.deepEqual(hoursStep("de").visual, { kind: "hours" });
+  assert.equal(hoursStep("de").setupTopic, "time_commitment");
+  assert.equal(values({ people: [], shared: [], questions: [] }, "de").visual?.kind, "chips");
+  assert.equal(capability([], "de").visual?.kind, "chips");
+  const ordered = order([...venture([{ key: "money", title: "Geld", items: [{ itemId: "M01", kind: "talk", prompt: "?", answers: [] }] }], "de"), hoursStep("de")]);
+  assert.deepEqual(ordered.map((step) => step.key), ["venture-hours", "venture-money"], "das Stundenbild steht vorn im Vorhaben");
+  const page = read("src/app/(product)/advisor/teams/[programId]/durchgang/page.tsx");
+  assert.match(page, /<WorkstyleScale/);
+  assert.match(page, /<HoursGrid grid=\{hoursGrid\} locale=\{appLocale\} staff \/>/);
+  assert.match(page, /if \(hoursGrid\) steps\.push\(hoursStep\(appLocale\)\);/);
+  assert.match(page, /current\.rows\.length > 0 && current\.visual\?\.kind !== "workstyle"/);
 });

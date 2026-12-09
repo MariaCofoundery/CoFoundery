@@ -1,9 +1,14 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import type { CSSProperties } from "react";
 import { DurchgangTools } from "@/features/advisor/DurchgangTools";
+import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
+import { HoursGrid } from "@/features/reporting/langbericht/HoursGrid";
+import "@/features/profile/profile-cards.css";
+import "@/features/reporting/langbericht/langbericht.css";
 import {
-  capabilityStep, groupTitle, neighbours, orderSteps, setupStep, strengthsStep, toneWord, valuesStep, ventureSteps, workstyleSteps, GROUP_ORDER,
+  capabilityStep, groupTitle, hoursStep, neighbours, orderSteps, setupStep, strengthsStep, toneWord, valuesStep, ventureSteps, workstyleSteps, GROUP_ORDER,
   type DurchgangStep, type StepGroup,
 } from "@/features/advisor/durchgangModel";
 import { getLiveTools } from "@/features/advisor/LiveSession";
@@ -18,7 +23,7 @@ import { tableWord } from "@/features/reporting/workstyle/areaWords";
 import { openResponsibilityList } from "@/features/reporting/workstyle/ComponentMatrix";
 import { getProductTeam } from "@/features/reporting/workstyle/data";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
-import { distinctNames, firstNames, validProductTeam } from "@/features/reporting/workstyle/model";
+import { distinctNames, firstNames, validProductTeam, type AreaKey } from "@/features/reporting/workstyle/model";
 import { overviewMark, teamAreaFinding } from "@/features/reporting/workstyle/narrative";
 import { WaitingNotice } from "@/features/ui/WaitingNotice";
 import { buildTeamValuesReport, type ValueKey } from "@/features/values/valuesModel";
@@ -29,6 +34,8 @@ import capabilityDe from "../../../../../../../messages/de/capability.json";
 import capabilityEn from "../../../../../../../messages/en/capability.json";
 
 export const dynamic = "force-dynamic";
+/** Eine feste Farbe je Person, wie in den Berichten (rp-c0 bis rp-c3). */
+const PERSON_COLORS = ["#7c3aed", "#0891b2", "#1d4ed8", "#be185d"] as const;
 export const metadata = { robots: { index: false, follow: false } };
 
 /**
@@ -79,8 +86,10 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
   const chapters = programLongReportChapters(meta.views);
 
   const steps: DurchgangStep[] = [];
+  // Fuer die Linien je Person (Grafik der Arbeitsweise-Schritte): dieselben Namen wie im Bericht.
+  const scalePeople = team ? distinctNames(firstNames(team.people)) : [];
   if (team) {
-    const people = distinctNames(firstNames(team.people)).map((person) => ({ person_id: person.person_id, name: person.name, profile: person.workstyle }));
+    const people = scalePeople.map((person) => ({ person_id: person.person_id, name: person.name, profile: person.workstyle }));
     steps.push(...workstyleSteps(
       workstyleAreas(appLocale).map((area) => {
         const finding = teamAreaFinding(people, area.key, appLocale, "staff");
@@ -119,6 +128,8 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
       appLocale,
     ));
   }
+  const hoursGrid = data.venture.status === "ready" ? data.venture.hoursGrid : null;
+  if (hoursGrid) steps.push(hoursStep(appLocale));
   if (data.venture.status === "ready") steps.push(...ventureSteps(data.venture.blocks, appLocale));
   if (data.chapters.setup) steps.push(setupStep(`/advisor/teams/${encodeURIComponent(programId)}/setup`, appLocale));
 
@@ -127,6 +138,7 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
   const { index, current, previous, next } = neighbours(ordered, query.schritt);
   if (!current) return waiting;
   const { copy, hintItems } = await getLiveTools(meta.views);
+  const workArea = current.visual?.kind === "workstyle" ? (current.visual.area as AreaKey) : null;
 
   const href = (step: DurchgangStep) => `${base}?schritt=${encodeURIComponent(step.key)}`;
   const groups = GROUP_ORDER.flatMap((group): [StepGroup, DurchgangStep[]][] => {
@@ -178,13 +190,45 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
               {current.tone ? <p className="mt-2"><span className="inline-flex rounded-full bg-violet-50 px-3 py-1 text-sm font-semibold text-violet-900">{toneWord(current.tone, appLocale)}</span></p> : null}
               {current.lead ? <p className="mt-4 max-w-3xl text-[16px] leading-7 text-slate-800">{current.lead}</p> : null}
 
-              {current.rows.length > 0 ? (
+              {/* Die Grafik des Schritts (09.12.2026): dieselben Bilder wie im ausfuehrlichen Bericht. */}
+              {workArea && scalePeople.length > 0 ? (
+                <div className="pc-root mt-5 grid gap-1 rounded-2xl border border-slate-200 bg-white px-4 py-3" role="group" aria-label={r("Die Linien aller Personen", "Everyone's lines")} data-durchgang-scale>
+                  {scalePeople.map((person, personIndex) => (
+                    <div key={person.person_id} className="grid gap-0.5 border-b border-slate-100 py-1.5 last:border-b-0" style={{ "--c": PERSON_COLORS[personIndex % PERSON_COLORS.length] } as CSSProperties}>
+                      <b className="text-[14px]" style={{ color: "var(--c)" }}>{person.name}</b>
+                      <WorkstyleScale
+                        profile={person.workstyle}
+                        areaKey={workArea}
+                        locale={appLocale}
+                        showName={false}
+                        showPoles={personIndex === scalePeople.length - 1}
+                        labels={{ depends: r("↔ kommt auf die Situation an", "↔ depends on the situation"), middle: r("in der Mitte", "in the middle"), notEnough: r("noch zu wenige Antworten", "not enough answers yet") }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              {current.visual?.kind === "hours" && hoursGrid ? (
+                <div className="lb mt-5" style={{ gap: 0, "--c": "#e11d48", "--t": "#fde6ec" } as CSSProperties} data-durchgang-hours>
+                  <HoursGrid grid={hoursGrid} locale={appLocale} staff />
+                </div>
+              ) : null}
+
+              {current.rows.length > 0 && current.visual?.kind !== "workstyle" ? (
                 <dl className="mt-5 grid gap-2">
                   {current.rows.map((row, rowIndex) =>
                     row.text ? (
                       <div key={`${row.label}-${rowIndex}`} className="grid gap-1 rounded-xl bg-[#f7f6fb] px-4 py-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
                         <dt className="text-[13.5px] font-semibold text-slate-600">{row.label}</dt>
-                        <dd className="text-[15px] leading-6 text-slate-900">{row.text}</dd>
+                        <dd className="text-[15px] leading-6 text-slate-900">
+                          {current.visual?.kind === "chips" ? (
+                            <span className="flex flex-wrap gap-1.5">
+                              {row.text.split(" · ").map((chip) => (
+                                <span key={chip} className="inline-flex rounded-full bg-white px-3 py-1 text-[14px] font-medium text-slate-800 ring-1 ring-slate-200">{chip}</span>
+                              ))}
+                            </span>
+                          ) : row.text}
+                        </dd>
                       </div>
                     ) : (
                       <p key={`${row.label}-${rowIndex}`} className="mt-3 text-[15px] font-semibold leading-6 text-[#0b1f3a] first:mt-0">{row.label}</p>

@@ -28,6 +28,11 @@ export type DurchgangStep = {
   /** Ein Vorschlag, zu welchem Setup-Thema der Hinweis passt. */
   setupTopic: string | null;
   link: { href: string; label: string } | null;
+  /**
+   * Die Grafik des Schritts (09.12.2026, Rueckmeldung: „nur Text“): dieselben Bilder wie im ausfuehrlichen Bericht - die Linien je Person
+   * (Arbeitsweise), das Stundenbild (Vorhaben), Chips je Person (Werte, Staerken, Faehigkeiten). Die Seite zeichnet sie; hier steht nur, welche.
+   */
+  visual?: { kind: "workstyle"; area: string } | { kind: "hours" } | { kind: "chips" } | null;
 };
 
 export const GROUP_ORDER: readonly StepGroup[] = ["work", "capability", "strengths", "values", "venture", "setup"];
@@ -77,6 +82,7 @@ export function workstyleSteps(areas: readonly WorkstyleInput[], locale: AppLoca
     note: [area.finding.hint, area.finding.proposal].filter((text): text is string => Boolean(text)).join(" ") || null,
     setupTopic: SETUP_FOR_AREA[area.key] ?? null,
     link: null,
+    visual: { kind: "workstyle" as const, area: area.key },
   })).map((step) => ({ ...step, title: step.title || groupTitle("work", locale) }));
 }
 
@@ -95,6 +101,7 @@ export function capabilityStep(open: readonly { name: string; several: boolean }
     note: null,
     setupTopic: "roles_responsibilities",
     link: null,
+    visual: { kind: "chips" },
   };
 }
 
@@ -106,11 +113,12 @@ export function strengthsStep(people: readonly { name: string; strengths: string
     title: groupTitle("strengths", locale),
     tone: null,
     lead: r("Was die Einzelnen als ihre Stärken und ihren Antrieb festgehalten haben, nebeneinander.", "What each person noted as their strengths and drive, side by side."),
-    rows: people.map((person) => ({ label: person.name, text: [person.strengths.join(" · "), person.drive ? r(`Antrieb: ${person.drive}`, `Drive: ${person.drive}`) : null].filter(Boolean).join(" — ") })).filter((row) => row.text),
+    rows: people.map((person) => ({ label: person.name, text: [...person.strengths, ...(person.drive ? [r(`Antrieb: ${person.drive}`, `Drive: ${person.drive}`)] : [])].join(" · ") })).filter((row) => row.text),
     questions: [r("Wo ergänzt ihr euch, und wo wollt ihr dasselbe?", "Where do you complement each other, and where do you want the same?")],
     note: null,
     setupTopic: "roles_responsibilities",
     link: null,
+    visual: { kind: "chips" },
   };
 }
 
@@ -127,6 +135,7 @@ export function valuesStep(report: { people: { name: string; values: { name: str
     note: null,
     setupTopic: null,
     link: null,
+    visual: { kind: "chips" },
   };
 }
 
@@ -157,6 +166,24 @@ export function ventureSteps(blocks: readonly VentureInput[], locale: AppLocale)
   });
 }
 
+/** Das Stundenbild als eigener Schritt am Anfang des Vorhabens - nur, wenn es Stufen gibt (die Seite prueft das). */
+export function hoursStep(locale: AppLocale): DurchgangStep {
+  const r = (de: string, en: string) => reportText(locale, de, en);
+  return {
+    key: "venture-hours",
+    group: "venture",
+    title: r("Zeit: einbringen und erwarten", "Time: putting in and expecting"),
+    tone: null,
+    lead: r("Je Person: wie viele Stunden pro Woche sie in den nächsten zwölf Wochen einbringen kann, und wie viele sie von jeder anderen Person erwartet.", "Per person: how many hours a week they can put in over the next twelve weeks, and how many they expect from each other person."),
+    rows: [],
+    questions: [r("Was heißt das für die nächsten zwölf Wochen – und was, wenn jemand weniger Zeit hat als erwartet?", "What does this mean for the next twelve weeks – and what if someone has less time than expected?")],
+    note: null,
+    setupTopic: "time_commitment",
+    link: null,
+    visual: { kind: "hours" },
+  };
+}
+
 export function setupStep(href: string, locale: AppLocale): DurchgangStep {
   const r = (de: string, en: string) => reportText(locale, de, en);
   return {
@@ -174,7 +201,9 @@ export function setupStep(href: string, locale: AppLocale): DurchgangStep {
 }
 
 export function orderSteps(steps: readonly DurchgangStep[]): DurchgangStep[] {
-  return [...steps].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
+  // Stabile Sortierung nach Gruppe; im Vorhaben steht das Stundenbild vorn.
+  const rank = (step: DurchgangStep) => GROUP_ORDER.indexOf(step.group) * 2 + (step.key === "venture-hours" ? 0 : 1);
+  return [...steps].sort((a, b) => rank(a) - rank(b));
 }
 
 export function neighbours(steps: readonly DurchgangStep[], key: string | undefined): { index: number; current: DurchgangStep | null; previous: DurchgangStep | null; next: DurchgangStep | null } {
