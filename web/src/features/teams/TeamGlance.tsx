@@ -46,6 +46,8 @@ function More({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export type TeamGlanceSetup = { started: boolean; summary: string | null; documentHref: string | null };
+/** Wohin die Fuesse der Karten fuehren, wenn die Begleitung liest (`staff`): ein Weg je Karte oder keiner (`null`/fehlt). */
+export type TeamGlanceStaffLinks = Partial<Record<"workstyle" | "roles" | "venture" | "values" | "strengths" | "setup", string | null>>;
 
 export function TeamGlance({
   data,
@@ -54,6 +56,8 @@ export function TeamGlance({
   setup,
   teamName,
   nextHref,
+  staff = false,
+  staffLinks,
 }: {
   data: TeamGlanceData;
   locale: AppLocale;
@@ -62,11 +66,26 @@ export function TeamGlance({
   teamName: string;
   /** Wohin der Hinweis "noch nicht geteilt" führt (eigene Teamfreigabe). */
   nextHref: string;
+  /**
+   * Die Begleitung liest dieselbe Uebersicht (09.12.2026): dritte Person in den Ueberschriften, nie ein Weg auf eine Teamseite (nur `staffLinks`),
+   * keine Aufforderung an „mich“, Karten ohne Freigabe des Programms (`data.visible`) entfallen.
+   */
+  staff?: boolean;
+  staffLinks?: TeamGlanceStaffLinks;
 }) {
   const r = (de: string, en: string) => reportText(locale, de, en);
   const base = `/teams/${encodeURIComponent(teamId)}`;
   const you = r("Du", "You");
   const nameOf = (person: { name: string; isViewer: boolean }) => (person.isViewer ? you : person.name);
+  const shows = (key: "capability" | "venture" | "values" | "strengths" | "setup") => data.visible?.[key] !== false;
+  // Fuer das Team der Weg auf die Teamseite, fuer die Begleitung nur der, der ausdruecklich angegeben ist.
+  const to = (founder: string, key: keyof TeamGlanceStaffLinks) => (staff ? (staffLinks?.[key] ?? null) : founder);
+  const ventureHref = to(
+    data.venture.state === "waiting" && (data.venture.own !== "completed" || !data.venture.ownShared)
+      ? `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(teamId)}${data.venture.own === "completed" ? "#teilen" : ""}`
+      : `${base}/vorhaben-beta`,
+    "venture",
+  );
   const KIND = {
     similar: r("ähnlich", "similar"),
     nuance: r("etwas verschieden", "a bit different"),
@@ -89,7 +108,7 @@ export function TeamGlance({
           <div className="pc-in">
             <div className="pc-head">
               <span className="pc-ico">{ICONS.together}</span>
-              <h3 id="blick-zusammenspiel-titel">{r("Euer Zusammenspiel", "How you work together")}</h3>
+              <h3 id="blick-zusammenspiel-titel">{staff ? r("Das Zusammenspiel", "How the team works together") : r("Euer Zusammenspiel", "How you work together")}</h3>
             </div>
             {data.workstyle.state === "ready" ? (
               <ul className="pc-chips">
@@ -126,13 +145,16 @@ export function TeamGlance({
           ) : null}
           <div className="pc-foot">
             <span className="pc-muted">{r("Nur, was alle geteilt haben.", "Only what everyone has shared.")}</span>
-            <Link href={data.workstyle.state === "waiting" && !data.workstyle.viewerShared ? nextHref : `${base}/workstyle`}>
-              {data.workstyle.state === "ready" ? r("Bericht lesen →", "Read the report →") : data.workstyle.state === "waiting" && !data.workstyle.viewerShared ? r("Meine Arbeitsweise teilen →", "Share my work style →") : r("Zum Bericht →", "To the report →")}
-            </Link>
+            {to(data.workstyle.state === "waiting" && !data.workstyle.viewerShared ? nextHref : `${base}/workstyle`, "workstyle") ? (
+              <Link href={to(data.workstyle.state === "waiting" && !data.workstyle.viewerShared ? nextHref : `${base}/workstyle`, "workstyle")!}>
+                {data.workstyle.state === "ready" ? r("Bericht lesen →", "Read the report →") : data.workstyle.state === "waiting" && !data.workstyle.viewerShared && !staff ? r("Meine Arbeitsweise teilen →", "Share my work style →") : r("Zum Bericht →", "To the report →")}
+              </Link>
+            ) : <span />}
           </div>
         </article>
 
         {/* FAEHIGKEITEN & VERANTWORTUNG */}
+        {shows("capability") ? (
         <article className="pc-card pc-e pc-s5" id="blick-faehigkeiten" aria-labelledby="blick-faehigkeiten-titel">
           <div className="pc-in">
             <div className="pc-head">
@@ -169,21 +191,23 @@ export function TeamGlance({
           </div>
           <div className="pc-foot">
             <span />
-            <Link href={`${base}/roles`}>{r("Ansehen →", "View →")}</Link>
+            {to(`${base}/roles`, "roles") ? <Link href={to(`${base}/roles`, "roles")!}>{r("Ansehen →", "View →")}</Link> : <span />}
           </div>
         </article>
+        ) : null}
 
         {/* VORHABEN */}
+        {shows("venture") ? (
         <article className="pc-card pc-r pc-s7" id="blick-vorhaben" aria-labelledby="blick-vorhaben-titel">
           <div className="pc-in">
             <div className="pc-head">
               <span className="pc-ico">{ICONS.venture}</span>
-              <h3 id="blick-vorhaben-titel">{r("Unser Vorhaben", "Our venture")}</h3>
+              <h3 id="blick-vorhaben-titel">{staff ? r("Das Vorhaben", "The venture") : r("Unser Vorhaben", "Our venture")}</h3>
             </div>
             {data.venture.state === "ready" ? (
               data.venture.blocks.length > 0 ? (
                 <>
-                  <p className="pc-muted">{r("Hier lohnt ein Gespräch, bevor ihr etwas festlegt:", "Worth a conversation before you decide anything:")}</p>
+                  <p className="pc-muted">{staff ? r("Hier lohnt ein Gespräch, bevor das Team etwas festlegt:", "Worth a conversation before the team decides anything:") : r("Hier lohnt ein Gespräch, bevor ihr etwas festlegt:", "Worth a conversation before you decide anything:")}</p>
                   <ul className="pc-chips">
                     {data.venture.blocks.map((block) => (
                       <li key={block} className="pc-chip">{block}</li>
@@ -201,9 +225,9 @@ export function TeamGlance({
                     : r("Der Vergleich erscheint, sobald alle ihre Angaben zum Vorhaben abgegeben und mit dem Team geteilt haben.", "The comparison appears once everyone has submitted their venture answers and shared them with the team.")}
                 </p>
                 <ul className="pc-chips">
-                  <li className="pc-chip pc-line">
+                  {!staff ? (<li className="pc-chip pc-line">
                     {you} · <b>{data.venture.own === "completed" ? (data.venture.ownShared ? r("abgegeben und geteilt", "submitted and shared") : r("abgegeben, noch nicht geteilt", "submitted, not shared yet")) : data.venture.own === "in_progress" ? r("in Arbeit", "in progress") : data.venture.extended ? r("neue Fragen offen", "new questions open") : r("noch nicht begonnen", "not started yet")}</b>
-                  </li>
+                  </li>) : null}
                 </ul>
               </>
             ) : (
@@ -211,20 +235,24 @@ export function TeamGlance({
             )}
           </div>
           <div className="pc-foot">
-            <span className="pc-muted">{r("Eure Wünsche und Erwartungen, keine Vereinbarung.", "Your wishes and expectations, not an agreement.")}</span>
+            <span className="pc-muted">{staff ? r("Wünsche und Erwartungen, keine Vereinbarung.", "Wishes and expectations, not an agreement.") : r("Eure Wünsche und Erwartungen, keine Vereinbarung.", "Your wishes and expectations, not an agreement.")}</span>
             {/* Durchsicht 30.11.2026: Seit die Extra-Karte entfallen ist, ist das hier der Einstieg - direkt in die Fragen bzw. zur Freigabe, ohne Umweg. */}
-            <Link href={data.venture.state === "waiting" && (data.venture.own !== "completed" || !data.venture.ownShared) ? `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(teamId)}${data.venture.own === "completed" ? "#teilen" : ""}` : `${base}/vorhaben-beta`}>
-              {data.venture.state === "waiting" && data.venture.extended ? r("Neue Fragen beantworten →", "Answer the new questions →") : data.venture.state === "waiting" && data.venture.own !== "completed" ? r("Meine Angaben machen →", "Enter my answers →") : data.venture.state === "waiting" && !data.venture.ownShared ? r("Für den Vergleich freigeben →", "Share for the comparison →") : r("Zum Vergleich →", "To the comparison →")}
-            </Link>
+            {ventureHref ? (
+              <Link href={ventureHref}>
+                {staff ? r("Zum Vergleich →", "To the comparison →") : data.venture.state === "waiting" && data.venture.extended ? r("Neue Fragen beantworten →", "Answer the new questions →") : data.venture.state === "waiting" && data.venture.own !== "completed" ? r("Meine Angaben machen →", "Enter my answers →") : data.venture.state === "waiting" && !data.venture.ownShared ? r("Für den Vergleich freigeben →", "Share for the comparison →") : r("Zum Vergleich →", "To the comparison →")}
+              </Link>
+            ) : <span />}
           </div>
         </article>
+        ) : null}
 
         {/* WERTE */}
+        {shows("values") ? (
         <article className="pc-card pc-i pc-s5" id="blick-werte" aria-labelledby="blick-werte-titel">
           <div className="pc-in">
             <div className="pc-head">
               <span className="pc-ico">{ICONS.values}</span>
-              <h3 id="blick-werte-titel">{r("Eure Werte", "Your values")}</h3>
+              <h3 id="blick-werte-titel">{staff ? r("Werte im Team", "Values in the team") : r("Eure Werte", "Your values")}</h3>
             </div>
             {"people" in data.values ? (
               <ul className="pc-lines">
@@ -241,11 +269,13 @@ export function TeamGlance({
           </div>
           <div className="pc-foot">
             <span />
-            <Link href={`${base}/werte`}>{r("Mit Fragen fürs Gespräch →", "With questions for your talk →")}</Link>
+            {to(`${base}/werte`, "values") ? <Link href={to(`${base}/werte`, "values")!}>{r("Mit Fragen fürs Gespräch →", "With questions for your talk →")}</Link> : <span />}
           </div>
         </article>
+        ) : null}
 
         {/* STAERKEN */}
+        {shows("strengths") ? (
         <article className="pc-card pc-a pc-s6" id="blick-staerken" aria-labelledby="blick-staerken-titel">
           <div className="pc-in">
             <div className="pc-head">
@@ -275,36 +305,43 @@ export function TeamGlance({
           </div>
           <div className="pc-foot">
             <span />
-            {"people" in data.strengths && !data.strengths.ownShared ? (
+            {staff ? (
+              to("", "strengths") ? <Link href={to("", "strengths")!}>{r("Alles ansehen →", "See everything →")}</Link> : <span />
+            ) : "people" in data.strengths && !data.strengths.ownShared ? (
               <Link href={`${base}/staerken#freigabe`}>{r("Meine Stärken teilen →", "Share my strengths →")}</Link>
             ) : (
               <Link href={`${base}/staerken`}>{r("Alles ansehen →", "See everything →")}</Link>
             )}
           </div>
         </article>
+        ) : null}
 
         {/* VEREINBARUNGEN */}
+        {shows("setup") ? (
         <article className="pc-card pc-s pc-s6" id="blick-vereinbarungen" aria-labelledby="blick-vereinbarungen-titel">
           <div className="pc-in">
             <div className="pc-head">
               <span className="pc-ico">{ICONS.setup}</span>
               <h3 id="blick-vereinbarungen-titel">{r("Founder Setup", "Founder Setup")}</h3>
             </div>
-            <p className="pc-lead">{setup.started ? setup.summary : r("Noch nicht gestartet. Hier haltet ihr fest, was ihr vereinbart.", "Not started yet. This is where you record what you agree on.")}</p>
+            <p className="pc-lead">{setup.started ? setup.summary : staff ? r("Noch nichts vereinbart. Hier hält das Team fest, was es vereinbart.", "Nothing agreed yet. This is where the team records what it agrees on.") : r("Noch nicht gestartet. Hier haltet ihr fest, was ihr vereinbart.", "Not started yet. This is where you record what you agree on.")}</p>
             <p className="pc-muted">{r("Eine Absprache gilt erst, wenn alle sie bestätigt haben.", "An agreement only counts once everyone has confirmed it.")}</p>
           </div>
           <div className="pc-foot">
             {setup.documentHref ? <Link href={setup.documentHref}>{r("Dokument ansehen", "View document")}</Link> : <span />}
-            <Link href={`${base}/setup`}>{setup.started ? r("Founder Setup öffnen →", "Open Founder Setup →") : r("Founder Setup starten →", "Start Founder Setup →")}</Link>
+            {to(`${base}/setup`, "setup") ? <Link href={to(`${base}/setup`, "setup")!}>{staff ? r("Founder Setup ansehen →", "View Founder Setup →") : setup.started ? r("Founder Setup öffnen →", "Open Founder Setup →") : r("Founder Setup starten →", "Start Founder Setup →")}</Link> : <span />}
           </div>
         </article>
+        ) : null}
       </div>
         </>}
       />
       {/* Klären und Ausführlich stehen seit 07.12.2026 in der Stufen-Leiste über den Karten; hier bleibt nur das Beispiel. */}
-      <p className="pc-muted">
-        <Link href="/align/beispiel/team">{r("Beispielbericht ansehen →", "See an example report →")}</Link>
-      </p>
+      {staff ? null : (
+        <p className="pc-muted">
+          <Link href="/align/beispiel/team">{r("Beispielbericht ansehen →", "See an example report →")}</Link>
+        </p>
+      )}
     </div>
   );
 }

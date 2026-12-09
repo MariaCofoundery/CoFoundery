@@ -34,6 +34,7 @@ export function KlaerBlatt({
   locale,
   backHref,
   capability = null,
+  staff = false,
 }: {
   /** `null`, solange noch nicht alle geteilt haben - dann steht nur der Founder-Setup-Teil. */
   team: ProductTeam | null;
@@ -47,6 +48,11 @@ export function KlaerBlatt({
   /** Fähigkeiten, die Mitglieder mit dem Team geteilt haben - auch wenn noch nicht alle geteilt haben (dieselbe Quelle wie die
    *  Team-Startseite, Durchsicht 30.11.2026). Nur genutzt, solange der gemeinsame Teambericht noch fehlt. */
   capability?: { people: CapabilityPerson[]; areas: CapabilityArea[]; contributing: number; memberCount: number } | null;
+  /**
+   * Die Begleitung liest dasselbe Blatt (09.12.2026): keine Wege in Teamseiten und kein Founder-Setup-Teil (die Begleitung sieht nur die gemeinsam
+   * bestaetigten Punkte, nie die offenen). Die Fragen bleiben in der Ihr-Form, damit man sie dem Team direkt stellen kann.
+   */
+  staff?: boolean;
 }) {
   const r = (de: string, en: string) => reportText(locale, de, en);
   const base = `/teams/${encodeURIComponent(teamId)}`;
@@ -62,7 +68,7 @@ export function KlaerBlatt({
     const members = ready.people.map((p) => ({ person_id: p.person_id, name: p.name, profile: p.workstyle }));
     for (const area of workstyleAreas(locale)) {
       const finding = teamAreaFinding(members, area.key, locale);
-      if (finding.kind === "opposite") work.push({ key: area.key, title: area.team, question: finding.question, href: workstyleSetupHref(ready.team_id, area.key) });
+      if (finding.kind === "opposite") work.push({ key: area.key, title: area.team, question: finding.question, href: staff ? null : workstyleSetupHref(ready.team_id, area.key) });
     }
   }
   // Offene Verantwortung: aus dem Teambericht, sonst aus dem, was bisher geteilt ist - dieselbe Regel und Anzahl wie auf der Startseite.
@@ -76,13 +82,13 @@ export function KlaerBlatt({
         question: row.states.includes("OPEN_INTERNAL")
           ? r(`Niemand hat bisher angegeben, dass er oder sie die Verantwortung übernehmen will. Wer kümmert sich, oder holt ihr es von außen?`, `No one has said they want responsibility yet. Who takes it on, or do you bring it in from outside?`)
           : r(`Mehrere möchten Verantwortung übernehmen. Wer trägt sie, und wer unterstützt?`, `Several would like responsibility. Who carries it, and who supports?`),
-        href: `${base}/setup/roles_responsibilities`,
+        href: staff ? null : `${base}/setup/roles_responsibilities`,
       });
     }
   }
   // Das Vorhaben kommt aus dem Teamvergleich der Beta und haengt nicht am Arbeitsweise-Bericht.
-  for (const item of ventureItems ?? []) venture.push({ key: item.key, title: item.title, question: item.question, href: `${base}/vorhaben-beta` });
-  const open = (setup?.started ? setup.items : []).filter((item) => item.displayStatus === "open" || item.displayStatus === "discussing" || item.displayStatus === "confirmation_pending");
+  for (const item of ventureItems ?? []) venture.push({ key: item.key, title: item.title, question: item.question, href: staff ? null : `${base}/vorhaben-beta` });
+  const open = (!staff && setup?.started ? setup.items : []).filter((item) => item.displayStatus === "open" || item.displayStatus === "discussing" || item.displayStatus === "confirmation_pending");
   const setupItems: Item[] = open.map((item) => ({
     key: item.key,
     title: setupCopy[item.key]?.title ?? item.key,
@@ -104,20 +110,31 @@ export function KlaerBlatt({
   return (
     <div className="lb klb" id="klaer-blatt" lang={locale}>
       <div className="lb-bar no-print">
-        <Link href={backHref} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700">
-          {r("Zurück", "Back")}
-        </Link>
+        {staff ? <span /> : (
+          <Link href={backHref} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700">
+            {r("Zurück", "Back")}
+          </Link>
+        )}
         <PrintReportButton label={r("Blatt drucken / als PDF", "Print sheet / as PDF")} eventName={null} module="base" />
       </div>
       <section className="lb-page" aria-labelledby="klb-title">
         <p className="lb-kick">{teamLabel ? `${teamLabel} · ` : ""}{r("Vor dem Gründen", "Before you found")}</p>
         <h1 id="klb-title" className="klb-h1">{r("Das solltet ihr vor dem Gründen klären", "What you should clarify before you found")}</h1>
-        <p className="lb-lead">
-          {r(
-            "Eine Liste von Gesprächsanlässen aus eurem Bericht und eurem Founder Setup. Kein Test und keine Bewertung: Es sind Stellen, an denen ein Gespräch vorher viel spart. Haltet unten fest, was ihr vereinbart, und bestätigt es danach im Founder Setup.",
-            "A list of conversation topics from your report and your Founder Setup. Not a test and not a rating: these are places where talking first saves a lot. Write down below what you agree on, then confirm it in Founder Setup.",
-          )}
-        </p>
+        {staff ? (
+          <p className="lb-lead">
+            {r(
+              "Eine Liste von Gesprächsanlässen aus dem Bericht des Teams. Kein Test und keine Bewertung: Es sind Stellen, an denen ein Gespräch vorher viel spart. Haltet unten fest, was ihr besprecht – eine Absprache gilt erst, wenn alle im Team sie im Founder Setup bestätigt haben.",
+              "A list of conversation topics from the team's report. Not a test and not a rating: these are places where talking first saves a lot. Note below what you discuss – an agreement only counts once everyone in the team has confirmed it in Founder Setup.",
+            )}
+          </p>
+        ) : (
+          <p className="lb-lead">
+            {r(
+              "Eine Liste von Gesprächsanlässen aus eurem Bericht und eurem Founder Setup. Kein Test und keine Bewertung: Es sind Stellen, an denen ein Gespräch vorher viel spart. Haltet unten fest, was ihr vereinbart, und bestätigt es danach im Founder Setup.",
+              "A list of conversation topics from your report and your Founder Setup. Not a test and not a rating: these are places where talking first saves a lot. Write down below what you agree on, then confirm it in Founder Setup.",
+            )}
+          </p>
+        )}
         {!ready ? (
           <p className="lb-muted">{r("Der Vergleich eurer Arbeitsweisen ist noch nicht verfügbar, weil noch nicht alle geteilt haben. Was schon geteilt ist, steht hier trotzdem.", "The comparison of your work styles is not available yet because not everyone has shared. What has been shared is listed here anyway.")}</p>
         ) : null}
@@ -127,7 +144,7 @@ export function KlaerBlatt({
               : r(`Im Founder Setup sind ${settled} Themen schon abgeschlossen.`, `${settled} topics in Founder Setup are already settled.`)}</p> : null}
       </section>
 
-      {groups.filter((g) => g.items.length > 0 || (g.id === "setup" && !setup?.started)).map((group) => (
+      {groups.filter((g) => !(staff && g.id === "setup")).filter((g) => g.items.length > 0 || (g.id === "setup" && !setup?.started)).map((group) => (
         <section key={group.id} className="lb-page klb-group" aria-labelledby={`klb-${group.id}`}>
           <h2 id={`klb-${group.id}`}>{group.title}</h2>
           <p className="lb-muted">{group.text}</p>
@@ -150,7 +167,7 @@ export function KlaerBlatt({
               </li>
             ))}
           </ul>
-          {group.id === "setup" && !setup?.started ? (
+          {group.id === "setup" && !setup?.started && !staff ? (
             <p className="no-print">
               <Link href={`${base}/setup`} className="klb-link">{r("Founder Setup öffnen", "Open Founder Setup")} →</Link>
             </p>

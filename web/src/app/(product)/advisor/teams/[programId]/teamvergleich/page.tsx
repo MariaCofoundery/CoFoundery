@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ProgramCompareTabs } from "@/features/advisor/ProgramCompareTabs";
+import { TeamDepthNav } from "@/features/teams/TeamDepthNav";
+import type { AppLocale } from "@/i18n/config";
 import { ProgramTeamHeader } from "@/features/advisor/ProgramTeamHeader";
 import { getProgramChecklist, getProgramMeta } from "@/features/advisor/programTeamsData";
 import { getProgramConfirmedSetup } from "@/features/advisor/teamProgramData";
@@ -51,7 +52,7 @@ export default async function ProgramTeamComparePage({ params, searchParams }: {
       <main className="ws-report mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="ws-no-print">
           <ProgramTeamHeader meta={meta} active="team_compare" names={checklist.members.map((m) => m.name)} locale={locale} />
-          <ProgramCompareTabs programId={programId} active="short" labels={{ label: t("compareTabs.label"), short: t("compareTabs.short"), long: t("compareTabs.long") }} />
+          <div className="mt-5"><TeamDepthNav teamId={meta.teamId} current="topic" locale={locale as AppLocale} hrefs={{ short: `/advisor/teams/${encodeURIComponent(programId)}/auswertung`, topic: `/advisor/teams/${encodeURIComponent(programId)}/teamvergleich`, full: `/advisor/teams/${encodeURIComponent(programId)}/teamvergleich/ausfuehrlich`, clarify: `/advisor/teams/${encodeURIComponent(programId)}/klaeren` }} /></div>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight text-[#0b1f3a]">{t("compareTitle", { team: meta.teamName ?? "—" })}</h1>

@@ -6,8 +6,8 @@ export function programTeamHref(programId: string, tab: ProgramTeamTab): string 
   switch (tab) {
     case "overview": return `/advisor/teams/${id}`;
     case "durchgang": return `/advisor/teams/${id}/durchgang`;
-    // Die Auswertung oeffnet direkt den ausfuehrlichen Bericht (09.12.2026); „Nur Arbeitsweise“ ist die kurze Seite daneben.
-    case "team_compare": return `/advisor/teams/${id}/teamvergleich/ausfuehrlich`;
+    // Die Auswertung oeffnet mit „Auf einen Blick“ (09.12.2026); die Stufen-Leiste fuehrt tiefer: Je Thema (/teamvergleich), Ausfuehrlich, Klaeren.
+    case "team_compare": return `/advisor/teams/${id}/auswertung`;
     case "venture_compare": return `/advisor/teams/${id}/vorhaben`;
     case "people": return `/advisor/teams/${id}/personen`;
     case "setup": return `/advisor/teams/${id}/setup`;

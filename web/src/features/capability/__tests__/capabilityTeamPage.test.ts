@@ -218,7 +218,7 @@ test("der Reiter steht in der Team-Navigation", () => {
   const nav = source("src/features/teams/FounderTeamNavigation.tsx");
   // Seit 04.11.2026 unter "Mehr"; auf der Teamseite seit 30.11.2026 als Karte in "Wir auf einen Blick" (nicht mehr doppelt bei den Ergaenzungen).
   assert.match(nav, /roles: `\/teams\/\$\{team\}\/roles`/);
-  assert.match(source("src/features/teams/TeamGlance.tsx"), /href=\{`\$\{base\}\/roles`\}/);
+  assert.match(source("src/features/teams/TeamGlance.tsx"), /to\(`\$\{base\}\/roles`, "roles"\)/);
 
   for (const locale of ["de", "en"]) {
     const navigation = (

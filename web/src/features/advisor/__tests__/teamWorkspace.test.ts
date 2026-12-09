@@ -10,7 +10,7 @@ import { programTeamHref } from "@/features/advisor/programTeamNav";
 const code = (path: string) => readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\{\/\*[\s\S]*?\*\/\}/g, " ").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
 test("Alle Reiter fuehren in den Arbeitsplatz, keiner mehr in die Founder-Ansicht", () => {
-  assert.equal(programTeamHref("p", "team_compare"), "/advisor/teams/p/teamvergleich/ausfuehrlich", "die Auswertung oeffnet direkt den ausfuehrlichen Bericht (09.12.2026)");
+  assert.equal(programTeamHref("p", "team_compare"), "/advisor/teams/p/auswertung", "die Auswertung oeffnet mit „Auf einen Blick“ (09.12.2026)");
   assert.equal(programTeamHref("p", "durchgang"), "/advisor/teams/p/durchgang");
   assert.equal(programTeamHref("p", "setup"), "/advisor/teams/p/setup");
   assert.equal(programTeamHref("p", "people"), "/advisor/teams/p/personen");
@@ -40,7 +40,9 @@ test("Teamvergleich im Arbeitsplatz: nur lesen, nur mit Bereich, keine Knoepfe d
   const page = code("src/app/(product)/advisor/teams/[programId]/teamvergleich/page.tsx");
   assert.match(page, /!meta\.views\.includes\("team_compare"\)\) notFound\(\)/);
   assert.match(page, /canDiscuss=\{false\}/);
-  assert.doesNotMatch(page, /saveProductSnapshot|langbericht|klaeren|FeedbackMoment/);
+  assert.doesNotMatch(page, /saveProductSnapshot|langbericht|FeedbackMoment/);
+  // Die Stufen-Leiste fuehrt nur in den Arbeitsplatz (seit 09.12.2026), nie auf eine Teamseite.
+  assert.doesNotMatch(page, /`\/teams\//);
   // Auf der Founder-Seite haelt nur das Team einen Stand fest.
   assert.match(code("src/app/(product)/teams/[teamId]/workstyle/page.tsx"), /const snapshotForm = !snapshot && membership \?/);
 });

@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ProgramCompareTabs } from "@/features/advisor/ProgramCompareTabs";
+import { TeamDepthNav } from "@/features/teams/TeamDepthNav";
 import { getProgramLongReportData } from "@/features/advisor/programLongReportData";
 import { ProgramTeamHeader } from "@/features/advisor/ProgramTeamHeader";
 import { getProgramChecklist, getProgramMeta } from "@/features/advisor/programTeamsData";
@@ -42,12 +42,11 @@ export default async function ProgramTeamLongReportPage({ params, searchParams }
   ]);
   if (!meta || !checklist || !meta.views.includes("team_compare")) notFound();
   const team = checklist.active ? await getProductTeam(client, meta.teamId) : null;
-  const tabs = { label: t("compareTabs.label"), short: t("compareTabs.short"), long: t("compareTabs.long") };
 
   const header = (
     <div className="ws-no-print no-print">
       <ProgramTeamHeader meta={meta} active="team_compare" names={checklist.members.map((m) => m.name)} locale={locale} />
-      <ProgramCompareTabs programId={programId} active="long" labels={tabs} />
+      <div className="mt-5"><TeamDepthNav teamId={meta.teamId} current="full" locale={locale as AppLocale} hrefs={{ short: `/advisor/teams/${encodeURIComponent(programId)}/auswertung`, topic: `/advisor/teams/${encodeURIComponent(programId)}/teamvergleich`, full: `/advisor/teams/${encodeURIComponent(programId)}/teamvergleich/ausfuehrlich`, clarify: `/advisor/teams/${encodeURIComponent(programId)}/klaeren` }} /></div>
     </div>
   );
 

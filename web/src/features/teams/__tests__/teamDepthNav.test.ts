@@ -10,7 +10,7 @@ const code = (path: string) => readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\
 
 test("vier Stufen mit festen Zielen, die aktuelle ist markiert", () => {
   const nav = code("src/features/teams/TeamDepthNav.tsx");
-  for (const target of ["href: base,", "`${base}/workstyle`", "`${base}/langbericht`", "`${base}/klaeren`"]) assert.ok(nav.includes(target), target);
+  for (const target of ["hrefs?.short ?? base,", "hrefs?.topic ?? `${base}/workstyle`", "hrefs?.full ?? `${base}/langbericht`", "hrefs?.clarify ?? `${base}/klaeren`"]) assert.ok(nav.includes(target), target);
   assert.match(nav, /aria-current=\{step\.key === current \? "page" : undefined\}/);
   assert.match(nav, /Du bist hier/);
   assert.match(nav, /Was ihr vor dem Gründen festlegt/);

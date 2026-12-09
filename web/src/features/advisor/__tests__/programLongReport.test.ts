@@ -58,13 +58,11 @@ test("fuer die Begleitung: keine Wege ins Team, ein Hinweis zur Ansprache, keine
   for (const chapter of ["components", "strengths", "values", "venture", "setup"]) assert.match(view, new RegExp(`sees\\("${chapter}"\\) \\? \\(`), chapter);
 });
 
-test("Reiter Kurzfassung | Ausfuehrlicher Bericht auf beiden Seiten", () => {
-  assert.match(code("src/app/(product)/advisor/teams/[programId]/teamvergleich/page.tsx"), /<ProgramCompareTabs programId=\{programId\} active="short"/);
-  assert.match(code(PAGE), /<ProgramCompareTabs programId=\{programId\} active="long"/);
-  for (const locale of ["de", "en"]) {
-    const tabs = JSON.parse(readFileSync(`messages/${locale}/advisor.json`, "utf8")).programTeams.workspace.compareTabs;
-    assert.ok(tabs.label && tabs.short && tabs.long, locale);
-  }
+test("Stufen-Leiste (Kurz, Je Thema, Ausfuehrlich, Klaeren) auf allen Auswertungsseiten der Begleitung (seit 09.12.2026 statt Kurzfassung | Ausfuehrlich)", () => {
+  assert.match(code("src/app/(product)/advisor/teams/[programId]/teamvergleich/page.tsx"), /<TeamDepthNav teamId=\{meta\.teamId\} current="topic"/);
+  assert.match(code(PAGE), /<TeamDepthNav teamId=\{meta\.teamId\} current="full"/);
+  assert.match(code("src/app/(product)/advisor/teams/[programId]/auswertung/page.tsx"), /<TeamDepthNav teamId=\{meta\.teamId\} current="short"/);
+  assert.match(code("src/app/(product)/advisor/teams/[programId]/klaeren/page.tsx"), /<TeamDepthNav teamId=\{meta\.teamId\} current="clarify"/);
 });
 
 test("Kurzfassung und ausfuehrlicher Bericht der Begleitung in der dritten Person, das Team bleibt bei der Ihr-Form", () => {

@@ -29,6 +29,8 @@ import type { AppLocale } from "@/i18n/config";
  * Raten. Keine Zahl über ein Team, keine Wertung; nur Wörter, Namen aus dem, was geteilt wurde, und wer noch fehlt.
  */
 export type TeamGlanceData = {
+  /** Nur fuer die Begleitung (09.12.2026): welche Karten das Programm sehen darf. Fehlt es, sind alle da (Team-Ansicht). */
+  visible?: { capability: boolean; venture: boolean; values: boolean; strengths: boolean; setup: boolean };
   workstyle:
     | { state: "ready"; areas: { key: string; name: string; kind: "similar" | "nuance" | "opposite" | "insufficient"; summary: string }[] }
     | { state: "waiting"; members: { name: string; shared: boolean; isViewer: boolean }[]; viewerShared: boolean }
