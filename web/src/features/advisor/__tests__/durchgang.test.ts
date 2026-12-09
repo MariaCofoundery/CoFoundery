@@ -101,11 +101,38 @@ test("Runde 2 (09.12.2026): Schritte einklappbar, Founder Setup im Schritt, Lege
   assert.match(read("src/features/advisor/DurchgangLayout.tsx"), /aria-expanded=\{!collapsed\}/);
   assert.match(page, /<ProgramSetupBoard programId=\{programId\} board=\{setupBoard\} locale=\{locale\} back=\{`\$\{base\}\?schritt=setup`\} \/>/);
   assert.match(page, /current\.group === "setup" && meta\.views\.includes\("setup"\)/);
-  assert.match(page, /showHint=\{!setupBoard\}/);
+  assert.match(page, /showHint=\{!setupBoard/);
   assert.match(page, /Ein farbiger Streifen heißt/);
   assert.match(read("src/features/teams/programSetupHintsActions.ts"), /durchgang\\\?schritt=setup/);
   const grid = read("src/features/reporting/langbericht/HoursGrid.tsx");
   assert.match(grid, /r\("bringt jetzt ein", "puts in now"\)/);
   assert.match(grid, /r\("später", "later"\)/);
   assert.match(read("src/features/modules/ventureBeta/clarifyModel.ts"), /"A02_o1"/);
+});
+
+test("Was fehlt, steht als Schritt da (09.12.2026): nicht freigegeben oder noch nicht von allen ausgefuellt; bei Inhalt, wer noch fehlt", async () => {
+  const { missingSteps, withOpenNames, valuesStep: values, orderSteps: order, setupStep: setup } = await import("@/features/advisor/durchgangModel");
+  const members = [
+    { name: "Tim", consented: true, steps: { values: true, strengths: true, venture: false } },
+    { name: "Lea", consented: true, steps: { values: false, strengths: true, venture: true } },
+    { name: "Ohne Zustimmung", consented: false, steps: { values: false } },
+  ];
+  const missing = missingSteps({ present: new Set(["work", "values"] as const), views: ["team_compare", "values", "venture_compare", "strengths"], members }, "de");
+  const byKey = new Map(missing.map((step) => [step.key, step]));
+  assert.equal(byKey.get("missing-capability")?.missing, "program", "Faehigkeiten sind nicht freigegeben");
+  assert.equal(byKey.get("missing-venture")?.missing, "team");
+  assert.deepEqual(byKey.get("missing-venture")?.rows, [{ label: "Tim", text: "noch offen" }]);
+  assert.match(byKey.get("missing-venture")!.lead!, /Tim hat das noch nicht ausgefüllt/);
+  assert.equal(byKey.get("missing-strengths")?.missing, "team");
+  assert.equal(byKey.get("missing-strengths")?.rows.length, 0, "alle haben Staerken, aber noch nicht freigegeben/geteilt");
+  assert.ok(!byKey.has("missing-work") && !byKey.has("missing-values"), "vorhandene Bereiche bekommen keinen Platzhalter");
+  // Bei Inhalt: wer noch fehlt, nie wer nicht zugestimmt hat.
+  const withNames = withOpenNames(values({ people: [], shared: [], questions: [] }, "de"), members, "de");
+  assert.equal(withNames.note, "Noch nicht dabei: Lea.");
+  // Platzhalter stehen an der Stelle ihres Bereichs, vor dem Setup.
+  assert.deepEqual(order([setup("/s", "de"), ...missing]).map((step) => step.group).at(-1), "setup");
+  const page = (await import("node:fs")).readFileSync("src/app/(product)/advisor/teams/[programId]/durchgang/page.tsx", "utf8");
+  assert.match(page, /missingSteps\(\{ present: presentGroups, views: meta\.views, members: checklist\.members \}, appLocale\)/);
+  assert.match(page, /data-step-missing=/);
+  assert.match(page, /showHint=\{!setupBoard && !current\.missing\}/);
 });

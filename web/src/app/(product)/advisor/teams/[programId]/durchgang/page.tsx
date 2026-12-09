@@ -9,7 +9,7 @@ import { HoursGrid } from "@/features/reporting/langbericht/HoursGrid";
 import "@/features/profile/profile-cards.css";
 import "@/features/reporting/langbericht/langbericht.css";
 import {
-  capabilityStep, groupTitle, hoursStep, neighbours, orderSteps, setupStep, strengthsStep, toneWord, valuesStep, ventureSteps, workstyleSteps, GROUP_ORDER,
+  capabilityStep, groupTitle, hoursStep, missingSteps, neighbours, withOpenNames, orderSteps, setupStep, strengthsStep, toneWord, valuesStep, ventureSteps, workstyleSteps, GROUP_ORDER,
   type DurchgangStep, type StepGroup,
 } from "@/features/advisor/durchgangModel";
 import { getLiveTools } from "@/features/advisor/LiveSession";
@@ -136,7 +136,10 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
   if (data.venture.status === "ready") steps.push(...ventureSteps(data.venture.blocks, appLocale));
   if (data.chapters.setup) steps.push(setupStep(`/advisor/teams/${encodeURIComponent(programId)}/setup`, appLocale));
 
-  const ordered = orderSteps(steps);
+  // Was fehlt, steht als eigener Schritt da (09.12.2026): nicht freigegeben oder noch nicht von allen ausgefuellt.
+  const presentGroups = new Set(steps.map((step) => step.group));
+  const completed = steps.map((step) => withOpenNames(step, checklist.members, appLocale));
+  const ordered = orderSteps([...completed, ...missingSteps({ present: presentGroups, views: meta.views, members: checklist.members }, appLocale)]);
   if (ordered.length === 0) return waiting;
   const { index, current, previous, next } = neighbours(ordered, query.schritt);
   if (!current) return waiting;
@@ -162,8 +165,9 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
           <ol className="mt-1.5 grid gap-1">
             {inGroup.map((step) => (
               <li key={step.key}>
-                <Link href={href(step)} aria-current={step.key === current.key ? "step" : undefined} className={`flex min-h-11 items-center rounded-xl px-3 text-[14.5px] ${step.key === current.key ? "bg-[#0b1f3a] font-semibold text-white" : "text-slate-700 hover:bg-slate-100"}`}>
-                  {step.title}
+                <Link href={href(step)} aria-current={step.key === current.key ? "step" : undefined} className={`flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 text-[14.5px] ${step.key === current.key ? "bg-[#0b1f3a] font-semibold text-white" : step.missing ? "text-slate-400 hover:bg-slate-100" : "text-slate-700 hover:bg-slate-100"}`} data-step-missing={step.missing ?? undefined}>
+                  <span className="min-w-0">{step.title}</span>
+                  {step.missing ? <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${step.key === current.key ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>{step.missing === "team" ? r("fehlt noch", "missing") : r("nicht freigegeben", "not shared")}</span> : null}
                 </Link>
               </li>
             ))}
@@ -197,7 +201,9 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
               </p>
               <h1 id="durchgang-title" className="mt-1 text-2xl font-semibold tracking-tight text-[#0b1f3a] sm:text-3xl">{current.title}</h1>
               {current.tone ? <p className="mt-2"><span className="inline-flex rounded-full bg-violet-50 px-3 py-1 text-sm font-semibold text-violet-900">{toneWord(current.tone, appLocale)}</span></p> : null}
-              {current.lead ? <p className="mt-4 max-w-3xl text-[16px] leading-7 text-slate-800">{current.lead}</p> : null}
+              {current.missing ? (
+                <p className={`mt-4 max-w-3xl rounded-2xl px-4 py-3 text-[15.5px] leading-7 ${current.missing === "team" ? "bg-amber-50 text-amber-950" : "bg-slate-100 text-slate-700"}`} data-durchgang-missing={current.missing}>{current.lead}</p>
+              ) : current.lead ? <p className="mt-4 max-w-3xl text-[16px] leading-7 text-slate-800">{current.lead}</p> : null}
 
               {/* Die Grafik des Schritts (09.12.2026): dieselben Bilder wie im ausfuehrlichen Bericht. */}
               {workArea && scalePeople.length > 0 ? (
@@ -268,7 +274,7 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
             </article>
 
             <div className="ws-no-print no-print">
-              <DurchgangTools key={current.key} programId={programId} stepTitle={current.title} defaultItem={current.setupTopic} hintItems={hintItems} copy={copy} showHint={!setupBoard} />
+              <DurchgangTools key={current.key} programId={programId} stepTitle={current.title} defaultItem={current.setupTopic} hintItems={hintItems} copy={copy} showHint={!setupBoard && !current.missing} />
             </div>
 
             <nav aria-label={r("Weiter oder zurück", "Next or back")} className="ws-no-print no-print flex flex-wrap items-center justify-between gap-3">

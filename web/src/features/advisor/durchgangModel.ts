@@ -33,6 +33,11 @@ export type DurchgangStep = {
    * (Arbeitsweise), das Stundenbild (Vorhaben), Chips je Person (Werte, Staerken, Faehigkeiten). Die Seite zeichnet sie; hier steht nur, welche.
    */
   visual?: { kind: "workstyle"; area: string } | { kind: "hours" } | { kind: "chips" } | null;
+  /**
+   * Ein Bereich ohne Inhalt (09.12.2026, Rueckmeldung: „erkennen, da fehlt noch was“): `program` - das Programm darf ihn nicht sehen;
+   * `team` - noch nicht alle haben ihn ausgefuellt oder freigegeben. Sobald alles da ist, steht hier der echte Schritt.
+   */
+  missing?: "program" | "team";
 };
 
 export const GROUP_ORDER: readonly StepGroup[] = ["work", "capability", "strengths", "values", "venture", "setup"];
@@ -198,6 +203,64 @@ export function setupStep(href: string, locale: AppLocale): DurchgangStep {
     setupTopic: null,
     link: { href, label: r("Founder Setup ansehen", "View Founder Setup") },
   };
+}
+
+/** Was das Programm je Bereich sehen muss, damit es einen Schritt gibt. */
+const VIEW_OF: Record<Exclude<StepGroup, "setup">, readonly string[]> = {
+  work: ["team_compare"],
+  capability: ["capability"],
+  strengths: ["strengths", "direction"],
+  values: ["values"],
+  venture: ["venture_compare"],
+};
+/** Welche Schritte der Checkliste je Bereich zeigen, wer noch fehlt. */
+const CHECK_OF: Record<Exclude<StepGroup, "setup">, readonly string[]> = {
+  work: ["work"],
+  capability: ["capability"],
+  strengths: ["strengths", "direction"],
+  values: ["values"],
+  venture: ["venture"],
+};
+
+/** Wer hat einen der Schritte noch offen? Namen aus der Checkliste des Programms (nur wer zugestimmt hat). */
+export function openNames(members: readonly { name: string; consented: boolean; steps: Record<string, boolean> }[], checks: readonly string[]): string[] {
+  return members.filter((m) => m.consented && checks.some((key) => m.steps[key] === false)).map((m) => m.name).filter(Boolean);
+}
+
+/**
+ * Platzhalter fuer Bereiche, zu denen es noch keinen Schritt gibt - damit man im Gespraech sieht, was fehlt, statt dass es still wegfaellt.
+ * `present`: Bereiche, die schon einen Schritt haben. Keine Zahl, keine Wertung; nur Namen derer, die noch etwas offen haben.
+ */
+export function missingSteps(input: { present: ReadonlySet<StepGroup>; views: readonly string[]; members: readonly { name: string; consented: boolean; steps: Record<string, boolean> }[] }, locale: AppLocale): DurchgangStep[] {
+  const r = (de: string, en: string) => reportText(locale, de, en);
+  const list = (names: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(names);
+  return (Object.keys(VIEW_OF) as Exclude<StepGroup, "setup">[]).flatMap((group): DurchgangStep[] => {
+    if (input.present.has(group)) return [];
+    const seen = VIEW_OF[group].some((view) => input.views.includes(view));
+    const names = seen ? openNames(input.members, CHECK_OF[group]) : [];
+    const base = { key: `missing-${group}`, group, title: groupTitle(group, locale), tone: null, questions: [] as string[], note: null, setupTopic: null, link: null, visual: null };
+    if (!seen) {
+      return [{ ...base, missing: "program", rows: [], lead: r("Diesen Bereich sieht das Programm nicht: Er gehört nicht zu dem, was das Team dem Programm freigegeben hat.", "The programme does not see this area: it is not part of what the team shared with the programme.") }];
+    }
+    return [{
+      ...base,
+      missing: "team",
+      rows: names.map((name) => ({ label: name, text: r("noch offen", "still open") })),
+      lead: names.length > 0
+        ? r(`Hier fehlt noch etwas: ${list(names)} ${names.length === 1 ? "hat" : "haben"} das noch nicht ausgefüllt. Sobald alle ausgefüllt und freigegeben haben, steht es hier.`, `Something is still missing: ${list(names)} ${names.length === 1 ? "has" : "have"} not filled this in yet. Once everyone has filled it in and shared it, it appears here.`)
+        : r("Hier fehlt noch etwas: Sobald alle im Team das ausgefüllt und freigegeben haben, steht es hier.", "Something is still missing: once everyone in the team has filled this in and shared it, it appears here."),
+    }];
+  });
+}
+
+/** Bei einem Schritt mit Inhalt: wer noch fehlt (z. B. Werte von zwei der drei Personen) - als Satz in `note`. */
+export function withOpenNames(step: DurchgangStep, members: readonly { name: string; consented: boolean; steps: Record<string, boolean> }[], locale: AppLocale): DurchgangStep {
+  if (step.group === "setup" || step.group === "work" || step.group === "venture") return step;
+  const names = openNames(members, CHECK_OF[step.group]);
+  if (names.length === 0) return step;
+  const list = new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(names);
+  const line = reportText(locale, `Noch nicht dabei: ${list}.`, `Not included yet: ${list}.`);
+  return { ...step, note: step.note ? `${step.note} ${line}` : line };
 }
 
 export function orderSteps(steps: readonly DurchgangStep[]): DurchgangStep[] {
