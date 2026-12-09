@@ -1,5 +1,6 @@
 import "server-only";
 import { getEmotionalCompetencePartState } from "@/features/instruments/emotional/data";
+import { getOwnValues } from "@/features/values/valuesData";
 
 import {
   ALIGN_PART_KEYS,
@@ -50,6 +51,11 @@ export type AlignOverview = {
   own: Record<AlignPartKey, AlignPartState>;
   /** Freiwillige Ergaenzung (Emotionale Kompetenzen); zaehlt nicht fuer „fertig“. */
   optional: { emotional: AlignPartState };
+  /**
+   * Der eigene Stand bei den Werten (03.12.2026 Rueckmeldung Probelauf: „nur ueber Umwege zu finden“). Kein Teil von `own`: zaehlt nicht fuer
+   * „fertig“ und wird nie als naechster Schritt vorgeschlagen - steht aber in Ich UND Wir als Zeile mit dem eigenen Stand.
+   */
+  values: { saved: boolean; sharedWithTeam: boolean };
   team: AlignTeamView | null;
   otherTeams: AlignTeamChoice[];
 };
@@ -97,13 +103,14 @@ export async function getAlignOverview(params: {
 }): Promise<AlignOverview> {
   const { client, userId } = params;
 
-  const [alignState, capabilityCount, strengthCount, directionCount, emotionalState, summaries] = await Promise.all([
+  const [alignState, capabilityCount, strengthCount, directionCount, emotionalState, summaries, ownValues] = await Promise.all([
     getAlignDashboardState(userId),
     countOwn(client, "person_capability_entries", userId),
     countOwn(client, "person_strengths", userId),
     countOwn(client, "direction_statements", userId),
     getEmotionalCompetencePartState(client, userId).catch(() => "open" as const),
     getFounderTeamDashboardSummaries(userId, client).catch(() => []),
+    getOwnValues(client).catch(() => ({ values: [], violatedNote: null, connectShow: false, sharedTeamIds: [] as string[] })),
   ]);
 
   const own: Record<AlignPartKey, AlignPartState> = {
@@ -122,7 +129,8 @@ export async function getAlignOverview(params: {
   const selected = realTeams.find((team) => team.id === params.preferredTeamId) ?? realTeams[0] ?? null;
   const otherTeams = realTeams.filter((team) => team.id !== selected?.id).map((team) => ({ id: team.id, name: teamName(team) }));
   const optional = { emotional: emotionalState };
-  if (!selected) return { own, optional, team: null, otherTeams };
+  const values = { saved: ownValues.values.length > 0, sharedWithTeam: selected ? ownValues.sharedTeamIds.includes(selected.id) : false };
+  if (!selected) return { own, optional, values, team: null, otherTeams };
 
   const [teamState, product, teamMap, ventureReadiness] = await Promise.all([
     getStartTeamState({ client, userId, teamId: selected.id, venture: "open" }).catch(() => null),
@@ -134,6 +142,7 @@ export async function getAlignOverview(params: {
   return {
     own,
     optional,
+    values,
     otherTeams,
     team: {
       id: selected.id,

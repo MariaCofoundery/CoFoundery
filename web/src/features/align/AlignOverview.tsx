@@ -60,6 +60,13 @@ export async function AlignOverview({
     href: alignPartHref(key, data.own[key]),
     status: { label: t(`status.${data.own[key]}`), tone: PART_TONE[data.own[key]] },
   }));
+  // Werte (03.12.2026): eine eigene Zeile mit dem eigenen Stand - kein Teil von „fertig“, nie der naechste Schritt, aber immer auffindbar.
+  ownRows.push({
+    key: "values",
+    name: t("parts.values"),
+    href: "/me/profile/werte",
+    status: data.values.saved ? { label: t("status.valuesSaved"), tone: "done" } : { label: t("status.open"), tone: "open" },
+  });
   // Freiwillige Ergaenzung: steht als letzte Zeile, „Freiwillig“ statt „Noch offen“, nie als naechster Schritt.
   ownRows.push({
     key: ALIGN_OPTIONAL_PART.key,
@@ -84,7 +91,16 @@ export async function AlignOverview({
               ? { label: t("status.reportReady"), tone: "done" }
               : { label: t("status.reportWaiting"), tone: "progress" },
         },
-        { key: "values", name: t("parts.values"), href: `${teamBase}/werte` },
+        {
+          key: "values",
+          name: t("parts.values"),
+          href: `${teamBase}/werte`,
+          status: !data.values.saved
+            ? { label: t("status.valuesOpen"), tone: "open" }
+            : data.values.sharedWithTeam
+              ? { label: t("status.valuesShared"), tone: "done" }
+              : { label: t("status.valuesNotShared"), tone: "progress" },
+        },
         { key: "roles", name: t("parts.roles"), href: `${teamBase}/roles` },
         { key: "strengthsTeam", name: t("parts.strengthsTeam"), href: `${teamBase}/staerken` },
         // Freiwillige Ergaenzung (02.12.2026): Emotionale Kompetenzen im Team, eigene Freigabe je Bereich.

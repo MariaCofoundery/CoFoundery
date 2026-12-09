@@ -55,7 +55,11 @@
       "ventureNotShared": "Not shared yet",
       "ventureWaiting": "Waiting for the others",
       "optional": "Optional",
-      "beta": "Beta"
+      "beta": "Beta",
+      "valuesSaved": "Entered",
+      "valuesOpen": "Yours are still missing",
+      "valuesShared": "Shared with the team",
+      "valuesNotShared": "Not shared yet"
     },
     "pair": {
       "title": "As a pair",

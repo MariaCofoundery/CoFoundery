@@ -1008,7 +1008,10 @@
     },
     "connectTitle": "What matters to them",
     "profileText": "Three to five values in your order and in your own words. At first they are only for you; you decide individually who may see them.",
-    "profileOpen": "View or change my values →"
+    "profileOpen": "View or change my values →",
+    "hintTitle": "Your values are still missing",
+    "hintText": "What matters to you in working and founding, in your own order. It takes a few minutes and is only for you at first.",
+    "hintCta": "Enter my values"
   },
   "cards": {
     "expandAll": "Expand all",

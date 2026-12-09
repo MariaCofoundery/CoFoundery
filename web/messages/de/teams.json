@@ -1662,7 +1662,13 @@
       "all": "Alle Werte nebeneinander →",
       "someone": "Jemand",
       "place": "Platz {place}"
-    }
+    },
+    "ownMissingTitle": "Deine Werte fehlen noch",
+    "ownMissingText": "Drei bis fünf Werte, in deiner Reihenfolge und mit einem Satz dazu. Das dauert ein paar Minuten und ist zuerst nur für dich. Ob dein Team sie sieht, entscheidest du danach.",
+    "ownMissingCta": "Meine Werte eintragen",
+    "ownNotSharedTitle": "Deine Werte sind noch nicht geteilt",
+    "ownNotSharedText": "Dein Team sieht sie erst, wenn du sie für dieses Team freigibst. Du kannst das jederzeit wieder zurücknehmen.",
+    "ownNotSharedCta": "Mit dem Team teilen"
   },
   "programHints": {
     "hintFrom": "Hinweis von {org}",

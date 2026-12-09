@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { TeamUnavailable } from "@/features/access/TeamUnavailable";
 import { TeamPageHeader, getTeamLabel } from "@/features/teams/TeamPageHeader";
 import { getFounderSetup } from "@/features/teams/founderSetupData";
-import { getTeamValues } from "@/features/values/valuesData";
+import { getOwnValues, getTeamValues } from "@/features/values/valuesData";
 import { conversationNames, groupByUser, sharedGroups, valueName, type ValueKey } from "@/features/values/valuesModel";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
@@ -23,7 +23,9 @@ export default async function TeamValuesPage({ params }: { params: Promise<{ tea
   if (!user) redirect(`/login?next=${encodeURIComponent(`/teams/${teamId}/werte`)}`);
   const setup = await getFounderSetup(teamId, user.id, supabase);
   if (!setup) return <TeamUnavailable teamId={teamId} />;
-  const [t, tv, teamLabel, data] = await Promise.all([getTranslations("teams.values"), getTranslations("profile.values"), getTeamLabel(supabase, teamId), getTeamValues(supabase, teamId)]);
+  const [t, tv, teamLabel, data, own] = await Promise.all([getTranslations("teams.values"), getTranslations("profile.values"), getTeamLabel(supabase, teamId), getTeamValues(supabase, teamId), getOwnValues(supabase)]);
+  // Der eigene Einstieg (03.12.2026): wer selbst noch keine Werte hat oder sie noch nicht teilt, sieht das hier deutlich - nicht nur als kleinen Textlink.
+  const ownState: "missing" | "notShared" | "shared" = own.values.length === 0 ? "missing" : own.sharedTeamIds.includes(teamId) ? "shared" : "notShared";
   const catalog = (key: ValueKey) => tv(`names.${key}`);
   const nameOf = (userId: string) => data.sharing.find((entry) => entry.userId === userId)?.name || t("someone");
   const byUser = groupByUser(data.rows);
@@ -38,6 +40,18 @@ export default async function TeamValuesPage({ params }: { params: Promise<{ tea
         <h1 id="team-values-title" className="mt-2 text-3xl font-semibold leading-tight">{t("title")}</h1>
         <p className="mt-3 max-w-2xl text-base leading-7 text-white">{t("intro")}</p>
       </section>
+
+      {ownState !== "shared" ? (
+        <section aria-labelledby="own-values-prompt" className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-200 bg-violet-50 p-5">
+          <div className="min-w-0 flex-1 basis-72">
+            <h2 id="own-values-prompt" className="text-lg font-semibold text-[#0b1f3a]">{t(ownState === "missing" ? "ownMissingTitle" : "ownNotSharedTitle")}</h2>
+            <p className="mt-1 text-sm leading-6 text-slate-700">{t(ownState === "missing" ? "ownMissingText" : "ownNotSharedText")}</p>
+          </div>
+          <Link href={ownState === "missing" ? "/me/profile/werte" : "/me/profile/werte#teilen"} className="inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-5 text-sm font-semibold text-white hover:opacity-90">
+            {t(ownState === "missing" ? "ownMissingCta" : "ownNotSharedCta")}
+          </Link>
+        </section>
+      ) : null}
 
       <ul className="mt-5 flex flex-wrap gap-2.5 text-[13.5px]">
         {data.sharing.map((entry) => (

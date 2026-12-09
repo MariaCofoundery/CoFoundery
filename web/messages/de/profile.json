@@ -1008,7 +1008,10 @@
     },
     "connectTitle": "Was ihm oder ihr wichtig ist",
     "profileText": "Drei bis fünf Werte in deiner Reihenfolge und mit eigenen Worten. Zuerst sind sie nur für dich; wer sie sehen darf, entscheidest du einzeln.",
-    "profileOpen": "Meine Werte ansehen oder ändern →"
+    "profileOpen": "Meine Werte ansehen oder ändern →",
+    "hintTitle": "Deine Werte fehlen noch",
+    "hintText": "Was dir im Arbeiten und Gründen wichtig ist, in deiner Reihenfolge. Das dauert ein paar Minuten und ist zuerst nur für dich.",
+    "hintCta": "Meine Werte eintragen"
   },
   "cards": {
     "expandAll": "Alles aufklappen",

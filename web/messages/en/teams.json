@@ -1662,7 +1662,13 @@
       "all": "All values side by side →",
       "someone": "Someone",
       "place": "Place {place}"
-    }
+    },
+    "ownMissingTitle": "Your values are still missing",
+    "ownMissingText": "Three to five values, in your own order and with one sentence each. It takes a few minutes and is only for you at first. You decide afterwards whether your team sees them.",
+    "ownMissingCta": "Enter my values",
+    "ownNotSharedTitle": "Your values are not shared yet",
+    "ownNotSharedText": "Your team only sees them once you share them with this team. You can take that back at any time.",
+    "ownNotSharedCta": "Share with the team"
   },
   "programHints": {
     "hintFrom": "Hint from {org}",

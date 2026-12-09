@@ -55,7 +55,11 @@
       "ventureNotShared": "Noch nicht freigegeben",
       "ventureWaiting": "Wartet auf die anderen",
       "optional": "Freiwillig",
-      "beta": "Beta"
+      "beta": "Beta",
+      "valuesSaved": "Eingetragen",
+      "valuesOpen": "Deine fehlen noch",
+      "valuesShared": "Mit dem Team geteilt",
+      "valuesNotShared": "Noch nicht geteilt"
     },
     "pair": {
       "title": "Zu zweit",

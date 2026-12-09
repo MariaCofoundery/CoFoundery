@@ -44,6 +44,8 @@ import { getMyTeamPrograms } from "@/features/advisor/teamProgramData";
 import { getMyProgramTodos } from "@/features/advisor/programTodoData";
 import { getMyProgramFlows } from "@/features/advisor/programFlowData";
 import { ProgramTodoDashboard } from "@/features/advisor/ProgramTodoDashboard";
+import { DashboardValuesHint } from "@/features/values/DashboardValuesHint";
+import { getOwnValues } from "@/features/values/valuesData";
 import { ProgramConsentPending } from "@/features/advisor/ProgramConsentPending";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { getFounderTeamDashboardSummaries } from "@/features/teams/founderTeamHomebaseData";
@@ -128,6 +130,7 @@ export default async function DashboardPage({
   );
   const programTodosPromise = early(getMyProgramTodos(supabase).catch(() => [] as Awaited<ReturnType<typeof getMyProgramTodos>>));
   const programFlowsPromise = early(getMyProgramFlows(supabase).catch(() => [] as Awaited<ReturnType<typeof getMyProgramFlows>>));
+  const ownValuesPromise = early(getOwnValues(supabase).catch(() => null));
   const founderOnlyPromise = early(isFounderOnlyAccount(supabase, user.id));
   const newsletterPromise = early(getNewsletterState(supabase, user.id).catch(() => null));
   // Das Vorhaben zaehlt seit 12.11.2026 nur noch in der Beta (venture-alignment-v2-beta2 seit 07.12.2026); das fruehere v1 wird nicht
@@ -268,6 +271,13 @@ export default async function DashboardPage({
   };
   const start = resolveFounderStart(startInput);
 
+  // Werte-Hinweis (03.12.2026): nur im Team und nur, solange keine eigenen Werte da sind; entfaellt, wenn ein Programm Werte ohnehin als offenen Schritt listet.
+  const ownValues = await ownValuesPromise;
+  const programListsValues =
+    programFlows.some((flow) => flow.steps.some((step) => step.view === "values" && !step.done)) ||
+    programTodos.some((todo) => todo.steps.some((step) => step.key === "values" && !step.done));
+  const showValuesHint = selectedTeam !== null && ownValues !== null && ownValues.values.length === 0 && !programListsValues;
+
   const shownTasks = dashboardTasks
     .filter(isShownOnStart)
     .filter((task) => !duplicatesNextStep(task, start.next))
@@ -330,6 +340,7 @@ export default async function DashboardPage({
             hrefOf={() => "/programm#aufgaben"}
             today={berlinToday()}
           />
+          {showValuesHint ? <DashboardValuesHint /> : null}
           <DashboardNextStep
             start={start}
             teamName={selectedTeam ? teamName(selectedTeam) : null}
