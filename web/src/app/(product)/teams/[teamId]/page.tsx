@@ -28,6 +28,8 @@ import { getOpenTeamDepartures } from "@/features/teams/teamDepartureData";
 import { parseTeamReadiness } from "@/features/reporting/workstyle/teamReadiness";
 import { FounderRelationshipAdvisorPanel } from "@/features/teams/FounderRelationshipAdvisorPanel";
 import { ProgramConsentPending } from "@/features/advisor/ProgramConsentPending";
+import { OpenSetupHints } from "@/features/teams/OpenSetupHints";
+import { getTeamSetupHints } from "@/features/teams/programSetupHintsData";
 import { getMyTeamPrograms } from "@/features/advisor/teamProgramData";
 import {
   getFounderTeamHomebase,
@@ -98,6 +100,10 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
       ? supabase.from("commitment_labs").select("relationship_id").in("relationship_id", team.alignment.map((entry) => entry.relationshipId))
       : { data: [], error: null },
   );
+  // Offene Hinweise der Begleitung (09.12.2026): auch auf der Teamseite, nicht erst im Founder Setup. Startet neben der Welle unten.
+  const openHintKeysPromise = getTeamSetupHints(supabase, teamId)
+    .then((hints) => Array.from(new Set(hints.filter((hint) => !hint.resolved).map((hint) => hint.itemKey))))
+    .catch(() => [] as string[]);
   const [
     myTeamPrograms,
     setup,
@@ -237,6 +243,7 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
       <TeamPageHeader teamId={teamId} active="overview" title={title} eyebrow={t("eyebrow")} hideTitle />
       {/* Programm-Zustimmung, die noch fehlt (05.12.2026) - nur fuer dieses Team. */}
       <div className="mt-3 empty:hidden"><ProgramConsentPending programs={myTeamPrograms} teamId={teamId} /></div>
+      <OpenSetupHints teamId={teamId} itemKeys={await openHintKeysPromise} />
 
       <TeamOverview
         teamId={team.id}

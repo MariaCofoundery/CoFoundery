@@ -3142,6 +3142,35 @@
     }
   },
   "programTeams": {
+    "hintsFeed": {
+      "title": "Hinweise und Antworten",
+      "text": "Alle Hinweise deiner Organisation ans Founder Setup der Teams und was die Teams geantwortet haben. Neueste Bewegung zuerst.",
+      "filterLabel": "Stand",
+      "teamLabel": "Team",
+      "allTeams": "Alle Teams",
+      "filters": {
+        "open": "Offen",
+        "answered": "Beantwortet",
+        "done": "Erledigt",
+        "all": "Alle"
+      },
+      "states": {
+        "open": "offen",
+        "answered": "neue Antwort",
+        "done": "erledigt"
+      },
+      "empty": {
+        "open": "Gerade ist kein Hinweis offen.",
+        "answered": "Keine Antworten, die noch auf dich warten.",
+        "done": "Noch nichts erledigt.",
+        "all": "Noch keine Hinweise. Hinweise gibst du im Founder Setup eines Teams oder im Durchgang."
+      },
+      "hintBy": "Hinweis von {author}, {date}",
+      "lastReply": "zuletzt {author}, {date}",
+      "noReply": "noch keine Antwort",
+      "someone": "jemand",
+      "toTopic": "Zum Thema im Founder Setup"
+    },
     "live": {
       "open": "Notiz & Hinweis",
       "close": "Schließen",
@@ -3217,7 +3246,7 @@
       "more": "{count, plural, =1 {+ 1 weiteres} other {+ # weitere}}"
     },
     "note": "Ohne Zustimmung aller im Team seht ihr nur, wer noch zustimmen muss. Prozent, Rangfolge oder eine Gesamtbewertung gibt es hier nicht. Steht jemand bei „fehlt noch“, ist das ein Anlass, nachzufragen.",
-    "views": {"label": "Ansicht", "teams": "Teams", "people": "Personen"},
+    "views": {"label": "Ansicht", "teams": "Teams", "people": "Personen", "hints": "Hinweise"},
     "peopleTitle": "Founder in euren Programmen",
     "peopleSummary": "{people, plural, =1 {1 Person} other {# Personen}} in {teams, plural, =1 {1 Team} other {# Teams}}",
     "peopleWaiting": "{count, plural, =1 {1 noch ohne Zustimmung} other {# noch ohne Zustimmung}}",

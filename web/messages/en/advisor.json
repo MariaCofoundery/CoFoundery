@@ -3142,6 +3142,35 @@
     }
   },
   "programTeams": {
+    "hintsFeed": {
+      "title": "Hints and replies",
+      "text": "All hints from your organization on the teams' Founder Setup and what the teams replied. Most recent first.",
+      "filterLabel": "Status",
+      "teamLabel": "Team",
+      "allTeams": "All teams",
+      "filters": {
+        "open": "Open",
+        "answered": "Replied",
+        "done": "Done",
+        "all": "All"
+      },
+      "states": {
+        "open": "open",
+        "answered": "new reply",
+        "done": "done"
+      },
+      "empty": {
+        "open": "No hint is open right now.",
+        "answered": "No replies waiting for you.",
+        "done": "Nothing done yet.",
+        "all": "No hints yet. You give hints in a team's Founder Setup or in the walkthrough."
+      },
+      "hintBy": "Hint from {author}, {date}",
+      "lastReply": "last {author}, {date}",
+      "noReply": "no reply yet",
+      "someone": "someone",
+      "toTopic": "To the topic in Founder Setup"
+    },
     "live": {
       "open": "Note & hint",
       "close": "Close",
@@ -3217,7 +3246,7 @@
       "more": "{count, plural, =1 {+ 1 more} other {+ # more}}"
     },
     "note": "Without the agreement of everyone on the team you only see who still has to agree. There is no percentage, ranking or overall rating here. Someone listed under “still missing” is a reason to ask.",
-    "views": {"label": "View", "teams": "Teams", "people": "People"},
+    "views": {"label": "View", "teams": "Teams", "people": "People", "hints": "Hints"},
     "peopleTitle": "Founders in your programs",
     "peopleSummary": "{people, plural, =1 {1 person} other {# people}} in {teams, plural, =1 {1 team} other {# teams}}",
     "peopleWaiting": "{count, plural, =1 {1 not yet agreed} other {# not yet agreed}}",

@@ -7,6 +7,9 @@ import { ProgramFlowStatus } from "@/features/advisor/ProgramFlowStatus";
 import { getProgramFlowStatus } from "@/features/advisor/programFlowData";
 import { teamState, type TeamState } from "@/features/advisor/programChecklistModel";
 import { listStaffPrograms } from "@/features/advisor/programTeamsData";
+import { HintFeed } from "@/features/advisor/HintFeed";
+import { HINT_FILTERS, type HintFilter } from "@/features/advisor/hintFeedModel";
+import { getProgramSetupBoard } from "@/features/teams/programSetupHintsData";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { ProductNavigationOverride } from "@/features/navigation/ProductShell";
 import { getRequestLocale } from "@/i18n/getLocale";
@@ -22,8 +25,11 @@ type Filter = (typeof FILTERS)[number];
  * Teams im Programm (Accelerator-Programm, 01.12.2026): die Teams, die ein Programm sehen darf - Leitung alle, zugeordnete Coaches ihre.
  * Pro Team Klartext-Chips, was erledigt und was offen ist; ohne Zustimmung aller bleibt ein Team zu. Nur lesen.
  */
-export default async function AdvisorTeamsPage({ searchParams }: { searchParams?: Promise<{ filter?: string; erinnert?: string; ansicht?: string }> }) {
-  const { filter: raw, erinnert, ansicht } = (await searchParams) ?? {};
+export default async function AdvisorTeamsPage({ searchParams }: { searchParams?: Promise<{ filter?: string; erinnert?: string; ansicht?: string; stand?: string; team?: string }> }) {
+  const { filter: raw, erinnert, ansicht, stand, team: teamParam } = (await searchParams) ?? {};
+  // Hinweise (09.12.2026): alle Hinweise ans Founder Setup und die Antworten der Teams, mit Filter nach Stand und Team.
+  const hintsView = ansicht === "hinweise";
+  const hintFilter: HintFilter = (HINT_FILTERS as readonly string[]).includes(stand ?? "") ? (stand as HintFilter) : "open";
   // Personen (03.12.2026, Wunsch Maria): alle Founder in den Programmen, die diese Person begleitet, mit ihrem Team.
   const peopleView = ansicht === "personen";
   const filter: Filter = (FILTERS as readonly string[]).includes(raw ?? "") ? (raw as Filter) : "all";
@@ -37,6 +43,13 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
   // Programmablauf (20270604120000): Pflichtschritte je offenem Team; ohne Ablauf oder ohne Zustimmung aller steht hier nichts.
   const flowStatus = new Map(await Promise.all(programs.filter((program) => program.checklist?.active).map(async (program) => [program.programId, await getProgramFlowStatus(client, program.programId)] as const)));
   const tFlow = await getTranslations("advisor.programFlow.status");
+  // Nur in der Ansicht „Hinweise“: je aktivem Programm das Board (die Datenbank prueft, ob die Begleitung das Setup sehen darf).
+  const hintGroups = hintsView
+    ? (await Promise.all(programs.filter((program) => program.checklist?.active).map(async (program) => {
+        const board = await getProgramSetupBoard(client, program.programId).catch(() => null);
+        return board ? [{ programId: program.programId, teamName: program.teamName ?? "—", hints: board.hints }] : [];
+      }))).flat()
+    : [];
 
   const stateOf = (program: (typeof programs)[number]): TeamState => (program.checklist ? teamState(program.checklist) : "waiting_consent");
   const shown = programs.filter((program) => (filter === "all" ? true : filter === "mine" ? program.isContact : stateOf(program) === filter));
@@ -72,10 +85,13 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
         ) : (
           <>
             <nav aria-label={t("views.label")} className="mt-6 inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1" data-teams-views>
-              <Link href="/advisor/teams" aria-current={peopleView ? undefined : "page"} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${peopleView ? "text-slate-700 hover:bg-slate-100" : "bg-[#0b1f3a] text-white"}`}>{t("views.teams")}</Link>
+              <Link href="/advisor/teams" aria-current={peopleView || hintsView ? undefined : "page"} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${peopleView || hintsView ? "text-slate-700 hover:bg-slate-100" : "bg-[#0b1f3a] text-white"}`}>{t("views.teams")}</Link>
               <Link href="/advisor/teams?ansicht=personen" aria-current={peopleView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${peopleView ? "bg-[#0b1f3a] text-white" : "text-slate-700 hover:bg-slate-100"}`}>{t("views.people")}</Link>
+              <Link href="/advisor/teams?ansicht=hinweise" aria-current={hintsView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${hintsView ? "bg-[#0b1f3a] text-white" : "text-slate-700 hover:bg-slate-100"}`} data-teams-view-hints>{t("views.hints")}</Link>
             </nav>
-            {peopleView ? (
+            {hintsView ? (
+              <HintFeed groups={hintGroups} filter={hintFilter} programId={hintGroups.some((group) => group.programId === teamParam) ? teamParam! : null} locale={locale} />
+            ) : peopleView ? (
               <PeopleList programs={programs} t={t} />
             ) : (
             <>
