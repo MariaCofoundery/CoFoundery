@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { WaitingNotice } from "@/features/ui/WaitingNotice";
 import { notFound, redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { TeamUnavailable } from "@/features/access/TeamUnavailable";
 import { BetaTeamReport } from "@/features/modules/ui/BetaTeamReport";
+import { TeamDepthNav } from "@/features/teams/TeamDepthNav";
+import type { AppLocale } from "@/i18n/config";
 import { compareBeta } from "@/features/modules/ventureBeta/compare";
 import { hasEarlierVentureSubmission, loadBetaComparison, loadBetaReadiness } from "@/features/modules/ventureBeta/teamData";
 import { getFounderTeamHomebase } from "@/features/teams/founderTeamHomebaseData";
@@ -72,6 +74,11 @@ export default async function BetaTeamPage({ params }: { params: Promise<{ teamI
         intro={tc("intro.venture")}
       />
 
+      {/* Das Vorhaben auf denselben Stufen wie die Arbeitsweise (09.12.2026): Kurz (Teamseite) · Je Thema (diese Seite) · Ausfuehrlich (Kapitel im
+          ausfuehrlichen Bericht) · Klaeren (Klaerblatt). */}
+      <div className="ws-no-print no-print mt-5">
+        <TeamDepthNav teamId={teamId} current="topic" locale={(await getLocale()) as AppLocale} hrefs={{ topic: `/teams/${encodeURIComponent(teamId)}/vorhaben-beta`, full: `/teams/${encodeURIComponent(teamId)}/langbericht#s5` }} />
+      </div>
       {results ? (
         <BetaTeamReport results={results} teamId={teamId} links={links} />
       ) : (

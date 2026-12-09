@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ProgramTeamHeader } from "@/features/advisor/ProgramTeamHeader";
+import { TeamDepthNav } from "@/features/teams/TeamDepthNav";
+import type { AppLocale } from "@/i18n/config";
 import { getProgramChecklist, getProgramMeta } from "@/features/advisor/programTeamsData";
 import { WaitingNotice } from "@/features/ui/WaitingNotice";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
@@ -36,6 +38,21 @@ export default async function ProgramVenturePage({ params }: { params: Promise<{
       <ProductNavigationOverride activeView="advisor" matchingHref="/advisor/teams" />
       <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <ProgramTeamHeader meta={meta} active="venture_compare" names={checklist.members.map((m) => m.name)} locale={locale} />
+        {meta.views.includes("team_compare") ? (
+          <div className="ws-no-print no-print mt-5">
+            <TeamDepthNav
+              teamId={meta.teamId}
+              current="topic"
+              locale={locale as AppLocale}
+              hrefs={{
+                short: `/advisor/teams/${encodeURIComponent(programId)}/auswertung`,
+                topic: `/advisor/teams/${encodeURIComponent(programId)}/vorhaben`,
+                full: `/advisor/teams/${encodeURIComponent(programId)}/teamvergleich/ausfuehrlich#s5`,
+                clarify: `/advisor/teams/${encodeURIComponent(programId)}/klaeren`,
+              }}
+            />
+          </div>
+        ) : null}
         <div className="mt-6">
           {results ? (
             <BetaTeamReport results={results} teamId={meta.teamId} links={null} readOnly />

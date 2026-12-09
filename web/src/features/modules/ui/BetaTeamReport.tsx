@@ -12,6 +12,10 @@ import { answerContextFor } from "@/features/modules/ui/betaFormat";
 import type { AppLocale } from "@/i18n/config";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import "@/features/modules/ui/betaReportPrint.css";
+import type { CSSProperties } from "react";
+import { hoursGridFromResults } from "@/features/modules/ventureBeta/clarifyModel";
+import { HoursGrid } from "@/features/reporting/langbericht/HoursGrid";
+import "@/features/reporting/langbericht/langbericht.css";
 
 /**
  * Der gemeinsame Teamreport der Beta - ein Bericht mit Grafiken, nicht 19 gleichartige Karten.
@@ -68,6 +72,10 @@ export async function BetaTeamReport({
   const ctx = answerContextFor(locale);
   const byId = new Map(results.map((result) => [result.itemId, result]));
   const summary = summarizeReport(results);
+  // Ein Stundenbild ueberall (09.12.2026, Skizze https://claude.ai/artifact/NmtaxBVh7GnhMLuSdac6Fc): dasselbe wie im ausfuehrlichen Bericht und im
+  // Durchgang - jetzt und spaeter. Die einzelnen Stundenfragen (C07, C08, C12) stehen darin und nicht noch einmal als eigene Karte.
+  const hoursGrid = hoursGridFromResults([...results], locale);
+  const IN_HOURS_GRID = hoursGrid ? new Set(["C07", "C08", "C12"]) : new Set<string>();
   const viewer = t("report.you");
 
   const who = (cell: { isViewer: boolean; name: string }) => (cell.isViewer ? viewer : cell.name);
@@ -111,6 +119,13 @@ export async function BetaTeamReport({
     const item = findBetaItem(result.itemId);
     if (!item) return null;
     // Beta 2: Stunden als Stufen. Die eigenen Stunden (C07) stehen im Diagramm der erwarteten Stunden (C09).
+    if (result.itemId === "C09" && hoursGrid) {
+      return (
+        <div className="lb mt-3" style={{ gap: 0, "--c": "#e11d48", "--t": "#fde6ec" } as CSSProperties} data-report-hours-grid>
+          <HoursGrid grid={hoursGrid} locale={locale} staff={readOnly} />
+        </div>
+      );
+    }
     if (result.itemId === "C09") {
       const offered = byId.get("C07")?.cells ?? [];
       const bands = (findBetaItem("C07")?.options ?? []).map((option) => ctx.show(option.label));
@@ -159,7 +174,7 @@ export async function BetaTeamReport({
           </ul>
         )}
         {missingNote(result)}
-        {result.pairGaps.length > 0 ? (
+        {result.pairGaps.length > 0 && !(result.itemId === "C09" && hoursGrid) ? (
           <ul className="mt-3 space-y-1">
             {result.pairGaps.map((gap) => (
               <li key={`${gap.expectedBy.personId}-${gap.offeredBy.personId}`} className="rounded-lg bg-amber-50 px-3 py-2 text-sm leading-6 text-slate-900">
@@ -229,13 +244,16 @@ export async function BetaTeamReport({
         <p className="mt-1 text-sm text-slate-500">{t("report.map.lead")}</p>
         <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {summary.tiles.map((tile) => (
-            <li key={tile.key} className="rounded-2xl border border-slate-200 bg-white p-4">
+            <li key={tile.key}>
+              {/* Seit 09.12.2026 fuehrt jede Kachel zu ihrem Thema - wie Reiter, ohne die Seite zu verlassen. */}
+              <a href={`#report-${tile.key}`} className="block h-full rounded-2xl border border-slate-200 bg-white p-4 hover:border-rose-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600" data-report-map-link>
               <p className="text-sm font-semibold text-slate-900">{t(`report.groups.${tile.key}.title`)}</p>
               <p className="mt-3 flex flex-wrap gap-1.5" aria-hidden="true">
                 {tile.classes.map((cls, index) => (
                   <i key={index} className={`block h-3.5 w-3.5 rounded-full ${DOT_TONE[cls]}`} />
                 ))}
               </p>
+              </a>
             </li>
           ))}
         </ul>
@@ -248,7 +266,7 @@ export async function BetaTeamReport({
 
       <div className="mt-10 space-y-12">
         {BETA_REPORT_GROUPS.map((group) => {
-          const items = group.itemIds.map((id) => byId.get(id)).filter((r): r is ItemResult => Boolean(r));
+          const items = group.itemIds.filter((id) => !IN_HOURS_GRID.has(id)).map((id) => byId.get(id)).filter((r): r is ItemResult => Boolean(r));
           const buckets: Record<Bucket, ItemResult[]> = { clarify: [], impulse: [], differences: [], single: [], common: [] };
           for (const result of items) buckets[bucketOf(result)].push(result);
           return (
