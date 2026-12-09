@@ -1,6 +1,33 @@
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
+
+import { createMemoizingFetch, type MemoStore } from "@/lib/supabase/requestMemoFetch";
+
+/**
+ * Identische Lese-Anfragen im selben Seitenaufbau nur einmal an Supabase (Begruendung und Grenzen: `requestMemoFetch.ts`).
+ * Der Speicher gehoert zu EINER Anfrage (React `cache`); ausserhalb eines Seitenaufbaus geht alles direkt durch.
+ */
+const requestStore = cache((): MemoStore => new Map());
+const memoizedFetch = createMemoizingFetch({
+  inner: (input, init) => fetch(input, init),
+  getStore: () => {
+    try {
+      return requestStore();
+    } catch {
+      return null;
+    }
+  },
+  isPageRender: async () => {
+    try {
+      const incoming = await headers();
+      if (incoming.get("next-action")) return false;
+      return incoming.get("rsc") === "1" || (incoming.get("accept") ?? "").includes("text/html");
+    } catch {
+      return false;
+    }
+  },
+});
 
 export const createClient = async () => {
   const cookieStore = await cookies();
@@ -9,6 +36,7 @@ export const createClient = async () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      global: { fetch: memoizedFetch },
       cookies: {
         getAll() {
           return cookieStore.getAll();

@@ -60,7 +60,9 @@ test("nur Founder: auch Startseite und Interessen bieten keinen Advisor-Weg an",
   assert.match(code("src/features/profile/InterestsCard.tsx"), /INTEREST_AREAS\.filter\(\(area\) => !\(founderOnly && area === "advise"\)\)/);
   assert.match(code("src/features/profile/ProfileBasicsForm.tsx"), /plans\.filter\(\(planOption\) => !founderOnly \|\| \(planOption !== "advisor" && planOption !== "both"\)\)/);
   const dashboard = code("src/app/(product)/dashboard/page.tsx");
-  assert.equal((dashboard.match(/isFounderOnlyAccount\(supabase, user\.id\)/g) ?? []).length, 2);
+  // Seit 07.12.2026 wird einmal gefragt (frueh, neben den ersten Abfragen) und das Ergebnis an beiden Stellen benutzt.
+  assert.equal((dashboard.match(/isFounderOnlyAccount\(supabase, user\.id\)/g) ?? []).length, 1);
+  assert.equal((dashboard.match(/await founderOnlyPromise/g) ?? []).length, 2);
 });
 
 test("Personen: alle Founder der begleiteten Programme mit Team, Namen erst nach eigener Zustimmung", () => {

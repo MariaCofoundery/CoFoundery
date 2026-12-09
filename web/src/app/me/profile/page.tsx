@@ -124,6 +124,17 @@ export default async function FounderProfilePage({
   // DIE DATEN LIEGEN WOANDERS - seit dem 01.10.2026 in `profileReadModel.ts`.
   // Diese Seite und die Druckfassung zeigen dasselbe Bild; zweimal geladen
   // hiesse, zwei Staende derselben Sache zu pflegen, und zwar lautlos.
+  // Was nur von der Person abhaengt, startet neben dem Hauptmodell und nicht danach (07.12.2026): die Werte, das Kurzprofil, der fuenfte
+  // Ich-Teil und der Text der Vorhaben-Karte. Fehlerverhalten unveraendert; `early` haengt nur einen Fang an, damit nichts Unbehandeltes bleibt.
+  const early = <T,>(promise: Promise<T>) => {
+    promise.catch(() => undefined);
+    return promise;
+  };
+  const ownValuesPromise = early(getOwnValues(supabase));
+  const shortProfilePromise = early(getShortProfile(supabase, user.id));
+  // Fuenfter Ich-Teil: nur der eigene Stand (get_my_emotional_competence liefert nur die eigene Person).
+  const ecStatePromise = early(getMyEmotionalCompetence().catch(() => null));
+  const tBetaPromise = early(getTranslations("ventureBeta"));
   const [t, tCapability, , tNote, modell] = await Promise.all([
     getTranslations("profile.founderProfile"),
     getTranslations("capability"),
@@ -219,17 +230,21 @@ export default async function FounderProfilePage({
   // (`profileVentures`). Gelesen werden nur die EIGENEN Antworten dazu.
   const wahl = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
   const aktuellesVorhaben = visibleVentures.find((venture) => venture.id === wahl) ?? visibleVentures[0] ?? null;
-  const snapshot: VentureSnapshotData = aktuellesVorhaben
-    ? await getVentureSnapshot(supabase, user.id, aktuellesVorhaben.id, locale as AppLocale)
-    : { status: "none" };
-  // Die Beta ist seit 12.11.2026 die einzige Fassung des Vorhaben-Abgleichs (`/founder-alignment/vorhaben` leitet dorthin): Was dort
-  // eingetragen ist, steht auf der Karte. Nur wenn es dort nichts gibt, bleibt die Karte bei den früheren Antworten (v1) - ohne Vermischung.
-  const betaState = aktuellesVorhaben ? await loadBetaPageState(supabase, user.id, aktuellesVorhaben.id) : null;
+  // Vorhaben-Stand der fruehen Antworten (v1) und der Beta: voneinander unabhaengig, daher gemeinsam.
+  const keinSnapshot: VentureSnapshotData = { status: "none" };
+  const [snapshot, betaState] = await Promise.all([
+    aktuellesVorhaben
+      ? getVentureSnapshot(supabase, user.id, aktuellesVorhaben.id, locale as AppLocale)
+      : Promise.resolve(keinSnapshot),
+    // Die Beta ist seit 12.11.2026 die einzige Fassung des Vorhaben-Abgleichs (`/founder-alignment/vorhaben` leitet dorthin): Was dort
+    // eingetragen ist, steht auf der Karte. Nur wenn es dort nichts gibt, bleibt die Karte bei den früheren Antworten (v1) - ohne Vermischung.
+    aktuellesVorhaben ? loadBetaPageState(supabase, user.id, aktuellesVorhaben.id) : Promise.resolve(null),
+  ]);
   // Seit 07.12.2026 (Beta 2): Wer nur die frühere Fassung (Beta 1) abgegeben hat, sieht ihre unveränderten Antworten weiter - als
   // „frühere Fassung“ mit dem Hinweis auf die neuen Fragen, nie still als aktueller Stand. Die geänderten Fragen (Stunden) fehlen dort.
   const earlierRows = betaState?.takeoverSource === "beta1" ? betaState.takeover : null;
   const betaRows = betaState?.submitted?.answers ?? betaState?.draft?.answers ?? earlierRows ?? null;
-  const tBeta = await getTranslations("ventureBeta");
+  const tBeta = await tBetaPromise;
   const ventureBeta = betaRows
     ? {
         state: betaState?.submitted ? ("submitted" as const) : betaState?.draft ? ("draft" as const) : ("earlier" as const),
@@ -243,9 +258,7 @@ export default async function FounderProfilePage({
       "/invite/new";
 
   // Fuer die Kartenuebersicht: die Werte (mit ihrer Team-Freigabe) und das Kurzprofil. Beides nur die eigenen Zeilen.
-  const [ownValues, shortProfile] = await Promise.all([getOwnValues(supabase), getShortProfile(supabase, user.id)]);
-  // Fuenfter Ich-Teil: nur der eigene Stand (get_my_emotional_competence liefert nur die eigene Person).
-  const ecState = await getMyEmotionalCompetence().catch(() => null);
+  const [ownValues, shortProfile, ecState] = await Promise.all([ownValuesPromise, shortProfilePromise, ecStatePromise]);
   const emotional = {
     state: ecState?.submitted ? ("done" as const) : ecState?.current ? ("started" as const) : ("open" as const),
     glance: ecState?.submitted ? ecPreviewGlance(ecState.submitted.answers) : [],

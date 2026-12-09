@@ -88,17 +88,75 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
 
   const team = await getFounderTeamHomebase(teamId, user.id, supabase);
   if (!team) return <TeamUnavailable teamId={teamId} />;
-  const myTeamPrograms = await getMyTeamPrograms(supabase).catch(() => []);
-  const [setup, setupAdvisorAccess, labStateResult, shareReadinessResult] = await Promise.all([
-    // Das bestehende Setup-Readmodel - dieselbe Quelle wie die Setup-Seite.
-    // Nicht lesbar heisst "Status nicht verfuegbar", nicht "offen".
-    getFounderSetup(teamId, user.id, supabase).catch(() => null),
-    getFounderSetupAdvisorAccess(teamId, supabase),
+  // EINE WELLE statt zwoelf Wartestellen (07.12.2026): Vorher wartete die Seite nacheinander auf Programme, Setup, Labor, Testprojekte, Austritte,
+  // Check-in, Texte und die Uebersicht - gemessen 19 Stufen. Nichts davon haengt vom anderen ab ausser dem, was hier verkettet ist.
+  const homebaseTranslations = getTranslations("teams.homebase");
+  const localePromise = getLocale();
+  const setupPromise = getFounderSetup(teamId, user.id, supabase).catch(() => null);
+  const labStatePromise = Promise.resolve(
     team.alignment.length
       ? supabase.from("commitment_labs").select("relationship_id").in("relationship_id", team.alignment.map((entry) => entry.relationshipId))
-      : Promise.resolve({ data: [], error: null }),
+      : { data: [], error: null },
+  );
+  const [
+    myTeamPrograms,
+    setup,
+    setupAdvisorAccess,
+    labStateResult,
+    shareReadinessResult,
+    labCompletionResults,
+    testProjectResult,
+    openDepartures,
+    locale,
+    [t, commitmentT, testProjectT, checkInT, setupT, departureT, financingT],
+    checkInCard,
+    journey,
+    glance,
+  ] = await Promise.all([
+    getMyTeamPrograms(supabase).catch(() => [] as Awaited<ReturnType<typeof getMyTeamPrograms>>),
+    // Das bestehende Setup-Readmodel - dieselbe Quelle wie die Setup-Seite.
+    // Nicht lesbar heisst "Status nicht verfuegbar", nicht "offen".
+    setupPromise,
+    getFounderSetupAdvisorAccess(teamId, supabase),
+    labStatePromise,
     // Phase 11.7B: eigene Teamfreigabe (und Bestand) - nur Wahrheitswerte.
     supabase.rpc("get_workstyle_team_share_readiness", { p_team_id: teamId }),
+    labStatePromise.then(async (labState) => {
+      const rows = labState.error ? [] : ((labState.data ?? []) as Array<{ relationship_id: string }>);
+      return Promise.all(
+        rows.map(async (row) => ({
+          relationshipId: row.relationship_id,
+          result: await supabase.rpc("is_commitment_lab_complete", { p_relationship_id: row.relationship_id }),
+        })),
+      );
+    }),
+    // Testprojekt je Paar: nur laufend oder im Entwurf. Fehlt die Tabelle noch
+    // (Migration nicht angewendet), bleibt die Karte beim Start-Knopf stehen.
+    Promise.resolve(
+      team.alignment.length
+        ? supabase
+            .from("relationship_test_projects")
+            .select("relationship_id, status")
+            .in("relationship_id", team.alignment.map((entry) => entry.relationshipId))
+            .in("status", ["draft", "active"])
+        : { data: [], error: null },
+    ),
+    getOpenTeamDepartures(team.id, supabase).catch(() => []),
+    localePromise,
+    Promise.all([
+      homebaseTranslations,
+      getTranslations("teams.commitmentLab"),
+      getTranslations("teams.testProject"),
+      getTranslations("teams.checkIn"),
+      getTranslations("teams.setup"),
+      getTranslations("teams.departure"),
+      getTranslations("teams.financing"),
+    ]),
+    setupPromise.then((loaded) => (loaded ? getCheckInCardState(teamId, loaded.items, supabase).catch(() => null) : null)),
+    setupPromise.then((loaded) => loadTeamJourneyStatus({ teamId: team.id, userId: user.id, client: supabase, setup: loaded })),
+    Promise.all([homebaseTranslations, localePromise]).then(([homebaseT, loadedLocale]) =>
+      loadTeamGlance({ client: supabase, teamId: team.id, userId: user.id, locale: loadedLocale as AppLocale, unnamed: homebaseT("glance.unnamed") }),
+    ),
   ]);
   const shareReadiness = parseTeamReadiness(shareReadinessResult.data);
   const viewerShare = shareReadiness?.members.find((member) => member.is_viewer);
@@ -107,28 +165,11 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
     ? []
     : ((labStateResult.data ?? []) as Array<{ relationship_id: string }>);
   const startedLabRelationships = new Set(labRows.map((row) => row.relationship_id));
-  const labCompletionResults = await Promise.all(
-    labRows.map(async (row) => ({
-      relationshipId: row.relationship_id,
-      result: await supabase.rpc("is_commitment_lab_complete", {
-        p_relationship_id: row.relationship_id,
-      }),
-    }))
-  );
   const completedLabRelationships = new Set(
     labCompletionResults.flatMap(({ relationshipId, result }) =>
       !result.error && result.data ? [relationshipId] : []
     )
   );
-  // Testprojekt je Paar: nur laufend oder im Entwurf. Fehlt die Tabelle noch
-  // (Migration nicht angewendet), bleibt die Karte beim Start-Knopf stehen.
-  const testProjectResult = team.alignment.length
-    ? await supabase
-        .from("relationship_test_projects")
-        .select("relationship_id, status")
-        .in("relationship_id", team.alignment.map((entry) => entry.relationshipId))
-        .in("status", ["draft", "active"])
-    : { data: [], error: null };
   const openTestProjects = new Map(
     testProjectResult.error
       ? []
@@ -150,19 +191,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
     !setup?.started &&
     startedLabRelationships.size === 0;
 
-  const locale = await getLocale();
-  const openDepartures = await getOpenTeamDepartures(team.id, supabase).catch(() => []);
-  const checkInCard = setup ? await getCheckInCardState(teamId, setup.items, supabase).catch(() => null) : null;
-  const [t, commitmentT, testProjectT, checkInT, setupT, departureT, financingT, journey] = await Promise.all([
-    getTranslations("teams.homebase"),
-    getTranslations("teams.commitmentLab"),
-    getTranslations("teams.testProject"),
-    getTranslations("teams.checkIn"),
-    getTranslations("teams.setup"),
-    getTranslations("teams.departure"),
-    getTranslations("teams.financing"),
-    loadTeamJourneyStatus({ teamId: team.id, userId: user.id, client: supabase, setup }),
-  ]);
   const fallback = (index: number) => t("founders.fallback", { index });
   const names = memberNames(team, fallback);
   const founderNames = team.members.map(
@@ -179,7 +207,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
   // Dieselbe Zaehlung wie auf der Setup-Seite - keine eigene Ableitung, kein
   // Nenner, kein Prozentwert.
   const setupCounts = setup?.started ? countFounderSetupStatuses(setup) : null;
-  const glance = await loadTeamGlance({ client: supabase, teamId: team.id, userId: user.id, locale: locale as AppLocale, unnamed: t("glance.unnamed") });
   const rosterChanged = Boolean(setup?.items.some((item) => item.rosterConfirmationMissing));
   const isPairTeam = team.members.length === 2;
   // Nur verbundene Begleitung aus dem bestehenden Paar-Reader - keine neue

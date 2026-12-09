@@ -106,6 +106,38 @@ export default async function DashboardPage({
     await finalizeInvitationIfReady(params.invitationId);
   }
 
+  // ALLES, WAS NUR VON DER PERSON ABHAENGT, STARTET JETZT - neben den ersten Abfragen und nicht erst danach (07.12.2026). Vorher stand es
+  // einzeln hintereinander weiter unten: Gemessen wartete die Startseite rund 20 Mal nacheinander auf die Datenbank, jedes Mal ein eigener
+  // Netzwerkweg. Ergebnisse und Fehlerverhalten sind unveraendert: Wer vorher an einem Fehler scheiterte, scheitert beim Abwarten wieder
+  // (`early` haengt nur einen Fang an, damit eine nicht mehr abgewartete Abfrage - etwa nach einer Weiterleitung - nichts Unbehandeltes hinterlaesst).
+  const early = <T,>(promise: Promise<T>) => {
+    promise.catch(() => undefined);
+    return promise;
+  };
+  const alignStatePromise = early(getAlignDashboardState(user.id));
+  // Offene Schritte des Profil-Setups (Zeile, zwei Saetze, Staerken, Arbeitsort): ein stiller Link in "Dein Stand".
+  const setupCorePromise = early(Promise.resolve(supabase.from("person_core").select("headline, bio, expertise, remote_mode").eq("user_id", user.id).maybeSingle()));
+  const findConnectPromise = early(getFindAndConnectStates(supabase, user.id));
+  const ownCountsPromise = early(
+    Promise.all([countOwn(supabase, "person_capability_entries", user.id), countOwn(supabase, "person_strengths", user.id), countOwn(supabase, "direction_statements", user.id)]),
+  );
+  // Programm: eigene Teams im Programm, was noch fehlt, der Ablauf, und - nur fuer aktive Programme - die eigenen Aufgaben.
+  const allMyProgramsPromise = early(getMyTeamPrograms(supabase).catch(() => [] as Awaited<ReturnType<typeof getMyTeamPrograms>>));
+  const myProgramTasksPromise = early(
+    allMyProgramsPromise.then((programs) => (programs.some((program) => program.isActive) ? listMyProgramTasks(supabase, user.id) : [])),
+  );
+  const programTodosPromise = early(getMyProgramTodos(supabase).catch(() => [] as Awaited<ReturnType<typeof getMyProgramTodos>>));
+  const programFlowsPromise = early(getMyProgramFlows(supabase).catch(() => [] as Awaited<ReturnType<typeof getMyProgramFlows>>));
+  const founderOnlyPromise = early(isFounderOnlyAccount(supabase, user.id));
+  const newsletterPromise = early(getNewsletterState(supabase, user.id).catch(() => null));
+  // Das Vorhaben zaehlt seit 12.11.2026 nur noch in der Beta (venture-alignment-v2-beta2 seit 07.12.2026); das fruehere v1 wird nicht
+  // mehr angeboten und zaehlt nicht mehr fuer den Weg. Gelesen ueber die Bereitschaft des Teams - nichts wird angelegt.
+  const betaVentureState = async (ventureId: string | undefined) => {
+    if (!ventureId) return "open" as const;
+    const readiness = await loadBetaReadiness(supabase, ventureId).catch(() => null);
+    return readiness?.own.state === "completed" ? ("present" as const) : readiness?.own.state === "in_progress" ? ("inProgress" as const) : ("open" as const);
+  };
+
   const [profileData, initialInvitationRows, roleViews, founderTeams] = await Promise.all([
     getProfileBasicsRow(supabase, user.id).catch(() => null),
     getInvitationDashboardRows(),
@@ -121,14 +153,14 @@ export default async function DashboardPage({
     const { data: hasConnect } = await supabase.rpc("is_network_member");
     redirect(hasConnect === true ? "/connect" : "/start");
   }
-  const alignState = await getAlignDashboardState(user.id);
-  // Offene Schritte des Profil-Setups (Zeile, zwei Saetze, Staerken, Arbeitsort): ein stiller Link in "Dein Stand".
-  const { data: setupCore } = await supabase.from("person_core").select("headline, bio, expertise, remote_mode").eq("user_id", user.id).maybeSingle();
-  const setupOpen = setupCore ? openSetupSteps(setupCore).length > 0 : false;
-  const findConnect = await getFindAndConnectStates(supabase, user.id);
-
   let invitationRows = initialInvitationRows;
-  const currentTeamEntries = await Promise.all(invitationRows.filter(i => i.status === "accepted").map(async i => [i.id, await currentTeamForInvitation(supabase, user.id, i.id)] as const));
+  const [alignState, { data: setupCore }, findConnect, currentTeamEntries] = await Promise.all([
+    alignStatePromise,
+    setupCorePromise,
+    findConnectPromise,
+    Promise.all(invitationRows.filter(i => i.status === "accepted").map(async i => [i.id, await currentTeamForInvitation(supabase, user.id, i.id)] as const)),
+  ]);
+  const setupOpen = setupCore ? openSetupSteps(setupCore).length > 0 : false;
   const currentTeamByInvitation = new Map(currentTeamEntries);
   const pendingFinalizeIds = invitationRows
     .filter((invitation) => !currentTeamByInvitation.get(invitation.id) && invitation.isReadyForMatching && !invitation.isReportReady)
@@ -182,27 +214,20 @@ export default async function DashboardPage({
     team.name?.trim() || team.members.map((member) => member.displayName ?? "Founder").join(" + ");
   const realTeams = founderTeams.filter((team) => team.members.length >= 2);
   const selectedTeam = realTeams.find((team) => team.id === params.team) ?? realTeams[0] ?? null;
-  // Das Vorhaben zaehlt seit 12.11.2026 nur noch in der Beta (venture-alignment-v2-beta1); das fruehere v1 wird nicht
-  // mehr angeboten und zaehlt nicht mehr fuer den Weg. Gelesen ueber die Bereitschaft des Teams - nichts wird angelegt.
-  const betaVentureState = async (ventureId: string | undefined) => {
-    if (!ventureId) return "open" as const;
-    const readiness = await loadBetaReadiness(supabase, ventureId).catch(() => null);
-    return readiness?.own.state === "completed" ? ("present" as const) : readiness?.own.state === "in_progress" ? ("inProgress" as const) : ("open" as const);
-  };
-  const ventureWithoutTeam = await betaVentureState(alignState.ventures[0]?.id);
-
-  const [teamState, capabilityCount, strengthCount, directionCount, dashboardTasks] = await Promise.all([
+  // Eine Welle fuer alles, was jetzt noch fehlt: Vorhaben-Stand, Team-Stand, Aufgaben, Gespraechsimpuls und das Programm.
+  const [ventureWithoutTeam, teamState, [capabilityCount, strengthCount, directionCount], dashboardTasks, conversation, allMyPrograms, myProgramTasks, programTodos, programFlows] = await Promise.all([
+    betaVentureState(alignState.ventures[0]?.id),
     selectedTeam
-      ? getStartTeamState({
-          client: supabase,
-          userId: user.id,
-          teamId: selectedTeam.id,
-          venture: await betaVentureState(selectedTeam.id),
-        })
+      ? betaVentureState(selectedTeam.id).then((venture) =>
+          getStartTeamState({
+            client: supabase,
+            userId: user.id,
+            teamId: selectedTeam.id,
+            venture,
+          }),
+        )
       : Promise.resolve(null),
-    countOwn(supabase, "person_capability_entries", user.id),
-    countOwn(supabase, "person_strengths", user.id),
-    countOwn(supabase, "direction_statements", user.id),
+    ownCountsPromise,
     getFounderDashboardTasks({
       currentUserId: user.id,
       invitations: invitationRows,
@@ -217,6 +242,18 @@ export default async function DashboardPage({
       console.error("dashboard tasks load failed", error);
       return [] as FounderDashboardTask[];
     }),
+    selectedTeam
+      ? getStartConversationPrompt({
+          client: supabase,
+          teamId: selectedTeam.id,
+          locale: locale as AppLocale,
+          dayIndex: berlinDayNumber(new Date()),
+        })
+      : Promise.resolve(null),
+    allMyProgramsPromise,
+    myProgramTasksPromise,
+    programTodosPromise,
+    programFlowsPromise,
   ]);
 
   // Ist das Arbeitsprofil nicht lesbar, gilt es als fertig - lieber kein
@@ -230,14 +267,6 @@ export default async function DashboardPage({
     team: teamState,
   };
   const start = resolveFounderStart(startInput);
-  const conversation = selectedTeam
-    ? await getStartConversationPrompt({
-        client: supabase,
-        teamId: selectedTeam.id,
-        locale: locale as AppLocale,
-        dayIndex: berlinDayNumber(new Date()),
-      })
-    : null;
 
   const shownTasks = dashboardTasks
     .filter(isShownOnStart)
@@ -264,13 +293,9 @@ export default async function DashboardPage({
       )
     : new Map<string, InvitationReadinessDebug>();
 
-  // Aufgaben im Programm (20270329120000): meine offenen, ueber meine aktiven Programme.
-  const allMyPrograms = await getMyTeamPrograms(supabase).catch(() => []);
+  // Aufgaben im Programm (20270329120000): meine offenen, ueber meine aktiven Programme. Was fuer das Programm noch fehlt (nur die Schritte, die
+  // das Programm gewaehlt hat; verschwindet, wenn alles erledigt ist) und der Ablauf kommen aus derselben Welle oben.
   const myPrograms = allMyPrograms.filter((program) => program.isActive);
-  const myProgramTasks = myPrograms.length > 0 ? await listMyProgramTasks(supabase, user.id) : [];
-  // Was fuer das Programm noch fehlt (nur die Schritte, die das Programm gewaehlt hat; verschwindet, wenn alles erledigt ist).
-  const programTodos = await getMyProgramTodos(supabase).catch(() => []);
-  const programFlows = await getMyProgramFlows(supabase).catch(() => []);
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 md:px-10 xl:px-12">
@@ -331,7 +356,7 @@ export default async function DashboardPage({
                       /profile. */}
                   {needsOnboarding ? (
                     <ProfileBasicsForm
-                      founderOnly={await isFounderOnlyAccount(supabase, user.id)}
+                      founderOnly={await founderOnlyPromise}
                       mode="onboarding"
                       initialValues={{
                         display_name: profileData?.display_name ?? null,
@@ -361,7 +386,7 @@ export default async function DashboardPage({
             find: findConnect.find,
             connect: findConnect.connect,
             hasAdvisor: roleViews.hasAdvisor,
-            founderOnly: await isFounderOnlyAccount(supabase, user.id),
+            founderOnly: await founderOnlyPromise,
           })}
         />
 
@@ -400,7 +425,7 @@ export default async function DashboardPage({
           conversation={conversation}
           showInvite={start.next.kind !== "invite"}
           setupOpen={setupOpen}
-          newsletter={await getNewsletterState(supabase, user.id).catch(() => null)}
+          newsletter={await newsletterPromise}
         />
       </div>
 

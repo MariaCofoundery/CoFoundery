@@ -12,7 +12,7 @@ test("die Hülle wartet nicht nacheinander auf Admin-Abfragen", () => {
   // zusätzlichen Datenbankgängen.
   assert.doesNotMatch(layout, /await Promise\.resolve\(supabase\.rpc\("is_platform_admin"\)\)/);
   const started = layout.indexOf("const adminState");
-  const rest = layout.indexOf("const [roleViews");
+  const rest = layout.search(/const \[\s*roleViews/);
   const awaited = layout.indexOf("await adminState");
   assert.ok(started > 0 && started < rest && rest < awaited, "Admin-Abfragen müssen vor den übrigen starten und danach abgewartet werden");
 });

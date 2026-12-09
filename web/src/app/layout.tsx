@@ -150,43 +150,122 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         .catch(() => true)
     : Promise.resolve(true);
 
-  const [roleViews, personCore, profileImage, hasConnect, hasConnectAccount, incomingOpenRequestCount, incomingConnectContactCount, unreadConnectMessageCount, waitingNoticeCount, researchConsentState, newConnectSuggestionCount] = user
+  // ALLES LAEUFT GLEICHZEITIG (07.12.2026): Frueher standen sechs Abfragen NACH der grossen Gruppe und wurden einzeln abgewartet - jede ein
+  // eigener Netzwerkweg zur Datenbank, bei jeder Seite. Gemessen: Die Startseite wartete rund 33 Mal hintereinander. Jetzt starten die Abfragen,
+  // die von Rolle, Forschungsstand oder Connect abhaengen, sobald ihre Voraussetzung da ist, und laufen neben allem anderen.
+  const emptyRoleViews = {
+    hasFounder: false,
+    hasAdvisor: false,
+    roles: [],
+    advisorOrgNames: [] as string[],
+    advisorSoloOrg: false,
+    advisorOrgList: [] as { id: string; name: string }[],
+  };
+  const roleViewsPromise = user ? getDashboardRoleViews(user.id).catch(() => emptyRoleViews) : Promise.resolve(emptyRoleViews);
+  // NICHT "undecided": Ein Lesefehler ist keine fehlende Entscheidung.
+  const researchConsentPromise = !user
+    ? Promise.resolve("undecided" as const)
+    : getResearchConsentState(supabase as unknown as SupabaseClient, user.id).catch(() => "unknown" as const);
+  const hasConnectPromise: Promise<boolean> = user
+    ? Promise.resolve(supabase.rpc("is_network_member")).then(({ data }) => data === true).catch(() => false)
+    : Promise.resolve(false);
+
+  // "Programm" steht im Menue nur, wenn ein eigenes Team in einem Programm ist oder dazu eingeladen
+  // wurde (seit 04.11.2026). Den Programmcode traegt man sonst ueber die Teamseite ein.
+  // Teamraum-Chat (20270321120000): ungelesene Nachrichten fuer den Menuepunkt "Organisation".
+  const advisorChatUnreadPromise: Promise<number> = roleViewsPromise.then((views) =>
+    user && views.hasAdvisor
+      ? Promise.resolve(supabase.rpc("count_my_unread_org_chats"))
+          .then(({ data }) => (typeof data === "number" ? data : 0))
+          .catch(() => 0)
+      : 0,
+  );
+  // Die eigene Seitenleiste (20270331120000): ausgeblendet und Reihenfolge, nur fuer den Advisor-Arbeitsbereich.
+  const advisorNavPrefsPromise = roleViewsPromise.then((views) =>
+    user && views.hasAdvisor
+      ? Promise.resolve(supabase.from("advisor_nav_prefs").select("hidden, item_order, pinned, pinned_pages").maybeSingle())
+          .then(({ data }) => (data ? { hidden: (data.hidden as string[]) ?? [], order: (data.item_order as string[]) ?? [], pinned: (data.pinned as string[]) ?? [], pinnedPages: (data.pinned_pages as { href: string; label: string }[]) ?? [] } : null))
+          .catch(() => null)
+      : null,
+  );
+  // Die Frage nach der Forschung kommt hoechstens EINMAL je Konto (20270403120000): Wurde sie schon gezeigt, bleibt das
+  // Fenster zu - auch ohne Antwort. Ein Lesefehler zaehlt als "schon gefragt": nicht fragen ist der harmlosere Fehler.
+  const researchPromptSeenPromise: Promise<boolean> = researchConsentPromise.then((state) =>
+    user && state === "undecided"
+      ? Promise.resolve(supabase.from("research_consent_prompt_seen").select("user_id").maybeSingle())
+          .then(({ data, error }) => (error ? true : Boolean(data)))
+          .catch(() => true)
+      : true,
+  );
+  // Dasselbe fuer die Founder-Ansicht (20270402120000): die eigene Leiste fuer Start, Align, Find, Connect, Events.
+  const founderNavPrefsPromise = roleViewsPromise.then((views) =>
+    user && views.hasFounder
+      ? Promise.resolve(supabase.from("founder_nav_prefs").select("hidden, item_order").maybeSingle())
+          .then(({ data }) => (data ? { hidden: (data.hidden as string[]) ?? [], order: (data.item_order as string[]) ?? [] } : null))
+          .catch(() => null)
+      : null,
+  );
+  // Das zuletzt benutzte Team fuer "Wir" und "Unser Vorhaben" in der zweiten Reihe von Align: der gemerkte Ort der
+  // App, sonst die juengste Mitgliedschaft. Ohne Team fuehren beide zur Teamliste.
+  const alignTeamIdPromise: Promise<string | null> = roleViewsPromise.then((views) =>
+    user && views.hasFounder
+      ? (teamIdFromPath(cookieStore.get(LAST_PLACE_COOKIE)?.value) ??
+          Promise.resolve(
+            supabase.from("founder_team_members").select("team_id").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1),
+          )
+            .then(({ data }) => (data?.[0]?.team_id as string | undefined) ?? null)
+            .catch(() => null))
+      : null,
+  );
+  // Empfehlungen, die auf die Zustimmung dieser Person warten (nur mit Connect-Zugang).
+  const pendingRecommendationCountPromise: Promise<number> = hasConnectPromise.then((connected) =>
+    user && connected ? countPendingRecommendationConsents(supabase as unknown as SupabaseClient, user.id).catch(() => 0) : 0,
+  );
+
+  const [
+    roleViews,
+    personCore,
+    profileImage,
+    hasConnect,
+    hasConnectAccount,
+    incomingOpenRequestCount,
+    incomingConnectContactCount,
+    unreadConnectMessageCount,
+    waitingNoticeCount,
+    researchConsentState,
+    newConnectSuggestionCount,
+    advisorChatUnread,
+    advisorNavPrefs,
+    researchPromptSeen,
+    founderNavPrefs,
+    alignTeamId,
+    pendingRecommendationCount,
+  ] = user
     ? await Promise.all([
-        getDashboardRoleViews(user.id).catch(() => ({
-          hasFounder: false,
-          hasAdvisor: false,
-          roles: [],
-          advisorOrgNames: [] as string[],
-          advisorSoloOrg: false,
-          advisorOrgList: [] as { id: string; name: string }[],
-        })),
+        roleViewsPromise,
         getPersonCore(supabase, user.id).catch(() => null),
         getOwnProfileImage(supabase, user.id).catch(() => ({ avatarId: null, imageUrl: null })),
-        Promise.resolve(supabase.rpc("is_network_member")).then(({ data }) => data === true).catch(() => false),
+        hasConnectPromise,
         Promise.resolve(supabase.rpc("has_network_account")).then(({ data }) => data === true).catch(() => false),
         getIncomingOpenDiscoveryIntroRequestCount(user.id).catch(() => 0),
         getIncomingPendingConnectContactCount(supabase, user.id).catch(() => 0),
         getUnreadConnectMessageCount(supabase).catch(() => 0),
         getWaitingInAppNoticeCount(supabase).catch(() => 0),
-        // NICHT "undecided": Ein Lesefehler ist keine fehlende Entscheidung.
-        getResearchConsentState(supabase as unknown as SupabaseClient, user.id).catch(
-          () => "unknown" as const,
-        ),
+        researchConsentPromise,
         // DIE EINZIGE STELLE, AN DER EIN VORSCHLAG SICH BEMERKBAR MACHEN
         // KANN: Es geht ausdruecklich nichts per Mail hinaus. Die Zahl stand
         // bis zum 30.09.2026 an der eigenen Reihe in Connect; seit die Ziele
         // in der Leiste stehen, steht sie dort.
         countNewConnectSuggestions(supabase as unknown as SupabaseClient).catch(() => 0),
+        advisorChatUnreadPromise,
+        advisorNavPrefsPromise,
+        researchPromptSeenPromise,
+        founderNavPrefsPromise,
+        alignTeamIdPromise,
+        pendingRecommendationCountPromise,
       ])
     : [
-        {
-          hasFounder: false,
-          hasAdvisor: false,
-          roles: [],
-          advisorOrgNames: [] as string[],
-          advisorSoloOrg: false,
-          advisorOrgList: [] as { id: string; name: string }[],
-        },
+        emptyRoleViews,
         null,
         { avatarId: null, imageUrl: null },
         false,
@@ -196,45 +275,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         0,
         0,
         "undecided" as const,
+        0,
+        0,
+        null,
+        true,
+        null,
+        null,
+        0,
       ];
   const { isPlatformAdmin, adminAttentionCount } = await adminState;
-  // "Programm" steht im Menue nur, wenn ein eigenes Team in einem Programm ist oder dazu eingeladen
-  // wurde (seit 04.11.2026). Den Programmcode traegt man sonst ueber die Teamseite ein.
-  // Teamraum-Chat (20270321120000): ungelesene Nachrichten fuer den Menuepunkt "Organisation".
-  const advisorChatUnread = user && roleViews.hasAdvisor
-    ? await Promise.resolve(supabase.rpc("count_my_unread_org_chats"))
-        .then(({ data }) => (typeof data === "number" ? data : 0))
-        .catch(() => 0)
-    : 0;
-  // Die eigene Seitenleiste (20270331120000): ausgeblendet und Reihenfolge, nur fuer den Advisor-Arbeitsbereich.
-  const advisorNavPrefs = user && roleViews.hasAdvisor
-    ? await Promise.resolve(supabase.from("advisor_nav_prefs").select("hidden, item_order, pinned, pinned_pages").maybeSingle())
-        .then(({ data }) => (data ? { hidden: (data.hidden as string[]) ?? [], order: (data.item_order as string[]) ?? [], pinned: (data.pinned as string[]) ?? [], pinnedPages: (data.pinned_pages as { href: string; label: string }[]) ?? [] } : null))
-        .catch(() => null)
-    : null;
-  // Die Frage nach der Forschung kommt hoechstens EINMAL je Konto (20270403120000): Wurde sie schon gezeigt, bleibt das
-  // Fenster zu - auch ohne Antwort. Ein Lesefehler zaehlt als "schon gefragt": nicht fragen ist der harmlosere Fehler.
-  const researchPromptSeen = user && researchConsentState === "undecided"
-    ? await Promise.resolve(supabase.from("research_consent_prompt_seen").select("user_id").maybeSingle())
-        .then(({ data, error }) => (error ? true : Boolean(data)))
-        .catch(() => true)
-    : true;
-  // Dasselbe fuer die Founder-Ansicht (20270402120000): die eigene Leiste fuer Start, Align, Find, Connect, Events.
-  const founderNavPrefs = user && roleViews.hasFounder
-    ? await Promise.resolve(supabase.from("founder_nav_prefs").select("hidden, item_order").maybeSingle())
-        .then(({ data }) => (data ? { hidden: (data.hidden as string[]) ?? [], order: (data.item_order as string[]) ?? [] } : null))
-        .catch(() => null)
-    : null;
-  // Das zuletzt benutzte Team fuer "Wir" und "Unser Vorhaben" in der zweiten Reihe von Align: der gemerkte Ort der
-  // App, sonst die juengste Mitgliedschaft. Ohne Team fuehren beide zur Teamliste.
-  const alignTeamId = user && roleViews.hasFounder
-    ? (teamIdFromPath(cookieStore.get(LAST_PLACE_COOKIE)?.value) ??
-        (await Promise.resolve(
-          supabase.from("founder_team_members").select("team_id").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1),
-        )
-          .then(({ data }) => (data?.[0]?.team_id as string | undefined) ?? null)
-          .catch(() => null)))
-    : null;
   // Der Kern ist die einzige Datenquelle fuer den Namen; vorher konkurrierten
   // hier profiles und network_profiles. Die beiden Auth-Metadaten-Stufen und
   // das E-Mail-Praefix bleiben als reine Anzeige-Rueckfaelle fuer Menschen,
@@ -245,9 +294,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     user?.user_metadata?.full_name?.trim() ||
     user?.email?.split("@")[0] ||
     null;
-
-  // Empfehlungen, die auf die Zustimmung dieser Person warten (nur mit Connect-Zugang).
-  const pendingRecommendationCount = user && hasConnect ? await countPendingRecommendationConsents(supabase as unknown as SupabaseClient, user.id).catch(() => 0) : 0;
 
   return (
     <html lang={locale} className={`${spectral.variable} ${unbounded.variable} ${inter.variable}`}>
