@@ -21,6 +21,7 @@ export const BETA_ITEM_HANDOFFS: Readonly<Record<string, readonly BetaHandoff[]>
   C10: [{ target: "changing_commitment", when: "difference" }, { target: "time_commitment", when: "difference" }],
   C11: [{ target: "changing_commitment", when: "difference" }, { target: "time_commitment", when: "difference" }],
   C09: [{ target: "time_commitment", when: "always" }],
+  C12: [{ target: "time_commitment", when: "difference" }],
   C05: [{ target: "time_commitment", when: "always" }, { target: "changing_commitment", when: "difference" }],
   C06: [{ target: "equity", when: "difference" }, { target: "time_commitment", when: "difference" }],
   C04: [{ target: "changing_commitment", when: "always" }],

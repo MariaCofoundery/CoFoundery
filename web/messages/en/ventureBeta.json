@@ -122,7 +122,8 @@
     "C11": "Your job: {answer}",
     "C09": "You expect from each of the others: {answer} hours per week",
     "C05": "The others should work on it full-time: {answer}",
-    "C06": "Putting in more time than the others: {answer}"
+    "C06": "Putting in more time than the others: {answer}",
+    "C12": "Later you expect from the others: {answer} hours per week"
   },
   "share": {
     "title": "Venture comparison",
@@ -241,7 +242,8 @@
       "C11": "Plan for the job",
       "C09": "Hours expected from the others",
       "C05": "Main occupation from",
-      "C06": "More time than the others"
+      "C06": "More time than the others",
+      "C12": "Hours expected later"
     },
     "pairGapYouExpect": "You expect {expected} hours per week per person, {offeredBy} plans {offered}.",
     "pairGapYouOffer": "{expectedBy} expects {expected} hours per week per person, you plan {offered}.",

@@ -189,7 +189,8 @@ export function BetaFlow({
     </p>
   );
 
-  const blockDone = (block: Block) => block.itemIds.filter(applies).every((itemId) => isComplete(itemId, drafts[itemId]));
+  // Freiwillige Fragen (z. B. C12) halten einen Block nicht offen.
+  const blockDone = (block: Block) => block.itemIds.filter(applies).filter((itemId) => coreIds.includes(itemId) || followUpIds.includes(itemId)).every((itemId) => isComplete(itemId, drafts[itemId]));
   const steps = [
     ...blocks.map((block) => ({ key: block.key, label: t(`blocks.${block.key}.title`), done: blockDone(block) })),
     { key: "submit", label: t("flow.submit"), done: false },

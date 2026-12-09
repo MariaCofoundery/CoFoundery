@@ -292,7 +292,13 @@
 /* Stundenbild: dritte Zeile „später, als Haupttaetigkeit“ (C08) - hell gefuellt mit Rand, damit Jetzt und Spaeter auseinanderzuhalten sind. */
 .lbh-sw-fut { border: 2px dotted var(--lb-ink2); background: rgba(52,70,95,.08); }
 .lbh-fut .lbh-on { border: 2px dotted var(--lbh-c); background: color-mix(in srgb, var(--lbh-c) 14%, transparent); }
-.lbh-fut th, .lbh-fut td { padding-bottom: 6px; }
-.lbh-note { display: block; font-size: 11px; color: var(--lb-mut); }
 /* Grundlinie der Spuren etwas kraeftiger (Durchgang, Bericht): sonst wirkt sie bei Punkten ohne Streifen wie verschwunden. */
 .lb .pc-lane::before, .dg-lines .pc-lane::before { background: #c9d1e0; }
+/* Stundenbild mit Jetzt und Spaeter (09.12.2026): vierte Zeile „erwartet spaeter“ (C12), Gruppen-Spalte „jetzt“/„spaeter“. */
+.lbh-sw-fexp { border: 2px dotted var(--lb-ink2); background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(52,70,95,.18) 4px 7px); }
+.lbh-fexp .lbh-on { border: 2px dotted var(--lbh-c); background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--lbh-c) 18%, transparent) 5px 8px); }
+.lbh-when, .lbh-whencol { width: 58px; }
+.lbh-when { font: 700 10.5px/1 var(--font-inter, ui-sans-serif), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--lb-mut); text-align: left; border-left: 2px solid var(--lb-line); padding-left: 6px; }
+.lbh-two { min-width: 520px; }
+td.lbh-note { font-style: italic; font-size: 12.5px; color: var(--lb-mut); text-align: left; }
+.lbh-fexp th, .lbh-fexp td { padding-bottom: 6px; }

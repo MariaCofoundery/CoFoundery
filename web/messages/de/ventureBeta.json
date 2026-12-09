@@ -122,7 +122,8 @@
     "C11": "Mit deinem Job: {answer}",
     "C09": "Von anderen erwartest du pro Person: {answer} Stunden pro Woche",
     "C05": "Hauptberuflich sollten die anderen dabei sein: {answer}",
-    "C06": "Mehr Zeit als die anderen einbringen: {answer}"
+    "C06": "Mehr Zeit als die anderen einbringen: {answer}",
+    "C12": "Später erwartest du von den anderen: {answer} Stunden pro Woche"
   },
   "share": {
     "title": "Vorhaben-Vergleich",
@@ -241,7 +242,8 @@
       "C11": "Plan mit dem Job",
       "C09": "Erwartete Stunden der anderen",
       "C05": "Hauptberuflich ab",
-      "C06": "Mehr Zeit als die anderen"
+      "C06": "Mehr Zeit als die anderen",
+      "C12": "Erwartete Stunden später"
     },
     "pairGapYouExpect": "Du erwartest {expected} Stunden pro Woche pro Person, {offeredBy} plant {offered} ein.",
     "pairGapYouOffer": "{expectedBy} erwartet {expected} Stunden pro Woche pro Person, du planst {offered} ein.",

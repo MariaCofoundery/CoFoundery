@@ -24,7 +24,7 @@ test("Hinweis im Nachrichtenfeld: einmal je Person und Vorhaben, nur mit Beta-1-
   assert.match(sql, /on conflict on constraint in_app_notices_unique do nothing/);
   assert.match(sql, /'\/founder-alignment\/vorhaben\/beta\?venture=' \|\| a\.venture_id::text/);
   const actions = code("src/features/modules/ventureBeta/actions.ts");
-  assert.match(actions, /\.in\("kind", \["venture_questions_extended", "venture_payout_option_added", "venture_time_option_added"\]\)\s*\.eq\("subject_id", ventureId\)/);
+  assert.match(actions, /\.in\("kind", \["venture_questions_extended", "venture_payout_option_added", "venture_time_option_added", "venture_hours_question_added"\]\)\s*\.eq\("subject_id", ventureId\)/);
   for (const locale of ["de", "en"]) assert.ok(JSON.parse(read(`messages/${locale}/notices.json`)).kinds.venture_questions_extended, locale);
 });
 
@@ -92,7 +92,7 @@ test("C05 (09.12.2026): die Auszahlung als Erwartung an die anderen - gleiche Be
   assert.match(sql, /where a\.instrument_id = 'venture-alignment-v2-beta2'/);
   assert.match(sql, /join public\.founder_team_members m on m\.team_id = a\.venture_id and m\.user_id = a\.user_id/);
   assert.match(sql, /on conflict on constraint in_app_notices_unique do nothing/);
-  assert.match(code("src/features/modules/ventureBeta/actions.ts"), /\.in\("kind", \["venture_questions_extended", "venture_payout_option_added", "venture_time_option_added"\]\)/);
+  assert.match(code("src/features/modules/ventureBeta/actions.ts"), /\.in\("kind", \["venture_questions_extended", "venture_payout_option_added", "venture_time_option_added", "venture_hours_question_added"\]\)/);
   for (const locale of ["de", "en"]) assert.ok(JSON.parse(read(`messages/${locale}/notices.json`)).kinds.venture_payout_option_added, locale);
 });
 

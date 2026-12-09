@@ -208,7 +208,7 @@ export async function submitBeta(ventureId: string): Promise<Result & { missing?
   await session.supabase
     .from("in_app_notices")
     .update({ read_at: new Date().toISOString() })
-    .in("kind", ["venture_questions_extended", "venture_payout_option_added", "venture_time_option_added"])
+    .in("kind", ["venture_questions_extended", "venture_payout_option_added", "venture_time_option_added", "venture_hours_question_added"])
     .eq("subject_id", ventureId)
     .is("read_at", null);
 

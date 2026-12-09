@@ -17,7 +17,7 @@ import { BETA_ITEM_HANDOFFS } from "@/features/modules/ventureBeta/handoff";
 import {
   BETA_BLOCKS,
   BETA_CORE_ITEM_IDS,
-  BETA_FOLLOW_UP_IDS,
+  BETA_FOLLOW_UP_IDS, BETA_OPTIONAL_IDS,
   BETA_PRIVATE_BLOCK_IDS,
   BETA_REPORT_GROUPS,
   betaItems,
@@ -42,7 +42,7 @@ const walk = (dir: string): string[] =>
 const BETA_DIR = join("src", "features", "modules", "ventureBeta");
 const MIGRATION = join("..", "supabase", "migrations", "20270617120000_venture_alignment_beta2.sql");
 /** Alles, was das Team sehen kann: die 22 Pflichtfragen und die Anschlussfragen je nach Ausgangslage. */
-const SHARED = [...BETA_CORE_ITEM_IDS, ...BETA_FOLLOW_UP_IDS] as string[];
+const SHARED = [...BETA_CORE_ITEM_IDS, ...BETA_FOLLOW_UP_IDS, ...BETA_OPTIONAL_IDS] as string[];
 
 const item = (id: string) => findBetaItem(id)!;
 const sample = (id: string): AlignmentAnswerV21 => {
@@ -106,8 +106,15 @@ test("Datenbank-Allowlist und Registry sind dieselbe Liste (keine zwei Wahrheite
   // Reihenfolge in der Migration der Beta 2: required, allowed, visible.
   const beta = arrays.slice(0, 3);
   assert.deepEqual(beta[0], [...BETA_CORE_ITEM_IDS], "Pflichtbloecke");
-  assert.deepEqual([...beta[1]!].sort(), [...SHARED, ...BETA_PRIVATE_BLOCK_IDS].sort(), "erlaubte Bloecke");
-  assert.deepEqual([...beta[2]!].sort(), [...SHARED].sort(), "team-sichtbar: die privaten Felder fehlen absichtlich");
+  // Seit 09.12.2026 haengt die Migration 20270621120000 die freiwillige Frage C12 an beide Listen an (nie an die Pflichtliste).
+  const added = read("../supabase/migrations/20270621120000_venture_c12_question.sql").replace(/^\s*--.*$/gm, "");
+  for (const id of BETA_OPTIONAL_IDS) {
+    assert.match(added, new RegExp(`allowed_block_ids = array_append\\(allowed_block_ids, '${id}'\\)`), id);
+    assert.match(added, new RegExp(`team_visible_block_ids = array_append\\(team_visible_block_ids, '${id}'\\)`), id);
+    assert.doesNotMatch(added, /required_block_ids/, "freiwillig: nie Pflicht");
+  }
+  assert.deepEqual([...beta[1]!, ...BETA_OPTIONAL_IDS].sort(), [...SHARED, ...BETA_PRIVATE_BLOCK_IDS].sort(), "erlaubte Bloecke");
+  assert.deepEqual([...beta[2]!, ...BETA_OPTIONAL_IDS].sort(), [...SHARED].sort(), "team-sichtbar: die privaten Felder fehlen absichtlich");
   assert.ok(!(beta[2] as string[]).includes("M01p") && !(beta[2] as string[]).includes("M02p"));
 });
 

@@ -14,7 +14,8 @@
     "Beta 2 (07.12.2026): Ausgangslage (A01, A02), Stunden als feste Stufen (C07, C08, C09), Haupttätigkeit nach Lage (C10, C11), Erwartung an die anderen (C05, C06). Konzept: https://claude.ai/artifact/HrMfKGxjL894MscA119H28.",
     "Alle übrigen Fragen sind wörtlich aus Beta 1 übernommen und lassen sich per Klick aus einer Beta-1-Abgabe übernehmen. C01, C02 und C03 aus Beta 1 werden nicht umgerechnet.",
     "KEIN GESAMTWERT UND KEINE DIMENSIONSWERTE. Vergleich nur beschreibend (conversation_only/neutral_difference/needs_clarification).",
-    "Private Felder (M01p, M02p) verlassen nie den Eigentuemer: Der Team-Lesepfad arbeitet mit einer Allowlist (assessment_share_instruments)."
+    "Private Felder (M01p, M02p) verlassen nie den Eigentuemer: Der Team-Lesepfad arbeitet mit einer Allowlist (assessment_share_instruments).",
+    "09.12.2026: C12 (erwartete Stunden der anderen als Haupttätigkeit) ergänzt, freiwillig; Datenbank-Freigabe per Migration 20270621120000."
   ],
   "sections": [
     "Zielbild und Prioritäten",
@@ -725,6 +726,66 @@
       "order": 13
     },
     {
+      "itemId": "C12",
+      "section": "Zeit und Commitment",
+      "prompt": "Wie viele Stunden pro Woche sollten die anderen Founder:innen aus deiner Sicht einbringen, sobald das Vorhaben ihre berufliche Haupttätigkeit ist?",
+      "hint": "Freiwillig. Gemeint ist die Zeit später, nicht in den nächsten zwölf Wochen.",
+      "answerFormat": "single_choice",
+      "options": [
+        {
+          "optionId": "C12_o1",
+          "label": "bis 5",
+          "requiresText": false,
+          "exclusive": false
+        },
+        {
+          "optionId": "C12_o2",
+          "label": "6–10",
+          "requiresText": false,
+          "exclusive": false
+        },
+        {
+          "optionId": "C12_o3",
+          "label": "11–20",
+          "requiresText": false,
+          "exclusive": false
+        },
+        {
+          "optionId": "C12_o4",
+          "label": "21–30",
+          "requiresText": false,
+          "exclusive": false
+        },
+        {
+          "optionId": "C12_o5",
+          "label": "31–40",
+          "requiresText": false,
+          "exclusive": false
+        },
+        {
+          "optionId": "C12_o6",
+          "label": "41–50",
+          "requiresText": false,
+          "exclusive": false
+        },
+        {
+          "optionId": "C12_o7",
+          "label": "mehr als 50",
+          "requiresText": false,
+          "exclusive": false
+        }
+      ],
+      "missing": [
+        {
+          "code": "not_clarified",
+          "label": "haben wir noch nicht geklärt"
+        }
+      ],
+      "note": "Neu am 09.12.2026 (Rückmeldung Maria, Skizze https://claude.ai/artifact/NmtaxBVh7GnhMLuSdac6Fc): die Erwartung an die anderen für später, als Gegenstück zu C08. Freiwillig, damit bisherige Abgaben gültig bleiben.",
+      "shortLabel": "Erwartete Stunden später",
+      "order": 14
+    },
+    {
       "itemId": "C05",
       "section": "Zeit und Commitment",
       "prompt": "Ab wann sollten die anderen Founder:innen das Vorhaben aus deiner Sicht hauptberuflich machen?",
@@ -788,7 +849,7 @@
       ],
       "note": "Neu in Beta 2 (07.12.2026, Konzept https://claude.ai/artifact/HrMfKGxjL894MscA119H28). Spec C05 (Tims Rückmeldung, Probelauf HIT). 09.12.2026: C05_o7 (Auszahlung) und C05_o8 (andere Bedingung) ergänzt, damit jede Bedingung aus C10 auch als Erwartung an die anderen wählbar ist (Rückmeldung Probelauf: Gehalt fehlte). Bestehende Kennungen unverändert, die neuen stehen in der Reihenfolge von C10.",
       "shortLabel": "Hauptberuflich ab",
-      "order": 14
+      "order": 15
     },
     {
       "itemId": "C06",
@@ -830,11 +891,11 @@
       ],
       "note": "Neu in Beta 2 (07.12.2026, Konzept https://claude.ai/artifact/HrMfKGxjL894MscA119H28). Spec C06. 09.12.2026: C06_o4 („Gleiche Zeit bei gleichen Anteilen“) ergänzt (Rückmeldung Maria). Bestehende Kennungen unverändert; die neue steht vor „Eher nicht“.",
       "shortLabel": "Mehr Zeit als andere",
-      "order": 15
+      "order": 16
     },
     {
       "itemId": "C04",
-      "order": 16,
+      "order": 17,
       "section": "Zeit und Commitment",
       "prompt": "Angenommen, ein wichtiger vereinbarter Meilenstein wird nicht erreicht. Wie möchtest du dann über deine weitere Mitarbeit entscheiden?",
       "hint": null,
@@ -882,7 +943,7 @@
     },
     {
       "itemId": "M01",
-      "order": 17,
+      "order": 18,
       "section": "Geld und Risiko",
       "prompt": "Ab wann würdest du aus dem Vorhaben regelmäßig Geld brauchen, um davon deinen Lebensunterhalt zu bestreiten?",
       "hint": null,
@@ -923,7 +984,7 @@
     },
     {
       "itemId": "M01p",
-      "order": 18,
+      "order": 19,
       "section": "Geld und Risiko",
       "prompt": "Optional und nur für dich: Welchen Betrag pro Monat brauchst du dafür ungefähr mindestens (netto, nach Steuern, in Euro)? Dieser Betrag erscheint nie im Teamvergleich.",
       "hint": null,
@@ -945,7 +1006,7 @@
     },
     {
       "itemId": "M02",
-      "order": 19,
+      "order": 20,
       "section": "Geld und Risiko",
       "prompt": "Wie viel eigenes Geld wärst du bereit, zusätzlich in das Vorhaben zu stecken, wenn du einkalkulierst, den Betrag vollständig zu verlieren?",
       "hint": null,
@@ -997,7 +1058,7 @@
     },
     {
       "itemId": "M02p",
-      "order": 20,
+      "order": 21,
       "section": "Geld und Risiko",
       "prompt": "Optional und nur für dich: Welchen Betrag würdest du ungefähr höchstens zusätzlich einsetzen (in Euro)? Dieser Betrag erscheint nie im Teamvergleich.",
       "hint": null,
@@ -1021,7 +1082,7 @@
     },
     {
       "itemId": "M03",
-      "order": 21,
+      "order": 22,
       "section": "Geld und Risiko",
       "prompt": "Wie viele Monate laufender Kosten sollten aus deiner Sicht finanziert sein, bevor ihr eine größere neue finanzielle Verpflichtung eingeht?",
       "hint": "„Laufende Kosten“ sind alle regelmäßigen Ausgaben des Vorhabens, z. B. Gehälter, Miete, Software. Eine „größere neue Verpflichtung“ ist z. B. eine Einstellung, ein Mietvertrag oder eine größere Anschaffung.",
@@ -1043,7 +1104,7 @@
     },
     {
       "itemId": "T01",
-      "order": 22,
+      "order": 23,
       "section": "Tempo und Qualität",
       "prompt": "Ihr plant einen nächsten Schritt, der überschaubar und jederzeit rückgängig zu machen ist (z. B. ein neues Angebot testweise anbieten oder einen Preis für vier Wochen ändern). Er hat keine Sicherheits- oder Rechtsrisiken, und ihr habt die wichtigsten Informationen, die ihr bekommen könnt. Wie schnell möchtest du ihn angehen?",
       "hint": null,
@@ -1085,7 +1146,7 @@
     },
     {
       "itemId": "T02",
-      "order": 23,
+      "order": 24,
       "section": "Tempo und Qualität",
       "prompt": "Ein Ergebnis für Kund:innen (z. B. ein Angebot, eine Software-Version, ein Prototyp) erfüllt seinen Kernnutzen. Es hat keine Sicherheits-, Rechts- oder wesentlichen Funktionsprobleme, aber sichtbare, nicht kritische Schwächen (z. B. Gestaltung, Komfort, fehlende Nebenfunktionen). Wann sollte es aus deiner Sicht zu Kund:innen gehen?",
       "hint": null,
@@ -1127,7 +1188,7 @@
     },
     {
       "itemId": "E01",
-      "order": 24,
+      "order": 25,
       "section": "Entscheiden",
       "prompt": "Wenn dein Verantwortungsbereich klar ist: Wie möchtest du im Alltag entscheiden, wie du ein Ziel erreichst?",
       "hint": null,
@@ -1175,7 +1236,7 @@
     },
     {
       "itemId": "E02",
-      "order": 25,
+      "order": 26,
       "section": "Entscheiden",
       "prompt": "Ihr seid euch bei einer wichtigen Entscheidung uneinig. Sie liegt klar im Verantwortungsbereich einer Person und betrifft die anderen Bereiche nicht wesentlich. Welche Regel sollte dann gelten?",
       "hint": null,
@@ -1223,7 +1284,7 @@
     },
     {
       "itemId": "E03",
-      "order": 26,
+      "order": 27,
       "section": "Entscheiden",
       "prompt": "Bei welchen Entscheidungen sollten aus deiner Sicht immer alle Founder zustimmen?",
       "hint": null,
@@ -1283,7 +1344,7 @@
     },
     {
       "itemId": "N01",
-      "order": 27,
+      "order": 28,
       "section": "Kommunikation",
       "prompt": "Wann möchtest du von einer wichtigen Veränderung in einem anderen Verantwortungsbereich erfahren?",
       "hint": null,

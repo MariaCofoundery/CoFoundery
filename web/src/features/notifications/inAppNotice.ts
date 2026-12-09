@@ -89,6 +89,8 @@ export const IN_APP_NOTICE_KINDS = [
   "venture_payout_option_added",
   // Neue Antwort bei C06 „Gleiche Zeit bei gleichen Anteilen“ (20270620120000): einmalig fuer alle, die C06 schon beantwortet haben.
   "venture_time_option_added",
+  // Neue freiwillige Frage C12 „erwartete Stunden spaeter“ (20270621120000): einmalig fuer alle, die C09 schon beantwortet haben.
+  "venture_hours_question_added",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

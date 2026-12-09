@@ -96,6 +96,13 @@ export const COMPARE_RULES: Readonly<Record<string, ItemRule>> = {
   C11: { method: "equality", difference: "neutral_difference" },
   // Erwartete Stunden der anderen gegen die eigenen Stunden JEDES anderen - Stufe gegen Stufe, nie ein Durchschnitt.
   C09: { method: "crosscheck", against: "C07", kind: "bands" },
+  // Freiwillig (09.12.2026): die erwarteten Stunden der anderen fuer spaeter, als Haupttaetigkeit. Ein Unterschied ist ein Gespraechsanlass,
+  // das Gegenueber (wer spaeter wie viel einbringt) zeigt das Stundenbild.
+  C12: {
+    method: "ordinal_distance",
+    scale: ["C12_o1", "C12_o2", "C12_o3", "C12_o4", "C12_o5", "C12_o6", "C12_o7"],
+    steps: [{ minDistance: 1, signal: "neutral_difference" }],
+  },
   // Ab wann die anderen hauptberuflich dabei sein sollen - gegen Lage und Plan JEDES anderen (Tims „sehr wichtig, realer Fall“).
   C05: { method: "crosscheck", against: "A02", kind: "main_occupation" },
   C06: { method: "equality", difference: "conversation_only" },

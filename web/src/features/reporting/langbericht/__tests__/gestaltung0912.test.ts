@@ -79,3 +79,20 @@ test("Stundenbild „später“: Haupttaetigkeit aus C08, wer schon hauptberufli
     if (person.futureIsNow) assert.equal(person.future, person.own, person.name);
   }
 });
+
+test("Stundenbild „später“ mit Erwartung (C12): eigener Gespraechsanlass fuer spaeter, nur wo jemand mehr erwartet als andere spaeter einbringen", () => {
+  const bands = ["bis 5", "6–10", "11–20", "21–30", "31–40", "41–50", "mehr als 50"];
+  const grid = { bands, people: [
+    { id: "n", name: "Nora", own: 3, expected: 3, future: 4, futureIsNow: false, futureExpected: 4 },
+    { id: "b", name: "Ben", own: 4, expected: 4, future: 4, futureIsNow: true, futureExpected: 5 },
+    { id: "c", name: "Carla", own: 2, expected: 3, future: 3, futureIsNow: false, futureExpected: null },
+  ] };
+  assert.deepEqual(hoursGaps(grid, "later"), [
+    { id: "n", name: "Nora", expected: 4, below: [{ name: "Carla", own: 3 }] },
+    { id: "b", name: "Ben", expected: 5, below: [{ name: "Nora", own: 4 }, { name: "Carla", own: 3 }] },
+  ]);
+  assert.equal(hoursGaps(grid).length, 2, "jetzt bleibt unveraendert");
+  const view = read("src/features/reporting/langbericht/HoursGrid.tsx");
+  assert.match(view, /row\(index, "fexp", r\("erwartet", "expects"\), person\.futureExpected \?\? null/);
+  assert.match(read("src/features/modules/ventureBeta/clarifyModel.ts"), /"C12_"/);
+});

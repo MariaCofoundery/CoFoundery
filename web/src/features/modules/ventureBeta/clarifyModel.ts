@@ -27,7 +27,7 @@ export type BetaClarifyItem = {
 export type BetaHoursGrid = {
   bands: string[];
   /** `future`: die Stufe als Haupttaetigkeit (C08); ist das Vorhaben schon die Haupttaetigkeit (A02_o1), dieselbe wie jetzt (`futureIsNow`). */
-  people: { id: string; name: string; own: number | null; expected: number | null; future: number | null; futureIsNow: boolean }[];
+  people: { id: string; name: string; own: number | null; expected: number | null; future: number | null; futureIsNow: boolean; futureExpected: number | null }[];
 };
 
 export function hoursGridFromResults(results: ReturnType<typeof compareBeta>, locale: AppLocale): BetaHoursGrid | null {
@@ -44,6 +44,8 @@ export function hoursGridFromResults(results: ReturnType<typeof compareBeta>, lo
   const own = results.find((result) => result.itemId === "C07");
   // Perspektive (09.12.2026): Stunden als Haupttaetigkeit (C08, nur wer das Vorhaben noch nicht hauptberuflich macht); sonst gilt das Jetzt.
   const future = results.find((result) => result.itemId === "C08");
+  // Erwartung an die anderen fuer spaeter (C12, freiwillig, seit 09.12.2026).
+  const futureExpected = results.find((result) => result.itemId === "C12");
   const situation = results.find((result) => result.itemId === "A02");
   const futureOf = (id: string) => {
     const main = (situation?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined)?.optionId === "A02_o1";
@@ -60,6 +62,7 @@ export function hoursGridFromResults(results: ReturnType<typeof compareBeta>, lo
     own: indexOf(own?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined, "C07_"),
     expected: indexOf(expected?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined, "C09_"),
     ...futureOf(id),
+    futureExpected: indexOf(futureExpected?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined, "C12_"),
   }));
   if (!people.some((person) => person.own !== null || person.expected !== null)) return null;
   return { bands: ownItem.options.map((option) => ctx.show(option.label)), people };

@@ -14,32 +14,41 @@ export function HoursGrid({ grid, locale, staff = false }: { grid: HoursGridData
   const r = (de: string, en: string) => reportText(locale, de, en);
   const unit = r("Std./Woche", "h/week");
   const list = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
-  const gaps = hoursGaps(grid);
-  const hasFuture = grid.people.some((person) => person.future !== undefined && person.future !== null);
-  const row = (personIndex: number, chosen: number | null, kind: "own" | "exp" | "fut", label: string, note?: string) => (
+  const later = grid.people.some((person) => (person.future ?? null) !== null || (person.futureExpected ?? null) !== null || person.futureIsNow);
+  const gapsNow = hoursGaps(grid, "now");
+  const gapsLater = later ? hoursGaps(grid, "later") : [];
+  const cells = (personIndex: number, chosen: number | null) =>
+    grid.bands.map((band, index) => (
+      <td key={band}>
+        <span className={`lbh-cell ${index === chosen ? `lbh-on lbh-p${Math.min(personIndex, 3)}` : ""}`}>{index === chosen ? <span className="sr-only">{band}</span> : null}</span>
+      </td>
+    ));
+  const row = (personIndex: number, kind: "own" | "exp" | "fut" | "fexp", label: string, chosen: number | null, when?: string, note?: string) => (
     <tr className={`lbh-row lbh-${kind}`}>
-      <th scope="row" className="lbh-rl">{label}{note ? <small className="lbh-note">{note}</small> : null}</th>
-      {grid.bands.map((band, index) => (
-        <td key={band}>
-          <span className={`lbh-cell ${index === chosen ? `lbh-on lbh-p${personIndex % 4}` : ""}`}>
-            {index === chosen ? <span className="sr-only">{band}</span> : null}
-          </span>
-        </td>
-      ))}
+      {when ? <th scope="rowgroup" rowSpan={2} className="lbh-when">{when}</th> : null}
+      <th scope="row" className="lbh-rl">{label}</th>
+      {note ? <td colSpan={grid.bands.length} className="lbh-note">{note}</td> : cells(personIndex, chosen)}
     </tr>
   );
+  const sentence = (gap: ReturnType<typeof hoursGaps>[number], prefix: { de: string; en: string }) =>
+    r(
+      `${prefix.de}${gap.name} erwartet von den anderen ${grid.bands[gap.expected]} Stunden. ${list(gap.below.map((other, i) => (i === 0 ? `${other.name} kann ${grid.bands[other.own]} einbringen` : `${other.name} ${grid.bands[other.own]}`)))}.`,
+      `${prefix.en}${gap.name} expects ${grid.bands[gap.expected]} hours from the others. ${list(gap.below.map((other, i) => (i === 0 ? `${other.name} can put in ${grid.bands[other.own]}` : `${other.name} ${grid.bands[other.own]}`)))}.`,
+    );
   return (
     <div className="lbh" data-hours-grid>
       <div className="lbh-key" aria-hidden="true">
-        <span><i className="lbh-sw lbh-sw-own" />{r("bringt selbst ein", "puts in themselves")}</span>
-        <span><i className="lbh-sw lbh-sw-exp" />{r("erwartet von jeder anderen Person", "expects from each other person")}</span>
-        {hasFuture ? <span><i className="lbh-sw lbh-sw-fut" />{r("später, als Haupttätigkeit", "later, as main occupation")}</span> : null}
+        <span><i className="lbh-sw lbh-sw-own" />{r("bringt jetzt ein", "puts in now")}</span>
+        <span><i className="lbh-sw lbh-sw-exp" />{r("erwartet jetzt von jeder anderen Person", "expects now from each other person")}</span>
+        {later ? <span><i className="lbh-sw lbh-sw-fut" />{r("bringt später ein (als Haupttätigkeit)", "puts in later (as main occupation)")}</span> : null}
+        {later ? <span><i className="lbh-sw lbh-sw-fexp" />{r("erwartet später von den anderen", "expects later from the others")}</span> : null}
       </div>
       <div className="lbh-scroll">
-        <table className="lbh-table">
+        <table className={`lbh-table ${later ? "lbh-two" : ""}`}>
           <caption className="sr-only">{r("Stunden pro Woche je Person: jetzt (nächste zwölf Wochen) und später als Haupttätigkeit", "Hours per week per person: now (next twelve weeks) and later as main occupation")}</caption>
           <thead>
             <tr>
+              {later ? <th scope="col" className="lbh-whencol"><span className="sr-only">{r("wann", "when")}</span></th> : null}
               <th scope="col" className="lbh-unit">{unit}</th>
               {grid.bands.map((band) => <th key={band} scope="col">{band}</th>)}
             </tr>
@@ -47,26 +56,23 @@ export function HoursGrid({ grid, locale, staff = false }: { grid: HoursGridData
           {grid.people.map((person, index) => (
             <tbody key={person.id}>
               <tr className="lbh-who">
-                <th scope="rowgroup" colSpan={grid.bands.length + 1} className={`lbh-p${index % 4}`}>{person.name}</th>
+                <th scope="rowgroup" colSpan={grid.bands.length + (later ? 2 : 1)} className={`lbh-p${Math.min(index, 3)}`}>{person.name}</th>
               </tr>
-              {row(index, person.own, "own", r("bringt jetzt ein", "puts in now"))}
-              {row(index, person.expected, "exp", r("erwartet jetzt", "expects now"))}
-              {hasFuture ? row(index, person.future ?? null, "fut", r("später", "later"), person.futureIsNow ? r("schon Haupttätigkeit", "already main occupation") : person.future === null || person.future === undefined ? r("keine Angabe", "no answer") : undefined) : null}
+              {row(index, "own", r("bringt ein", "puts in"), person.own, later ? r("jetzt", "now") : undefined)}
+              {row(index, "exp", r("erwartet", "expects"), person.expected)}
+              {later
+                ? row(index, "fut", r("bringt ein", "puts in"), person.future ?? null, r("später", "later"), person.futureIsNow ? r("schon Haupttätigkeit, wie jetzt", "already main occupation, as now") : undefined)
+                : null}
+              {later ? row(index, "fexp", r("erwartet", "expects"), person.futureExpected ?? null, undefined, (person.futureExpected ?? null) === null ? r("keine Angabe", "no answer") : undefined) : null}
             </tbody>
           ))}
         </table>
       </div>
-      {gaps.length > 0 ? (
+      {gapsNow.length > 0 || gapsLater.length > 0 ? (
         <div className="lb-callout lbh-gap">
           <b>{staff ? r("Hier lohnt ein Gespräch mit dem Team", "Worth a conversation with the team") : r("Hier lohnt ein Gespräch", "Worth a conversation")}</b>
-          {gaps.map((gap) => (
-            <span key={gap.id} className="lbh-gap-line">
-              {r(
-                `${gap.name} erwartet von den anderen ${grid.bands[gap.expected]} Stunden. ${list(gap.below.map((other, i) => (i === 0 ? `${other.name} kann ${grid.bands[other.own]} einbringen` : `${other.name} ${grid.bands[other.own]}`)))}.`,
-                `${gap.name} expects ${grid.bands[gap.expected]} hours from the others. ${list(gap.below.map((other, i) => (i === 0 ? `${other.name} can put in ${grid.bands[other.own]}` : `${other.name} ${grid.bands[other.own]}`)))}.`,
-              )}
-            </span>
-          ))}
+          {gapsNow.map((gap) => <span key={`now-${gap.id}`} className="lbh-gap-line">{sentence(gap, { de: later ? "Jetzt: " : "", en: later ? "Now: " : "" })}</span>)}
+          {gapsLater.map((gap) => <span key={`later-${gap.id}`} className="lbh-gap-line">{sentence(gap, { de: "Später: ", en: "Later: " })}</span>)}
         </div>
       ) : null}
     </div>
