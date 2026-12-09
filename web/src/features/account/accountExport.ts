@@ -20,6 +20,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  */
 const EXPORTED_TABLES = [
   { table: "person_core", column: "user_id" },
+  // Zettel der Begleitung, die man selbst geschrieben hat (Notizblock, 09.12.2026).
+  { table: "program_notes", column: "author_user_id" },
   { table: "profiles", column: "user_id" },
   { table: "research_consent_preferences", column: "user_id" },
   { table: "notification_opt_outs", column: "user_id" },

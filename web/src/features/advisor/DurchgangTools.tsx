@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { NoteVisibilityPicker, type PickedVisibility } from "@/features/advisor/NoteVisibilityPicker";
 import { appendLiveNoteAction, sendLiveSetupHintAction, type LiveResult } from "@/features/advisor/liveSessionActions";
 import type { LiveCopy } from "@/features/advisor/LiveSessionPanel";
 
@@ -11,6 +12,7 @@ import type { LiveCopy } from "@/features/advisor/LiveSessionPanel";
  */
 export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, copy, showHint = true }: { programId: string; stepTitle: string; defaultItem: string | null; hintItems: { key: string; label: string }[] | null; copy: LiveCopy; /** Im Schritt „Founder Setup“ stehen die Hinweise schon am Thema - dann nur die Notiz. */ showHint?: boolean }) {
   const [note, setNote] = useState("");
+  const [visibility, setVisibility] = useState<PickedVisibility>("me");
   const [item, setItem] = useState(defaultItem ?? hintItems?.[0]?.key ?? "");
   const [hint, setHint] = useState("");
   const [status, setStatus] = useState<{ area: "note" | "hint"; kind: "ok" | "error"; text: string } | null>(null);
@@ -42,7 +44,8 @@ export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, c
           {copy.noteLabel}
           <textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={2000} rows={4} placeholder={copy.notePlaceholder} className={field} />
         </label>
-        <button type="button" disabled={pending || !note.trim()} className={button} onClick={() => { setStatus(null); startTransition(async () => finish("note", await appendLiveNoteAction(programId, stepTitle, note), copy.noteSaved, () => setNote(""))); }}>
+        <NoteVisibilityPicker value={visibility} onChange={setVisibility} copy={copy} name="durchgang-note-visibility" />
+        <button type="button" disabled={pending || !note.trim()} className={button} onClick={() => { setStatus(null); startTransition(async () => finish("note", await appendLiveNoteAction(programId, stepTitle, note, visibility), copy.noteSaved, () => { setNote(""); setVisibility("me"); })); }}>
           {pending ? copy.saving : copy.noteSave}
         </button>
         {message("note")}

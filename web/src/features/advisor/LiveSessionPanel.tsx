@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { NoteVisibilityPicker, type PickedVisibility } from "@/features/advisor/NoteVisibilityPicker";
 import { appendLiveNoteAction, sendLiveSetupHintAction, type LiveResult } from "@/features/advisor/liveSessionActions";
 
 export type LiveCopy = {
@@ -10,6 +11,7 @@ export type LiveCopy = {
   noteTopic: string; noteTopicNone: string; noteLabel: string; notePlaceholder: string; noteSave: string; notePrivate: string; noteSaved: string;
   hintItem: string; hintLabel: string; hintPlaceholder: string; hintSend: string; hintInfo: string; hintSent: string; hintUnavailable: string;
   saving: string;
+  visLabel: string; visMe: string; visOrg: string; visTeam: string; visTeamInfo: string;
   errors: Record<"invalid" | "not_authenticated" | "forbidden" | "too_long" | "failed", string>;
 };
 
@@ -23,6 +25,7 @@ export function LiveSessionPanel({ programId, topics, hintItems, copy }: { progr
   const [tab, setTab] = useState<"note" | "hint">("note");
   const [topic, setTopic] = useState("");
   const [note, setNote] = useState("");
+  const [visibility, setVisibility] = useState<PickedVisibility>("me");
   const [item, setItem] = useState(hintItems?.[0]?.key ?? "");
   const [hint, setHint] = useState("");
   const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -41,7 +44,7 @@ export function LiveSessionPanel({ programId, topics, hintItems, copy }: { progr
   };
   const saveNote = () => {
     setStatus(null);
-    startTransition(async () => finish(await appendLiveNoteAction(programId, topic, note), copy.noteSaved, () => setNote("")));
+    startTransition(async () => finish(await appendLiveNoteAction(programId, topic, note, visibility), copy.noteSaved, () => { setNote(""); setVisibility("me"); }));
   };
   const sendHint = () => {
     setStatus(null);
@@ -77,6 +80,7 @@ export function LiveSessionPanel({ programId, topics, hintItems, copy }: { progr
                 {copy.noteLabel}
                 <textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={2000} rows={4} placeholder={copy.notePlaceholder} className={field} />
               </label>
+              <NoteVisibilityPicker value={visibility} onChange={setVisibility} copy={copy} name="live-note-visibility" />
               <button type="button" disabled={pending || !note.trim()} onClick={saveNote} className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-5 text-sm font-semibold text-white disabled:opacity-50">{pending ? copy.saving : copy.noteSave}</button>
             </div>
           ) : hintItems ? (

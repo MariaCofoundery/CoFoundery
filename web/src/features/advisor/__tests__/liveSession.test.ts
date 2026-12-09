@@ -9,14 +9,15 @@ import test from "node:test";
 const read = (path: string) => readFileSync(path, "utf8");
 const actions = read("src/features/advisor/liveSessionActions.ts");
 
-test("Notiz: dieselbe Pruefung wie die Notizen zum Programm, haengt an, ueberschreibt nichts, Berliner Zeit", () => {
-  assert.match(actions, /rpc\("can_keep_program_notes", \{ p_program_id: programId \}\)/);
-  assert.match(actions, /advisor_private_notes/);
-  assert.match(actions, /previous\.replace\(\/\\s\+\$\/, ""\)\}\\n\\n\$\{entry\}/);
-  assert.match(actions, /timeZone: "Europe\/Berlin"/);
-  assert.match(actions, /next\.length > MAX_NOTE/);
-  // Teilindex je Programm: kein ON CONFLICT.
-  assert.doesNotMatch(actions, /onConflict/);
+test("Notiz: seit 09.12.2026 ein Zettel im Notizblock - Datenbank prueft und benachrichtigt, Standard „nur ich“", () => {
+  assert.match(actions, /rpc\("save_program_note", \{ p_note_id: null, p_program_id: programId, p_body: body, p_topic: label, p_visibility: visibility \}\)/);
+  assert.match(actions, /visibility: "me" \| "org" \| "team" = "me"/);
+  assert.doesNotMatch(actions, /advisor_private_notes/, "das alte Textfeld wird nicht mehr beschrieben");
+  for (const file of ["src/features/advisor/LiveSessionPanel.tsx", "src/features/advisor/DurchgangTools.tsx"]) {
+    const panel = read(file);
+    assert.match(panel, /useState<PickedVisibility>\("me"\)/, file);
+    assert.match(panel, /<NoteVisibilityPicker /, file);
+  }
 });
 
 test("Hinweis: nur ueber die Datenbankfunktion der Setup-Seite, nur bekannte Setup-Themen, aendert das Setup nicht", () => {

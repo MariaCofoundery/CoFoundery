@@ -32,12 +32,15 @@ export async function AdvisorNotebook({
   followUp,
   saved,
   error,
+  hideNote = false,
 }: {
   anchor: NoteAnchor;
   note: AdvisorPrivateNote;
   followUp: AdvisorFollowUp | null;
   saved?: string;
   error?: string;
+  /** Im Team-Arbeitsplatz eines Programms stehen die Notizen seit 09.12.2026 als Zettel im Notizblock; hier bleibt nur die Wiedervorlage. */
+  hideNote?: boolean;
 }) {
   const t = await getTranslations("advisor.notebook");
   const open = followUp && !followUp.completedAt;
@@ -61,6 +64,7 @@ export async function AdvisorNotebook({
         <p className="mt-3 text-sm leading-6 text-emerald-800">{t("saved")}</p>
       ) : null}
 
+      {hideNote ? null : (
       <form action={saveAdvisorNoteAction} className="mt-4">
         <input type="hidden" name="anchorKind" value={anchor.kind} />
         <input type="hidden" name="anchorId" value={anchor.id} />
@@ -83,6 +87,7 @@ export async function AdvisorNotebook({
           className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white"
         />
       </form>
+      )}
 
       <form action={saveAdvisorFollowUpForAction} className="mt-6 border-t border-slate-200 pt-5">
         <input type="hidden" name="anchorKind" value={anchor.kind} />

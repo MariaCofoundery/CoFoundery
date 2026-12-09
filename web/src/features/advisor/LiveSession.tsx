@@ -15,6 +15,7 @@ export async function getLiveTools(views: readonly string[]): Promise<{ copy: Li
     noteTopic: t("noteTopic"), noteTopicNone: t("noteTopicNone"), noteLabel: t("noteLabel"), notePlaceholder: t("notePlaceholder"), noteSave: t("noteSave"), notePrivate: t("notePrivate"), noteSaved: t("noteSaved"),
     hintItem: t("hintItem"), hintLabel: t("hintLabel"), hintPlaceholder: t("hintPlaceholder"), hintSend: t("hintSend"), hintInfo: t("hintInfo"), hintSent: t("hintSent"), hintUnavailable: t("hintUnavailable"),
     saving: t("saving"),
+    visLabel: t("visLabel"), visMe: t("visMe"), visOrg: t("visOrg"), visTeam: t("visTeam"), visTeamInfo: t("visTeamInfo"),
     errors: { invalid: t("errors.invalid"), not_authenticated: t("errors.not_authenticated"), forbidden: t("errors.forbidden"), too_long: t("errors.too_long"), failed: t("errors.failed") },
   };
   return { copy, hintItems };

@@ -6,7 +6,10 @@ import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { ProgramTeamHeader, programTeamHref } from "@/features/advisor/ProgramTeamHeader";
 import { getProgramChecklist, getProgramMeta } from "@/features/advisor/programTeamsData";
 import { AdvisorNotebook } from "@/features/advisor/AdvisorNotebook";
-import { getAdvisorFollowUpFor, getAdvisorNoteFor } from "@/features/advisor/notebookData";
+import { NotesBoard } from "@/features/advisor/NotesBoard";
+import type { AppLocale } from "@/i18n/config";
+import { listProgramNotes } from "@/features/advisor/programNotesData";
+import { getAdvisorFollowUpFor } from "@/features/advisor/notebookData";
 import { ProgramRewards } from "@/features/advisor/ProgramRewards";
 import { ProgramOutcomes } from "@/features/advisor/ProgramOutcomes";
 import { ProgramMilestones } from "@/features/advisor/ProgramMilestones";
@@ -41,7 +44,7 @@ export default async function AdvisorProgramTeamPage({
   searchParams,
 }: {
   params: Promise<{ programId: string }>;
-  searchParams?: Promise<{ extension?: string; tab?: string; saved?: string; error?: string; taskSaved?: string; taskError?: string; goalSaved?: string; goalError?: string }>;
+  searchParams?: Promise<{ extension?: string; tab?: string; saved?: string; error?: string; taskSaved?: string; taskError?: string; goalSaved?: string; goalError?: string; sicht?: string; zettel?: string }>;
 }) {
   const { programId } = await params;
   if (!/^[0-9a-f-]{36}$/.test(programId)) notFound();
@@ -130,9 +133,22 @@ export default async function AdvisorProgramTeamPage({
         ) : tab === "notizen" ? (
           <>
           <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">{t("notesEndNote")}</p>
+          {/* Seit 09.12.2026: Zettel statt eines langen Textfelds (Notizblock). Die Wiedervorlage bleibt darunter. */}
+          <NotesBoard
+            notes={await listProgramNotes(client, programId)}
+            programs={[{ programId, teamName: "" }]}
+            filter={(["all", "me", "org", "team"] as const).find((f) => f === query.sicht) ?? "all"}
+            programFilter={programId}
+            back={`${base}?tab=notizen`}
+            hrefFor={(f) => `${base}?tab=notizen${f !== "all" ? `&sicht=${f}` : ""}`}
+            single
+            locale={locale as AppLocale}
+            status={query.zettel}
+          />
           <AdvisorNotebook
+            hideNote
             anchor={{ kind: "program", id: programId }}
-            note={await getAdvisorNoteFor(client, { kind: "program", id: programId })}
+            note={{ body: "", updatedAt: null }}
             followUp={await getAdvisorFollowUpFor(client, { kind: "program", id: programId })}
             saved={query.saved}
             error={query.error}

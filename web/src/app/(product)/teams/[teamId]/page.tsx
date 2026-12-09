@@ -29,6 +29,8 @@ import { parseTeamReadiness } from "@/features/reporting/workstyle/teamReadiness
 import { FounderRelationshipAdvisorPanel } from "@/features/teams/FounderRelationshipAdvisorPanel";
 import { ProgramConsentPending } from "@/features/advisor/ProgramConsentPending";
 import { OpenSetupHints } from "@/features/teams/OpenSetupHints";
+import { TeamConversationNotes } from "@/features/teams/TeamConversationNotes";
+import { getTeamProgramNotes } from "@/features/advisor/programNotesData";
 import { getTeamSetupHints } from "@/features/teams/programSetupHintsData";
 import { getMyTeamPrograms } from "@/features/advisor/teamProgramData";
 import {
@@ -104,6 +106,8 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
   const openHintKeysPromise = getTeamSetupHints(supabase, teamId)
     .then((hints) => Array.from(new Set(hints.filter((hint) => !hint.resolved).map((hint) => hint.itemKey))))
     .catch(() => [] as string[]);
+  // Zettel, die die Begleitung fuers Team sichtbar gemacht hat (09.12.2026).
+  const conversationNotesPromise = getTeamProgramNotes(supabase, teamId).catch(() => []);
   const [
     myTeamPrograms,
     setup,
@@ -244,6 +248,7 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
       {/* Programm-Zustimmung, die noch fehlt (05.12.2026) - nur fuer dieses Team. */}
       <div className="mt-3 empty:hidden"><ProgramConsentPending programs={myTeamPrograms} teamId={teamId} /></div>
       <OpenSetupHints teamId={teamId} itemKeys={await openHintKeysPromise} />
+      <TeamConversationNotes notes={await conversationNotesPromise} locale={locale as AppLocale} />
 
       <TeamOverview
         teamId={team.id}

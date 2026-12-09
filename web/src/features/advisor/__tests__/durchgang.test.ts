@@ -112,7 +112,7 @@ test("Runde 2 (09.12.2026): Schritte einklappbar, Founder Setup im Schritt, Lege
 
 test("Was fehlt, steht als Schritt da (09.12.2026): nicht freigegeben oder noch nicht von allen ausgefuellt; bei Inhalt, wer noch fehlt", async () => {
   const { missingSteps, withOpenNames, valuesStep: values, orderSteps: order, setupStep: setup } = await import("@/features/advisor/durchgangModel");
-  const members = [
+  const members: { name: string; consented: boolean; steps: Record<string, boolean> }[] = [
     { name: "Tim", consented: true, steps: { values: true, strengths: true, venture: false } },
     { name: "Lea", consented: true, steps: { values: false, strengths: true, venture: true } },
     { name: "Ohne Zustimmung", consented: false, steps: { values: false } },

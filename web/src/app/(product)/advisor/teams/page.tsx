@@ -8,6 +8,9 @@ import { getProgramFlowStatus } from "@/features/advisor/programFlowData";
 import { teamState, type TeamState } from "@/features/advisor/programChecklistModel";
 import { listStaffPrograms } from "@/features/advisor/programTeamsData";
 import { HintFeed } from "@/features/advisor/HintFeed";
+import { NOTE_FILTERS, NotesBoard, type NoteFilter } from "@/features/advisor/NotesBoard";
+import { listProgramNotes } from "@/features/advisor/programNotesData";
+import type { AppLocale } from "@/i18n/config";
 import { HINT_FILTERS, type HintFilter } from "@/features/advisor/hintFeedModel";
 import { getProgramSetupBoard } from "@/features/teams/programSetupHintsData";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
@@ -25,8 +28,11 @@ type Filter = (typeof FILTERS)[number];
  * Teams im Programm (Accelerator-Programm, 01.12.2026): die Teams, die ein Programm sehen darf - Leitung alle, zugeordnete Coaches ihre.
  * Pro Team Klartext-Chips, was erledigt und was offen ist; ohne Zustimmung aller bleibt ein Team zu. Nur lesen.
  */
-export default async function AdvisorTeamsPage({ searchParams }: { searchParams?: Promise<{ filter?: string; erinnert?: string; ansicht?: string; stand?: string; team?: string }> }) {
-  const { filter: raw, erinnert, ansicht, stand, team: teamParam } = (await searchParams) ?? {};
+export default async function AdvisorTeamsPage({ searchParams }: { searchParams?: Promise<{ filter?: string; erinnert?: string; ansicht?: string; stand?: string; team?: string; sicht?: string; zettel?: string }> }) {
+  const { filter: raw, erinnert, ansicht, stand, team: teamParam, sicht, zettel } = (await searchParams) ?? {};
+  // Notizblock (09.12.2026): alle Zettel ueber alle Teams, mit Filter nach Sichtbarkeit und Team.
+  const notesView = ansicht === "notizen";
+  const noteFilter: NoteFilter = (NOTE_FILTERS as readonly string[]).includes(sicht ?? "") ? (sicht as NoteFilter) : "all";
   // Hinweise (09.12.2026): alle Hinweise ans Founder Setup und die Antworten der Teams, mit Filter nach Stand und Team.
   const hintsView = ansicht === "hinweise";
   const hintFilter: HintFilter = (HINT_FILTERS as readonly string[]).includes(stand ?? "") ? (stand as HintFilter) : "open";
@@ -44,6 +50,7 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
   const flowStatus = new Map(await Promise.all(programs.filter((program) => program.checklist?.active).map(async (program) => [program.programId, await getProgramFlowStatus(client, program.programId)] as const)));
   const tFlow = await getTranslations("advisor.programFlow.status");
   // Nur in der Ansicht „Hinweise“: je aktivem Programm das Board (die Datenbank prueft, ob die Begleitung das Setup sehen darf).
+  const notes = notesView ? await listProgramNotes(client) : [];
   const hintGroups = hintsView
     ? (await Promise.all(programs.filter((program) => program.checklist?.active).map(async (program) => {
         const board = await getProgramSetupBoard(client, program.programId).catch(() => null);
@@ -85,11 +92,24 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
         ) : (
           <>
             <nav aria-label={t("views.label")} className="mt-6 inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1" data-teams-views>
-              <Link href="/advisor/teams" aria-current={peopleView || hintsView ? undefined : "page"} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${peopleView || hintsView ? "text-slate-700 hover:bg-slate-100" : "bg-[#0b1f3a] text-white"}`}>{t("views.teams")}</Link>
+              <Link href="/advisor/teams" aria-current={peopleView || hintsView || notesView ? undefined : "page"} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${peopleView || hintsView || notesView ? "text-slate-700 hover:bg-slate-100" : "bg-[#0b1f3a] text-white"}`}>{t("views.teams")}</Link>
               <Link href="/advisor/teams?ansicht=personen" aria-current={peopleView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${peopleView ? "bg-[#0b1f3a] text-white" : "text-slate-700 hover:bg-slate-100"}`}>{t("views.people")}</Link>
               <Link href="/advisor/teams?ansicht=hinweise" aria-current={hintsView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${hintsView ? "bg-[#0b1f3a] text-white" : "text-slate-700 hover:bg-slate-100"}`} data-teams-view-hints>{t("views.hints")}</Link>
+              <Link href="/advisor/teams?ansicht=notizen" aria-current={notesView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${notesView ? "bg-[#0b1f3a] text-white" : "text-slate-700 hover:bg-slate-100"}`} data-teams-view-notes>{t("views.notes")}</Link>
             </nav>
-            {hintsView ? (
+            {notesView ? (
+              <NotesBoard
+                notes={notes}
+                programs={programs.filter((program) => program.checklist?.active).map((program) => ({ programId: program.programId, teamName: program.teamName ?? "—" }))}
+                filter={noteFilter}
+                programFilter={programs.some((program) => program.programId === teamParam) ? teamParam! : null}
+                back={`/advisor/teams?ansicht=notizen${noteFilter !== "all" ? `&sicht=${noteFilter}` : ""}${teamParam && programs.some((program) => program.programId === teamParam) ? `&team=${teamParam}` : ""}`}
+                hrefFor={(f, team) => `/advisor/teams?ansicht=notizen${f !== "all" ? `&sicht=${f}` : ""}${team ? `&team=${team}` : ""}`}
+                single={false}
+                locale={locale as AppLocale}
+                status={zettel}
+              />
+            ) : hintsView ? (
               <HintFeed groups={hintGroups} filter={hintFilter} programId={hintGroups.some((group) => group.programId === teamParam) ? teamParam! : null} locale={locale} />
             ) : peopleView ? (
               <PeopleList programs={programs} t={t} />

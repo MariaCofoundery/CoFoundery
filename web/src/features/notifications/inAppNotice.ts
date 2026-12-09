@@ -91,6 +91,8 @@ export const IN_APP_NOTICE_KINDS = [
   "venture_time_option_added",
   // Neue freiwillige Frage C12 „erwartete Stunden spaeter“ (20270621120000): einmalig fuer alle, die C09 schon beantwortet haben.
   "venture_hours_question_added",
+  // Eine Notiz der Begleitung ist fuers Team sichtbar geworden (20270622120000).
+  "program_note_shared",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];
