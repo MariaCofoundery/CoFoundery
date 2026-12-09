@@ -3237,8 +3237,8 @@
       "seesTitle": "Freigegeben"
     },
     "tabs": {
-      "overview": "Übersicht",
-      "team_compare": "Teamvergleich",
+      "overview": "Übersicht", "durchgang": "Durchgang",
+      "team_compare": "Auswertung",
       "venture_compare": "Vorhaben-Vergleich",
       "setup": "Founder Setup",
       "tools": "Werkzeuge",
@@ -3265,7 +3265,7 @@
       "waitingText": "Der Zugang öffnet sich erst, wenn alle im Team zugestimmt haben. Wer schon zugestimmt hat, steht unten.",
       "consented": "Zugestimmt",
       "notYet": "Noch nicht zugestimmt",
-      "toolLongTitle": "Ausführlicher Bericht",
+      "toolLongTitle": "Auswertung",
       "toolLongText": "Alles am Stück, zum Lesen und Drucken. Enthält: {chapters}.",
       "toolPeopleTitle": "Personen",
       "toolPeopleText": "Die einzelnen Auswertungen je Person, so weit das Programm sie sehen darf.",
@@ -3364,7 +3364,7 @@
       "workLabel": "Ziele & Aufgaben",
       "notesLabel": "Notizen",
       "stand": "Stand im Programm",
-      "compareTabs": { "label": "Ansicht", "short": "Kurzfassung", "long": "Ausführlicher Bericht" },
+      "compareTabs": { "label": "Ansicht", "short": "Nur Arbeitsweise (kurz)", "long": "Ausführlicher Bericht" },
       "compareFrame": "Die Beschreibungen sprechen über das Team, die Fragen sind so formuliert, dass du sie dem Team direkt stellen kannst. Du liest nur, ohne die Knöpfe, die das Team betreffen.",
       "compareTitle": "Zusammenspiel von {team}",
       "peopleTitle": "Personen",

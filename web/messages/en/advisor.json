@@ -3237,8 +3237,8 @@
       "seesTitle": "Shared"
     },
     "tabs": {
-      "overview": "Overview",
-      "team_compare": "Team comparison",
+      "overview": "Overview", "durchgang": "Walkthrough",
+      "team_compare": "Evaluation",
       "venture_compare": "Venture comparison",
       "setup": "Founder Setup",
       "tools": "Tools",
@@ -3265,7 +3265,7 @@
       "waitingText": "Access opens only once everyone on the team has agreed. Whoever has agreed is listed below.",
       "consented": "Agreed",
       "notYet": "Not agreed yet",
-      "toolLongTitle": "Full report",
+      "toolLongTitle": "Evaluation",
       "toolLongText": "Everything in one go, to read and print. Contains: {chapters}.",
       "toolPeopleTitle": "People",
       "toolPeopleText": "The individual evaluations per person, as far as the programme may see them.",
@@ -3364,7 +3364,7 @@
       "workLabel": "Goals & tasks",
       "notesLabel": "Notes",
       "stand": "Programme status",
-      "compareTabs": { "label": "View", "short": "Summary", "long": "Full report" },
+      "compareTabs": { "label": "View", "short": "Work style only (short)", "long": "Full report" },
       "compareFrame": "The descriptions talk about the team; the questions are worded so you can put them to the team directly. You read only, without the buttons that concern the team.",
       "compareTitle": "How {team} works together",
       "peopleTitle": "People",

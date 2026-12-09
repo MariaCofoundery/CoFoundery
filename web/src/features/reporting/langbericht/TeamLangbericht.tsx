@@ -178,9 +178,12 @@ export function TeamLangbericht({
       </nav>
     <div className="lb lb-team" id="team-langbericht" lang={locale}>
       <div className="lb-bar no-print">
-        <Link href={backHref} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700">
-          {example ? r("Zurück zu Align", "Back to Align") : staff ? r("Zur Kurzfassung", "To the summary") : r("Zurück zum Teambericht", "Back to the team report")}
-        </Link>
+        {/* Fuer die Begleitung steht der Wechsel schon oben im Reiter (Ausfuehrlich | Nur Arbeitsweise): kein zweiter Knopf darunter (09.12.2026). */}
+        {staff ? <span /> : (
+          <Link href={backHref} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700">
+            {example ? r("Zurück zu Align", "Back to Align") : r("Zurück zum Teambericht", "Back to the team report")}
+          </Link>
+        )}
         <PrintReportButton label={r("Als PDF speichern", "Save as PDF")} eventName={null} module="base" />
       </div>
 

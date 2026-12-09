@@ -651,6 +651,9 @@ test("das Produkt benutzt die Modulschicht nur an wenigen, bewussten Stellen: de
     // 02.12.2026: der ausfuehrliche Bericht fuer die Begleitung liest den Vorhaben-Vergleich wie die Seite "Vorhaben" (`loadBetaComparison`).
     join("src", "app", "(product)", "advisor", "teams", "[programId]", "teamvergleich", "ausfuehrlich", "page.tsx"),
     join("src", "features", "advisor", "programLongReportData.ts"),
+    // 09.12.2026: der gefuehrte Durchgang der Begleitung nutzt dieselben Leser wie der ausfuehrliche Bericht und die Setup-Zuordnung der Vorhaben-Fragen (`setupTopicFor`).
+    join("src", "app", "(product)", "advisor", "teams", "[programId]", "durchgang", "page.tsx"),
+    join("src", "features", "advisor", "durchgangModel.ts"),
     // 30.11.2026: Beispielberichte (erfundene Personen) benutzen den Vorhaben-Vergleich der Beta mit festen Daten.
     join("src", "app", "(product)", "align", "beispiel", "vorhaben", "page.tsx"),
     // Durchsicht 30.11.2026: der Ich-Beispielbericht zeigt Annas erfundene Vorhaben-Antworten wie die echte Profilkarte (`betaCardBlocks`).

@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import { capabilityStep, neighbours, orderSteps, setupStep, strengthsStep, valuesStep, ventureSteps, workstyleSteps } from "@/features/advisor/durchgangModel";
+
+/**
+ * Der gefuehrte Durchgang (09.12.2026): ein Thema nach dem anderen, live im Gespraech. Die Schritte entstehen aus dem, was das Programm ohnehin sehen darf.
+ */
+const read = (path: string) => readFileSync(path, "utf8");
+
+test("Arbeitsweise: ein Schritt je Bereich, mit einem Wort je Person, der Frage fuers Gespraech und dem Setup-Thema als Vorschlag", () => {
+  const steps = workstyleSteps([
+    { key: "VOICE", name: "Reden und Zuhören", finding: { kind: "opposite", summary: "Ihr liegt weit auseinander.", question: "Wie wollt ihr Kritik äußern?", hint: "Achtet darauf …", proposal: "Probiert eine Woche." }, words: [{ name: "Anna", word: "direkt" }, { name: "Ben", word: "vorsichtig" }] },
+    { key: "ORG", name: "Organisieren", finding: { kind: "similar", summary: "Ähnlich.", question: null, hint: null, proposal: null }, words: [{ name: "Anna", word: "plant" }, { name: "Ben", word: "plant" }] },
+  ], "de");
+  assert.deepEqual(steps.map((step) => step.key), ["work-voice", "work-org"]);
+  assert.equal(steps[0]!.tone, "opposite");
+  assert.deepEqual(steps[0]!.rows, [{ label: "Anna", text: "direkt" }, { label: "Ben", text: "vorsichtig" }]);
+  assert.deepEqual(steps[0]!.questions, ["Wie wollt ihr Kritik äußern?"]);
+  assert.equal(steps[0]!.note, "Achtet darauf … Probiert eine Woche.");
+  assert.equal(steps[0]!.setupTopic, "communication");
+  assert.equal(steps[1]!.setupTopic, "roles_responsibilities");
+  assert.deepEqual(steps[1]!.questions, []);
+});
+
+test("Vorhaben: ein Schritt je Block mit Aussage, die Zuordnung zum Setup-Thema kommt aus den Vorhaben-Fragen - nie ein Eintrag", () => {
+  const steps = ventureSteps([
+    { key: "time", title: "Zeit und Commitment", items: [{ itemId: "C05", kind: "clarify", prompt: "Ab wann hauptberuflich?", answers: [{ name: "Tim", text: "Sobald eine bestimmte Auszahlung gesichert ist" }, { name: "Lea", text: "Nebenher ist auch auf Dauer in Ordnung" }] }] },
+    { key: "money", title: "Geld und Risiko", items: [{ itemId: "M01", kind: "talk", prompt: "Ab wann Geld?", answers: [{ name: "Tim", text: "Ab sofort" }] }] },
+  ], "de");
+  assert.equal(steps[0]!.tone, "clarify");
+  assert.equal(steps[1]!.tone, "talk");
+  assert.equal(steps[0]!.setupTopic, "time_commitment");
+  assert.equal(steps[1]!.setupTopic, "compensation");
+  assert.deepEqual(steps[0]!.rows[0], { label: "Ab wann hauptberuflich?", text: "" }, "die Frage steht als Zeile vor den Antworten");
+  assert.equal(steps[0]!.rows[1]!.text, "Sobald eine bestimmte Auszahlung gesichert ist");
+});
+
+test("Werte, Staerken, Faehigkeiten, Setup: Schritte ohne Wertung - kein Prozent, keine Punktzahl", () => {
+  const values = valuesStep({ people: [{ name: "Anna", values: [{ name: "Vertrauen", meaning: null }] }, { name: "Ben", values: [{ name: "Freiheit", meaning: null }] }], shared: [], questions: ["a", "b", "c", "d"] }, "de");
+  assert.equal(values.questions.length, 3);
+  assert.match(values.lead ?? "", /kein Gegensatz/);
+  assert.equal(values.setupTopic, null);
+  const strengths = strengthsStep([{ name: "Anna", strengths: ["Zuhören"], drive: "Wirkung" }, { name: "Ben", strengths: [], drive: null }], "de");
+  assert.deepEqual(strengths.rows, [{ label: "Anna", text: "Zuhören — Antrieb: Wirkung" }]);
+  const capability = capabilityStep([{ name: "Vertrieb", several: false }, { name: "Technik", several: true }], "de");
+  assert.deepEqual(capability.rows.map((row) => row.text), ["noch niemand im Team", "mehrere wollen es übernehmen"]);
+  assert.equal(capability.tone, "talk");
+  assert.equal(setupStep("/advisor/teams/p/setup", "de").link?.href, "/advisor/teams/p/setup");
+  for (const step of [values, strengths, capability]) assert.doesNotMatch(JSON.stringify(step), /\d+\s?%|Punkte|Score/);
+});
+
+test("Reihenfolge und Nachbarn: Bloecke in fester Reihenfolge, ein unbekannter Schritt faellt auf den ersten zurueck", () => {
+  const all = orderSteps([setupStep("/x", "de"), valuesStep({ people: [], shared: [], questions: [] }, "de"), capabilityStep([], "de")]);
+  assert.deepEqual(all.map((step) => step.key), ["capability", "values", "setup"]);
+  assert.equal(neighbours(all, "values").previous?.key, "capability");
+  assert.equal(neighbours(all, "values").next?.key, "setup");
+  assert.equal(neighbours(all, "gibt-es-nicht").current?.key, "capability");
+  assert.equal(neighbours(all, undefined).previous, null);
+  assert.equal(neighbours(all, "setup").next, null);
+  assert.equal(neighbours([], "x").current, null);
+});
+
+test("Einbau: Reiter Durchgang nur mit Teamvergleich oder Vorhaben-Vergleich, Auswertung oeffnet den ausfuehrlichen Bericht, kein zweiter Kurzfassungs-Knopf", () => {
+  assert.match(read("src/features/advisor/ProgramTeamHeader.tsx"), /has\("team_compare"\) \|\| has\("venture_compare"\) \? \(\["durchgang"\] as const\)/);
+  assert.match(read("src/features/advisor/programTeamNav.ts"), /case "team_compare": return `\/advisor\/teams\/\$\{id\}\/teamvergleich\/ausfuehrlich`;/);
+  const page = read("src/app/(product)/advisor/teams/[programId]/durchgang/page.tsx");
+  assert.match(page, /getProgramLongReportData/);
+  assert.match(page, /meta\.views\.includes\("team_compare"\) \|\| meta\.views\.includes\("venture_compare"\)/);
+  assert.match(page, /if \(!checklist\.active\) return waiting;/);
+  assert.match(page, /<DurchgangTools key=\{current\.key\}/);
+  assert.doesNotMatch(page, /\/teams\/\$\{[^}]*teamId[^}]*\}/, "kein Weg in Teamseiten, an denen die Begleitung scheitern wuerde");
+  const tabs = read("src/features/advisor/ProgramCompareTabs.tsx");
+  assert.ok(tabs.indexOf('tab("long"') < tabs.indexOf('tab("short"'), "der ausfuehrliche Bericht steht vorn");
+  assert.match(read("src/features/reporting/langbericht/TeamLangbericht.tsx"), /\{staff \? <span \/> : \(/);
+  for (const locale of ["de", "en"]) {
+    const advisor = JSON.parse(read(`messages/${locale}/advisor.json`)).programTeams;
+    assert.ok(advisor.tabs.durchgang && advisor.tabs.team_compare, locale);
+    assert.ok(advisor.workspace.compareTabs.short && advisor.workspace.compareTabs.long, locale);
+  }
+});

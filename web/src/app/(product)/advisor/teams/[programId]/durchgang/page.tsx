@@ -1,0 +1,221 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { DurchgangTools } from "@/features/advisor/DurchgangTools";
+import {
+  capabilityStep, groupTitle, neighbours, orderSteps, setupStep, strengthsStep, toneWord, valuesStep, ventureSteps, workstyleSteps, GROUP_ORDER,
+  type DurchgangStep, type StepGroup,
+} from "@/features/advisor/durchgangModel";
+import { getLiveTools } from "@/features/advisor/LiveSession";
+import { getProgramLongReportData } from "@/features/advisor/programLongReportData";
+import { programLongReportChapters } from "@/features/advisor/programLongReportModel";
+import { ProgramTeamHeader } from "@/features/advisor/ProgramTeamHeader";
+import { getProgramChecklist, getProgramMeta } from "@/features/advisor/programTeamsData";
+import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
+import { BETA_BLOCKS } from "@/features/modules/ventureBeta/registry";
+import { ProductNavigationOverride } from "@/features/navigation/ProductShell";
+import { tableWord } from "@/features/reporting/workstyle/areaWords";
+import { openResponsibilityList } from "@/features/reporting/workstyle/ComponentMatrix";
+import { getProductTeam } from "@/features/reporting/workstyle/data";
+import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
+import { distinctNames, firstNames, validProductTeam } from "@/features/reporting/workstyle/model";
+import { overviewMark, teamAreaFinding } from "@/features/reporting/workstyle/narrative";
+import { WaitingNotice } from "@/features/ui/WaitingNotice";
+import { buildTeamValuesReport, type ValueKey } from "@/features/values/valuesModel";
+import type { AppLocale } from "@/i18n/config";
+import { getRequestLocale } from "@/i18n/getLocale";
+import { createClient, getRequestUser } from "@/lib/supabase/server";
+import capabilityDe from "../../../../../../../messages/de/capability.json";
+import capabilityEn from "../../../../../../../messages/en/capability.json";
+
+export const dynamic = "force-dynamic";
+export const metadata = { robots: { index: false, follow: false } };
+
+/**
+ * Der gefuehrte Durchgang (09.12.2026): die Auswertung des Teams im Gespraech, ein Thema nach dem anderen - mit Notiz und Hinweis ans Founder Setup
+ * gleich darunter. Gleiche Leser wie der ausfuehrliche Bericht (nur was das Programm sehen darf, nie ueber die Teamfreigaben der Mitglieder).
+ * Nur lesen; Hinweise aendern im Setup nichts, Vereinbarungen entstehen nur durch das Team.
+ */
+export default async function ProgramDurchgangPage({ params, searchParams }: { params: Promise<{ programId: string }>; searchParams?: Promise<{ schritt?: string }> }) {
+  const { programId } = await params;
+  const query = (await searchParams) ?? {};
+  const base = `/advisor/teams/${encodeURIComponent(programId)}/durchgang`;
+  const { data: { user } } = await getRequestUser();
+  if (!user) redirect(buildLoginRedirectPath(base));
+  const client = await createClient();
+  const [meta, checklist, locale, tBeta] = await Promise.all([getProgramMeta(client, programId), getProgramChecklist(client, programId), getRequestLocale(), getTranslations("ventureBeta")]);
+  if (!meta || !checklist || !(meta.views.includes("team_compare") || meta.views.includes("venture_compare"))) notFound();
+  const appLocale = locale as AppLocale;
+  const r = (de: string, en: string) => reportText(appLocale, de, en);
+
+  const header = (
+    <div className="ws-no-print no-print">
+      <ProgramTeamHeader meta={meta} active="durchgang" names={checklist.members.map((m) => m.name)} locale={locale} />
+    </div>
+  );
+  const waiting = (
+    <>
+      <ProductNavigationOverride activeView="advisor" matchingHref="/advisor/teams" />
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        {header}
+        <div className="mt-6">
+          <WaitingNotice id="durchgang-waiting" title={r("Der Durchgang ist noch nicht bereit", "The walkthrough is not ready yet")} text={r("Sobald das Team seine Auswertung freigegeben hat, könnt ihr sie hier Schritt für Schritt durchgehen.", "Once the team has released its evaluation you can go through it here step by step.")} />
+        </div>
+      </main>
+    </>
+  );
+  if (!checklist.active) return waiting;
+
+  const loaded = meta.views.includes("team_compare") ? await getProductTeam(client, meta.teamId) : null;
+  const team = loaded && loaded !== "not_ready" && validProductTeam(loaded) ? loaded : null;
+  const members = team
+    ? team.people.map((person) => ({ personId: person.person_id, name: person.name }))
+    : checklist.members.flatMap((m) => (m.personId ? [{ personId: m.personId, name: m.name }] : []));
+  const data = await getProgramLongReportData(client, {
+    programId, teamId: meta.teamId, views: meta.views, members, locale: appLocale,
+    blockTitle: (key) => (tBeta as unknown as (k: string) => string)(`blocks.${key}.title`),
+    blockKeys: BETA_BLOCKS.map((block) => block.key),
+  });
+  const chapters = programLongReportChapters(meta.views);
+
+  const steps: DurchgangStep[] = [];
+  if (team) {
+    const people = distinctNames(firstNames(team.people)).map((person) => ({ person_id: person.person_id, name: person.name, profile: person.workstyle }));
+    steps.push(...workstyleSteps(
+      workstyleAreas(appLocale).map((area) => {
+        const finding = teamAreaFinding(people, area.key, appLocale, "staff");
+        return {
+          key: area.key,
+          name: area.team,
+          finding: { kind: finding.kind, summary: finding.summary, question: finding.question, hint: finding.hint ?? null, proposal: finding.proposal ?? null },
+          words: people.map((person) => ({ name: person.name, word: tableWord(area.key, overviewMark(person.profile, area.key, appLocale), appLocale) })),
+        };
+      }),
+      appLocale,
+    ));
+    if (chapters.components) {
+      const labels = (appLocale === "en" ? capabilityEn : capabilityDe).areaLabels as Record<string, string>;
+      steps.push(capabilityStep(
+        openResponsibilityList(team.people, team.taxonomy.areas).map((row) => ({ name: labels[row.area.area_id] ?? row.area.area_id, several: row.states.includes("MULTI_COVERED") && !row.states.includes("OPEN_INTERNAL") })),
+        appLocale,
+      ));
+    }
+  }
+  if (data.strengths && data.strengths.people.some((person) => person.strengths.length > 0 || person.direction.length > 0)) {
+    steps.push(strengthsStep(
+      data.strengths.people.map((person) => ({ name: person.name, strengths: person.strengths.slice(0, 3).map((entry) => entry.label ?? entry.statement), drive: person.direction[0]?.statement ?? null })).filter((person) => person.strengths.length > 0 || person.drive),
+      appLocale,
+    ));
+  }
+  if (data.values && data.values.rows.length > 0) {
+    const [tValues, tValueNames] = await Promise.all([getTranslations("teams.values"), getTranslations("profile.values")]);
+    steps.push(valuesStep(
+      buildTeamValuesReport(data.values, (key: ValueKey) => tValueNames(`names.${key}`), {
+        someone: tValues("someone"),
+        questionShared: (value) => tValues("questionShared", { value }),
+        questionSingle: (value) => tValues("questionSingle", { value }),
+        questionGeneral: tValues("questionGeneral"),
+      }),
+      appLocale,
+    ));
+  }
+  if (data.venture.status === "ready") steps.push(...ventureSteps(data.venture.blocks, appLocale));
+  if (data.chapters.setup) steps.push(setupStep(`/advisor/teams/${encodeURIComponent(programId)}/setup`, appLocale));
+
+  const ordered = orderSteps(steps);
+  if (ordered.length === 0) return waiting;
+  const { index, current, previous, next } = neighbours(ordered, query.schritt);
+  if (!current) return waiting;
+  const { copy, hintItems } = await getLiveTools(meta.views);
+
+  const href = (step: DurchgangStep) => `${base}?schritt=${encodeURIComponent(step.key)}`;
+  const groups = GROUP_ORDER.flatMap((group): [StepGroup, DurchgangStep[]][] => {
+    const inGroup = ordered.filter((step) => step.group === group);
+    return inGroup.length ? [[group, inGroup]] : [];
+  });
+  const stepList = (
+    <nav aria-label={r("Schritte des Durchgangs", "Walkthrough steps")} className="grid gap-4">
+      {groups.map(([group, inGroup]) => (
+        <div key={group}>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-700">{groupTitle(group, appLocale)}</p>
+          <ol className="mt-1.5 grid gap-1">
+            {inGroup.map((step) => (
+              <li key={step.key}>
+                <Link href={href(step)} aria-current={step.key === current.key ? "step" : undefined} className={`flex min-h-11 items-center rounded-xl px-3 text-[14.5px] ${step.key === current.key ? "bg-[#0b1f3a] font-semibold text-white" : "text-slate-700 hover:bg-slate-100"}`}>
+                  {step.title}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </nav>
+  );
+
+  return (
+    <>
+      <ProductNavigationOverride activeView="advisor" matchingHref="/advisor/teams" />
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8" data-durchgang>
+        {header}
+        <p className="mt-5 max-w-3xl rounded-xl bg-[#f3f1fb] px-4 py-3 text-sm leading-6 text-slate-700">
+          {r("Ein Thema nach dem anderen, zum gemeinsamen Durchgehen. Was das Team hier sieht und was nicht, bestimmt allein die Freigabe. Notizen sind nur für dich; Hinweise ans Founder Setup gehen als Nachricht ans Team.", "One topic after another, to go through together. What you see here is set by the team's release. Notes are only for you; hints to Founder Setup go to the team as a message.")}
+        </p>
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+          <aside className="ws-no-print no-print lg:sticky lg:top-4">
+            <details className="rounded-2xl border border-slate-200 bg-white p-3 lg:hidden">
+              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[#0b1f3a]">{r(`Alle Schritte (${index + 1} von ${ordered.length})`, `All steps (${index + 1} of ${ordered.length})`)}</summary>
+              <div className="mt-2">{stepList}</div>
+            </details>
+            <div className="hidden rounded-2xl border border-slate-200 bg-white p-4 lg:block">{stepList}</div>
+          </aside>
+
+          <div className="grid gap-5">
+            <article className="rounded-3xl border border-[#e4e2f0] bg-white p-5 shadow-[0_10px_25px_rgba(15,23,42,0.035)] sm:p-7" aria-labelledby="durchgang-title">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">
+                {groupTitle(current.group, appLocale)} · {r(`Schritt ${index + 1} von ${ordered.length}`, `Step ${index + 1} of ${ordered.length}`)}
+              </p>
+              <h1 id="durchgang-title" className="mt-1 text-2xl font-semibold tracking-tight text-[#0b1f3a] sm:text-3xl">{current.title}</h1>
+              {current.tone ? <p className="mt-2"><span className="inline-flex rounded-full bg-violet-50 px-3 py-1 text-sm font-semibold text-violet-900">{toneWord(current.tone, appLocale)}</span></p> : null}
+              {current.lead ? <p className="mt-4 max-w-3xl text-[16px] leading-7 text-slate-800">{current.lead}</p> : null}
+
+              {current.rows.length > 0 ? (
+                <dl className="mt-5 grid gap-2">
+                  {current.rows.map((row, rowIndex) =>
+                    row.text ? (
+                      <div key={`${row.label}-${rowIndex}`} className="grid gap-1 rounded-xl bg-[#f7f6fb] px-4 py-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
+                        <dt className="text-[13.5px] font-semibold text-slate-600">{row.label}</dt>
+                        <dd className="text-[15px] leading-6 text-slate-900">{row.text}</dd>
+                      </div>
+                    ) : (
+                      <p key={`${row.label}-${rowIndex}`} className="mt-3 text-[15px] font-semibold leading-6 text-[#0b1f3a] first:mt-0">{row.label}</p>
+                    ),
+                  )}
+                </dl>
+              ) : null}
+
+              {current.questions.length > 0 ? (
+                <section className="mt-6 rounded-2xl border border-violet-200 bg-violet-50 p-4" aria-label={r("Fragen fürs Gespräch", "Questions to talk about")}>
+                  <h2 className="text-sm font-semibold text-violet-900">{r("Fragen fürs Gespräch", "Questions to talk about")}</h2>
+                  <ul className="mt-2 grid gap-2">
+                    {current.questions.map((question) => <li key={question} className="text-[15px] leading-6 text-slate-900">{question}</li>)}
+                  </ul>
+                </section>
+              ) : null}
+              {current.note ? <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600">{current.note}</p> : null}
+              {current.link ? <p className="mt-5"><Link href={current.link.href} className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50">{current.link.label} →</Link></p> : null}
+            </article>
+
+            <div className="ws-no-print no-print">
+              <DurchgangTools key={current.key} programId={programId} stepTitle={current.title} defaultItem={current.setupTopic} hintItems={hintItems} copy={copy} />
+            </div>
+
+            <nav aria-label={r("Weiter oder zurück", "Next or back")} className="ws-no-print no-print flex flex-wrap items-center justify-between gap-3">
+              {previous ? <Link href={href(previous)} className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50">← {previous.title}</Link> : <span />}
+              {next ? <Link href={href(next)} className="inline-flex min-h-12 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-6 text-sm font-semibold text-white hover:opacity-90">{next.title} →</Link> : <Link href={`/advisor/teams/${encodeURIComponent(programId)}`} className="inline-flex min-h-12 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-6 text-sm font-semibold text-white hover:opacity-90">{r("Durchgang beenden", "Finish walkthrough")}</Link>}
+            </nav>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}

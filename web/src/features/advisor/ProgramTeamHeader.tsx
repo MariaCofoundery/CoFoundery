@@ -28,6 +28,7 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
   // Solange das Team noch nicht ganz zugestimmt hat, nur die Reiter, die schon etwas zeigen (05.12.2026).
   const keys: ProgramTeamTab[] = !meta.isActive ? ["overview", "notes"] : [
     "overview",
+    ...(has("team_compare") || has("venture_compare") ? (["durchgang"] as const) : []),
     ...(has("team_compare") ? (["team_compare"] as const) : []),
     ...(has("venture_compare") ? (["venture_compare"] as const) : []),
     "people",
@@ -68,7 +69,8 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
         </ScrollingTabNav>
       ) : null}
       {/* Notiz und Hinweis live (09.12.2026): auf jeder Seite des Teams, solange das Programm aktiv ist. */}
-      <LiveSession programId={meta.programId} views={meta.views} active={meta.isActive} />
+      {/* Im Durchgang stehen Notiz und Hinweis schon unter jedem Schritt. */}
+      <LiveSession programId={meta.programId} views={meta.views} active={meta.isActive && active !== "durchgang"} />
     </>
   );
 }

@@ -1,11 +1,13 @@
 /** Reiter des Team-Arbeitsplatzes (02.12.2026) und ihre Adressen - alle bleiben im Bereich der Begleitung. */
-export type ProgramTeamTab = "overview" | "team_compare" | "venture_compare" | "people" | "setup" | "tools" | "work" | "notes";
+export type ProgramTeamTab = "overview" | "durchgang" | "team_compare" | "venture_compare" | "people" | "setup" | "tools" | "work" | "notes";
 
 export function programTeamHref(programId: string, tab: ProgramTeamTab): string {
   const id = encodeURIComponent(programId);
   switch (tab) {
     case "overview": return `/advisor/teams/${id}`;
-    case "team_compare": return `/advisor/teams/${id}/teamvergleich`;
+    case "durchgang": return `/advisor/teams/${id}/durchgang`;
+    // Die Auswertung oeffnet direkt den ausfuehrlichen Bericht (09.12.2026); „Nur Arbeitsweise“ ist die kurze Seite daneben.
+    case "team_compare": return `/advisor/teams/${id}/teamvergleich/ausfuehrlich`;
     case "venture_compare": return `/advisor/teams/${id}/vorhaben`;
     case "people": return `/advisor/teams/${id}/personen`;
     case "setup": return `/advisor/teams/${id}/setup`;

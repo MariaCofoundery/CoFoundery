@@ -10,10 +10,11 @@ import { programTeamHref } from "@/features/advisor/programTeamNav";
 const code = (path: string) => readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\{\/\*[\s\S]*?\*\/\}/g, " ").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
 test("Alle Reiter fuehren in den Arbeitsplatz, keiner mehr in die Founder-Ansicht", () => {
-  assert.equal(programTeamHref("p", "team_compare"), "/advisor/teams/p/teamvergleich");
+  assert.equal(programTeamHref("p", "team_compare"), "/advisor/teams/p/teamvergleich/ausfuehrlich", "die Auswertung oeffnet direkt den ausfuehrlichen Bericht (09.12.2026)");
+  assert.equal(programTeamHref("p", "durchgang"), "/advisor/teams/p/durchgang");
   assert.equal(programTeamHref("p", "setup"), "/advisor/teams/p/setup");
   assert.equal(programTeamHref("p", "people"), "/advisor/teams/p/personen");
-  for (const tab of ["overview", "team_compare", "venture_compare", "people", "setup", "tools", "work", "notes"] as const) {
+  for (const tab of ["overview", "durchgang", "team_compare", "venture_compare", "people", "setup", "tools", "work", "notes"] as const) {
     assert.match(programTeamHref("p", tab), /^\/advisor\//, tab);
   }
   const overview = code("src/app/(product)/advisor/teams/[programId]/page.tsx");

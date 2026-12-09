@@ -28,7 +28,7 @@ test("Hinweis: nur ueber die Datenbankfunktion der Setup-Seite, nur bekannte Set
 
 test("Der Knopf steht auf jeder Teamseite der Begleitung, nur bei aktivem Programm, nicht im Druck; Hinweise nur mit Setup auf der Liste", () => {
   const header = read("src/features/advisor/ProgramTeamHeader.tsx");
-  assert.match(header, /<LiveSession programId=\{meta\.programId\} views=\{meta\.views\} active=\{meta\.isActive\} \/>/);
+  assert.match(header, /<LiveSession programId=\{meta\.programId\} views=\{meta\.views\} active=\{meta\.isActive && active !== "durchgang"\} \/>/);
   const bar = read("src/features/advisor/LiveSession.tsx");
   assert.match(bar, /if \(!active\) return null;/);
   assert.match(bar, /views\.includes\("setup"\) \? FOUNDER_SETUP_ITEM_KEYS\.map/);
@@ -46,7 +46,7 @@ test("Der Hinweis sagt vorher, dass das Team sofort eine Nachricht bekommt und d
 test("Team-Uebersicht der Begleitung: ausfuehrlicher Bericht (mit den Kapiteln des Programms) und Personen, neben Vergleich, Setup und Werkzeugen", () => {
   const page = read("src/app/(product)/advisor/teams/[programId]/page.tsx");
   assert.match(page, /programLongReportChapters\(meta\.views\)/);
-  assert.match(page, /key: "lb"[\s\S]*?\/ausfuehrlich/);
+  assert.match(page, /key: "tc", title: t\("overview\.toolLongTitle"\)[\s\S]*?programTeamHref\(programId, "team_compare"\)/);
   assert.match(page, /key: "pe"[\s\S]*?programTeamHref\(programId, "people"\)/);
   for (const locale of ["de", "en"]) {
     const overview = JSON.parse(read(`messages/${locale}/advisor.json`)).programTeams.overview;
