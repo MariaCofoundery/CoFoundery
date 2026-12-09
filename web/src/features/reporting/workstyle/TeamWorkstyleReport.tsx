@@ -53,6 +53,7 @@ export function TeamWorkstyleReport({
   startupType = null,
   typeHref,
   audience = "team",
+  ventureHref = null,
 }: {
   team: ProductTeam;
   locale?: AppLocale;
@@ -63,6 +64,8 @@ export function TeamWorkstyleReport({
   /** Wer liest: das Team (Ihr-Form) oder die Begleitung im Team-Arbeitsplatz (dritte Person, Fragen bleiben Ihr-Form). */
   audience?: "team" | "staff";
   typeHref?: (id: string | null) => string;
+  /** Nur Begleitung: der Vorhaben-Vergleich im Team-Arbeitsplatz des Programms (`null`, wenn das Programm ihn nicht sehen darf). */
+  ventureHref?: string | null;
 }) {
   const setupCopy = locale === "en" ? setupEn : setupDe;
   if (!validProductTeam(input))
@@ -75,6 +78,19 @@ export function TeamWorkstyleReport({
   const findings = workstyleAreas(locale).map((area) => ({ area, finding: teamAreaFinding(members, area.key, locale, audience) }));
   const setupHref = (area: AreaKey) => (canDiscuss ? workstyleSetupHref(team.team_id, area) : null);
   const rolesHref = canDiscuss ? `/teams/${encodeURIComponent(team.team_id)}/setup/roles_responsibilities` : null;
+  // Die Wege zur ganzen Vorhaben-Auswertung: das Team hat Vergleich, ausfuehrlichen Bericht und Klaerblatt; die Begleitung nur den Vergleich ihres Programms.
+  const teamBase = `/teams/${encodeURIComponent(team.team_id)}`;
+  const ventureEntries: { title: string; text: string; href: string }[] = staff
+    ? ventureHref
+      ? [{ title: reportText(locale, "Vorhaben-Vergleich", "Venture comparison"), text: reportText(locale, "Die Antworten des Teams zum Vorhaben, Frage für Frage nebeneinander.", "The team's answers about the venture, question by question side by side."), href: ventureHref }]
+      : []
+    : canDiscuss
+      ? [
+          { title: reportText(locale, "Vorhaben-Vergleich", "Venture comparison"), text: reportText(locale, "Eure Antworten zu Ziel, Zeit, Geld, Tempo und Entscheiden nebeneinander.", "Your answers on goals, time, money, pace and decisions side by side."), href: `${teamBase}/vorhaben-beta` },
+          { title: reportText(locale, "Ausführlicher Bericht", "Full report"), text: reportText(locale, "Alles am Stück, zum Lesen, Drucken und als PDF.", "Everything in one go, to read, print or save as PDF."), href: `${teamBase}/langbericht` },
+          { title: reportText(locale, "Klärblatt", "Clarification sheet"), text: reportText(locale, "Was ihr vor dem Gründen festlegt.", "What to settle before you found."), href: `${teamBase}/klaeren` },
+        ]
+      : [];
 
   const hasOpposite = findings.some(({ finding }) => finding.kind === "opposite");
   // Mit Gegensaetzen nur ein kurzer Satz und die Themen als Etiketten; sonst der ganze Einstiegssatz.
@@ -203,10 +219,22 @@ export function TeamWorkstyleReport({
                     ? reportText(locale, "Getrennt von den Arbeitsweisen: die Wünsche und Erwartungen der Einzelnen an dieses Vorhaben, kein beobachtetes Verhalten und noch keine Vereinbarung. Den Vergleich siehst du im Reiter „Vorhaben“, wenn er auf der Liste des Programms steht und alle abgegeben und geteilt haben.", "Separate from the work styles: each person's wishes and expectations for this venture, not observed behaviour and not yet an agreement. You see the comparison in the “Venture” tab if it is on the programme's list and everyone has submitted and shared.")
                     : reportText(locale, "Getrennt von euren Arbeitsweisen: eure Wünsche und Erwartungen an dieses konkrete Vorhaben – kein beobachtetes Verhalten und noch keine Vereinbarung. Den Vergleich gibt es für das Team auf einer eigenen Seite: Er erscheint, sobald alle abgegeben und geteilt haben.", "Separate from your workstyles: your wishes and expectations for this specific venture – not observed behavior and not yet an agreement. The comparison has its own page for the team: it appears once everyone has submitted and shared.")}
                 </p>
-                {canDiscuss ? (
-                  <Link className="ws-no-print mt-4 inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-5 text-[15px] font-semibold text-white hover:opacity-90" href={`/teams/${encodeURIComponent(team.team_id)}/vorhaben-beta`}>
-                    {reportText(locale, "Zum Vorhaben-Vergleich", "To the venture comparison")}
-                  </Link>
+                {/* Wege in die ganze Auswertung zum Vorhaben (09.12.2026, Rueckmeldung: der Reiter zeigte nur einen Satz und einen Knopf, fuer die
+                    Begleitung gar keinen). Die Seiten selbst sagen, wenn noch etwas fehlt - der Weg dorthin steht immer da. */}
+                {ventureEntries.length > 0 ? (
+                  <ul className="ws-no-print mt-5 grid gap-3 sm:grid-cols-3" data-venture-entries>
+                    {ventureEntries.map((entry, index) => (
+                      <li key={entry.href} className="flex">
+                        <Link
+                          href={entry.href}
+                          className={`flex w-full flex-col gap-1 rounded-2xl border p-4 transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${index === 0 ? "border-violet-300 bg-violet-50" : "border-slate-200 bg-white"}`}
+                        >
+                          <span className="text-[15px] font-semibold text-slate-950">{entry.title} →</span>
+                          <span className="text-[13.5px] leading-5 text-slate-600">{entry.text}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
               </section>
             ),

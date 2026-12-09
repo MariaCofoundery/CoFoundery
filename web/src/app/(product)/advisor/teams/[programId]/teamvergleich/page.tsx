@@ -67,6 +67,7 @@ export default async function ProgramTeamComparePage({ params, searchParams }: {
               team={team}
               canDiscuss={false}
               audience="staff"
+              ventureHref={checklist.active && meta.views.includes("venture_compare") ? `/advisor/teams/${encodeURIComponent(programId)}/vorhaben` : null}
               full={full}
               startupType={query.art ?? null}
               typeHref={(id) => {

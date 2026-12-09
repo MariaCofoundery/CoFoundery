@@ -178,6 +178,18 @@ test("C05 (Beta 2): „ab wann hauptberuflich“ gegen Lage und Plan JEDES ander
   assert.deepEqual(mainOccupationGapsOf([now, hidden]), [], "wer seine Lage nicht teilt, wird nicht geraten");
 });
 
+test("C05 (09.12.2026): „ab Auszahlung“ und „andere Bedingung“ gegen Plan des anderen - wie „ab Finanzierung“", () => {
+  const lea = person("l", "Lea", { A02: opt("A02_o2"), C10: set("C10_o2"), C11: opt("C11_o3"), C05: opt("C05_o5") });
+  const later = person("x", "Xenia", { A02: opt("A02_o3"), C10: set("C10_o6"), C05: opt("C05_o5") });
+  for (const choice of ["C05_o7", "C05_o8"]) {
+    const tim = person("t", "Tim", { A02: opt("A02_o1"), C05: opt(choice) }, true);
+    assert.deepEqual(mainOccupationGapsOf([tim, lea]).map((g) => `${g.expectedBy.name}>${g.offeredBy.name}`), ["Tim>Lea"], `${choice}: Job bleibt`);
+    assert.equal(mainOccupationGapsOf([tim, later]).length, 1, `${choice}: aktuell nicht geplant`);
+    const quits = person("g", "Gina", { A02: opt("A02_o2"), C11: opt("C11_o1"), C05: opt("C05_o5") });
+    assert.deepEqual(mainOccupationGapsOf([tim, quits]), [], `${choice}: wer den Job aufgibt, erzeugt keine Luecke`);
+  }
+});
+
 test("Anschlussfragen: verglichen wird nur unter denen, die sie bekommen haben", () => {
   const job = (id: string, name: string, plan: string) => person(id, name, { A02: opt("A02_o2"), C11: opt(plan) });
   const main = person("m", "Mia", { A02: opt("A02_o1") });

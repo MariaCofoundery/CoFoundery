@@ -170,11 +170,16 @@ test("H/J: Review-Seite zeigt ihren Zustand und nur das eigene Team", () => {
 });
 
 test("I: Advisors sehen im Teambericht keinen Link in den Vorhaben-Vergleich des Teams", () => {
+  // Seit 09.12.2026 stehen im Reiter „Vorhaben“ Wege: das Team bekommt seine drei Seiten NUR hinter canDiscuss, die Begleitung nur den
+  // Vergleich im Arbeitsplatz ihres Programms (`ventureHref`) - nie eine Teamseite, an der sie scheitern wuerde.
   const report = read("src/features/reporting/workstyle/TeamWorkstyleReport.tsx");
-  const cta = report.indexOf("Zum Vorhaben-Vergleich");
-  assert.ok(cta > 0);
-  const guard = report.lastIndexOf("{canDiscuss ? (", cta);
-  assert.ok(guard > 0 && cta - guard < 400, "CTA steht hinter canDiscuss");
+  const team = report.indexOf("`${teamBase}/vorhaben-beta`");
+  assert.ok(team > 0);
+  const guard = report.lastIndexOf("canDiscuss\n      ? [", team);
+  assert.ok(guard > 0 && team - guard < 600, "Teamseiten stehen hinter canDiscuss");
+  const staffBranch = report.slice(report.indexOf("const ventureEntries"), guard);
+  assert.match(staffBranch, /staff\s*\?\s*ventureHref/);
+  assert.doesNotMatch(staffBranch, /teamBase/);
   // Die Seite gibt canDiscuss nur Mitgliedern.
   assert.match(read(`${TEAM_DIR}/workstyle/page.tsx`), /canDiscuss=\{Boolean\(membership\)\}/);
 });
