@@ -3266,7 +3266,7 @@
       "consented": "Zugestimmt",
       "notYet": "Noch nicht zugestimmt",
       "toolLongTitle": "Auswertung",
-      "toolLongText": "Alles am Stück, zum Lesen und Drucken. Enthält: {chapters}.",
+      "toolLongText": "Erst auf einen Blick, dann je Thema, ausführlich und zum Klären. Enthält: {chapters}.",
       "toolPeopleTitle": "Personen",
       "toolPeopleText": "Die einzelnen Auswertungen je Person, so weit das Programm sie sehen darf.",
       "chapters": {

@@ -50,3 +50,13 @@ test("Seiten: Auswertung oeffnet „Auf einen Blick“, Stufen-Leiste fuehrt in 
   const nav = read("src/features/teams/TeamDepthNav.tsx");
   assert.match(nav, /hrefs\?: Partial<Record<TeamDepth, string>>/);
 });
+
+test("Pruefung 09.12.2026: Klaerblatt ohne Faehigkeiten auf der Liste ohne Verantwortung; Nebeneinander ohne Zeilen fuer nicht freigegebene Bereiche; Live-Notiz nicht auf „Notizen“", () => {
+  assert.match(read("src/app/(product)/advisor/teams/[programId]/klaeren/page.tsx"), /showDuties=\{chapters\.components\}/);
+  assert.match(read("src/features/teams/KlaerBlatt.tsx"), /const dutySource = !showDuties \? null :/);
+  assert.match(read("src/features/advisor/programGlanceData.ts"), /hide: \{ values: !chapters\.values, strengths: !chapters\.strengths, venture: !chapters\.venture \}/);
+  const sbs = read("src/features/teams/TeamSideBySide.tsx");
+  for (const key of ["values", "strengths", "venture"]) assert.ok(sbs.includes(`{data.hide?.${key} ? null : (<>`), key);
+  assert.match(read("src/features/advisor/ProgramTeamHeader.tsx"), /active=\{meta\.isActive && active !== "durchgang" && active !== "notes"\}/);
+  for (const file of ["src/features/advisor/LiveSessionPanel.tsx", "src/features/advisor/DurchgangTools.tsx"]) assert.match(read(file), /router\.refresh\(\);/, file);
+});

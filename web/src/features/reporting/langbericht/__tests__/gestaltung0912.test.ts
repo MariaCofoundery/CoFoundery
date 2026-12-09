@@ -15,18 +15,22 @@ const view = read("src/features/reporting/langbericht/TeamLangbericht.tsx");
 test("Stundenbild: ein Gespraechsanlass nur, wo jemand mehr erwartet, als andere einbringen koennen - keine Rechnung, keine Summe", () => {
   const bands = ["bis 5", "6–10", "11–20", "21–30", "31–40", "41–50", "mehr als 50"];
   const gaps = hoursGaps({ bands, people: [
-    { name: "Nora", own: 3, expected: 3 },
-    { name: "Ben", own: 4, expected: 4 },
-    { name: "Carla", own: 2, expected: 3 },
+    { id: "n", name: "Nora", own: 3, expected: 3 },
+    { id: "b", name: "Ben", own: 4, expected: 4 },
+    { id: "c", name: "Carla", own: 2, expected: 3 },
   ] });
   assert.deepEqual(gaps, [
-    { name: "Nora", expected: 3, below: [{ name: "Carla", own: 2 }] },
-    { name: "Ben", expected: 4, below: [{ name: "Nora", own: 3 }, { name: "Carla", own: 2 }] },
-    { name: "Carla", expected: 3, below: [] },
-  ].filter((gap) => gap.below.length > 0));
+    { id: "n", name: "Nora", expected: 3, below: [{ name: "Carla", own: 2 }] },
+    { id: "b", name: "Ben", expected: 4, below: [{ name: "Nora", own: 3 }, { name: "Carla", own: 2 }] },
+  ]);
+  // Gleicher Name, zwei Personen (Pruefung 09.12.2026): beide bleiben getrennt.
+  assert.deepEqual(hoursGaps({ bands, people: [{ id: "x", name: "Founder", own: 1, expected: 4 }, { id: "y", name: "Founder", own: 2, expected: 2 }] }), [
+    { id: "x", name: "Founder", expected: 4, below: [{ name: "Founder", own: 2 }] },
+    { id: "y", name: "Founder", expected: 2, below: [{ name: "Founder", own: 1 }] },
+  ]);
   // Wer nichts gewaehlt hat, wird nicht geraten.
-  assert.deepEqual(hoursGaps({ bands, people: [{ name: "A", own: null, expected: 6 }, { name: "B", own: null, expected: null }] }), []);
-  assert.deepEqual(hoursGaps({ bands, people: [{ name: "A", own: 4, expected: 2 }, { name: "B", own: 2, expected: 2 }] }), []);
+  assert.deepEqual(hoursGaps({ bands, people: [{ id: "a", name: "A", own: null, expected: 6 }, { id: "b", name: "B", own: null, expected: null }] }), []);
+  assert.deepEqual(hoursGaps({ bands, people: [{ id: "a", name: "A", own: 4, expected: 2 }, { id: "b", name: "B", own: 2, expected: 2 }] }), []);
 });
 
 test("Die Stufen kommen aus derselben Rechnung wie das Klärblatt - fuer das Beispielteam stehen sie da, in den sieben Stufen von C07", () => {

@@ -37,6 +37,7 @@ export default async function ProgramClarifyPage({ params }: { params: Promise<{
         </div>
         <KlaerBlatt
           staff
+          showDuties={chapters.components}
           team={team}
           setup={null}
           venture={data && chapters.venture ? ventureClarifyItems(data.venture) : null}

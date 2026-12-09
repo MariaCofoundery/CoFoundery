@@ -124,6 +124,7 @@ export async function buildProgramGlance(params: {
           return entry ? { strengths: entry.strengths, drive: entry.drive } : null;
         }),
         venture: ventureRows ? { rows: ventureRows } : null,
+        hide: { values: !chapters.values, strengths: !chapters.strengths, venture: !chapters.venture },
       }
     : null;
 

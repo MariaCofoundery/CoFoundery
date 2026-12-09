@@ -28,7 +28,7 @@ test("Hinweis: nur ueber die Datenbankfunktion der Setup-Seite, nur bekannte Set
 
 test("Der Knopf steht auf jeder Teamseite der Begleitung, nur bei aktivem Programm, nicht im Druck; Hinweise nur mit Setup auf der Liste", () => {
   const header = read("src/features/advisor/ProgramTeamHeader.tsx");
-  assert.match(header, /<LiveSession programId=\{meta\.programId\} views=\{meta\.views\} active=\{meta\.isActive && active !== "durchgang"\} \/>/);
+  assert.match(header, /<LiveSession programId=\{meta\.programId\} views=\{meta\.views\} active=\{meta\.isActive && active !== "durchgang" && active !== "notes"\} \/>/);
   const bar = read("src/features/advisor/LiveSession.tsx");
   assert.match(bar, /if \(!active\) return null;/);
   assert.match(bar, /views\.includes\("setup"\) \? FOUNDER_SETUP_ITEM_KEYS\.map/);

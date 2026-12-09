@@ -24,7 +24,7 @@ export type BetaClarifyItem = {
  * erwartet (C09) - als Index in dieselben sieben Stufen. `null`, wo eine Person nichts gewaehlt hat (Auslassung, nicht geteilt). Keine Rechnung,
  * nur die gewaehlten Stufen nebeneinander.
  */
-export type BetaHoursGrid = { bands: string[]; people: { name: string; own: number | null; expected: number | null }[] };
+export type BetaHoursGrid = { bands: string[]; people: { id: string; name: string; own: number | null; expected: number | null }[] };
 
 export function hoursGridFromResults(results: ReturnType<typeof compareBeta>, locale: AppLocale): BetaHoursGrid | null {
   const ctx = answerContextFor(locale);
@@ -39,11 +39,14 @@ export function hoursGridFromResults(results: ReturnType<typeof compareBeta>, lo
   };
   const own = results.find((result) => result.itemId === "C07");
   const expected = results.find((result) => result.itemId === "C09");
-  const names = [...new Set([...(own?.cells ?? []), ...(expected?.cells ?? [])].map((cell) => cell.name))];
-  const people = names.map((name) => ({
-    name,
-    own: indexOf(own?.cells.find((cell) => cell.name === name)?.answer as { kind: string; optionId?: string } | undefined, "C07_"),
-    expected: indexOf(expected?.cells.find((cell) => cell.name === name)?.answer as { kind: string; optionId?: string } | undefined, "C09_"),
+  // Je Person ueber die ID: zwei Mitglieder mit demselben Namen (oder ohne Namen) bleiben zwei Zeilen.
+  const cells = [...(own?.cells ?? []), ...(expected?.cells ?? [])];
+  const ids = [...new Set(cells.map((cell) => cell.personId))];
+  const people = ids.map((id) => ({
+    id,
+    name: cells.find((cell) => cell.personId === id)!.name,
+    own: indexOf(own?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined, "C07_"),
+    expected: indexOf(expected?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined, "C09_"),
   }));
   if (!people.some((person) => person.own !== null || person.expected !== null)) return null;
   return { bands: ownItem.options.map((option) => ctx.show(option.label)), people };

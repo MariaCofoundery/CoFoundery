@@ -3266,7 +3266,7 @@
       "consented": "Agreed",
       "notYet": "Not agreed yet",
       "toolLongTitle": "Evaluation",
-      "toolLongText": "Everything in one go, to read and print. Contains: {chapters}.",
+      "toolLongText": "First at a glance, then by topic, in full and to clarify. Contains: {chapters}.",
       "toolPeopleTitle": "People",
       "toolPeopleText": "The individual evaluations per person, as far as the programme may see them.",
       "chapters": {

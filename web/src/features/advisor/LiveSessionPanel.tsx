@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { appendLiveNoteAction, sendLiveSetupHintAction, type LiveResult } from "@/features/advisor/liveSessionActions";
 
@@ -26,10 +27,13 @@ export function LiveSessionPanel({ programId, topics, hintItems, copy }: { progr
   const [hint, setHint] = useState("");
   const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  // Nach dem Speichern die Seite neu lesen: offene Notizfelder zeigen sonst den alten Stand und koennten ihn zurueckschreiben.
+  const router = useRouter();
 
   const finish = (result: LiveResult, done: string, reset: () => void) => {
     if (result.ok) {
       reset();
+      router.refresh();
       setStatus({ kind: "ok", text: done });
     } else {
       setStatus({ kind: "error", text: copy.errors[result.reason] });

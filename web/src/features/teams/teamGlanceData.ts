@@ -55,6 +55,8 @@ export type TeamGlanceData = {
     strengths: ({ strengths: string[]; drive: string | null } | null)[];
     /** Vorhaben (Beta 2): nur wenn alle die aktuelle Fassung geteilt haben; je Frage ein Wort je Person (gleiche Reihenfolge wie `people`). */
     venture: { rows: { itemId: string; label: string; words: string[]; tone: "same" | "different" | "clarify" | null }[] } | null;
+    /** Nur Begleitung (09.12.2026): Bereiche, die das Programm nicht sehen darf - keine Zeile, statt „noch nicht geteilt“. */
+    hide?: { values?: boolean; strengths?: boolean; venture?: boolean };
   } | null;
 };
 

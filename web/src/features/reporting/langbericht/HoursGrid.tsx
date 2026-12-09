@@ -43,7 +43,7 @@ export function HoursGrid({ grid, locale, staff = false }: { grid: HoursGridData
             </tr>
           </thead>
           {grid.people.map((person, index) => (
-            <tbody key={person.name}>
+            <tbody key={person.id}>
               <tr className="lbh-who">
                 <th scope="rowgroup" colSpan={grid.bands.length + 1} className={`lbh-p${index % 4}`}>{person.name}</th>
               </tr>
@@ -57,7 +57,7 @@ export function HoursGrid({ grid, locale, staff = false }: { grid: HoursGridData
         <div className="lb-callout lbh-gap">
           <b>{staff ? r("Hier lohnt ein Gespräch mit dem Team", "Worth a conversation with the team") : r("Hier lohnt ein Gespräch", "Worth a conversation")}</b>
           {gaps.map((gap) => (
-            <span key={gap.name} className="lbh-gap-line">
+            <span key={gap.id} className="lbh-gap-line">
               {r(
                 `${gap.name} erwartet von den anderen ${grid.bands[gap.expected]} Stunden. ${list(gap.below.map((other, i) => (i === 0 ? `${other.name} kann ${grid.bands[other.own]} einbringen` : `${other.name} ${grid.bands[other.own]}`)))}.`,
                 `${gap.name} expects ${grid.bands[gap.expected]} hours from the others. ${list(gap.below.map((other, i) => (i === 0 ? `${other.name} can put in ${grid.bands[other.own]}` : `${other.name} ${grid.bands[other.own]}`)))}.`,

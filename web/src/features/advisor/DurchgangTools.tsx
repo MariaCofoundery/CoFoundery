@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { appendLiveNoteAction, sendLiveSetupHintAction, type LiveResult } from "@/features/advisor/liveSessionActions";
 import type { LiveCopy } from "@/features/advisor/LiveSessionPanel";
@@ -14,10 +15,13 @@ export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, c
   const [hint, setHint] = useState("");
   const [status, setStatus] = useState<{ area: "note" | "hint"; kind: "ok" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  // Nach dem Speichern die Seite neu lesen: offene Notizfelder zeigen sonst den alten Stand und koennten ihn zurueckschreiben.
+  const router = useRouter();
 
   const finish = (area: "note" | "hint", result: LiveResult, done: string, reset: () => void) => {
     if (result.ok) {
       reset();
+      router.refresh();
       setStatus({ area, kind: "ok", text: done });
     } else {
       setStatus({ area, kind: "error", text: copy.errors[result.reason] });

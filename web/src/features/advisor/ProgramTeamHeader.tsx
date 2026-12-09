@@ -69,8 +69,8 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
         </ScrollingTabNav>
       ) : null}
       {/* Notiz und Hinweis live (09.12.2026): auf jeder Seite des Teams, solange das Programm aktiv ist. */}
-      {/* Im Durchgang stehen Notiz und Hinweis schon unter jedem Schritt. */}
-      <LiveSession programId={meta.programId} views={meta.views} active={meta.isActive && active !== "durchgang"} />
+      {/* Im Durchgang stehen Notiz und Hinweis schon unter jedem Schritt; auf „Notizen“ schreibt man direkt ins Feld (sonst ueberschriebe das Speichern dort eine Live-Notiz). */}
+      <LiveSession programId={meta.programId} views={meta.views} active={meta.isActive && active !== "durchgang" && active !== "notes"} />
     </>
   );
 }

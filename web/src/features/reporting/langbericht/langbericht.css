@@ -162,7 +162,7 @@
 .lb-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--lb-ink); list-style: none; }
 .lb-more > summary::-webkit-details-marker { display: none; }
 .lb-more > summary::after { content: "+"; margin-left: auto; color: var(--lb-mut); font-size: 18px; }
-@media print { .lb-more > summary::after { content: none; } .lb-more { border: 0; padding: 0; } }
+@media print { .lb-more > summary::after, .lb-more[open] > summary::after { content: none; } .lb-more { border: 0; padding: 0; } }
 .lb-more[open] > summary::after { content: "–"; }
 .lb-more > p, .lb-more > span { margin: 0 0 12px; }
 

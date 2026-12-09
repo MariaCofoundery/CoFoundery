@@ -35,6 +35,7 @@ export function KlaerBlatt({
   backHref,
   capability = null,
   staff = false,
+  showDuties = true,
 }: {
   /** `null`, solange noch nicht alle geteilt haben - dann steht nur der Founder-Setup-Teil. */
   team: ProductTeam | null;
@@ -53,6 +54,8 @@ export function KlaerBlatt({
    * bestaetigten Punkte, nie die offenen). Die Fragen bleiben in der Ihr-Form, damit man sie dem Team direkt stellen kann.
    */
   staff?: boolean;
+  /** Die offene Verantwortung nur, wenn sie gezeigt werden darf (Begleitung: nur mit „Fähigkeiten“ auf der Liste des Programms, 09.12.2026). */
+  showDuties?: boolean;
 }) {
   const r = (de: string, en: string) => reportText(locale, de, en);
   const base = `/teams/${encodeURIComponent(teamId)}`;
@@ -72,7 +75,7 @@ export function KlaerBlatt({
     }
   }
   // Offene Verantwortung: aus dem Teambericht, sonst aus dem, was bisher geteilt ist - dieselbe Regel und Anzahl wie auf der Startseite.
-  const dutySource = ready ? { people: ready.people as CapabilityPerson[], areas: ready.taxonomy.areas } : capability && capability.contributing > 0 ? capability : null;
+  const dutySource = !showDuties ? null : ready ? { people: ready.people as CapabilityPerson[], areas: ready.taxonomy.areas } : capability && capability.contributing > 0 ? capability : null;
   if (dutySource) {
     for (const row of openResponsibilityList(dutySource.people, dutySource.areas)) {
       const name = areaName(row.area.area_id);

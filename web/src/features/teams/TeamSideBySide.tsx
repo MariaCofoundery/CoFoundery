@@ -69,12 +69,15 @@ export function TeamSideBySide({ data, locale = "de" }: { data: NonNullable<Team
                 </td>
               </tr>
             )}
+            {data.hide?.values ? null : (<>
             {group(r("Werte", "Values"))}
             <tr>
               <th scope="row" className="pc-sbs-k">{r("Am wichtigsten", "Most important")}</th>
               {cells((index) => (data.values[index] ? (data.values[index]!.length > 0 ? data.values[index]!.join(" · ") : <span className="pc-muted">{r("noch keine Werte festgehalten", "no values recorded yet")}</span>) : notShared))}
               <td />
             </tr>
+            </>)}
+            {data.hide?.strengths ? null : (<>
             {group(r("Stärken und Antrieb", "Strengths and drive"))}
             <tr>
               <th scope="row" className="pc-sbs-k">{r("Bringt mit", "Brings")}</th>
@@ -86,6 +89,8 @@ export function TeamSideBySide({ data, locale = "de" }: { data: NonNullable<Team
               {cells((index) => (data.strengths[index]?.drive ? data.strengths[index]!.drive : notShared))}
               <td />
             </tr>
+            </>)}
+            {data.hide?.venture ? null : (<>
             {group(r("Vorhaben", "Venture"))}
             {data.venture ? (
               data.venture.rows.map((row) => (
@@ -102,6 +107,7 @@ export function TeamSideBySide({ data, locale = "de" }: { data: NonNullable<Team
                 </td>
               </tr>
             )}
+            </>)}
           </tbody>
         </table>
       </div>
