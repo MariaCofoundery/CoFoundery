@@ -14,10 +14,10 @@ import type { AppLocale } from "@/i18n/config";
  * Die privaten Betragsfelder kommen hier gar nicht an (die Allowlist der Datenbank lässt sie nicht durch).
  */
 export type { BetaClarifyItem } from "@/features/modules/ventureBeta/clarifyModel";
-import type { BetaClarifyItem } from "@/features/modules/ventureBeta/clarifyModel";
+import type { BetaClarifyItem, BetaHoursGrid } from "@/features/modules/ventureBeta/clarifyModel";
 
 /** `hours`: die Zeit je Person (C01) aus dem VOLLEN Vergleich - auch wenn sich alle einig sind (Durchsicht 30.11.2026, Stundenleiste im Langbericht). */
-export type BetaClarifyResult = { status: "ready"; items: BetaClarifyItem[]; hours: { name: string; text: string }[] | null } | { status: "waiting" };
+export type BetaClarifyResult = { status: "ready"; items: BetaClarifyItem[]; hours: { name: string; text: string }[] | null; hoursGrid: BetaHoursGrid | null } | { status: "waiting" };
 
 export async function loadBetaClarifyItems(client: SupabaseClient, teamId: string, locale: AppLocale): Promise<BetaClarifyResult> {
   const readiness = await loadBetaReadiness(client, teamId);

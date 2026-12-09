@@ -95,7 +95,7 @@ export function WorkstyleGlance({
   sentences?: Partial<Record<AreaKey, string>>;
   /** Teamvergleich: ein Zustandswort je Bereich (keine Ampel, keine Zahl). */
   states?: Partial<Record<AreaKey, AreaState>>;
-  /** Teamvergleich: je Bereich ein aufklappbarer Abschnitt "Mehr dazu" (Pole, Einzelheiten). Ohne Angabe bleiben die Pole sichtbar. */
+  /** Teamvergleich: je Bereich ein aufklappbarer Abschnitt "Mehr dazu" (Einzelheiten). Die Pole stehen immer sichtbar unter den Spuren. */
   details?: Partial<Record<AreaKey, ReactNode>>;
   /** Spalten der Kachelreihe (Team: 3). */
   columns?: 2 | 3;
@@ -134,14 +134,12 @@ export function WorkstyleGlance({
                 {people.map((p, n) => (
                   <Track locale={locale} key={p.id} index={n} area={area.key} mark={overviewMark(p.profile, area.key, locale)} name={many ? p.name : null} dots={situationDots(p.profile, area.key, locale)} />
                 ))}
-                {/* Bei einer Person stehen die Pole immer unter der Spur (sonst weiss man nicht, was links und rechts heisst);
-                    im Teamvergleich stehen sie in "Mehr dazu". */}
-                {many && details?.[area.key] ? null : (
-                  <div className={`rp-poles ${many ? "rp-offset" : ""}`}>
-                    <span>{workstylePoles(locale)[area.key].left}</span>
-                    <span>{workstylePoles(locale)[area.key].right}</span>
-                  </div>
-                )}
+                {/* Die Pole stehen immer unter den Spuren (09.12.2026, Rueckmeldung: im Teamvergleich standen sie erst in „Mehr dazu“ -
+                    ohne sie weiss man nicht, was links und rechts heisst). */}
+                <div className={`rp-poles ${many ? "rp-offset" : ""}`}>
+                  <span>{workstylePoles(locale)[area.key].left}</span>
+                  <span>{workstylePoles(locale)[area.key].right}</span>
+                </div>
               </div>
               {many && details?.[area.key] ? (
                 // Die Zeile bleibt in jeder Kachel reserviert, damit "Mehr dazu" in einer Reihe auf einer Hoehe steht.
@@ -161,12 +159,6 @@ export function WorkstyleGlance({
                 <details className="ws-details rp-tile-more">
                   <summary>{reportText(locale, "Mehr dazu", "More")}</summary>
                   <div className="rp-tile-more-body">
-                    {many ? (
-                      <div className="rp-poles">
-                        <span>{workstylePoles(locale)[area.key].left}</span>
-                        <span>{workstylePoles(locale)[area.key].right}</span>
-                      </div>
-                    ) : null}
                     {details[area.key]}
                   </div>
                 </details>

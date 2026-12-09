@@ -1,10 +1,13 @@
 import Link from "next/link";
 import type { AppLocale } from "@/i18n/config";
 import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
+import { StateVenn, WorkstyleGlance } from "@/features/reporting/workstyle/WorkstyleGlance";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
+import { PrintOpenDetails } from "@/features/reporting/PrintOpenDetails";
 import { openResponsibilityList } from "@/features/reporting/workstyle/ComponentMatrix";
 import { areasForTypes, startupTypesFromParam } from "@/features/capability/areaAssessments";
 import { ComponentTable } from "@/features/reporting/langbericht/ComponentTable";
+import { HoursGrid, type HoursGridData } from "@/features/reporting/langbericht/HoursGrid";
 import { EC_LB } from "@/features/reporting/langbericht/copy";
 import { TeamEcBox, TeamEcChapter } from "@/features/reporting/langbericht/EcLongChapter";
 import type { EcTeamData } from "@/features/reporting/emotional/teamData";
@@ -67,7 +70,7 @@ export function TeamLangbericht({
   backHref: string;
   reportHref: string;
   /** Aus dem Teamvergleich der Beta (die einzige Fassung seit 12.11.2026); `waiting`, solange nicht alle abgegeben und geteilt haben. */
-  venture: { status: "waiting" } | { status: "ready"; hours?: { name: string; text: string }[] | null; blocks: { key: string; title: string; items: { itemId: string; prompt: string; answers: { name: string; text: string }[] }[] }[] };
+  venture: { status: "waiting" } | { status: "ready"; hours?: { name: string; text: string }[] | null; hoursGrid?: HoursGridData | null; blocks: { key: string; title: string; items: { itemId: string; kind?: "clarify" | "talk"; prompt: string; answers: { name: string; text: string }[] }[] }[] };
   ventureHref: string;
   /** Stärken der Mitglieder, die sie für das Team freigegeben haben (eigene Freigabe `team_profile_shares`); `null`: nicht lesbar. Wer nicht geteilt hat, erscheint nicht. */
   strengths?: { people: TeamStrengthsPerson[]; ownShared: boolean } | null;
@@ -162,6 +165,12 @@ export function TeamLangbericht({
   // Wie in Kapitel 5: wer geteilt, aber weder Stärken noch Antrieb festgehalten hat, wird nicht genannt.
   const strengthPeople = (strengths?.people ?? []).filter((person) => person.strengths.length > 0 || person.direction.length > 0);
   const typeFilter = startupTypesFromParam(startupType);
+  // Eine Farbe je Person im Vorhaben-Kapitel - im Stundenbild und in den Karten dieselbe (Reihenfolge des Stundenbilds, dann der Antworten).
+  const ventureOrder = new Map(
+    [...new Set([...(venture.status === "ready" ? venture.hoursGrid?.people.map((person) => person.name) ?? [] : []), ...(venture.status === "ready" ? venture.blocks.flatMap((block) => block.items.flatMap((item) => item.answers.map((answer) => answer.name))) : [])])].map((name, index) => [name, index] as const),
+  );
+  const opposites = findings.filter(({ finding }) => finding.kind === "opposite").map(({ area }) => area.team);
+  const SCALE_LABELS = { depends: r("↔ kommt auf die Situation an", "↔ depends on the situation"), middle: r("in der Mitte", "in the middle"), notEnough: r("noch zu wenige Antworten", "not enough answers yet") };
   const openAreas = openResponsibilityList(team.people, areasForTypes(team.taxonomy.areas, typeFilter)).map((row) => row.area.area_id);
   return (
     <div className="lb-shell">
@@ -177,6 +186,7 @@ export function TeamLangbericht({
         </ol>
       </nav>
     <div className="lb lb-team" id="team-langbericht" lang={locale}>
+      <PrintOpenDetails selector="#team-langbericht" />
       <div className="lb-bar no-print">
         {/* Fuer die Begleitung steht der Wechsel schon oben im Reiter (Ausfuehrlich | Nur Arbeitsweise): kein zweiter Knopf darunter (09.12.2026). */}
         {staff ? <span /> : (
@@ -265,10 +275,99 @@ export function TeamLangbericht({
         <p className="lb-kick">{r("Kapitel 2", "Chapter 2")}</p>
         <h2>{r("Auf einen Blick", "At a glance")}</h2>
         {lead ? <p className="lb-lead">{lead}</p> : null}
-        {/* Zusammenspiel (Paket 1, 04.12.2026): je Bereich der Satz aus Kapitel 3, in zwei Gruppen - auch die aehnlichen Bereiche mit
-            ganzem Satz, damit man sieht, in welche Richtung ihr gemeinsam geht. Der Bereichsname steht vorn, weil der Satz mit Namen beginnt. */}
-        <div className="lb-callout lb-glance-box" data-lbt-glance>
-          <b>{r("Zusammenspiel", "Working together")}</b>
+        {/* Seit 09.12.2026 (Skizze https://claude.ai/artifact/SsBHMBCNXygtDxjfBVkyok): zuerst je Teil eine Aussage als Karte, dann die sechs Bereiche
+            als Kacheln mit den Punkten je Person (dieselben wie in „Je Thema“), die Saetze je Bereich zum Aufklappen (im Druck offen). */}
+        <div className="lb-claims">
+          <div className="lb-callout lb-claim lb-claim-v" data-claim="together">
+            <b>{r("Zusammenspiel", "Working together")}</b>
+            {opposites.length > 0
+              ? staff
+                ? r(`In entgegengesetzte Richtungen zieht das Team bei ${list(opposites)}.`, `The team pulls in opposite directions on ${list(opposites)}.`)
+                : r(`In entgegengesetzte Richtungen zieht ihr bei ${list(opposites)}.`, `You pull in opposite directions on ${list(opposites)}.`)
+              : staff
+                ? r("In keinem Bereich zieht das Team in entgegengesetzte Richtungen.", "In no area does the team pull in opposite directions.")
+                : r("In keinem Bereich zieht ihr in entgegengesetzte Richtungen.", "In no area do you pull in opposite directions.")}
+          </div>
+          {sees("components") ? (
+          <div className="lb-callout lb-claim lb-claim-e">
+            <b>{r("Fähigkeiten & Verantwortung", "Skills & responsibility")}</b>
+            {openAreas.length > 0
+              ? r(`Für ${list(openAreas.map((id) => areaLabel(id)))} möchte bisher noch niemand die Verantwortung übernehmen${typeFilter.length > 0 ? " (für die gewählte Art)" : ""}.`, `So far nobody wants to take responsibility for ${list(openAreas.map((id) => areaLabel(id)))}${typeFilter.length > 0 ? " (for the selected type)" : ""}.`)
+              : staff
+                ? r("Für jeden Bereich, zu dem das Team etwas angegeben hat, will jemand die Verantwortung übernehmen.", "For every area the team has entered, someone wants to take responsibility.")
+                : r("Für jeden Bereich, zu dem ihr etwas angegeben habt, will jemand die Verantwortung übernehmen.", "For every area you have entered, someone wants to take responsibility.")}
+          </div>
+          ) : null}
+          {sees("venture") ? (
+          <div className="lb-callout lb-claim lb-claim-r">
+            <b>{r("Vorhaben", "Venture")}</b>
+            {venture.status === "ready"
+              ? venture.blocks.length > 0
+                ? staff
+                  ? r(`Beim Vorhaben lohnt ein Gespräch über ${list(venture.blocks.map((block) => block.title))}.`, `On the venture, a conversation about ${list(venture.blocks.map((block) => block.title))} is worthwhile.`)
+                  : r(`Bei eurem Vorhaben lohnt ein Gespräch über ${list(venture.blocks.map((block) => block.title))}.`, `On your venture, a conversation about ${list(venture.blocks.map((block) => block.title))} is worthwhile.`)
+                : staff
+                  ? r("Beim Vorhaben gibt es nichts, das das Team unbedingt vorher klären müsste.", "On the venture there is nothing the team absolutely has to clarify first.")
+                  : r("Bei eurem Vorhaben gibt es nichts, das ihr unbedingt vorher klären müsstet.", "On your venture there is nothing you absolutely have to clarify first.")
+              : staff
+                ? r("Das Vorhaben vergleicht der Bericht, sobald alle ihre Sicht abgegeben und geteilt haben.", "The report compares the venture once everyone has submitted and shared their view.")
+                : r("Euer Vorhaben vergleicht der Bericht, sobald alle ihre Sicht abgegeben und geteilt haben.", "The report compares your venture once everyone has submitted and shared their view.")}
+          </div>
+          ) : null}
+          {sees("strengths") ? (
+          <div className="lb-callout lb-claim lb-claim-a">
+            <b>{r("Stärken und Antrieb", "Strengths and drive")}</b>
+            {strengthPeople.length > 0
+              ? sharedBy(strengthPeople)
+              : staff
+                ? r("Bisher gibt es dazu nichts, das du sehen kannst.", "Nothing here yet that you can see.")
+                : r("Bisher hat niemand Stärken und Antrieb mit dem Team geteilt.", "Nobody has shared strengths and drive with the team yet.")}
+          </div>
+          ) : null}
+          {sees("values") ? (
+          <div className="lb-callout lb-claim lb-claim-i">
+            <b>{r("Werte", "Values")}</b>
+            {values && values.people.length > 0
+              ? onlyValuesLine
+                ? onlyValuesLine
+                : values.shared.length > 0
+                ? staff ? r(`${list(values.shared)} nennen mehrere im Team.`, `Several in the team name ${list(values.shared)}.`) : r(`${list(values.shared)} nennen mehrere von euch.`, `Several of you name ${list(values.shared)}.`)
+                : staff ? r("Die Personen nennen jeweils eigene Werte, bisher keinen doppelt.", "Each person names their own values, none twice so far.") : r("Ihr nennt jeweils eigene Werte, bisher keinen doppelt.", "You each name your own values, none twice so far.")
+              : staff
+                ? r("Bisher gibt es dazu nichts, das du sehen kannst.", "Nothing here yet that you can see.")
+                : r("Bisher hat niemand Werte mit dem Team geteilt.", "Nobody has shared values with the team yet.")}
+          </div>
+          ) : null}
+          {!staff && ecTeam !== undefined ? <TeamEcBox locale={locale} data={ecData ?? null} chapterNumber={num("s4e")} /> : null}
+          {sees("setup") ? (
+          <div className="lb-callout lb-claim lb-claim-s">
+            <b>{r("Vereinbarungen", "Agreements")}</b>
+            {team.setup.length > 0
+              ? staff
+                ? r(`Im Founder Setup hat das Team ${team.setup.length === 1 ? "ein Thema" : `${team.setup.length} Themen`} gemeinsam bestätigt.`, `In Founder Setup the team has confirmed ${team.setup.length === 1 ? "one topic" : `${team.setup.length} topics`} together.`)
+                : r(`Im Founder Setup habt ihr ${team.setup.length === 1 ? "ein Thema" : `${team.setup.length} Themen`} gemeinsam bestätigt.`, `In Founder Setup you have confirmed ${team.setup.length === 1 ? "one topic" : `${team.setup.length} topics`} together.`)
+              : staff
+                ? r("Im Founder Setup hat das Team noch nichts gemeinsam bestätigt.", "In Founder Setup the team has not confirmed anything together yet.")
+                : r("Im Founder Setup habt ihr noch nichts gemeinsam bestätigt.", "In Founder Setup you have not confirmed anything together yet.")}
+          </div>
+          ) : null}
+        </div>
+        <WorkstyleGlance
+          locale={locale}
+          people={team.people.map((person) => ({ id: person.person_id, name: person.name, profile: person.workstyle }))}
+          title={r("Die sechs Bereiche", "The six areas")}
+          hideTitle
+          headingId="lbt-glance-title"
+          columns={3}
+          sentences={Object.fromEntries(findings.map(({ area }) => [area.key, ""]))}
+          states={Object.fromEntries(
+            findings
+              .filter(({ finding }) => finding.kind !== "insufficient")
+              .map(({ area, finding }) => [area.key, { label: states[finding.kind], tone: finding.kind as "similar" | "nuance" | "opposite" }]),
+          )}
+        />
+        <details className="lb-more lb-glance-box" data-lbt-glance>
+          <summary>{r("Die sechs Bereiche in Sätzen", "The six areas in sentences")}</summary>
           {[
             { key: "differ", title: staff ? r("Hier ist das Team verschieden", "Where the team differs") : r("Hier seid ihr verschieden", "Where you differ"), items: findings.filter(({ finding }) => finding.kind === "opposite") },
             { key: "close", title: staff ? r("Hier liegt das Team nah beieinander", "Where the team is close") : r("Hier liegt ihr nah beieinander", "Where you are close"), items: findings.filter(({ finding }) => finding.kind !== "opposite") },
@@ -286,72 +385,7 @@ export function TeamLangbericht({
                 </ul>
               </div>
             ))}
-        </div>
-        <div className="lb-two">
-          {sees("components") ? (
-          <div className="lb-callout">
-            <b>{r("Fähigkeiten & Verantwortung", "Skills & responsibility")}</b>
-            {openAreas.length > 0
-              ? r(`Für ${list(openAreas.map((id) => areaLabel(id)))} möchte bisher noch niemand die Verantwortung übernehmen${typeFilter.length > 0 ? " (für die gewählte Art)" : ""}.`, `So far nobody wants to take responsibility for ${list(openAreas.map((id) => areaLabel(id)))}${typeFilter.length > 0 ? " (for the selected type)" : ""}.`)
-              : staff
-                ? r("Für jeden Bereich, zu dem das Team etwas angegeben hat, will jemand die Verantwortung übernehmen.", "For every area the team has entered, someone wants to take responsibility.")
-                : r("Für jeden Bereich, zu dem ihr etwas angegeben habt, will jemand die Verantwortung übernehmen.", "For every area you have entered, someone wants to take responsibility.")}
-          </div>
-          ) : null}
-          {sees("venture") ? (
-          <div className="lb-callout">
-            <b>{r("Vorhaben", "Venture")}</b>
-            {venture.status === "ready"
-              ? venture.blocks.length > 0
-                ? staff
-                  ? r(`Beim Vorhaben lohnt ein Gespräch über ${list(venture.blocks.map((block) => block.title))}.`, `On the venture, a conversation about ${list(venture.blocks.map((block) => block.title))} is worthwhile.`)
-                  : r(`Bei eurem Vorhaben lohnt ein Gespräch über ${list(venture.blocks.map((block) => block.title))}.`, `On your venture, a conversation about ${list(venture.blocks.map((block) => block.title))} is worthwhile.`)
-                : staff
-                  ? r("Beim Vorhaben gibt es nichts, das das Team unbedingt vorher klären müsste.", "On the venture there is nothing the team absolutely has to clarify first.")
-                  : r("Bei eurem Vorhaben gibt es nichts, das ihr unbedingt vorher klären müsstet.", "On your venture there is nothing you absolutely have to clarify first.")
-              : staff
-                ? r("Das Vorhaben vergleicht der Bericht, sobald alle ihre Sicht abgegeben und geteilt haben.", "The report compares the venture once everyone has submitted and shared their view.")
-                : r("Euer Vorhaben vergleicht der Bericht, sobald alle ihre Sicht abgegeben und geteilt haben.", "The report compares your venture once everyone has submitted and shared their view.")}
-          </div>
-          ) : null}
-          {sees("strengths") ? (
-          <div className="lb-callout">
-            <b>{r("Stärken und Antrieb", "Strengths and drive")}</b>
-            {strengthPeople.length > 0
-              ? sharedBy(strengthPeople)
-              : staff
-                ? r("Bisher gibt es dazu nichts, das du sehen kannst.", "Nothing here yet that you can see.")
-                : r("Bisher hat niemand Stärken und Antrieb mit dem Team geteilt.", "Nobody has shared strengths and drive with the team yet.")}
-          </div>
-          ) : null}
-          {sees("values") ? (
-          <div className="lb-callout">
-            <b>{r("Werte", "Values")}</b>
-            {values && values.people.length > 0
-              ? onlyValuesLine
-                ? onlyValuesLine
-                : values.shared.length > 0
-                ? staff ? r(`${list(values.shared)} nennen mehrere im Team.`, `Several in the team name ${list(values.shared)}.`) : r(`${list(values.shared)} nennen mehrere von euch.`, `Several of you name ${list(values.shared)}.`)
-                : staff ? r("Die Personen nennen jeweils eigene Werte, bisher keinen doppelt.", "Each person names their own values, none twice so far.") : r("Ihr nennt jeweils eigene Werte, bisher keinen doppelt.", "You each name your own values, none twice so far.")
-              : staff
-                ? r("Bisher gibt es dazu nichts, das du sehen kannst.", "Nothing here yet that you can see.")
-                : r("Bisher hat niemand Werte mit dem Team geteilt.", "Nobody has shared values with the team yet.")}
-          </div>
-          ) : null}
-          {!staff && ecTeam !== undefined ? <TeamEcBox locale={locale} data={ecData ?? null} chapterNumber={num("s4e")} /> : null}
-          {sees("setup") ? (
-          <div className="lb-callout">
-            <b>{r("Vereinbarungen", "Agreements")}</b>
-            {team.setup.length > 0
-              ? staff
-                ? r(`Im Founder Setup hat das Team ${team.setup.length === 1 ? "ein Thema" : `${team.setup.length} Themen`} gemeinsam bestätigt.`, `In Founder Setup the team has confirmed ${team.setup.length === 1 ? "one topic" : `${team.setup.length} topics`} together.`)
-                : r(`Im Founder Setup habt ihr ${team.setup.length === 1 ? "ein Thema" : `${team.setup.length} Themen`} gemeinsam bestätigt.`, `In Founder Setup you have confirmed ${team.setup.length === 1 ? "one topic" : `${team.setup.length} topics`} together.`)
-              : staff
-                ? r("Im Founder Setup hat das Team noch nichts gemeinsam bestätigt.", "In Founder Setup the team has not confirmed anything together yet.")
-                : r("Im Founder Setup habt ihr noch nichts gemeinsam bestätigt.", "In Founder Setup you have not confirmed anything together yet.")}
-          </div>
-          ) : null}
-        </div>
+        </details>
       </section>
 
       {/* 3 SECHS BEREICHE */}
@@ -362,70 +396,78 @@ export function TeamLangbericht({
           <section className="lb-page" key={area.key} aria-labelledby={`lbt-area-${area.key}`}>
             <p className="lb-kick">{r(`Kapitel 3 · Bereich ${index + 1} von ${findings.length}`, `Chapter 3 · Area ${index + 1} of ${findings.length}`)}</p>
             <h2 id={`lbt-area-${area.key}`}>{area.team}</h2>
-            <p className="lb-kick" style={{ color: "var(--lb-mut)" }}>{states[finding.kind]}</p>
-            <div className="lb-scale" role="group" aria-label={r("Die Linien aller Personen", "Everyone's lines")}>
-              {team.people.map((person, personIndex) => (
-                <div key={person.person_id} className="lbt-person">
-                  <b className="lbt-name">{person.name}</b>
-                  <WorkstyleScale
-                    profile={person.workstyle}
-                    areaKey={area.key}
-                    locale={locale}
-                    showName={false}
-                    showPoles={personIndex === team.people.length - 1}
-                    labels={{ depends: r("↔ kommt auf die Situation an", "↔ depends on the situation"), middle: r("in der Mitte", "in the middle"), notEnough: r("noch zu wenige Antworten", "not enough answers yet") }}
-                  />
-                </div>
-              ))}
+            {/* Seit 09.12.2026 (Skizze https://claude.ai/artifact/SsBHMBCNXygtDxjfBVkyok): oben die Aussage und die Frage, daneben die Linien;
+                darunter „Im Alltag“ und der Vorschlag nebeneinander; die Situationen zum Aufklappen (im Druck offen). */}
+            <div className="lbt-top">
+              <div className="lbt-say">
+                <span className={`lbt-badge lbt-badge-${finding.kind}`}>
+                  {finding.kind !== "insufficient" ? <StateVenn tone={finding.kind} /> : null}
+                  {states[finding.kind]}
+                </span>
+                <p className="lbt-sum">{finding.summary}</p>
+                {finding.question ? (
+                  <div className="lbt-q">
+                    <b>{staff ? r("Frage ans Team", "Question for the team") : r("Zum gemeinsamen Gespräch", "For your conversation")}</b>
+                    <p>{finding.question}</p>
+                  </div>
+                ) : null}
+              </div>
+              <div className="lb-scale" role="group" aria-label={r("Die Linien aller Personen", "Everyone's lines")}>
+                {team.people.map((person, personIndex) => (
+                  <div key={person.person_id} className="lbt-person">
+                    <b className="lbt-name">{person.name}</b>
+                    <WorkstyleScale
+                      profile={person.workstyle}
+                      areaKey={area.key}
+                      locale={locale}
+                      showName={false}
+                      showPoles={personIndex === team.people.length - 1}
+                      labels={SCALE_LABELS}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
-            <p className="lb-body">{finding.summary}</p>
-            <div className="lb-two">
-              {finding.hypothesis ? (
-                <div className="lb-callout">
-                  <b>{r("Was das im Team heißen kann", "What this can mean in a team")}</b>
-                  {finding.hypothesis}
-                </div>
-              ) : null}
-              {finding.situations.length > 0 ? (
-                <details className="lb-more">
-                  <summary>{r("Die Situationen dahinter", "The situations behind it")}</summary>
-                  {/* Paket 5 (04.12.2026): Situation fett, darunter eine Zeile je Antwort - statt Namen, Doppelpunkten und Strichpunkten in einer Kette. */}
-                  {finding.situations.map((situation) => (
-                    <div key={situation.item} className="lb-sit">
-                      <b>{capitalize(situation.label)}</b>
-                      <ul>
-                        {situation.groups.map((group) => (
-                          <li key={group.names.join()}>
-                            {list(group.names)}: {group.answers.join(", ")}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </details>
-              ) : null}
-            </div>
-            {finding.question ? (
-              <>
-                <h3>{staff ? r("Frage ans Team", "Question for the team") : r("Zum gemeinsamen Gespräch", "For your conversation")}</h3>
-                <ul className="lb-qs">
-                  <li>{finding.question}</li>
-                </ul>
-              </>
-            ) : null}
-            {/* Vorschlag zum Ausprobieren (bei Gegensatz) und Hinweis (bei etwas verschieden), 03.12.2026. */}
-            {finding.proposal ? (
-              <div className="lb-callout" data-proposal>
-                <b>{staff ? r("Vorschlag fürs Team", "Suggestion for the team") : r("Vorschlag zum Ausprobieren", "Something to try")}</b>
-                {finding.proposal}
-                <span style={{ display: "block", marginTop: 6, color: "var(--lb-mut)" }}>{locale === "en" ? TRY_NOTE.en : TRY_NOTE.de}</span>
+            {finding.hypothesis || finding.proposal || finding.hint ? (
+              <div className="lb-two">
+                {finding.hypothesis ? (
+                  <div className="lb-callout lbt-day">
+                    <b>{r("Im Alltag", "In everyday work")}</b>
+                    {finding.hypothesis}
+                  </div>
+                ) : null}
+                {/* Vorschlag zum Ausprobieren (bei Gegensatz) und Hinweis (bei etwas verschieden), 03.12.2026. */}
+                {finding.proposal ? (
+                  <div className="lb-callout" data-proposal>
+                    <b>{staff ? r("Vorschlag fürs Team", "Suggestion for the team") : r("Vorschlag zum Ausprobieren", "Something to try")}</b>
+                    {finding.proposal}
+                    <span style={{ display: "block", marginTop: 6, color: "var(--lb-mut)" }}>{locale === "en" ? TRY_NOTE.en : TRY_NOTE.de}</span>
+                  </div>
+                ) : finding.hint ? (
+                  <div className="lb-callout" data-nuance-hint>
+                    <b>{staff ? r("Worauf das Team achten kann", "What the team can watch for") : r("Worauf ihr achten könnt", "What to watch for")}</b>
+                    {finding.hint}
+                  </div>
+                ) : null}
               </div>
             ) : null}
-            {finding.hint ? (
-              <div className="lb-callout" data-nuance-hint>
-                <b>{staff ? r("Worauf das Team achten kann", "What the team can watch for") : r("Worauf ihr achten könnt", "What to watch for")}</b>
-                {finding.hint}
-              </div>
+            {finding.situations.length > 0 ? (
+              <details className="lb-more">
+                <summary>{r("Die Situationen dahinter", "The situations behind it")}</summary>
+                {/* Paket 5 (04.12.2026): Situation fett, darunter eine Zeile je Antwort - statt Namen, Doppelpunkten und Strichpunkten in einer Kette. */}
+                {finding.situations.map((situation) => (
+                  <div key={situation.item} className="lb-sit">
+                    <b>{capitalize(situation.label)}</b>
+                    <ul>
+                      {situation.groups.map((group) => (
+                        <li key={group.names.join()}>
+                          {list(group.names)}: {group.answers.join(", ")}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </details>
             ) : null}
             {finding.kind !== "insufficient" && !noLinks ? (
               <p className="no-print">
@@ -602,6 +644,12 @@ export function TeamLangbericht({
             "Separate from your work styles: your wishes and expectations for this specific venture – not observed behavior and not yet an agreement.",
           )}
         </p>
+        {venture.status === "ready" && venture.hoursGrid ? (
+          <>
+            <h3>{r("Zeit: was jede Person einbringt und erwartet", "Time: what each person puts in and expects")}</h3>
+            <HoursGrid grid={venture.hoursGrid} locale={locale} staff={staff} />
+          </>
+        ) : null}
         {venture.status === "waiting" ? (
           <p className="lb-body">
             {r(
@@ -612,28 +660,30 @@ export function TeamLangbericht({
         ) : venture.blocks.length === 0 ? (
           <p className="lb-body">{r("In den Fragen zum Vorhaben gibt es nichts, das ihr unbedingt vorher klären müsstet. Das heißt nicht, dass alles geklärt ist.", "Nothing in the venture questions calls for clarifying first. That does not mean everything is settled.")}</p>
         ) : (
-          <>
+          <div className="lbq">
+            {/* Seit 09.12.2026: je Themenblock eine Ueberschrift, darunter je Frage eine Karte mit den Antworten untereinander statt Fliesstext. */}
             {venture.blocks.map((block) => (
-              <div key={block.key} className="lb-fam">
-                <h3>{block.title}</h3>
-                {block.items.map((item) => (
-                  <div key={item.itemId} style={{ display: "grid", gap: 4 }}>
-                    <p className="lb-body" style={{ fontSize: 15, fontWeight: 600 }}>{item.prompt}</p>
-                    <ul className="lb-list">
-                      {item.answers.map((answer) => (
-                        <li key={answer.name}>
-                          <span className="lb-row">
-                            <b>{answer.name}</b>
-                          </span>
-                          <small>{answer.text}</small>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+              <section key={block.key} className="lbq-block" aria-labelledby={`lbq-${block.key}`}>
+                <h3 id={`lbq-${block.key}`} className="lbq-title">{block.title}</h3>
+                <div className="lbq-cards">
+                  {block.items.map((item) => (
+                    <article key={item.itemId} className="lbq-card">
+                      {item.kind ? <span className={`lbq-tag lbq-${item.kind}`}>{item.kind === "clarify" ? r("zu klären", "to clarify") : r("zum Besprechen", "to talk about")}</span> : null}
+                      <p className="lbq-q">{item.prompt}</p>
+                      <ul className="lbq-ans">
+                        {item.answers.map((answer) => (
+                          <li key={answer.name}>
+                            <b className={`lbq-p${Math.min(ventureOrder.get(answer.name) ?? 0, 3)}`}>{answer.name}</b>
+                            <span>{answer.text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
+                  ))}
+                </div>
+              </section>
             ))}
-          </>
+          </div>
         )}
         <p className={noLinks ? "hidden" : "no-print"}>
           <Link href={ventureHref} className="text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">

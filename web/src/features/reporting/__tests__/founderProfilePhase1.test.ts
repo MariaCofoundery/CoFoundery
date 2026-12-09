@@ -278,8 +278,10 @@ test("Kurzfassung auf der Profilseite: im Berichts-Rahmen, dieselben Kacheln und
   assert.match(report, /individualTileDetails\(/);
   // Der alte Kasten mit rohen Antworttexten entfällt.
   assert.doesNotMatch(summary, /profile-ws-mixed|Wo es bei dir von der Situation/);
-  // Bei einer Person stehen die Pole immer unter der Spur.
-  assert.match(codeOnly("src/features/reporting/workstyle/WorkstyleGlance.tsx"), /many && details\?\.\[area\.key\] \? null/);
+  // Die Pole stehen immer unter der Spur - seit 09.12.2026 auch im Teamvergleich (vorher erst in „Mehr dazu“).
+  const glance = codeOnly("src/features/reporting/workstyle/WorkstyleGlance.tsx");
+  assert.doesNotMatch(glance, /many && details\?\.\[area\.key\] \? null/);
+  assert.equal((glance.match(/<div className=\{`rp-poles/g) ?? []).length, 1, "die Pole stehen genau einmal, immer sichtbar");
 });
 
 test("Bericht auf der Profilseite: keine Beschriftungen „Ausführlich“, „Teil I“, „Abschnitt n“ auf dem Bildschirm", () => {

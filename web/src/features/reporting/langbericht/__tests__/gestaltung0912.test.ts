@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import { hoursGaps } from "@/features/reporting/langbericht/hoursGridModel";
+import { exampleVenture } from "@/features/examples/exampleReport";
+
+/**
+ * Gestaltung des ausfuehrlichen Berichts (09.12.2026, Skizze https://claude.ai/artifact/SsBHMBCNXygtDxjfBVkyok): Kapitel 2 mit Aussage-Karten und
+ * Kacheln, je Bereich Aussage und Frage neben den Linien, im Vorhaben ein Stundenbild und Karten. Gilt fuer Team und Begleitung (ein Bauteil).
+ */
+const read = (path: string) => readFileSync(path, "utf8");
+const view = read("src/features/reporting/langbericht/TeamLangbericht.tsx");
+
+test("Stundenbild: ein Gespraechsanlass nur, wo jemand mehr erwartet, als andere einbringen koennen - keine Rechnung, keine Summe", () => {
+  const bands = ["bis 5", "6–10", "11–20", "21–30", "31–40", "41–50", "mehr als 50"];
+  const gaps = hoursGaps({ bands, people: [
+    { name: "Nora", own: 3, expected: 3 },
+    { name: "Ben", own: 4, expected: 4 },
+    { name: "Carla", own: 2, expected: 3 },
+  ] });
+  assert.deepEqual(gaps, [
+    { name: "Nora", expected: 3, below: [{ name: "Carla", own: 2 }] },
+    { name: "Ben", expected: 4, below: [{ name: "Nora", own: 3 }, { name: "Carla", own: 2 }] },
+    { name: "Carla", expected: 3, below: [] },
+  ].filter((gap) => gap.below.length > 0));
+  // Wer nichts gewaehlt hat, wird nicht geraten.
+  assert.deepEqual(hoursGaps({ bands, people: [{ name: "A", own: null, expected: 6 }, { name: "B", own: null, expected: null }] }), []);
+  assert.deepEqual(hoursGaps({ bands, people: [{ name: "A", own: 4, expected: 2 }, { name: "B", own: 2, expected: 2 }] }), []);
+});
+
+test("Die Stufen kommen aus derselben Rechnung wie das Klärblatt - fuer das Beispielteam stehen sie da, in den sieben Stufen von C07", () => {
+  const venture = exampleVenture("de");
+  assert.ok(venture.hoursGrid, "Stundenbild im Beispiel");
+  assert.equal(venture.hoursGrid!.bands.length, 7);
+  assert.equal(venture.hoursGrid!.bands[0], "bis 5");
+  for (const person of venture.hoursGrid!.people) {
+    for (const value of [person.own, person.expected]) assert.ok(value === null || (Number.isInteger(value) && value >= 0 && value < 7), person.name);
+  }
+  assert.ok(exampleVenture("en").hoursGrid!.bands[0]!.length > 0);
+});
+
+test("Kapitel 2: Aussage-Karten in den Kapitelfarben, die sechs Kacheln, die Saetze zum Aufklappen", () => {
+  const s2 = view.slice(view.indexOf('id="s2"'), view.indexOf("{/* 3 SECHS BEREICHE */}"));
+  assert.match(s2, /<div className="lb-claims">/);
+  for (const tone of ["lb-claim-v", "lb-claim-e", "lb-claim-r", "lb-claim-a", "lb-claim-i", "lb-claim-s"]) assert.ok(s2.includes(tone), tone);
+  assert.match(s2, /<WorkstyleGlance[\s\S]*?columns=\{3\}/);
+  assert.match(s2, /<details className="lb-more lb-glance-box" data-lbt-glance>/);
+  assert.ok(s2.indexOf("<WorkstyleGlance") < s2.indexOf("data-lbt-glance"), "erst das Bild, dann die Saetze");
+});
+
+test("Kapitel 3: Aussage und Frage neben den Linien, Im Alltag und Vorschlag nebeneinander, Situationen zum Aufklappen", () => {
+  const s3 = view.slice(view.indexOf("{/* 3 SECHS BEREICHE */}"), view.indexOf('id="s4"'));
+  assert.ok(s3.indexOf('className="lbt-top"') < s3.indexOf('className="lb-scale"'));
+  assert.ok(s3.indexOf('className="lbt-q"') < s3.indexOf('className="lb-scale"'), "die Frage steht oben, neben den Linien");
+  assert.match(s3, /r\("Im Alltag", "In everyday work"\)/);
+  assert.match(s3, /<details className="lb-more">/);
+});
+
+test("Vorhaben: Stundenbild vor den Karten, Karten mit zu klaeren/zum Besprechen; im Druck stehen zugeklappte Abschnitte offen", () => {
+  const s5 = view.slice(view.indexOf('id="s5"'), view.indexOf("{/* 6 VEREINBARUNGEN */}"));
+  assert.ok(s5.indexOf("<HoursGrid") > 0 && s5.indexOf("<HoursGrid") < s5.indexOf('className="lbq"'));
+  assert.match(s5, /item\.kind === "clarify" \? r\("zu klären", "to clarify"\) : r\("zum Besprechen", "to talk about"\)/);
+  assert.match(view, /<PrintOpenDetails selector="#team-langbericht" \/>/);
+  assert.match(read("src/features/reporting/PrintOpenDetails.tsx"), /addEventListener\("beforeprint", before\)/);
+  // Das Stundenbild bekommt beide Berichte: Team (Teamseite) und Begleitung (Programm).
+  assert.match(read("src/app/(product)/teams/[teamId]/langbericht/page.tsx"), /hoursGrid: clarify\.hoursGrid/);
+  assert.match(read("src/features/advisor/programLongReportData.ts"), /hoursGrid: clarify\.hoursGrid/);
+});

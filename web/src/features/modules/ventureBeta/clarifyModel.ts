@@ -19,7 +19,37 @@ export type BetaClarifyItem = {
   answers: { name: string; text: string }[];
 };
 
-export function clarifyFromPeople(people: readonly TradeoffsComparisonPerson[], locale: AppLocale): { items: BetaClarifyItem[]; hours: { name: string; text: string }[] | null } {
+/**
+ * Das Stundenbild (09.12.2026): je Person die Stufe, die sie selbst einbringen kann (C07), und die Stufe, die sie von jeder anderen Person
+ * erwartet (C09) - als Index in dieselben sieben Stufen. `null`, wo eine Person nichts gewaehlt hat (Auslassung, nicht geteilt). Keine Rechnung,
+ * nur die gewaehlten Stufen nebeneinander.
+ */
+export type BetaHoursGrid = { bands: string[]; people: { name: string; own: number | null; expected: number | null }[] };
+
+export function hoursGridFromResults(results: ReturnType<typeof compareBeta>, locale: AppLocale): BetaHoursGrid | null {
+  const ctx = answerContextFor(locale);
+  const ownItem = findBetaItem("C07");
+  const expectedItem = findBetaItem("C09");
+  if (!ownItem || !expectedItem) return null;
+  const bandIds = ownItem.options.map((option) => option.optionId.replace(/^C07_/, ""));
+  const indexOf = (answer: { kind: string; optionId?: string } | undefined, prefix: string) => {
+    if (!answer || answer.kind !== "option" || !answer.optionId?.startsWith(prefix)) return null;
+    const index = bandIds.indexOf(answer.optionId.slice(prefix.length));
+    return index >= 0 ? index : null;
+  };
+  const own = results.find((result) => result.itemId === "C07");
+  const expected = results.find((result) => result.itemId === "C09");
+  const names = [...new Set([...(own?.cells ?? []), ...(expected?.cells ?? [])].map((cell) => cell.name))];
+  const people = names.map((name) => ({
+    name,
+    own: indexOf(own?.cells.find((cell) => cell.name === name)?.answer as { kind: string; optionId?: string } | undefined, "C07_"),
+    expected: indexOf(expected?.cells.find((cell) => cell.name === name)?.answer as { kind: string; optionId?: string } | undefined, "C09_"),
+  }));
+  if (!people.some((person) => person.own !== null || person.expected !== null)) return null;
+  return { bands: ownItem.options.map((option) => ctx.show(option.label)), people };
+}
+
+export function clarifyFromPeople(people: readonly TradeoffsComparisonPerson[], locale: AppLocale): { items: BetaClarifyItem[]; hours: { name: string; text: string }[] | null; hoursGrid: BetaHoursGrid | null } {
   const ctx = answerContextFor(locale);
   const blockOf = (itemId: string) => BETA_BLOCKS.find((block) => (block.itemIds as readonly string[]).includes(itemId))?.key ?? "";
   const results = compareBeta(people);
@@ -49,5 +79,5 @@ export function clarifyFromPeople(people: readonly TradeoffsComparisonPerson[], 
       },
     ];
   });
-  return { items, hours: hours && hours.length > 0 ? hours : null };
+  return { items, hours: hours && hours.length > 0 ? hours : null, hoursGrid: hoursGridFromResults(results, locale) };
 }

@@ -158,10 +158,11 @@ export function exampleOwn(locale: "de" | "en" = "de") {
  */
 export function exampleVenture(locale: "de" | "en" = "de") {
   const blocksCopy = (locale === "en" ? ventureBetaEn : ventureBetaDe).blocks as Record<string, { title: string }>;
-  const { items, hours } = clarifyFromPeople(exampleVenturePeople(), locale);
+  const { items, hours, hoursGrid } = clarifyFromPeople(exampleVenturePeople(), locale);
   return {
     status: "ready" as const,
     hours,
+    hoursGrid,
     blocks: BETA_BLOCKS.flatMap((block) => {
       const inBlock = items.filter((item) => item.blockKey === block.key);
       return inBlock.length ? [{ key: block.key, title: blocksCopy[block.key]?.title ?? block.key, items: inBlock }] : [];

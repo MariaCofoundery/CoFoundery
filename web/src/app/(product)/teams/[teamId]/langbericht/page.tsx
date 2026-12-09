@@ -59,6 +59,7 @@ export default async function TeamLangberichtPage({
       ? {
           status: "ready" as const,
           hours: clarify.hours,
+          hoursGrid: clarify.hoursGrid,
           blocks: BETA_BLOCKS.flatMap((block) => {
             const items = clarify.items.filter((item) => item.blockKey === block.key);
             return items.length ? [{ key: block.key, title: (tBeta as unknown as (k: string) => string)(`blocks.${block.key}.title`), items }] : [];

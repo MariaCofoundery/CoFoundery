@@ -157,11 +157,12 @@
 .lbc-hours b { font-size: 14px; color: var(--lb-ink); }
 .lbc-hours > p { grid-column: 1 / -1; }
 
-/* Bereichsseiten gekuerzt: die Situationen hinter einer Linie sind aufklappbar (im Druck zu). */
+/* Bereichsseiten gekuerzt: die Situationen hinter einer Linie sind aufklappbar (seit 09.12.2026 im Druck offen, `PrintOpenDetails`). */
 .lb-more { border: 1px solid var(--lb-line); border-radius: 14px; padding: 2px 16px; font-size: 14px; line-height: 1.55; color: var(--lb-ink2); align-self: start; }
 .lb-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--lb-ink); list-style: none; }
 .lb-more > summary::-webkit-details-marker { display: none; }
 .lb-more > summary::after { content: "+"; margin-left: auto; color: var(--lb-mut); font-size: 18px; }
+@media print { .lb-more > summary::after { content: none; } .lb-more { border: 0; padding: 0; } }
 .lb-more[open] > summary::after { content: "–"; }
 .lb-more > p, .lb-more > span { margin: 0 0 12px; }
 
@@ -214,3 +215,77 @@
 .lb-sit ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; color: var(--lb-mut); }
 .lb-sit li::before { content: "· "; }
 .lb-more > .lb-sit:last-child { margin-bottom: 12px; }
+
+/* Stundenbild im Kapitel Vorhaben (09.12.2026): zwei beschriftete Zeilen je Person auf denselben sieben Stufen. */
+.lbh { display: grid; gap: 12px; --lbh-p0: #7c3aed; --lbh-p1: #0891b2; --lbh-p2: #1d4ed8; --lbh-p3: #be185d; }
+.lbh-key { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--lb-ink2); }
+.lbh-key span { display: inline-flex; align-items: center; gap: 8px; }
+.lbh-sw { display: inline-block; width: 26px; height: 15px; border-radius: 5px; }
+.lbh-sw-own { background: var(--lb-ink2); }
+.lbh-sw-exp { border: 2px solid var(--lb-ink2); background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(52,70,95,.25) 4px 7px); }
+.lbh-scroll { overflow-x: auto; }
+.lbh-table { width: 100%; min-width: 460px; border-collapse: separate; border-spacing: 4px 4px; table-layout: fixed; }
+.lbh-table thead th { font: 600 11px/1.2 var(--font-inter, ui-sans-serif), sans-serif; color: var(--lb-mut); text-align: center; padding-bottom: 4px; border-bottom: 1px solid var(--lb-line); }
+.lbh-table thead th.lbh-unit { text-align: left; width: 96px; }
+.lbh-who th { text-align: left; font: 600 14px/1.3 var(--font-inter, ui-sans-serif), sans-serif; padding-top: 10px; }
+.lbh-who .lbh-p0 { color: var(--lbh-p0); } .lbh-who .lbh-p1 { color: var(--lbh-p1); } .lbh-who .lbh-p2 { color: var(--lbh-p2); } .lbh-who .lbh-p3 { color: var(--lbh-p3); }
+.lbh-rl { text-align: left; font: 400 12.5px/1.2 var(--font-inter, ui-sans-serif), sans-serif; color: var(--lb-mut); padding-left: 12px; }
+.lbh-cell { display: block; height: 24px; border-radius: 7px; background: var(--lb-line2); }
+.lbh-p0 { --lbh-c: var(--lbh-p0); } .lbh-p1 { --lbh-c: var(--lbh-p1); } .lbh-p2 { --lbh-c: var(--lbh-p2); } .lbh-p3 { --lbh-c: var(--lbh-p3); }
+.lbh-own .lbh-on { background: var(--lbh-c); }
+.lbh-exp .lbh-on { border: 2px solid var(--lbh-c); background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--lbh-c) 28%, transparent) 5px 8px); }
+.lbh-gap-line { display: block; font: 400 15.5px/1.55 var(--font-body, Georgia), Georgia, serif; color: var(--lb-ink); }
+@media print { .lbh-cell, .lbh-sw { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .lbh { break-inside: avoid; } .lbh-table { min-width: 0; } }
+
+/* Kapitel Vorhaben (09.12.2026): je Frage eine Karte, die Antworten untereinander; Farben je Person wie im Stundenbild. */
+.lbq { display: grid; gap: 18px; }
+.lbq-block { display: grid; gap: 10px; }
+.lbq-title { font: 600 12px/1.3 var(--font-inter, ui-sans-serif), sans-serif !important; letter-spacing: .1em; text-transform: uppercase; color: var(--c); margin: 0; }
+.lbq-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lbq-cards:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 700px) { .lbq-cards { grid-template-columns: minmax(0, 1fr); } }
+.lbq-card { border: 1px solid var(--lb-line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; background: #fff; }
+.lbq-tag { justify-self: start; font: 700 10.5px/1 var(--font-inter, ui-sans-serif), sans-serif; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 5px 9px; }
+.lbq-clarify { background: var(--t); color: var(--c); }
+.lbq-talk { background: var(--lb-line2); color: var(--lb-mut); }
+.lbq-q { margin: 0; font: 500 16px/1.45 var(--font-body, Georgia), Georgia, serif; color: var(--lb-ink); }
+.lbq-ans { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lbq-ans li { display: grid; grid-template-columns: minmax(56px, max-content) minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.45; color: var(--lb-ink2); }
+.lbq-ans b { font: italic 500 14px/1.45 var(--font-body, Georgia), Georgia, serif; }
+.lbq-p0 { color: #7c3aed; } .lbq-p1 { color: #0891b2; } .lbq-p2 { color: #1d4ed8; } .lbq-p3 { color: #be185d; }
+@media print { .lbq-card { break-inside: avoid; } .lbq-tag { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* Gestaltung 09.12.2026 (Skizze https://claude.ai/artifact/SsBHMBCNXygtDxjfBVkyok)
+   Die Kacheln der sechs Bereiche (WorkstyleGlance aus „Je Thema“) brauchen hier dieselben Farbwerte wie im Kurzbericht. */
+.lb { --rp-ink: #101a2a; --rp-ink2: #2b4b6f; --rp-mut: #5b6b80; --rp-hair: rgba(16, 26, 42, 0.12); --rp-hair2: rgba(16, 26, 42, 0.07);
+  --rp-c0: #7c3aed; --rp-c1: #0891b2; --rp-c2: #1d4ed8; --rp-c3: #be185d; --rp-tint: #f6f3ff;
+  --rp-sans: var(--font-inter, ui-sans-serif), ui-sans-serif, system-ui, sans-serif; --rp-display: var(--font-display), var(--font-display-fallback); }
+.lb .ws-glance .rp-tile-title { font-size: 15.5px; }
+
+/* Kapitel 2: je Teil eine Aussage als Karte in der Farbe des Kapitels. */
+.lb-claims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .lb-claims { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .lb-claims { grid-template-columns: minmax(0, 1fr); } }
+.lb-claim { --cc: #7c3aed; --ct: #f1ebfe; background: var(--ct); font: 400 15.5px/1.5 var(--font-body, Georgia), Georgia, serif; color: var(--lb-ink); }
+.lb-claim b { font: 700 11px/1.3 var(--font-inter, ui-sans-serif), sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--cc); margin-bottom: 6px; }
+.lb-claim-e { --cc: #059669; --ct: #e3f6ee; } .lb-claim-r { --cc: #e11d48; --ct: #fde6ec; } .lb-claim-a { --cc: #b45309; --ct: #fdf1dc; }
+.lb-claim-i { --cc: #4f46e5; --ct: #e8e9fd; } .lb-claim-s { --cc: #475569; --ct: #eceff4; }
+
+/* Kapitel 3: oben Aussage und Frage, daneben die Linien. */
+.lbt-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 760px) { .lbt-top { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+.lbt-say { display: grid; gap: 14px; align-content: start; }
+.lbt-badge { justify-self: start; display: inline-flex; align-items: center; gap: 8px; font: 600 12.5px/1 var(--font-inter, ui-sans-serif), sans-serif; border-radius: 999px; padding: 6px 12px 6px 8px; background: var(--lb-line2); color: var(--lb-mut); }
+.lbt-badge-opposite { background: #f1ebfe; color: #7c3aed; }
+.lbt-badge .rp-venn { width: 28px; height: 14px; }
+.lbt-sum { margin: 0; font: 400 clamp(18px, 2vw, 20px)/1.55 var(--font-body, Georgia), Georgia, serif; color: var(--lb-ink); }
+.lbt-q { border-left: 3px solid var(--c); padding: 2px 0 2px 14px; }
+.lbt-q b { display: block; font: 700 11px/1.3 var(--font-inter, ui-sans-serif), sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--c); margin-bottom: 4px; }
+.lbt-q p { margin: 0; font: 500 16.5px/1.5 var(--font-body, Georgia), Georgia, serif; color: var(--lb-ink); }
+.lbt-top .lb-scale { border: 1px solid var(--lb-line2); border-radius: 14px; padding: 10px 14px; }
+.lbt-day { background: var(--lb-line2); }
+@media print {
+  .lb-claim, .lbt-badge, .lbt-day { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .lb-claims, .lbt-top { break-inside: avoid; }
+  .lbt-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

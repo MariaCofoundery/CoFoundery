@@ -5,7 +5,7 @@ import { programLongReportChapters } from "@/features/advisor/programLongReportM
 import type { ProgramView } from "@/features/advisor/programViews";
 import { getProgramConfirmedSetup } from "@/features/advisor/teamProgramData";
 import { getProgramPersonStrengths, getProgramPersonValues } from "@/features/advisor/programTeamsData";
-import { clarifyFromPeople, type BetaClarifyItem } from "@/features/modules/ventureBeta/clarifyModel";
+import { clarifyFromPeople, type BetaClarifyItem, type BetaHoursGrid } from "@/features/modules/ventureBeta/clarifyModel";
 import { loadBetaComparison } from "@/features/modules/ventureBeta/teamData";
 import type { TeamStrengthsPerson } from "@/features/teams/teamStrengthsData";
 import { personValue } from "@/features/values/valuesData";
@@ -21,7 +21,7 @@ import type { AppLocale } from "@/i18n/config";
 type Member = { personId: string; name: string };
 type Venture =
   | { status: "waiting" }
-  | { status: "ready"; hours: { name: string; text: string }[] | null; blocks: { key: string; title: string; items: BetaClarifyItem[] }[] };
+  | { status: "ready"; hours: { name: string; text: string }[] | null; hoursGrid: BetaHoursGrid | null; blocks: { key: string; title: string; items: BetaClarifyItem[] }[] };
 
 export async function getProgramLongReportData(
   client: SupabaseClient,
@@ -75,6 +75,7 @@ export async function getProgramLongReportData(
     venture = {
       status: "ready",
       hours: clarify.hours,
+      hoursGrid: clarify.hoursGrid,
       blocks: input.blockKeys.flatMap((key) => {
         const items = clarify.items.filter((item) => item.blockKey === key);
         return items.length ? [{ key, title: input.blockTitle(key), items }] : [];
