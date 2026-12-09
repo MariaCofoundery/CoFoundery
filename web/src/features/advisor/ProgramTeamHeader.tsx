@@ -4,6 +4,7 @@ import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
 import type { ProgramMeta } from "@/features/advisor/programTeamsData";
 
 import { ScrollingTabNav } from "@/features/advisor/ScrollingTabNav";
+import { LiveSession } from "@/features/advisor/LiveSession";
 import { programTeamHref, type ProgramTeamTab } from "@/features/advisor/programTeamNav";
 
 export { programTeamHref, type ProgramTeamTab };
@@ -66,6 +67,8 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
           ))}
         </ScrollingTabNav>
       ) : null}
+      {/* Notiz und Hinweis live (09.12.2026): auf jeder Seite des Teams, solange das Programm aktiv ist. */}
+      <LiveSession programId={meta.programId} views={meta.views} active={meta.isActive} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { programLongReportChapters } from "@/features/advisor/programLongReportModel";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ProgramTeamHeader, programTeamHref } from "@/features/advisor/ProgramTeamHeader";
@@ -85,7 +86,14 @@ export default async function ProgramTeamPage({ params, searchParams }: { params
 
   const tools: { key: string; title: string; text: string; href?: string }[] = [];
   if (tm.teamCompare !== undefined) tools.push({ key: "tc", title: tViews("items.team_compare.title"), text: tm.teamCompare ? t("overview.toolReady") : t("overview.toolTeamCompare"), href: tm.teamCompare ? programTeamHref(programId, "team_compare") : undefined });
+  // Alle Auswertungen sind von hier erreichbar (09.12.2026): der ausfuehrliche Bericht mit allen Kapiteln, die das Programm sehen darf, und die Personen.
+  if (tm.teamCompare !== undefined) {
+    const chapters = programLongReportChapters(meta.views);
+    const names = [t("overview.chapters.together"), ...(chapters.components ? [t("overview.chapters.components")] : []), ...(chapters.strengths ? [t("overview.chapters.strengths")] : []), ...(chapters.values ? [t("overview.chapters.values")] : []), ...(chapters.venture ? [t("overview.chapters.venture")] : []), ...(chapters.setup ? [t("overview.chapters.setup")] : [])];
+    tools.push({ key: "lb", title: t("overview.toolLongTitle"), text: tm.teamCompare ? t("overview.toolLongText", { chapters: names.join(", ") }) : t("overview.toolTeamCompare"), href: tm.teamCompare ? `${programTeamHref(programId, "team_compare")}/ausfuehrlich` : undefined });
+  }
   if (tm.ventureCompare !== undefined) tools.push({ key: "vc", title: tViews("items.venture_compare.title"), text: tm.ventureCompare ? t("overview.toolReady") : t("overview.toolVentureCompare"), href: tm.ventureCompare ? `/advisor/teams/${programId}/vorhaben` : undefined });
+  tools.push({ key: "pe", title: t("overview.toolPeopleTitle"), text: t("overview.toolPeopleText"), href: programTeamHref(programId, "people") });
   if (tm.setup !== undefined) tools.push({ key: "su", title: tViews("items.setup.title"), text: tm.setup ? t("overview.toolSetup") : t("overview.toolSetupNot"), href: programTeamHref(programId, "setup") });
   if (tm.financing !== undefined) tools.push({ key: "fi", title: tViews("items.financing.title"), text: tm.financing ? t("overview.toolFinancing") : t("overview.toolFinancingNot"), href: `/advisor/teams/${programId}/werkzeuge#finanzierung` });
   if (tm.testproject !== undefined) tools.push({ key: "tp", title: tViews("items.testproject.title"), text: tm.testproject ? t("overview.toolTestproject") : t("overview.toolTestprojectNot"), href: `/advisor/teams/${programId}/werkzeuge#testprojekt` });
