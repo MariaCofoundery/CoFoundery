@@ -289,3 +289,10 @@
   .lb-claims, .lbt-top { break-inside: avoid; }
   .lbt-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+/* Stundenbild: dritte Zeile „später, als Haupttaetigkeit“ (C08) - hell gefuellt mit Rand, damit Jetzt und Spaeter auseinanderzuhalten sind. */
+.lbh-sw-fut { border: 2px dotted var(--lb-ink2); background: rgba(52,70,95,.08); }
+.lbh-fut .lbh-on { border: 2px dotted var(--lbh-c); background: color-mix(in srgb, var(--lbh-c) 14%, transparent); }
+.lbh-fut th, .lbh-fut td { padding-bottom: 6px; }
+.lbh-note { display: block; font-size: 11px; color: var(--lb-mut); }
+/* Grundlinie der Spuren etwas kraeftiger (Durchgang, Bericht): sonst wirkt sie bei Punkten ohne Streifen wie verschwunden. */
+.lb .pc-lane::before, .dg-lines .pc-lane::before { background: #c9d1e0; }

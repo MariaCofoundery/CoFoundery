@@ -7,10 +7,11 @@ import { createClient } from "@/lib/supabase/server";
 /** Founder Setup im Team-Arbeitsplatz (02.12.2026): Hinweise geben, antworten, erledigt markieren; der neuen Zustimmungsfassung zustimmen. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const KEY = /^[a-z_]{2,40}$/;
-// Zurueck nur in den eigenen Bereich: Advisor-Teamseiten oder Setup-Seiten eines Teams.
+// Zurueck nur in den eigenen Bereich: Advisor-Teamseiten (Setup, Durchgang-Schritt Setup) oder Setup-Seiten eines Teams.
 const safeBack = (value: FormDataEntryValue | null, fallback: string) => {
   const v = String(value ?? "");
-  return /^\/(advisor\/teams\/[0-9a-f-]{36}\/setup|teams\/[0-9a-f-]{36}\/setup(\/[a-z_]+)?)(#[a-z_-]+)?$/.test(v) ? v : fallback;
+  // Seit 09.12.2026 auch der Schritt „Founder Setup“ im Durchgang der Begleitung.
+  return /^\/(advisor\/teams\/[0-9a-f-]{36}\/setup|advisor\/teams\/[0-9a-f-]{36}\/durchgang\?schritt=setup|teams\/[0-9a-f-]{36}\/setup(\/[a-z_]+)?)(#[a-z_-]+)?$/.test(v) ? v : fallback;
 };
 
 async function requireUser(next: string) {

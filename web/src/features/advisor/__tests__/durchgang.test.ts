@@ -94,3 +94,18 @@ test("Grafiken im Durchgang (09.12.2026): Linien je Person bei der Arbeitsweise,
   assert.match(page, /if \(hoursGrid\) steps\.push\(hoursStep\(appLocale\)\);/);
   assert.match(page, /current\.rows\.length > 0 && current\.visual\?\.kind !== "workstyle"/);
 });
+
+test("Runde 2 (09.12.2026): Schritte einklappbar, Founder Setup im Schritt, Legende zum Streifen, Stundenbild mit „später“", () => {
+  const page = read("src/app/(product)/advisor/teams/[programId]/durchgang/page.tsx");
+  assert.match(page, /<DurchgangLayout/);
+  assert.match(read("src/features/advisor/DurchgangLayout.tsx"), /aria-expanded=\{!collapsed\}/);
+  assert.match(page, /<ProgramSetupBoard programId=\{programId\} board=\{setupBoard\} locale=\{locale\} back=\{`\$\{base\}\?schritt=setup`\} \/>/);
+  assert.match(page, /current\.group === "setup" && meta\.views\.includes\("setup"\)/);
+  assert.match(page, /showHint=\{!setupBoard\}/);
+  assert.match(page, /Ein farbiger Streifen heißt/);
+  assert.match(read("src/features/teams/programSetupHintsActions.ts"), /durchgang\\\?schritt=setup/);
+  const grid = read("src/features/reporting/langbericht/HoursGrid.tsx");
+  assert.match(grid, /r\("bringt jetzt ein", "puts in now"\)/);
+  assert.match(grid, /r\("später", "later"\)/);
+  assert.match(read("src/features/modules/ventureBeta/clarifyModel.ts"), /"A02_o1"/);
+});

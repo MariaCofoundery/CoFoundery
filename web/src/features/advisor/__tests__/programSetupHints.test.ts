@@ -28,15 +28,18 @@ test("Datenbank: Stand nur mit aktueller Fassung aller, nie Notiz oder Entwurf, 
 test("Oberflaeche: Begleitung am Thema, Team am Thema und in der Uebersicht, Nachfrage auf der Programmseite", () => {
   const staff = code("src/app/(product)/advisor/teams/[programId]/setup/page.tsx");
   assert.match(staff, /getProgramSetupBoard\(client, programId\)/);
-  assert.match(staff, /addProgramSetupHintAction/);
-  assert.match(staff, /!board\.statusAllowed \?/);
+  // Seit 09.12.2026 ein Bauteil (auch im Durchgang, Schritt „Founder Setup“).
+  assert.match(staff, /<ProgramSetupBoard programId=\{programId\} board=\{board\}/);
+  const board = code("src/features/advisor/ProgramSetupBoard.tsx");
+  assert.match(board, /addProgramSetupHintAction/);
+  assert.match(board, /!board\.statusAllowed \?/);
   assert.match(code("src/app/(product)/teams/[teamId]/setup/[itemKey]/page.tsx"), /getTeamSetupHints\(supabase, teamId, itemKey\)/);
   assert.match(code("src/app/(product)/teams/[teamId]/setup/page.tsx"), /data-setup-open-hints/);
   assert.match(code("src/app/(product)/programm/page.tsx"), /reconsentProgramAction/);
   const thread = code("src/features/teams/SetupHintThread.tsx");
   assert.doesNotMatch(thread, /score|percent|falsch|wrong/i);
   // Rueckwege nur in den eigenen Bereich.
-  assert.match(code("src/features/teams/programSetupHintsActions.ts"), /advisor\\\/teams\\\/\[0-9a-f-\]\{36\}\\\/setup\|teams\\\/\[0-9a-f-\]\{36\}\\\/setup/);
+  assert.match(code("src/features/teams/programSetupHintsActions.ts"), /advisor\\\/teams\\\/\[0-9a-f-\]\{36\}\\\/setup\|advisor\\\/teams\\\/\[0-9a-f-\]\{36\}\\\/durchgang\\\?schritt=setup\|teams\\\/\[0-9a-f-\]\{36\}\\\/setup/);
 });
 
 test("Modell und Texte", () => {

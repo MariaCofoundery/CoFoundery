@@ -52,7 +52,8 @@ test("Handy: Reiter als wischbare Zeile, Je Person als Karten, Founder Setup als
   assert.match(overview, /<ul className="mt-4 grid gap-3 sm:hidden" data-people-cards>/);
   assert.match(overview, /<div className="mt-4 hidden overflow-x-auto sm:block">/);
 
-  const setup = code("src/app/(product)/advisor/teams/[programId]/setup/page.tsx");
+  // Seit 09.12.2026 steht die Liste in einem Bauteil (Setup-Seite und Durchgang).
+  const setup = code("src/features/advisor/ProgramSetupBoard.tsx");
   assert.match(setup, /<details className="group" open=\{Boolean\(item\?\.confirmed\) \|\| hints\.length > 0\}>/);
   assert.match(setup, /addProgramSetupHintAction/);
   assert.match(setup, /name="itemKey" value=\{key\}/);

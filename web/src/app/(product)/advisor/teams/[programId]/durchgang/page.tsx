@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
+import { DurchgangLayout } from "@/features/advisor/DurchgangLayout";
 import { DurchgangTools } from "@/features/advisor/DurchgangTools";
 import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
 import { HoursGrid } from "@/features/reporting/langbericht/HoursGrid";
@@ -12,6 +13,8 @@ import {
   type DurchgangStep, type StepGroup,
 } from "@/features/advisor/durchgangModel";
 import { getLiveTools } from "@/features/advisor/LiveSession";
+import { ProgramSetupBoard } from "@/features/advisor/ProgramSetupBoard";
+import { getProgramSetupBoard } from "@/features/teams/programSetupHintsData";
 import { getProgramLongReportData } from "@/features/advisor/programLongReportData";
 import { programLongReportChapters } from "@/features/advisor/programLongReportModel";
 import { ProgramTeamHeader } from "@/features/advisor/ProgramTeamHeader";
@@ -43,7 +46,7 @@ export const metadata = { robots: { index: false, follow: false } };
  * gleich darunter. Gleiche Leser wie der ausfuehrliche Bericht (nur was das Programm sehen darf, nie ueber die Teamfreigaben der Mitglieder).
  * Nur lesen; Hinweise aendern im Setup nichts, Vereinbarungen entstehen nur durch das Team.
  */
-export default async function ProgramDurchgangPage({ params, searchParams }: { params: Promise<{ programId: string }>; searchParams?: Promise<{ schritt?: string }> }) {
+export default async function ProgramDurchgangPage({ params, searchParams }: { params: Promise<{ programId: string }>; searchParams?: Promise<{ schritt?: string; hinweis?: string }> }) {
   const { programId } = await params;
   const query = (await searchParams) ?? {};
   const base = `/advisor/teams/${encodeURIComponent(programId)}/durchgang`;
@@ -139,6 +142,12 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
   if (!current) return waiting;
   const { copy, hintItems } = await getLiveTools(meta.views);
   const workArea = current.visual?.kind === "workstyle" ? (current.visual.area as AreaKey) : null;
+  // Schritt „Founder Setup“ (09.12.2026): das Setup selbst auf der Flaeche - Stand je Thema, Vereinbartes, Hinweise geben und beantworten.
+  const setupBoard = current.group === "setup" && meta.views.includes("setup") ? await getProgramSetupBoard(client, programId).catch(() => null) : null;
+  const tSetupBoard = setupBoard ? await getTranslations("advisor.programSetup") : null;
+  const hintMessage = tSetupBoard && query.hinweis
+    ? ({ gesendet: tSetupBoard("sent"), geantwortet: tSetupBoard("replied"), erledigt: tSetupBoard("saved"), leer: tSetupBoard("empty"), fehler: tSetupBoard("failed") } as Record<string, string>)[query.hinweis] ?? null
+    : null;
 
   const href = (step: DurchgangStep) => `${base}?schritt=${encodeURIComponent(step.key)}`;
   const groups = GROUP_ORDER.flatMap((group): [StepGroup, DurchgangStep[]][] => {
@@ -172,16 +181,16 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
         <p className="mt-5 max-w-3xl rounded-xl bg-[#f3f1fb] px-4 py-3 text-sm leading-6 text-slate-700">
           {r("Ein Thema nach dem anderen, zum gemeinsamen Durchgehen. Was das Team hier sieht und was nicht, bestimmt allein die Freigabe. Notizen sind nur für dich; Hinweise ans Founder Setup gehen als Nachricht ans Team.", "One topic after another, to go through together. What you see here is set by the team's release. Notes are only for you; hints to Founder Setup go to the team as a message.")}
         </p>
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <aside className="ws-no-print no-print lg:sticky lg:top-4">
+        <DurchgangLayout
+          labels={{ hide: r("Schritte ausblenden", "Hide steps"), show: r("Schritte einblenden", "Show steps") }}
+          steps={<>
             <details className="rounded-2xl border border-slate-200 bg-white p-3 lg:hidden">
               <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[#0b1f3a]">{r(`Alle Schritte (${index + 1} von ${ordered.length})`, `All steps (${index + 1} of ${ordered.length})`)}</summary>
               <div className="mt-2">{stepList}</div>
             </details>
             <div className="hidden rounded-2xl border border-slate-200 bg-white p-4 lg:block">{stepList}</div>
-          </aside>
-
-          <div className="grid gap-5">
+          </>}
+        >
             <article className="rounded-3xl border border-[#e4e2f0] bg-white p-5 shadow-[0_10px_25px_rgba(15,23,42,0.035)] sm:p-7" aria-labelledby="durchgang-title">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">
                 {groupTitle(current.group, appLocale)} · {r(`Schritt ${index + 1} von ${ordered.length}`, `Step ${index + 1} of ${ordered.length}`)}
@@ -192,7 +201,7 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
 
               {/* Die Grafik des Schritts (09.12.2026): dieselben Bilder wie im ausfuehrlichen Bericht. */}
               {workArea && scalePeople.length > 0 ? (
-                <div className="pc-root mt-5 grid gap-1 rounded-2xl border border-slate-200 bg-white px-4 py-3" role="group" aria-label={r("Die Linien aller Personen", "Everyone's lines")} data-durchgang-scale>
+                <div className="pc-root dg-lines mt-5 grid gap-1 rounded-2xl border border-slate-200 bg-white px-4 py-3" role="group" aria-label={r("Die Linien aller Personen", "Everyone's lines")} data-durchgang-scale>
                   {scalePeople.map((person, personIndex) => (
                     <div key={person.person_id} className="grid gap-0.5 border-b border-slate-100 py-1.5 last:border-b-0" style={{ "--c": PERSON_COLORS[personIndex % PERSON_COLORS.length] } as CSSProperties}>
                       <b className="text-[14px]" style={{ color: "var(--c)" }}>{person.name}</b>
@@ -206,6 +215,9 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
                       />
                     </div>
                   ))}
+                  <p className="mt-1 text-[12.5px] leading-5 text-slate-500">
+                    {r("Jeder Punkt ist eine Situation aus dem Fragebogen. Ein farbiger Streifen heißt: Die Antworten dieser Person liegen auf beiden Seiten, es kommt auf die Situation an.", "Each dot is one situation from the questionnaire. A coloured band means this person's answers fall on both sides: it depends on the situation.")}
+                  </p>
                 </div>
               ) : null}
               {current.visual?.kind === "hours" && hoursGrid ? (
@@ -246,19 +258,24 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
                 </section>
               ) : null}
               {current.note ? <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600">{current.note}</p> : null}
+              {setupBoard ? (
+                <div className="mt-5" data-durchgang-setup>
+                  {hintMessage ? <p role="status" className="mb-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800">{hintMessage}</p> : null}
+                  <ProgramSetupBoard programId={programId} board={setupBoard} locale={locale} back={`${base}?schritt=setup`} />
+                </div>
+              ) : null}
               {current.link ? <p className="mt-5"><Link href={current.link.href} className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50">{current.link.label} →</Link></p> : null}
             </article>
 
             <div className="ws-no-print no-print">
-              <DurchgangTools key={current.key} programId={programId} stepTitle={current.title} defaultItem={current.setupTopic} hintItems={hintItems} copy={copy} />
+              <DurchgangTools key={current.key} programId={programId} stepTitle={current.title} defaultItem={current.setupTopic} hintItems={hintItems} copy={copy} showHint={!setupBoard} />
             </div>
 
             <nav aria-label={r("Weiter oder zurück", "Next or back")} className="ws-no-print no-print flex flex-wrap items-center justify-between gap-3">
               {previous ? <Link href={href(previous)} className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50">← {previous.title}</Link> : <span />}
               {next ? <Link href={href(next)} className="inline-flex min-h-12 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-6 text-sm font-semibold text-white hover:opacity-90">{next.title} →</Link> : <Link href={`/advisor/teams/${encodeURIComponent(programId)}`} className="inline-flex min-h-12 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-6 text-sm font-semibold text-white hover:opacity-90">{r("Durchgang beenden", "Finish walkthrough")}</Link>}
             </nav>
-          </div>
-        </div>
+        </DurchgangLayout>
       </main>
     </>
   );

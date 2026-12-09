@@ -9,7 +9,7 @@ import type { LiveCopy } from "@/features/advisor/LiveSessionPanel";
  * Notiz und Hinweis ans Founder Setup direkt unter dem Schritt des Durchgangs (09.12.2026): dieselben Aktionen wie der Knopf auf jeder Seite, das
  * Thema der Notiz ist der Schritt, das Setup-Thema des Hinweises ist vorgeschlagen und aenderbar. Die Seite bleibt stehen.
  */
-export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, copy }: { programId: string; stepTitle: string; defaultItem: string | null; hintItems: { key: string; label: string }[] | null; copy: LiveCopy }) {
+export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, copy, showHint = true }: { programId: string; stepTitle: string; defaultItem: string | null; hintItems: { key: string; label: string }[] | null; copy: LiveCopy; /** Im Schritt „Founder Setup“ stehen die Hinweise schon am Thema - dann nur die Notiz. */ showHint?: boolean }) {
   const [note, setNote] = useState("");
   const [item, setItem] = useState(defaultItem ?? hintItems?.[0]?.key ?? "");
   const [hint, setHint] = useState("");
@@ -34,7 +34,7 @@ export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, c
   );
 
   return (
-    <div className="grid gap-4 md:grid-cols-2" data-durchgang-tools>
+    <div className={`grid gap-4 ${showHint ? "md:grid-cols-2" : ""}`} data-durchgang-tools>
       <section className="rounded-2xl border border-slate-200 bg-white p-4" aria-label={copy.tabNote}>
         <h3 className="text-base font-semibold text-[#0b1f3a]">{copy.tabNote}</h3>
         <p className="mt-1 text-[13px] leading-5 text-slate-600">{copy.notePrivate}</p>
@@ -48,6 +48,7 @@ export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, c
         {message("note")}
       </section>
 
+      {showHint ? (
       <section className="rounded-2xl border border-slate-200 bg-white p-4" aria-label={copy.tabHint}>
         <h3 className="text-base font-semibold text-[#0b1f3a]">{copy.tabHint}</h3>
         {hintItems ? (
@@ -72,6 +73,7 @@ export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, c
           <p className="mt-2 text-sm leading-6 text-slate-600">{copy.hintUnavailable}</p>
         )}
       </section>
+      ) : null}
     </div>
   );
 }

@@ -15,9 +15,10 @@ export function HoursGrid({ grid, locale, staff = false }: { grid: HoursGridData
   const unit = r("Std./Woche", "h/week");
   const list = (items: string[]) => new Intl.ListFormat(locale === "en" ? "en" : "de", { type: "conjunction" }).format(items);
   const gaps = hoursGaps(grid);
-  const row = (personIndex: number, chosen: number | null, kind: "own" | "exp", label: string) => (
+  const hasFuture = grid.people.some((person) => person.future !== undefined && person.future !== null);
+  const row = (personIndex: number, chosen: number | null, kind: "own" | "exp" | "fut", label: string, note?: string) => (
     <tr className={`lbh-row lbh-${kind}`}>
-      <th scope="row" className="lbh-rl">{label}</th>
+      <th scope="row" className="lbh-rl">{label}{note ? <small className="lbh-note">{note}</small> : null}</th>
       {grid.bands.map((band, index) => (
         <td key={band}>
           <span className={`lbh-cell ${index === chosen ? `lbh-on lbh-p${personIndex % 4}` : ""}`}>
@@ -32,10 +33,11 @@ export function HoursGrid({ grid, locale, staff = false }: { grid: HoursGridData
       <div className="lbh-key" aria-hidden="true">
         <span><i className="lbh-sw lbh-sw-own" />{r("bringt selbst ein", "puts in themselves")}</span>
         <span><i className="lbh-sw lbh-sw-exp" />{r("erwartet von jeder anderen Person", "expects from each other person")}</span>
+        {hasFuture ? <span><i className="lbh-sw lbh-sw-fut" />{r("später, als Haupttätigkeit", "later, as main occupation")}</span> : null}
       </div>
       <div className="lbh-scroll">
         <table className="lbh-table">
-          <caption className="sr-only">{r("Stunden pro Woche in den nächsten zwölf Wochen, je Person", "Hours per week over the next twelve weeks, per person")}</caption>
+          <caption className="sr-only">{r("Stunden pro Woche je Person: jetzt (nächste zwölf Wochen) und später als Haupttätigkeit", "Hours per week per person: now (next twelve weeks) and later as main occupation")}</caption>
           <thead>
             <tr>
               <th scope="col" className="lbh-unit">{unit}</th>
@@ -47,8 +49,9 @@ export function HoursGrid({ grid, locale, staff = false }: { grid: HoursGridData
               <tr className="lbh-who">
                 <th scope="rowgroup" colSpan={grid.bands.length + 1} className={`lbh-p${index % 4}`}>{person.name}</th>
               </tr>
-              {row(index, person.own, "own", r("bringt ein", "puts in"))}
-              {row(index, person.expected, "exp", r("erwartet", "expects"))}
+              {row(index, person.own, "own", r("bringt jetzt ein", "puts in now"))}
+              {row(index, person.expected, "exp", r("erwartet jetzt", "expects now"))}
+              {hasFuture ? row(index, person.future ?? null, "fut", r("später", "later"), person.futureIsNow ? r("schon Haupttätigkeit", "already main occupation") : person.future === null || person.future === undefined ? r("keine Angabe", "no answer") : undefined) : null}
             </tbody>
           ))}
         </table>

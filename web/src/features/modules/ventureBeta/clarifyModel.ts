@@ -24,7 +24,11 @@ export type BetaClarifyItem = {
  * erwartet (C09) - als Index in dieselben sieben Stufen. `null`, wo eine Person nichts gewaehlt hat (Auslassung, nicht geteilt). Keine Rechnung,
  * nur die gewaehlten Stufen nebeneinander.
  */
-export type BetaHoursGrid = { bands: string[]; people: { id: string; name: string; own: number | null; expected: number | null }[] };
+export type BetaHoursGrid = {
+  bands: string[];
+  /** `future`: die Stufe als Haupttaetigkeit (C08); ist das Vorhaben schon die Haupttaetigkeit (A02_o1), dieselbe wie jetzt (`futureIsNow`). */
+  people: { id: string; name: string; own: number | null; expected: number | null; future: number | null; futureIsNow: boolean }[];
+};
 
 export function hoursGridFromResults(results: ReturnType<typeof compareBeta>, locale: AppLocale): BetaHoursGrid | null {
   const ctx = answerContextFor(locale);
@@ -38,6 +42,14 @@ export function hoursGridFromResults(results: ReturnType<typeof compareBeta>, lo
     return index >= 0 ? index : null;
   };
   const own = results.find((result) => result.itemId === "C07");
+  // Perspektive (09.12.2026): Stunden als Haupttaetigkeit (C08, nur wer das Vorhaben noch nicht hauptberuflich macht); sonst gilt das Jetzt.
+  const future = results.find((result) => result.itemId === "C08");
+  const situation = results.find((result) => result.itemId === "A02");
+  const futureOf = (id: string) => {
+    const main = (situation?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined)?.optionId === "A02_o1";
+    if (main) return { future: indexOf(own?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined, "C07_"), futureIsNow: true };
+    return { future: indexOf(future?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined, "C08_"), futureIsNow: false };
+  };
   const expected = results.find((result) => result.itemId === "C09");
   // Je Person ueber die ID: zwei Mitglieder mit demselben Namen (oder ohne Namen) bleiben zwei Zeilen.
   const cells = [...(own?.cells ?? []), ...(expected?.cells ?? [])];
@@ -47,6 +59,7 @@ export function hoursGridFromResults(results: ReturnType<typeof compareBeta>, lo
     name: cells.find((cell) => cell.personId === id)!.name,
     own: indexOf(own?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined, "C07_"),
     expected: indexOf(expected?.cells.find((cell) => cell.personId === id)?.answer as { kind: string; optionId?: string } | undefined, "C09_"),
+    ...futureOf(id),
   }));
   if (!people.some((person) => person.own !== null || person.expected !== null)) return null;
   return { bands: ownItem.options.map((option) => ctx.show(option.label)), people };

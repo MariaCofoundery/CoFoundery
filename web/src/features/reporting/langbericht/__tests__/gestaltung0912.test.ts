@@ -71,3 +71,11 @@ test("Vorhaben: Stundenbild vor den Karten, Karten mit zu klaeren/zum Besprechen
   assert.match(read("src/app/(product)/teams/[teamId]/langbericht/page.tsx"), /hoursGrid: clarify\.hoursGrid/);
   assert.match(read("src/features/advisor/programLongReportData.ts"), /hoursGrid: clarify\.hoursGrid/);
 });
+
+test("Stundenbild „später“: Haupttaetigkeit aus C08, wer schon hauptberuflich dabei ist, hat dieselbe Stufe wie jetzt", () => {
+  const grid = exampleVenture("de").hoursGrid!;
+  for (const person of grid.people) {
+    assert.ok(person.future === null || (Number.isInteger(person.future) && person.future >= 0 && person.future < 7), person.name);
+    if (person.futureIsNow) assert.equal(person.future, person.own, person.name);
+  }
+});
