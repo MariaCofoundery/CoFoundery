@@ -87,6 +87,8 @@ export const IN_APP_NOTICE_KINDS = [
   "venture_questions_extended",
   // Neue Antworten bei C05 „Ab wann sollten die anderen hauptberuflich dabei sein?“ (20270619120000): einmalig fuer alle, die C05 schon beantwortet haben.
   "venture_payout_option_added",
+  // Neue Antwort bei C06 „Gleiche Zeit bei gleichen Anteilen“ (20270620120000): einmalig fuer alle, die C06 schon beantwortet haben.
+  "venture_time_option_added",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

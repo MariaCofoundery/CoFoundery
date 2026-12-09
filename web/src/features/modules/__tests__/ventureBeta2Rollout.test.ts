@@ -24,7 +24,7 @@ test("Hinweis im Nachrichtenfeld: einmal je Person und Vorhaben, nur mit Beta-1-
   assert.match(sql, /on conflict on constraint in_app_notices_unique do nothing/);
   assert.match(sql, /'\/founder-alignment\/vorhaben\/beta\?venture=' \|\| a\.venture_id::text/);
   const actions = code("src/features/modules/ventureBeta/actions.ts");
-  assert.match(actions, /\.in\("kind", \["venture_questions_extended", "venture_payout_option_added"\]\)\s*\.eq\("subject_id", ventureId\)/);
+  assert.match(actions, /\.in\("kind", \["venture_questions_extended", "venture_payout_option_added", "venture_time_option_added"\]\)\s*\.eq\("subject_id", ventureId\)/);
   for (const locale of ["de", "en"]) assert.ok(JSON.parse(read(`messages/${locale}/notices.json`)).kinds.venture_questions_extended, locale);
 });
 
@@ -92,6 +92,24 @@ test("C05 (09.12.2026): die Auszahlung als Erwartung an die anderen - gleiche Be
   assert.match(sql, /where a\.instrument_id = 'venture-alignment-v2-beta2'/);
   assert.match(sql, /join public\.founder_team_members m on m\.team_id = a\.venture_id and m\.user_id = a\.user_id/);
   assert.match(sql, /on conflict on constraint in_app_notices_unique do nothing/);
-  assert.match(code("src/features/modules/ventureBeta/actions.ts"), /\.in\("kind", \["venture_questions_extended", "venture_payout_option_added"\]\)/);
+  assert.match(code("src/features/modules/ventureBeta/actions.ts"), /\.in\("kind", \["venture_questions_extended", "venture_payout_option_added", "venture_time_option_added"\]\)/);
   for (const locale of ["de", "en"]) assert.ok(JSON.parse(read(`messages/${locale}/notices.json`)).kinds.venture_payout_option_added, locale);
+});
+
+test("C06 (09.12.2026): „Gleiche Zeit bei gleichen Anteilen“ - neue Antwort ohne Umnummerierung, Hinweis an alle mit C06-Antwort", () => {
+  const registry = JSON.parse(read("docs/venture-alignment-v2-beta2-registry.json")) as { items: { itemId: string; options?: { optionId: string; label: string }[] }[] };
+  const c06 = registry.items.find((item) => item.itemId === "C06")!.options!;
+  assert.deepEqual(c06.map((option) => option.optionId), ["C06_o1", "C06_o2", "C06_o4", "C06_o3"], "bestehende Kennungen bleiben, die neue steht vor „Eher nicht“");
+  assert.equal(c06.find((option) => option.optionId === "C06_o3")!.label, "Eher nicht");
+  assert.equal(c06.find((option) => option.optionId === "C06_o4")!.label, "Gleiche Zeit bei gleichen Anteilen");
+  const en = JSON.parse(read("src/features/instruments/align/display.beta.en.json")) as Record<string, string>;
+  assert.ok(en["Gleiche Zeit bei gleichen Anteilen"]);
+  assert.ok((IN_APP_NOTICE_KINDS as readonly string[]).includes("venture_time_option_added"));
+  const sql = read("../supabase/migrations/20270620120000_venture_c06_notice.sql");
+  assert.match(sql, /'venture_questions_extended', 'venture_payout_option_added', 'venture_time_option_added'\n\]::text\[\]\)\);/, "die Liste der Arten behaelt die bisherigen");
+  assert.match(sql, /join public\.alignment_answers c on c\.assessment_id = a\.id and c\.block_id = 'C06'/);
+  assert.match(sql, /where a\.instrument_id = 'venture-alignment-v2-beta2'/);
+  assert.match(sql, /join public\.founder_team_members m on m\.team_id = a\.venture_id and m\.user_id = a\.user_id/);
+  assert.match(sql, /on conflict on constraint in_app_notices_unique do nothing/);
+  for (const locale of ["de", "en"]) assert.ok(JSON.parse(read(`messages/${locale}/notices.json`)).kinds.venture_time_option_added, locale);
 });

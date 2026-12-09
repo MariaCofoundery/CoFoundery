@@ -810,6 +810,12 @@
           "exclusive": false
         },
         {
+          "optionId": "C06_o4",
+          "label": "Gleiche Zeit bei gleichen Anteilen",
+          "requiresText": false,
+          "exclusive": false
+        },
+        {
           "optionId": "C06_o3",
           "label": "Eher nicht",
           "requiresText": false,
@@ -822,7 +828,7 @@
           "label": "habe ich noch nicht drüber nachgedacht"
         }
       ],
-      "note": "Neu in Beta 2 (07.12.2026, Konzept https://claude.ai/artifact/HrMfKGxjL894MscA119H28). Spec C06.",
+      "note": "Neu in Beta 2 (07.12.2026, Konzept https://claude.ai/artifact/HrMfKGxjL894MscA119H28). Spec C06. 09.12.2026: C06_o4 („Gleiche Zeit bei gleichen Anteilen“) ergänzt (Rückmeldung Maria). Bestehende Kennungen unverändert; die neue steht vor „Eher nicht“.",
       "shortLabel": "Mehr Zeit als andere",
       "order": 15
     },
