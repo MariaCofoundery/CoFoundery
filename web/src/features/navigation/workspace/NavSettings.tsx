@@ -8,9 +8,10 @@ import { SubmitButton } from "@/features/ui/SubmitButton";
  * Die Seitenleiste selbst einrichten (08.11.2026): jede Station ein- oder ausblenden und nach oben oder unten schieben.
  * "Heute" und "Einstellungen" bleiben immer. Reine Darstellung: Ausgeblendetes steht unter "Mehr" und bleibt ueber die Suche (⌘K)
  * und Links erreichbar. Neu (03.12.2026): bis zu drei Stellen oben anheften (auch Reiter anderer Seiten), nur fuer die eigene Person.
+ * Seit 15.12.2026 gehoert der Schnellzugriff zur Organisation (`orgId`, Name in der Ueberschrift); ohne Organisation kein Anheften.
  * Im Onboarding ein Schritt, sonst unter "Seitenleiste anpassen".
  */
-export async function NavSettings({ hasOrg, prefs, orgId, back, error = false }: { hasOrg: boolean; prefs: NavPrefs | null; orgId: string | null; back?: "setup"; error?: boolean }) {
+export async function NavSettings({ hasOrg, prefs, orgId, orgName = null, back, error = false }: { hasOrg: boolean; prefs: NavPrefs | null; orgId: string | null; orgName?: string | null; back?: "setup"; error?: boolean }) {
   const t = await getTranslations("navigation.workspace");
   const ts = await getTranslations("navigation.settings");
   const nav = buildWorkspaceNav({ hasOrg });
@@ -21,6 +22,8 @@ export async function NavSettings({ hasOrg, prefs, orgId, back, error = false }:
   const pinsFull = pinned.length + pinnedPages.length >= MAX_PINS;
   const allItems = [...nav.groups.flatMap((group) => group.items), ...nav.personal, ...nav.extras];
   const pinButton = (key: string) => {
+    // Ohne Organisation gibt es keinen Schnellzugriff (er gehoert immer zu einer).
+    if (!orgId) return null;
     const on = pinned.includes(key);
     if (!on && pinsFull) {
       return <button type="button" disabled title={ts("pinsFull")} className="inline-flex min-h-10 min-w-24 items-center justify-center rounded-[10px] border border-slate-200 px-3 text-[13.5px] font-semibold text-slate-500 opacity-60">{ts("pin")}</button>;
@@ -51,7 +54,7 @@ export async function NavSettings({ hasOrg, prefs, orgId, back, error = false }:
       </div>
       {error ? <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-900">{ts("error")}</p> : null}
       <div className="rounded-2xl border border-violet-200 bg-violet-50/40 p-4" data-nav-pin-settings>
-        <h3 className="text-xs font-bold uppercase tracking-[0.08em] text-violet-900">{t("groups.pins")} · {pinned.length + pinnedPages.length} / {MAX_PINS}</h3>
+        <h3 className="text-xs font-bold uppercase tracking-[0.08em] text-violet-900">{t("groups.pins")}{orgName ? <span className="break-words"> · {orgName}</span> : null} · {pinned.length + pinnedPages.length} / {MAX_PINS}</h3>
         <p className="mt-1 text-[13.5px] leading-6 text-slate-700">{ts("pinsText")}</p>
         {pinned.length + pinnedPages.length > 0 ? (
           <ul className="mt-2 grid gap-1.5">

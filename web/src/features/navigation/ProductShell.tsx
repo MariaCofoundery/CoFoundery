@@ -27,6 +27,7 @@ import {
 } from "@/features/navigation/workContext";
 import { TEAMRAUM_BASE, TEAMRAUM_SECTIONS, teamraumPath, teamraumSectionOfPath, type TeamraumSection } from "@/features/advisor/teamraumRoutes";
 import { WorkspaceChrome } from "@/features/navigation/workspace/WorkspaceChrome";
+import type { WorkspaceNavInput } from "@/features/navigation/workspace/workspaceNav";
 import { FounderChrome } from "@/features/navigation/founder/FounderChrome";
 import type { FounderAreaKey, FounderNavItem, FounderNavPrefs } from "@/features/navigation/founder/founderNav";
 import { getIncomingRequestBadgePresentation } from "@/features/discovery/discoveryIntroTypes";
@@ -43,8 +44,8 @@ type Props = {
   /** Dieselben Organisationen mit Kennung (Programm-Umschalter in der Seitenleiste) und die gewaehlte. */
   advisorOrgList?: AdvisorOrgListEntry[];
   activeOrgId?: string | null;
-  /** Die eigene Seitenleiste des Advisor-Arbeitsbereichs (20270331120000). */
-  advisorNavPrefs?: { hidden: string[]; order: string[]; pinned?: string[]; pinnedPages?: { href: string; label: string }[] } | null;
+  /** Die eigene Seitenleiste des Advisor-Arbeitsbereichs (20270331120000), Schnellzugriff je Organisation (20270623120000). */
+  advisorNavPrefs?: WorkspaceNavInput | null;
   /** Die eigene Founder-Leiste (20270402120000): ausgeblendet und Reihenfolge. */
   founderNavPrefs?: FounderNavPrefs | null;
   hasConnect: boolean;

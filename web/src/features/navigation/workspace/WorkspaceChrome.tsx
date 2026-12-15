@@ -23,8 +23,9 @@ import {
   buildWorkspaceNav,
   flattenWorkspaceNav,
   limitNavByRights,
-  type NavPrefs,
+  type WorkspaceNavInput,
   type WorkspaceItemKey,
+  withOrgPins,
   type PinPage,
   type WorkspaceNavItem,
 } from "@/features/navigation/workspace/workspaceNav";
@@ -65,7 +66,7 @@ export function WorkspaceChrome({
   activeOrgId,
   chatUnread,
   messagesCount,
-  navPrefs,
+  navPrefs: basePrefs,
   slots,
 }: {
   children: React.ReactNode;
@@ -77,7 +78,7 @@ export function WorkspaceChrome({
   chatUnread: number;
   messagesCount: number;
   /** Die eigene Seitenleiste: ausgeblendet und Reihenfolge (null: Voreinstellung). */
-  navPrefs: NavPrefs | null;
+  navPrefs: WorkspaceNavInput | null;
   slots: Slots;
 }) {
   const t = useTranslations("navigation");
@@ -106,6 +107,9 @@ export function WorkspaceChrome({
       router.refresh();
     }
   }, [active, queryOrg, activeOrgId, router]);
+  // Schnellzugriff je Organisation (15.12.2026): nur der der gewaehlten Organisation, nie der einer anderen.
+  const pinOrgId = hasOrg && active ? active.id : null;
+  const navPrefs = useMemo(() => (pinOrgId ? withOrgPins(basePrefs, basePrefs?.orgPins?.[pinOrgId]) : withOrgPins(basePrefs, null)), [basePrefs, pinOrgId]);
   const fullNav = useMemo(() => limitNavByRights(buildWorkspaceNav({ hasOrg, chatUnread }), active?.role, active?.rights), [hasOrg, chatUnread, active?.role, active?.rights]);
   // Die eigene Leiste (ausgeblendet/sortiert); Suche und aktive Seite kennen immer alle Stationen.
   const nav = useMemo(() => applyNavPrefs(fullNav, navPrefs), [fullNav, navPrefs]);
@@ -126,11 +130,11 @@ export function WorkspaceChrome({
     return map;
   }, [fullNav]);
   const pinState = useMemo(
-    () => ({ enabled: hasOrg, pinned: pinnedKeys, pages: pinnedPages, keyFor: (href: string) => keyByHref.get(href) ?? null }),
+    () => ({ enabled: Boolean(pinOrgId), orgId: pinOrgId, pinned: pinnedKeys, pages: pinnedPages, keyFor: (href: string) => keyByHref.get(href) ?? null }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasOrg, pinnedKeys.join(","), JSON.stringify(pinnedPages), keyByHref],
+    [pinOrgId, pinnedKeys.join(","), JSON.stringify(pinnedPages), keyByHref],
   );
-  const pinnable = (item: WorkspaceNavItem) => hasOrg && (PIN_KEYS as string[]).includes(item.key);
+  const pinnable = (item: WorkspaceNavItem) => Boolean(pinOrgId) && (PIN_KEYS as string[]).includes(item.key);
   const pinButton = (item: WorkspaceNavItem, className: string) => {
     const on = pinnedKeys.includes(item.key);
     const full = !on && pinsFull;
@@ -139,6 +143,7 @@ export function WorkspaceChrome({
       <form action={togglePinAction} className={className}>
         <input type="hidden" name="key" value={item.key} />
         <input type="hidden" name="backPath" value={here} />
+            <input type="hidden" name="orgId" value={pinOrgId ?? ""} />
         <button type="submit" disabled={full} aria-pressed={on} title={text} aria-label={`${text}: ${label(item.key)}`} className={`grid h-9 w-9 place-items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF] disabled:opacity-40 ${on ? "text-[#B9A6FF]" : "text-[#9A9DC4] hover:bg-white/[0.08] hover:text-white"}`}>
           <PinIcon filled={on} size={15} />
         </button>
@@ -240,6 +245,7 @@ export function WorkspaceChrome({
           <form action={togglePagePinAction} className={dark ? "absolute right-1 top-[3px]" : "absolute right-0 top-0"}>
             <input type="hidden" name="href" value={page.href} />
             <input type="hidden" name="backPath" value={here} />
+            <input type="hidden" name="orgId" value={pinOrgId ?? ""} />
             <button type="submit" title={text} aria-label={`${text}: ${page.label}`} aria-pressed className={`grid ${dark ? "h-9 w-9 rounded-lg text-[#B9A6FF] hover:bg-white/[0.08] focus-visible:ring-[#B9A6FF]" : "h-12 w-12 rounded-xl text-violet-700"} place-items-center focus-visible:outline-none focus-visible:ring-2`}>
               <PinIcon filled size={15} />
             </button>
@@ -529,6 +535,7 @@ export function WorkspaceChrome({
                         <form action={togglePinAction}>
                           <input type="hidden" name="key" value={item.key} />
                           <input type="hidden" name="backPath" value={here} />
+            <input type="hidden" name="orgId" value={pinOrgId ?? ""} />
                           <button type="submit" disabled={full} aria-pressed={on} title={text} aria-label={`${text}: ${label(item.key)}`} className={`grid h-12 w-12 place-items-center rounded-xl disabled:opacity-40 ${on ? "text-violet-700" : "text-slate-500"}`}>
                             <PinIcon filled={on} size={18} />
                           </button>

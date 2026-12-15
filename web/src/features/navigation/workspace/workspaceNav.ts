@@ -248,6 +248,19 @@ export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, r
  */
 export type NavPrefs = { hidden: string[]; order: string[]; pinned?: string[]; pinnedPages?: PinPage[] };
 export const FIXED_NAV_KEYS: WorkspaceItemKey[] = ["home", "setup"];
+/** Der Schnellzugriff einer Organisation (20270623120000): angeheftet wird je Person UND Organisation. */
+export type OrgPins = { pinned: string[]; pinnedPages: PinPage[] };
+/** Was die Leiste vom Server bekommt: Ausblenden/Reihenfolge der Person und die Schnellzugriffe je Organisation (Schluessel: org id). */
+export type WorkspaceNavInput = Pick<NavPrefs, "hidden" | "order"> & { orgPins?: Record<string, OrgPins> };
+/**
+ * Die Leiste der gewaehlten Organisation: Ausblenden und Reihenfolge der Person, dazu NUR der Schnellzugriff dieser Organisation.
+ * Ohne gewaehlte Organisation gibt es keinen Schnellzugriff - nie den einer anderen.
+ */
+export function withOrgPins(base: Pick<NavPrefs, "hidden" | "order"> | null, pins: OrgPins | null | undefined): NavPrefs | null {
+  if (!base && !pins) return null;
+  return { hidden: base?.hidden ?? [], order: base?.order ?? [], pinned: pins?.pinned ?? [], pinnedPages: pins?.pinnedPages ?? [] };
+}
+
 /** Hoechstens so viele Stellen im Schnellzugriff - Eintraege und einzelne Seiten zusammen. */
 export const MAX_PINS = 5;
 /** Stellen, die in der Leiste stehen (ausblendbar, sortierbar). */

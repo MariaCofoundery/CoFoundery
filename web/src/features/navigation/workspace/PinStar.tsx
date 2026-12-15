@@ -16,6 +16,8 @@ import { MAX_PINS, type PinPage } from "@/features/navigation/workspace/workspac
  */
 export type PinState = {
   enabled: boolean;
+  /** Die gewaehlte Organisation: der Schnellzugriff gehoert je Organisation (20270623120000). */
+  orgId: string | null;
   /** Angeheftete Eintraege der Leiste (Schluessel). */
   pinned: string[];
   /** Angeheftete einzelne Seiten. */
@@ -23,7 +25,7 @@ export type PinState = {
   /** Zu welchem Eintrag der Leiste gehoert genau diese (gekuerzte) Adresse? Sonst null. */
   keyFor: (href: string) => string | null;
 };
-export const PinContext = createContext<PinState>({ enabled: false, pinned: [], pages: [], keyFor: () => null });
+export const PinContext = createContext<PinState>({ enabled: false, orgId: null, pinned: [], pages: [], keyFor: () => null });
 
 export function PinIcon({ filled = false, size = 16 }: { filled?: boolean; size?: number }) {
   return (
@@ -53,7 +55,7 @@ export function PinStar({ pinKey, title, tone = "light" }: { pinKey?: string; ti
     const heading = document.querySelector("#workspace-content h1")?.textContent?.replace(/\s+/g, " ").trim();
     setLabel((heading || document.title || "").slice(0, 60));
   }, [title, pathname, params]);
-  if (!state.enabled) return null;
+  if (!state.enabled || !state.orgId) return null;
   const here = normalizePinHref(`${pathname}${params.toString() ? `?${params.toString()}` : ""}`);
   const key = pinKey ?? (here ? state.keyFor(withoutOrg(here)) : null);
   if (!key && !here) return null;
@@ -69,6 +71,7 @@ export function PinStar({ pinKey, title, tone = "light" }: { pinKey?: string; ti
     <form action={key ? togglePinAction : togglePagePinAction} className="inline-flex shrink-0" data-pin-star={key ?? "page"}>
       {key ? <input type="hidden" name="key" value={key} /> : (<><input type="hidden" name="href" value={here ?? ""} /><input type="hidden" name="label" value={label} /></>)}
       <input type="hidden" name="backPath" value={back} />
+      <input type="hidden" name="orgId" value={state.orgId} />
       <button type="submit" disabled={full || (!key && !label)} aria-pressed={on} title={text} aria-label={text} className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${look}`}>
         <PinIcon filled={on} />
       </button>

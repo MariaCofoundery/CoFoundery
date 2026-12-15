@@ -18,6 +18,8 @@ import { getResearchConsentState } from "@/features/research/consent";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
 import { ACTIVE_ORG_COOKIE, parseActiveOrg } from "@/features/advisor/activeOrg";
+import { loadAllOrgPins, loadNavLayout } from "@/features/navigation/workspace/navPrefsData";
+import type { WorkspaceNavInput } from "@/features/navigation/workspace/workspaceNav";
 import { parseWorkContext, WORK_CONTEXT_COOKIE } from "@/features/navigation/workContext";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -180,11 +182,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           .catch(() => 0)
       : 0,
   );
-  // Die eigene Seitenleiste (20270331120000): ausgeblendet und Reihenfolge, nur fuer den Advisor-Arbeitsbereich.
-  const advisorNavPrefsPromise = roleViewsPromise.then((views) =>
+  // Die eigene Seitenleiste (20270331120000): ausgeblendet und Reihenfolge je Person, nur fuer den Advisor-Arbeitsbereich.
+  // Der Schnellzugriff gehoert je Organisation dazu (20270623120000): alle eigenen, die Leiste zeigt nur den der gewaehlten Organisation.
+  const advisorNavPrefsPromise: Promise<WorkspaceNavInput | null> = roleViewsPromise.then((views) =>
     user && views.hasAdvisor
-      ? Promise.resolve(supabase.from("advisor_nav_prefs").select("hidden, item_order, pinned, pinned_pages").maybeSingle())
-          .then(({ data }) => (data ? { hidden: (data.hidden as string[]) ?? [], order: (data.item_order as string[]) ?? [], pinned: (data.pinned as string[]) ?? [], pinnedPages: (data.pinned_pages as { href: string; label: string }[]) ?? [] } : null))
+      ? Promise.all([loadNavLayout(supabase), loadAllOrgPins(supabase)])
+          .then(([layout, orgPins]) => (layout || Object.keys(orgPins).length > 0 ? { hidden: layout?.hidden ?? [], order: layout?.order ?? [], orgPins } : null))
           .catch(() => null)
       : null,
   );

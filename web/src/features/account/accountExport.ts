@@ -71,6 +71,7 @@ const EXPORTED_TABLES = [
   // Wer ist wer, Seitenleiste, Aufgaben/Ziele im Programm (20270327-20270331): nur die eigenen Zeilen.
   { table: "advisor_org_member_cards", column: "user_id" },
   { table: "advisor_nav_prefs", column: "user_id" },
+  { table: "advisor_nav_org_pins", column: "user_id" },
   { table: "founder_nav_prefs", column: "user_id" },
   { table: "research_consent_prompt_seen", column: "user_id" },
   { table: "feedback_moments", column: "user_id" },

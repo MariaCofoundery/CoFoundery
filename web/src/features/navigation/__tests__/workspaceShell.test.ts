@@ -207,7 +207,7 @@ test("Seitenleiste einrichten: Seite, Onboarding-Schritt, Datenbank und Export",
   assert.match(chrome, /applyNavPrefs\(fullNav, navPrefs\)/);
   assert.match(chrome, /\.\.\.allStations\.map\(\(item\) => \(\{ key: `s-\$\{item\.key\}`/);
   assert.match(chrome, /href="\/advisor\/seitenleiste"/);
-  assert.match(source("src/app/(product)/advisor/los-gehts/page.tsx"), /<NavSettings hasOrg orgId=\{org\.id\} prefs=\{sidebarPrefs\} back="setup" \/>/);
+  assert.match(source("src/app/(product)/advisor/los-gehts/page.tsx"), /<NavSettings hasOrg orgId=\{org\.id\} orgName=\{org\.name\} prefs=\{sidebarPrefs\} back="setup" \/>/);
   assert.match(source("src/features/advisor/setup/setupModel.ts"), /"teamraum", "sidebar", "phone"/);
   const sql = source("../supabase/migrations/20270615120000_advisor_nav_pin_flow.sql");
   assert.match(sql, /'home' = any \(v_hidden\) or 'setup' = any \(v_hidden\)/);
@@ -258,7 +258,7 @@ test("Pin am Eintrag (Entwurf mit Maria, 03.12.2026): in der Leiste beim Daruebe
   assert.match(source("src/app/(product)/advisor/organisation/page.tsx"), /title=\{`\$\{org\.name\} › \$\{tabLabels\[TABS\.indexOf\(tab\)\] \?\? tab\}`\}/);
   // Der Stern zeigt ohne Leiste nichts und schreibt nur ueber die Aktion der eigenen Einstellung.
   const pin = source("src/features/navigation/workspace/PinStar.tsx");
-  assert.match(pin, /if \(!state\.enabled\) return null;/);
+  assert.match(pin, /if \(!state\.enabled \|\| !state\.orgId\) return null;/);
   assert.match(pin, /action=\{key \? togglePinAction : togglePagePinAction\}/);
   assert.doesNotMatch(pin, /supabase|rpc\(/);
 });

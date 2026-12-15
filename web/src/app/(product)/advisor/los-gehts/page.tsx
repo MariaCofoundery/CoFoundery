@@ -15,6 +15,7 @@ import { OrgPeopleCards } from "@/features/advisor/OrgPeopleCards";
 import { listOrgMemberCards } from "@/features/advisor/orgPeopleData";
 import { getOrgMembers } from "@/features/advisor/orgData";
 import { NavSettings } from "@/features/navigation/workspace/NavSettings";
+import { loadNavPrefsForOrg } from "@/features/navigation/workspace/navPrefsData";
 import { SetupSessionEnd, SetupSessionWriter } from "@/features/advisor/setup/SetupSessionClient";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 import { AreaPayoff } from "@/features/onboarding/AreaPayoff";
@@ -50,8 +51,8 @@ export default async function SetupPage({ searchParams }: { searchParams?: Promi
   const currentState = items[index]?.state ?? "open";
   const [people, peopleCards, peoplePrograms] = current === "people" ? await Promise.all([getOrgMembers(client, org.id), listOrgMemberCards(client, org.id), getOrgTeamPrograms(client, org.id)]) : [[], new Map(), []];
   const tTeams = await getTranslations("advisor.teamProgram");
-  const { data: navRow } = current === "sidebar" ? await client.from("advisor_nav_prefs").select("hidden, item_order, pinned, pinned_pages").maybeSingle() : { data: null };
-  const sidebarPrefs = navRow ? { hidden: (navRow.hidden as string[]) ?? [], order: (navRow.item_order as string[]) ?? [], pinned: (navRow.pinned as string[]) ?? [], pinnedPages: (navRow.pinned_pages as { href: string; label: string }[]) ?? [] } : null;
+  // Schnellzugriff je Organisation (20270623120000): hier der dieser Organisation.
+  const sidebarPrefs = current === "sidebar" ? await loadNavPrefsForOrg(client, org.id) : null;
   const formats = current === "plan" ? await listEventFormats(client, org.id) : [];
   const href = (step: SetupStep) => `/advisor/los-gehts?${new URLSearchParams({ org: org.id, schritt: step }).toString()}`;
 
@@ -111,7 +112,7 @@ export default async function SetupPage({ searchParams }: { searchParams?: Promi
         <p className="max-w-2xl text-[15.5px] leading-7 text-slate-800">{t(`steps.${current}.text`)}</p>
 
         {current === "sidebar" ? (
-          <NavSettings hasOrg orgId={org.id} prefs={sidebarPrefs} back="setup" />
+          <NavSettings hasOrg orgId={org.id} orgName={org.name} prefs={sidebarPrefs} back="setup" />
         ) : null}
 
         {current === "people" ? (
