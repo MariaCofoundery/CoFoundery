@@ -81,3 +81,18 @@ test("Einrichtung ohne Hin und Her: Cookie merkt den Schritt, die Leiste unten f
   // Der Cookie ist reine Darstellung.
   assert.doesNotMatch(bar, /rpc\(|supabase/);
 });
+
+test("Los geht's: ein erledigter Schritt fuehrt direkt wieder zum Feld - nicht nur ein Hinweis (Befund von Maria, 16.12.2026)", () => {
+  const page = readFileSync("src/app/(product)/advisor/los-gehts/page.tsx", "utf8");
+  // Erledigt: "Ansehen oder aendern" fuehrt an dieselbe Stelle wie "Jetzt machen".
+  assert.match(page, /currentState === "done" \? \(\s*<Link href=\{stepHref\(current, org\.id\)\} data-setup-edit/);
+  // Der Ort im Hinweis ist ein Link, kein reiner Text.
+  assert.match(page, /<Link href=\{stepHref\(current, org\.id\)\}[^>]*>\{t\(`steps\.\$\{current\}\.place`\)\}<\/Link>/);
+  // Der Programmplan bleibt auch erledigt hier zum Nachtragen offen.
+  assert.match(page, /\{current === "plan" \? \(/);
+  assert.doesNotMatch(page, /current === "plan" && currentState !== "done"/);
+  for (const locale of ["de", "en"]) {
+    const setup = JSON.parse(readFileSync(`messages/${locale}/advisor.json`, "utf8")).setup;
+    assert.ok(setup.editNow && setup.doneShort, locale);
+  }
+});

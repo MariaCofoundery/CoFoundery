@@ -119,7 +119,8 @@ export default async function SetupPage({ searchParams }: { searchParams?: Promi
           <OrgPeopleCards orgId={org.id} members={people} cards={peopleCards} isOwner={org.isLead && org.rights.people} canSelf={org.rights.people} programs={peoplePrograms.filter((program) => program.isActive).map((program) => ({ programId: program.programId, name: program.teamName ?? tTeams("unnamedTeam") }))} back="setup" savedUserId={query.cardSaved ?? null} error={query.cardError ?? null} />
         ) : null}
 
-        {current === "plan" && currentState !== "done" ? (
+        {/* Auch erledigt bleibt der Programmplan hier offen: zurueckklicken heisst nachtragen oder korrigieren (16.12.2026). */}
+        {current === "plan" ? (
           <div className="grid gap-4 xl:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 p-4">
               <p className="text-[14px] font-semibold text-slate-950">{t("plan.formatsTitle")}</p>
@@ -163,7 +164,8 @@ export default async function SetupPage({ searchParams }: { searchParams?: Promi
         <div className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3.5">
           <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-100 text-[13px] font-bold text-violet-800">i</span>
           <p className="text-[14px] leading-6 text-slate-700">
-            {t("whereLater")} <strong>{t(`steps.${current}.place`)}</strong>. {currentState === "done" ? t("isDone") : t("doneWhen", { when: t(`steps.${current}.doneWhen`) })}
+            {t("whereLater")}{" "}
+            <Link href={stepHref(current, org.id)} className="font-semibold text-violet-800 underline underline-offset-4 hover:text-violet-950">{t(`steps.${current}.place`)}</Link>. {currentState === "done" ? t("isDone") : t("doneWhen", { when: t(`steps.${current}.doneWhen`) })}
           </p>
         </div>
 
@@ -177,8 +179,13 @@ export default async function SetupPage({ searchParams }: { searchParams?: Promi
               <SubmitButton label={t("skip")} pendingLabel="…" className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50" />
             </form>
           ) : null}
-          {(current !== "plan" && current !== "people" && current !== "sidebar") && currentState !== "done" ? (
-            <Link href={stepHref(current, org.id)} className="brand-cta inline-flex min-h-12 items-center rounded-xl px-5 text-[15px] font-semibold">{t("doNow")}</Link>
+          {/* Schritte mit eigener Stelle: offen "Jetzt machen", erledigt "Ansehen oder aendern" - immer direkt zum Feld, nie nur ein Hinweis (16.12.2026). */}
+          {current !== "plan" && current !== "people" && current !== "sidebar" ? (
+            currentState === "done" ? (
+              <Link href={stepHref(current, org.id)} data-setup-edit className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-5 text-[15px] font-semibold text-slate-800 hover:bg-slate-50">{t("editNow")}</Link>
+            ) : (
+              <Link href={stepHref(current, org.id)} className="brand-cta inline-flex min-h-12 items-center rounded-xl px-5 text-[15px] font-semibold">{t("doNow")}</Link>
+            )
           ) : null}
           {index + 1 < items.length ? (
             <Link href={href(items[index + 1].key)} className={`inline-flex min-h-12 items-center rounded-xl px-5 text-[15px] font-semibold ${currentState === "done" || current === "plan" || current === "people" || current === "sidebar" ? "brand-cta" : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"}`}>{t("nextStep")} →</Link>
@@ -186,7 +193,7 @@ export default async function SetupPage({ searchParams }: { searchParams?: Promi
             <SetupSessionEnd href="/advisor/dashboard" className="brand-cta inline-flex min-h-12 items-center rounded-xl px-5 text-[15px] font-semibold">{t("toStart")}</SetupSessionEnd>
           )}
         </div>
-        {currentState === "done" ? <p className="-mt-2 text-[13.5px] font-semibold text-emerald-800">✓ {t("isDone")}</p> : null}
+        {currentState === "done" ? <p className="-mt-2 text-[13.5px] font-semibold text-emerald-800">✓ {t("doneShort")}</p> : null}
         <p className="text-[13px] text-slate-600">{t("anytime")}</p>
         <SetupSessionWriter session={{ orgId: org.id, kind: setup.isOwner ? "owner" : "member", step: current }} />
       </section>
