@@ -566,7 +566,7 @@
     "backToDashboard": "Zurück zum Start",
     "backToTeam": "Zurück zum Team",
     "title": "Co-Founder einladen",
-    "lead": "Schick deiner Co-Founderin oder deinem Co-Founder eine Einladung per E-Mail. Ihr entscheidet danach beide selbst, was ihr miteinander teilt.",
+    "lead": "Schick deiner Co-Founderin oder deinem Co-Founder einen Link, zum Beispiel per WhatsApp, oder eine Einladung per E-Mail. Ihr entscheidet danach beide selbst, was ihr miteinander teilt.",
     "leadTeam": "Du lädst jemanden in „{name}“ ein. Arbeitsweise und Freigaben bleiben persönliche Entscheidungen."
   },
   "coFounderInviteForm": {
@@ -649,6 +649,33 @@
       "sent": "Einladung per E-Mail verschickt.",
       "manual": "Die E-Mail ging nicht raus. Gib diesen Link bitte selbst weiter:",
       "backToTeam": "Zurück zum Team"
+    },
+    "link": {
+      "modeLabel": "Wie möchtest du einladen?",
+      "modes": {
+        "link": "Link zum Teilen",
+        "email": "Per E-Mail"
+      },
+      "introTitle": "Ein Link für eine Person",
+      "intro": "Du bekommst einen Link, den du per WhatsApp, Signal oder wie du magst schickst. Wer ihn zuerst öffnet und annimmt, bekommt den Platz im Team. Er gilt 7 Tage. Für jede weitere Person erzeugst du einen neuen Link.",
+      "create": "Link erzeugen",
+      "another": "Noch einen Link erzeugen",
+      "errors": {
+        "not_authenticated": "Bitte melde dich erneut an.",
+        "full": "Das Team hat keinen freien Platz mehr – höchstens vier Personen, offene Links zählen mit. Zieh einen offenen Link auf der Teamseite zurück, wenn du einen neuen brauchst.",
+        "limit": "Für heute hast du genug Links erzeugt. Morgen geht es wieder.",
+        "forbidden": "In dieses Team kannst du nicht einladen.",
+        "failed": "Der Link konnte nicht erzeugt werden. Bitte versuche es noch einmal."
+      },
+      "readyTitle": "Dein Link ist bereit",
+      "readyText": "Gilt bis {date} für eine Person. Schick ihn jetzt weiter – später siehst du ihn nicht mehr, nur ob er eingelöst wurde.",
+      "readyTextNoDate": "Gilt 7 Tage für eine Person. Schick ihn jetzt weiter – später siehst du ihn nicht mehr, nur ob er eingelöst wurde.",
+      "fieldLabel": "Einladungslink",
+      "share": "Teilen …",
+      "whatsapp": "Per WhatsApp",
+      "copy": "Link kopieren",
+      "copied": "Kopiert ✓",
+      "message": "Ich lade dich zu Made2Found ein. Dort schauen wir gemeinsam, wie wir als Gründungsteam zusammenarbeiten: {url}"
     }
   },
   "participantInvite": {

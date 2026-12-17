@@ -1682,5 +1682,18 @@
     "teamIntro": "Eure Begleitung hat zu diesem Thema etwas angemerkt. Ihr entscheidet selbst, was ihr daraus macht; vereinbart wird nur, was ihr alle bestätigt.",
     "overviewTitle": "Hinweise eurer Begleitung",
     "overviewText": "Zu diesen Themen gibt es offene Hinweise aus eurem Programm:"
+  },
+  "inviteLinks": {
+    "title": "Einladungslinks",
+    "new": "Neuer Link",
+    "error": "Das Zurückziehen hat nicht geklappt. Bitte versuche es noch einmal.",
+    "formerMember": "jemand, der nicht mehr im Team ist",
+    "open": "Offen – gilt bis {date}, erzeugt von {name}",
+    "joined": "Eingelöst – {name} ist beigetreten",
+    "claimed": "Eingelöst am {date} – der Beitritt ist noch offen",
+    "expired": "Abgelaufen am {date}",
+    "revoked": "Zurückgezogen am {date}",
+    "revoke": "Zurückziehen",
+    "note": "Jeder Link gilt für eine Person und 7 Tage. Den Link selbst siehst du nur beim Erzeugen."
   }
 }

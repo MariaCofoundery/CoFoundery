@@ -230,5 +230,62 @@
       "processing": "In Bearbeitung",
       "completed": "Bearbeitung abgeschlossen"
     }
+  },
+  "link": {
+    "someone": "Jemand",
+    "eyebrow": "Einladung ins Gründungsteam",
+    "title": "{name} lädt dich ins Team ein",
+    "titleTeam": "{name} lädt dich ins Team „{team}“ ein",
+    "text": "Bei Made2Found schaut ihr gemeinsam, wie ihr arbeitet, was ihr vorhabt und was ihr miteinander vereinbaren wollt.",
+    "points": {
+      "private": "Deine Antworten gehören dir. Nichts wird automatisch geteilt.",
+      "decide": "Im nächsten Schritt entscheidest du, ob du beitrittst und was du mit dem Team teilst.",
+      "once": "Dieser Link gilt für eine Person. Danach ist er verbraucht."
+    },
+    "error": "Das hat nicht geklappt. Vielleicht wurde der Link gerade schon eingelöst oder ist abgelaufen. Lade die Seite neu oder frag nach einem neuen Link.",
+    "continue": "Weiter zum Beitritt",
+    "login": "Anmelden oder Konto anlegen",
+    "loginHint": "Danach kommst du automatisch hierher zurück.",
+    "toTeam": "Zum Team",
+    "toStart": "Zum Start",
+    "toHome": "Zur Startseite",
+    "states": {
+      "claimed_by_me": {
+        "title": "Du hast den Link schon eingelöst",
+        "text": "Es geht im Beitrittsdialog weiter."
+      },
+      "used": {
+        "title": "Dieser Link wurde schon benutzt",
+        "text": "Jeder Link gilt für eine Person. Bitte frag nach einem neuen Link."
+      },
+      "expired": {
+        "title": "Dieser Link ist abgelaufen",
+        "text": "Ein Link gilt 7 Tage. Bitte frag nach einem neuen Link."
+      },
+      "revoked": {
+        "title": "Dieser Link wurde zurückgezogen",
+        "text": "Das Team hat den Link zurückgezogen. Bitte frag nach einem neuen Link, wenn es passt."
+      },
+      "full": {
+        "title": "Das Team ist voll",
+        "text": "Ein Team hat höchstens vier Personen. Frag {name}, wie es weitergeht."
+      },
+      "own_link": {
+        "title": "Das ist dein eigener Link",
+        "text": "Schick ihn an die Person, die du einladen möchtest – du selbst bist schon im Team."
+      },
+      "already_member": {
+        "title": "Du bist schon im Team",
+        "text": "Du gehörst bereits zu diesem Team."
+      },
+      "unverified": {
+        "title": "Bitte zuerst die E-Mail-Adresse bestätigen",
+        "text": "Ein Link lässt sich erst einlösen, wenn deine E-Mail-Adresse bestätigt ist. Melde dich einmal über den Link in deiner Mail an und öffne diesen Link danach erneut."
+      },
+      "unavailable": {
+        "title": "Diesen Link gibt es nicht",
+        "text": "Vielleicht ist er unvollständig kopiert. Bitte frag nach einem neuen Link."
+      }
+    }
   }
 }

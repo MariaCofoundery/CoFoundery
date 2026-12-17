@@ -14,7 +14,8 @@ test("die zweite Reihe unter Align liest sich als Weg", () => {
   // Seit 12.11.2026 (Entwurf Align): Uebersicht -> Ich -> Wir -> Unser Vorhaben. Das Programm ist kein
   // eigener Reiter mehr, sondern liegt im Raum "Wir" (die Uebersicht verlinkt es dort). "alignTeam" steht nur
   // noch im Rueckfall fuer Menschen ohne Founder-Rolle.
-  assert.deepEqual(reihenfolge, ["alignOverview", "alignMe", "alignWe", "alignVenture", "alignTeam"]);
+  // Seit 17.12.2026: "+ Mitgruender:in einladen" als letzter Punkt - von ueberall zu finden (Befund von Maria).
+  assert.deepEqual(reihenfolge, ["alignOverview", "alignMe", "alignWe", "alignVenture", "alignInvite", "alignTeam"]);
   assert.doesNotMatch(shell, /t\("alignProgram"\)/);
 });
 

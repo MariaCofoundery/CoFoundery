@@ -483,12 +483,19 @@ export function ProductShell({
             {
               href: alignRoomHref("wir", alignTeamId),
               label: t("alignWe"),
-              isActive: (currentPathname: string) => alignRoomOfPath(currentPathname) === "wir",
+              isActive: (currentPathname: string) => currentPathname !== "/invite/new" && alignRoomOfPath(currentPathname) === "wir",
             },
             {
               href: alignRoomHref("vorhaben", alignTeamId),
               label: t("alignVenture"),
               isActive: (currentPathname: string) => alignRoomOfPath(currentPathname) === "vorhaben",
+            },
+            // Einladen ist von ueberall zu finden (17.12.2026, Befund von Maria: sie hat lange gesucht). Ins zuletzt benutzte Team,
+            // sonst entsteht beim Einladen ein neues.
+            {
+              href: alignTeamId ? `/invite/new?team=${encodeURIComponent(alignTeamId)}` : "/invite/new",
+              label: t("alignInvite"),
+              isActive: (currentPathname: string) => currentPathname === "/invite/new",
             },
           ]
         : [

@@ -14,6 +14,9 @@ import { FounderInTheWildHomebaseCard } from "@/features/founderInTheWild/Founde
 import { FounderLibraryHomebaseCard } from "@/features/founderLibrary/FounderLibraryHomebaseCard";
 import { TeamPageHeader } from "@/features/teams/TeamPageHeader";
 import { TeamOverview } from "@/features/teams/TeamOverview";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { listTeamInviteLinks } from "@/features/teams/inviteLinks/inviteLinkData";
+import { TeamInviteLinks } from "@/features/teams/inviteLinks/TeamInviteLinks";
 import { TeamGlance } from "@/features/teams/TeamGlance";
 import { TeamDepthNav } from "@/features/teams/TeamDepthNav";
 import { loadTeamGlance } from "@/features/teams/teamGlanceData";
@@ -43,7 +46,7 @@ import { getFounderSetupAdvisorAccess } from "@/features/teams/founderSetupAdvis
 
 type TeamHomebasePageProps = {
   params: Promise<{ teamId: string }>;
-  searchParams?: Promise<{ teamfreigabe?: string; verlassen?: string; austritt?: string }>;
+  searchParams?: Promise<{ teamfreigabe?: string; verlassen?: string; austritt?: string; link?: string }>;
 };
 
 const SECTION_CLASS =
@@ -108,6 +111,8 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
     .catch(() => [] as string[]);
   // Zettel, die die Begleitung fuers Team sichtbar gemacht hat (09.12.2026).
   const conversationNotesPromise = getTeamProgramNotes(supabase, teamId).catch(() => []);
+  // Einladungslinks des Teams (20270624120000): offen, eingeloest, zurueckziehen.
+  const inviteLinksPromise = listTeamInviteLinks(supabase as unknown as SupabaseClient, teamId).catch(() => []);
   const [
     myTeamPrograms,
     setup,
@@ -280,6 +285,14 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
       {linkedAdvisors.length > 0 ? (
         <p className="mt-3 text-sm leading-6 text-slate-600">{t("header.advisors", { names: linkedAdvisors.join(", ") })}</p>
       ) : null}
+      <TeamInviteLinks
+        teamId={team.id}
+        links={await inviteLinksPromise}
+        memberNames={Object.fromEntries(team.members.map((member, index) => [member.userId, founderNames[index]]))}
+        locale={locale === "en" ? "en" : "de"}
+        canInvite={team.members.length < 4}
+        error={query.link === "fehler"}
+      />
 
       {/* WARTET AUF EUCH: nur, wenn jemand etwas tun muss. Die Teamfreigabe steht hier, solange sie
           fehlt - ohne sie gibt es kein Zusammenspiel. Steht sie, liegt sie eingeklappt unten. */}

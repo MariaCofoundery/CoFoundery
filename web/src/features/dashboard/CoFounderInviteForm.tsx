@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createCoFounderInvitationAction, createInviteTeamAction } from "@/app/(product)/dashboard/actions";
 import { EmailChipsField } from "@/features/advisor/EmailChipsField";
+import { createFounderTeamInviteLinkAction } from "@/features/teams/inviteLinks/inviteLinkActions";
+import { InviteLinkShare } from "@/features/teams/inviteLinks/InviteLinkShare";
 import { toPublicAppUrl } from "@/lib/publicAppOrigin";
 type TeamContext = "pre_founder" | "existing_team";
 
@@ -21,6 +23,9 @@ const LOOKS_LIKE_EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
  * Team heraus geoeffnet) so viele, wie das Team noch Plaetze hat. Ohne Zielteam wird das Team
  * vorher angelegt (oder das eigene Einzel-Team wiederverwendet), damit alle Einladungen auf
  * dasselbe Team zeigen: Sonst bildete jede Annahme ein neues Paar-Team.
+ *
+ * Seit 17.12.2026 zwei Wege (Entscheidung von Maria): "Link zum Teilen" (voreingestellt - fuer WhatsApp & Co., ohne die Adresse
+ * zu kennen; ein Link = ein Platz, 7 Tage) und "Per E-Mail" wie bisher. Beide fuehren in denselben Beitrittsdialog.
  */
 export function CoFounderInviteForm({
   targetTeam,
@@ -36,6 +41,41 @@ export function CoFounderInviteForm({
   const [error, setError] = useState<string | null>(null);
   const [outcomes, setOutcomes] = useState<InviteOutcome[]>([]);
   const [resultTeamId, setResultTeamId] = useState<string | null>(null);
+  const [mode, setMode] = useState<"link" | "email">("link");
+  const [link, setLink] = useState<{ url: string; expiresAt: string } | null>(null);
+
+  /** Das Team, in das eingeladen wird: das gewaehlte oder ein neues (einmal angelegt, dann wiederverwendet). */
+  const ensureTeam = async (context: TeamContext): Promise<string | null> => {
+    if (targetTeam?.id) return targetTeam.id;
+    if (resultTeamId) return resultTeamId;
+    const created = await createInviteTeamAction(context, label.trim());
+    if (!created.ok) {
+      setError(created.error === "not_a_founder" ? t("actionErrors.notFounder") : t("actionErrors.createFailed"));
+      return null;
+    }
+    setResultTeamId(created.teamId);
+    return created.teamId;
+  };
+
+  const createLink = () => {
+    if (!teamContext) {
+      setError(t("validation.teamContext"));
+      return;
+    }
+    const context = teamContext;
+    setError(null);
+    startTransition(async () => {
+      const teamId = await ensureTeam(context);
+      if (!teamId) return;
+      const result = await createFounderTeamInviteLinkAction(teamId);
+      if (!result.ok) {
+        setError(t(`link.errors.${result.error}`));
+        return;
+      }
+      setLink({ url: toAbsoluteUrl(result.path), expiresAt: result.expiresAt });
+      router.refresh();
+    });
+  };
   const [isPending, startTransition] = useTransition();
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -54,19 +94,10 @@ export function CoFounderInviteForm({
     const context = teamContext;
     setError(null);
     setOutcomes([]);
-    setResultTeamId(null);
 
     startTransition(async () => {
-      let teamId = targetTeam?.id ?? null;
-      if (!teamId) {
-        const created = await createInviteTeamAction(context, label.trim());
-        if (!created.ok) {
-          setError(created.error === "not_a_founder" ? t("actionErrors.notFounder") : t("actionErrors.createFailed"));
-          return;
-        }
-        teamId = created.teamId;
-      }
-      setResultTeamId(teamId);
+      const teamId = await ensureTeam(context);
+      if (!teamId) return;
 
       const results: InviteOutcome[] = [];
       for (const invitedEmail of emails) {
@@ -94,7 +125,30 @@ export function CoFounderInviteForm({
       id="cofounder-invite-form"
       className="scroll-mt-24 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,.05)] sm:p-7"
     >
-      <form onSubmit={onSubmit} className="space-y-6">
+      <div role="tablist" aria-label={t("link.modeLabel")} className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" data-invite-mode>
+        {(["link", "email"] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={mode === value}
+            onClick={() => {
+              setMode(value);
+              setError(null);
+            }}
+            className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${mode === value ? "bg-white text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+          >
+            {t(`link.modes.${value}`)}
+          </button>
+        ))}
+      </div>
+      <form onSubmit={mode === "email" ? onSubmit : (event) => { event.preventDefault(); createLink(); }} className="space-y-6">
+        {mode === "link" ? (
+          <div className="rounded-xl border border-violet-200 bg-violet-50/50 px-4 py-3">
+            <p className="text-sm font-semibold text-violet-950">{t("link.introTitle")}</p>
+            <p className="mt-1 text-sm leading-6 text-violet-950/80">{t("link.intro")}</p>
+          </div>
+        ) : (
         <EmailChipsField
           label={t("many.label")}
           addLabel={t("many.add")}
@@ -104,6 +158,7 @@ export function CoFounderInviteForm({
           addedLabel={t("many.added")}
           maxCount={targetTeam ? Math.max(1, freeSlots) : 3}
         />
+        )}
 
         {!targetTeam && <fieldset>
           <legend className="text-sm font-semibold text-slate-900">{t("teamContext.label")}</legend>
@@ -159,9 +214,20 @@ export function CoFounderInviteForm({
           disabled={isPending}
           className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(120deg,var(--brand-accent),var(--brand-primary))] px-6 text-base font-semibold text-slate-900 shadow-[0_10px_28px_rgba(124,58,237,0.16)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
-          {isPending ? t("submit.pending") : t("many.submit")}
+          {isPending ? t("submit.pending") : mode === "link" ? (link ? t("link.another") : t("link.create")) : t("many.submit")}
         </button>
       </form>
+
+      {mode === "link" && link ? (
+        <div className="mt-5" role="status" aria-live="polite">
+          <InviteLinkShare url={link.url} expiresAt={link.expiresAt} />
+          {resultTeamId || targetTeam ? (
+            <a href={`/teams/${encodeURIComponent(targetTeam?.id ?? resultTeamId ?? "")}#einladen`} className="mt-3 inline-flex min-h-11 w-fit items-center rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700">
+              {t("many.backToTeam")}
+            </a>
+          ) : null}
+        </div>
+      ) : null}
 
       {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
 

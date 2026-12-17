@@ -566,7 +566,7 @@
     "backToDashboard": "Back to Start",
     "backToTeam": "Back to the team",
     "title": "Invite a co-founder",
-    "lead": "Send your co-founder an invitation by email. After that, you each decide for yourselves what to share with each other.",
+    "lead": "Send your co-founder a link, for example via WhatsApp, or an invitation by email. After that, you each decide for yourselves what to share with each other.",
     "leadTeam": "You are inviting someone to “{name}”. Work style and sharing remain personal decisions."
   },
   "coFounderInviteForm": {
@@ -649,6 +649,33 @@
       "sent": "Invitation sent by email.",
       "manual": "The email did not go out. Please pass this link on yourself:",
       "backToTeam": "Back to the team"
+    },
+    "link": {
+      "modeLabel": "How do you want to invite?",
+      "modes": {
+        "link": "Link to share",
+        "email": "By email"
+      },
+      "introTitle": "One link for one person",
+      "intro": "You get a link to send via WhatsApp, Signal or however you like. Whoever opens and accepts it first gets the place in the team. It is valid for 7 days. Create a new link for each further person.",
+      "create": "Create link",
+      "another": "Create another link",
+      "errors": {
+        "not_authenticated": "Please sign in again.",
+        "full": "The team has no free place left – four people at most, open links count too. Withdraw an open link on the team page if you need a new one.",
+        "limit": "You have created enough links for today. Try again tomorrow.",
+        "forbidden": "You cannot invite people to this team.",
+        "failed": "The link could not be created. Please try again."
+      },
+      "readyTitle": "Your link is ready",
+      "readyText": "Valid until {date} for one person. Send it now – later you will not see it again, only whether it was used.",
+      "readyTextNoDate": "Valid for 7 days for one person. Send it now – later you will not see it again, only whether it was used.",
+      "fieldLabel": "Invitation link",
+      "share": "Share …",
+      "whatsapp": "Via WhatsApp",
+      "copy": "Copy link",
+      "copied": "Copied ✓",
+      "message": "I'm inviting you to Made2Found. There we can look together at how we work as a founding team: {url}"
     }
   },
   "participantInvite": {

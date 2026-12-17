@@ -1682,5 +1682,18 @@
     "teamIntro": "Your programme team has commented on this topic. You decide what to make of it; only what you all confirm is agreed.",
     "overviewTitle": "Hints from your programme",
     "overviewText": "There are open hints from your programme on these topics:"
+  },
+  "inviteLinks": {
+    "title": "Invitation links",
+    "new": "New link",
+    "error": "Withdrawing did not work. Please try again.",
+    "formerMember": "someone no longer in the team",
+    "open": "Open – valid until {date}, created by {name}",
+    "joined": "Used – {name} has joined",
+    "claimed": "Used on {date} – joining is still pending",
+    "expired": "Expired on {date}",
+    "revoked": "Withdrawn on {date}",
+    "revoke": "Withdraw",
+    "note": "Each link is for one person and 7 days. You only see the link itself when you create it."
   }
 }
