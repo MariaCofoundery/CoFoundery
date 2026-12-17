@@ -75,6 +75,36 @@
   "alignWe": "Wir",
   "alignVenture": "Unser Vorhaben",
   "alignInvite": "+ Mitgründer:in einladen",
+  "alignPages": {
+    "ich": {
+      "me": "Mein Bild",
+      "workstyle": "Arbeitsweise",
+      "capability": "Fähigkeiten",
+      "strengths": "Stärken & Richtung",
+      "values": "Werte",
+      "emotional": "Emotionale Kompetenzen",
+      "longReport": "Ausführlicher Bericht",
+      "edit": "Profil bearbeiten"
+    },
+    "wir": {
+      "overview": "Übersicht",
+      "workstyle": "Zusammenspiel",
+      "roles": "Fähigkeiten & Verantwortung",
+      "values": "Werte",
+      "strengths": "Stärken & Antrieb",
+      "program": "Programm",
+      "library": "Library"
+    },
+    "vorhaben": {
+      "venture": "Euer Vorhaben",
+      "setup": "Founder Setup",
+      "tradeoffs": "Zielkonflikte",
+      "financing": "Finanzierung",
+      "testproject": "Testprojekt",
+      "checkin": "Check-in"
+    }
+  },
+  "alignTeamUnnamed": "Team {number}",
   "alignProfile": "Profil",
   "alignTeam": "Team",
   "betaBadge": "Beta",
@@ -236,6 +266,9 @@
       "actions": "Anlegen"
     },
     "railExpand": "Leiste mit Beschriftung ausklappen",
-    "railCollapse": "Leiste einklappen"
+    "railCollapse": "Leiste einklappen",
+    "team": "Team",
+    "openAll": "Alles auf",
+    "closeAll": "Alles zu"
   }
 }

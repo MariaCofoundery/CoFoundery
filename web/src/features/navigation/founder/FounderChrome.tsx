@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { FounderIcon } from "@/features/navigation/founder/FounderIcon";
+import { NAV_OPEN_STORAGE_KEY, isOpenIn, parseOpenState, swapTeamPath } from "@/features/navigation/founder/alignNavTree";
 import {
   PHONE_TAB_COUNT,
   applyFounderPrefs,
+  chipsOf,
+  openKeyOf,
   splitConnectTabs,
   searchTargets,
   trailOf,
@@ -39,6 +42,11 @@ const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
  * Unterpunkte als Chips unter der Kopfzeile. Bei Connect allein sind die Unterpunkte die Leiste und die Reiter.
  *
  * Reine Darstellung: Die Eintraege kommen aus der Navigation der ProductShell. Jede Seite prueft ihren Zugang selbst.
+ *
+ * Seit 17.12.2026 (Variante A, freigegeben): JEDER Bereich laesst sich aufklappen, Ich/Wir/Unser Vorhaben tragen ihre Seiten als
+ * dritte Ebene, "Wir" hat bei mehreren Teams eine Teamauswahl. Was man auf- oder zuklappt, merkt sich die Leiste im Browser
+ * (auch nach dem Seitenwechsel); ohne eigene Wahl ist offen, was aktiv ist. Die Suche steht oben in der Leiste, "Mehr" am Handy
+ * zeigt denselben Baum.
  */
 export function FounderChrome({
   children,
@@ -62,18 +70,34 @@ export function FounderChrome({
   const rail = useRailMode();
   const compact = rail.compact;
   const pathname = usePathname();
+  const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement | null>(null);
   // Das Blatt "Mehr" ist ein Dialog: Fokus hinein, Tab kreist darin, Fokus kehrt zurueck.
   useFocusTrap(moreOpen, moreRef);
   const [searchOpen, setSearchOpen] = useState(false);
-  // Von Hand auf- oder zugeklappt, bis man weitergeht. Ohne Eingriff ist offen, was aktiv ist.
-  const [folded, setFolded] = useState<Record<string, boolean>>({});
+  // Von Hand auf- oder zugeklappt - gemerkt im Browser, auch ueber den Seitenwechsel. Ohne eigene Wahl ist offen, was aktiv ist.
+  const [openState, setOpenState] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    try {
+      setOpenState(parseOpenState(window.localStorage.getItem(NAV_OPEN_STORAGE_KEY)));
+    } catch {
+      // Ohne Speicher: offen ist, was aktiv ist.
+    }
+  }, []);
+  const remember = (next: Record<string, boolean>) => {
+    setOpenState(next);
+    try {
+      window.localStorage.setItem(NAV_OPEN_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Nicht gemerkt - die Leiste funktioniert trotzdem.
+    }
+  };
+  const toggle = (key: string, open: boolean) => remember({ ...openState, [key]: !open });
 
   useEffect(() => {
     setMoreOpen(false);
     setSearchOpen(false);
-    setFolded({});
   }, [pathname]);
 
   // Escape schliesst nur, was dieses Geruest selbst offen hat, und sagt es (preventDefault) - siehe WorkspaceChrome.
@@ -101,7 +125,7 @@ export function FounderChrome({
   const connectSplit = splitConnectTabs(connectChildren);
   const trail = useMemo(() => trailOf(items), [items]);
   const activeArea = items.find((item) => item.active);
-  const chips = connectOnly ? [] : (activeArea?.children ?? []);
+  const chips = connectOnly ? [] : chipsOf(activeArea);
 
   const searchEntries = useMemo(
     () => searchTargets(items).map((entry) => ({ key: `s-${entry.key}`, group: "stations" as const, label: entry.label, href: entry.href, hint: entry.parent })),
@@ -110,56 +134,129 @@ export function FounderChrome({
 
   const badge = (value?: { value: number; label: string }) => (value ? <Count value={value.value} label={value.label} /> : null);
 
-  const childLink = (child: FounderNavChild) => (
-    <Link
-      key={`${child.href}:${child.label}`}
-      href={child.href}
-      aria-current={child.active ? "page" : undefined}
-      className={`flex min-h-9 items-center gap-2 rounded-[9px] px-3 text-[13.5px] ${FOCUS} ${
-        child.active ? "bg-[#2E2F62] font-semibold text-white" : "text-[#C8CAE8] hover:bg-white/[0.07] hover:text-white"
-      }`}
-    >
-      <span className="min-w-0 flex-1 truncate">{child.label}</span>
-      {badge(child.count)}
-    </Link>
+  const chevron = (open: boolean) => (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform motion-reduce:transition-none ${open ? "rotate-90" : ""}`}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+  // Zwei Toene: dunkel in der Leiste, hell im Blatt "Mehr" am Handy. Dieselben Eintraege, derselbe gemerkte Zustand.
+  const tone = (light: boolean) =>
+    light
+      ? {
+          area: (active: boolean) => (active ? "bg-violet-50 font-semibold text-violet-950" : "font-medium text-slate-900 hover:bg-slate-50"),
+          child: (active: boolean) => (active ? "bg-violet-100 font-semibold text-violet-950" : "text-slate-800 hover:bg-slate-50"),
+          page: (active: boolean) => (active ? "font-semibold text-violet-900" : "text-slate-600 hover:text-slate-950"),
+          fold: "text-slate-500 hover:bg-slate-100 hover:text-slate-900",
+          line: "border-slate-200",
+          pick: "bg-slate-50 text-slate-600",
+          pickSelect: "text-violet-800",
+          icon: (active: boolean) => (active ? "text-violet-700" : "text-slate-500"),
+        }
+      : {
+          area: (active: boolean) => (active ? "bg-white/[0.11] font-semibold text-white" : "font-medium text-[#C8CAE8] hover:bg-white/[0.07] hover:text-white"),
+          child: (active: boolean) => (active ? "bg-[#2E2F62] font-semibold text-white" : "text-[#C8CAE8] hover:bg-white/[0.07] hover:text-white"),
+          page: (active: boolean) => (active ? "font-semibold text-white" : "text-[#9A9DC4] hover:text-white"),
+          fold: "text-[#9A9DC4] hover:bg-white/[0.07] hover:text-white",
+          line: "border-white/10",
+          pick: "bg-white/[0.05] text-[#9A9DC4]",
+          pickSelect: "text-[#B9A6FF]",
+          icon: (active: boolean) => (active ? "text-[#B9A6FF]" : undefined),
+        };
+
+  const foldButton = (key: string, open: boolean, name: string, className: string) => (
+    <button type="button" aria-expanded={open} aria-label={tf("toggle", { name })} onClick={() => toggle(key, open)} className={`grid shrink-0 place-items-center rounded-[10px] ${className} ${FOCUS}`}>
+      {chevron(open)}
+    </button>
   );
 
-  const areaRow = (item: FounderNavItem) => {
+  const teamPicker = (picker: NonNullable<FounderNavChild["teamPicker"]>, light: boolean) => (
+    <label className={`mb-1 flex min-h-9 items-center gap-2 rounded-[9px] px-2.5 text-[12.5px] ${tone(light).pick}`} data-team-picker>
+      <span className="shrink-0">{tf("team")}</span>
+      <select
+        value={picker.currentId}
+        onChange={(event) => router.push(swapTeamPath(pathname, event.target.value))}
+        className={`min-w-0 flex-1 truncate bg-transparent text-[13px] font-semibold ${tone(light).pickSelect} ${FOCUS}`}
+      >
+        {picker.teams.map((team) => (
+          <option key={team.id} value={team.id} className="text-slate-900">{team.name}</option>
+        ))}
+      </select>
+    </label>
+  );
+
+  const childRow = (area: FounderNavItem, child: FounderNavChild, light: boolean) => {
+    const pages = child.children ?? [];
+    const key = openKeyOf(area.key, child);
+    const open = pages.length > 0 && isOpenIn(openState, key, child.active);
+    const style = tone(light);
+    return (
+      <div key={`${child.href}:${child.label}`} className="flex flex-col gap-0.5">
+        <div className="flex items-center gap-0.5">
+          <Link
+            href={child.href}
+            aria-current={child.active && !pages.some((page) => page.active) ? "page" : undefined}
+            className={`flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-[9px] px-3 text-[13.5px] ${FOCUS} ${style.child(child.active && (pages.length === 0 || !open))}`}
+          >
+            <span className="min-w-0 flex-1 truncate">{child.label}</span>
+            {badge(child.count)}
+          </Link>
+          {pages.length > 0 ? foldButton(key, open, child.label, `h-9 w-8 ${style.fold}`) : null}
+        </div>
+        {open ? (
+          <div className={`ml-3 flex flex-col gap-px border-l pl-2.5 ${style.line}`}>
+            {child.teamPicker ? teamPicker(child.teamPicker, light) : null}
+            {pages.map((page) => (
+              <Link
+                key={`${page.href}:${page.label}`}
+                href={page.href}
+                aria-current={page.active ? "page" : undefined}
+                className={`flex min-h-8 items-center rounded-[8px] px-2.5 text-[13px] ${FOCUS} ${style.page(page.active)}`}
+              >
+                <span className="min-w-0 flex-1 truncate">{page.label}</span>
+              </Link>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    );
+  };
+
+  const areaRow = (item: FounderNavItem, light = false) => {
     const hasChildren = Boolean(item.children && item.children.length > 0);
-    const open = hasChildren && (folded[item.key] ?? item.active);
+    const key = openKeyOf(item.key);
+    const open = hasChildren && isOpenIn(openState, key, item.active);
+    const style = tone(light);
+    const small = compact && !light;
     return (
       <div key={item.key} className="flex flex-col gap-0.5">
         <div className="flex items-center gap-0.5">
           <Link
             href={item.href}
             aria-current={item.active && !hasChildren ? "page" : undefined}
-            title={compact ? item.label : undefined}
-            aria-label={compact ? item.label : undefined}
-            className={`relative flex min-h-[42px] min-w-0 flex-1 items-center gap-3 rounded-[10px] px-3 text-[14.5px] transition ${compact ? "justify-center px-0" : ""} ${FOCUS} ${
-              item.active ? "bg-white/[0.11] font-semibold text-white" : "font-medium text-[#C8CAE8] hover:bg-white/[0.07] hover:text-white"
-            }`}
+            title={small ? item.label : undefined}
+            aria-label={small ? item.label : undefined}
+            className={`relative flex min-w-0 flex-1 items-center gap-3 rounded-[10px] px-3 transition ${light ? "min-h-12 text-[15px]" : "min-h-[42px] text-[14.5px]"} ${small ? "justify-center px-0" : ""} ${FOCUS} ${style.area(item.active)}`}
           >
-            <FounderIcon name={item.key} className={item.active ? "text-[#B9A6FF]" : undefined} />
-            {compact ? null : <span className="min-w-0 flex-1 truncate">{item.label}</span>}
-            {compact ? (item.badge?.value ? <span aria-label={item.badge.label} className="absolute right-2 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[#17173A] bg-[#B9A6FF]" /> : null) : badge(item.badge)}
+            <FounderIcon name={item.key} className={style.icon(item.active)} />
+            {small ? null : <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+            {small ? (item.badge?.value ? <span aria-label={item.badge.label} className="absolute right-2 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[#17173A] bg-[#B9A6FF]" /> : null) : badge(item.badge)}
           </Link>
-          {hasChildren && !compact ? (
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-label={tf("toggle", { name: item.label })}
-              onClick={() => setFolded((current) => ({ ...current, [item.key]: !open }))}
-              className={`grid h-[42px] w-9 shrink-0 place-items-center rounded-[10px] text-[#9A9DC4] hover:bg-white/[0.07] hover:text-white ${FOCUS}`}
-            >
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform ${open ? "rotate-90" : ""}`}>
-                <path d="m9 6 6 6-6 6" />
-              </svg>
-            </button>
-          ) : null}
+          {hasChildren && !small ? foldButton(key, open, item.label, `${light ? "h-12 w-11" : "h-[42px] w-9"} ${style.fold}`) : null}
         </div>
-        {open && !compact ? <div className="ml-[30px] flex flex-col gap-0.5 border-l border-white/10 pl-3">{item.children?.map(childLink)}</div> : null}
+        {open && !small ? <div className={`ml-[30px] flex flex-col gap-0.5 border-l pl-3 ${style.line}`}>{item.children?.map((child) => childRow(item, child, light))}</div> : null}
       </div>
     );
+  };
+
+  // "Alles auf" / "Alles zu": jeder Bereich und jeder Raum mit Seiten.
+  const setAll = (open: boolean) => {
+    const next: Record<string, boolean> = {};
+    for (const item of shown) {
+      if (!item.children?.length) continue;
+      next[openKeyOf(item.key)] = open;
+      for (const child of item.children) if (child.children?.length) next[openKeyOf(item.key, child)] = open;
+    }
+    remember({ ...openState, ...next });
   };
 
   const messagesActive = pathname.startsWith("/messages");
@@ -187,6 +284,21 @@ export function FounderChrome({
           </Link>
           {compact ? null : <span className="rounded-full border border-[#8E6FF0]/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#B9A6FF]">{t("betaBadge")}</span>}
         </div>
+        {connectOnly ? null : (
+          <div className={compact ? "flex justify-center px-3 pb-2" : "px-3 pb-2"}>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label={compact ? tf("search.open") : undefined}
+              className={`flex min-h-10 w-full items-center gap-2.5 rounded-[10px] border border-white/[0.08] bg-white/[0.07] text-left text-[13.5px] text-[#9A9DC4] hover:text-white ${compact ? "justify-center px-0" : "px-3"} ${FOCUS}`}
+              data-rail-search
+            >
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              {compact ? null : <span className="min-w-0 flex-1 truncate">{tf("search.placeholder")}</span>}
+              {compact ? null : <kbd className="rounded-md border border-white/20 px-1.5 text-[11px] font-semibold">⌘K</kbd>}
+            </button>
+          </div>
+        )}
         <nav aria-label={tf("navLabel")} className="flex flex-1 flex-col gap-0.5 px-3 pb-4 pt-1">
           {connectOnly ? (
             <>
@@ -209,7 +321,15 @@ export function FounderChrome({
               ))}
             </>
           ) : (
-            shown.map(areaRow)
+            <>
+              {shown.map((item) => areaRow(item))}
+              {compact ? null : (
+                <div className="mt-2 flex gap-1.5 px-1" data-nav-fold-all>
+                  <button type="button" onClick={() => setAll(true)} className={`min-h-8 flex-1 rounded-lg border border-white/[0.08] bg-white/[0.05] px-2 text-[12px] font-semibold text-[#9A9DC4] hover:text-white ${FOCUS}`}>{tf("openAll")}</button>
+                  <button type="button" onClick={() => setAll(false)} className={`min-h-8 flex-1 rounded-lg border border-white/[0.08] bg-white/[0.05] px-2 text-[12px] font-semibold text-[#9A9DC4] hover:text-white ${FOCUS}`}>{tf("closeAll")}</button>
+                </div>
+              )}
+            </>
           )}
           <span className="min-h-5 flex-1" />
           <div className="flex flex-col gap-0.5 border-t border-white/10 pt-2.5">
@@ -354,7 +474,19 @@ export function FounderChrome({
               <span aria-hidden="true" className="mx-auto h-1.5 w-10 rounded-full bg-slate-300" />
             </div>
             <div className="flex-1 overflow-y-auto px-3 pb-8">
-              {moreEntries.length > 0 ? (
+              {/* Mit Bereichen: "Mehr" zeigt den ganzen Baum wie die Leiste am Laptop (17.12.2026), mit Suche oben. */}
+              {connectOnly ? null : (
+                <>
+                  <button type="button" onClick={() => { setMoreOpen(false); setSearchOpen(true); }} className="mb-2 flex min-h-12 w-full items-center gap-2.5 rounded-xl bg-[#F4F5FB] px-3.5 text-left text-[15px] text-slate-600" data-more-search>
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    {tf("search.placeholder")}
+                  </button>
+                  <nav aria-label={tf("navLabel")} className="flex flex-col gap-0.5" data-more-tree>
+                    {shown.map((item) => areaRow(item, true))}
+                  </nav>
+                </>
+              )}
+              {connectOnly && moreEntries.length > 0 ? (
                 <nav aria-label={tf("navLabel")} className="flex flex-col gap-0.5">
                   {moreEntries.map((entry) => (
                     <Link
@@ -370,7 +502,7 @@ export function FounderChrome({
                   ))}
                 </nav>
               ) : null}
-              <div className={`flex flex-col gap-1 ${moreEntries.length > 0 ? "mt-3 border-t border-slate-200 pt-3" : ""}`}>
+              <div className={`flex flex-col gap-1 ${!connectOnly || moreEntries.length > 0 ? "mt-3 border-t border-slate-200 pt-3" : ""}`}>
                 {connectOnly ? null : (
                   <Link href="/me/seitenleiste" className="flex min-h-12 items-center rounded-xl px-3 text-[15px] font-medium text-slate-900 hover:bg-slate-50">
                     {tf("customizeTabs")}

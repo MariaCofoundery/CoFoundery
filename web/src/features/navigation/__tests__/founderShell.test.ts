@@ -76,7 +76,9 @@ test("die Leiste: Reiter nur auf dem Handy, Unterpunkte nur beim aktiven Bereich
   // Die Reiterleiste darf nicht per style auf `display` gesetzt werden - das hebt lg:hidden auf.
   assert.match(chrome, /className="fixed inset-x-0 bottom-0 z-40 grid [^"]*min-\[700px\]:hidden"/);
   assert.doesNotMatch(chrome, /style=\{\{ display:/);
-  assert.match(chrome, /folded\[item\.key\] \?\? item\.active/);
+  // Seit 17.12.2026: jeder Bereich aufklappbar, der Zustand gemerkt; ohne eigene Wahl ist offen, was aktiv ist.
+  assert.match(chrome, /isOpenIn\(openState, key, item\.active\)/);
+  assert.match(chrome, /isOpenIn\(openState, key, child\.active\)/);
   // Bei Connect allein gibt es keine eigene Leiste zum Anpassen.
   assert.match(chrome, /connectOnly \? null : \(\s*<Link href="\/me\/seitenleiste"/);
   assert.doesNotMatch(chrome, /has(Founder|Advisor|Connect)\b/);

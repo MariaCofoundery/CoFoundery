@@ -220,6 +220,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             .catch(() => null))
       : null,
   );
+  // Die eigenen Teams fuer die Teamauswahl unter "Wir" und welche davon in einem Programm sind (Founder-Leiste, seit 17.12.2026).
+  // Starten sofort mit der Rolle und laufen neben allem anderen.
+  const founderTeamsPromise: Promise<{ id: string; name: string | null }[]> = roleViewsPromise.then((views) =>
+    user && views.hasFounder
+      ? Promise.resolve(supabase.from("founder_team_members").select("team_id").eq("user_id", user.id))
+          .then(async ({ data }) => {
+            const ids = ((data ?? []) as { team_id: string }[]).map((row) => row.team_id);
+            if (ids.length === 0) return [];
+            const { data: teams } = await supabase.from("founder_teams").select("id, name, created_at").in("id", ids).order("created_at", { ascending: true });
+            return ((teams ?? []) as { id: string; name: string | null }[]).map((team) => ({ id: team.id, name: team.name?.trim() || null }));
+          })
+          .catch(() => [])
+      : [],
+  );
+  const programTeamIdsPromise: Promise<string[]> = roleViewsPromise.then((views) =>
+    user && views.hasFounder
+      ? Promise.resolve(supabase.rpc("get_my_team_programs"))
+          .then(({ data }) => [...new Set(((data ?? []) as { team_id?: string }[]).map((row) => row.team_id).filter((id): id is string => typeof id === "string"))])
+          .catch(() => [])
+      : [],
+  );
   // Empfehlungen, die auf die Zustimmung dieser Person warten (nur mit Connect-Zugang).
   const pendingRecommendationCountPromise: Promise<number> = hasConnectPromise.then((connected) =>
     user && connected ? countPendingRecommendationConsents(supabase as unknown as SupabaseClient, user.id).catch(() => 0) : 0,
@@ -287,6 +308,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         0,
       ];
   const { isPlatformAdmin, adminAttentionCount } = await adminState;
+  const [founderTeams, programTeamIds] = await Promise.all([founderTeamsPromise, programTeamIdsPromise]);
   // Der Kern ist die einzige Datenquelle fuer den Namen; vorher konkurrierten
   // hier profiles und network_profiles. Die beiden Auth-Metadaten-Stufen und
   // das E-Mail-Praefix bleiben als reine Anzeige-Rueckfaelle fuer Menschen,
@@ -314,6 +336,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             hasConnect={hasConnect}
             hasConnectAccount={hasConnectAccount}
             alignTeamId={alignTeamId}
+            founderTeams={founderTeams}
+            programTeamIds={programTeamIds}
             advisorChatUnread={advisorChatUnread}
             displayName={displayName}
             avatarId={profileImage.avatarId}

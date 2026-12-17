@@ -15,6 +15,7 @@ import { AnnouncementPopup } from "@/features/announcements/AnnouncementPopup";
 import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
 import { isProductChromePath } from "@/features/navigation/productChromePath";
 import { alignRoomHref, alignRoomOfPath } from "@/features/align/alignModel";
+import { ichPages, teamInView, vorhabenPages, wirPages } from "@/features/navigation/founder/alignNavTree";
 import { getConnectAttentionCount, getMessagesAttentionCount } from "@/features/connect/connectPresentation";
 import { LOCALE_COOKIE_NAME, SUPPORTED_LOCALES, type AppLocale } from "@/i18n/config";
 import { ResearchConsentNotice } from "@/features/research/ResearchConsentNotice";
@@ -53,6 +54,10 @@ type Props = {
   /** Ein eigenes Team ist in einem Programm oder dazu eingeladen - nur dann steht "Programm" im Menue. */
   /** Das zuletzt benutzte Team: dorthin fuehren "Wir" und "Unser Vorhaben" in der zweiten Reihe von Align. */
   alignTeamId?: string | null;
+  /** Die eigenen Teams (Name zum Anzeigen) - fuer die Teamauswahl unter "Wir" (seit 17.12.2026). */
+  founderTeams?: { id: string; name: string | null }[];
+  /** Teams, die in einem Programm sind oder dazu eingeladen - nur dann steht "Programm" unter "Wir". */
+  programTeamIds?: string[];
   /** Ungelesene Nachrichten im Teamraum-Chat (alle eigenen Chats, stummgeschaltete nicht). */
   advisorChatUnread?: number;
   displayName: string | null;
@@ -115,6 +120,12 @@ type NavigationItem = {
      * leuchtet, verliert ihre Bedeutung fuer das Wichtige.
      */
     count?: { value: number; label: string };
+    /** Fester Schluessel fuer den gemerkten Auf/Zu-Zustand in der Founder-Leiste. */
+    key?: string;
+    /** Dritte Ebene (seit 17.12.2026): die Seiten eines Raums. Nur die Founder-Leiste zeigt sie. */
+    children?: { key: string; href: string; label: string; isActive: (pathname: string) => boolean }[];
+    /** Auswahl des Teams bei "Wir", wenn es mehrere gibt. */
+    teamPicker?: { teams: { id: string; name: string }[]; currentId: string };
   }[];
 };
 
@@ -304,6 +315,8 @@ export function ProductShell({
   hasConnect,
   hasConnectAccount,
   alignTeamId = null,
+  founderTeams = [],
+  programTeamIds = [],
   advisorChatUnread = 0,
   displayName,
   avatarId = null,
@@ -446,6 +459,7 @@ export function ProductShell({
   const isProgramArea = (currentPathname: string) => currentPathname === "/programm" || currentPathname.startsWith("/programm/");
   const isLibraryArea = (currentPathname: string) => currentPathname.startsWith("/founder-library");
 
+  const navTeamId = teamInView(pathname, alignTeamId, founderTeams.map((team) => team.id));
   const founderItems: NavigationItem[] = isConnectOnly || !isFounderView ? [] : [
     {
       key: "home",
@@ -468,6 +482,8 @@ export function ProductShell({
       // DREI RAEUME, EIN WEG: erst das eigene Bild, dann das Team, dann das gemeinsame Vorhaben.
       // Das Programm liegt im Raum "Wir" (die Uebersicht verlinkt es dort); die Fragebögen erreicht man
       // ueber das Profil, die Library ueber Teamseite und Founder Setup.
+      // Seit 17.12.2026 (Variante A): Ich, Wir und Unser Vorhaben tragen ihre Seiten als dritte Ebene. Das Team folgt der Seite,
+      // auf der man ist (/teams/<id>), sonst dem zuletzt benutzten.
       subItems: hasFounder
         ? [
             {
@@ -476,24 +492,37 @@ export function ProductShell({
               isActive: (currentPathname: string) => alignRoomOfPath(currentPathname) === "overview",
             },
             {
-              href: alignRoomHref("ich", alignTeamId),
+              key: "ich",
+              href: alignRoomHref("ich", navTeamId),
               label: t("alignMe"),
               isActive: (currentPathname: string) => alignRoomOfPath(currentPathname) === "ich",
+              children: ichPages().map((page) => ({ ...page, label: t(`alignPages.ich.${page.key}`) })),
             },
             {
-              href: alignRoomHref("wir", alignTeamId),
+              key: "wir",
+              href: alignRoomHref("wir", navTeamId),
               label: t("alignWe"),
               isActive: (currentPathname: string) => currentPathname !== "/invite/new" && alignRoomOfPath(currentPathname) === "wir",
+              ...(navTeamId
+                ? {
+                    children: wirPages(navTeamId, programTeamIds.includes(navTeamId)).map((page) => ({ ...page, label: t(`alignPages.wir.${page.key}`) })),
+                    ...(founderTeams.length > 1
+                      ? { teamPicker: { teams: founderTeams.map((team, index) => ({ id: team.id, name: team.name ?? t("alignTeamUnnamed", { number: index + 1 }) })), currentId: navTeamId } }
+                      : {}),
+                  }
+                : {}),
             },
             {
-              href: alignRoomHref("vorhaben", alignTeamId),
+              key: "vorhaben",
+              href: alignRoomHref("vorhaben", navTeamId),
               label: t("alignVenture"),
               isActive: (currentPathname: string) => alignRoomOfPath(currentPathname) === "vorhaben",
+              ...(navTeamId ? { children: vorhabenPages(navTeamId).map((page) => ({ ...page, label: t(`alignPages.vorhaben.${page.key}`) })) } : {}),
             },
             // Einladen ist von ueberall zu finden (17.12.2026, Befund von Maria: sie hat lange gesucht). Ins zuletzt benutzte Team,
             // sonst entsteht beim Einladen ein neues.
             {
-              href: alignTeamId ? `/invite/new?team=${encodeURIComponent(alignTeamId)}` : "/invite/new",
+              href: navTeamId ? `/invite/new?team=${encodeURIComponent(navTeamId)}` : "/invite/new",
               label: t("alignInvite"),
               isActive: (currentPathname: string) => currentPathname === "/invite/new",
             },
@@ -927,11 +956,14 @@ export function ProductShell({
               active: item.isActive(pathname),
               badge: areaBadgeOf(item.badge),
               children: (item.subItems ?? []).map((subItem) => ({
+                key: subItem.key,
                 href: subItem.href,
                 label: subItem.label,
                 active: subItem.isActive(pathname),
                 icon: childIcons[subItem.href],
                 count: subItem.count,
+                ...(subItem.children ? { children: subItem.children.map((page) => ({ key: page.key, href: page.href, label: page.label, active: page.isActive(pathname) })) } : {}),
+                ...(subItem.teamPicker ? { teamPicker: subItem.teamPicker } : {}),
               })),
             },
           ]

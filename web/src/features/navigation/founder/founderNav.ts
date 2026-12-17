@@ -15,12 +15,18 @@ export type FounderAreaKey = (typeof FOUNDER_AREA_KEYS)[number];
 export const FIXED_FOUNDER_KEYS: FounderAreaKey[] = ["home"];
 
 export type FounderNavChild = {
+  /** Fester Schluessel fuer den gemerkten Auf/Zu-Zustand (Ich, Wir, Vorhaben); sonst die Adresse. */
+  key?: string;
   href: string;
   /** Nur fuer Konten mit Connect allein: dort sind die Unterpunkte die Leiste und die Reiter unten. */
   icon?: string;
   label: string;
   active: boolean;
   count?: { value: number; label: string };
+  /** Dritte Ebene (seit 17.12.2026, Variante A): die Seiten eines Raums - Ich, Wir, Unser Vorhaben. */
+  children?: FounderNavChild[];
+  /** Nur bei "Wir" mit mehreren Teams: die Auswahl des Teams (wie die Organisation im Begleiter-Bereich). */
+  teamPicker?: { teams: { id: string; name: string }[]; currentId: string };
 };
 
 export type FounderNavItem = {
@@ -81,14 +87,28 @@ export function splitConnectTabs<T extends { href: string }>(children: T[]): { t
 export function searchTargets(items: FounderNavItem[]): { key: string; label: string; href: string; parent?: string }[] {
   return items.flatMap((item) => [
     { key: item.key, label: item.label, href: item.href },
-    ...(item.children ?? []).map((child) => ({ key: `${item.key}-${child.href}-${child.label}`, label: child.label, href: child.href, parent: item.label })),
+    ...(item.children ?? []).flatMap((child) => [
+      { key: `${item.key}-${child.href}-${child.label}`, label: child.label, href: child.href, parent: item.label },
+      ...(child.children ?? []).map((page) => ({ key: `${item.key}-${child.label}-${page.href}-${page.label}`, label: page.label, href: page.href, parent: `${item.label} › ${child.label}` })),
+    ]),
   ]);
 }
 
-/** Der Ort fuer die Kopfzeile: "Connect › Menschen". Nur, was die Leiste selbst auch weiss. */
+/** Der Schluessel fuer den gemerkten Auf/Zu-Zustand eines Eintrags: Bereich, oder Bereich/Raum. */
+export const openKeyOf = (area: string, child?: FounderNavChild) => (child ? `${area}/${child.key ?? child.href}` : area);
+
+/** Die Chips am Handy: die Seiten des aktiven Raums (dritte Ebene), sonst die Unterpunkte des Bereichs. */
+export function chipsOf(area: FounderNavItem | undefined): FounderNavChild[] {
+  const room = area?.children?.find((child) => child.active && (child.children?.length ?? 0) > 0);
+  return room?.children ?? area?.children ?? [];
+}
+
+/** Der Ort fuer die Kopfzeile: "Connect › Menschen", "Align › Wir › Werte". Nur, was die Leiste selbst auch weiss. */
 export function trailOf(items: FounderNavItem[]): string[] {
   const area = items.find((item) => item.active);
   if (!area) return [];
   const child = area.children?.find((entry) => entry.active);
-  return child ? [area.label, child.label] : [area.label];
+  if (!child) return [area.label];
+  const page = child.children?.find((entry) => entry.active);
+  return page ? [area.label, child.label, page.label] : [area.label, child.label];
 }

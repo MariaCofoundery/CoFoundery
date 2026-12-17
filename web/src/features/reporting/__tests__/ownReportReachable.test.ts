@@ -54,15 +54,15 @@ test("das eigene Gesamtprofil hängt nicht vom alten v1-Report ab", () => {
 test("und von jeder Align-Seite aus, nicht nur vom Dashboard", () => {
   const shell = codeOnly(SHELL);
   const subItems = shell.slice(shell.indexOf("const founderItems"), shell.indexOf("const advisorItems"));
-  // Seit 12.11.2026 fuehrt "Ich" ueber alignRoomHref("ich") zu /me/profile.
-  assert.match(subItems, /alignRoomHref\("ich", alignTeamId\)/);
+  // Seit 12.11.2026 fuehrt "Ich" ueber alignRoomHref("ich") zu /me/profile; seit 17.12.2026 mit dem Team in Sicht (navTeamId).
+  assert.match(subItems, /alignRoomHref\("ich", navTeamId\)/);
   assert.match(subItems, /label: t\("alignMe"\)/);
   assert.equal(alignRoomHref("ich", null), "/me/profile");
   // Und nicht zweimal dasselbe: Der alte Eintrag ist ersetzt, nicht ergaenzt.
   assert.doesNotMatch(subItems, /href: "\/me\/report"/);
 
   // Nur mit Founder-Zugang.
-  assert.match(subItems, /subItems: hasFounder\s*\?\s*\[[\s\S]{0,600}alignRoomHref\("ich"/);
+  assert.match(subItems, /subItems: hasFounder\s*\?\s*\[[\s\S]{0,700}alignRoomHref\("ich"/);
 });
 
 test("der Reiter loest sich nicht auf, wenn man ihn anklickt", () => {

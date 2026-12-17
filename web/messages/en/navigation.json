@@ -75,6 +75,36 @@
   "alignWe": "We",
   "alignVenture": "Our venture",
   "alignInvite": "+ Invite a co-founder",
+  "alignPages": {
+    "ich": {
+      "me": "My picture",
+      "workstyle": "Work style",
+      "capability": "Capabilities",
+      "strengths": "Strengths & direction",
+      "values": "Values",
+      "emotional": "Emotional competences",
+      "longReport": "Full report",
+      "edit": "Edit profile"
+    },
+    "wir": {
+      "overview": "Overview",
+      "workstyle": "Working together",
+      "roles": "Skills & responsibility",
+      "values": "Values",
+      "strengths": "Strengths & drive",
+      "program": "Program",
+      "library": "Library"
+    },
+    "vorhaben": {
+      "venture": "Your venture",
+      "setup": "Founder Setup",
+      "tradeoffs": "Trade-offs",
+      "financing": "Financing",
+      "testproject": "Test project",
+      "checkin": "Check-in"
+    }
+  },
+  "alignTeamUnnamed": "Team {number}",
   "alignProfile": "Profile",
   "alignTeam": "Team",
   "betaBadge": "Beta",
@@ -236,6 +266,9 @@
       "actions": "Create"
     },
     "railExpand": "Expand the sidebar with labels",
-    "railCollapse": "Collapse the sidebar"
+    "railCollapse": "Collapse the sidebar",
+    "team": "Team",
+    "openAll": "Open all",
+    "closeAll": "Close all"
   }
 }
