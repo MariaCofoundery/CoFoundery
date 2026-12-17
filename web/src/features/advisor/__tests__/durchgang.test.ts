@@ -63,7 +63,7 @@ test("Reihenfolge und Nachbarn: Bloecke in fester Reihenfolge, ein unbekannter S
 });
 
 test("Einbau: Reiter Durchgang nur mit Teamvergleich oder Vorhaben-Vergleich, Auswertung oeffnet „Auf einen Blick“, kein zweiter Kurzfassungs-Knopf", () => {
-  assert.match(read("src/features/advisor/ProgramTeamHeader.tsx"), /has\("team_compare"\) \|\| has\("venture_compare"\) \? \(\["durchgang"\] as const\)/);
+  assert.match(read("src/features/advisor/programTeamNav.ts"), /has\("team_compare"\) \|\| has\("venture_compare"\) \? \(\["durchgang"\] as const\)/);
   assert.match(read("src/features/advisor/programTeamNav.ts"), /case "team_compare": return `\/advisor\/teams\/\$\{id\}\/auswertung`;/);
   const page = read("src/app/(product)/advisor/teams/[programId]/durchgang/page.tsx");
   assert.match(page, /getProgramLongReportData/);

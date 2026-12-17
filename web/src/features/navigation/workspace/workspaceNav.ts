@@ -1,5 +1,6 @@
 import { TEAMRAUM_BASE, teamraumPath, teamraumSectionOfPath } from "@/features/advisor/teamraumRoutes";
 import type { OrgRights, OrgRole } from "@/features/advisor/orgRights";
+import { programTeamHref, programTeamTabKeys } from "@/features/advisor/programTeamNav";
 
 /**
  * Die Stationen des Advisor-Arbeitsbereichs (Entwurf vom 05.11.2026, freigegeben): EINE Seitenleiste fuer
@@ -57,12 +58,34 @@ export type WorkspaceNavItem = {
   icon: WorkspaceIcon;
   /** Zaehler, der am Eintrag steht (ungelesene Chat-Nachrichten). */
   badge?: number;
-  /** Unterpunkte, nur sichtbar, solange man im Eintrag ist. */
-  children?: { key: "followList" | "invite"; href: string; match: (pathname: string) => boolean }[];
+  /**
+   * Unterpunkte (seit 17.12.2026 bei fast jedem Eintrag, aufklappbar und gemerkt): Reiter und Ansichten der Seite, bei "Teams"
+   * auch jedes Team mit seinen Reitern. Ohne eigene Wahl ist offen, was aktiv ist.
+   */
+  children?: WorkspaceNavChild[];
   match: (pathname: string, tab: string | null, view?: string | null) => boolean;
 };
 
 export type PinPage = { href: string; label: string };
+
+/**
+ * Ein Unterpunkt der Leiste. Ohne `href` ist er eine Zwischenueberschrift ("Meine Teams") oder nur zum Aufklappen da ("Weitere Teams").
+ * `labelKey` wird uebersetzt (navigation.workspace.children.*), `label` steht so da (Teamnamen).
+ */
+export type WorkspaceNavChild = {
+  key: string;
+  href?: string;
+  labelKey?: string;
+  label?: string;
+  heading?: boolean;
+  /** Eine leise Zahl neben dem Namen (Anzahl der weiteren Teams). */
+  count?: number;
+  match?: (pathname: string, tab: string | null, view?: string | null) => boolean;
+  children?: WorkspaceNavChild[];
+};
+
+/** Ein Team der gewaehlten Organisation fuer die Leiste (get_org_team_nav, 20270625120000). */
+export type OrgNavTeam = { programId: string; name: string | null; mine: boolean; canManage: boolean; views: string[] };
 
 export type WorkspaceNav = {
   home: WorkspaceNavItem;
@@ -109,7 +132,51 @@ export function isWorkspacePath(pathname: string) {
 }
 
 
-export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean; chatUnread?: number }): WorkspaceNav {
+const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
+const TEAM_TAB_MATCH: Record<string, (base: string, programId: string) => (pathname: string, tab: string | null) => boolean> = {
+  overview: (base) => (p) => p === base,
+  durchgang: (base) => (p) => under(p, `${base}/durchgang`),
+  team_compare: (base) => (p) => ["auswertung", "teamvergleich", "klaeren"].some((sub) => under(p, `${base}/${sub}`)),
+  venture_compare: (base) => (p) => under(p, `${base}/vorhaben`),
+  people: (base) => (p) => under(p, `${base}/personen`) || under(p, `${base}/person`),
+  setup: (base) => (p) => under(p, `${base}/setup`),
+  tools: (base) => (p) => under(p, `${base}/werkzeuge`),
+  work: (_base, id) => (p, tab) => p === `/advisor/programm/${id}` && tab === "ziele",
+  notes: (_base, id) => (p, tab) => p === `/advisor/programm/${id}` && tab === "notizen",
+};
+
+/** Ein Team mit seinen Reitern - genau denen, die der Kopf der Teamseite zeigt (programTeamTabKeys). */
+export function teamNavChild(team: OrgNavTeam): WorkspaceNavChild {
+  const id = encodeURIComponent(team.programId);
+  const base = `/advisor/teams/${id}`;
+  return {
+    key: `team:${team.programId}`,
+    ...(team.name ? { label: team.name } : { labelKey: "unnamedTeam" }),
+    href: base,
+    match: (p) => under(p, base) || p === `/advisor/programm/${id}`,
+    children: programTeamTabKeys(team.views, team.canManage).map((tabKey) => ({
+      key: tabKey,
+      labelKey: `teamTab.${tabKey}`,
+      href: programTeamHref(team.programId, tabKey),
+      match: TEAM_TAB_MATCH[tabKey](base, id),
+    })),
+  };
+}
+
+/** "Meine Teams" (Ansprechperson) zuerst, die anderen unter "Weitere Teams"; gibt es nur eine Sorte, stehen alle unter einer Ueberschrift. */
+export function teamNavChildren(teams: OrgNavTeam[]): WorkspaceNavChild[] {
+  if (teams.length === 0) return [];
+  const mine = teams.filter((team) => team.mine);
+  const others = teams.filter((team) => !team.mine);
+  if (mine.length === 0 || others.length === 0) return [{ key: "teamsHeading", labelKey: "teamsHeading", heading: true }, ...teams.map(teamNavChild)];
+  return [
+    { key: "mineHeading", labelKey: "mineHeading", heading: true },
+    ...mine.map(teamNavChild),
+    { key: "moreTeams", labelKey: "moreTeams", count: others.length, children: others.map(teamNavChild) },
+  ];
+}
+
+export function buildWorkspaceNav({ hasOrg, chatUnread = 0, teams = [] }: { hasOrg: boolean; chatUnread?: number; teams?: OrgNavTeam[] }): WorkspaceNav {
   const home: WorkspaceNavItem = {
     key: "home",
     href: "/advisor/dashboard",
@@ -127,8 +194,8 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
       ? {}
       : {
           children: [
-            { key: "followList" as const, href: "/advisor/begleitung", match: isFollowPath },
-            { key: "invite" as const, href: "/advisor/einladen", match: isInvitePath },
+            { key: "followList", labelKey: "followList", href: "/advisor/begleitung", match: isFollowPath },
+            { key: "invite", labelKey: "invite", href: "/advisor/einladen", match: isInvitePath },
           ],
         }),
   };
@@ -154,6 +221,7 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
     const section = teamraumSectionOfPath(pathname);
     return section !== null && sections.includes(section);
   };
+  const onTab = (...tabs: string[]) => (pathname: string, tab: string | null) => onOrg(pathname) && tab !== null && tabs.includes(tab);
   const onTeams = (pathname: string) => pathname === "/advisor/teams" || pathname.startsWith("/advisor/teams/") || pathname.startsWith("/advisor/programm/") || pathname === "/advisor/beispiel";
 
   // Reiter anderer Seiten, die man anheften kann (und ueber die Suche findet): im Kalender der Plan und die Vorlagen,
@@ -179,6 +247,14 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
             href: "/advisor/teams",
             icon: "teams",
             match: (pathname, tab) => (onOrg(pathname) && (tab === null || tab === "overview" || tab === "program")) || onTeams(pathname),
+            children: [
+              { key: "allTeams", labelKey: "allTeams", href: "/advisor/teams", match: (p, _tab, view) => p === "/advisor/teams" && !view },
+              { key: "people", labelKey: "people", href: "/advisor/teams?ansicht=personen", match: (p, _tab, view) => p === "/advisor/teams" && view === "personen" },
+              { key: "notes", labelKey: "notes", href: "/advisor/teams?ansicht=notizen", match: (p, _tab, view) => p === "/advisor/teams" && view === "notizen" },
+              { key: "hints", labelKey: "hints", href: "/advisor/teams?ansicht=hinweise", match: (p, _tab, view) => p === "/advisor/teams" && view === "hinweise" },
+              { key: "manage", labelKey: "manage", href: tabHref("program"), match: onTab("program") },
+              ...teamNavChildren(teams),
+            ],
           },
           { key: "invite", href: tabHref("enroll"), icon: "invite", match: (pathname, tab) => onOrg(pathname) && tab === "enroll" },
         ],
@@ -187,27 +263,86 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
         key: "program",
         items: [
           // Der Kalender haelt auch den Programmplan (Ansicht "Plan") und die Posts; Vorlagen & Kampagnen sind ueber den Kalender erreichbar.
-          { key: "calendar", href: CALENDAR_PATH, icon: "calendar", match: (pathname) => pathname === CALENDAR_PATH || inTeamraum(pathname, ["social"]) },
-          { key: "content", href: tabHref("materials"), icon: "content", match: (pathname, tab) => onOrg(pathname) && tab !== null && CONTENT_TABS.includes(tab) },
-          { key: "report", href: tabHref("report"), icon: "report", match: (pathname, tab) => (onOrg(pathname) && (tab === "report" || tab === "contentReport" || tab === "funding")) || pathname === "/advisor/organisation/foerderung" },
+          {
+            key: "calendar",
+            href: CALENDAR_PATH,
+            icon: "calendar",
+            match: (pathname) => pathname === CALENDAR_PATH || inTeamraum(pathname, ["social"]),
+            children: [
+              { key: "month", labelKey: "month", href: CALENDAR_PATH, match: (p, _tab, view) => p === CALENDAR_PATH && (!view || view === "monat") },
+              { key: "calWeek", labelKey: "calWeek", href: `${CALENDAR_PATH}?ansicht=woche`, match: (p, _tab, view) => p === CALENDAR_PATH && view === "woche" },
+              { key: "plan", labelKey: "plan", href: `${CALENDAR_PATH}?ansicht=${PLAN_VIEW}`, match: (p, _tab, view) => p === CALENDAR_PATH && view === PLAN_VIEW },
+              { key: "formats", labelKey: "formats", href: `${CALENDAR_PATH}?ansicht=formate`, match: (p, _tab, view) => p === CALENDAR_PATH && view === "formate" },
+              { key: "social", labelKey: "social", href: `${teamraumPath("social")}?reiter=vorlagen`, match: (p) => inTeamraum(p, ["social"]) },
+            ],
+          },
+          {
+            key: "content",
+            href: tabHref("materials"),
+            icon: "content",
+            match: (pathname, tab) => onOrg(pathname) && tab !== null && CONTENT_TABS.includes(tab),
+            children: [
+              { key: "materials", labelKey: "materials", href: tabHref("materials"), match: onTab("materials") },
+              { key: "learning", labelKey: "learning", href: tabHref("learning"), match: onTab("learning") },
+              { key: "partners", labelKey: "partners", href: tabHref("partners"), match: onTab("partners") },
+            ],
+          },
+          {
+            key: "report",
+            href: tabHref("report"),
+            icon: "report",
+            match: (pathname, tab) => (onOrg(pathname) && (tab === "report" || tab === "contentReport" || tab === "funding")) || pathname === "/advisor/organisation/foerderung",
+            children: [
+              { key: "report", labelKey: "report", href: tabHref("report"), match: onTab("report") },
+              { key: "contentReport", labelKey: "contentReport", href: tabHref("contentReport"), match: onTab("contentReport") },
+              { key: "funding", labelKey: "funding", href: tabHref("funding"), match: (p, tab) => onTab("funding")(p, tab) || p === "/advisor/organisation/foerderung" },
+            ],
+          },
         ],
       },
       {
         key: "intern",
         items: [
           // "Diese Woche" und "Wer macht was" gehoeren zum Aufgaben-Eintrag.
-          { key: "tasks", href: teamraumPath("tasks"), icon: "tasks", match: (pathname) => inTeamraum(pathname, ["tasks", "week", "who"]) },
+          {
+            key: "tasks",
+            href: teamraumPath("tasks"),
+            icon: "tasks",
+            match: (pathname) => inTeamraum(pathname, ["tasks", "week", "who"]),
+            children: [
+              { key: "tasks", labelKey: "tasks", href: teamraumPath("tasks"), match: (p) => inTeamraum(p, ["tasks"]) },
+              { key: "thisWeek", labelKey: "thisWeek", href: teamraumPath("week"), match: (p) => inTeamraum(p, ["week"]) },
+              { key: "who", labelKey: "who", href: teamraumPath("who"), match: (p) => inTeamraum(p, ["who"]) },
+            ],
+          },
           { key: "chat", href: teamraumPath("chat"), icon: "chat", ...(chatUnread > 0 ? { badge: chatUnread } : {}), match: (pathname) => inTeamraum(pathname, ["chat"]) },
           { key: "pages", href: teamraumPath("pages"), icon: "pages", match: (pathname) => inTeamraum(pathname, ["pages"]) },
         ],
       },
       { key: "more", items: [events] },
     ],
-    personal: [follow],
+    // "Nur fuer dich": Meine Begleitung mit Liste und Einladen (seit 17.12.2026 auch mit Organisation aufklappbar).
+    personal: [{ ...follow, children: [
+      { key: "followList", labelKey: "followList", href: "/advisor/begleitung", match: isFollowPath },
+      { key: "invite", labelKey: "invite", href: "/advisor/einladen", match: isInvitePath },
+    ] }],
     extras,
     pins: [],
     pinPages: [],
-    setup: { key: "setup", href: tabHref("flow"), icon: "setup", match: (pathname, tab) => onOrg(pathname) && tab !== null && SETUP_TABS.includes(tab) },
+    setup: {
+      key: "setup",
+      href: tabHref("flow"),
+      icon: "setup",
+      match: (pathname, tab) => onOrg(pathname) && tab !== null && SETUP_TABS.includes(tab),
+      children: [
+        { key: "flow", labelKey: "flow", href: tabHref("flow"), match: onTab("flow") },
+        { key: "page", labelKey: "page", href: tabHref("page"), match: onTab("page") },
+        { key: "features", labelKey: "features", href: tabHref("features"), match: onTab("features", "success") },
+        { key: "members", labelKey: "members", href: tabHref("members"), match: onTab("members", "settings") },
+        { key: "access", labelKey: "access", href: tabHref("access"), match: onTab("access") },
+        { key: "profile", labelKey: "profile", href: tabHref("profile"), match: onTab("profile") },
+      ],
+    },
   };
 }
 
@@ -216,8 +351,27 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0 }: { hasOrg: boolean;
  * Gast: Heute, Kalender und - mit dem Recht - die Auswertung. Ohne `room` fehlen Aufgaben, Chat, Seiten und
  * Vorlagen; ohne `results` die Auswertung; "Einstellungen" nur, wer etwas einrichten darf.
  */
-export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, rights: OrgRights | undefined): WorkspaceNav {
-  if (!role || !rights) return nav;
+export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, rights: OrgRights | undefined, features?: string[]): WorkspaceNav {
+  // Eingeschaltete Bereiche der Organisation (orgFeatures): ausgeschaltete Reiter stehen auch nicht als Unterpunkt da.
+  const FEATURE_OF: Record<string, string> = { plan: "plan", formats: "plan", materials: "materials", learning: "learning", partners: "experts", funding: "funding" };
+  const featureOk = (key: string) => !features || !FEATURE_OF[key] || features.includes(FEATURE_OF[key]);
+  const childOk = (parent: WorkspaceItemKey, key: string) => {
+    if (!featureOk(key)) return false;
+    if (!rights) return true;
+    if (parent === "calendar" && key === "social") return role !== "guest" && rights.room;
+    if (parent === "content" && key === "partners") return rights.people;
+    if (parent === "report" && key === "contentReport") return rights.results;
+    if (parent === "setup" && key === "flow") return role === "owner" || rights.teams;
+    return true;
+  };
+  const trim = (item: WorkspaceNavItem): WorkspaceNavItem => {
+    if (!item.children) return item;
+    const children = item.children.filter((child) => child.heading || !child.href || childOk(item.key, child.key));
+    return children.some((child) => child.href) ? { ...item, children } : { ...item, children: undefined };
+  };
+  if (!role || !rights) {
+    return { ...nav, groups: nav.groups.map((group) => ({ ...group, items: group.items.map(trim) })), personal: nav.personal.map(trim), setup: nav.setup ? trim(nav.setup) : null };
+  }
   const drop = new Set<WorkspaceItemKey>();
   if (role === "guest") {
     for (const key of ["tasks", "chat", "pages", "teams", "invite", "people", "social", "funding", "members", "flow", "follow", "content", "events", "myProgram"] as WorkspaceItemKey[]) drop.add(key);
@@ -226,7 +380,7 @@ export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, r
   }
   if (!rights.results) drop.add("report");
   const mayConfigure = role === "owner" || rights.invite || rights.teams || rights.profile || rights.plan;
-  const keep = (items: WorkspaceNavItem[]) => items.filter((item) => !drop.has(item.key));
+  const keep = (items: WorkspaceNavItem[]) => items.filter((item) => !drop.has(item.key)).map(trim);
   return {
     home: nav.home,
     groups: nav.groups.map((group) => ({ ...group, items: keep(group.items) })).filter((group) => group.items.length > 0),
@@ -235,7 +389,7 @@ export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, r
     extras: keep(nav.extras).filter((item) => (item.key !== "members" || mayConfigure) && (item.key !== "flow" || role === "owner" || rights.teams)),
     pins: keep(nav.pins),
     pinPages: nav.pinPages,
-    setup: mayConfigure && role !== "guest" ? nav.setup : null,
+    setup: mayConfigure && role !== "guest" && nav.setup ? trim(nav.setup) : null,
   };
 }
 

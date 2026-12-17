@@ -5,7 +5,7 @@ import type { ProgramMeta } from "@/features/advisor/programTeamsData";
 
 import { ScrollingTabNav } from "@/features/advisor/ScrollingTabNav";
 import { LiveSession } from "@/features/advisor/LiveSession";
-import { programTeamHref, type ProgramTeamTab } from "@/features/advisor/programTeamNav";
+import { programTeamHref, programTeamTabKeys, type ProgramTeamTab } from "@/features/advisor/programTeamNav";
 
 export { programTeamHref, type ProgramTeamTab };
 export type ProgramTeamSubNav = { label: string; items: { key: string; label: string; href: string }[]; active: string };
@@ -23,20 +23,8 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
   const date = meta.accessEndsAt
     ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(meta.accessEndsAt))
     : "—";
-  const has = (view: string) => meta.views.includes(view as never);
-  const tools = ["financing", "checkin", "testproject"].some(has);
-  // Solange das Team noch nicht ganz zugestimmt hat, nur die Reiter, die schon etwas zeigen (05.12.2026).
-  const keys: ProgramTeamTab[] = !meta.isActive ? ["overview", "notes"] : [
-    "overview",
-    ...(has("team_compare") || has("venture_compare") ? (["durchgang"] as const) : []),
-    ...(has("team_compare") ? (["team_compare"] as const) : []),
-    ...(has("venture_compare") ? (["venture_compare"] as const) : []),
-    "people",
-    ...(has("setup") ? (["setup"] as const) : []),
-    ...(tools ? (["tools"] as const) : []),
-    "work",
-    "notes",
-  ];
+  // Solange das Team noch nicht ganz zugestimmt hat, nur die Reiter, die schon etwas zeigen (05.12.2026). Dieselbe Regel nutzt die Leiste.
+  const keys: ProgramTeamTab[] = programTeamTabKeys(meta.views, meta.isActive);
   return (
     <>
       <Link href="/advisor/teams" className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">{t("back")}</Link>

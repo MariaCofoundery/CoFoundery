@@ -28,7 +28,7 @@ import {
 } from "@/features/navigation/workContext";
 import { TEAMRAUM_BASE, TEAMRAUM_SECTIONS, teamraumPath, teamraumSectionOfPath, type TeamraumSection } from "@/features/advisor/teamraumRoutes";
 import { WorkspaceChrome } from "@/features/navigation/workspace/WorkspaceChrome";
-import type { WorkspaceNavInput } from "@/features/navigation/workspace/workspaceNav";
+import type { OrgNavTeam, WorkspaceNavInput } from "@/features/navigation/workspace/workspaceNav";
 import { FounderChrome } from "@/features/navigation/founder/FounderChrome";
 import type { FounderAreaKey, FounderNavItem, FounderNavPrefs } from "@/features/navigation/founder/founderNav";
 import { getIncomingRequestBadgePresentation } from "@/features/discovery/discoveryIntroTypes";
@@ -54,6 +54,8 @@ type Props = {
   /** Ein eigenes Team ist in einem Programm oder dazu eingeladen - nur dann steht "Programm" im Menue. */
   /** Das zuletzt benutzte Team: dorthin fuehren "Wir" und "Unser Vorhaben" in der zweiten Reihe von Align. */
   alignTeamId?: string | null;
+  /** Begleiter-Leiste: je Organisation die Teams mit ihren Reitern (get_org_team_nav). */
+  advisorOrgTeams?: Record<string, OrgNavTeam[]>;
   /** Die eigenen Teams (Name zum Anzeigen) - fuer die Teamauswahl unter "Wir" (seit 17.12.2026). */
   founderTeams?: { id: string; name: string | null }[];
   /** Teams, die in einem Programm sind oder dazu eingeladen - nur dann steht "Programm" unter "Wir". */
@@ -316,6 +318,7 @@ export function ProductShell({
   hasConnectAccount,
   alignTeamId = null,
   founderTeams = [],
+  advisorOrgTeams = {},
   programTeamIds = [],
   advisorChatUnread = 0,
   displayName,
@@ -907,6 +910,7 @@ export function ProductShell({
           orgs={advisorOrgList}
           activeOrgId={activeOrgId}
           navPrefs={advisorNavPrefs}
+          orgTeams={advisorOrgTeams}
           chatUnread={advisorChatUnread}
           messagesCount={messagesAttentionCount}
           slots={chromeSlots}

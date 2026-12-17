@@ -195,6 +195,6 @@ test("wer einer Organisation angehoert, sieht den Advisor-Bereich - ohne dass da
   const data = readFileSync("src/features/dashboard/dashboardRoleData.ts", "utf8");
   assert.match(data, /advisorOrgNames\.length > 0/);
   assert.match(data, /\.from\("advisor_org_members"\)[\s\S]*?\.eq\("status", "active"\)/);
-  // Nur Namen werden gelesen, keine Mitglieder- oder Teamdaten.
-  assert.match(data, /\.from\("advisor_orgs"\)\.select\("id, name"\)/);
+  // Nur Namen und eingeschaltete Bereiche (fuer die Leiste, 17.12.2026) werden gelesen, keine Mitglieder- oder Teamdaten.
+  assert.match(data, /\.from\("advisor_orgs"\)\.select\("id, name, features, program_success_enabled"\)/);
 });

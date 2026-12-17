@@ -20,7 +20,8 @@ import { CURRENT_INSTRUMENT_ID } from "@/features/instruments/instruments";
 import { type OrgRights, type OrgRole, orgRoleOf, parseOverrides, rightsOf } from "@/features/advisor/orgRights";
 
 /** Eine Organisation der Person: Rolle und Rechte steuern, was die Seitenleiste anbietet. */
-export type AdvisorOrgListEntry = { id: string; name: string; isOwner?: boolean; role?: OrgRole; rights?: OrgRights };
+/** `features`: eingeschaltete Bereiche (orgFeatures) - die Leiste zeigt ausgeschaltete Reiter nicht als Unterpunkt (17.12.2026). */
+export type AdvisorOrgListEntry = { id: string; name: string; isOwner?: boolean; role?: OrgRole; rights?: OrgRights; features?: string[] };
 
 export type DashboardRoleKey = "founder" | "advisor";
 
@@ -306,7 +307,7 @@ async function listActiveAdvisorOrgs(
     ];
     const orgIds = memberships.map((row) => row.org_id);
     if (orgIds.length === 0) return { names: [], solo: false, list: [] };
-    const { data: orgs } = await supabase.from("advisor_orgs").select("id, name").in("id", orgIds);
+    const { data: orgs } = await supabase.from("advisor_orgs").select("id, name, features, program_success_enabled").in("id", orgIds);
     const names = (orgs ?? [])
       .map((org) => String(org.name ?? "").trim())
       .filter((name) => name.length > 0);
@@ -314,7 +315,8 @@ async function listActiveAdvisorOrgs(
       .map((org): AdvisorOrgListEntry => {
         const mine = memberships.find((row) => row.org_id === org.id);
         const role = mine?.role ?? "advisor";
-        return { id: String(org.id), name: String(org.name ?? "").trim(), isOwner: role === "owner", role, rights: rightsOf(role, mine?.rights) };
+        const features = [...((org.features as string[] | null) ?? []), ...(org.program_success_enabled ? ["success"] : [])];
+        return { id: String(org.id), name: String(org.name ?? "").trim(), isOwner: role === "owner", role, rights: rightsOf(role, mine?.rights), features };
       })
       .filter((org) => org.name.length > 0)
       .sort((a, b) => a.name.localeCompare(b.name, "de"));

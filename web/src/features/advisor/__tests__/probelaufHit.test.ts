@@ -32,7 +32,9 @@ test("Organisation: wer schon zugestimmt hat, steht mit Namen da; wartende Teams
   assert.match(chips, /t\("consentDone", \{ names: agreed\.join\(", "\) \}\)/);
   const list = code("src/app/(product)/advisor/teams/page.tsx");
   assert.doesNotMatch(list, /\{closed \? \(\s*<span>\{program\.teamName/, "auch wartende Teams sind verlinkt");
-  assert.match(code("src/features/advisor/ProgramTeamHeader.tsx"), /!meta\.isActive \? \["overview", "notes"\]/);
+  // Seit 17.12.2026 steht die Regel in programTeamTabKeys (Kopf der Teamseite und Leiste nutzen sie gemeinsam).
+  assert.match(code("src/features/advisor/ProgramTeamHeader.tsx"), /programTeamTabKeys\(meta\.views, meta\.isActive\)/);
+  assert.match(code("src/features/advisor/programTeamNav.ts"), /if \(!isActive\) return \["overview", "notes"\];/);
   assert.equal(json("messages/de/advisor.json").programTeams.chips.consentDone, "Zugestimmt: {names}");
   // Die Datenbank liefert Namen nur von denen, die zugestimmt haben - das bleibt so.
   assert.match(readFileSync("../supabase/migrations/20270525120000_program_views.sql", "utf8"), /'name', case when c\.founder_user_id is not null then/);

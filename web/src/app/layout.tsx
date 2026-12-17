@@ -19,7 +19,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
 import { ACTIVE_ORG_COOKIE, parseActiveOrg } from "@/features/advisor/activeOrg";
 import { loadAllOrgPins, loadNavLayout } from "@/features/navigation/workspace/navPrefsData";
-import type { WorkspaceNavInput } from "@/features/navigation/workspace/workspaceNav";
+import type { OrgNavTeam, WorkspaceNavInput } from "@/features/navigation/workspace/workspaceNav";
+import { loadOrgNavTeams } from "@/features/navigation/workspace/orgTeamNavData";
 import { parseWorkContext, WORK_CONTEXT_COOKIE } from "@/features/navigation/workContext";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -220,6 +221,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             .catch(() => null))
       : null,
   );
+  // Begleiter-Leiste (17.12.2026): je Organisation die Teams mit ihren Reitern, parallel zu allem anderen.
+  const advisorOrgTeamsPromise: Promise<Record<string, OrgNavTeam[]>> = roleViewsPromise.then((views) =>
+    user && views.hasAdvisor && (views.advisorOrgList ?? []).length > 0 ? loadOrgNavTeams(supabase, views.advisorOrgList ?? []).catch(() => ({})) : {},
+  );
   // Die eigenen Teams fuer die Teamauswahl unter "Wir" und welche davon in einem Programm sind (Founder-Leiste, seit 17.12.2026).
   // Starten sofort mit der Rolle und laufen neben allem anderen.
   const founderTeamsPromise: Promise<{ id: string; name: string | null }[]> = roleViewsPromise.then((views) =>
@@ -308,7 +313,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         0,
       ];
   const { isPlatformAdmin, adminAttentionCount } = await adminState;
-  const [founderTeams, programTeamIds] = await Promise.all([founderTeamsPromise, programTeamIdsPromise]);
+  const [founderTeams, programTeamIds, advisorOrgTeams] = await Promise.all([founderTeamsPromise, programTeamIdsPromise, advisorOrgTeamsPromise]);
   // Der Kern ist die einzige Datenquelle fuer den Namen; vorher konkurrierten
   // hier profiles und network_profiles. Die beiden Auth-Metadaten-Stufen und
   // das E-Mail-Praefix bleiben als reine Anzeige-Rueckfaelle fuer Menschen,
@@ -337,6 +342,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             hasConnectAccount={hasConnectAccount}
             alignTeamId={alignTeamId}
             founderTeams={founderTeams}
+            advisorOrgTeams={advisorOrgTeams}
             programTeamIds={programTeamIds}
             advisorChatUnread={advisorChatUnread}
             displayName={displayName}

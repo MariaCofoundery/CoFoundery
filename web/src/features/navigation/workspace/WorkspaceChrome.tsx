@@ -12,6 +12,10 @@ import { railWidthClass, useRailMode } from "@/features/navigation/useRailMode";
 import { WorkspaceIcon } from "@/features/navigation/workspace/WorkspaceIcon";
 import { togglePinAction } from "@/features/navigation/workspace/navPrefsActions";
 import { PinContext, PinIcon } from "@/features/navigation/workspace/PinStar";
+import { isOpenIn, parseOpenState } from "@/features/navigation/founder/alignNavTree";
+
+/** Was die Begleiter-Leiste aufgeklappt hat (reine Darstellung, im Browser). */
+const WORKSPACE_NAV_OPEN_KEY = "m2f_workspace_nav_open";
 import { normalizePinHref } from "@/features/navigation/workspace/pinHref";
 import { togglePagePinAction } from "@/features/navigation/workspace/navPrefsActions";
 import {
@@ -24,6 +28,8 @@ import {
   flattenWorkspaceNav,
   limitNavByRights,
   type WorkspaceNavInput,
+  type WorkspaceNavChild,
+  type OrgNavTeam,
   type WorkspaceItemKey,
   withOrgPins,
   type PinPage,
@@ -67,6 +73,7 @@ export function WorkspaceChrome({
   chatUnread,
   messagesCount,
   navPrefs: basePrefs,
+  orgTeams = {},
   slots,
 }: {
   children: React.ReactNode;
@@ -79,6 +86,8 @@ export function WorkspaceChrome({
   messagesCount: number;
   /** Die eigene Seitenleiste: ausgeblendet und Reihenfolge (null: Voreinstellung). */
   navPrefs: WorkspaceNavInput | null;
+  /** Die Teams je Organisation fuer die Leiste (get_org_team_nav): unter "Teams" jedes Team mit seinen Reitern. */
+  orgTeams?: Record<string, OrgNavTeam[]>;
   slots: Slots;
 }) {
   const t = useTranslations("navigation");
@@ -110,7 +119,29 @@ export function WorkspaceChrome({
   // Schnellzugriff je Organisation (15.12.2026): nur der der gewaehlten Organisation, nie der einer anderen.
   const pinOrgId = hasOrg && active ? active.id : null;
   const navPrefs = useMemo(() => (pinOrgId ? withOrgPins(basePrefs, basePrefs?.orgPins?.[pinOrgId]) : withOrgPins(basePrefs, null)), [basePrefs, pinOrgId]);
-  const fullNav = useMemo(() => limitNavByRights(buildWorkspaceNav({ hasOrg, chatUnread }), active?.role, active?.rights), [hasOrg, chatUnread, active?.role, active?.rights]);
+  const activeTeams = active ? orgTeams[active.id] : undefined;
+  const fullNav = useMemo(
+    () => limitNavByRights(buildWorkspaceNav({ hasOrg, chatUnread, teams: activeTeams ?? [] }), active?.role, active?.rights, active?.features),
+    [hasOrg, chatUnread, activeTeams, active?.role, active?.rights, active?.features],
+  );
+  // Auf- und zugeklappt (17.12.2026, wie die Founder-Leiste): gemerkt im Browser, ohne eigene Wahl ist offen, was aktiv ist.
+  const [openState, setOpenState] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    try {
+      setOpenState(parseOpenState(window.localStorage.getItem(WORKSPACE_NAV_OPEN_KEY)));
+    } catch {
+      // Ohne Speicher: offen ist, was aktiv ist.
+    }
+  }, []);
+  const remember = (next: Record<string, boolean>) => {
+    setOpenState(next);
+    try {
+      window.localStorage.setItem(WORKSPACE_NAV_OPEN_KEY, JSON.stringify(next));
+    } catch {
+      // Nicht gemerkt - die Leiste funktioniert trotzdem.
+    }
+  };
+  const toggleOpen = (key: string, open: boolean) => remember({ ...openState, [key]: !open });
   // Die eigene Leiste (ausgeblendet/sortiert); Suche und aktive Seite kennen immer alle Stationen.
   const nav = useMemo(() => applyNavPrefs(fullNav, navPrefs), [fullNav, navPrefs]);
   const all = useMemo(() => flattenWorkspaceNav(nav), [nav]);
@@ -255,14 +286,97 @@ export function WorkspaceChrome({
     );
   };
 
-  const sideLink = (item: WorkspaceNavItem) => {
+  const chevron = (open: boolean) => (
+    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform motion-reduce:transition-none ${open ? "rotate-90" : ""}`}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+  const foldButton = (key: string, open: boolean, name: string, tone: "dark" | "light", small = false) => (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-label={tw("toggle", { name })}
+      onClick={() => toggleOpen(key, open)}
+      className={`grid shrink-0 place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF] ${
+        tone === "dark" ? `${small ? "h-8 w-7" : "h-[42px] w-8"} rounded-[10px] text-[#9A9DC4] hover:bg-white/[0.07] hover:text-white` : `${small ? "h-10 w-10" : "h-12 w-11"} rounded-xl text-slate-500 hover:bg-slate-100`
+      }`}
+    >
+      {chevron(open)}
+    </button>
+  );
+  const childLabel = (child: WorkspaceNavChild) => child.label ?? (child.labelKey ? tw(`children.${child.labelKey}`) : child.key);
+  const childActive = (child: WorkspaceNavChild): boolean => Boolean(child.match?.(pathname, tab, view)) || (child.children ?? []).some(childActive);
+  /** Die Unterpunkte als Baum: Zwischenueberschriften, Links, aufklappbare Teams und "Weitere Teams". Dieselbe Darstellung in Leiste und "Mehr". */
+  const childTree = (children: WorkspaceNavChild[], parentKey: string, tone: "dark" | "light", depth = 1): React.ReactNode => {
+    const dark = tone === "dark";
+    return (
+      <div className={`flex flex-col gap-px border-l ${dark ? "border-white/10" : "border-slate-200"} ${depth === 1 ? (dark ? "ml-[30px] pl-2.5" : "ml-6 pl-2.5") : "ml-3 pl-2"}`}>
+        {children.map((child) => {
+          const key = `${parentKey}/${child.key}`;
+          if (child.heading) {
+            return <p key={key} className={`mx-2.5 mb-0.5 mt-2 text-[10.5px] font-semibold uppercase tracking-[0.09em] ${dark ? "text-[#9A9DC4]" : "text-slate-500"}`}>{childLabel(child)}</p>;
+          }
+          const on = childActive(child);
+          const hasKids = Boolean(child.children?.length);
+          const open = hasKids && isOpenIn(openState, key, on);
+          const exact = Boolean(child.match?.(pathname, tab, view)) && !(child.children ?? []).some(childActive);
+          const text = depth >= 2 ? "text-[13px]" : "text-[13.5px]";
+          const look = dark
+            ? exact ? "bg-[#2E2F62] font-semibold text-white" : on ? "font-semibold text-white" : depth >= 2 ? "text-[#9A9DC4] hover:text-white" : "text-[#C8CAE8] hover:bg-white/[0.07] hover:text-white"
+            : exact ? "bg-violet-100 font-semibold text-violet-950" : on ? "font-semibold text-violet-900" : "text-slate-700 hover:bg-slate-50";
+          const row = child.href ? (
+            <Link href={child.href} aria-current={exact ? "page" : undefined} className={`flex ${dark ? "min-h-9" : "min-h-11"} min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 ${text} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF] ${look}`}>
+              <span className="min-w-0 flex-1 truncate">{childLabel(child)}</span>
+            </Link>
+          ) : (
+            <button type="button" aria-expanded={open} onClick={() => toggleOpen(key, open)} className={`flex ${dark ? "min-h-9" : "min-h-11"} min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 text-left ${text} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF] ${look}`}>
+              <span className="min-w-0 flex-1 truncate">{childLabel(child)}</span>
+              {child.count ? <span className={`text-[11px] font-semibold ${dark ? "text-[#9A9DC4]" : "text-slate-500"}`}>{child.count}</span> : null}
+            </button>
+          );
+          return (
+            <div key={key} className="flex flex-col gap-px">
+              <div className="flex items-center gap-0.5">
+                {row}
+                {hasKids ? foldButton(key, open, childLabel(child), tone, true) : null}
+              </div>
+              {open && child.children ? childTree(child.children, key, tone, depth + 1) : null}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+  // "Alles auf" / "Alles zu": jeder Eintrag mit Unterpunkten und "Weitere Teams" - einzelne Teams bleiben, wie sie sind (sonst wird die Leiste sehr lang).
+  const setAll = (open: boolean) => {
+    const next: Record<string, boolean> = { ...openState };
+    const walk = (children: WorkspaceNavChild[], parentKey: string) => {
+      for (const child of children) {
+        const key = `${parentKey}/${child.key}`;
+        if (!child.children?.length) continue;
+        if (!child.key.startsWith("team:") || !open) next[key] = open;
+        walk(child.children, key);
+      }
+    };
+    for (const item of [...nav.groups.flatMap((group) => group.items), ...nav.personal, ...(nav.setup ? [nav.setup] : [])]) {
+      if (!item.children?.length) continue;
+      next[item.key] = open;
+      walk(item.children, item.key);
+    }
+    remember(next);
+  };
+
+  const sideLink = (item: WorkspaceNavItem, withChildren = true) => {
     const active = isActive(item);
+    const foldable = Boolean(item.children?.length) && !compact && withChildren;
+    const open = foldable && isOpenIn(openState, item.key, active);
     const withPin = pinnable(item) && !compact;
     const pinned = pinnedKeys.includes(item.key);
     return (
       <div className="flex flex-col gap-0.5">
         {/* Das Pin-Zeichen liegt neben dem Link (ein Knopf gehoert nicht in einen Link): beim Darueberfahren oder Tabben sichtbar, angeheftet immer, am Touch-Geraet immer. */}
-        <div className="group/pin relative">
+        <div className="flex items-center gap-0.5">
+        <div className="group/pin relative min-w-0 flex-1">
         <Link
           href={item.href}
           aria-current={active ? "page" : undefined}
@@ -278,20 +392,9 @@ export function WorkspaceChrome({
         </Link>
         {withPin ? pinButton(item, `absolute right-1 top-[3px] transition-opacity focus-within:opacity-100 group-hover/pin:opacity-100 [@media(hover:none)]:opacity-100 ${pinned ? "opacity-100" : "opacity-0"}`) : null}
         </div>
-        {active && item.children && !compact ? (
-          <div className="ml-[30px] flex flex-col gap-0.5 border-l border-white/10 pl-3">
-            {item.children.map((child) => (
-              <Link
-                key={child.key}
-                href={child.href}
-                aria-current={child.match(pathname) ? "page" : undefined}
-                className={`flex min-h-10 items-center rounded-lg px-2.5 text-[13.5px] ${child.match(pathname) ? "font-semibold text-white" : "text-[#C8CAE8] hover:text-white"}`}
-              >
-                {tw(`children.${child.key}`)}
-              </Link>
-            ))}
-          </div>
-        ) : null}
+        {foldable ? foldButton(item.key, open, label(item.key), "dark") : null}
+        </div>
+        {item.children && !compact && withChildren && isOpenIn(openState, item.key, active) ? childTree(item.children, item.key, "dark") : null}
       </div>
     );
   };
@@ -308,6 +411,15 @@ export function WorkspaceChrome({
 
   const searchEntries = [
     ...allStations.map((item) => ({ key: `s-${item.key}`, group: "stations" as const, label: label(item.key), href: item.href })),
+    // Unterpunkte und Teams mit ihren Reitern (17.12.2026): "Nachtschicht" oder "Förderauflagen" direkt finden.
+    ...allStations.flatMap((item) => {
+      const flat = (children: WorkspaceNavChild[], parent: string, prefix: string): { key: string; group: "stations"; label: string; href: string; hint: string }[] =>
+        children.flatMap((child) => [
+          ...(child.href && !child.heading ? [{ key: `s-${prefix}/${child.key}`, group: "stations" as const, label: childLabel(child), href: child.href, hint: parent }] : []),
+          ...(child.children ? flat(child.children, child.href ? `${parent} › ${childLabel(child)}` : parent, `${prefix}/${child.key}`) : []),
+        ]);
+      return item.children ? flat(item.children, label(item.key), item.key) : [];
+    }),
     ...(hasOrg ? creates.map((entry) => ({ key: `c-${entry.key}`, group: "actions" as const, label: tw(`create.${entry.key}.label`), href: entry.href, hint: tw(`create.${entry.key}.hint`) })) : []),
   ];
 
@@ -322,13 +434,26 @@ export function WorkspaceChrome({
           {compact ? <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-[#6D49E0] text-lg font-bold text-white">M</span> : <BrandLogo tone="onDark" className="h-8" priority sizes="144px" />}
         </Link>
         {orgs.length > 0 && !compact ? <div className="px-3 pb-2">{programSwitcher("dark")}</div> : null}
+        <div className={compact ? "flex justify-center px-3 pb-2" : "px-3 pb-2"}>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label={compact ? tw("search.open") : undefined}
+            data-rail-search
+            className={`flex min-h-10 w-full items-center gap-2.5 rounded-[10px] border border-white/[0.08] bg-white/[0.07] text-left text-[13.5px] text-[#9A9DC4] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF] ${compact ? "justify-center px-0" : "px-3"}`}
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            {compact ? null : <span className="min-w-0 flex-1 truncate">{tw("search.placeholder")}</span>}
+            {compact ? null : <kbd className="rounded-md border border-white/20 px-1.5 text-[11px] font-semibold">⌘K</kbd>}
+          </button>
+        </div>
         <nav aria-label={tw("navLabel")} className="flex flex-1 flex-col gap-0.5 px-3 pb-5 pt-1">
           {sideLink(nav.home)}
           {nav.pins.length + nav.pinPages.length > 0 ? (
             <div className="flex flex-col gap-0.5" data-nav-pins>
               {compact ? <span aria-hidden="true" className="mx-3 my-2 h-px bg-white/10" /> : <p className="mx-3 mb-1.5 mt-[18px] text-[11px] font-semibold uppercase tracking-[0.09em] text-[#9A9DC4]">{tw("groups.pins")}</p>}
               {nav.pins.map((item) => (
-                <div key={`pin-${item.key}`}>{sideLink(item)}</div>
+                <div key={`pin-${item.key}`}>{sideLink(item, false)}</div>
               ))}
               {nav.pinPages.map((page) => (
                 <div key={`page-${page.href}`}>{pagePinLink(page, "dark")}</div>
@@ -343,6 +468,12 @@ export function WorkspaceChrome({
               ))}
             </div>
           ))}
+          {compact ? null : (
+            <div className="mt-3 flex gap-1.5 px-1" data-nav-fold-all>
+              <button type="button" onClick={() => setAll(true)} className="min-h-8 flex-1 rounded-lg border border-white/[0.08] bg-white/[0.05] px-2 text-[12px] font-semibold text-[#9A9DC4] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF]">{tw("openAll")}</button>
+              <button type="button" onClick={() => setAll(false)} className="min-h-8 flex-1 rounded-lg border border-white/[0.08] bg-white/[0.05] px-2 text-[12px] font-semibold text-[#9A9DC4] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF]">{tw("closeAll")}</button>
+            </div>
+          )}
           <span className="min-h-5 flex-1" />
           {nav.setup ? sideLink(nav.setup) : null}
           {/* "Nur fuer dich": gehoert zum Konto, nicht zum Programm - farblich abgesetzt, damit man es nicht fuer die Arbeit der Organisation haelt. */}
@@ -520,8 +651,10 @@ export function WorkspaceChrome({
                   const on = pinnedKeys.includes(item.key);
                   const full = !on && pinsFull;
                   const text = full ? tw("pin.full") : on ? tw("pin.unpin") : tw("pin.pin");
+                  const mobileOpen = Boolean(item.children?.length) && isOpenIn(openState, `m:${item.key}`, active);
                   return (
-                    <div key={item.key} className="flex items-center">
+                    <div key={item.key} className="flex flex-col gap-0.5">
+                    <div className="flex items-center">
                       <Link
                         href={item.href}
                         aria-current={active ? "page" : undefined}
@@ -531,6 +664,7 @@ export function WorkspaceChrome({
                         <span className="flex-1">{label(item.key)}</span>
                         {item.badge ? <Count value={item.badge} label={badgeLabel(item)} /> : null}
                       </Link>
+                      {item.children?.length ? foldButton(`m:${item.key}`, mobileOpen, label(item.key), "light") : null}
                       {pinnable(item) ? (
                         <form action={togglePinAction}>
                           <input type="hidden" name="key" value={item.key} />
@@ -541,6 +675,9 @@ export function WorkspaceChrome({
                           </button>
                         </form>
                       ) : null}
+                    </div>
+                    {/* Am Handy derselbe Baum wie in der Leiste (17.12.2026). */}
+                    {mobileOpen && item.children ? childTree(item.children, `m:${item.key}`, "light") : null}
                     </div>
                   );
                 })}

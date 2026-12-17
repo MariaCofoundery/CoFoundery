@@ -16,3 +16,24 @@ export function programTeamHref(programId: string, tab: ProgramTeamTab): string 
     case "notes": return `/advisor/programm/${id}?tab=notizen`;
   }
 }
+
+/**
+ * Welche Reiter ein Team im Programm hat (05.12.2026, seit 17.12.2026 auch fuer die Leiste): solange das Team noch nicht ganz
+ * zugestimmt hat, nur Uebersicht und Notizen; sonst je nach freigegebenen Ansichten. Kopf der Teamseite und Leiste sagen dasselbe.
+ */
+export function programTeamTabKeys(views: readonly string[], isActive: boolean): ProgramTeamTab[] {
+  const has = (view: string) => views.includes(view);
+  const tools = ["financing", "checkin", "testproject"].some(has);
+  if (!isActive) return ["overview", "notes"];
+  return [
+    "overview",
+    ...(has("team_compare") || has("venture_compare") ? (["durchgang"] as const) : []),
+    ...(has("team_compare") ? (["team_compare"] as const) : []),
+    ...(has("venture_compare") ? (["venture_compare"] as const) : []),
+    "people",
+    ...(has("setup") ? (["setup"] as const) : []),
+    ...(tools ? (["tools"] as const) : []),
+    "work",
+    "notes",
+  ];
+}
