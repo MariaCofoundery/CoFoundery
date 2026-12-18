@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { logInviteFlowDebug } from "@/features/onboarding/inviteFlowDebug";
 import { createClient } from "@/lib/supabase/client";
+import { button, notice } from "@/features/ui/design";
 
 type JoinUiState =
   | { type: "loading"; title: string; description: string }
@@ -314,35 +315,35 @@ export default function JoinClient() {
 
   if (uiState.type === "choice") {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-5 px-5 py-10 md:px-8">
-        <section aria-labelledby="join-choice-title" className="rounded-[28px] bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] p-6 text-white md:p-9">
-          <p className="text-[13px] font-semibold uppercase tracking-[.1em] opacity-90">{t("choice.eyebrow")}</p>
-          <h1 id="join-choice-title" className="mt-2 text-3xl font-semibold leading-tight md:text-4xl">{t("choice.title")}</h1>
-          <p className="mt-3 max-w-xl text-base leading-7 md:text-lg">{t("choice.body")}</p>
-        </section>
-        <section className="rounded-3xl border border-[#e4e2f0] bg-white p-5 md:p-7">
-          {/* Ein klarer Satz, die Liste dessen, was das Team sieht, ein Ja. Keine Vorauswahl, kein verstecktes Teilen:
-              nichts geschieht vor dem Klick. */}
-          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">{t("choice.listTitle")}</h2>
-          <ul className="mt-3 divide-y divide-[#eceaf6] rounded-2xl border border-[#e4e2f0]">
-            {(["workstyle", "capability", "strengths", "values"] as const).map((key) => (
-              <li key={key} className="px-4 py-3 text-base text-slate-800">{t(`choice.items.${key}`)}</li>
-            ))}
-          </ul>
-          <div className="mt-5 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              className="inline-flex min-h-12 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-6 text-base font-semibold text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
-              disabled={uiState.busy}
-              onClick={() => void acceptWithChoice(uiState.token, uiState.invitationId, true)}
-            >
-              {t("choice.yes")}
-            </button>
-            <a href="/dashboard" className="text-sm font-medium text-slate-600 underline underline-offset-2">{t("choice.notNow")}</a>
+      <section aria-labelledby="join-choice-title">
+        <h1 id="join-choice-title" className="text-title font-bold text-balance text-ink">{t("choice.title")}</h1>
+        <p className="mt-3 text-body text-muted">{t("choice.body")}</p>
+        {/* Ein klarer Satz, die Liste dessen, was das Team sieht, ein Ja. Keine Vorauswahl, kein verstecktes Teilen:
+            nichts geschieht vor dem Klick. */}
+        <h2 className="mt-7 text-small font-semibold text-ink">{t("choice.listTitle")}</h2>
+        <ul className="mt-2 divide-y divide-line border-y border-line">
+          {(["workstyle", "capability", "strengths", "values"] as const).map((key) => (
+            <li key={key} className="flex gap-3 py-3 text-body text-ink-soft">
+              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-glow" />
+              {t(`choice.items.${key}`)}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-7 grid gap-3">
+          <button
+            type="button"
+            className={button("primary", "md", "w-full disabled:cursor-wait")}
+            disabled={uiState.busy}
+            onClick={() => void acceptWithChoice(uiState.token, uiState.invitationId, true)}
+          >
+            {t("choice.yes")}
+          </button>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <a href="/dashboard" className={button("quiet", "sm")}>{t("choice.notNow")}</a>
             {uiState.token || uiState.invitationId ? (
               <button
                 type="button"
-                className="text-sm font-medium text-slate-600 underline underline-offset-2 disabled:opacity-60"
+                className={button("quiet", "sm", "text-muted")}
                 disabled={uiState.busy}
                 onClick={() => void declineInvitation(uiState.token, uiState.invitationId)}
               >
@@ -350,32 +351,25 @@ export default function JoinClient() {
               </button>
             ) : null}
           </div>
-          <p className="mt-4 text-xs leading-5 text-slate-500">{t("choice.note")}</p>
-        </section>
-      </main>
+        </div>
+        <p className="mt-5 text-small text-muted">{t("choice.note")}</p>
+      </section>
     );
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-3xl px-5 py-10 md:px-8">
-      <div className="rounded-3xl border border-[#e4e2f0] bg-white p-6 md:p-8">
-        <h1 className="text-2xl font-semibold text-slate-900">{uiState.title}</h1>
-        <p className="mt-2 text-base leading-7 text-slate-600">{uiState.description}</p>
+    <section>
+      <h1 className="text-title font-bold text-balance text-ink">{uiState.title}</h1>
+      <p className="mt-3 text-body text-muted">{uiState.description}</p>
 
-        {uiState.type === "error" ? (
-          <>
-            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              {t("expiredHint")}
-            </p>
-            <a
-              href="/dashboard"
-              className="mt-4 inline-flex min-h-12 items-center rounded-xl border border-[#d6d3ea] bg-white px-6 text-base font-semibold text-slate-900"
-            >
-              {t("toDashboard")}
-            </a>
-          </>
-        ) : null}
-      </div>
-    </main>
+      {uiState.type === "error" ? (
+        <>
+          <p className={`mt-5 ${notice("wait")}`}>{t("expiredHint")}</p>
+          <a href="/dashboard" className={button("secondary", "md", "mt-6")}>
+            {t("toDashboard")}
+          </a>
+        </>
+      ) : null}
+    </section>
   );
 }

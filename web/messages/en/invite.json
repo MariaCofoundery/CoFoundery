@@ -24,7 +24,6 @@
     "toDashboard": "Go to Start",
     "fallback": "Loading invitation…",
     "choice": {
-      "eyebrow": "Invitation",
       "title": "Glad you’re here.",
       "body": "You want to find out how you work together. For that, the members of this team see what you have entered, and you see theirs. You see your own report right away.",
       "listTitle": "What the members of this team see",
@@ -233,7 +232,6 @@
   },
   "link": {
     "someone": "Someone",
-    "eyebrow": "Invitation to a founding team",
     "title": "{name} invites you to the team",
     "titleTeam": "{name} invites you to the team “{team}”",
     "text": "On Made2Found you look together at how you work, what you are planning and what you want to agree on.",

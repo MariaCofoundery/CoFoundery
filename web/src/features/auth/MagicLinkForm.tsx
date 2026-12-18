@@ -7,6 +7,7 @@ import { authLanguageMetadata } from "@/features/auth/authLanguage";
 import { authRateLimit } from "@/features/auth/authRateLimit";
 import { EmailCodeForm } from "@/features/auth/EmailCodeForm";
 import { getPublicAppOrigin, isLocalDevelopmentOrigin } from "@/lib/publicAppOrigin";
+import { button, FIELD, FIELD_HINT, FIELD_LABEL, notice } from "@/features/ui/design";
 
 type MagicLinkFormProps = {
   nextPath?: string;
@@ -98,7 +99,7 @@ export function MagicLinkForm({ nextPath = "/dashboard", shouldCreateUser = fals
   return (
     <>
     <form onSubmit={onSubmit} className="grid gap-3">
-      <label htmlFor="email" className="text-sm font-medium text-[color:var(--ink)]">
+      <label htmlFor="email" className={FIELD_LABEL}>
         {t("emailLabel")}
       </label>
       <input
@@ -108,22 +109,22 @@ export function MagicLinkForm({ nextPath = "/dashboard", shouldCreateUser = fals
         value={email}
         onChange={(event) => setEmail(event.target.value)}
         placeholder={t("emailPlaceholder")}
-        className="rounded-lg border border-[color:var(--line)] bg-white px-4 py-3 text-sm outline-none focus:border-[color:var(--ink-soft)]"
+        className={FIELD}
       />
       <button
         type="submit"
         disabled={status === "loading"}
-        className="rounded-lg bg-[color:var(--ink)] px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+        className={button("primary", "md", "w-full")}
       >
         {status === "loading" ? t("submitting") : t("submit")}
       </button>
-      <p className="text-xs text-[color:var(--muted)]">
+      <p className={FIELD_HINT}>
         {t("hint")}
       </p>
       {message ? (
         <p
           role={status === "error" ? "alert" : "status"}
-          className={`text-sm ${status === "error" ? "text-red-700" : "text-[color:var(--muted)]"}`}
+          className={status === "error" ? notice("alert") : "text-small text-muted"}
         >
           {message}
         </p>
@@ -133,7 +134,7 @@ export function MagicLinkForm({ nextPath = "/dashboard", shouldCreateUser = fals
           fuer den Fall, dass nichts ankommt. Sonst wartet man auf eine Mail
           und weiss nicht, woran es liegen koennte. */}
       {status === "sent" ? (
-        <p className="text-xs text-[color:var(--muted)]">{t("noMailHint")}</p>
+        <p className={FIELD_HINT}>{t("noMailHint")}</p>
       ) : null}
     </form>
 

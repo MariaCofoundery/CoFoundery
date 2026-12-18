@@ -17,6 +17,8 @@ const INVITEE_PLANS: readonly OnboardingPlan[] = ["founder", "both"];
 import { getPrimaryProfileRoleLabel, isCoreProfileComplete } from "@/features/profile/profileCompletion";
 import { getProfileBasicsRow } from "@/features/profile/profileData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { button, CARD, chip } from "@/features/ui/design";
+import { EntryFrame } from "@/features/ui/EntryFrame";
 
 type WelcomeSearchParams = {
   invitationId?: string;
@@ -77,21 +79,13 @@ function invitationContextMeta(teamContext: string | null | undefined, t: Invite
 
 function renderErrorState(title: string, t: InviteT) {
   return (
-    <main className="mx-auto min-h-screen w-full max-w-3xl px-5 py-12 md:px-8">
-      <div className="mb-5 flex justify-end">
-        <PublicLanguageSwitcher />
-      </div>
-      <section className="rounded-3xl border border-[#e4e2f0] bg-white p-6 md:p-8">
-        <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-        <p className="mt-3 text-base leading-7 text-slate-700">{t("errors.loadFailed")}</p>
-        <Link
-          href="/dashboard"
-          className="mt-4 inline-flex min-h-12 items-center rounded-xl border border-[#d6d3ea] bg-white px-6 text-base font-semibold text-slate-900"
-        >
-          {t("toDashboard")}
-        </Link>
-      </section>
-    </main>
+    <EntryFrame corner={<PublicLanguageSwitcher />}>
+      <h1 className="text-title font-bold text-balance text-ink">{title}</h1>
+      <p className="mt-3 text-body text-muted">{t("errors.loadFailed")}</p>
+      <Link href="/dashboard" className={button("secondary", "md", "mt-7")}>
+        {t("toDashboard")}
+      </Link>
+    </EntryFrame>
   );
 }
 
@@ -206,22 +200,20 @@ export default async function JoinWelcomePage({
   const dashboardHref = buildInvitationDashboardHref(invitationId);
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-5 px-5 py-10 md:px-8">
-      <div className="flex justify-end">
-        <PublicLanguageSwitcher />
-      </div>
-      <header className="rounded-[28px] bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] p-6 text-white md:p-9">
-        <p className="text-[13px] font-semibold uppercase tracking-[.1em] opacity-90">{contextMeta.badge}</p>
-        <h1 className="mt-2 text-3xl font-semibold leading-tight md:text-4xl">{t("title")}</h1>
-        <p className="mt-3 max-w-xl text-base leading-7 md:text-lg">{t("invitedBy", { name: inviterName })}</p>
-        <p className="mt-2 max-w-xl text-base leading-7 opacity-95">{contextMeta.text}</p>
+    <EntryFrame corner={<PublicLanguageSwitcher />}>
+      <header>
+        <h1 className="text-title font-bold text-balance text-ink">{t("title")}</h1>
+        <p className="mt-3 text-lead text-ink-soft">{t("invitedBy", { name: inviterName })}</p>
+        <p className="mt-3 text-body text-muted">
+          <span className={`${chip("glow")} mr-2 align-middle`}>{contextMeta.badge}</span>
+          {contextMeta.text}
+        </p>
       </header>
-      <section className="rounded-3xl border border-[#e4e2f0] bg-white p-5 md:p-8">
-
-        <div className="mt-6">
+      <section className="mt-7 border-t border-line pt-7">
+        <div>
           {showDebug ? (
             <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">
-              <p className="font-semibold uppercase tracking-[0.08em]">Invite Flow Debug</p>
+              <p className="font-semibold">Invite Flow Debug</p>
               <dl className="mt-2 grid gap-1">
                 <div className="flex gap-2">
                   <dt className="font-medium">Invitation</dt>
@@ -259,24 +251,24 @@ export default async function JoinWelcomePage({
             </div>
           ) : null}
           {hasProfileBasics ? (
-            <section className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/80 via-white to-violet-50/70 p-6">
-              <h2 className="text-sm font-semibold tracking-[0.08em] text-slate-900">{t("profileBasicsTitle")}</h2>
-              <dl className="mt-3 space-y-2 text-sm text-slate-700">
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-slate-500">{t("profile.name")}</dt>
-                  <dd className="font-medium text-slate-900">{profile?.display_name}</dd>
+            <section className={CARD}>
+              <h2 className="text-small font-semibold text-ink">{t("profileBasicsTitle")}</h2>
+              <dl className="mt-3 divide-y divide-line text-small text-ink-soft">
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-muted">{t("profile.name")}</dt>
+                  <dd className="min-w-0 break-words text-right font-medium text-ink">{profile?.display_name}</dd>
                 </div>
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-slate-500">{t("profile.role")}</dt>
-                  <dd className="font-medium text-slate-900">{getPrimaryProfileRoleLabel(profile)}</dd>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-muted">{t("profile.role")}</dt>
+                  <dd className="min-w-0 break-words text-right font-medium text-ink">{getPrimaryProfileRoleLabel(profile)}</dd>
                 </div>
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-slate-500">{t("profile.focus")}</dt>
-                  <dd className="font-medium text-slate-900">{profile?.focus_skill}</dd>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-muted">{t("profile.focus")}</dt>
+                  <dd className="min-w-0 break-words text-right font-medium text-ink">{profile?.focus_skill}</dd>
                 </div>
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-slate-500">{t("profile.intention")}</dt>
-                  <dd className="font-medium text-slate-900">{profile?.intention}</dd>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-muted">{t("profile.intention")}</dt>
+                  <dd className="min-w-0 break-words text-right font-medium text-ink">{profile?.intention}</dd>
                 </div>
               </dl>
             </section>
@@ -300,23 +292,17 @@ export default async function JoinWelcomePage({
           )}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2">
+        <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
           {hasProfileBasics ? (
-            <Link
-              href={primaryHref}
-              className="inline-flex min-h-12 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-6 text-base font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
-            >
+            <Link href={primaryHref} className={button("primary")}>
               {primaryLabel}
             </Link>
           ) : null}
-          <Link
-            href={dashboardHref}
-            className="inline-flex min-h-12 items-center rounded-xl border border-[#d6d3ea] bg-white px-6 text-base font-semibold text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
-          >
+          <Link href={dashboardHref} className={button(hasProfileBasics ? "secondary" : "quiet")}>
             {t("later")}
           </Link>
         </div>
       </section>
-    </main>
+    </EntryFrame>
   );
 }

@@ -86,7 +86,11 @@ test("Startseite: der naechste Schritt als Marken-Flaeche, der Weg darin, die le
     assert.doesNotMatch(source, /%|percent|von\s+\d|\bscore\b/i);
   }
   const css = read("src/app/globals.css");
-  assert.match(css, /\.brand-panel \{[^}]*linear-gradient\(120deg, #6d49e0, #0a80b8\)[^}]*color: #ffffff/);
+  // Seit 18.12.2026 (Stilregeln v2): die Markenflaeche ist Nachtblau mit Lichtschein, kein Lila-Blau-Verlauf mehr.
+  const panel = css.slice(css.indexOf(".brand-panel {"), css.indexOf("}", css.indexOf(".brand-panel {")));
+  assert.match(panel, /background-color: var\(--color-night\)/);
+  assert.match(panel, /color: #ffffff/);
+  assert.doesNotMatch(panel, /linear-gradient\(120deg/);
 });
 
 

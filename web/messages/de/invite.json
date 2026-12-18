@@ -24,7 +24,6 @@
     "toDashboard": "Zum Start",
     "fallback": "Lade Einladung…",
     "choice": {
-      "eyebrow": "Einladung",
       "title": "Schön, dass du dabei bist.",
       "body": "Ihr wollt herausfinden, wie ihr zusammenarbeitet. Dafür sehen die Mitglieder dieses Teams, was du angegeben hast, und du siehst ihre Angaben. Deinen eigenen Bericht siehst du sofort.",
       "listTitle": "Das sehen die Mitglieder dieses Teams",
@@ -233,7 +232,6 @@
   },
   "link": {
     "someone": "Jemand",
-    "eyebrow": "Einladung ins Gründungsteam",
     "title": "{name} lädt dich ins Team ein",
     "titleTeam": "{name} lädt dich ins Team „{team}“ ein",
     "text": "Bei Made2Found schaut ihr gemeinsam, wie ihr arbeitet, was ihr vorhabt und was ihr miteinander vereinbaren wollt.",

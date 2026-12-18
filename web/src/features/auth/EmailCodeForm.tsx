@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { verifyEmailCodeAction } from "@/features/auth/emailCodeActions";
+import { button, FIELD, FIELD_HINT, FIELD_LABEL, notice } from "@/features/ui/design";
 
 /**
  * Das Feld fuer den Code aus der Mail.
@@ -52,17 +53,17 @@ export function EmailCodeForm({
   };
 
   return (
-    <form onSubmit={submit} className="mt-5 grid gap-3 border-t border-slate-200 pt-5">
-      <p className="text-sm font-medium text-[color:var(--ink)]">{t("title")}</p>
-      <p className="text-xs leading-5 text-[color:var(--muted)]">
+    <form onSubmit={submit} className="mt-5 grid gap-3 border-t border-line pt-5">
+      <p className={FIELD_LABEL}>{t("title")}</p>
+      <p className={FIELD_HINT}>
         {isStandalone ? t("hintInApp") : t("hint")}
       </p>
 
       {defaultEmail ? (
-        <p className="text-xs text-[color:var(--muted)]">{t("forEmail", { email: defaultEmail })}</p>
+        <p className={FIELD_HINT}>{t("forEmail", { email: defaultEmail })}</p>
       ) : (
         <>
-          <label htmlFor="code-email" className="text-sm font-medium text-[color:var(--ink)]">
+          <label htmlFor="code-email" className={FIELD_LABEL}>
             {t("emailLabel")}
           </label>
           <input
@@ -71,12 +72,12 @@ export function EmailCodeForm({
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="rounded-lg border border-[color:var(--line)] bg-white px-4 py-3 text-sm outline-none focus:border-[color:var(--ink-soft)]"
+            className={FIELD}
           />
         </>
       )}
 
-      <label htmlFor="code-token" className="text-sm font-medium text-[color:var(--ink)]">
+      <label htmlFor="code-token" className={FIELD_LABEL}>
         {t("codeLabel")}
       </label>
       <input
@@ -95,18 +96,18 @@ export function EmailCodeForm({
         pattern="[0-9 ]*"
         maxLength={10}
         placeholder="123456"
-        className="rounded-lg border border-[color:var(--line)] bg-white px-4 py-3 text-lg tracking-[0.3em] outline-none focus:border-[color:var(--ink-soft)]"
+        className={FIELD.replace("text-body", "text-heading tracking-[0.3em]")}
       />
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg border border-[color:var(--ink)] px-4 py-3 text-sm font-semibold text-[color:var(--ink)] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+        className={button("secondary", "md", "w-full")}
       >
         {pending ? t("submitting") : t("submit")}
       </button>
 
       {error ? (
-        <p role="alert" className="text-sm leading-6 text-red-700">
+        <p role="alert" className={notice("alert")}>
           {t(`errors.${error}`)}
         </p>
       ) : null}

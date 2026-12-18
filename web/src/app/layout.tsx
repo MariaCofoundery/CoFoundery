@@ -29,37 +29,16 @@ import { DEFAULT_PUBLIC_APP_ORIGIN, getPublicAppOrigin } from "@/lib/publicAppOr
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { PRODUCT_FULL_NAME, PRODUCT_NAME } from "@/features/brand";
 
-const spectral = localFont({
+// Eine Schrift fuer das ganze Tool (Designbefund 18.12.2026, Variante A): Schibsted Grotesk
+// (SIL Open Font License 1.1, aus @fontsource-variable/schibsted-grotesk 5.3.1). Variabel 400-900,
+// lokal ausgeliefert wie vorher - kein Aufruf an einen Schriftendienst. Spectral, Unbounded und Inter
+// laedt nur noch die oeffentliche Startseite (src/app/(marketing)/layout.tsx), bis sie ihr eigenes Paket bekommt.
+const schibsted = localFont({
   src: [
-    { path: "./fonts/spectral-v15-latin-regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/spectral-v15-latin-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/spectral-v15-latin-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/schibsted-grotesk-latin-wght-normal.woff2", weight: "400 900", style: "normal" },
+    { path: "./fonts/schibsted-grotesk-latin-wght-italic.woff2", weight: "400 900", style: "italic" },
   ],
-  variable: "--font-spectral",
-  display: "swap",
-});
-
-const unbounded = localFont({
-  src: [
-    { path: "./fonts/unbounded-v12-latin-regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/unbounded-v12-latin-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/unbounded-v12-latin-700.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-unbounded",
-  display: "swap",
-});
-
-// Inter (SIL Open Font License 1.1, aus @fontsource/inter 5.3.0) fuer die Arbeitsbereiche - Teamraum und
-// Programm (Entwurf vom 05.11.2026): Listen, Formulare und Chat lesen sich ohne Serifen leichter. Lokal wie
-// die anderen beiden Schriften, damit kein Aufruf an einen Schriftendienst geht.
-const inter = localFont({
-  src: [
-    { path: "./fonts/inter-latin-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/inter-latin-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/inter-latin-600.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/inter-latin-700.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-inter",
+  variable: "--font-schibsted",
   display: "swap",
 });
 
@@ -100,7 +79,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   if ((await headers()).get("x-blog-request") === "1") {
     const blogLocale = await getRequestLocale();
     return (
-      <html lang={blogLocale} className={`${spectral.variable} ${unbounded.variable} ${inter.variable}`}>
+      <html lang={blogLocale} className={schibsted.variable}>
         <body>
           <I18nProvider locale={blogLocale} messages={{}}>{children}</I18nProvider>
         </body>
@@ -326,7 +305,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     null;
 
   return (
-    <html lang={locale} className={`${spectral.variable} ${unbounded.variable} ${inter.variable}`}>
+    <html lang={locale} className={schibsted.variable}>
       <body>
         <I18nProvider locale={locale} messages={messages}>
           <ProductShell

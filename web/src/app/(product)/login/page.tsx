@@ -6,6 +6,8 @@ import { canCreateAccountFromPath, programEntryFromPath } from "@/features/auth/
 import { resolvePostAuthRedirectPath } from "@/features/auth/postAuthRedirect";
 import { MagicLinkForm } from "@/features/auth/MagicLinkForm";
 import { PublicLanguageSwitcher } from "@/features/i18n/PublicLanguageSwitcher";
+import { button, notice } from "@/features/ui/design";
+import { EntryFrame } from "@/features/ui/EntryFrame";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 type AuthT = Awaited<ReturnType<typeof getTranslations>>;
@@ -66,45 +68,22 @@ export default async function LoginPage({
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-xl px-5 py-14 md:px-8">
-      <div className="mb-5 flex justify-end">
-        <PublicLanguageSwitcher />
+    <EntryFrame corner={<PublicLanguageSwitcher />}>
+      <h1 className="text-title font-bold text-ink">{t("login.title")}</h1>
+      <p className="mt-2 text-body text-muted">
+        {t("login.subtitle")}{" "}
+        {orgInviteOpen ? t("login.orgInviteHint") : shouldCreateUser ? t("login.invitationSignupHint") : t("login.newUserHint")}
+      </p>
+      {errorMessage ? <p role="alert" className={`mt-4 ${notice("alert")}`}>{errorMessage}</p> : null}
+      {noticeMessage ? <p role="status" className={`mt-4 ${notice("ok")}`}>{noticeMessage}</p> : null}
+      <div className="mt-7">
+        <MagicLinkForm nextPath={nextPath} shouldCreateUser={shouldCreateUser} />
       </div>
-      <section className="rounded-2xl border border-[color:var(--line)] bg-white p-6 shadow-[0_20px_40px_rgba(16,26,42,0.1)] md:p-8">
-        <p className="text-xs tracking-[0.14em] text-[color:var(--ink-soft)]">
-          {t("login.eyebrow")}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-[color:var(--ink)]">
-          {t("login.title")}
-        </h1>
-        <p className="mt-3 text-sm leading-6 text-[color:var(--muted)]">
-          {t("login.subtitle")}
-        </p>
-        <p className="mt-2 text-sm leading-6 text-[color:var(--muted)]">
-          {orgInviteOpen ? t("login.orgInviteHint") : shouldCreateUser ? t("login.invitationSignupHint") : t("login.newUserHint")}
-        </p>
-        {errorMessage ? (
-          <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {errorMessage}
-          </p>
-        ) : null}
-        {noticeMessage ? (
-          <p role="status" className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-            {noticeMessage}
-          </p>
-        ) : null}
-        <div className="mt-6">
-          <MagicLinkForm nextPath={nextPath} shouldCreateUser={shouldCreateUser} />
-        </div>
-        <div className="mt-5 border-t border-slate-200 pt-5">
-          <Link
-            href={`/start?next=${encodeURIComponent(nextPath)}`}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
-          >
-            {t("login.startWithCode")}
-          </Link>
-        </div>
-      </section>
-    </main>
+      <div className="mt-7 border-t border-line pt-6">
+        <Link href={`/start?next=${encodeURIComponent(nextPath)}`} className={button("secondary", "md", "w-full")}>
+          {t("login.startWithCode")}
+        </Link>
+      </div>
+    </EntryFrame>
   );
 }

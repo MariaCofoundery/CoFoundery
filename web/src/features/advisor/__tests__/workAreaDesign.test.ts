@@ -5,13 +5,18 @@ import test from "node:test";
 // Entwurf vom 05.11.2026 (https://claude.ai/artifact/VrSBuS2SRpHa76oSTEoN88), von Maria freigegeben: "genau so umsetzen".
 const read = (path: string) => readFileSync(path, "utf8");
 
-test("Arbeitsbereiche in Inter, Ueberschriften bleiben in Spectral - lokal eingebunden, kein Schriftendienst", () => {
+test("Eine Schrift im ganzen Tool: Schibsted Grotesk (Designbefund 18.12.2026) - lokal eingebunden, kein Schriftendienst", () => {
   const layout = read("src/app/layout.tsx");
-  assert.match(layout, /variable: "--font-inter"/);
-  assert.match(layout, /\.\/fonts\/inter-latin-400\.woff2/);
+  assert.match(layout, /variable: "--font-schibsted"/);
+  assert.match(layout, /\.\/fonts\/schibsted-grotesk-latin-wght-normal\.woff2/);
   assert.doesNotMatch(layout, /next\/font\/google|fonts\.googleapis/);
+  // Spectral, Unbounded und Inter laedt nur noch die oeffentliche Startseite.
+  assert.doesNotMatch(layout, /fonts\/(spectral|unbounded|inter-latin)/);
+  assert.doesNotMatch(read("src/app/(marketing)/layout.tsx"), /next\/font\/google|fonts\.googleapis/);
   const css = read("src/app/globals.css");
-  assert.match(css, /\.work-ui \{\s*font-family: var\(--font-inter\)/);
+  assert.match(css, /--font-sans: var\(--font-schibsted/);
+  assert.match(css, /--font-body: var\(--font-schibsted/);
+  assert.match(css, /\.work-ui \{\s*font-family: var\(--font-sans\)/);
   assert.match(read("src/features/advisor/TeamraumScreen.tsx"), /<main className="work-ui /);
   assert.match(read("src/app/(product)/advisor/organisation/page.tsx"), /<main className="work-ui /);
   assert.match(read("src/app/(product)/advisor/teamraum/chat/[chatId]/page.tsx"), /<main className="work-ui /);

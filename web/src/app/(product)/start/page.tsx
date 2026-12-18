@@ -23,6 +23,9 @@ import { getRequestLocale } from "@/i18n/getLocale";
 import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
 import { signOutAction } from "@/app/(product)/dashboard/actions";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { button, FIELD, FIELD_LABEL, notice } from "@/features/ui/design";
+import { EntryFrame } from "@/features/ui/EntryFrame";
+import { PublicLanguageSwitcher } from "@/features/i18n/PublicLanguageSwitcher";
 
 /**
  * Die Anmeldung fragt nur noch nach E-Mail und Code.
@@ -125,17 +128,15 @@ export default async function StartPage({
     // Angemeldet, aber noch keinem Bereich zugeordnet (kein Founder, kein Advisor, kein Connect): hier stand bisher das
     // Anmeldeformular fuer jemanden, der schon angemeldet ist. Jetzt sagt die Seite, wo man steht, und bietet zwei Wege an.
     return (
-      <main className="mx-auto min-h-screen w-full max-w-xl px-5 py-14 md:px-8">
-        <section className="rounded-2xl border border-[color:var(--line)] bg-white p-6 shadow-[0_20px_40px_rgba(16,26,42,0.1)] md:p-8">
-          <h1 className="text-3xl font-semibold text-[color:var(--ink)]">{t("start.signedIn.title")}</h1>
-          <p className="mt-3 text-sm leading-6 text-[color:var(--muted)]">{t("start.signedIn.text")}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <a href={getBetaAccessRequestHref()} className="inline-flex min-h-11 items-center rounded-xl bg-[color:var(--brand-primary)] px-5 text-sm font-semibold">{t("start.signedIn.contact")}</a>
-            <Link href="/account" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-900">{t("start.signedIn.account")}</Link>
-            <form action={signOutAction}><button type="submit" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-slate-700 underline-offset-4 hover:underline">{t("start.signedIn.signOut")}</button></form>
-          </div>
-        </section>
-      </main>
+      <EntryFrame>
+        <h1 className="text-title font-bold text-balance text-ink">{t("start.signedIn.title")}</h1>
+        <p className="mt-3 text-body text-muted">{t("start.signedIn.text")}</p>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <a href={getBetaAccessRequestHref()} className={button("primary")}>{t("start.signedIn.contact")}</a>
+          <Link href="/account" className={button("secondary")}>{t("start.signedIn.account")}</Link>
+          <form action={signOutAction}><button type="submit" className={button("quiet")}>{t("start.signedIn.signOut")}</button></form>
+        </div>
+      </EntryFrame>
     );
   }
 
@@ -205,82 +206,45 @@ export default async function StartPage({
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-xl px-5 py-14 md:px-8">
-      <section className="rounded-2xl border border-[color:var(--line)] bg-white p-6 shadow-[0_20px_40px_rgba(16,26,42,0.1)] md:p-8">
-        <p className="text-xs tracking-[0.14em] text-[color:var(--ink-soft)]">
-          {t("start.eyebrow")}
+    <EntryFrame corner={<PublicLanguageSwitcher />}>
+      <h1 className="text-title font-bold text-balance text-ink">{t("start.title")}</h1>
+      <p className="mt-2 text-body text-muted">
+        {t("start.subtitle")} {t("start.existingAccess")}
+      </p>
+      {message ? (
+        <p role={message.tone === "error" ? "alert" : "status"} className={`mt-4 ${notice(message.tone === "error" ? "alert" : "neutral")}`}>
+          {message.text}
         </p>
-        <h1 className="mt-2 text-3xl font-semibold text-[color:var(--ink)]">
-          {t("start.title")}
-        </h1>
-        <p className="mt-3 text-sm leading-6 text-[color:var(--muted)]">
-          {t("start.subtitle")}
-        </p>
-        <p className="mt-2 text-sm leading-6 text-[color:var(--muted)]">
-          {t("start.existingAccess")}
-        </p>
-        {message ? (
-          <p
-            className={`mt-3 rounded-md px-3 py-2 text-sm ${
-              message.tone === "error" ? "bg-red-50 text-red-700" : "bg-slate-50 text-slate-700"
-            }`}
-          >
-            {message.text}
-          </p>
-        ) : null}
-        <form action={sendStartMagicLinkAction} className="mt-6 grid gap-3">
-          <input type="hidden" name="nextPath" value={nextPath} />
-          <label htmlFor="start-email" className="text-sm font-medium text-[color:var(--ink)]">
-            {t("start.emailLabel")}
-          </label>
-          <input
-            id="start-email"
-            name="email"
-            type="email"
-            required
-            placeholder={t("start.emailPlaceholder")}
-            className="rounded-lg border border-[color:var(--line)] bg-white px-4 py-3 text-sm outline-none focus:border-[color:var(--ink-soft)]"
-          />
-          <label htmlFor="beta-code" className="mt-2 text-sm font-medium text-[color:var(--ink)]">
-            {t("start.codeLabel")}
-          </label>
-          <input
-            id="beta-code"
-            name="betaCode"
-            type="text"
-            required
-            placeholder={t("start.codePlaceholder")}
-            className="rounded-lg border border-[color:var(--line)] bg-white px-4 py-3 text-sm outline-none focus:border-[color:var(--ink-soft)]"
-          />
-          <button
-            type="submit"
-            className="mt-2 rounded-lg bg-[color:var(--ink)] px-4 py-3 text-sm font-semibold text-white"
-          >
-            {t("start.submit")}
-          </button>
-        </form>
+      ) : null}
+      <form action={sendStartMagicLinkAction} className="mt-7 grid gap-3">
+        <input type="hidden" name="nextPath" value={nextPath} />
+        <label htmlFor="start-email" className={FIELD_LABEL}>
+          {t("start.emailLabel")}
+        </label>
+        <input id="start-email" name="email" type="email" required placeholder={t("start.emailPlaceholder")} className={FIELD} />
+        <label htmlFor="beta-code" className={`mt-2 ${FIELD_LABEL}`}>
+          {t("start.codeLabel")}
+        </label>
+        <input id="beta-code" name="betaCode" type="text" required placeholder={t("start.codePlaceholder")} className={FIELD} />
+        <button type="submit" className={button("primary", "md", "mt-2 w-full")}>
+          {t("start.submit")}
+        </button>
+      </form>
 
-        {/* Der Code ist der zweite Weg und steht deshalb unter dem ersten. Er
-            erscheint, sobald eine Mail unterwegs ist - vorher gibt es nichts
-            einzutippen, und ein leeres Feld waere nur eine Frage mehr. */}
-        {pendingEmail ? <EmailCodeForm defaultEmail={pendingEmail} nextPath={nextPath} /> : null}
+      {/* Der Code ist der zweite Weg und steht deshalb unter dem ersten. Er
+          erscheint, sobald eine Mail unterwegs ist - vorher gibt es nichts
+          einzutippen, und ein leeres Feld waere nur eine Frage mehr. */}
+      {pendingEmail ? <EmailCodeForm defaultEmail={pendingEmail} nextPath={nextPath} /> : null}
 
-        <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row">
-          <Link
-            href={`/login?next=${encodeURIComponent(nextPath)}`}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
-          >
-            {t("start.loginLink")}
-          </Link>
-          <a
-            href={getBetaAccessRequestHref()}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
-          >
-            {t("start.requestAccess")}
-          </a>
-        </div>
-        <p className="mt-3 text-xs text-slate-500">{BETA_ACCESS_REQUEST_EMAIL}</p>
-      </section>
-    </main>
+      <div className="mt-7 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
+        <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className={button("secondary")}>
+          {t("start.loginLink")}
+        </Link>
+        <a href={getBetaAccessRequestHref()} className={button("secondary")}>
+          {t("start.requestAccess")}
+        </a>
+      </div>
+      <p className="mt-3 text-small text-muted">{BETA_ACCESS_REQUEST_EMAIL}</p>
+    </EntryFrame>
   );
 }
