@@ -91,7 +91,7 @@ test("die Tabellen sind zu; alles läuft über Funktionen, Admin-Funktionen prü
 test("das rosa Herz gibt es nur für Admins, mit Neuigkeiten, und es zählt nicht mit", () => {
   const shell = code("src/features/navigation/ProductShell.tsx");
   assert.match(shell, /isPlatformAdmin \? \(\s*<AdminHeart/);
-  assert.match(shell, /isMenuOpen && isPlatformAdmin \? \(\s*<AdminHeart/);
+  // Das zweite Herz sass im Mobilmenue der Kopfleiste, die es seit 18.12.2026 nicht mehr gibt; das Profilbild traegt es weiter.
   assert.match(shell, /function AdminHeart\([^)]*\)[^{]*\{\s*if \(count < 1\) return null;/);
   assert.match(shell, /fill="#ec4899"/);
 });

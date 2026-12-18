@@ -227,12 +227,15 @@ test("der Weg dorthin sagt, dass etwas dort liegt", () => {
   // Antwort wartet - eine Anfrage, eine Nachricht. Ein Vorschlag wartet nicht,
   // und eine rote Zahl, die auch fuer Unwichtiges leuchtet, verliert ihre
   // Bedeutung fuer das Wichtige.
-  const zahl = shell.slice(shell.indexOf("subItem.count ?"), shell.indexOf("subItem.count ?") + 400);
-  assert.doesNotMatch(zahl, /bg-red/, "die Vorschlagszahl leuchtet wie eine Anfrage");
+  // Seit 18.12.2026 zeigen die Seitenleisten die Zahl (Founder: <Count>, Begleiter: Zahl am Unterpunkt) - beide ohne Rot.
+  const count = codeOnly("src/features/navigation/workspace/WorkspaceChrome.tsx");
+  assert.doesNotMatch(count.slice(count.indexOf("const COUNT"), count.indexOf("\n", count.indexOf("const COUNT"))), /bg-red/, "die Vorschlagszahl leuchtet wie eine Anfrage");
 
   // Die Zahl braucht einen vorlesbaren Namen - "3" allein sagt einem
   // Screenreader nichts.
-  assert.match(shell, /aria-label=\{subItem\.count\.label\}/);
+  assert.match(shell, /countLabel: subItem\.count\.label/);
+  assert.match(codeOnly("src/features/navigation/workspace/WorkspaceChrome.tsx"), /aria-label=\{child\.countLabel\}/);
+  assert.match(codeOnly("src/features/navigation/workspace/WorkspaceChrome.tsx"), /<span aria-label=\{label\} className=\{COUNT\}>/);
   assert.match(shell, /tConnect\("mine\.suggestionCount", \{ count: newConnectSuggestionCount \}\)/);
   for (const locale of ["de", "en"]) {
     const mine = (

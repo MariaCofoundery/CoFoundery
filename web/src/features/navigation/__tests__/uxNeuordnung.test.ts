@@ -30,23 +30,18 @@ test("Align fasst Profil und Team zusammen - als zweite Reihe unter den vier Ber
   assert.match(shell, /\.\.\.founderItems,\s*\.\.\.advisorItems,\s*\.\.\.\(isFounderView && hasFounder \? \[findItem\] : \[\]\),\s*\.\.\.\(hasConnect \? \[connectItem\] : \[\]\)/);
 });
 
-test("die Bereiche sind durch feine Linien getrennt", () => {
-  const shell = code(SHELL);
-  const bar = shell.slice(shell.indexOf('aria-label={t("navLabel")}'), shell.indexOf("</nav>", shell.indexOf('aria-label={t("navLabel")}')));
-  assert.match(bar, /index > 0 \?/);
-  assert.match(bar, /h-5 w-px bg-slate-200/);
-  assert.match(bar, /aria-hidden="true"/);
-});
-
 test("Postfach als Symbol mit Zaehler, Feedback umrandet und sichtbar, Beta-Etikett neben dem Logo", () => {
+  // Seit 18.12.2026 (keine Kopfleiste mehr) in der Founder-Leiste: Postfach mit Symbol und Zaehler, Feedback, Beta.
   const shell = code(SHELL);
-  assert.match(shell, /<MessagesGlyph \/>/);
-  assert.match(shell, /aria-label=\{t\("messages"\)\}/);
-  assert.match(shell, /messagesAttentionCount/);
-  // Feedback: derselbe Dialog wie bisher, nur sichtbarer gestaltet.
+  const chrome = code("src/features/navigation/founder/FounderChrome.tsx");
+  assert.match(chrome, /<FounderIcon name="messages" \/>/);
+  assert.match(chrome, /messagesCount/);
+  assert.match(shell, /messagesCount=\{messagesAttentionCount\}/);
+  // Feedback: derselbe Dialog wie bisher, nur sichtbarer gestaltet - als Platz in der Leiste.
   assert.match(shell, /<ProductFeedbackEntry[\s\S]{0,400}border-violet-300/);
-  // Beta-Etikett.
-  assert.match(shell, /t\("betaBadge"\)/);
+  assert.match(chrome, /\{slots\.feedback\}/);
+  // Beta-Etikett neben dem Logo.
+  assert.match(chrome, /t\("betaBadge"\)/);
   for (const locale of ["de", "en"]) {
     const nav = JSON.parse(read(`messages/${locale}/navigation.json`)) as Record<string, string>;
     for (const key of ["areaAlign", "alignQuestionnaires", "alignProfile", "alignTeam", "betaBadge"]) assert.ok(nav[key], `${locale}: ${key}`);

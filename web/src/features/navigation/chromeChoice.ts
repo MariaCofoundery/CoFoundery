@@ -1,16 +1,14 @@
-import { isWorkspacePath } from "@/features/navigation/workspace/workspaceNav";
-
 /**
  * Welches Menue-Geruest ProductShell zeichnet. Reine Darstellung: jede Seite prueft ihren Zugang selbst.
  *
- * - "workspace": Advisor-Seitenleiste (Entwurf 05.11.2026), nur in der Advisor-Ansicht auf Arbeitsbereichs-Seiten.
- * - "founder":   die Founder-Leiste; auch fuer reine Connect-Konten.
- * - "classic":   die aeltere Kopfleiste. Sie bleibt fuer alles uebrige, vor allem die Advisor-Ansicht auf Seiten
- *                ausserhalb des Arbeitsbereichs (/connect, /me/profile, /teams ...) und gesperrte Connect-Konten.
+ * - "workspace": die Begleiter-Leiste - in der Advisor-Ansicht auf JEDER Seite (seit 18.12.2026; vorher nur im
+ *                Arbeitsbereich, sonst die alte Kopfleiste). Wer nur Advisor ist, hat immer diese Ansicht.
+ * - "founder":   die Founder-Leiste - fuer die Founder-Ansicht, reine Connect-Konten, gesperrte Connect-Konten und
+ *                Konten ohne Rolle (dort mit den Bereichen, die es gibt).
  *
- * Die Entscheidung stand als zwei Bedingungen mitten in der Komponente; hier steht sie einmal, mit Test.
+ * Die aeltere helle Kopfleiste ("classic") ist mit den Stilregeln v2 entfallen: eine Leiste ueberall.
  */
-export type ChromeKind = "workspace" | "founder" | "classic";
+export type ChromeKind = "workspace" | "founder";
 
 export type ChromeInput = {
   hasFounder: boolean;
@@ -24,17 +22,7 @@ export type ChromeInput = {
 };
 
 export function chooseChrome(input: ChromeInput): ChromeKind {
-  const { hasFounder, hasAdvisor, hasConnect, hasConnectAccount, activeView, pathname } = input;
-  const isConnectOnly = hasConnect && !hasFounder && !hasAdvisor;
-  const isSuspendedConnectOnly = hasConnectAccount && !hasConnect && !hasFounder && !hasAdvisor;
-  const isFounderView = activeView === "founder";
-
-  const useWorkspace =
-    hasAdvisor && activeView === "advisor" && !isConnectOnly && !isSuspendedConnectOnly && isWorkspacePath(pathname);
-  if (useWorkspace) return "workspace";
-
-  const useFounderShell = !isSuspendedConnectOnly && (isConnectOnly || (isFounderView && hasFounder));
-  if (useFounderShell) return "founder";
-
-  return "classic";
+  const { hasFounder, hasAdvisor, activeView } = input;
+  if (hasAdvisor && (activeView === "advisor" || !hasFounder)) return "workspace";
+  return "founder";
 }

@@ -71,7 +71,7 @@ test("Daten: Teams je Organisation aus der Datenbank, Gaeste ohne Teams; Einbau 
   assert.match(chrome, /data-nav-fold-all/);
   assert.match(chrome, /childTree\(item\.children, `m:\$\{item\.key\}`, "light"\)/);
   assert.match(chrome, /sideLink\(item, false\)/, "angeheftete Eintraege ohne Unterpunkte");
-  assert.match(chrome, /limitNavByRights\(buildWorkspaceNav\(\{ hasOrg, chatUnread, teams: activeTeams \?\? \[\] \}\), active\?\.role, active\?\.rights, active\?\.features\)/);
+  assert.match(chrome, /limitNavByRights\(buildWorkspaceNav\(\{ hasOrg, chatUnread, teams: activeTeams \?\? \[\], connect \}\), active\?\.role, active\?\.rights, active\?\.features\)/);
   for (const locale of ["de", "en"]) {
     const w = JSON.parse(source(`messages/${locale}/navigation.json`)).workspace;
     assert.ok(w.openAll && w.closeAll && w.toggle && w.children.mineHeading && w.children.moreTeams && w.children.teamTab.durchgang, locale);

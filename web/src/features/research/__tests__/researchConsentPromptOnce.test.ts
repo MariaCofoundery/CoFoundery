@@ -15,9 +15,10 @@ test("die Frage nach der Forschung kommt höchstens einmal je Konto", () => {
   assert.match(shell, /const showResearchNotice = hasFounder && researchConsentState === "undecided" && !researchPromptSeen && !researchPromptClosed/);
   // Standard ohne Angabe: nicht fragen.
   assert.match(shell, /researchPromptSeen = true/);
-  // Alle drei Stellen, an denen die Shell das Fenster zeigt, nutzen dieselbe Bedingung.
-  assert.equal((shell.match(/<ResearchConsentNotice/g) ?? []).length, 3);
-  assert.equal((shell.match(/showResearchNotice \?/g) ?? []).length, 3);
+  // Beide Stellen, an denen die Shell das Fenster zeigt (Begleiter- und Founder-Leiste; die Kopfleiste ist seit 18.12.2026
+  // entfallen), nutzen dieselbe Bedingung.
+  assert.equal((shell.match(/<ResearchConsentNotice/g) ?? []).length, 2);
+  assert.equal((shell.match(/showResearchNotice \?/g) ?? []).length, 2);
   assert.doesNotMatch(shell, /hasFounder && researchConsentState === "undecided" \?/);
 });
 

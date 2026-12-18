@@ -25,7 +25,9 @@ test("the claim is real text below the logo, not part of the image", () => {
 test("headers show the logo without the claim, the homepage footer shows both", () => {
   for (const file of [
     "src/components/marketing/HomepageNav.tsx",
-    "src/features/navigation/ProductShell.tsx",
+    // Seit 18.12.2026 (keine Kopfleiste mehr) tragen die beiden Seitenleisten das Logo.
+    "src/features/navigation/founder/FounderChrome.tsx",
+    "src/features/navigation/workspace/WorkspaceChrome.tsx",
     "src/features/connect/PublicConnectShell.tsx",
     "src/app/(marketing)/informierte-entscheidungen/page.tsx",
   ]) {

@@ -101,7 +101,8 @@ test("Seitentitel, Manifest und Logos haengen am zentralen Namen", () => {
   for (const datei of [
     join("src", "app", "layout.tsx"),
     join("src", "app", "manifest.ts"),
-    join("src", "features", "navigation", "ProductShell.tsx"),
+    join("src", "features", "navigation", "founder", "FounderChrome.tsx"),
+    join("src", "features", "navigation", "workspace", "WorkspaceChrome.tsx"),
     join("src", "features", "connect", "PublicConnectShell.tsx"),
     join("src", "components", "brand", "BrandLogo.tsx"),
   ]) {

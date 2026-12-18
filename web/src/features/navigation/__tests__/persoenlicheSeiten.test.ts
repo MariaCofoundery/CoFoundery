@@ -87,11 +87,10 @@ test("beide Seiten sind ohne Founder-Rolle erreichbar", () => {
   assert.doesNotMatch(kontomenue, /href="\/profile"/);
   assert.match(kontomenue, /href="\/me\/profile"/);
 
-  const mobil = shell.slice(
-    shell.indexOf("{!isSuspendedConnectOnly ? ("),
-    // Der Arbeitsbereich (Advisor-Seitenleiste) hat unter "Mehr" einen eigenen Konto-Eintrag davor.
-    shell.lastIndexOf('<MobileMenuLink href="/account"'),
-  );
+  // Seit 18.12.2026 (keine Kopfleiste mehr) steht das Mobilmenue unter "Mehr" beider Leisten (chromeSlots.moreExtras).
+  const mobil = shell.slice(shell.indexOf("{!isSuspendedConnectOnly ? ("), shell.indexOf('<MobileMenuLink href="/account"'));
+  assert.ok(shell.indexOf("moreExtras: (") < shell.indexOf("{!isSuspendedConnectOnly ? ("), "der Profil-Eintrag steht im Mehr-Menue");
+  assert.match(shell, /accountOnly=\{isSuspendedConnectOnly\}/, "ein gesperrtes Connect-Konto sieht nur das Konto");
   assert.doesNotMatch(mobil, /href="\/profile"/);
   assert.match(mobil, /href="\/me\/profile"/);
 });

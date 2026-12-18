@@ -41,25 +41,14 @@ test("the bar carries areas, and only areas", () => {
   // (Produktentscheidung: drei Produktbereiche Align, Find, Connect; Start davor.)
   assert.match(shell, /label: t\("areaAlign"\)/);
 
-  // In der zusammengesetzten Liste stehen nur benannte Eintraege. Stuende dort
-  // eine Adresse, waere sie in genau einer der beiden Ansichten sichtbar.
+  // In der zusammengesetzten Liste stehen nur benannte Eintraege - sie speist beide Leisten.
   const assembledAt = shell.indexOf("const navigationItems: NavigationItem[] = [");
-  const subItemsAt = shell.indexOf("const activeAreaSubItems");
-  assert.ok(assembledAt > -1 && subItemsAt > assembledAt);
-  assert.doesNotMatch(
-    shell.slice(assembledAt, subItemsAt),
-    /href/,
-    "ein Bereich steht direkt in der Liste statt als benannter Eintrag"
-  );
-
-  // Ein Querschnitt und eine Unterseite gehoeren nicht zwischen die Bereiche.
-  const barStart = shell.indexOf('aria-label={t("navLabel")}');
-  const barEnd = shell.indexOf("</nav>", barStart);
-  assert.ok(barStart > -1 && barEnd > barStart);
-  const bar = shell.slice(barStart, barEnd);
-  assert.match(bar, /navigationItems\.map/);
-  assert.doesNotMatch(bar, /href="\/profile"/, "das Profil ist kein Bereich");
-  assert.doesNotMatch(bar, /href="\/connections"/, "Verbindungen ist ein Bereichseintrag, kein Extra-Link");
+  const endAt = shell.indexOf("if (!isProductChromePath(pathname))", assembledAt);
+  assert.ok(assembledAt > -1 && endAt > assembledAt);
+  assert.doesNotMatch(shell.slice(assembledAt, endAt), /href/, "ein Bereich steht direkt in der Liste statt als benannter Eintrag");
+  // Die Founder-Leiste bekommt genau diese Liste; ein Querschnitt (Profil) steht nicht zwischen den Bereichen.
+  assert.match(shell, /const founderNavItems: FounderNavItem\[\] = navigationItems\.flatMap/);
+  assert.doesNotMatch(shell.slice(assembledAt, endAt), /\/profile"/, "das Profil ist kein Bereich");
 });
 
 test("the areas are named as one system", () => {
@@ -82,7 +71,8 @@ test("exactly one point is filled: the one you are standing on", () => {
   // Tuerkis, die Schrift im Lila, die Kante eine Haarlinie im Inneren. Die
   // erste Fassung hatte Vollton, Ring UND Schatten - drei laute Signale
   // gleichzeitig, den ganzen Tag im Blickfeld.
-  assert.match(shell, /active \? "brand-here font-semibold"/);
+  // Seit 18.12.2026 zeigen die Seitenleisten den Ort: eine leise hellere Flaeche, kein Farbschleier.
+  assert.match(readFileSync("src/features/navigation/founder/FounderChrome.tsx", "utf8"), /active \? "bg-white\/\[0\.11\] font-semibold text-white"/);
   const css = readFileSync("src/app/globals.css", "utf8");
   const rule = css.slice(css.indexOf(".brand-here {"), css.indexOf("}", css.indexOf(".brand-here {")));
   assert.match(rule, /linear-gradient/);
@@ -106,10 +96,10 @@ test("exactly one point is filled: the one you are standing on", () => {
 });
 
 test("being somewhere is announced, not only coloured", () => {
-  const shell = source(SHELL);
   // Ohne aria-current ist "du bist hier" eine reine Farbaussage - fuer eine
-  // Vorlesesoftware gaebe es den Ort nicht.
-  const occurrences = shell.match(/aria-current=\{[^}]*"page"[^}]*\}/g) ?? [];
+  // Vorlesesoftware gaebe es den Ort nicht. Seit 18.12.2026 in den Seitenleisten.
+  const chromes = source("src/features/navigation/founder/FounderChrome.tsx") + source("src/features/navigation/workspace/WorkspaceChrome.tsx");
+  const occurrences = chromes.match(/aria-current=\{[^}]*"page"[^}]*\}/g) ?? [];
   assert.ok(occurrences.length >= 4, `aria-current fehlt: ${occurrences.length}`);
 });
 

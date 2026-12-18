@@ -55,16 +55,16 @@ test("Ort und Suche kommen aus den Bereichen der Leiste", () => {
   assert.equal(targets[3].parent, "connect");
 });
 
-test("die Shell: Founder-Ansicht und Connect allein bekommen die Seitenleiste, sonst bleibt alles wie es war", () => {
+test("die Shell: Founder-Ansicht, Connect allein, gesperrte Konten und Konten ohne Rolle bekommen die Founder-Leiste", () => {
   const shell = code("src/features/navigation/ProductShell.tsx");
-  assert.match(shell, /const useFounderShell = chrome === "founder";/);
+  assert.match(shell, /if \(chrome === "founder"\) \{/);
   // Die Bereiche haben eine Quelle: navigationItems. Die Leiste liest sie, sie baut keine eigenen.
   assert.match(shell, /navigationItems\.flatMap\(\(item\) =>\s*item\.key/);
   for (const key of ["home", "align", "find", "connect", "events"]) assert.match(shell, new RegExp(`key: "${key}"`), key);
   // Beide Seitenleisten teilen sich dieselben Werkzeuge rechts oben.
   assert.equal((shell.match(/slots=\{chromeSlots\}/g) ?? []).length, 2);
-  // Die alte Leiste oben bleibt für alle übrigen (z. B. Advisor ausserhalb des Arbeitsbereichs, gesperrtes Connect).
-  assert.match(shell, /<header className="sticky top-0 z-40 border-b border-slate-200\/80/);
+  // Die alte Leiste oben gibt es seit 18.12.2026 nicht mehr (Stilregeln v2: eine Leiste ueberall).
+  assert.doesNotMatch(shell, /<header className="sticky top-0 z-40 border-b border-slate-200\/80/);
   // Die Pop-ups der Plattform und die Einwilligung gibt es in beiden.
   const founder = shell.slice(shell.indexOf("<FounderChrome"), shell.indexOf("</FounderChrome>"));
   assert.match(founder, /<AnnouncementPopup \/>/);

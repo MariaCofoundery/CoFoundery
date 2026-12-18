@@ -2,61 +2,49 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { trailOf, type FounderNavItem } from "@/features/navigation/founder/founderNav";
 
-const shell = readFileSync(
-  join("src", "features", "navigation", "ProductShell.tsx"), "utf8");
+const read = (...parts: string[]) => readFileSync(join(...parts), "utf8");
 
 /**
  * GEMELDET AM 30.09.2026: „Ich weiß nicht, wo ich bin.“
  *
- * Geprüft wird nicht, wie die Zeile aussieht, sondern die zwei Eigenschaften,
- * an denen sie scheitern könnte.
+ * Bis 18.12.2026 beantwortete das eine Krumenzeile in der hellen Kopfleiste. Die Kopfleiste ist entfallen; die
+ * Ortsangabe steht jetzt oben in der Founder-Leiste ("Connect › Menschen") und als hervorgehobener Eintrag in beiden
+ * Seitenleisten. Geprueft werden dieselben zwei Eigenschaften, an denen sie scheitern koennte.
  */
 
-test("die Krumen kommen aus dem Navigationsbaum, nicht aus dem Pfad", () => {
-  // Aus dem Pfad gebaut stuende dort „Teams › 3f2a-91c8-… › Setup“ - eine
-  // Kennung, die niemandem etwas sagt. Aus dem Baum kommen nur Namen, die wir
-  // selbst vergeben haben.
-  const block = shell.slice(shell.indexOf("const breadcrumb"), shell.indexOf("const menuAttentionCount"));
-  assert.match(block, /activeArea/);
-  assert.match(block, /activeSubItem/);
-
-  // Kein Zerlegen des Pfades - genau das wuerde Kennungen sichtbar machen.
-  assert.ok(!/pathname\.split/.test(block), "die Zeile zerlegt den Pfad");
+test("die Ortsangabe kommt aus dem Navigationsbaum, nicht aus dem Pfad", () => {
+  // Aus dem Pfad gebaut stuende dort „Teams › 3f2a-91c8-… › Setup“ - eine Kennung, die niemandem etwas sagt.
+  const items: FounderNavItem[] = [
+    { key: "home", href: "/dashboard", label: "Start", active: false, children: [] },
+    {
+      key: "connect",
+      href: "/connect",
+      label: "Connect",
+      active: true,
+      children: [
+        { key: "people", href: "/connect/people", label: "Menschen", active: true },
+        { key: "problems", href: "/connect/problems", label: "Probleme", active: false },
+      ],
+    },
+  ] as FounderNavItem[];
+  assert.deepEqual(trailOf(items), ["Connect", "Menschen"]);
+  const nav = read("src", "features", "navigation", "founder", "founderNav.ts");
+  const fn = nav.slice(nav.indexOf("export function trailOf"), nav.indexOf("}\n", nav.indexOf("export function trailOf")));
+  assert.ok(!/split\(/.test(fn), "die Ortsangabe zerlegt den Pfad");
+  assert.match(read("src", "features", "navigation", "founder", "FounderChrome.tsx"), /const trail = useMemo\(\(\) => trailOf\(items\), \[items\]\)/);
 });
 
-test("die Zeile erscheint nur, wenn sie etwas sagt (Phase 11.7B)", () => {
-  // Ab 1280 Pixeln (vorher 1024) zeigen Pille und zweite Reihe schon Bereich und
-  // Unterbereich - die Krume war dort die dritte Angabe desselben Ortes. Auf
-  // dem Telefon traegt der Menueknopf den Bereich; die Krume bleibt fuer Seiten
-  // UNTERHALB eines Unterbereichs, nie auf Teamseiten mit eigenem Rueckweg.
-  const zeile = shell.slice(
-    shell.indexOf('aria-label={t("breadcrumbLabel")}'),
-    shell.indexOf("{children}", shell.indexOf('aria-label={t("breadcrumbLabel")}')),
-  );
-  assert.ok(zeile.length > 0, "die Zeile fehlt");
-  const klassen = [...zeile.matchAll(/className="([^"]*)"/g)].map((treffer) => treffer[1]).join(" ");
-  assert.match(klassen, /\bxl:hidden\b/, "am Rechner wiederholt die Zeile Pille und zweite Reihe");
-  const regel = shell.slice(shell.indexOf("const breadcrumbAddsOrientation"), shell.indexOf("const breadcrumb ="));
-  assert.match(regel, /pathname !== activeSubItem\?\.href/);
-  assert.match(regel, /!pathname\.startsWith\("\/teams\/"\)/);
-  // Die Ortsangabe auf dem Telefon: der Bereich auf dem Menueknopf.
-  assert.match(shell, /activeArea\?\.label \?\? t\("menuOpen"\)/);
-});
-
-test("„hier“ steht nur da, wo man wirklich ist", () => {
-  // Ein Link auf die Seite, auf der man steht, sieht aus wie ein Weg und ist
-  // keiner - aber umgekehrt genauso: Auf /connect/listings/abc stand im
-  // ersten Anlauf „Connect“ als aktuelle Seite, und der Weg nach /connect war
-  // weg. Verglichen wird deshalb die Adresse und nicht die Position.
-  const zeile = shell.slice(
-    shell.indexOf('aria-label={t("breadcrumbLabel")}'),
-    shell.indexOf("{children}", shell.indexOf('aria-label={t("breadcrumbLabel")}')),
-  );
-  assert.match(zeile, /krume\.href === pathname/);
-  assert.match(zeile, /aria-current="page"/);
-  assert.ok(
-    !/index === breadcrumb\.length - 1/.test(zeile),
-    "die Zeile entscheidet nach Position statt nach Adresse",
-  );
+test("„hier“ steht nur da, wo man wirklich ist - nach Adresse, nicht nach Position", () => {
+  // Aktiv ist ein Eintrag, wenn seine Regel auf die Adresse passt (isActive(pathname)); daraus kommt aria-current.
+  const shell = read("src", "features", "navigation", "ProductShell.tsx");
+  assert.match(shell, /active: item\.isActive\(pathname\)/);
+  assert.match(shell, /active: subItem\.isActive\(pathname\)/);
+  for (const chrome of [
+    read("src", "features", "navigation", "founder", "FounderChrome.tsx"),
+    read("src", "features", "navigation", "workspace", "WorkspaceChrome.tsx"),
+  ]) {
+    assert.match(chrome, /aria-current=\{[^}]*"page"/);
+  }
 });

@@ -142,12 +142,13 @@ test("Texte in beiden Sprachen, dieselben Schluessel", () => {
   for (const entry of QUICK_CREATE) assert.ok(de.create[entry.key], entry.key);
 });
 
-test("die Seitenleiste ersetzt die Leiste oben nur in der Advisor-Ansicht", () => {
+test("die Begleiter-Leiste steht in der Advisor-Ansicht, sonst die Founder-Leiste - eine Kopfleiste gibt es nicht mehr", () => {
   const shell = source("src/features/navigation/ProductShell.tsx");
   // Die Entscheidung steht in chromeChoice.ts (Tabelle dort getestet); die Shell liest sie nur.
   assert.match(shell, /const useWorkspace = chrome === "workspace";/);
-  // Die Founder-Leiste mit ihren Bereichen steht weiter da.
-  assert.match(shell, /<header className="sticky top-0 z-40 border-b border-slate-200\/80 bg-white\/78 backdrop-blur-xl print:hidden">/);
+  assert.match(shell, /if \(chrome === "founder"\) \{/);
+  // Seit 18.12.2026: keine helle Kopfleiste mehr.
+  assert.doesNotMatch(shell, /<header className="sticky top-0 z-40 border-b/);
   // Der Arbeitsbereich ist reine Darstellung: kein Zugang haengt daran.
   assert.doesNotMatch(source("src/features/navigation/workspace/WorkspaceChrome.tsx"), /supabase|createClient|rpc\(/);
 });

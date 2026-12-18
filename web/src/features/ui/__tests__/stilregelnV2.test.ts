@@ -242,3 +242,18 @@ test("Paket 5: Begleiter-Bereich - ein Kopf (Nachtblau ohne Label), Grafiken in 
     for (const key of ["timelineTitle", "timelineText", "timelineScale", "matrixAsTable", "notCounted"]) assert.ok(report[key], `${locale}.${key}`);
   }
 });
+
+test("Eine Leiste ueberall: keine helle Kopfleiste mehr, die Begleiter-Ansicht hat auf jeder Seite ihre Leiste mit Connect", () => {
+  const shell = read("src/features/navigation/ProductShell.tsx");
+  assert.doesNotMatch(shell, /<header className="sticky top-0 z-40 border-b/);
+  assert.match(read("src/features/navigation/chromeChoice.ts"), /export type ChromeKind = "workspace" | "founder";/);
+  // Connect steht in der Begleiter-Leiste mit denselben Unterpunkten - und ihre Zahlen haben einen vorlesbaren Namen.
+  assert.match(shell, /connect=\{hasConnect \? connectNavChildren : null\}/);
+  const chrome = read("src/features/navigation/workspace/WorkspaceChrome.tsx");
+  assert.match(chrome, /<Count value=\{child\.count\} label=\{child\.countLabel \?\? String\(child\.count\)\} \/>/);
+  // Ein gesperrtes Connect-Konto sieht in den Leisten nur sein Konto, kein Profil.
+  assert.match(shell, /accountOnly=\{isSuspendedConnectOnly\}/);
+  for (const locale of ["de", "en"]) {
+    assert.ok(JSON.parse(read(`messages/${locale}/navigation.json`)).workspace.items.connect, locale);
+  }
+});

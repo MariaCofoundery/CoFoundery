@@ -32,22 +32,17 @@ test("Align hat eigene Unterseiten in der Leiste", () => {
   // der Teamseite; ihre Seiten halten den Raum "Wir" aktiv (alignRoomOfPath).
   assert.match(shell, /alignRoomOfPath\(currentPathname\) === "wir"/);
   assert.match(shell, /isTeamsArea\(currentPathname\) \|\| isLibraryArea\(currentPathname\)/);
-  assert.match(shell, /activeAreaSubItems/);
+  // Seit 18.12.2026 (keine Kopfleiste mehr) tragen die Seitenleisten die zweite Ebene: aus denselben subItems.
+  assert.match(shell, /children: \(item\.subItems \?\? \[\]\)\.map/);
 });
 
-test("die Unterseiten stehen in einer eigenen Reihe, nicht neben den Bereichen", () => {
-  // Der Punkt der ganzen Uebung: Vorher standen fünf Einträge nebeneinander,
-  // die drei verschiedene Sorten waren - Bereiche, ein Querschnitt und eine
-  // Unterseite. Genau deshalb las sich die Leiste nicht als "ich bin hier".
-  // Eine zweite Ebene löst das, ohne die Seiten zu verstecken.
-  const shell = source(SHELL);
-  const mainNav = shell.indexOf('aria-label={t("navLabel")}');
-  const subNav = shell.indexOf('aria-label={t("subNavLabel")}');
-  assert.ok(mainNav > 0 && subNav > 0, "eine der beiden Navigationen fehlt");
-  assert.ok(subNav > mainNav, "die Unterseiten stehen vor den Bereichen");
-
-  // Und sie ist benannt - sonst ist es die zweite namenlose Navigation
-  // direkt unter der ersten.
+test("die Unterseiten stehen als zweite Ebene unter ihrem Bereich, nicht neben den Bereichen", () => {
+  // Der Punkt der ganzen Uebung: Vorher standen fünf Einträge nebeneinander, die drei verschiedene Sorten waren -
+  // Bereiche, ein Querschnitt und eine Unterseite. Bis 18.12.2026 loeste das eine zweite Reihe der Kopfleiste; seit
+  // es nur noch die Seitenleisten gibt, haengen die Unterseiten eingerueckt unter ihrem Bereich.
+  const chrome = source("src/features/navigation/founder/FounderChrome.tsx");
+  assert.match(chrome, /item\.children\?\.map\(\(child\) => childRow\(item, child, light\)\)/);
+  assert.match(chrome, /border-l pl-3/, "die zweite Ebene haengt an einer Linie unter dem Bereich");
   for (const locale of ["de", "en"]) {
     const nav = JSON.parse(readFileSync(`messages/${locale}/navigation.json`, "utf8")) as Record<string, string>;
     for (const key of ["subNavLabel", "alignConnections", "alignLibrary"]) {
@@ -56,17 +51,10 @@ test("die Unterseiten stehen in einer eigenen Reihe, nicht neben den Bereichen",
   }
 });
 
-test("die Reihe erscheint nur im aktiven Bereich", () => {
-  // Eine leere Leiste wäre ein Balken ohne Aussage.
-  //
-  // GEAENDERT AM 30.09.2026: Hier stand der Ausdruck woertlich
-  // (`navigationItems.find(...)?.subItems`). Seit die Brotkrumenzeile
-  // denselben aktiven Bereich braucht, steht er einmal als `activeArea` da -
-  // die Pruefung haengt jetzt an der Sache und nicht an der Schreibweise.
-  const shell = source(SHELL);
-  assert.match(shell, /activeAreaSubItems\.length > 0 \?/);
-  assert.match(shell, /const activeArea = navigationItems\.find\(\(item\) => item\.isActive\(pathname\)\)/);
-  assert.match(shell, /const activeAreaSubItems = activeArea\?\.subItems/);
+test("die zweite Ebene ist offen, wo man steht - der Rest bleibt zu, bis man ihn aufklappt", () => {
+  // Eine leere Ebene waere ein Balken ohne Aussage; eine offene ueberall waere eine Liste ohne Ort.
+  const chrome = source("src/features/navigation/founder/FounderChrome.tsx");
+  assert.match(chrome, /const open = hasChildren && isOpenIn\(openState, key, item\.active\)/);
 });
 
 test("Align leuchtet auch in der Library, weil sie dort hingehört", () => {

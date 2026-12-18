@@ -26,7 +26,8 @@ export type WorkspaceIcon =
   | "events"
   | "setup"
   | "invite"
-  | "people";
+  | "people"
+  | "connect";
 
 export type WorkspaceItemKey =
   | "home"
@@ -47,7 +48,8 @@ export type WorkspaceItemKey =
   | "invite"
   | "people"
   | "members"
-  | "flow";
+  | "flow"
+  | "connect";
 
 /** Gruppen der Seitenleiste (Entwurf B, 03.12.2026): Teams, Programm, Intern, Mehr; ohne Organisation "network". */
 export type WorkspaceGroupKey = "teams" | "program" | "intern" | "more" | "network";
@@ -80,6 +82,8 @@ export type WorkspaceNavChild = {
   heading?: boolean;
   /** Eine leise Zahl neben dem Namen (Anzahl der weiteren Teams). */
   count?: number;
+  /** Vorlesbarer Name der Zahl ("3 neue Vorschlaege") - eine Zahl allein sagt einem Screenreader nichts. */
+  countLabel?: string;
   match?: (pathname: string, tab: string | null, view?: string | null) => boolean;
   children?: WorkspaceNavChild[];
 };
@@ -176,7 +180,21 @@ export function teamNavChildren(teams: OrgNavTeam[]): WorkspaceNavChild[] {
   ];
 }
 
-export function buildWorkspaceNav({ hasOrg, chatUnread = 0, teams = [] }: { hasOrg: boolean; chatUnread?: number; teams?: OrgNavTeam[] }): WorkspaceNav {
+export function buildWorkspaceNav({
+  hasOrg,
+  chatUnread = 0,
+  teams = [],
+  connect = null,
+}: {
+  hasOrg: boolean;
+  chatUnread?: number;
+  teams?: OrgNavTeam[];
+  /**
+   * Connect in der Begleiter-Leiste (18.12.2026): Seit die alte Kopfleiste weg ist, steht in der Begleiter-Ansicht auf JEDER
+   * Seite diese Leiste. Wer Connect hat, braucht den Bereich mit seinen Unterpunkten hier. `null`: kein Connect-Zugang.
+   */
+  connect?: WorkspaceNavChild[] | null;
+}): WorkspaceNav {
   const home: WorkspaceNavItem = {
     key: "home",
     href: "/advisor/dashboard",
@@ -205,6 +223,9 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0, teams = [] }: { hasO
     icon: "events",
     match: (pathname) => pathname === "/events" || pathname.startsWith("/events/"),
   };
+  const connectItems: WorkspaceNavItem[] = connect
+    ? [{ key: "connect", href: "/connect", icon: "connect", match: (pathname) => pathname === "/connect" || pathname.startsWith("/connect/"), ...(connect.length > 0 ? { children: connect } : {}) }]
+    : [];
 
   if (!hasOrg) {
     // Ohne Organisation gibt es keinen Teamraum und kein Programm: das Anlegen steht an dessen Stelle.
@@ -214,7 +235,7 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0, teams = [] }: { hasO
       icon: "teams",
       match: (pathname) => onOrg(pathname) || pathname.startsWith("/advisor/programm/") || pathname === "/advisor/beispiel",
     };
-    return { home, groups: [{ key: "network", items: [follow, myProgram, events] }], personal: [], extras: [], pins: [], pinPages: [], setup: null };
+    return { home, groups: [{ key: "network", items: [follow, myProgram, events, ...connectItems] }], personal: [], extras: [], pins: [], pinPages: [], setup: null };
   }
 
   const inTeamraum = (pathname: string, sections: string[]) => {
@@ -319,7 +340,7 @@ export function buildWorkspaceNav({ hasOrg, chatUnread = 0, teams = [] }: { hasO
           { key: "pages", href: teamraumPath("pages"), icon: "pages", match: (pathname) => inTeamraum(pathname, ["pages"]) },
         ],
       },
-      { key: "more", items: [events] },
+      { key: "more", items: [events, ...connectItems] },
     ],
     // "Nur fuer dich": Meine Begleitung mit Liste und Einladen (seit 17.12.2026 auch mit Organisation aufklappbar).
     personal: [{ ...follow, children: [

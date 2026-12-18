@@ -74,6 +74,7 @@ export function WorkspaceChrome({
   messagesCount,
   navPrefs: basePrefs,
   orgTeams = {},
+  connect = null,
   slots,
 }: {
   children: React.ReactNode;
@@ -88,6 +89,8 @@ export function WorkspaceChrome({
   navPrefs: WorkspaceNavInput | null;
   /** Die Teams je Organisation fuer die Leiste (get_org_team_nav): unter "Teams" jedes Team mit seinen Reitern. */
   orgTeams?: Record<string, OrgNavTeam[]>;
+  /** Connect mit seinen Unterpunkten, wenn die Person Connect hat (seit 18.12.2026 steht die Leiste auf jeder Seite). */
+  connect?: WorkspaceNavChild[] | null;
   slots: Slots;
 }) {
   const t = useTranslations("navigation");
@@ -121,8 +124,8 @@ export function WorkspaceChrome({
   const navPrefs = useMemo(() => (pinOrgId ? withOrgPins(basePrefs, basePrefs?.orgPins?.[pinOrgId]) : withOrgPins(basePrefs, null)), [basePrefs, pinOrgId]);
   const activeTeams = active ? orgTeams[active.id] : undefined;
   const fullNav = useMemo(
-    () => limitNavByRights(buildWorkspaceNav({ hasOrg, chatUnread, teams: activeTeams ?? [] }), active?.role, active?.rights, active?.features),
-    [hasOrg, chatUnread, activeTeams, active?.role, active?.rights, active?.features],
+    () => limitNavByRights(buildWorkspaceNav({ hasOrg, chatUnread, teams: activeTeams ?? [], connect }), active?.role, active?.rights, active?.features),
+    [hasOrg, chatUnread, activeTeams, connect, active?.role, active?.rights, active?.features],
   );
   // Auf- und zugeklappt (17.12.2026, wie die Founder-Leiste): gemerkt im Browser, ohne eigene Wahl ist offen, was aktiv ist.
   const [openState, setOpenState] = useState<Record<string, boolean>>({});
@@ -327,11 +330,12 @@ export function WorkspaceChrome({
           const row = child.href ? (
             <Link href={child.href} aria-current={exact ? "page" : undefined} className={`flex ${dark ? "min-h-9" : "min-h-11"} min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 ${text} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF] ${look}`}>
               <span className="min-w-0 flex-1 truncate">{childLabel(child)}</span>
+              {child.count ? <Count value={child.count} label={child.countLabel ?? String(child.count)} /> : null}
             </Link>
           ) : (
             <button type="button" aria-expanded={open} onClick={() => toggleOpen(key, open)} className={`flex ${dark ? "min-h-9" : "min-h-11"} min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 text-left ${text} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A6FF] ${look}`}>
               <span className="min-w-0 flex-1 truncate">{childLabel(child)}</span>
-              {child.count ? <span className={`text-[11px] font-semibold ${dark ? "text-[#9A9DC4]" : "text-slate-500"}`}>{child.count}</span> : null}
+              {child.count ? <span aria-label={child.countLabel} className={`text-[11px] font-semibold ${dark ? "text-[#9A9DC4]" : "text-slate-500"}`}>{child.count}</span> : null}
             </button>
           );
           return (

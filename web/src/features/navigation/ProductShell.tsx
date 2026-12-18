@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { BrandLogo } from "@/components/brand/BrandLogo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { RememberLastPlace } from "@/features/navigation/RememberLastPlace";
@@ -9,7 +8,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { signOutAction } from "@/app/(product)/dashboard/actions";
 import { clearAllInterviewDrafts } from "@/features/interviews/interviewDrafts";
 import { DashboardViewSwitch } from "@/features/dashboard/DashboardViewSwitch";
-import { IncomingRequestBadge } from "@/features/discovery/IncomingRequestBadge";
 import { ProductFeedbackEntry } from "@/features/feedback/ProductFeedbackEntry";
 import { AnnouncementPopup } from "@/features/announcements/AnnouncementPopup";
 import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
@@ -28,7 +26,7 @@ import {
 } from "@/features/navigation/workContext";
 import { TEAMRAUM_BASE, TEAMRAUM_SECTIONS, teamraumPath, teamraumSectionOfPath, type TeamraumSection } from "@/features/advisor/teamraumRoutes";
 import { WorkspaceChrome } from "@/features/navigation/workspace/WorkspaceChrome";
-import type { OrgNavTeam, WorkspaceNavInput } from "@/features/navigation/workspace/workspaceNav";
+import type { OrgNavTeam, WorkspaceNavChild, WorkspaceNavInput } from "@/features/navigation/workspace/workspaceNav";
 import { FounderChrome } from "@/features/navigation/founder/FounderChrome";
 import type { FounderAreaKey, FounderNavItem, FounderNavPrefs } from "@/features/navigation/founder/founderNav";
 import { getIncomingRequestBadgePresentation } from "@/features/discovery/discoveryIntroTypes";
@@ -151,27 +149,6 @@ const ProductNavigationOverrideContext = createContext<
   ((override: NavigationOverride) => void) | null
 >(null);
 
-/**
- * Ein Bereich in der Leiste.
- *
- * Der aktive Zustand war ein 18-Prozent-Schleier auf weissem, verschwommenem
- * Grund - und "Co-Founder finden" trug eine Dauer-CTA-Farbe, war also auch
- * dann lauter als alles andere, wenn man NICHT dort war. Das Auffaelligste
- * zeigte damit nie den aktuellen Ort. Jetzt ist genau ein Punkt gefuellt: der,
- * an dem man steht.
- */
-function areaLinkClassName(active: boolean) {
-  // .brand-here traegt den weichen Verlauf von Lila nach Tuerkis - dieselbe
-  // Klasse wie die Hauptaktion im Dashboard-Kopfbereich, damit beide nicht
-  // auseinanderlaufen. Siehe globals.css.
-  // px-3 auf dem Telefon und shrink-0/whitespace-nowrap: Vier Pillen mit je
-  // 16 Pixel Innenabstand sind allein 128 Pixel Luft - genau das, was am Rand
-  // fehlte. Und ein Eintrag soll ganz in die naechste Zeile rutschen, nicht
-  // mitten im Wort zerfallen.
-  return `shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm transition sm:px-4 ${
-    active ? "brand-here font-semibold" : "font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-  }`;
-}
 
 /** Fuer alles, was kein Bereich ist - Profil, Feedback, Konto. */
 /** "Mein Profil": die Lese-Ansicht und alle Bearbeitungsschritte gehoeren zu einem Menuepunkt. */
@@ -179,7 +156,6 @@ function isProfilePath(pathname: string) {
   return pathname.startsWith("/me/profile") || pathname === "/profile" || pathname.startsWith("/profile/");
 }
 
-const MOBILE_MENU_ID = "product-mobile-menu";
 
 /**
  * Eine Zeile im aufklappbaren Menue.
@@ -223,50 +199,13 @@ function MobileMenuLink({
   );
 }
 
-/** Drei Striche, offen ein Kreuz. */
-function MenuGlyph({ isOpen }: { isOpen: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      className="h-4 w-4 text-slate-500"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-    >
-      {isOpen ? (
-        <path d="M5 5l10 10M15 5L5 15" />
-      ) : (
-        <path d="M3 6h14M3 10h14M3 14h14" />
-      )}
-    </svg>
-  );
-}
 
-/** Eine Sprechblase - das Postfach als Symbol, der Zaehler haengt oben rechts daran. */
-function MessagesGlyph() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
-    </svg>
-  );
-}
 
 function ConnectAttentionBadge({ count, label }: { count: number; label: string }) {
   if (count < 1) return null;
   return <span aria-label={label} title={label} className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[.68rem] font-bold leading-none text-white">{Math.min(count, 99)}</span>;
 }
 
-/**
- * Neue Vorschlaege: dasselbe Lila wie das Logo, nicht rot. Rot bleibt dem
- * vorbehalten, wo ein Mensch auf eine Antwort wartet. Ein Vorschlag wartet
- * nicht - er soll nur bemerkt werden.
- */
-function NewSuggestionsBadge({ count, label }: { count: number; label: string }) {
-  if (count < 1) return null;
-  return <span aria-label={label} title={label} className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#6d49e0] px-1.5 py-0.5 text-[.68rem] font-bold leading-none text-white">{Math.min(count, 99)}</span>;
-}
 
 /**
  * Das rosa Herz fuer Admins: Im Admin-Bereich wartet etwas (neues Feedback,
@@ -744,80 +683,6 @@ export function ProductShell({
     ...(hasConnect ? [connectItem] : []),
     ...((hasFounder || hasAdvisor) && !isConnectOnly ? [eventsItem] : []),
   ];
-  // Wer den Founder-Baum mit Profil sieht, hat den Editor dort. Fuer alle
-  // anderen (Advisor-Ansicht, nur Connect) bleibt der sichtbare Weg rechts -
-  // ihn hinter dem Bild zu verstecken war schon einmal die Beschwerde.
-  const showProfileShortcut = !isSuspendedConnectOnly && !(isFounderView && hasFounder && !isConnectOnly);
-
-  // Die zweite Reihe gehoert zu dem Bereich, in dem man gerade ist. Steht man
-  // nirgends drin, gibt es sie nicht - eine leere Leiste waere ein Balken ohne
-  // Aussage.
-  const activeArea = navigationItems.find((item) => item.isActive(pathname));
-  const activeAreaSubItems = activeArea?.subItems ?? [];
-
-  // ---------------------------------------------------------------------
-  // WO BIN ICH
-  // ---------------------------------------------------------------------
-  //
-  // GEMELDET AM 30.09.2026: „Ich weiss nicht, wo ich bin. Ich weiss nicht,
-  // wie ich easy irgendwo anders hinkomme." Das ist nicht dasselbe wie ein
-  // fehlender Zurueck-Link - die gibt es fast ueberall. Es fehlt die
-  // ORTSANGABE: Man steht auf einer Seite und sieht eine Ueberschrift, aber
-  // nicht, wo sie liegt.
-  //
-  // DIE KRUMEN KOMMEN AUS DEM NAVIGATIONSBAUM, NICHT AUS DEM PFAD. Aus dem
-  // Pfad gebaut stuende dort „Teams › 3f2a-91c8-… › Setup“ - eine Kennung,
-  // die niemandem etwas sagt und die Zeile unbrauchbar macht. Aus dem Baum
-  // kommen nur Namen, die wir selbst vergeben haben.
-  //
-  // Deshalb hoechstens zwei Stufen: Bereich und Unterbereich. Tiefer weiss
-  // der Baum nichts, und zu raten waere schlimmer als zu schweigen - die
-  // Ueberschrift der Seite steht ohnehin direkt darunter.
-  const activeSubItem = activeAreaSubItems.find((subItem) => subItem.isActive(pathname));
-  // Phase 11.7B: NUR WENN SIE ETWAS SAGT. Ab 1280 Pixeln zeigen die Pille und
-  // die zweite Reihe schon Bereich und Unterbereich - dieselbe Angabe ein
-  // drittes Mal war nur Hoehe. Auf dem Telefon traegt der Menueknopf den
-  // Bereich; die Krume erscheint dort nur auf Seiten UNTERHALB eines
-  // Unterbereichs (z. B. ein einzelnes Inserat) und nie auf Teamseiten, die
-  // ihren eigenen Weg zurueck ("← Verbindungen") haben.
-  const breadcrumbAddsOrientation =
-    Boolean(activeArea && activeSubItem) &&
-    pathname !== activeSubItem?.href &&
-    pathname !== activeArea?.href &&
-    !pathname.startsWith("/teams/");
-  const breadcrumb = activeArea && breadcrumbAddsOrientation
-    ? [
-        { href: activeArea.href, label: activeArea.label },
-        ...(activeSubItem ? [{ href: activeSubItem.href, label: activeSubItem.label }] : []),
-      ]
-    : [];
-
-  // Auf dem Telefon steht statt der ganzen Reihe ein Knopf. Was dahinter
-  // liegt, muss trotzdem sichtbar bleiben - deshalb traegt der Knopf die Summe
-  // aller Zaehler. Sonst waere ein geschlossenes Menue ein blinder Fleck.
-  const menuAttentionCount = connectAttentionCount + Math.max(0, incomingOpenRequestCount) + Math.max(0, waitingNoticeCount);
-
-  function areaBadge(badge: AreaBadge | undefined, extra?: AreaBadge): React.ReactNode {
-    if (!badge) return null;
-    const extraBadge = extra ? areaBadge(extra) : null;
-    if (badge.kind === "suggestions") {
-      return <NewSuggestionsBadge count={badge.count} label={tConnect("mine.suggestionCount", { count: badge.count })} />;
-    }
-    if (badge.kind === "chat") {
-      // Lila wie die Vorschlaege: Eine Nachricht im Team wartet nicht wie eine Anfrage, sie soll bemerkt werden.
-      return <NewSuggestionsBadge count={badge.count} label={t("advisorChatUnread", { count: badge.count })} />;
-    }
-    const main = badge.kind === "intro" ? (
-      <IncomingRequestBadge count={badge.count} />
-    ) : (
-      <ConnectAttentionBadge
-        count={badge.count}
-        label={t("connectAttentionBadge", { count: badge.count })}
-      />
-    );
-    return extraBadge ? <>{main}{extraBadge}</> : main;
-  }
-
   if (!isProductChromePath(pathname)) {
     return <>{children}</>;
   }
@@ -829,7 +694,7 @@ export function ProductShell({
                 displayName={displayName}
                 avatarId={avatarId}
                 avatarImageUrl={avatarImageUrl}
-                accountOnly={false}
+                accountOnly={isSuspendedConnectOnly}
                 isPlatformAdmin={isPlatformAdmin}
                 adminAttentionCount={adminAttentionCount}
                 showName={false}
@@ -865,9 +730,12 @@ export function ProductShell({
                 >
                   {t("messages")}
                 </MobileMenuLink>
-                <MobileMenuLink href="/me/profile" active={isProfilePath(pathname)} onNavigate={closeMenu}>
-                  {t("myProfile")}
-                </MobileMenuLink>
+                {/* Ein gesperrtes Connect-Konto hat nur das Konto - wie frueher in der Kopfleiste. */}
+                {!isSuspendedConnectOnly ? (
+                  <MobileMenuLink href="/me/profile" active={isProfilePath(pathname)} onNavigate={closeMenu}>
+                    {t("myProfile")}
+                  </MobileMenuLink>
+                ) : null}
                 <MobileMenuLink href="/account" active={pathname.startsWith("/account")} onNavigate={closeMenu}>
                   {t("account")}
                 </MobileMenuLink>
@@ -891,7 +759,7 @@ export function ProductShell({
   };
 
   // ---------------------------------------------------------------------
-  // ADVISOR-ARBEITSBEREICH MIT SEITENLEISTE (Entwurf vom 05.11.2026, freigegeben)
+  // ADVISOR-ARBEITSBEREICH MIT SEITENLEISTE (Entwurf vom 05.11.2026, freigegeben; seit 18.12.2026 auf jeder Seite der Advisor-Ansicht)
   // ---------------------------------------------------------------------
   //
   // Teamraum und Programm waren zwei getrennte Bereiche mit je eigener Reihe: man kam schwer hin und her.
@@ -899,6 +767,14 @@ export function ProductShell({
   // (Organisation, Suche, "+ Neu", Nachrichten, Profil); auf dem Handy fuenf Reiter unten. Die Founder-Ansicht
   // und Connect behalten die Leiste oben. Reine Darstellung - jede Seite prueft ihren Zugang selbst.
   const chrome = chooseChrome({ hasFounder, hasAdvisor, hasConnect, hasConnectAccount, activeView: resolvedActiveView, pathname });
+  // Connect in der Begleiter-Leiste: dieselben Unterpunkte wie in der Founder-Leiste, aus derselben Quelle.
+  const connectNavChildren: WorkspaceNavChild[] = (connectItem.subItems ?? []).map((subItem) => ({
+    key: `connect:${subItem.href}`,
+    href: subItem.href,
+    label: subItem.label,
+    match: (path: string) => subItem.isActive(path),
+    ...(subItem.count ? { count: subItem.count.value, countLabel: subItem.count.label } : {}),
+  }));
   const useWorkspace = chrome === "workspace";
   if (useWorkspace) {
     return (
@@ -911,6 +787,7 @@ export function ProductShell({
           activeOrgId={activeOrgId}
           navPrefs={advisorNavPrefs}
           orgTeams={advisorOrgTeams}
+          connect={hasConnect ? connectNavChildren : null}
           chatUnread={advisorChatUnread}
           messagesCount={messagesAttentionCount}
           slots={chromeSlots}
@@ -932,8 +809,10 @@ export function ProductShell({
   // und fuer Konten nur mit Connect (dort sind die Unterpunkte die Leiste). Die Eintraege kommen aus
   // `navigationItems` - es gibt weiter nur EINE Quelle fuer die Bereiche. Reine Darstellung: jede Seite prueft ihren
   // Zugang selbst. Wer nur Advisor ist, behaelt die Leiste oben auf den Seiten ausserhalb des Arbeitsbereichs.
-  const useFounderShell = chrome === "founder";
-  if (useFounderShell) {
+  // Alle uebrigen - Founder, nur Connect, gesperrte Connect-Konten und Konten ohne Rolle - bekommen die Founder-Leiste
+  // mit genau den Bereichen, die sie haben (bei gesperrten Konten und ohne Rolle: keine; Postfach, Profil und Konto stehen
+  // in der Leiste selbst). Die fruehere helle Kopfleiste ist entfallen (Stilregeln v2: eine Leiste ueberall).
+  if (chrome === "founder") {
     const areaBadgeOf = (badge: AreaBadge | undefined): FounderNavItem["badge"] => {
       if (!badge || badge.count < 1) return undefined;
       if (badge.kind === "intro") {
@@ -992,399 +871,8 @@ export function ProductShell({
     );
   }
 
-  return (
-    <ProductNavigationOverrideContext.Provider value={setNavigationOverride}>
-      <div className="min-h-screen">
-        <RememberLastPlace />
-        <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/78 backdrop-blur-xl print:hidden">
-          {/* -----------------------------------------------------------
-              GEMELDET AM 05.10.2026: "Connect steht selbst bei 2048 Pixeln
-              allein in einer zweiten Zeile."
-
-              Nicht zu wenig Platz, sondern falsch verteilt: Die linke Gruppe
-              (Logo + Bereiche) trug min-w-0 und die Bereichs-Pille flex-wrap.
-              Wurde es rechts eng - mit dem Founder/Advisor-Wechsel immer, der
-              Rahmen ist wegen max-w-7xl ab 1280 Pixeln stets gleich breit -,
-              hat Flex die LINKE Gruppe geschrumpft, und die Pille brach um.
-
-              Jetzt umgekehrt: Bereiche schrumpfen nie (shrink-0, flex-nowrap),
-              die Werkzeuge rechts nehmen nur den Rest und werden kompakter.
-              Und erst ab 1280 Pixeln (xl) gibt es die Reihe - darunter den
-              Menue-Knopf. Einen Zwischenzustand mit zweizeiliger Reihe gibt es
-              nicht mehr.
-              ----------------------------------------------------------- */}
-          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6 md:px-10 xl:flex-nowrap xl:px-12">
-            <div className="flex min-w-0 flex-wrap items-center gap-4 md:gap-5 xl:shrink-0 xl:flex-nowrap xl:gap-4">
-              <Link
-                href={dashboardHref}
-                className="flex min-w-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)]/40"
-                aria-label={t("logoLabel")}
-              >
-                <BrandLogo className="h-8 md:h-9" priority sizes="(min-width: 768px) 144px, 128px" />
-              </Link>
-              {/* Solange die Testphase laeuft: ein ruhiges Etikett, das sagt, wo man ist. */}
-              {/* Mit fuenf Bereichen (Advisor-Ansicht) ist die Leiste zwischen 1280 und 1536 Pixeln voll: Dann
-                  weicht das Etikett, damit die Werkzeuge rechts nicht ueber die Bereiche geschoben werden. */}
-              <span className={`-ml-1 hidden rounded-full border border-violet-300 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-violet-700 ${navigationItems.length >= 5 ? "sm:inline-flex xl:hidden 2xl:inline-flex" : "sm:inline-flex"}`}>
-                {t("betaBadge")}
-              </span>
-
-              {/* Ab 1280 Pixeln stehen die Bereiche als Pillen in der Leiste.
-                  Darunter liegen sie im aufklappbaren Menue - die Reihe hier
-                  war auf einem Telefon der groessere Teil der Hoehe. */}
-              <nav
-                aria-label={t("navLabel")}
-                className="hidden shrink-0 flex-nowrap items-center gap-1 rounded-full border border-slate-200/80 bg-white/90 p-1 xl:flex"
-              >
-                {navigationItems.map((item, index) => (
-                  <span key={item.href} className="inline-flex shrink-0 items-center gap-1">
-                    {/* Eine feine Linie trennt die Bereiche - Start | Align | Find | Connect
-                        lesen sich so als eigene Orte, nicht als eine Liste. */}
-                    {index > 0 ? <span aria-hidden="true" className="mr-0.5 h-5 w-px bg-slate-200" /> : null}
-                    <Link
-                      href={item.href}
-                      aria-current={item.isActive(pathname) ? "page" : undefined}
-                      className={`${areaLinkClassName(item.isActive(pathname))} inline-flex items-center gap-2`}
-                    >
-                      <span>{item.label}</span>
-                      {areaBadge(item.badge, item.extraBadge)}
-                    </Link>
-                  </span>
-                ))}
-              </nav>
-            </div>
-
-            {/* -----------------------------------------------------------
-                GEMELDET AM 20.09.2026: "Menueansicht auf Handy schlecht, geht
-                ueber Rand hinaus."
-
-                Hier stand `flex items-center justify-end gap-3` - ohne
-                flex-wrap und ohne min-w-0. Sechs Eintraege in einer Zeile, die
-                nicht umbrechen DARF: Postfach mit Zaehler, Profil, Feedback,
-                Ansichtswechsel, Sprache, Menue. Auf 360 Pixel Breite bleiben
-                nach dem Innenabstand rund 310 uebrig - die Reihe braucht
-                deutlich mehr und schob sich ueber den Rand.
-
-                Die linke Gruppe und der aeussere Rahmen brechen laengst um;
-                nur diese eine Reihe nicht. Mit dem Postfach ist sie kuerzlich
-                noch laenger geworden.
-
-                min-w-0 gehoert dazu: Ohne das weigert sich ein Flex-Kind,
-                unter seine Inhaltsbreite zu schrumpfen, und laeuft ueber statt
-                zu passen.
-
-                NACHGEMELDET AM 20.09.2026: "Menuebereich im Handy ist noch ein
-                bisschen zu praesent, zu gross." Der Umbruch hatte den
-                Ueberlauf gegen HOEHE getauscht - aus einer Reihe wurden drei,
-                und die Leiste nahm ein Viertel des Bildschirms.
-
-                Deshalb jetzt zwei Fassungen: ab 1280 Pixeln (seit 05.10.2026,
-                vorher 1024) diese Reihe, darunter ein Knopf mit dem Menue. Am
-                Rechner bricht die Reihe nicht um: Sie nimmt den Platz rechts
-                der Bereiche (flex-1), und was nicht passt, kuerzt zuerst den
-                Kontonamen.
-                ----------------------------------------------------------- */}
-            <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-2 xl:flex-1 xl:flex-nowrap">
-              <div className="hidden min-w-0 flex-wrap items-center justify-end gap-x-1 gap-y-1 xl:flex xl:flex-nowrap">
-                {/* Das Profil steht nicht mehr als eigener Eintrag in der Leiste: Es liegt im
-                    Menue hinter dem Bild rechts (und im Mobilmenue). Die Leiste war mit
-                    fuenf Advisor-Bereichen zu voll, und das Postfach ueberlappte Connect. */}
-                {/* Das Postfach steht hier und nicht zwischen den Bereichen:
-                    Es ist ein Querschnitt wie das Profil - Gespraeche kommen
-                    aus Connect und aus Find. Der Zaehler war ohnehin schon da,
-                    er hing nur am Connect-Eintrag. */}
-                {!isSuspendedConnectOnly ? (
-                  <Link
-                    href="/messages"
-                    aria-current={pathname.startsWith("/messages") ? "page" : undefined}
-                    aria-label={t("messages")}
-                    title={t("messages")}
-                    className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition ${
-                      pathname.startsWith("/messages")
-                        ? "brand-here"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                    }`}
-                  >
-                    <MessagesGlyph />
-                    <span className="absolute -right-0.5 -top-0.5">
-                      <ConnectAttentionBadge
-                        count={messagesAttentionCount}
-                        label={t("messagesAttentionBadge", { count: messagesAttentionCount })}
-                      />
-                    </span>
-                  </Link>
-                ) : null}
-                <ProductFeedbackEntry
-                  source="nav"
-                  invitationId={resolvedFeedbackInvitationId}
-                  variant="nav"
-                  // In der Testphase auffaellig genug, ohne Inhalt zu verdecken: umrandet, immer sichtbar.
-                  triggerClassName="shrink-0 whitespace-nowrap rounded-full border border-violet-300 px-3 py-1.5 text-[13px] font-semibold text-violet-700 transition hover:bg-violet-50"
-                />
-                <DashboardViewSwitch
-                  activeView={resolvedActiveView}
-                  hasFounder={hasFounder}
-                  hasAdvisor={hasAdvisor}
-                  onSelect={chooseWorkContext}
-                  compact
-                />
-
-                <LanguageSwitcher compact />
-                {/* Mit dem Founder/Advisor-Wechsel ist die Reihe am vollsten -
-                    dann nur das Bild, der Name steht im aufgeklappten Menue. */}
-                <ProfileMenu
-                  displayName={displayName}
-                  avatarId={avatarId}
-                  avatarImageUrl={avatarImageUrl}
-                  accountOnly={isSuspendedConnectOnly}
-                  isPlatformAdmin={isPlatformAdmin}
-                  adminAttentionCount={adminAttentionCount}
-                  showName={!(hasFounder && hasAdvisor)}
-                />
-              </div>
-
-              {/* Bis 1280 Pixel genau ein Element auf der rechten Seite. */}
-              <button
-                type="button"
-                onClick={() => setIsMenuOpen((current) => !current)}
-                aria-expanded={isMenuOpen}
-                aria-controls={MOBILE_MENU_ID}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 xl:hidden"
-              >
-                <MenuGlyph isOpen={isMenuOpen} />
-                {/* Phase 11.7B: Geschlossen traegt der Knopf den aktuellen
-                    Bereich - das ist auf dem Telefon die Ortsangabe, statt
-                    einer eigenen Brotkrumen-Reihe. */}
-                <span className="max-w-[11rem] truncate">{isMenuOpen ? t("menuClose") : activeArea?.label ?? t("menuOpen")}</span>
-                {!isMenuOpen && activeArea ? <span className="sr-only">{` – ${t("menuOpen")}`}</span> : null}
-                {/* Der Zaehler steht AUF dem Knopf, nicht nur dahinter: Ein
-                    geschlossenes Menue darf nicht verbergen, dass etwas
-                    wartet. */}
-                {!isMenuOpen ? (
-                  <ConnectAttentionBadge
-                    count={menuAttentionCount}
-                    label={t("menuAttentionBadge", { count: menuAttentionCount })}
-                  />
-                ) : null}
-                {/* Das rosa Herz fuer Admins, wenn im Admin-Bereich etwas wartet. */}
-                {!isMenuOpen && isPlatformAdmin ? (
-                  <AdminHeart count={adminAttentionCount} label={t("adminAttention", { count: adminAttentionCount })} />
-                ) : null}
-                {/* Neue Vorschlaege daneben, lila: Sie zaehlen nicht zur roten Summe. */}
-                {!isMenuOpen ? (
-                  <NewSuggestionsBadge
-                    count={newConnectSuggestionCount}
-                    label={tConnect("mine.suggestionCount", { count: newConnectSuggestionCount })}
-                  />
-                ) : null}
-              </button>
-            </div>
-          </div>
-
-          {/* -------------------------------------------------------------
-              Das aufklappbare Menue. Es steht IM Kopfbereich und schiebt ihn
-              auf, statt sich als Schicht darueber zu legen: Eine Schicht
-              braucht Hintergrund, Fokusfalle und Scroll-Sperre, und jeder
-              dieser drei Teile ist eine eigene Fehlerquelle. Aufgeschoben
-              scrollt die Seite einfach darunter weiter.
-              ------------------------------------------------------------- */}
-          {isMenuOpen ? (
-            <div
-              id={MOBILE_MENU_ID}
-              className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-slate-200/80 bg-white/95 px-4 pb-4 pt-2 sm:px-6 xl:hidden"
-            >
-              {/* Wer hier angemeldet ist. Am Rechner steht der Name neben dem
-                  Bild in der Leiste; auf dem Telefon war er nirgends zu sehen,
-                  und in einer App auf dem Startbildschirm ist das die Frage,
-                  die man zuerst hat. */}
-              <div className="flex min-h-11 items-center gap-3 px-3 py-2">
-                <ProfileAvatar
-                  displayName={normalizeDisplayName(displayName) || t("profileFallback")}
-                  avatarId={avatarId}
-                  imageUrl={avatarImageUrl}
-                  className="h-8 w-8 shrink-0 rounded-full object-cover"
-                  fallbackClassName="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700"
-                />
-                <span className="min-w-0 truncate text-sm font-semibold text-slate-900">
-                  {normalizeDisplayName(displayName) || t("profileFallback")}
-                </span>
-              </div>
-
-              <nav aria-label={t("navLabel")} className="flex flex-col gap-1">
-                {navigationItems.map((item) => (
-                  <div key={item.href} className="flex flex-col gap-1">
-                    <MobileMenuLink
-                      href={item.href}
-                      active={item.isActive(pathname)}
-                      onNavigate={closeMenu}
-                      badge={areaBadge(item.badge, item.extraBadge)}
-                    >
-                      {item.label}
-                    </MobileMenuLink>
-                    {/* Die Unterseiten nur bei dem Bereich, in dem man steht -
-                        dieselbe Regel wie in der zweiten Reihe am Rechner. */}
-                    {item.isActive(pathname)
-                      ? (item.subItems ?? []).map((subItem) => (
-                          <MobileMenuLink
-                            key={`${subItem.href}:${subItem.label}`}
-                            href={subItem.href}
-                            active={subItem.isActive(pathname)}
-                            onNavigate={closeMenu}
-                            indented
-                          >
-                            {subItem.label}
-                          </MobileMenuLink>
-                        ))
-                      : null}
-                  </div>
-                ))}
-              </nav>
-
-              <div className="mt-2 flex flex-col gap-1 border-t border-slate-200/80 pt-2">
-                {!isSuspendedConnectOnly ? (
-                  <MobileMenuLink
-                    href="/messages"
-                    active={pathname.startsWith("/messages")}
-                    onNavigate={closeMenu}
-                    badge={
-                      <ConnectAttentionBadge
-                        count={messagesAttentionCount}
-                        label={t("messagesAttentionBadge", { count: messagesAttentionCount })}
-                      />
-                    }
-                  >
-                    {t("messages")}
-                  </MobileMenuLink>
-                ) : null}
-                {/* DIE BEIDEN PERSOENLICHEN SEITEN STEHEN NEBENEINANDER - fuer
-                    alle, die den Founder-Bereich "Profil" nicht sehen
-                    (Advisor-Ansicht, nur Connect). "Das bist du" liest mehr als
-                    Founder-Daten: Faehigkeiten, Staerken, Richtung. In der
-                    Founder-Ansicht stehen beide unter "Profil". */}
-                {showProfileShortcut ? (
-                  <>
-                    <MobileMenuLink
-                      href="/me/profile"
-                      active={isProfilePath(pathname)}
-                      onNavigate={closeMenu}
-                    >
-                      {t("myProfile")}
-                    </MobileMenuLink>
-                  </>
-                ) : null}
-                <MobileMenuLink href="/account" active={pathname.startsWith("/account")} onNavigate={closeMenu}>
-                  {t("account")}
-                </MobileMenuLink>
-                {isPlatformAdmin ? (
-                  <MobileMenuLink href="/admin" active={pathname === "/admin" || pathname.startsWith("/admin/")} onNavigate={closeMenu}>
-                    {t("admin")}{adminAttentionCount > 0 ? ` (${Math.min(adminAttentionCount, 99)})` : ""}
-                  </MobileMenuLink>
-                ) : null}
-                <ProductFeedbackEntry
-                  source="nav"
-                  invitationId={resolvedFeedbackInvitationId}
-                  variant="nav"
-                  triggerClassName={MOBILE_MENU_ROW_CLASS}
-                />
-                <form action={signOutAction} onSubmit={() => clearAllInterviewDrafts()}>
-                  <button type="submit" className={`${MOBILE_MENU_ROW_CLASS} w-full text-left`}>
-                    {t("logout")}
-                  </button>
-                </form>
-              </div>
-
-              <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-slate-200/80 pt-3">
-                <LanguageSwitcher />
-                <DashboardViewSwitch
-                  activeView={resolvedActiveView}
-                  hasFounder={hasFounder}
-                  hasAdvisor={hasAdvisor}
-                  onSelect={chooseWorkContext}
-                />
-              </div>
-            </div>
-          ) : null}
-
-          {/* Die zweite Reihe gilt ab 1280 Pixeln. Auf dem Telefon stehen
-              dieselben Unterseiten im Menue unter ihrem Bereich - eine zweite
-              Leiste waere dort nur weitere Hoehe. */}
-          {activeAreaSubItems.length > 0 ? (
-            <div className="mx-auto hidden w-full max-w-7xl px-4 pb-1 sm:px-6 md:px-10 xl:block xl:px-12">
-              <nav aria-label={t("subNavLabel")} className="flex flex-wrap items-center gap-1">
-                {activeAreaSubItems.map((subItem) => (
-                  <Link
-                    key={`${subItem.href}:${subItem.label}`}
-                    href={subItem.href}
-                    aria-current={subItem.isActive(pathname) ? "page" : undefined}
-                    className={`inline-flex min-h-9 items-center rounded-full px-3 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)]/40 ${
-                      subItem.isActive(pathname)
-                        ? "font-semibold text-slate-900 underline decoration-2 underline-offset-[6px]"
-                        : "font-medium text-slate-500 hover:text-slate-900"
-                    }`}
-                  >
-                    {subItem.label}
-                    {subItem.count ? (
-                      <span
-                        aria-label={subItem.count.label}
-                        className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-[#6d49e0] px-1.5 py-0.5 text-[.68rem] font-bold leading-none text-white"
-                      >
-                        {Math.min(subItem.count.value, 99)}
-                      </span>
-                    ) : null}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-          ) : null}
-        </header>
-
-        {/* ---------------------------------------------------------------
-            AUF JEDER EBENE UND AUF JEDEM GERAET
-            ---------------------------------------------------------------
-
-            Die zweite Reihe gibt es erst ab 1280 Pixeln und nur in Bereichen mit Unterseiten.
-            Diese Zeile gibt es immer - gerade auf dem Telefon, wo die
-            Bereiche hinter einem Knopf liegen und man sonst gar nicht sieht,
-            worin man steht.
-
-            EIN EINTRAG IST NUR DANN „HIER“, WENN ER WIRKLICH HIER IST.
-            Erster Anlauf markierte immer den letzten - auf
-            /connect/listings/abc stand dann „Connect“ als aktuelle Seite, und
-            der Weg nach /connect war weg. Verglichen wird deshalb die
-            Adresse, nicht die Position in der Liste. */}
-        {breadcrumb.length > 0 ? (
-          <nav
-            aria-label={t("breadcrumbLabel")}
-            className="mx-auto w-full max-w-7xl px-4 pt-3 sm:px-6 md:px-10 xl:hidden xl:px-12"
-          >
-            <ol className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-              {breadcrumb.map((krume, index) => (
-                <li key={`${index}:${krume.href}`} className="flex items-center gap-1.5">
-                  {index > 0 ? <span aria-hidden="true">›</span> : null}
-                  {krume.href === pathname ? (
-                    <span aria-current="page" className="font-medium text-slate-700">
-                      {krume.label}
-                    </span>
-                  ) : (
-                    <Link href={krume.href} className="hover:text-slate-900 hover:underline">
-                      {krume.label}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
-        ) : null}
-
-        {children}
-        {showResearchNotice ? (
-          <ResearchConsentNotice onDecision={setResearchConsentState} onLater={() => setResearchPromptClosed(true)} />
-        ) : null}
-        {/* Mitteilungen der Plattform. Wartet auf ein freies Fenster, siehe AnnouncementPopup. */}
-        <AnnouncementPopup />
-      </div>
-    </ProductNavigationOverrideContext.Provider>
-  );
+  // Die alte helle Kopfleiste gibt es seit 18.12.2026 nicht mehr: chooseChrome liefert nur noch "workspace" oder "founder".
+  return null;
 }
 
 export function ProductNavigationOverride({

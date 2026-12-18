@@ -138,9 +138,10 @@ test("Vorhaben: keine eigene ShareForm, Hinweis vor dem Absenden", () => {
 });
 
 test("Navigation: Teamseiten ohne Brotkrume und ohne „Zum Team“, ruhige Reiter, nichts davon im Druck", () => {
+  // Seit 18.12.2026 gibt es keine Krumenzeile mehr (die Kopfleiste ist entfallen); die Leisten erscheinen nicht im Druck.
   const shell = code("src/features/navigation/ProductShell.tsx");
-  assert.match(shell, /!pathname\.startsWith\("\/teams\/"\)/);
-  assert.match(shell, /print:hidden/);
+  assert.doesNotMatch(shell, /breadcrumbLabel/);
+  assert.match(code("src/features/navigation/founder/FounderChrome.tsx"), /print:hidden/);
   const nav = code("src/features/teams/FounderTeamNavigation.tsx");
   assert.doesNotMatch(nav, /bg-slate-900|#team-alignment/);
   assert.match(nav, /border-b-2/);

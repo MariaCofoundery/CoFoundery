@@ -6,10 +6,11 @@ const code = (path: string) =>
   readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
 test("die Zahl zählt NEUE Vorschläge und liegt in der Markenfarbe, nicht in Rot", () => {
-  const shell = code("src/features/navigation/ProductShell.tsx");
-  const badge = shell.slice(shell.indexOf("function NewSuggestionsBadge"), shell.indexOf("function normalizeDisplayName"));
-  assert.match(badge, /bg-\[#6d49e0\]/);
-  assert.doesNotMatch(badge, /bg-red/);
+  // Seit 18.12.2026 (keine Kopfleiste mehr) zeigen die Seitenleisten die Zahl: ein Zaehler fuer beide Leisten.
+  const chrome = code("src/features/navigation/workspace/WorkspaceChrome.tsx");
+  const count = chrome.slice(chrome.indexOf("const COUNT"), chrome.indexOf("\n", chrome.indexOf("const COUNT")));
+  assert.doesNotMatch(count, /bg-red|rose|#e11d48/);
+  assert.match(code("src/features/navigation/founder/FounderChrome.tsx"), /<Count value=\{value\.value\} label=\{value\.label\} \/>/);
   const data = code("src/features/connect/connectSuggestionData.ts");
   assert.match(data, /countNewConnectSuggestions[\s\S]*?\.is\("seen_at", null\)/);
 });
@@ -18,7 +19,9 @@ test("sie steht an Connect und an Entdecken", () => {
   const shell = code("src/features/navigation/ProductShell.tsx");
   assert.match(shell, /extraBadge: \{ kind: "suggestions", count: newConnectSuggestionCount \}/);
   assert.match(shell, /newConnectSuggestionCount > 0 \? \{ count:/);
-  assert.match(shell, /areaBadge\(item\.badge, item\.extraBadge\)/);
+  // Der Unterpunkt traegt die Zahl in beiden Leisten (Founder: count, Begleiter: count.value).
+  assert.match(shell, /count: subItem\.count,/);
+  assert.match(shell, /count: subItem\.count\.value/);
 });
 
 test("gesehen heißt: die Liste wurde geöffnet, nicht der Streifen", () => {

@@ -163,7 +163,8 @@
       "invite": "Invite",
       "people": "People",
       "flow": "Program flow",
-      "members": "Members & roles"
+      "members": "Members & roles",
+      "connect": "Connect"
     },
     "children": {
       "followList": "Who you accompany",

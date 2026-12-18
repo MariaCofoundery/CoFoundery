@@ -163,7 +163,8 @@
       "invite": "Einladen",
       "people": "Personen",
       "flow": "Programmablauf",
-      "members": "Mitglieder & Rollen"
+      "members": "Mitglieder & Rollen",
+      "connect": "Connect"
     },
     "children": {
       "followList": "Wen du begleitest",

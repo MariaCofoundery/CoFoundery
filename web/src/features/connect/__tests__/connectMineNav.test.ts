@@ -51,7 +51,9 @@ test("der Weg steht auf jeder Connect-Seite, nicht nur auf den Umsehen-Seiten", 
   // `isActive` für Connect zutrifft - also überall unter /connect.
   const shell = source(SHELL);
   assert.match(shell, /currentPathname\.startsWith\("\/connect"\)/);
-  assert.match(shell, /const activeAreaSubItems = activeArea\?\.subItems/);
+  // Die Unterpunkte stehen in beiden Leisten (Founder: children, Begleiter: connect) - seit 18.12.2026 ohne Kopfleiste.
+  assert.match(shell, /children: \(item\.subItems \?\? \[\]\)\.map/);
+  assert.match(shell, /connect=\{hasConnect \? connectNavChildren : null\}/);
 
   // Und die alte Reihe ist weg, nicht zusätzlich da: Zwei Wege zu denselben
   // Seiten heißen, dass man sich angewöhnt, in beiden zu suchen.
