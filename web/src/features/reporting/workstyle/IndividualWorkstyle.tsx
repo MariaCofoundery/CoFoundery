@@ -56,15 +56,18 @@ export function IndividualWorkstyle({
     <div className={`ws-report ${sheet ? "rp-sheet" : "space-y-10"} ${full ? "ws-print-full" : ""}`} lang={locale}>
       <header className="rp-cover">
         <div>
-          <p className="rp-eyebrow">{other ? reportText(locale, "Arbeitsweise", "Work style") : reportText(locale, "Das bist du · Arbeitsweise", "This is you · work style")}</p>
-          <h2 className="rp-title">{other ? reportText(locale, "So arbeitet diese Person", "How this person works") : reportText(locale, "So arbeitest du", "How you work")}</h2>
+          {sheet ? (
+            <h1 className="rp-title">{other ? reportText(locale, "So arbeitet diese Person", "How this person works") : reportText(locale, "So arbeitest du", "How you work")}</h1>
+          ) : (
+            <h2 className="rp-title">{other ? reportText(locale, "So arbeitet diese Person", "How this person works") : reportText(locale, "So arbeitest du", "How you work")}</h2>
+          )}
         </div>
         <svg className="rp-cover-deco" viewBox="0 0 220 120" aria-hidden="true">
           <circle cx="110" cy="60" r="46" className="ca" />
           <circle cx="110" cy="60" r="3.5" className="fa" />
           <path d="M10 112 H210" className="ln" />
         </svg>
-        <p className="rp-lead" style={{ fontSize: 18 }}>
+        <p className="rp-lead">
           {other
             ? locale === "en" ? `This is how ${reader?.name ?? name} approaches everyday work situations, based on their own responses.` : `So geht ${reader?.name ?? name} in typischen Situationen des Gründeralltags vor, nach den eigenen Antworten.`
             : reportText(locale, "So gehst du in typischen Situationen des Gründeralltags vor – nach deinen eigenen Antworten. Kein Test mit richtig oder falsch, sondern ein Bild, über das du nachdenken und sprechen kannst.", "This report describes how you approach everyday situations, based on your own responses. There are no right or wrong answers. Use it to reflect and start a conversation.")}

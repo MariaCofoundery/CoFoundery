@@ -106,8 +106,7 @@ export default async function TradeoffsPage({
       >
         ← {t("backToProfile")}
       </Link>
-      <p className="mt-3 text-xs uppercase tracking-[0.18em] text-slate-500">{t("eyebrow")}</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{t("title")}</h1>
+      <h1 className="mt-2 text-title font-bold text-balance text-ink md:text-display">{t("title")}</h1>
       {venture.name ? <p className="mt-1 text-sm text-slate-500">{venture.name}</p> : null}
 
       {error ? (

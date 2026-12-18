@@ -19,7 +19,7 @@ export default async function EmotionalCompetenceFlowPage() {
   const [locale, t, tBeta] = await Promise.all([getRequestLocale(), getTranslations("emotional.flow"), getTranslations("emotional.beta")]);
   const { data: { user } } = await getRequestUser();
   return <main lang={locale} className="mx-auto max-w-2xl px-5 py-8 text-slate-900 sm:px-8 sm:py-12">
-    <h1 className="text-3xl font-semibold">{t("title")}</h1>
+    <h1 className="text-title font-bold text-balance text-ink md:text-display">{t("title")}</h1>
     <EcBetaNote badge={tBeta("badge")} text={tBeta("text")} className="mt-4" />
     {user
       ? <EcFlow initialState={await getMyEmotionalCompetence()} />

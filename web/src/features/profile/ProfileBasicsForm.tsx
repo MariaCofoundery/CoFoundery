@@ -490,7 +490,7 @@ export function ProfileBasicsForm({
                 {t(`onboarding.plans.${planOption}.description`)}
               </p>
               <span className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400">
+                <span className="text-micro font-medium text-slate-400">
                   {t("onboarding.opens")}
                 </span>
                 {/* Ohne eigenen Abstand: Die Zeile darueber bringt ihn schon mit. */}
@@ -628,7 +628,7 @@ export function ProfileBasicsForm({
               Pflicht fortgeschritten ist. Auf dem Begruessungsschritt gar
               nichts - dort ist man noch nicht im Ablauf. */}
           {isWelcomeStep ? null : (
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-violet-700/80">
+            <p className="text-micro font-semibold text-violet-700/80">
               {t("onboarding.stepsLeft", { count: stepsLeft })}
             </p>
           )}

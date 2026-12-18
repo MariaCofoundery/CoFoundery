@@ -47,7 +47,7 @@ export async function WelcomeLetter({ wide = false }: { wide?: boolean } = {}) {
             </span>
           )}
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">{t("fromLabel")}</p>
+            <p className="text-micro font-semibold text-slate-500">{t("fromLabel")}</p>
             <h3 className="mt-1 text-2xl font-semibold text-slate-950">{t("greeting")}</h3>
           </div>
         </div>

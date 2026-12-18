@@ -183,9 +183,8 @@ export async function AlignOverview({
           <SpaceBackdrop />
           <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-12 gap-y-6 px-4 pt-8 sm:gap-y-8 sm:px-6 sm:pt-12">
             <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-[18px]">
-              <p className="align-fade-up text-[13px] font-semibold uppercase tracking-[0.16em] text-[#c9bbf7]">{t("eyebrow")}</p>
               <h1
-                className="align-fade-up font-brand text-[clamp(40px,5.4vw,68px)] font-normal leading-[1.04] tracking-[-0.015em]"
+                className="align-fade-up font-brand text-[clamp(40px,5.4vw,64px)] font-extrabold leading-[1.04] tracking-[-0.03em] text-balance"
                 style={{ animationDelay: "0.1s" }}
               >
                 {t("title")}
@@ -215,7 +214,7 @@ export async function AlignOverview({
                 key={room.key}
                 id={`raum-${room.key}`}
                 data-room={room.key}
-                className="align-room align-rise flex flex-col gap-[18px] rounded-[26px] border border-[#e6e4f2] bg-white p-6 shadow-[0_20px_50px_-34px_rgba(46,30,120,0.45)]"
+                className="align-room align-rise flex flex-col gap-[18px] rounded-panel border border-[#e6e4f2] bg-white p-6 shadow-[0_20px_50px_-34px_rgba(46,30,120,0.45)]"
                 style={{ animationDelay: `${(0.15 + index * 0.12).toFixed(2)}s` }}
               >
                 <div className="flex items-center justify-between">
@@ -239,7 +238,7 @@ export async function AlignOverview({
                         <Link href={row.href} className="align-row-link flex items-center gap-2.5 font-medium">
                           <span className={`size-2 flex-none rounded-full ${TONE_DOT[row.status?.tone ?? "info"]}`} aria-hidden="true" />
                           {row.name}
-                          {row.beta ? <span className="rounded-full bg-amber-100 px-2 py-[1px] text-[11px] font-semibold uppercase tracking-[0.06em] text-amber-900">{row.beta}</span> : null}
+                          {row.beta ? <span className="rounded-full bg-amber-100 px-2 py-[1px] text-micro font-semibold text-amber-900">{row.beta}</span> : null}
                         </Link>
                         {row.status ? (
                           <span className={`whitespace-nowrap rounded-full px-2.5 py-[3px] text-[13px] font-medium ${TONE_BADGE[row.status.tone]}`}>{row.status.label}</span>
@@ -254,7 +253,7 @@ export async function AlignOverview({
                 ) : null}
 
                 {room.key === "wir" && team && teamBase ? (
-                  <div className="flex flex-col gap-2 rounded-[14px] bg-[#f6f5fb] p-3.5">
+                  <div className="flex flex-col gap-2 rounded-control bg-[#f6f5fb] p-3.5">
                     <div className="flex flex-wrap justify-between gap-2 text-sm">
                       <span className="font-semibold">{t("pair.title")}</span>
                       <span className="text-[#4a4d68]">{t("pair.note")}</span>
@@ -286,7 +285,7 @@ export async function AlignOverview({
 
           <section aria-label={t("seen.title")} className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
             {(["ich", "wir", "vorhaben"] as const).map((key) => (
-              <div key={key} className="flex gap-3 rounded-[18px] border border-[#e6e4f2] bg-white p-[18px]">
+              <div key={key} className="flex gap-3 rounded-card border border-[#e6e4f2] bg-white p-[18px]">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b36d4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 flex-none">
                   {key === "ich" ? (
                     <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>
@@ -323,12 +322,12 @@ function nextStepForOwn(t: T, states: Record<AlignPartKey, AlignPartState>): Nex
 
 function NextBox({ label, next }: { label: string; next: Next }) {
   return (
-    <div className="relative flex flex-col gap-2 overflow-hidden rounded-[18px] bg-[#14152b] p-[18px] text-white">
+    <div className="relative flex flex-col gap-2 overflow-hidden rounded-card bg-[#14152b] p-[18px] text-white">
       <svg aria-hidden="true" width="160" height="160" viewBox="0 0 160 160" className="pointer-events-none absolute -right-[50px] -top-[50px] opacity-50">
         <circle cx="80" cy="80" r="70" fill="none" stroke="#3b2c8a" strokeWidth="1" />
         <circle cx="80" cy="80" r="45" fill="none" stroke="#3b2c8a" strokeWidth="1" />
       </svg>
-      <p className="relative text-[11px] font-semibold uppercase tracking-[0.14em] text-[#c9bbf7]">{label}</p>
+      <p className="relative text-micro font-semibold text-[#c9bbf7]">{label}</p>
       <p className="font-brand relative text-[22px] leading-[1.2]">{next.title}</p>
       <p className="relative text-sm text-[#b9bbd6]">{next.text}</p>
       <Link href={next.href} className="relative mt-1 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#14152b] hover:bg-[#efeafd]">
@@ -416,7 +415,7 @@ function TeamMap({ team, t, tCapability }: { team: AlignTeamView; t: T; tCapabil
   const map = team.teamMap;
   const base = `/teams/${encodeURIComponent(team.id)}`;
   return (
-    <div className="flex flex-col gap-2.5 rounded-[14px] bg-[#f6f5fb] p-3.5">
+    <div className="flex flex-col gap-2.5 rounded-control bg-[#f6f5fb] p-3.5">
       <div className="text-sm font-semibold">{t("teamMap.title")}</div>
       {map && map.tiles.length > 0 ? (
         <>
@@ -432,7 +431,7 @@ function TeamMap({ team, t, tCapability }: { team: AlignTeamView; t: T; tCapabil
                       className="align-gap-tile flex h-full flex-col items-center gap-1 rounded-[10px] border-[1.5px] border-dashed border-[#b9b5d6] p-2 text-center text-[#4b2bb8]"
                     >
                       <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#9c86f0] text-sm">+</span>
-                      <span className="text-[11px] leading-tight">{family}</span>
+                      <span className="text-micro leading-tight">{family}</span>
                     </Link>
                   </li>
                 );
@@ -442,12 +441,12 @@ function TeamMap({ team, t, tCapability }: { team: AlignTeamView; t: T; tCapabil
                 <li key={tile.familyId} className="flex flex-col items-center gap-1 rounded-[10px] bg-white p-2 text-center">
                   <span className="flex -space-x-1.5" aria-hidden="true">
                     {tile.holders.slice(0, 3).map((id) => (
-                      <span key={id} className="flex size-6 items-center justify-center rounded-full bg-[#6d49e0] text-[11px] font-semibold text-white ring-2 ring-white">
+                      <span key={id} className="flex size-6 items-center justify-center rounded-full bg-[#6d49e0] text-micro font-semibold text-white ring-2 ring-white">
                         {initialOf(map.memberNames[id])}
                       </span>
                     ))}
                   </span>
-                  <span className="text-[11px] leading-tight">{family}</span>
+                  <span className="text-micro leading-tight">{family}</span>
                   <span className="sr-only">{t("teamMap.heldBy", { names: names.join(", ") })}</span>
                 </li>
               );
@@ -470,7 +469,7 @@ function GesamtbildBand({ t, href }: { t: T; href: string }) {
     <section className="align-hero flex flex-wrap items-center gap-9 rounded-[28px] p-6 sm:p-11">
       <SpaceBackdrop count={20} seed={5} glowClassName="-bottom-[120px] -left-[80px] h-[320px] w-[420px]" />
       <div className="relative flex min-w-0 flex-[1_1_400px] flex-col gap-3.5">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c9bbf7]">{t("gesamtbild.eyebrow")}</p>
+        <p className="text-xs font-semibold text-[#c9bbf7]">{t("gesamtbild.eyebrow")}</p>
         <h2 className="font-brand text-[clamp(34px,4vw,52px)] font-normal leading-[1.05]">{t("gesamtbild.title")}</h2>
         <p className="max-w-[520px] text-[17px] text-[#b9bbd6]">{t("gesamtbild.text")}</p>
         <Link href={href} className="mt-2 self-start rounded-xl bg-white px-5 py-3 font-semibold text-[#14152b]">{t("gesamtbild.open")}</Link>
@@ -483,7 +482,7 @@ function GesamtbildBand({ t, href }: { t: T; href: string }) {
         ].map((page) => (
           <div
             key={page.num}
-            className="align-page absolute box-border h-[240px] w-[190px] rounded-[14px] border border-[#2e3050] p-[18px]"
+            className="align-page absolute box-border h-[240px] w-[190px] rounded-control border border-[#2e3050] p-[18px]"
             style={{ ["--r" as string]: page.r, left: page.left, top: page.top, background: page.bg, color: page.bg === "#ffffff" ? "#14152b" : "#fff", animationDelay: page.delay }}
           >
             <div className="font-brand text-[40px] leading-none" style={{ color: page.color }}>{page.num}</div>

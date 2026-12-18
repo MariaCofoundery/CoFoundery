@@ -257,7 +257,7 @@ export default async function StrengthsInterviewPage({
           <StrengthsInterim turns={sceneTurns} confirmedThemes={strengths.flatMap((entry) => (entry.theme ? [entry.theme] : []))} />
         ) : phase?.phase === "round3" && currentTurn ? (
           <section className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[.14em] text-violet-700">
+            <p className="text-xs font-semibold text-violet-700">
               {t("discover.round3.round")} · {t("discover.round3.counter", { index: roundThreeTurns.indexOf(currentTurn) + 1, total: roundThreeTurns.length })}
             </p>
             <h2 className="mt-3 text-xl font-semibold leading-8 text-slate-950">{t(`interview.questions.${currentTurn.questionId}.title`)}</h2>

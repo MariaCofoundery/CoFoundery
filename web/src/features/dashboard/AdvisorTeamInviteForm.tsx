@@ -35,7 +35,7 @@ function InviteLinkRow({
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white/90 p-3">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{label}</p>
+      <p className="text-micro font-semibold text-slate-500">{label}</p>
       <p className="mt-2 break-all text-xs leading-6 text-slate-600">{href}</p>
       <button
         type="button"
@@ -76,7 +76,7 @@ export function AdvisorTeamInviteForm() {
         className="flex w-full items-start justify-between gap-4 text-left"
       >
         <div className="max-w-3xl">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">
+          <p className="text-micro text-slate-500">
             {t("dashboard.inviteTeam.eyebrow")}
           </p>
           <h2 className="mt-2 text-2xl font-semibold text-slate-950">
@@ -134,7 +134,7 @@ export function AdvisorTeamInviteForm() {
             }}
           >
             <div>
-              <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
+              <label className="text-micro font-semibold text-slate-600">
                 {t("dashboard.inviteTeam.founderAEmail")}
               </label>
               <input
@@ -148,7 +148,7 @@ export function AdvisorTeamInviteForm() {
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
+              <label className="text-micro font-semibold text-slate-600">
                 {t("dashboard.inviteTeam.founderBEmail")}
               </label>
               <input
@@ -162,7 +162,7 @@ export function AdvisorTeamInviteForm() {
             </div>
 
             <div className="lg:col-span-2">
-              <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
+              <label className="text-micro font-semibold text-slate-600">
                 {t("dashboard.inviteTeam.teamName")}
               </label>
               <input
@@ -206,7 +206,7 @@ export function AdvisorTeamInviteForm() {
               }`}
             >
               <p
-                className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${
+                className={`text-micro font-semibold ${
                   result.emailStatus === "sent" ? "text-emerald-800" : "text-amber-800"
                 }`}
               >

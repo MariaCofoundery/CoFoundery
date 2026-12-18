@@ -68,7 +68,7 @@ export async function ProfileArchive({
       <div className="mt-4 space-y-3 text-sm">
         {reports.length > 0 ? (
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{t("team.reports")}</h3>
+            <h3 className="text-xs font-semibold text-slate-500">{t("team.reports")}</h3>
             {reports.map((run) => {
               const invitation = Array.isArray(run.invitations) ? run.invitations[0] ?? null : run.invitations;
               return (

@@ -88,7 +88,6 @@ export function EcFlow({ initialState }: { initialState: EcState }) {
   if (done && !confirmRetake) return <section className="mt-8">
     {errorBox}
     <div className={card} data-ec-done>
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">{t("doneEyebrow")}</p>
       <h2 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">{t("doneTitle")}</h2>
       <p className="mt-4 max-w-2xl leading-7 text-slate-700">{t("doneText")}</p>
       <div className="mt-7 flex flex-wrap gap-3">
@@ -149,7 +148,6 @@ function StrainConsent({ pending, onDecide }: { pending: boolean; onDecide: (con
   const t = useTranslations("emotional.flow");
   const [checked, setChecked] = useState(false);
   return <div className={`space-y-4 ${card}`} data-ec-strain-consent>
-    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">{t("strainEyebrow")}</p>
     <h2 className="text-2xl font-semibold tracking-[-0.01em]">{t("strainTitle")}</h2>
     <p className="leading-7 text-slate-700">{t("strainText")}</p>
     <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950" data-ec-strain-test>{t("strainTest")}</p>

@@ -105,3 +105,35 @@ test("Paket 1: Einladungs- und Fehlerseiten nutzen die Bausteine, ohne gesperrte
   assert.match(read("src/app/(product)/invite/advisor-org/[token]/page.tsx"), /<form action=\{joinAction\}>/);
   assert.match(read("src/app/(product)/invite/person-access/[token]/page.tsx"), /<form action=\{claimAction\}>/);
 });
+
+test("Paket 2: Start, Profil, Berichte und Fragebögen ohne Label-Stapel, mit einer Akzentfarbe", () => {
+  // Startseite: der naechste Schritt steht allein, die Bereiche tragen eine Farbe statt vier.
+  const next = read("src/features/dashboard/DashboardNextStep.tsx");
+  assert.doesNotMatch(next, /uppercase|t\("eyebrow"\)|violet-800/);
+  assert.match(next, /button\("primary"/);
+  const tiles = read("src/features/dashboard/AreaTiles.tsx");
+  assert.doesNotMatch(tiles, /#14a58f|#0a88c2|#e08a1e|uppercase/);
+  assert.match(tiles, /FounderIcon/, "dieselben Symbole wie die Leiste");
+  // Profil: alle Karten in derselben Akzentfarbe, kein Farbstreifen, keine Sperrschrift.
+  const cards = read("src/features/profile/profile-cards.css");
+  assert.doesNotMatch(cards, /uppercase|\.pc-card::before/);
+  assert.doesNotMatch(cards, /--pc-r: #e11d48|--pc-f: #a21caf|--pc-i: #4f46e5/);
+  const overview = read("src/features/reporting/ProfileOverview.tsx");
+  assert.doesNotMatch(overview, /uppercase|glanceEyebrow|t\("eyebrow"\)|class[^"]*orb /);
+  // Bericht: eine Ueberschrift pro Seite (der Berichtskopf), Labels normal geschrieben.
+  const report = read("src/features/reporting/workstyle/report.css");
+  assert.doesNotMatch(report, /text-transform: uppercase/);
+  assert.match(read("src/features/reporting/workstyle/IndividualWorkstyle.tsx"), /sheet \? \(\s*<h1 className="rp-title">/);
+  // Keine gesperrten Labels mehr auf den aktuellen Seiten und in den Fragebogen-Abschlussbildschirmen.
+  for (const file of [
+    "src/app/(product)/profile/page.tsx",
+    "src/app/(product)/founder-alignment/vorhaben/beta/page.tsx",
+    "src/features/instruments/workstyle/WorkstyleV5Flow.tsx",
+    "src/features/instruments/emotional/EcFlow.tsx",
+    "src/features/align/AlignOverview.tsx",
+  ]) {
+    assert.doesNotMatch(read(file), /uppercase tracking|tracking-\[0\.1\d?em\]/, file);
+  }
+  // Was Seiten ueber Freigaben sagen, bleibt: der Bericht behaelt seinen Freigaben-Abschnitt.
+  assert.match(read("src/app/me/profile/workstyle/page.tsx"), /id="freigaben"/);
+});

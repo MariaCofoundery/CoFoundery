@@ -200,7 +200,6 @@ export function WorkstyleProfileFlow({ initialSession, part = "profile", context
     </>}
     {profileDone && consented && session?.completed_at && <>
       <div className={card}>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">{t("thank_you")}</p>
         <h2 className="mt-2 text-2xl font-semibold">{t("you_have_completed_the_development_questions")}</h2>
         <p className="mt-3 max-w-2xl leading-7 text-slate-700">{t("your_responses_help_us_develop_the_workstyle")}</p>
         <div className="mt-5">
@@ -259,7 +258,6 @@ export function WorkstyleProfileFlow({ initialSession, part = "profile", context
     </>}
 
     {!fresh && session && profileDone && openInFlow > 0 && !continuing && <div className={card}>
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">{t("progress_update")}</p>
       <h2 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">{t("your_workstyle_profile_is_complete")}</h2>
       <p className="mt-4 max-w-2xl leading-7 text-slate-700">{openInFlow === 1 ? t("one_development_question_open") : t("you_still_have_value_optional_development_questions", { p0: openInFlow })} {t("they_do_not_change_your_report_you")}</p>
       <div className="mt-7 flex flex-wrap gap-3">
@@ -272,11 +270,9 @@ export function WorkstyleProfileFlow({ initialSession, part = "profile", context
     {!fresh && session && profileDone && openInFlow === 0 && <>
       <div className={card}>
         {mixed && session.completed_at ? <>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">{t("complete")}</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">{t("all_done_thank_you")}</h2>
           <p className="mt-4 max-w-2xl leading-7 text-slate-700">{t("your_workstyle_profile_is_complete_and_you")}</p>
         </> : <>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">{t("all_done")}</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">{t("your_workstyle_profile_is_ready")}</h2>
           <p className="mt-4 max-w-2xl leading-7 text-slate-700">{t("only_people_you_share_it_with_such")}</p>
         </>}

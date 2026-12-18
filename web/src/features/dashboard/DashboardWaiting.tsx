@@ -17,15 +17,15 @@ function Row({ card }: { card: WaitingCard }) {
     <li>
       <Link
         href={card.href}
-        className="flex min-h-[52px] items-center gap-3 rounded-xl px-1.5 py-2 transition hover:bg-white/70 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200"
+        className="flex min-h-[52px] items-center gap-3 rounded-control px-1.5 py-2 transition hover:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
       >
-        <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#b9a9f5]" />
+        <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-action" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[16px] font-semibold leading-snug text-[#14152b]">{card.label}</span>
-          <span className="line-clamp-1 block text-[13px] text-[#5f5e7a]">{card.title}</span>
+          <span className="block text-body font-semibold text-ink">{card.label}</span>
+          <span className="line-clamp-1 block text-small text-muted">{card.title}</span>
         </span>
         <span className="sr-only">{card.action}</span>
-        <span aria-hidden="true" className="shrink-0 text-xl leading-none text-[#9a9cb8]">&rsaquo;</span>
+        <span aria-hidden="true" className="shrink-0 text-heading leading-none text-muted">&rsaquo;</span>
       </Link>
     </li>
   );
@@ -58,20 +58,20 @@ export function DashboardWaiting({
     >
       {cards.length > 0 ? (
         <>
-          <h2 id="dashboard-waiting-title" className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#6d28d9]">
+          <h2 id="dashboard-waiting-title" className="flex items-center gap-2 text-body font-semibold text-ink">
             {labels.title}
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#5b3df5] px-2 text-[13px] font-bold normal-case tracking-normal text-white">
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-action px-2 text-micro font-bold text-white">
               <span aria-hidden="true">{cards.length}</span>
               <span className="sr-only">{labels.count}</span>
             </span>
           </h2>
-          <ul className="mt-2 flex flex-col divide-y divide-[#e4def8]">
+          <ul className="mt-2 flex flex-col divide-y divide-action/15">
             {first.map((card) => <Row key={card.id} card={card} />)}
           </ul>
           {rest.length > 0 ? (
             <details className="mt-1.5">
-              <summary className="inline-flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-violet-800">{labels.more}</summary>
-              <ul className="mt-1 flex flex-col divide-y divide-[#e4def8]">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center text-body font-semibold text-action-ink">{labels.more}</summary>
+              <ul className="mt-1 flex flex-col divide-y divide-action/15">
                 {rest.map((card) => <Row key={card.id} card={card} />)}
               </ul>
             </details>
@@ -79,12 +79,12 @@ export function DashboardWaiting({
         </>
       ) : null}
       {running.length > 0 ? (
-        <p className={`text-[15px] leading-6 text-[#5f5e7a] ${cards.length > 0 ? "mt-3.5 border-t border-[#d9d0f5] pt-3.5" : ""}`}>
+        <p className={`text-body text-muted ${cards.length > 0 ? "mt-3.5 border-t border-action/15 pt-3.5" : ""}`}>
           <span className="font-semibold">{labels.running}</span>{" "}
           {running.map((entry, index) => (
             <span key={entry.id}>
               {index > 0 ? " · " : null}
-              <Link href={entry.href} className="text-violet-800 underline underline-offset-4">
+              <Link href={entry.href} className="text-action-ink underline underline-offset-4">
                 {entry.title}
               </Link>
             </span>

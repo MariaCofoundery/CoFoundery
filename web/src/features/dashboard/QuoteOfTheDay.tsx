@@ -8,11 +8,11 @@ import { quoteIndexFor } from "@/features/dashboard/quoteDayIndex";
 export async function QuoteOfTheDay({ className = "", tone = "light" }: { className?: string; tone?: "light" | "brand" }) {
   const t = await getTranslations("common.quoteOfTheDay");
   return (
-    <figure className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${tone === "brand" ? "bg-white/15" : "border border-slate-200/80 bg-white/70"} ${className}`}>
-      <span aria-hidden="true" className={`mt-0.5 text-2xl leading-none ${tone === "brand" ? "text-white" : "text-violet-400"}`}>“</span>
+    <figure className={`flex items-start gap-3 rounded-card px-4 py-3 ${tone === "brand" ? "bg-white/15" : "border border-line bg-surface"} ${className}`}>
+      <span aria-hidden="true" className={`mt-0.5 text-2xl leading-none ${tone === "brand" ? "text-white" : "text-action/60"}`}>“</span>
       <div>
-        <figcaption className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${tone === "brand" ? "text-white" : "text-slate-500"}`}>{t("eyebrow")}</figcaption>
-        <blockquote className={`mt-1 text-sm leading-6 ${tone === "brand" ? "text-white" : "text-slate-700"}`}>{t(`quotes.q${quoteIndexFor(new Date())}`)}</blockquote>
+        <figcaption className={`text-micro font-semibold ${tone === "brand" ? "text-white" : "text-muted"}`}>{t("eyebrow")}</figcaption>
+        <blockquote className={`mt-1 text-body ${tone === "brand" ? "text-white" : "text-ink-soft"}`}>{t(`quotes.q${quoteIndexFor(new Date())}`)}</blockquote>
       </div>
     </figure>
   );

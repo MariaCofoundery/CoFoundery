@@ -106,7 +106,7 @@ export function OwnResourcesSection({
               key={resource.id}
               className="rounded-2xl border border-slate-200 bg-white p-4"
             >
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500">
+              <p className="text-xs font-semibold text-slate-500">
                 {copy.kindLabel(resource.kind)}
               </p>
               <p className="mt-1 text-sm leading-6 text-slate-900">{resource.label}</p>

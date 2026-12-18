@@ -37,7 +37,7 @@ export default async function ValuesPage({ searchParams }: { searchParams?: Prom
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
       <Link href="/me/profile" className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600 hover:text-slate-950">← {t("back")}</Link>
-      <h1 className="font-brand mt-2 text-3xl font-semibold text-slate-950 sm:text-4xl">{t("title")}</h1>
+      <h1 className="font-brand mt-2 sm:text-4xl text-title font-bold text-balance text-ink md:text-display">{t("title")}</h1>
       <p className="mt-2 max-w-2xl text-[15px] leading-7 text-slate-700">{t("intro")}</p>
       {query.fehler === "1" ? <p role="alert" className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{t("error")}</p> : query.gespeichert === "1" ? <p role="status" className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{t("saved")}</p> : null}
 

@@ -370,8 +370,7 @@ export default async function ProfilePage({
   return (
     <main className="mx-auto max-w-3xl px-5 py-10 md:px-8">
 
-      <p className="text-xs font-semibold uppercase tracking-[.18em] text-violet-700">{t("eyebrow")}</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="mt-2 text-title font-bold text-balance text-ink md:text-display">{t("title")}</h1>
       {/* DIE SEITE FAENGT NICHT MIT FORMULARFELDERN AN. Was hier steht, ist
           die Zusage: nicht alles auf einmal, und kein Pflichtformular. */}
       <p className="mt-2 max-w-2xl leading-7 text-slate-600">{t("aboutYou.intro")}</p>
@@ -460,7 +459,7 @@ export default async function ProfilePage({
               steht hier nichts: Ein Satz ins Leere klaenge nach Aufgabe. */}
           {naechster ? (
             <section className="mt-8 rounded-3xl border border-violet-200 bg-violet-50/40 p-5 sm:p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">
+              <p className="text-xs font-semibold text-violet-700">
                 {t("aboutYou.next.eyebrow")}
               </p>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-800">
@@ -865,7 +864,7 @@ export default async function ProfilePage({
       {step === null && (entries.length > 0 || comparablePeople.length > 0 || isConnectMember || hasDiscovery) ? (
         <h2
           id="besides"
-          className="mt-12 scroll-mt-20 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500"
+          className="mt-12 scroll-mt-20 text-xs font-semibold text-slate-500"
         >
           {t("aboutYou.besides")}
         </h2>

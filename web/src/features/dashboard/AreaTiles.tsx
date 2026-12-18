@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { AreaCard } from "@/features/dashboard/areasModel";
+import { FounderIcon } from "@/features/navigation/founder/FounderIcon";
+import { CARD_LINK } from "@/features/ui/design";
 
-const TONE: Record<AreaCard["key"], { icon: string; chip: string; link: string; bar: string }> = {
-  align: { icon: "bg-[#efeafd] text-[#4a2fb8]", chip: "text-[#4a2fb8]", link: "text-[#5b3df5]", bar: "bg-[#5b3df5]" },
-  find: { icon: "bg-[#dcf3ef] text-[#0b5d56]", chip: "text-[#0b5d56]", link: "text-[#0b7f6e]", bar: "bg-[#14a58f]" },
-  connect: { icon: "bg-[#e3f0fd] text-[#0b4f86]", chip: "text-[#0b4f86]", link: "text-[#0a6db3]", bar: "bg-[#0a88c2]" },
-  advise: { icon: "bg-[#fdf1de] text-[#8a5a00]", chip: "text-[#8a5a00]", link: "text-[#a16300]", bar: "bg-[#e08a1e]" },
-};
+// Eine Farbe fuer alle Bereiche: Lila heisst "hier geht es weiter". Die vier Bereichsfarben (Lila, Gruen, Blau, Orange)
+// waren Zierde und konkurrierten mit den Zustaenden (Stilregeln v2, 18.12.2026).
+const TONE = { icon: "bg-action-soft text-action-ink", chip: "text-action-ink", link: "text-action-ink", bar: "bg-action" } as const;
 
 /**
  * "Deine Bereiche" (Entwurf 17.11.2026, Version 2): vier Kacheln. Genutzte Bereiche stehen zuerst, mit Stand in Worten (was fertig ist, was fehlt,
@@ -32,25 +31,25 @@ export async function AreaTiles({ areas, className = "" }: { areas: AreaCard[]; 
 
   return (
     <section aria-labelledby="dashboard-areas-title" data-dashboard-areas className={className}>
-      <h2 id="dashboard-areas-title" className="mb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#6d28d9]">{t("areas.title")}</h2>
+      <h2 id="dashboard-areas-title" className="mb-3 text-heading font-semibold text-ink">{t("areas.title")}</h2>
       <ul className="grid gap-3.5 sm:grid-cols-2">
         {used.map((area) => (
           <li key={area.key}>
-            <Link href={area.href} className="flex h-full min-h-[156px] flex-col gap-2 rounded-[20px] bg-white p-[18px] shadow-[0_1px_0_#ebe8f7] transition hover:shadow-[0_10px_26px_rgba(76,29,149,.10)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200">
+            <Link href={area.href} className={`${CARD_LINK} flex h-full min-h-[156px] flex-col gap-2`}>
               <span className="flex items-center gap-3">
-                <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg font-bold ${TONE[area.key].icon}`}>{t(`areas.${area.key}.name`)[0]}</span>
+                <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-control text-heading font-bold ${TONE.icon}`}><FounderIcon name={area.key === "advise" ? "people" : area.key} size={22} /></span>
                 <span className="min-w-0">
-                  <span className="block text-[19px] font-bold leading-tight text-[#0b1f3a]">{t(`areas.${area.key}.name`)}</span>
-                  <span className={`block text-[13px] font-bold ${TONE[area.key].chip}`}>{t(`areas.state.${area.state}`)}</span>
+                  <span className="block text-heading font-semibold text-ink">{t(`areas.${area.key}.name`)}</span>
+                  <span className={`block text-small font-semibold ${TONE.chip}`}>{t(`areas.state.${area.state}`)}</span>
                 </span>
               </span>
-              <span className="text-[15px] leading-[21px] text-[#33325e]">{status(area)}</span>
+              <span className="text-body text-ink-soft">{status(area)}</span>
               {area.key === "align" ? (
                 <span className="flex gap-1" role="img" aria-label={t("areas.partsDone", { done: area.doneParts.length })}>
-                  {[0, 1, 2, 3].map((i) => <span key={i} aria-hidden="true" className={`h-1.5 w-[22px] rounded-full ${i < area.doneParts.length ? TONE.align.bar : "bg-[#d9d6ea]"}`} />)}
+                  {[0, 1, 2, 3].map((i) => <span key={i} aria-hidden="true" className={`h-1.5 w-6 rounded-full ${i < area.doneParts.length ? TONE.bar : "bg-line-strong"}`} />)}
                 </span>
               ) : null}
-              <span className={`mt-auto pt-1 text-[15px] font-bold ${TONE[area.key].link}`}>
+              <span className={`mt-auto pt-1 text-body font-semibold ${TONE.link}`}>
                 {t(area.state === "open" ? "areas.setup" : area.state === "started" ? "areas.continue" : "areas.view")} →
               </span>
             </Link>
@@ -58,16 +57,16 @@ export async function AreaTiles({ areas, className = "" }: { areas: AreaCard[]; 
         ))}
         {quiet.map((area) => (
           <li key={area.key}>
-            <Link href={area.href} className="flex h-full min-h-[156px] flex-col gap-2 rounded-[20px] border-2 border-dashed border-[#c9bff0] p-[18px] transition hover:bg-white/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200">
+            <Link href={area.href} className="flex h-full min-h-[156px] flex-col gap-2 rounded-card border-2 border-dashed border-line-strong p-5 transition hover:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
               <span className="flex items-center gap-3">
-                <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg font-bold opacity-75 ${TONE[area.key].icon}`}>{t(`areas.${area.key}.name`)[0]}</span>
+                <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-control text-heading font-bold opacity-70 ${TONE.icon}`}><FounderIcon name={area.key === "advise" ? "people" : area.key} size={22} /></span>
                 <span className="min-w-0">
-                  <span className="block text-[19px] font-bold leading-tight text-[#4a4d68]">{t(`areas.${area.key}.name`)}</span>
-                  <span className="block text-[13px] font-bold text-[#6b6d85]">{t("areas.notSetUp")}</span>
+                  <span className="block text-heading font-semibold text-ink-soft">{t(`areas.${area.key}.name`)}</span>
+                  <span className="block text-small font-semibold text-muted">{t("areas.notSetUp")}</span>
                 </span>
               </span>
-              <span className="text-[15px] leading-[21px] text-[#4a4d68]">{t(`areas.${area.key}.also`)}</span>
-              <span className={`mt-auto pt-1 text-[15px] font-bold ${TONE[area.key].link}`}>{t("areas.setup")} →</span>
+              <span className="text-body text-muted">{t(`areas.${area.key}.also`)}</span>
+              <span className={`mt-auto pt-1 text-body font-semibold ${TONE.link}`}>{t("areas.setup")} →</span>
             </Link>
           </li>
         ))}

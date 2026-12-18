@@ -35,7 +35,6 @@ export async function WelcomeLetterGate({ client, userId }: { client: SupabaseCl
       <div className="mx-auto w-full max-w-6xl px-5 py-8 md:py-10">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-violet-700">{t("returningEyebrow")}</p>
             <h2 id="welcome-letter-title" className="mt-2 text-3xl font-semibold text-slate-950">{t("returningTitle")}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{t("returningIntro")}</p>
           </div>

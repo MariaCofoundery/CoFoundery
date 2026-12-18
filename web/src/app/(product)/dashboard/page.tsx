@@ -53,6 +53,7 @@ import { alignWorkProfileState } from "@/features/instruments/align/AlignCard";
 import { getAlignDashboardState } from "@/features/instruments/align/dashboardData";
 import type { AppLocale } from "@/i18n/config";
 import { isFounderOnlyAccount } from "@/features/profile/founderOnly";
+import { button, CARD, notice } from "@/features/ui/design";
 
 const INVITATION_ERROR_KEYS = new Set(["expired", "revoked", "invitation_not_found"]);
 
@@ -318,7 +319,7 @@ export default async function DashboardPage({
       ) : null}
 
       {params.error ? (
-        <p role="alert" className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p role="alert" className={`mb-6 ${notice("wait")}`}>
           {/* Phase 12C.1C: Einladungsgruende aus /join/start benennen statt
               "bitte erneut versuchen" - ein neuer Versuch hilft dort nicht. */}
           {INVITATION_ERROR_KEYS.has(params.error)
@@ -327,7 +328,7 @@ export default async function DashboardPage({
         </p>
       ) : null}
 
-      <p className="mb-5 text-lg text-[#5f5e7a] sm:text-xl">{t("hero.greeting", { name: displayName })}</p>
+      <p className="mb-5 text-lead text-muted">{t("hero.greeting", { name: displayName })}</p>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-1">
@@ -349,19 +350,19 @@ export default async function DashboardPage({
           />
 
           {waitingCards.length > 0 ? (
-            <a href="#dashboard-block-tasks" className="inline-flex min-h-11 items-center self-start rounded-full border border-[#ddd3fb] bg-white px-4 text-[14px] font-bold text-[#5b3df5] lg:hidden">
+            <a href="#dashboard-block-tasks" className={`${button("secondary", "sm", "self-start rounded-full lg:hidden")}`}>
               {t("start.waiting.hint", { count: waitingCards.length })} ↓
             </a>
           ) : null}
 
           {needsOnboarding ? (
-            <section id="dashboard-block-profile" className="scroll-mt-28 rounded-[24px] border border-[#e4e2f0] bg-white p-5 sm:p-6">
-              <details id="dashboard-block-profile-data" className="scroll-mt-28 rounded-2xl border border-slate-200/80 bg-white/88 p-4" open>
-                <summary className="cursor-pointer rounded-lg text-sm font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2">
+            <section id="dashboard-block-profile" className={`scroll-mt-28 ${CARD}`}>
+              <details id="dashboard-block-profile-data" className="scroll-mt-28" open>
+                <summary className="cursor-pointer rounded-control text-body font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">
                   {t("utilities.profileCreate")}
                 </summary>
-                <p className="mt-2 text-xs leading-5 text-slate-500">{t("utilities.profileHelp")}</p>
-                <div className="mt-4 border-t border-slate-200 pt-4">
+                <p className="mt-2 text-small text-muted">{t("utilities.profileHelp")}</p>
+                <div className="mt-4 border-t border-line pt-4">
                   {/* Der Erststart bleibt hier: ein Einstieg ist etwas anderes als
                       ein Editor. Wer das Basisprofil ausgefuellt hat, geht auf
                       /profile. */}
@@ -441,7 +442,7 @@ export default async function DashboardPage({
       </div>
 
       <footer className="mt-12 text-sm">
-        <Link href="/datenschutz" className="text-[#5f5e7a] underline underline-offset-4 hover:text-[#0b1f3a]">
+        <Link href="/datenschutz" className="text-muted underline underline-offset-4 hover:text-ink">
           {t("start.privacy")}
         </Link>
       </footer>

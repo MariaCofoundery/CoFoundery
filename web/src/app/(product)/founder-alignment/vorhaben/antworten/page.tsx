@@ -96,7 +96,7 @@ export default async function VentureAnswersPage({
         </section>
       )}
 
-      <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">
+      <p className="text-micro text-slate-500">
         {venture.name ?? copy("Ohne Namen")}
       </p>
       <h1 className="mt-2 text-2xl font-semibold text-slate-900">

@@ -43,7 +43,7 @@ export default async function ShortProfilePage({ searchParams }: { searchParams:
       <Link href="/me/profile" className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">
         ← {t("back")}
       </Link>
-      <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">{t("title")}</h1>
+      <h1 className="mt-3 leading-tight sm:text-4xl text-title font-bold text-balance text-ink md:text-display">{t("title")}</h1>
       <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-slate-700">{t("intro")}</p>
 
       {query.saved ? <p role="status" className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-950">{t("saved")}</p> : null}

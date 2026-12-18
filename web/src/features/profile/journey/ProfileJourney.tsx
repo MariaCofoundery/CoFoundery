@@ -231,7 +231,7 @@ export function ProfileJourney({
                           <dl className="grid gap-3 px-4 pb-4 text-sm leading-6">
                             {(["what", "ask", "lands", "visible"] as const).map((row) => (
                               <div key={row}>
-                                <dt className="text-[11px] font-bold uppercase tracking-[.08em] text-slate-500">{t(`areas.infoLabels.${row}`)}</dt>
+                                <dt className="text-micro font-bold text-slate-500">{t(`areas.infoLabels.${row}`)}</dt>
                                 <dd className="text-slate-800">{t(`areas.info.${area}.${row}`)}</dd>
                               </div>
                             ))}
@@ -286,7 +286,7 @@ export function ProfileJourney({
                       <div className={`grid transition-[grid-template-rows] duration-300 ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
                         <div className="min-h-0 overflow-hidden">
                           <div className="grid gap-2 px-3 pb-4">
-                            <span className="text-[11px] font-bold uppercase tracking-[.08em] text-slate-500">{t("can.whatBelongs")}{picked.length > 0 ? ` · ${picked.length} ${t("can.chosen")}` : ""}</span>
+                            <span className="text-micro font-bold text-slate-500">{t("can.whatBelongs")}{picked.length > 0 ? ` · ${picked.length} ${t("can.chosen")}` : ""}</span>
                             <div className="flex flex-wrap gap-2">
                               {parts.map((part) => {
                                 const sel = picked.includes(part);

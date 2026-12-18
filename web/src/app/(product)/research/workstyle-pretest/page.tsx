@@ -49,7 +49,7 @@ export default async function WorkstylePretestPage({ searchParams }: { searchPar
     // Die Erinnerungsfrage kommt einmal: Wer schon Ja oder Nein gesagt hat (eine Zeile), wird nicht noch einmal gefragt.
     const { data: reminderRow } = user ? await (await createClient()).from("onboarding_reminders").select("user_id").maybeSingle() : { data: null };
     return <main lang={locale} className="mx-auto max-w-2xl px-5 py-8 text-slate-900 sm:px-8 sm:py-12">
-      <h1 className="text-3xl font-semibold">{t("entry_title")}</h1>
+      <h1 className="text-title font-bold text-balance text-ink md:text-display">{t("entry_title")}</h1>
       {teamId && <p className="mt-4"><Link className="underline" href={`/teams/${teamId}/workstyle`}>{t("entry_back")}</Link> · {t("entry_sharing")}</p>}
       {user ? <WorkstyleV5Flow initialSession={session} context={completionContext} previousVersion={Boolean(previous?.submitted_at)} reminderDecided={Boolean(reminderRow)} />
         : <div className="mt-6 space-y-4"><p>{t("entry_intro")}</p><p>{t("entry_answer")}</p><p>{t("entry_no_right")}</p><Link className="underline" href={`/login?next=${encodeURIComponent(`/research/workstyle-pretest?version=${version}`)}`}>{t("entry_login")}</Link></div>}
@@ -59,7 +59,7 @@ export default async function WorkstylePretestPage({ searchParams }: { searchPar
   if (version === "8.5a-v2" || version === "8.5a-v3") {
     const [session, historical, historicalV2] = user ? await Promise.all([getMyWorkstylePretest(version), getMyWorkstylePretest("8.5a-v1"), version === "8.5a-v3" ? getMyWorkstylePretest("8.5a-v2") : Promise.resolve(null)]) : [null, null, null];
     return <main lang={locale} className="mx-auto max-w-2xl px-5 py-8 text-slate-900 sm:px-8 sm:py-12">
-      <h1 className="text-3xl font-semibold">{research ? t("research_title") : t("entry_title")}</h1>
+      <h1 className="text-title font-bold text-balance text-ink md:text-display">{research ? t("research_title") : t("entry_title")}</h1>
       {teamId && <p className="mt-4"><Link className="underline" href={`/teams/${teamId}/workstyle`}>{t("entry_back")}</Link> · {t("entry_sharing")}</p>}
       {/* Phase 11.6: Aktuelle Fassung - Arbeitsprofil (29 Core) und freiwillige
           Forschung getrennt; fruehere Fassung 8.5a-v2 unveraendert. */}
@@ -73,7 +73,7 @@ export default async function WorkstylePretestPage({ searchParams }: { searchPar
   }
   return <main lang="de" className="mx-auto max-w-3xl px-4 py-10 text-slate-900">
     <p className="text-sm font-semibold text-violet-700">Forschung · Entwicklungsfassung 8.5a-v1</p>
-    <h1 className="mt-2 text-3xl font-semibold">Wie arbeitest du als Founder?</h1>
+    <h1 className="mt-2 text-title font-bold text-balance text-ink md:text-display">Wie arbeitest du als Founder?</h1>
     <p className="mt-4 leading-7">20 gemeinsame Fragen zu deiner Arbeitsweise, danach 5–6 zusätzliche Forschungsfragen. Es gibt keine richtigen oder falschen Antworten und keinen Matchscore.</p>
     {user ? <WorkstylePretest initialSession={await getMyWorkstylePretest()} /> : <p className="mt-6"><Link className="underline" href="/login?next=%2Fresearch%2Fworkstyle-pretest%3Fversion%3D8.5a-v1">Anmelden und den Pretest kennenlernen</Link>. Vor der Teilnahme entscheidest du separat über die Forschungseinwilligung.</p>}
   </main>;

@@ -76,8 +76,7 @@ export default async function CapabilityInterviewPage({
         ← {t("interview.backToProfile")}
       </Link>
 
-      <p className="mt-3 text-xs uppercase tracking-[.18em] text-slate-500">{t("eyebrow")}</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+      <h1 className="mt-2 text-title font-bold text-balance text-ink md:text-display">
         {t("interview.title")}
       </h1>
 
@@ -270,7 +269,7 @@ function Question({
           nicht Deko: Ohne ihn erzaehlen Menschen bei einer neutralen Frage fast
           immer aus dem Beruf. */}
       {question ? (
-        <p className="text-xs font-semibold uppercase tracking-[.12em] text-violet-800">
+        <p className="text-xs font-semibold text-violet-800">
           {question.context === "professional"
             ? t("interview.contextProfessional")
             : question.context === "personal"
@@ -278,7 +277,7 @@ function Question({
               : t("interview.contextEither")}
         </p>
       ) : (
-        <p className="text-xs font-semibold uppercase tracking-[.12em] text-violet-800">
+        <p className="text-xs font-semibold text-violet-800">
           {t("interview.followUpTitle")}
         </p>
       )}

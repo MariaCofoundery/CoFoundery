@@ -100,7 +100,7 @@ export default async function DirectionInterviewPage({
       >
         {t("eyebrow")}
       </Link>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="mt-4 text-title font-bold text-balance text-ink md:text-display">{t("title")}</h1>
       <p className="mt-3 max-w-2xl leading-7 text-slate-600">{t("text")}</p>
       <ProfileTabsForUser client={client} userId={user.id} current="direction" />
 
@@ -117,7 +117,7 @@ export default async function DirectionInterviewPage({
 
       {state && turn && question ? (
         <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-6">
-          <p className="text-xs font-semibold uppercase tracking-[.14em] text-violet-700">
+          <p className="text-xs font-semibold text-violet-700">
             {turn.source === "model"
               ? t("progress.atFollowUp")
               : t("progress.atQuestion", {

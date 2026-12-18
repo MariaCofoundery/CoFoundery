@@ -233,7 +233,7 @@ export function CoFounderInviteForm({
 
       {outcomes.length > 0 ? (
         <div className="mt-5 grid gap-2" role="status" aria-live="polite">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-600">{t("many.resultTitle")}</p>
+          <p className="text-xs font-semibold text-slate-600">{t("many.resultTitle")}</p>
           <ul className="grid gap-2">
             {outcomes.map((outcome) => (
               <li

@@ -113,12 +113,11 @@ export function WorkstyleV5Flow({ initialSession, context = null, previousVersio
     {error && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-red-900">{error}</p>}
 
     {open > 0 && interim && <div className={card} data-workstyle-interim>
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">{t("interim_eyebrow")}</p>
       <h2 className="mt-2 text-2xl font-semibold tracking-[-0.01em]">{t("interim_title")}</h2>
       <p className="mt-3 leading-7 text-slate-700">{t("interim_text")}</p>
       <ul className="mt-5 space-y-3">
         {interimRows(s.answers, items, locale === "en" ? "en" : "de", { strong: t("interim_strong"), lean: t("interim_lean") }).map(row => <li key={row.itemKey} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-violet-700">{row.context}</p>
+          <p className="text-xs font-semibold text-violet-700">{row.context}</p>
           <p className="mt-1 leading-7 text-slate-900">{row.text}</p>
         </li>)}
       </ul>
@@ -170,7 +169,6 @@ export function WorkstyleV5Flow({ initialSession, context = null, previousVersio
 
     {open === 0 && profileDone && <>
       <div className={card}>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">{t("all_done")}</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">{t("your_workstyle_profile_is_ready")}</h2>
         <p className="mt-4 max-w-2xl leading-7 text-slate-700">{t("only_people_you_share_it_with_such")}</p>
         <div className="mt-7 flex flex-wrap gap-3">

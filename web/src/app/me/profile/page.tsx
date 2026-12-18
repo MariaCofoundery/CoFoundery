@@ -619,7 +619,7 @@ export default async function FounderProfilePage({
           ANHANG: wer was sieht, Details & Methodik, fruehere Fassungen
           ================================================================== */}
       <div className="mt-14 border-t-2 border-dashed border-[#e4e2f0] pt-8 print:border-0">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">{t("report.appendix")}</p>
+        <p className="text-micro font-semibold text-slate-500">{t("report.appendix")}</p>
         <div className="mt-4">
           <ProfileShareOverview />
         </div>

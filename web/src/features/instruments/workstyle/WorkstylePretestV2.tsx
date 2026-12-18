@@ -107,7 +107,7 @@ export function WorkstylePretestV2({ initialSession, version = "8.5a-v2", contex
       {/* Phase 11.5: Erst der Erfolg und der Weg zum eigenen Arbeitsprofil;
           Forschung bleibt vollstaendig, aber nachgeordnet. */}
       <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_18px_45px_rgba(15,23,42,0.05)] sm:p-9">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">Geschafft</p>
+        <p className="text-xs font-semibold text-violet-700">Geschafft</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">Dein Arbeitsprofil ist bereit.</h2>
         <p className="mt-4 max-w-2xl leading-7 text-slate-700">Dein Arbeitsprofil bleibt privat, bis du etwas freigibst. Niemand sieht deine Antworten automatisch – auch nicht die Person, die dich eingeladen hat.</p>
         <div className="mt-7 flex flex-wrap gap-3">

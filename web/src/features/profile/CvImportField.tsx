@@ -163,7 +163,7 @@ export function CvImportField({
           <path d="m6 3.5 5 4.5-5 4.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span>{copy.title}</span>
-        <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[.68rem] font-bold uppercase tracking-[.1em] text-violet-800">
+        <span className="rounded-full bg-violet-100 px-2 py-0.5 text-micro font-bold text-violet-800">
           {copy.betaBadge}
         </span>
       </summary>
@@ -186,7 +186,7 @@ export function CvImportField({
 
       <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
         <label className="block bg-white px-4 pt-3">
-          <span className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+          <span className="text-xs font-semibold text-slate-500">
             {copy.textareaLabel}
           </span>
           <textarea
@@ -278,7 +278,7 @@ export function CvImportField({
           {(["expertise", "industries"] as const).map((kind) =>
             analysis[kind].length > 0 ? (
               <section key={kind} className="mt-5 first:mt-0">
-                <h3 className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+                <h3 className="text-xs font-semibold text-slate-500">
                   {kind === "expertise" ? copy.expertiseTitle : copy.industriesTitle}
                 </h3>
                 {/* Zwei Spalten ab der mittleren Breite: Acht Vorschlaege

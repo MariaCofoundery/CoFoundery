@@ -34,7 +34,7 @@ export default async function MyWorkstyleAnswersPage() {
         ← {t("answersBack")}
       </Link>
       <header className="mb-5 mt-1 grid gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("answersTitle")}</h1>
+        <h1 className="text-2xl sm: text-title font-bold text-balance text-ink md:text-display">{t("answersTitle")}</h1>
         <p className="max-w-2xl text-sm leading-6 text-slate-600">{t("answersIntro")}</p>
       </header>
       <div className="ws-no-print mb-6">

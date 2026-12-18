@@ -78,7 +78,7 @@ test("Startseite 17.11.2026 Version 2: ein getöntes Feld rechts (Stand mit Mia,
   const aside = readFileSync("src/features/dashboard/DashboardAside.tsx", "utf8");
   assert.match(aside, /data-dashboard-panel/);
   assert.ok(aside.indexOf("dashboard-stand-title") < aside.indexOf("dashboard-team-title") && aside.indexOf("dashboard-team-title") < aside.indexOf("{waiting ?"), "Stand, then Team, then Wartet auf dich");
-  assert.match(aside, /rounded-full bg-emerald-50/, "finished profile parts are chips");
+  assert.match(aside, /rounded-full bg-ok-soft/, "finished profile parts are chips");
   assert.doesNotMatch(aside, /<dl\b/, "the old definition list is gone");
   const waiting = readFileSync("src/features/dashboard/DashboardWaiting.tsx", "utf8");
   assert.ok(!waiting.startsWith('"use client"'));

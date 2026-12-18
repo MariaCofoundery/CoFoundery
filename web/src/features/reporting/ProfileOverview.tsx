@@ -88,12 +88,12 @@ const ICONS = {
 const STATIONS: { key: OverviewStation }[] = [{ key: "basis" }, { key: "work" }, { key: "can" }, { key: "makes" }, { key: "venture" }];
 
 const CORE_CARD =
-  "card-lift relative flex min-w-0 flex-col gap-3.5 overflow-hidden rounded-[26px] bg-white p-6 shadow-[0_10px_28px_rgba(76,52,170,0.10)]";
-const CARD_FOOT = "mt-auto inline-flex min-h-11 items-center border-t border-[#eeedf5] pt-3 font-semibold text-[#5b21b6] hover:underline";
-const MUTED = "text-sm leading-[1.55] text-[#5f5e7a]";
-const BTN = "inline-flex min-h-11 items-center justify-center rounded-xl px-[18px] text-[15px] font-semibold";
-const BTN_PRIMARY = `${BTN} bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] text-white hover:opacity-90`;
-const BTN_QUIET = `${BTN} bg-[#f1f0f7] text-[#0b1f3a] hover:bg-[#e9e7f4]`;
+  "card-lift relative flex min-w-0 flex-col gap-3.5 overflow-hidden rounded-card border border-line bg-surface p-6 shadow-card";
+const CARD_FOOT = "mt-auto inline-flex min-h-11 items-center border-t border-[#eeedf5] pt-3 font-semibold text-action-ink hover:underline";
+const MUTED = "text-body text-muted";
+const BTN = "inline-flex min-h-11 items-center justify-center rounded-control px-[18px] text-body font-semibold";
+const BTN_PRIMARY = `${BTN} bg-action text-white hover:bg-action-strong`;
+const BTN_QUIET = `${BTN} bg-page text-ink hover:bg-line`;
 
 function IconBox({ icon, bg, fg }: { icon: ReactNode; bg: string; fg: string }) {
   return (
@@ -133,32 +133,29 @@ export async function ProfileOverview(props: ProfileOverviewProps) {
     // ZONE 1: AUF EINEN BLICK (seit 04.11.2026, Entwurf "Teamseite, Profil, Menü"). Eine eigene, farbig
     // hinterlegte Zone - darunter beginnt der ausfuehrliche Bericht. Im Druck faellt der Hintergrund weg.
     <div
-      className="flex flex-col gap-6 rounded-[36px] bg-[linear-gradient(180deg,#ece6fd,#f2eefd,#f7f6fb)] p-3 sm:p-6 print:rounded-none print:bg-none print:p-0"
+      className="flex flex-col gap-6 print:rounded-none print:p-0"
       data-profile-overview
     >
       {/* DER KOPF: wer, und der eine naechste Schritt. */}
       <section
         id="auf-einen-blick"
-        className="page-section brand-panel relative grid scroll-mt-6 items-center gap-7 overflow-hidden rounded-[30px] px-6 py-8 shadow-[0_24px_48px_rgba(76,52,170,0.22)] sm:px-9 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] print:rounded-none print:px-0 print:shadow-none"
+        className="page-section brand-panel relative grid scroll-mt-6 items-center gap-7 overflow-hidden rounded-panel px-6 py-8 sm:px-9 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] print:rounded-none print:px-0"
       >
-        <span aria-hidden="true" className="orb -top-14 left-1/2 hidden h-44 w-44 md:block" />
-        <span aria-hidden="true" className="orb bottom-6 right-7 hidden h-10 w-10 bg-white/20 md:block" />
         <div className="relative flex min-w-0 items-center gap-5">
           {props.avatar}
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-white opacity-90">{t("eyebrow")}</p>
-            <h1 className="mt-1 break-words text-[32px] font-semibold leading-[1.15] tracking-tight sm:text-[34px]">{props.displayName}</h1>
+            <h1 className="break-words text-title font-bold text-balance sm:text-display">{props.displayName}</h1>
             {props.headline || props.regionLine ? (
-              <p className="mt-1.5 text-base text-white opacity-95">{[props.headline, props.regionLine].filter(Boolean).join(" · ")}</p>
+              <p className="mt-1.5 text-lead text-night-text">{[props.headline, props.regionLine].filter(Boolean).join(" · ")}</p>
             ) : null}
-            <Link href={props.hrefs.basis} className="no-print mt-2 inline-flex min-h-10 items-center text-[15px] font-semibold text-white underline underline-offset-4">
+            <Link href={props.hrefs.basis} className="no-print mt-2 inline-flex min-h-10 items-center text-body font-semibold text-white underline underline-offset-4">
               {t("editProfile")}
             </Link>
           </div>
         </div>
-        <div className="no-print relative flex min-w-0 flex-col gap-2.5 rounded-[22px] bg-white p-5 text-[#0b1f3a]">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#4a2fb8]">{t("next.label")}</p>
-          <strong className="text-[21px] font-semibold leading-tight">{t(`next.${nextKey}.title`)}</strong>
+        <div className="no-print relative flex min-w-0 flex-col gap-2.5 rounded-card bg-surface p-5 text-ink">
+          <p className="text-small font-semibold text-muted">{t("next.label")}</p>
+          <strong className="text-heading font-semibold">{t(`next.${nextKey}.title`)}</strong>
           <p className={MUTED}>{t(`next.${nextKey}.text`)}</p>
           <div className="flex flex-wrap items-center gap-2.5">
             <Link href={nextHref} className={BTN_PRIMARY}>{t(`next.${nextKey}.cta`)}</Link>
@@ -169,11 +166,8 @@ export async function ProfileOverview(props: ProfileOverviewProps) {
       </section>
 
       <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-1 px-1 sm:px-2">
-        <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#6d49e0]">{t("glanceEyebrow")}</p>
-          <h2 className="mt-1 text-[28px] font-semibold tracking-tight text-[#0b1f3a]">{t("glanceTitle")}</h2>
-        </div>
-        <p className="text-[14.5px] text-[#5f5e7a]">{t("glanceNote")}</p>
+        <h2 className="text-title font-bold text-ink">{t("glanceTitle")}</h2>
+        <p className="text-body text-muted">{t("glanceNote")}</p>
       </div>
 
       {props.cards ? (
@@ -184,7 +178,7 @@ export async function ProfileOverview(props: ProfileOverviewProps) {
       <div className="grid items-stretch gap-5 md:grid-cols-3">
         {/* WIE ICH ARBEITE: nur, was getragen in eine Richtung zeigt - eine Lage zwischen zwei Polen. */}
         <article className={CORE_CARD} id="wie-ich-arbeite">
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[5px] bg-[#7c6cf0]" />
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[5px] bg-action" />
           <div className="flex items-center justify-between gap-3">
             <IconBox icon={ICONS.chart} bg="#efeafd" fg="#4a2fb8" />
             <span className={chip(props.hasWorkProfile)}>{props.hasWorkProfile ? t("status.ready") : t("status.open")}</span>
@@ -200,7 +194,7 @@ export async function ProfileOverview(props: ProfileOverviewProps) {
                   <span className="text-[14.5px] font-semibold">{bar.label}</span>
                   <span className="relative block h-2 rounded bg-[#ece9f8]">
                     <i
-                      className={`profile-grow absolute top-1/2 -ml-2 block h-4 w-4 rounded-full border-[3px] border-white bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] shadow ${bar.side === "upper" ? "left-5/6" : "left-1/6"}`}
+                      className={`profile-grow absolute top-1/2 -ml-2 block h-4 w-4 rounded-full border-[3px] border-white bg-action shadow ${bar.side === "upper" ? "left-5/6" : "left-1/6"}`}
                       style={{ animationDelay: `${index * 0.15}s` }}
                     />
                   </span>
@@ -221,7 +215,7 @@ export async function ProfileOverview(props: ProfileOverviewProps) {
 
         {/* WAS ICH KANN: Fachliches. Erfahrung und Rolle getrennt, nie verrechnet. */}
         <article className={CORE_CARD} id="was-ich-kann">
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[5px] bg-[#3b8fd1]" />
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[5px] bg-action" />
           <div className="flex items-center justify-between gap-3">
             <IconBox icon={ICONS.tools} bg="#e1effa" fg="#0b5a8a" />
             <span className={chip(props.capabilityMap.counts.areas > 0)}>
@@ -261,7 +255,7 @@ export async function ProfileOverview(props: ProfileOverviewProps) {
 
         {/* SO WILLST DU GRUENDEN */}
         <article className={CORE_CARD} aria-labelledby="profile-venture-title">
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[5px] bg-[#1f9e9a]" />
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[5px] bg-action" />
           <div className="flex items-center justify-between gap-3">
             <IconBox icon={ICONS.rocket} bg="#dff4f3" fg="#0b6b6e" />
             <span className={chip(props.hasVenture)}>{props.hasVenture ? t("status.answered") : t("status.open")}</span>
@@ -282,7 +276,7 @@ export async function ProfileOverview(props: ProfileOverviewProps) {
       </div>
 
       {/* DAZU, WENN DU MAGST: die Ergaenzungen als Leiste, nicht als Karten. */}
-      <nav aria-label={t("extrasLabel")} className="no-print flex flex-wrap items-center gap-2.5 rounded-[20px] border border-[#e4e2f0] bg-white/70 px-3.5 py-3">
+      <nav aria-label={t("extrasLabel")} className="no-print flex flex-wrap items-center gap-2.5 rounded-card border border-line bg-surface px-3.5 py-3">
         <span className="mr-1 text-[15px] font-semibold text-[#33325e]">{t("extrasLabel")}</span>
         {(
           [
@@ -312,7 +306,7 @@ export async function ProfileOverview(props: ProfileOverviewProps) {
 export async function ProfileShareOverview() {
   const t = await getTranslations("profile.founderProfile.atAGlance");
   return (
-    <section className="no-print flex flex-col gap-3.5 rounded-3xl border border-[#e4e2f0] bg-white px-5 py-6 sm:px-7" aria-labelledby="profile-share-title">
+    <section className="no-print flex flex-col gap-3.5 rounded-card border border-line bg-surface px-5 py-6 sm:px-7" aria-labelledby="profile-share-title">
       <div className="flex items-center gap-3">
         <span className="text-[#4a2fb8]">{ICONS.lock}</span>
         <h2 id="profile-share-title" className="text-[22px] font-semibold tracking-tight">{t("share.title")}</h2>
@@ -327,7 +321,7 @@ export async function ProfileShareOverview() {
           ] as const
         ).map((item) => (
           <li key={item.key}>
-            <Link href={item.href} className="flex items-center gap-3 rounded-2xl border border-[#e4e2f0] bg-white px-3.5 py-3 text-[14.5px] transition-colors hover:border-[#6d49e0] hover:bg-[#f5f2fe]">
+            <Link href={item.href} className="flex items-center gap-3 rounded-control border border-line bg-surface px-3.5 py-3 text-body transition-colors hover:border-[#6d49e0] hover:bg-[#f5f2fe]">
               <span className="flex-none text-[#4a2fb8]">{item.icon}</span>
               <span className="min-w-0">
                 <strong className="block">{t(`share.${item.key}.title`)}</strong>

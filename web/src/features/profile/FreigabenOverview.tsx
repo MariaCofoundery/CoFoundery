@@ -115,7 +115,7 @@ export async function FreigabenOverview({ data }: { data: FreigabenData }) {
       <div className="mt-5 grid gap-6">
         {groups.map((group) => (
           <div key={group.id} className="grid gap-2">
-            <h3 className="text-[11px] font-bold uppercase tracking-[.08em] text-slate-500">{t(`groups.${group.id}`)}</h3>
+            <h3 className="text-micro font-bold text-slate-500">{t(`groups.${group.id}`)}</h3>
             {group.rows.map((row) => (
               <div key={row.key} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-2xl border border-slate-200 px-4 py-3">
                 <div className="min-w-0">

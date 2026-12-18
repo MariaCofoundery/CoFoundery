@@ -111,8 +111,7 @@ export default async function InterviewSortPage({
         ← {t("interview.backToProfile")}
       </Link>
 
-      <p className="mt-3 text-xs uppercase tracking-[.18em] text-slate-500">{t("eyebrow")}</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+      <h1 className="mt-2 text-title font-bold text-balance text-ink md:text-display">
         {t("interview.sort.title")}
       </h1>
 
@@ -156,7 +155,7 @@ export default async function InterviewSortPage({
             {/* DIE FRAGE UND DIE EIGENE ANTWORT STEHEN OBEN. Ohne sie ordnet
                 man einen Text ein, den man vor drei Tagen geschrieben hat, und
                 erinnert sich nicht mehr, worauf er antwortete. */}
-            <p className="text-xs font-semibold uppercase tracking-[.12em] text-violet-800">
+            <p className="text-xs font-semibold text-violet-800">
               {t("interview.sort.yourAnswer")}
             </p>
             <h2 className="mt-2 text-base font-semibold leading-7 text-slate-950">
