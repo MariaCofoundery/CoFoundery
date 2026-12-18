@@ -8,11 +8,10 @@ import {
 import { getProfileBasicsRow } from "@/features/profile/profileData";
 import { ResearchPageTracker } from "@/features/research/ResearchPageTracker";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { button, CARD, chip, notice } from "@/features/ui/design";
 
-const PRIMARY_CTA_CLASS =
-  "inline-flex items-center rounded-lg border border-[color:var(--brand-primary)] bg-[color:var(--brand-primary)] px-4 py-2 text-sm font-medium text-slate-900 transition-colors hover:bg-[color:var(--brand-primary-hover)]";
-const SECONDARY_CTA_CLASS =
-  "inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50";
+const PRIMARY_CTA_CLASS = button("primary");
+const SECONDARY_CTA_CLASS = button("secondary");
 
 type AdvisorT = Awaited<ReturnType<typeof getTranslations>>;
 
@@ -54,16 +53,11 @@ export default async function AdvisorInvitePage({
       data: { user: viewer },
     } = await getRequestUser();
     return (
-      <main className="mx-auto min-h-screen w-full max-w-4xl px-6 py-16 md:px-10">
-        <section className="rounded-[32px] border border-slate-200/80 bg-white/95 p-10 shadow-[0_16px_50px_rgba(15,23,42,0.05)]">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">{t("invite.eyebrow")}</p>
-          <h1 className="mt-4 text-3xl font-semibold text-slate-950">
-            {t("invite.notFoundTitle")}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-700">
-            {t("invite.notFoundText")}
-          </p>
-          <div className="mt-8">
+      <main className="mx-auto min-h-screen w-full max-w-3xl px-5 py-12 sm:py-16">
+        <section className={`${CARD} sm:p-8`}>
+          <h1 className="text-title font-bold text-balance text-ink">{t("invite.notFoundTitle")}</h1>
+          <p className="mt-3 max-w-2xl text-body text-muted">{t("invite.notFoundText")}</p>
+          <div className="mt-7">
             {viewer ? (
               <Link href="/dashboard" className={SECONDARY_CTA_CLASS}>
                 {t("invite.toStart")}
@@ -121,7 +115,7 @@ export default async function AdvisorInvitePage({
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl px-6 py-16 md:px-10">
+    <main className="mx-auto min-h-screen w-full max-w-5xl px-5 py-10 sm:py-14">
       <ResearchPageTracker
         eventName="advisor_invite_viewed"
         invitationId={inviteData.invitationId}
@@ -132,36 +126,25 @@ export default async function AdvisorInvitePage({
           workbookReady: inviteData.workbookReady,
         }}
       />
-      <section className="rounded-[36px] border border-slate-200/80 bg-white/95 p-8 shadow-[0_16px_50px_rgba(15,23,42,0.05)] md:p-10">
+      <section className={`${CARD} sm:p-8`}>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-3xl">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">
-              {t("invite.eyebrow")}
-            </p>
-            <h1 className="mt-3 text-3xl font-semibold text-slate-950 md:text-4xl">
+            <h1 className="text-title font-bold text-balance text-ink md:text-display">
               {inviteData.founderAName} x {inviteData.founderBName}
             </h1>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <span className="inline-flex rounded-full border border-[color:var(--brand-accent)]/18 bg-[color:var(--brand-accent)]/7 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-700">
-                {teamContextLabel(inviteData.teamContext, t)}
-              </span>
-              <span className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-700">
-                {inviteData.reportReady
-                  ? t("invite.reportReady")
-                  : t("invite.reportPending")}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <span className={chip("action")}>{teamContextLabel(inviteData.teamContext, t)}</span>
+              <span className={chip(inviteData.reportReady ? "ok" : "wait")}>
+                {inviteData.reportReady ? t("invite.reportReady") : t("invite.reportPending")}
               </span>
             </div>
-            <p className="mt-5 text-sm leading-7 text-slate-700">
-              {t("invite.intro")}
-            </p>
-            <p className="mt-2 text-sm leading-7 text-slate-600">
-              {t("invite.roleText")}
-            </p>
+            <p className="mt-5 text-body text-ink-soft">{t("invite.intro")}</p>
+            <p className="mt-2 text-body text-muted">{t("invite.roleText")}</p>
           </div>
 
-          <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-slate-50/80 p-5">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{t("invite.status")}</p>
-            <div className="mt-4 space-y-3 text-sm text-slate-700">
+          <div className="w-full max-w-sm lg:border-l lg:border-line lg:pl-6">
+            <h2 className="text-small font-semibold text-ink">{t("invite.status")}</h2>
+            <dl className="mt-2 divide-y divide-line text-body">
               <StatusRow
                 label={t("invite.founderApprovals")}
                 value={
@@ -178,24 +161,19 @@ export default async function AdvisorInvitePage({
                 label={t("invite.founderReport")}
                 value={statusChip(inviteData.reportReady, t("invite.available"), t("invite.notReady"))}
               />
-            </div>
+            </dl>
           </div>
         </div>
 
-        <div className="mt-8 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
-          <section className="rounded-3xl border border-slate-200 bg-slate-50/60 p-6">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{t("invite.entry")}</p>
-            {actionError ? (
-              <p className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {actionError}
-              </p>
-            ) : null}
+        <div className="mt-8 grid gap-8 border-t border-line pt-8 lg:grid-cols-[1.1fr_0.9fr]">
+          <section>
+            {actionError ? <p role="alert" className={`mb-5 ${notice("alert")}`}>{actionError}</p> : null}
             {isLinkedToOtherUser ? (
               <>
-                <h2 className="mt-3 text-xl font-semibold text-slate-950">
+                <h2 className="text-heading font-semibold text-ink">
                   {t("invite.alreadyLinkedTitle")}
                 </h2>
-                <p className="mt-3 text-sm leading-7 text-slate-700">
+                <p className="mt-2 text-body text-muted">
                   {t("invite.alreadyLinkedText")}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
@@ -206,10 +184,10 @@ export default async function AdvisorInvitePage({
               </>
             ) : !user ? (
               <>
-                <h2 className="mt-3 text-xl font-semibold text-slate-950">
+                <h2 className="text-heading font-semibold text-ink">
                   {t("invite.linkProfileTitle")}
                 </h2>
-                <p className="mt-3 text-sm leading-7 text-slate-700">
+                <p className="mt-2 text-body text-muted">
                   {t("invite.linkProfileText")}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
@@ -220,10 +198,10 @@ export default async function AdvisorInvitePage({
               </>
             ) : canClaim ? (
               <>
-                <h2 className="mt-3 text-xl font-semibold text-slate-950">
+                <h2 className="text-heading font-semibold text-ink">
                   {t("invite.activateTitle")}
                 </h2>
-                <p className="mt-3 text-sm leading-7 text-slate-700">
+                <p className="mt-2 text-body text-muted">
                   {t("invite.activateText")}
                 </p>
                 <form action={claimAction} className="mt-6 flex flex-wrap gap-3">
@@ -234,10 +212,10 @@ export default async function AdvisorInvitePage({
               </>
             ) : (
               <>
-                <h2 className="mt-3 text-xl font-semibold text-slate-950">
+                <h2 className="text-heading font-semibold text-ink">
                   {t("invite.activeTitle")}
                 </h2>
-                <p className="mt-3 text-sm leading-7 text-slate-700">
+                <p className="mt-2 text-body text-muted">
                   {t("invite.activeText")}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
@@ -249,18 +227,17 @@ export default async function AdvisorInvitePage({
             )}
           </section>
 
-          <section className="rounded-3xl border border-[color:var(--brand-accent)]/18 bg-[color:var(--brand-accent)]/6 p-6">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">
-              {t("invite.whatYouSee")}
-            </p>
-            <ul className="mt-4 space-y-3 text-sm leading-7 text-slate-700">
-              <li>• {t("invite.visibleItems.snapshot")}</li>
-              <li>• {t("invite.visibleItems.workbook")}</li>
-              <li>• {t("invite.visibleItems.followUp")}</li>
+          <section className="lg:border-l lg:border-line lg:pl-6">
+            <h2 className="text-small font-semibold text-ink">{t("invite.whatYouSee")}</h2>
+            <ul className="mt-3 grid gap-3 text-body text-ink-soft">
+              {(["snapshot", "workbook", "followUp"] as const).map((key) => (
+                <li key={key} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-glow" />
+                  {t(`invite.visibleItems.${key}`)}
+                </li>
+              ))}
             </ul>
-            <p className="mt-5 text-sm leading-7 text-slate-600">
-              {t("invite.notVisible")}
-            </p>
+            <p className="mt-5 text-body text-muted">{t("invite.notVisible")}</p>
           </section>
         </div>
       </section>
@@ -270,9 +247,9 @@ export default async function AdvisorInvitePage({
 
 function StatusRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-slate-200/80 pb-3 last:border-b-0 last:pb-0">
-      <span className="text-slate-500">{label}</span>
-      <span className="text-right font-medium text-slate-900">{value}</span>
+    <div className="flex items-start justify-between gap-4 py-2.5">
+      <dt className="text-muted">{label}</dt>
+      <dd className="min-w-0 break-words text-right font-medium text-ink">{value}</dd>
     </div>
   );
 }

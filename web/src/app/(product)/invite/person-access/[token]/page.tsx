@@ -2,6 +2,8 @@ import { createHash } from "crypto";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { button, notice } from "@/features/ui/design";
+import { EntryFrame } from "@/features/ui/EntryFrame";
 
 /**
  * Eine Einladung zum Personenzugang ansehen - und erst auf Klick annehmen.
@@ -65,56 +67,54 @@ export default async function ClaimPersonAccessPage({
         ? t(`invitePage.${preview.state}`)
         : t("claimFailedText");
     return (
-      <main className="mx-auto w-full max-w-2xl px-5 py-12">
-        <h1 className="text-2xl font-semibold text-slate-950">{t("claimFailedTitle")}</h1>
-        <p className="mt-3 text-sm leading-7 text-slate-600">{reason}</p>
-        <a
-          href="/account#person-access"
-          className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
-        >
+      <EntryFrame>
+        <h1 className="text-title font-bold text-balance text-ink">{t("claimFailedTitle")}</h1>
+        <p className="mt-3 text-body text-muted">{reason}</p>
+        <a href="/account#person-access" className={button("secondary", "md", "mt-7")}>
           {t("claimFailedCta")}
         </a>
-      </main>
+      </EntryFrame>
     );
   }
 
   const name = preview.advisor_name ?? t("invitePage.requesterFallback");
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-12">
-      <section aria-labelledby="person-access-invite-title" className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h1 id="person-access-invite-title" className="text-2xl font-semibold text-slate-950">{t("invitePage.title")}</h1>
-        <p className="mt-3 text-sm leading-7 text-slate-700">
+    <EntryFrame>
+      <section aria-labelledby="person-access-invite-title">
+        <h1 id="person-access-invite-title" className="text-title font-bold text-balance text-ink">{t("invitePage.title")}</h1>
+        <p className="mt-3 text-body text-ink-soft">
           {preview.org_name ? t("invitePage.introOrg", { name, org: preview.org_name }) : t("invitePage.intro", { name })}
         </p>
-        <h2 className="mt-5 text-sm font-semibold text-slate-900">{t("invitePage.scopesTitle")}</h2>
-        <ul className="mt-2 grid gap-2">
+        <h2 className="mt-6 text-small font-semibold text-ink">{t("invitePage.scopesTitle")}</h2>
+        <ul className="mt-2 divide-y divide-line border-y border-line">
           {preview.scopes.map((scope) => (
-            <li key={scope} className="rounded-xl border border-slate-200 px-4 py-3">
-              <span className="block text-sm font-medium text-slate-900">{t.has(`scopes.${scope}`) ? t(`scopes.${scope}`) : scope}</span>
-              {t.has(`scopeHints.${scope}`) ? <span className="mt-1 block text-xs leading-5 text-slate-500">{t(`scopeHints.${scope}`)}</span> : null}
+            <li key={scope} className="flex gap-3 py-3">
+              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-glow" />
+              <span className="min-w-0">
+                <span className="block text-body font-medium text-ink">{t.has(`scopes.${scope}`) ? t(`scopes.${scope}`) : scope}</span>
+                {t.has(`scopeHints.${scope}`) ? <span className="mt-0.5 block text-small text-muted">{t(`scopeHints.${scope}`)}</span> : null}
+              </span>
             </li>
           ))}
         </ul>
         {preview.note ? (
-          <p className="mt-4 text-sm leading-6 text-slate-600">
-            <span className="font-medium text-slate-800">{t("invitePage.noteLabel")}:</span> {preview.note}
+          <p className="mt-4 text-body text-muted">
+            <span className="font-medium text-ink">{t("invitePage.noteLabel")}:</span> {preview.note}
           </p>
         ) : null}
-        <p className="mt-4 text-sm leading-6 text-slate-600">{t("invitePage.whatHappens")}</p>
-        <p className="mt-2 text-xs leading-5 text-slate-500">{t("neverShared")}</p>
-        {errorParam ? <p role="alert" className="mt-4 text-sm text-red-700">{t("invitePage.error")}</p> : null}
+        <p className="mt-4 text-body text-muted">{t("invitePage.whatHappens")}</p>
+        <p className="mt-2 text-small text-muted">{t("neverShared")}</p>
+        {errorParam ? <p role="alert" className={`mt-5 ${notice("alert")}`}>{t("invitePage.error")}</p> : null}
         {/* Ein Knopf, ein Formular: eingeloest wird nur auf diesen Klick. */}
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-7 grid gap-3">
           <form action={claimAction}>
-            <button className="min-h-11 rounded-full bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800">
-              {t("invitePage.accept")}
-            </button>
+            <button className={button("primary", "md", "w-full")}>{t("invitePage.accept")}</button>
           </form>
-          <a href="/account#person-access" className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-slate-600 underline-offset-4 hover:underline">
+          <a href="/account#person-access" className={button("quiet", "sm", "justify-self-center")}>
             {t("invitePage.notNow")}
           </a>
         </div>
       </section>
-    </main>
+    </EntryFrame>
   );
 }

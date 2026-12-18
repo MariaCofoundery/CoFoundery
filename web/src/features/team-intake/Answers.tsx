@@ -11,10 +11,9 @@ import {
 } from "@/features/team-intake/model";
 import { saveIntakeAction } from "@/features/team-intake/actions";
 import { UserText } from "@/features/ui/UserText";
-export const button =
-  "inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50";
-const input =
-  "mt-2 block min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white p-3 text-base";
+import { button as designButton, FIELD } from "@/features/ui/design";
+export const button = designButton("primary", "md", "px-5");
+const input = `mt-2 block min-h-11 min-w-0 ${FIELD}`;
 
 async function Fields({
   keys,

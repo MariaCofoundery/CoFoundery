@@ -75,3 +75,33 @@ test("Eingangstexte: Rahmen-Saetze in beiden Sprachen, die alten Labels sind weg
     assert.equal(invite.join.choice.eyebrow, undefined);
   }
 });
+
+test("Paket 1: Einladungs- und Fehlerseiten nutzen die Bausteine, ohne gesperrtes Label und ohne Slate-Knoepfe", () => {
+  for (const file of [
+    "src/app/team-invite/[token]/page.tsx",
+    "src/app/(product)/invite/advisor-org/[token]/page.tsx",
+    "src/app/(product)/invite/person-access/[token]/page.tsx",
+  ]) {
+    const page = read(file);
+    assert.match(page, /<EntryFrame/, file);
+    assert.doesNotMatch(page, /uppercase|tracking-\[|bg-slate-900|brand-primary/, file);
+  }
+  for (const file of [
+    "src/app/(product)/advisor/invite/[token]/page.tsx",
+    "src/features/access/AccessStatePanel.tsx",
+    "src/app/error.tsx",
+    "src/app/(product)/invite/new/page.tsx",
+  ]) {
+    const page = read(file);
+    assert.doesNotMatch(page, /uppercase|tracking-\[|bg-slate-900|brand-primary|rounded-\[3/, file);
+    assert.match(page, /@\/features\/ui\/(design|PageHeader)/, file);
+  }
+  // Der Zustand ("Nicht verfuegbar") bleibt als Information erhalten - als Chip, nicht als gesperrtes Label.
+  assert.match(read("src/features/access/AccessStatePanel.tsx"), /chip\("neutral"\)/);
+  // Alte Hilfs-Knoepfe in Team-Intake und Connect-Arbeitsraeumen sind der Haupt-Knopf der Bausteine.
+  assert.match(read("src/features/team-intake/Answers.tsx"), /designButton\("primary"/);
+  assert.match(read("src/features/connect/workspaces/styles.ts"), /designButton\("primary"/);
+  // Eingeloest wird weiterhin nur auf Klick.
+  assert.match(read("src/app/(product)/invite/advisor-org/[token]/page.tsx"), /<form action=\{joinAction\}>/);
+  assert.match(read("src/app/(product)/invite/person-access/[token]/page.tsx"), /<form action=\{claimAction\}>/);
+});

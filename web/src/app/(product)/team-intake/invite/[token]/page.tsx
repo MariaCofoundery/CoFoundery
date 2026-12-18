@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { intakeSession } from "@/features/team-intake/data";
 import { claimIntakeAction } from "@/features/team-intake/actions";
 import { button } from "@/features/team-intake/Answers";
+import { PageHeader } from "@/features/ui/PageHeader";
 export default async function Page({
   params,
 }: {
@@ -14,9 +15,8 @@ export default async function Page({
   const t = await getTranslations("intake");
   return (
     <>
-      <h1 className="text-3xl font-semibold">{t("inviteTitle")}</h1>
-      <p>{t("inviteIntro")}</p>
-      <form action={claimIntakeAction.bind(null, token)}>
+      <PageHeader title={t("inviteTitle")} intro={t("inviteIntro")} />
+      <form action={claimIntakeAction.bind(null, token)} className="mt-7">
         <button className={button}>{t("claim")}</button>
       </form>
     </>

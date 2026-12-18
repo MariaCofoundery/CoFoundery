@@ -15,11 +15,11 @@ import {
 } from "@/features/dashboard/advisorTeamInviteData";
 import { PublicLanguageSwitcher } from "@/features/i18n/PublicLanguageSwitcher";
 import { getRequestUser } from "@/lib/supabase/server";
+import { button, chip, notice } from "@/features/ui/design";
+import { EntryFrame } from "@/features/ui/EntryFrame";
 
-const PRIMARY_CTA_CLASS =
-  "inline-flex items-center rounded-lg border border-[color:var(--brand-primary)] bg-[color:var(--brand-primary)] px-4 py-2 text-sm font-medium text-slate-900 transition-colors hover:bg-[color:var(--brand-primary-hover)]";
-const SECONDARY_CTA_CLASS =
-  "inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50";
+const PRIMARY_CTA_CLASS = button("primary", "md", "w-full");
+const SECONDARY_CTA_CLASS = button("secondary", "md");
 
 type TeamInviteT = Awaited<ReturnType<typeof getTranslations>>;
 
@@ -69,17 +69,11 @@ export default async function AdvisorTeamInvitePage({
       data: { user: viewer },
     } = await getRequestUser();
     return (
-      <main className="mx-auto min-h-screen w-full max-w-4xl px-6 py-16 md:px-10">
-        <div className="mb-5 flex justify-end">
-          <PublicLanguageSwitcher />
-        </div>
-        <section className="rounded-[32px] border border-slate-200/80 bg-white/95 p-10 shadow-[0_16px_50px_rgba(15,23,42,0.05)]">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">{t("eyebrow")}</p>
-          <h1 className="mt-4 text-3xl font-semibold text-slate-950">{t("notFoundTitle")}</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-700">
-            {t("notFoundText")}
-          </p>
-          <div className="mt-8">
+      <EntryFrame corner={<PublicLanguageSwitcher />}>
+        <section>
+          <h1 className="text-title font-bold text-balance text-ink">{t("notFoundTitle")}</h1>
+          <p className="mt-3 text-body text-muted">{t("notFoundText")}</p>
+          <div className="mt-7">
             {viewer ? (
               <Link href="/dashboard" className={SECONDARY_CTA_CLASS}>
                 {t("toDashboard")}
@@ -91,7 +85,7 @@ export default async function AdvisorTeamInvitePage({
             )}
           </div>
         </section>
-      </main>
+      </EntryFrame>
     );
   }
 
@@ -164,35 +158,23 @@ export default async function AdvisorTeamInvitePage({
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl px-6 py-16 md:px-10">
-      <div className="mb-5 flex justify-end">
-        <PublicLanguageSwitcher />
-      </div>
-      <section className="rounded-[36px] border border-slate-200/80 bg-white/95 p-8 shadow-[0_16px_50px_rgba(15,23,42,0.05)] md:p-10">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-3xl">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">{t("eyebrow")}</p>
-            <h1 className="mt-3 text-3xl font-semibold text-slate-950 md:text-4xl">
-              {t("title")}
-            </h1>
-            <p className="mt-5 text-sm leading-7 text-slate-700">
+    <EntryFrame corner={<PublicLanguageSwitcher />}>
+      <section>
+        <div>
+          <div>
+            <h1 className="text-title font-bold text-balance text-ink">{t("title")}</h1>
+            <p className="mt-3 text-body text-ink-soft">
               {row.advisor_name?.trim()
                 ? t("invitedByAdvisor", { advisorName: row.advisor_name.trim() })
                 : t("invitedGeneric")}
             </p>
-            <p className="mt-2 text-sm leading-7 text-slate-600">
-              {t("intro", { counterpart: counterpartLabel })}
-            </p>
-            {teamName ? (
-              <p className="mt-4 inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-700">
-                {t("teamProject", { teamName })}
-              </p>
-            ) : null}
+            <p className="mt-2 text-body text-muted">{t("intro", { counterpart: counterpartLabel })}</p>
+            {teamName ? <p className={`${chip("action")} mt-4`}>{t("teamProject", { teamName })}</p> : null}
           </div>
 
-          <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-slate-50/80 p-5">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{t("currentStatus")}</p>
-            <div className="mt-4 space-y-3 text-sm text-slate-700">
+          <div className="mt-7 border-t border-line pt-5">
+            <h2 className="text-small font-semibold text-ink">{t("currentStatus")}</h2>
+            <dl className="mt-2 divide-y divide-line text-body">
               <StatusRow
                 label={t("founderA")}
                 value={founderALinked ? t("started") : t("open")}
@@ -205,21 +187,17 @@ export default async function AdvisorTeamInvitePage({
                 label={t("yourSlot")}
                 value={slotEmail}
               />
-            </div>
+            </dl>
           </div>
         </div>
 
-        <div className="mt-8 rounded-3xl border border-slate-200 bg-slate-50/60 p-6">
-          {errorMessage ? (
-            <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {errorMessage}
-            </p>
-          ) : null}
+        <div className="mt-7 border-t border-line pt-7">
+          {errorMessage ? <p role="alert" className={`mb-5 ${notice("alert")}`}>{errorMessage}</p> : null}
 
           {!user ? (
             <>
-              <h2 className="text-xl font-semibold text-slate-950">{t("signInTitle")}</h2>
-              <p className="mt-3 text-sm leading-7 text-slate-700">
+              <h2 className="text-heading font-semibold text-ink">{t("signInTitle")}</h2>
+              <p className="mt-2 text-body text-muted">
                 {t("signInText", { email: slotEmail })}
               </p>
               <div className="mt-6">
@@ -230,15 +208,15 @@ export default async function AdvisorTeamInvitePage({
             </>
           ) : !currentUserMatchesInvite ? (
             <>
-              <h2 className="text-xl font-semibold text-slate-950">{t("wrongEmailTitle")}</h2>
-              <p className="mt-3 text-sm leading-7 text-slate-700">
+              <h2 className="text-heading font-semibold text-ink">{t("wrongEmailTitle")}</h2>
+              <p className="mt-2 text-body text-muted">
                 {t("wrongEmailText", { slotEmail, currentEmail: user.email ?? "" })}
               </p>
             </>
           ) : needsRecovery ? (
             <>
-              <h2 className="text-xl font-semibold text-slate-950">{t("recoveryTitle")}</h2>
-              <p className="mt-3 text-sm leading-7 text-slate-700">{t("recoveryText")}</p>
+              <h2 className="text-heading font-semibold text-ink">{t("recoveryTitle")}</h2>
+              <p className="mt-2 text-body text-muted">{t("recoveryText")}</p>
               <form action={recoverAction} className="mt-6">
                 <button type="submit" className={PRIMARY_CTA_CLASS}>
                   {t("recoveryCta")}
@@ -247,8 +225,8 @@ export default async function AdvisorTeamInvitePage({
             </>
           ) : slotNeedsActivation ? (
             <>
-              <h2 className="text-xl font-semibold text-slate-950">{t("activateTitle")}</h2>
-              <p className="mt-3 text-sm leading-7 text-slate-700">
+              <h2 className="text-heading font-semibold text-ink">{t("activateTitle")}</h2>
+              <p className="mt-2 text-body text-muted">
                 {t("activateText", { email: slotEmail })}
               </p>
               <form action={claimAction} className="mt-6">
@@ -259,23 +237,23 @@ export default async function AdvisorTeamInvitePage({
             </>
           ) : (
             <>
-              <h2 className="text-xl font-semibold text-slate-950">{t("waitingTitle")}</h2>
-              <p className="mt-3 text-sm leading-7 text-slate-700">
+              <h2 className="text-heading font-semibold text-ink">{t("waitingTitle")}</h2>
+              <p className="mt-2 text-body text-muted">
                 {t("waitingText", { counterpart: counterpartLabel })}
               </p>
             </>
           )}
         </div>
       </section>
-    </main>
+    </EntryFrame>
   );
 }
 
 function StatusRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white/85 px-3 py-2">
-      <span className="text-xs uppercase tracking-[0.14em] text-slate-500">{label}</span>
-      <span className="text-sm font-medium text-slate-800">{value}</span>
+    <div className="flex items-center justify-between gap-4 py-2.5">
+      <dt className="text-muted">{label}</dt>
+      <dd className="min-w-0 break-words text-right font-medium text-ink">{value}</dd>
     </div>
   );
 }

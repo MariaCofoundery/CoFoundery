@@ -2,6 +2,8 @@ import { createHash } from "crypto";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { button, chip, notice } from "@/features/ui/design";
+import { EntryFrame } from "@/features/ui/EntryFrame";
 
 /**
  * Einer Organisation beitreten - erst ansehen, dann auf Klick beitreten.
@@ -63,46 +65,41 @@ export default async function ClaimAdvisorOrgInvitePage({
         ? t(`invitePage.${preview.state}`)
         : t("claimFailedText");
     return (
-      <main className="mx-auto w-full max-w-2xl px-5 py-12">
-        <h1 className="text-2xl font-semibold text-slate-950">{t("claimFailedTitle")}</h1>
-        <p className="mt-3 text-sm leading-7 text-slate-600">{reason}</p>
-        <a
-          href="/advisor/dashboard"
-          className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
-        >
+      <EntryFrame>
+        <h1 className="text-title font-bold text-balance text-ink">{t("claimFailedTitle")}</h1>
+        <p className="mt-3 text-body text-muted">{reason}</p>
+        <a href="/advisor/dashboard" className={button("secondary", "md", "mt-7")}>
           {t("claimFailedCta")}
         </a>
-      </main>
+      </EntryFrame>
     );
   }
 
   const org = preview.org_name ?? "";
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-12">
-      <section aria-labelledby="advisor-org-invite-title" className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h1 id="advisor-org-invite-title" className="text-2xl font-semibold text-slate-950">{t("invitePage.title")}</h1>
-        <p className="mt-3 text-sm leading-7 text-slate-700">
+    <EntryFrame>
+      <section aria-labelledby="advisor-org-invite-title">
+        <h1 id="advisor-org-invite-title" className="text-title font-bold text-balance text-ink">{t("invitePage.title")}</h1>
+        <p className="mt-3 text-body text-ink-soft">
           {preview.inviter_name ? t("invitePage.intro", { name: preview.inviter_name, org }) : t("invitePage.introNoInviter", { org })}
         </p>
-        <p className="mt-4 text-sm text-slate-700">
-          <span className="font-medium text-slate-900">{t("invitePage.roleLabel")}:</span> {t(`roles.${preview.role}`)}
+        <p className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-5 text-body text-ink-soft">
+          {t("invitePage.roleLabel")}: <span className={chip("action")}>{t(`roles.${preview.role}`)}</span>
         </p>
-        <h2 className="mt-5 text-sm font-semibold text-slate-900">{t("invitePage.meaningTitle")}</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">{t("membershipMeaning")}</p>
-        {preview.already_member ? <p className="mt-3 text-sm leading-6 text-slate-600">{t("invitePage.alreadyMember")}</p> : null}
-        {errorParam ? <p role="alert" className="mt-4 text-sm text-red-700">{t("invitePage.error")}</p> : null}
+        <h2 className="mt-5 text-small font-semibold text-ink">{t("invitePage.meaningTitle")}</h2>
+        <p className="mt-1 text-body text-muted">{t("membershipMeaning")}</p>
+        {preview.already_member ? <p className="mt-3 text-body text-muted">{t("invitePage.alreadyMember")}</p> : null}
+        {errorParam ? <p role="alert" className={`mt-5 ${notice("alert")}`}>{t("invitePage.error")}</p> : null}
         {/* Ein Knopf, ein Formular: Mitglied wird man nur auf diesen Klick. */}
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-7 grid gap-3">
           <form action={joinAction}>
-            <button className="min-h-11 rounded-full bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800">
-              {t("invitePage.accept")}
-            </button>
+            <button className={button("primary", "md", "w-full")}>{t("invitePage.accept")}</button>
           </form>
-          <a href="/advisor/dashboard" className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-slate-600 underline-offset-4 hover:underline">
+          <a href="/advisor/dashboard" className={button("quiet", "sm", "justify-self-center")}>
             {t("invitePage.notNow")}
           </a>
         </div>
       </section>
-    </main>
+    </EntryFrame>
   );
 }
