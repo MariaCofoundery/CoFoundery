@@ -4,7 +4,7 @@ import type { ProgramProfile } from "@/features/advisor/teamProgramData";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
 const FIELD = "mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm";
-const LABEL = "block text-xs font-semibold uppercase tracking-[.12em] text-slate-500";
+const LABEL = "block text-small font-semibold text-muted";
 
 /** Das Team pflegt sein Programmprofil. */
 export async function TeamProgramProfileForm({ programId, profile }: { programId: string; profile: ProgramProfile | null }) {
@@ -12,11 +12,11 @@ export async function TeamProgramProfileForm({ programId, profile }: { programId
   return (
     <section aria-labelledby={`pf-${programId}`} className="grid gap-3">
       <div>
-        <h2 id={`pf-${programId}`} className="text-xl font-semibold text-slate-950">{t("profileTitle")}</h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("profileText")}</p>
-        <p className="mt-1 text-xs text-slate-500">{t("profileTeamNote")}</p>
+        <h2 id={`pf-${programId}`} className="text-xl font-semibold text-ink">{t("profileTitle")}</h2>
+        <p className="mt-1 max-w-2xl text-body text-muted">{t("profileText")}</p>
+        <p className="mt-1 text-xs text-muted">{t("profileTeamNote")}</p>
       </div>
-      <form action={saveProgramProfileAction} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
+      <form action={saveProgramProfileAction} className="grid gap-3 rounded-card border border-line bg-surface p-4 sm:grid-cols-2">
         <input type="hidden" name="programId" value={programId} />
         <label className="sm:col-span-2">
           <span className={LABEL}>{t("profileCompany")}</span>
@@ -39,7 +39,7 @@ export async function TeamProgramProfileForm({ programId, profile }: { programId
           <input name="contactPhone" type="tel" maxLength={50} defaultValue={profile?.contactPhone ?? ""} className={FIELD} />
         </label>
         <div className="sm:col-span-2">
-          <SubmitButton label={t("profileSave")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white" />
+          <SubmitButton label={t("profileSave")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-control bg-action px-4 py-2 text-small font-semibold text-white" />
         </div>
       </form>
     </section>
@@ -59,19 +59,19 @@ export async function ProgramProfileView({ profile }: { profile: ProgramProfile 
       ]
     : [];
   return (
-    <section aria-labelledby="pf-view" className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
-      <h2 id="pf-view" className="text-sm font-semibold text-slate-900">{t("profileTitle")}</h2>
+    <section aria-labelledby="pf-view" className="rounded-card border border-line bg-surface px-4 py-3">
+      <h2 id="pf-view" className="text-small font-semibold text-ink">{t("profileTitle")}</h2>
       {profile ? (
         <dl className="mt-2 grid gap-2 sm:grid-cols-2">
           {rows.map(([label, value]) => (
             <div key={label}>
-              <dt className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{label}</dt>
-              <dd className="break-words text-sm text-slate-800">{value ?? "–"}</dd>
+              <dt className="text-xs font-semibold text-muted">{label}</dt>
+              <dd className="break-words text-small text-ink-soft">{value ?? "–"}</dd>
             </div>
           ))}
         </dl>
       ) : (
-        <p className="mt-1 text-sm text-slate-600">{t("profileEmpty")}</p>
+        <p className="mt-1 text-small text-muted">{t("profileEmpty")}</p>
       )}
     </section>
   );

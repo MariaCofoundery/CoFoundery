@@ -161,32 +161,32 @@ export default async function AdvisorPersonPage({
   const aboutSection = (
     <>
       {view.base ? (
-        <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-6">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="mt-8 rounded-card border border-line bg-surface p-6">
+          <h2 className="text-base font-semibold text-ink">
             {t("base")}
           </h2>
           {view.base.bio ? (
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-700">
+            <p className="mt-3 max-w-2xl text-body text-ink-soft">
               {view.base.bio}
             </p>
           ) : null}
           <dl className="mt-4 grid gap-4 sm:grid-cols-2">
             {view.base.locationRegion ? (
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+                <dt className="text-xs font-semibold text-muted">
                   {t("region")}
                 </dt>
-                <dd className="mt-1 text-sm text-slate-800">
+                <dd className="mt-1 text-small text-ink-soft">
                   {view.base.locationRegion}
                 </dd>
               </div>
             ) : null}
             {view.base.expertise.length > 0 ? (
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+                <dt className="text-xs font-semibold text-muted">
                   {t("expertise")}
                 </dt>
-                <dd className="mt-1 text-sm text-slate-800">
+                <dd className="mt-1 text-small text-ink-soft">
                   {view.base.expertise.join(" · ")}
                 </dd>
               </div>
@@ -196,18 +196,18 @@ export default async function AdvisorPersonPage({
       ) : null}
 
       {view.strengths && view.strengths.length > 0 ? (
-        <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="mt-6 rounded-card border border-line bg-surface p-6">
+          <h2 className="text-base font-semibold text-ink">
             {t("strengths")}
           </h2>
           <ul className="mt-4 space-y-3">
             {view.strengths.map((strength) => (
-              <li key={strength.statement} className="text-sm leading-6">
-                <span className="font-medium text-slate-900">
+              <li key={strength.statement} className="text-body">
+                <span className="font-medium text-ink">
                   {strength.statement}
                 </span>
                 {strength.selfFrequency ? (
-                  <span className="ml-2 text-xs text-slate-500">
+                  <span className="ml-2 text-xs text-muted">
                     {t("self")}:{" "}
                     {tCapability(
                       `strengths.frequencies.${strength.selfFrequency}`,
@@ -226,17 +226,17 @@ export default async function AdvisorPersonPage({
       ) : null}
 
       {view.direction && view.direction.length > 0 ? (
-        <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="mt-6 rounded-card border border-line bg-surface p-6">
+          <h2 className="text-base font-semibold text-ink">
             {t("direction")}
           </h2>
           <ul className="mt-4 space-y-2">
             {view.direction.map((entry) => (
               <li
                 key={entry.statement}
-                className="text-sm leading-6 text-slate-900"
+                className="text-body text-ink"
               >
-                <span className="text-xs uppercase tracking-[.12em] text-slate-500">
+                <span className="text-xs text-muted">
                   {tDirection(entry.facet)}
                 </span>
                 <span className="mt-0.5 block">{entry.statement}</span>
@@ -251,30 +251,30 @@ export default async function AdvisorPersonPage({
   const capabilitySection = (
     <>
       {view.capability && view.capability.length > 0 ? (
-        <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="mt-6 rounded-card border border-line bg-surface p-6">
+          <h2 className="text-base font-semibold text-ink">
             {t("capability")}
           </h2>
-          <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+          <ul className="mt-4 divide-y divide-line border-y border-line">
             {view.capability.map((entry) => (
               <li
                 key={entry.areaId}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-sm"
+                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-small"
               >
-                <span className="font-medium text-slate-900">
+                <span className="font-medium text-ink">
                   {tCapability(`areaLabels.${entry.areaId}`)}
                 </span>
                 {/* Stufe und Verantwortungswunsch nur, wenn auch die Tiefe
                     freigegeben ist - die Datenbank gibt sie sonst als null
                     heraus, und hier steht dann eben nichts. */}
-                <span className="flex flex-wrap gap-x-3 text-slate-600">
+                <span className="flex flex-wrap gap-x-3 text-muted">
                   {entry.applicationLevel !== null ? (
                     <span>
                       {tCapability(`levels.${entry.applicationLevel}`)}
                     </span>
                   ) : null}
                   {entry.ownershipWish ? (
-                    <span className="text-slate-800">
+                    <span className="text-ink-soft">
                       {tCapability(`ownershipWishes.${entry.ownershipWish}`)}
                     </span>
                   ) : null}
@@ -313,23 +313,23 @@ export default async function AdvisorPersonPage({
       {alignViews.map((view) => {
         const content = (
           <section key={view.scope} className="mt-8">
-            <h2 className="text-xl font-semibold text-slate-950">
+            <h2 className="text-xl font-semibold text-ink">
               {view.label}
               {view.ventureName && (
-                <span className="ml-2 text-base font-normal text-slate-500">
+                <span className="ml-2 text-base font-normal text-muted">
                   · {view.ventureName}
                 </span>
               )}
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-small text-muted">
               {tAlign("selfReportNote")}
             </p>
             {/* Die Gueltigkeitsangabe kommt aus der Registratur und ist dort
               nur auf Deutsch hinterlegt. Sie ist Inhalt des Instruments, kein
               Oberflaechentext - sie hier zu uebersetzen hiesse, sie zu
               verdoppeln. */}
-            <p className="mt-1 text-sm text-slate-500">{view.validity}</p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-small text-muted">{view.validity}</p>
+            <p className="mt-1 text-small text-muted">
               {tAlign("visible", {
                 count: view.visible.count,
                 of: view.visible.of,
@@ -378,11 +378,11 @@ export default async function AdvisorPersonPage({
       {hasLegacy &&
       !workstyleV04 &&
       !alignViews.some((entry) => entry.scope === "founder_profile") ? (
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="mt-6 rounded-card border border-line bg-surface p-5">
+          <h2 className="text-base font-semibold text-ink">
             {t("workProfileTitle")}
           </h2>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
+          <p className="mt-1 text-body text-muted">
             {t("workProfileNotShared")}
           </p>
         </section>
@@ -390,13 +390,13 @@ export default async function AdvisorPersonPage({
 
       {alignmentV21 && (
         <section className="mt-10">
-          <h2 className="text-xl font-semibold text-slate-950">
+          <h2 className="text-xl font-semibold text-ink">
             {tAlign("newVersionTitle")}
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-small text-muted">
             {tAlign("selfReportNote")}
           </p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-small text-muted">
             {tAlign("visible", {
               count: alignmentV21.visible.count,
               of: alignmentV21.visible.of,
@@ -423,11 +423,11 @@ export default async function AdvisorPersonPage({
           DICHTE, wie im Gesamtbild.
           ---------------------------------------------------------------- */}
       {hasLegacy && alignment ? (
-        <details className="group mt-10 rounded-2xl border border-slate-200 bg-white/70">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
+        <details className="group mt-10 rounded-card border border-line bg-white/70">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3 text-small font-medium text-ink-soft [&::-webkit-details-marker]:hidden">
             <span
               aria-hidden
-              className="text-slate-400 transition-transform group-open:rotate-90 motion-reduce:transition-none"
+              className="text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none"
             >
               ▸
             </span>
@@ -444,7 +444,7 @@ export default async function AdvisorPersonPage({
             </span>
           </summary>
           <div className="px-4 pb-5">
-            <p className="max-w-3xl text-sm leading-6 text-slate-600">
+            <p className="max-w-3xl text-body text-muted">
               {t("legacyText")}
             </p>
             <div className="mt-4">
@@ -469,8 +469,8 @@ export default async function AdvisorPersonPage({
       {/* WAS DAS HIER IST - UND WAS NICHT. Auf dem eigenen Gesamtbild steht
           derselbe Satz; hier ist er wichtiger, weil ihn jemand liest, der
           ueber Menschen entscheidet. */}
-      <section className="mt-8 rounded-2xl border border-slate-300 bg-slate-50/80 p-5 text-sm leading-6 text-slate-700">
-        <h2 className="text-sm font-semibold text-slate-900">
+      <section className="mt-8 rounded-card border border-line bg-page p-5 text-body text-ink-soft">
+        <h2 className="text-small font-semibold text-ink">
           {tNote("title")}
         </h2>
         <ul className="mt-3 space-y-2">
@@ -478,7 +478,7 @@ export default async function AdvisorPersonPage({
           <li>{tNote("notATest")}</li>
           <li>{tNote("purpose")}</li>
         </ul>
-        <p className="mt-3 text-xs text-slate-500">{t("scopeNote")}</p>
+        <p className="mt-3 text-xs text-muted">{t("scopeNote")}</p>
       </section>
 
     </>
@@ -495,7 +495,7 @@ export default async function AdvisorPersonPage({
         tabsLabel={tAdvisorArea("person.tabsLabel")}
         tabs={available.map((key) => ({ key, label: tAdvisorArea(`person.tabs.${key}`), href: tabHref(key), active: key === activeTab }))}
       />
-      <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-600">{t("intro")}</p>
+      <p className="mt-5 max-w-3xl text-body text-muted">{t("intro")}</p>
 
       {activeTab === "ueber" ? aboutSection : null}
       {activeTab === "faehigkeiten" ? capabilitySection : null}

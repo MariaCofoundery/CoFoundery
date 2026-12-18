@@ -212,7 +212,7 @@ export function CoFounderInviteForm({
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(120deg,var(--brand-accent),var(--brand-primary))] px-6 text-base font-semibold text-slate-900 shadow-[0_10px_28px_rgba(124,58,237,0.16)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-action px-6 text-base font-semibold text-white shadow-[0_10px_28px_rgba(124,58,237,0.16)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {isPending ? t("submit.pending") : mode === "link" ? (link ? t("link.another") : t("link.create")) : t("many.submit")}
         </button>

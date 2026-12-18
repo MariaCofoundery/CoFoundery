@@ -27,7 +27,7 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
   const keys: ProgramTeamTab[] = programTeamTabKeys(meta.views, meta.isActive);
   return (
     <>
-      <Link href="/advisor/teams" className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">{t("back")}</Link>
+      <Link href="/advisor/teams" className="inline-flex min-h-11 items-center text-small font-medium text-muted underline-offset-4 hover:underline">{t("back")}</Link>
       <AdvisorPageHeader eyebrow={meta.orgName} title={meta.teamName ?? "—"} pinTitle={`${meta.teamName ?? "—"} › ${t(`tabs.${active}`)}`} text={t("header.meta", { names: names.filter(Boolean).join(", ") || "—", date })}>
         <ScrollingTabNav label={meta.teamName ?? t("nav")}>
           {keys.map((key) => (
@@ -35,7 +35,7 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
               key={key}
               href={programTeamHref(meta.programId, key)}
               aria-current={key === active ? "page" : undefined}
-              className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium ${key === active ? "bg-white text-slate-900" : "bg-white/15 text-white hover:bg-white/25"}`}
+              className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-small font-medium ${key === active ? "bg-surface text-ink" : "bg-white/15 text-white hover:bg-white/25"}`}
             >
               {t(`tabs.${key}`)}
             </Link>
@@ -49,7 +49,7 @@ export async function ProgramTeamHeader({ meta, active, names, locale, sub }: { 
               key={item.key}
               href={item.href}
               aria-current={item.key === sub.active ? "page" : undefined}
-              className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-0.5 text-sm font-semibold ${item.key === sub.active ? "border-violet-700 text-slate-950" : "border-transparent text-slate-600 hover:text-slate-900"}`}
+              className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 px-0.5 text-small font-semibold ${item.key === sub.active ? "border-violet-700 text-ink" : "border-transparent text-muted hover:text-ink"}`}
             >
               {item.label}
             </Link>

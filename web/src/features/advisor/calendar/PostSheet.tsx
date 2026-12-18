@@ -72,10 +72,10 @@ export async function PostSheet({
       formAction={savePostAction}
       footer={
         <div className="flex flex-wrap items-center gap-2.5">
-          {post && canDelete ? <SubmitButton formAction={deletePostAction} formNoValidate label={t("form.delete")} pendingLabel="…" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-rose-700 underline-offset-4 hover:underline" /> : null}
+          {post && canDelete ? <SubmitButton formAction={deletePostAction} formNoValidate label={t("form.delete")} pendingLabel="…" className="inline-flex min-h-11 items-center px-2 text-small font-semibold text-rose-700 underline-offset-4 hover:underline" /> : null}
           <span className="flex-1" />
-          <Link href={closeHref} className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-slate-800 hover:bg-slate-100">{tc("cancel")}</Link>
-          <SubmitButton label={post ? t("form.save") : t("form.add")} pendingLabel="…" className="inline-flex min-h-[46px] items-center rounded-xl bg-[#6D49E0] px-6 text-[14.5px] font-semibold text-white hover:bg-[#5B36D6]" />
+          <Link href={closeHref} className="inline-flex min-h-11 items-center rounded-control px-4 text-small font-semibold text-ink-soft hover:bg-page">{tc("cancel")}</Link>
+          <SubmitButton label={post ? t("form.save") : t("form.add")} pendingLabel="…" className="inline-flex min-h-[46px] items-center rounded-control bg-action px-6 text-body font-semibold text-white hover:bg-action-strong" />
         </div>
       }
     >
@@ -86,13 +86,13 @@ export async function PostSheet({
       <div className="grid gap-5 px-5 pb-6 pt-2 sm:px-7">
         <label className="block">
           <span className="sr-only">{t("form.title")}</span>
-          <input name="title" required maxLength={160} defaultValue={post?.title ?? (event ? t("form.titleForEvent", { event: event.title }) : "")} placeholder={t("form.title")} className="font-brand w-full border-0 border-b-2 border-slate-200 bg-transparent pb-2.5 pt-1 text-[26px] font-semibold leading-tight text-slate-950 outline-none placeholder:font-normal placeholder:text-slate-400 focus:border-violet-500" />
+          <input name="title" required maxLength={160} defaultValue={post?.title ?? (event ? t("form.titleForEvent", { event: event.title }) : "")} placeholder={t("form.title")} className="font-sans w-full border-0 border-b-2 border-line bg-transparent pb-2.5 pt-1 text-[26px] font-semibold leading-tight text-ink outline-none placeholder:font-normal placeholder:text-muted focus:border-violet-500" />
         </label>
         <fieldset className="grid gap-2">
-          <legend className="text-[13px] font-bold text-slate-700">{t("form.channels")}</legend>
+          <legend className="text-small font-bold text-ink-soft">{t("form.channels")}</legend>
           <div className="flex flex-wrap gap-2">
             {CHANNELS.map((channel) => (
-              <label key={channel} className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-slate-300 bg-white px-3.5 text-[13.5px] font-semibold text-slate-700 has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50 has-[:checked]:text-violet-950">
+              <label key={channel} className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line bg-surface px-3.5 text-small font-semibold text-ink-soft has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50 has-[:checked]:text-violet-950">
                 <input type="checkbox" name="channel" value={channel} defaultChecked={post?.channels.includes(channel) ?? channel === (defaults?.channel ?? "linkedin")} className="size-4" />
                 <span aria-hidden="true" className={`h-2 w-2 rounded-full ${CHANNEL_STYLE[channel].dot}`} />
                 {t(`channels.${channel}`)}
@@ -133,16 +133,16 @@ export async function PostSheet({
         </div>
         {/* Voreinstellung: was meistens gilt, ist schon gewaehlt - hier aendert man nur, was diesmal anders ist. */}
         {fresh && (defaults?.brandId || defaults?.pillarId || defaults?.formatId) ? (
-          <p className="rounded-xl bg-violet-50 px-4 py-2.5 text-[13px] leading-5 text-violet-950">
+          <p className="rounded-control bg-violet-50 px-4 py-2.5 text-small leading-5 text-violet-950">
             <b>{t("form.fromDefaults")}</b>{" "}
             {[content.find((item) => item.id === defaults?.brandId)?.name, content.find((item) => item.id === defaults?.pillarId)?.name, content.find((item) => item.id === defaults?.formatId)?.name].filter(Boolean).join(" · ")}
           </p>
         ) : null}
-        <details open={moreOpen} className="group rounded-2xl border border-slate-200">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-[14.5px] font-semibold text-slate-900">
+        <details open={moreOpen} className="group rounded-card border border-line">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-body font-semibold text-ink">
             <span aria-hidden="true" className="transition group-open:rotate-90">▸</span>
             {t("form.more")}
-            <span className="font-normal text-slate-600">{t("form.moreHint")}</span>
+            <span className="font-normal text-muted">{t("form.moreHint")}</span>
           </summary>
           <div className="grid gap-3 px-4 pb-4">
             <div className="grid gap-2.5 sm:grid-cols-3">
@@ -169,8 +169,8 @@ export async function PostSheet({
         </label>
 
         {post ? (
-          <details open={post.status === "published" || Boolean(post.publishedUrl)} className="rounded-2xl border border-slate-200 p-4">
-            <summary className="flex min-h-11 cursor-pointer items-center text-[14.5px] font-bold text-slate-900">{t("form.resultTitle")}</summary>
+          <details open={post.status === "published" || Boolean(post.publishedUrl)} className="rounded-card border border-line p-4">
+            <summary className="flex min-h-11 cursor-pointer items-center text-body font-bold text-ink">{t("form.resultTitle")}</summary>
             <div className="mt-2 grid gap-3">
               <label className={TILE}><span className={TILE_LABEL}>{t("form.publishedUrl")}</span><input type="url" name="publishedUrl" maxLength={500} defaultValue={post.publishedUrl ?? ""} placeholder="https://" className={TILE_INPUT} /></label>
               <div className="grid grid-cols-3 gap-2.5">
@@ -179,22 +179,22 @@ export async function PostSheet({
                 <label className={TILE}><span className={TILE_LABEL}>{t("form.resultClicks")}</span><input name="resultClicks" inputMode="numeric" pattern="[0-9]*" maxLength={10} defaultValue={post.resultClicks ?? ""} className={TILE_INPUT} /></label>
               </div>
               <label className={TILE}><span className={TILE_LABEL}>{t("form.resultNote")}</span><input name="resultNote" maxLength={300} defaultValue={post.resultNote ?? ""} className={TILE_INPUT} /></label>
-              <SubmitButton formAction={savePostResultAction} formNoValidate label={t("form.resultSave")} pendingLabel="…" className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-violet-800 hover:bg-violet-50" />
-              <p className="text-xs leading-5 text-slate-600">{t("form.resultHint")}</p>
+              <SubmitButton formAction={savePostResultAction} formNoValidate label={t("form.resultSave")} pendingLabel="…" className="inline-flex min-h-11 items-center justify-center self-start rounded-control border border-line bg-surface px-4 text-small font-semibold text-action-ink hover:bg-violet-50" />
+              <p className="text-xs leading-5 text-muted">{t("form.resultHint")}</p>
             </div>
           </details>
         ) : null}
 
-        <section aria-labelledby="post-tasks-title" className="grid gap-3 rounded-2xl border border-slate-200 p-4">
-          <h3 id="post-tasks-title" className="text-[14.5px] font-bold text-slate-900">{t("form.tasksTitle")}</h3>
-          {tasks.length === 0 ? <p className="text-[13px] text-slate-600">{t("form.tasksNone")}</p> : (
+        <section aria-labelledby="post-tasks-title" className="grid gap-3 rounded-card border border-line p-4">
+          <h3 id="post-tasks-title" className="text-body font-bold text-ink">{t("form.tasksTitle")}</h3>
+          {tasks.length === 0 ? <p className="text-small text-muted">{t("form.tasksNone")}</p> : (
             <ul className="grid gap-1.5">
               {tasks.map((task) => (
-                <li key={task.taskId} className="flex min-h-11 items-center gap-2 rounded-xl bg-slate-50 px-3 text-[14px]">
+                <li key={task.taskId} className="flex min-h-11 items-center gap-2 rounded-control bg-page px-3 text-body">
                   <span aria-hidden="true" className={task.status === "done" ? "text-emerald-700" : "text-slate-500"}>{task.status === "done" ? "✓" : "○"}</span>
-                  <span className={`min-w-0 flex-1 truncate ${task.status === "done" ? "text-slate-500 line-through" : "font-medium"}`}>{task.title}</span>
-                  {task.dueOn ? <span className="shrink-0 text-xs text-slate-600">{task.dueOn.slice(5).split("-").reverse().join(".")}</span> : null}
-                  <button type="submit" formAction={unlinkPostTaskByIdAction.bind(null, task.taskId)} formNoValidate className="inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-slate-600 hover:text-rose-800">{t("form.taskUnlink")}</button>
+                  <span className={`min-w-0 flex-1 truncate ${task.status === "done" ? "text-muted line-through" : "font-medium"}`}>{task.title}</span>
+                  {task.dueOn ? <span className="shrink-0 text-xs text-muted">{task.dueOn.slice(5).split("-").reverse().join(".")}</span> : null}
+                  <button type="submit" formAction={unlinkPostTaskByIdAction.bind(null, task.taskId)} formNoValidate className="inline-flex min-h-11 items-center px-2 text-small font-semibold text-muted hover:text-rose-800">{t("form.taskUnlink")}</button>
                 </li>
               ))}
             </ul>
@@ -209,8 +209,8 @@ export async function PostSheet({
               {linkableTasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}
             </select>
           ) : null}
-          <SubmitButton formAction={addPostTaskAction} formNoValidate label={t("form.taskAdd")} pendingLabel="…" className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-violet-800 hover:bg-violet-50" />
-          <p className="text-xs leading-5 text-slate-600">{t("form.taskHint")}</p>
+          <SubmitButton formAction={addPostTaskAction} formNoValidate label={t("form.taskAdd")} pendingLabel="…" className="inline-flex min-h-11 items-center justify-center self-start rounded-control border border-line bg-surface px-4 text-small font-semibold text-action-ink hover:bg-violet-50" />
+          <p className="text-xs leading-5 text-muted">{t("form.taskHint")}</p>
         </section>
       </div>
     </SidePanel>

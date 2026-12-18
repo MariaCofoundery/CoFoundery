@@ -281,8 +281,8 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
       <ProductNavigationOverride activeView="advisor" matchingHref={preferred?.reportHref ?? "/advisor/begleitung"} />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <header className="work-ui">
-          <p className="text-[13px] text-slate-600">{new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Berlin" }).format(new Date(nowMs))}</p>
-          <h1 className="font-brand mt-1 text-[30px] font-semibold leading-tight text-slate-950 sm:text-[34px]">{tStart(`greeting.${greeting}`, { name: firstName })}</h1>
+          <p className="text-small text-muted">{new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Berlin" }).format(new Date(nowMs))}</p>
+          <h1 className="font-sans mt-1 text-[30px] font-semibold leading-tight text-ink sm:text-[34px]">{tStart(`greeting.${greeting}`, { name: firstName })}</h1>
         </header>
 
         <div className="work-ui mt-5 grid gap-5">
@@ -331,26 +331,26 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <section aria-labelledby="advisor-waiting-title" className={CARD}>
-            <h2 id="advisor-waiting-title" className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
+            <h2 id="advisor-waiting-title" className="text-xs font-semibold text-muted">
               {waiting.length > 0 ? t("start.waitingTitle", { count: waiting.length }) : t("start.waitingTitleNone")}
             </h2>
             {waiting.length === 0 ? (
-              <p className="mt-3 text-sm leading-6 text-slate-600">{t("start.waitingNone")}</p>
+              <p className="mt-3 text-body text-muted">{t("start.waitingNone")}</p>
             ) : (
               <WaitingItems items={waiting} />
             )}
-            {programCut ? <p className="mt-3 text-xs leading-5 text-slate-500">{t("start.programCut")}</p> : null}
-            <Link href="/advisor/beispiel" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+            {programCut ? <p className="mt-3 text-xs leading-5 text-muted">{t("start.programCut")}</p> : null}
+            <Link href="/advisor/beispiel" className="mt-4 inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">
               {tExample("link")}
             </Link>
           </section>
 
           <section aria-labelledby="advisor-recent-title" className={CARD}>
-            <h2 id="advisor-recent-title" className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
+            <h2 id="advisor-recent-title" className="text-xs font-semibold text-muted">
               {t("start.recentTitle")}
             </h2>
             {recent.length === 0 ? (
-              <div className="mt-3 text-sm leading-6 text-slate-600">
+              <div className="mt-3 text-body text-muted">
                 <p>{t("start.recentEmpty")}</p>
                 <Link href="/advisor/einladen" className={`${LINK} mt-3`}>
                   {t("start.invite")}
@@ -360,16 +360,16 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
               <>
                 <ul className="mt-4 grid gap-3">
                   {recent.map((item) => (
-                    <li key={item.key} className="flex items-center gap-3 rounded-2xl border border-slate-200 px-3 py-2.5 text-sm">
+                    <li key={item.key} className="flex items-center gap-3 rounded-card border border-line px-3 py-2.5 text-small">
                       <TeamAvatar name={item.label} />
-                      <Link href={item.href} className="min-w-0 flex-1 truncate font-semibold text-slate-900 underline-offset-4 hover:underline">
+                      <Link href={item.href} className="min-w-0 flex-1 truncate font-semibold text-ink underline-offset-4 hover:underline">
                         {item.label}
                       </Link>
-                      <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-800">{item.kind}</span>
+                      <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-action-ink">{item.kind}</span>
                     </li>
                   ))}
                 </ul>
-                <Link href="/advisor/begleitung" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+                <Link href="/advisor/begleitung" className="mt-4 inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">
                   {t("start.recentAll")}
                 </Link>
               </>

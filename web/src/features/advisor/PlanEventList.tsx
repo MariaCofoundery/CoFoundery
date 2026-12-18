@@ -9,7 +9,7 @@ import { createProgramEventsAction } from "@/features/advisor/teamProgramActions
 import { parseEventList, type ParsedEvent } from "@/features/advisor/eventListParser";
 
 const LABEL = "block text-sm font-semibold text-slate-900";
-const INPUT = "mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-[15px]";
+const INPUT = "mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-body";
 
 type Draft = ParsedEvent & { key: number; include: boolean };
 
@@ -41,27 +41,27 @@ export function PlanEventList({ orgId, today, formats, back }: { orgId: string; 
           type="button"
           onClick={() => setDrafts(parseEventList(text, { today, formats }).map((entry, index) => ({ ...entry, key: index, include: true })))}
           disabled={text.trim().length < 5}
-          className="inline-flex min-h-11 items-center rounded-xl border border-violet-300 bg-white px-4 text-sm font-semibold text-violet-800 hover:bg-violet-50 disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded-control border border-violet-300 bg-surface px-4 text-small font-semibold text-action-ink hover:bg-violet-50 disabled:opacity-50"
         >
           {t("recognize")}
         </button>
-        <span className="text-[13px] text-slate-600">{t("hint")}</span>
+        <span className="text-small text-muted">{t("hint")}</span>
       </div>
 
       {drafts !== null ? (
         drafts.length === 0 ? (
-          <p role="status" className="text-sm text-slate-700">{t("none")}</p>
+          <p role="status" className="text-small text-ink-soft">{t("none")}</p>
         ) : (
           <form action={createProgramEventsAction} className="grid gap-3">
             <input type="hidden" name="orgId" value={orgId} />
             {back ? <input type="hidden" name="back" value={back} /> : null}
             <input type="hidden" name="events" value={JSON.stringify(chosen.map(({ title, day, time, location, formatId, kind }) => ({ title, day, time, location, formatId, kind })))} />
-            <p role="status" className="text-[15px] font-semibold text-slate-950">{t("found", { count: drafts.length })}</p>
+            <p role="status" className="text-body font-semibold text-ink">{t("found", { count: drafts.length })}</p>
             <ul className="grid gap-2">
               {drafts.map((draft) => (
-                <li key={draft.key} className={`grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 ${draft.include ? "" : "opacity-60"}`}>
+                <li key={draft.key} className={`grid gap-3 rounded-card border border-line bg-surface p-3 ${draft.include ? "" : "opacity-60"}`}>
                   <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,2fr)_minmax(0,1fr)_minmax(0,0.8fr)] sm:items-end">
-                    <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-700">
+                    <label className="flex min-h-11 items-center gap-2 text-small font-semibold text-ink-soft">
                       <input type="checkbox" checked={draft.include} onChange={(event) => change(draft.key, { include: event.target.checked })} className="size-5" />
                       <span className="sm:sr-only">{t("include")}</span>
                     </label>
@@ -102,10 +102,10 @@ export function PlanEventList({ orgId, today, formats, back }: { orgId: string; 
                 </li>
               ))}
             </ul>
-            <p className="text-[13px] text-slate-600">{t("detailsLater")}</p>
+            <p className="text-small text-muted">{t("detailsLater")}</p>
             <div className="flex flex-wrap items-center gap-3">
-              {chosen.length > 0 ? <SubmitButton label={t("create", { count: chosen.length })} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold" /> : null}
-              <button type="button" onClick={() => setDrafts(null)} className="inline-flex min-h-11 items-center px-2 text-sm text-slate-600 underline-offset-4 hover:underline">{t("discard")}</button>
+              {chosen.length > 0 ? <SubmitButton label={t("create", { count: chosen.length })} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-control px-5 text-small font-semibold" /> : null}
+              <button type="button" onClick={() => setDrafts(null)} className="inline-flex min-h-11 items-center px-2 text-small text-muted underline-offset-4 hover:underline">{t("discard")}</button>
             </div>
           </form>
         )

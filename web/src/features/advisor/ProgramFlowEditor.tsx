@@ -61,31 +61,31 @@ export function ProgramFlowEditor({ orgId, initial, titles, labels, flowId = nul
     });
 
   const row = (step: Step, index: number, group: Step[]) => (
-    <li key={step.view} className="grid gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center" data-flow-step={step.view}>
+    <li key={step.view} className="grid gap-2 rounded-card border border-line bg-surface px-3 py-2.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center" data-flow-step={step.view}>
       <span className="flex items-center gap-1">
-        <span className="w-6 text-center text-sm font-bold text-violet-800">{step.required ? index + 1 : "·"}</span>
-        <button type="button" onClick={() => move(step.view, -1)} disabled={index === 0} aria-label={`${labels.up}: ${titles[step.view]}`} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 disabled:opacity-30">↑</button>
-        <button type="button" onClick={() => move(step.view, 1)} disabled={index === group.length - 1} aria-label={`${labels.down}: ${titles[step.view]}`} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 disabled:opacity-30">↓</button>
+        <span className="w-6 text-center text-small font-bold text-action-ink">{step.required ? index + 1 : "·"}</span>
+        <button type="button" onClick={() => move(step.view, -1)} disabled={index === 0} aria-label={`${labels.up}: ${titles[step.view]}`} className="grid h-9 w-9 place-items-center rounded-control border border-line text-muted disabled:opacity-30">↑</button>
+        <button type="button" onClick={() => move(step.view, 1)} disabled={index === group.length - 1} aria-label={`${labels.down}: ${titles[step.view]}`} className="grid h-9 w-9 place-items-center rounded-control border border-line text-muted disabled:opacity-30">↓</button>
       </span>
       <span className="min-w-0">
-        <span className="block text-[15px] font-semibold text-slate-900">{titles[step.view]}</span>
-        <span className="block text-xs text-slate-500">
+        <span className="block text-body font-semibold text-ink">{titles[step.view]}</span>
+        <span className="block text-xs text-muted">
           {PERSON.has(step.view) ? labels.person : labels.team}{step.view === "team_compare" ? ` · ${labels.needsWork}` : ""}{OPTIONAL_ONLY_VIEWS.includes(step.view) ? ` · ${labels.onlyOptional}` : ""}
-          {BETA_VIEWS.includes(step.view) ? <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-[1px] text-[11px] font-semibold uppercase text-amber-900">{labels.beta}</span> : null}
+          {BETA_VIEWS.includes(step.view) ? <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-[1px] text-micro font-semibold text-amber-900">{labels.beta}</span> : null}
         </span>
         {step.required ? (
-          <label className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <label className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
             {labels.due}
-            <input type="date" value={step.dueOn} onChange={(e) => update(step.view, { dueOn: e.target.value })} className="min-h-9 rounded-lg border border-slate-300 px-2 text-sm text-slate-900" />
+            <input type="date" value={step.dueOn} onChange={(e) => update(step.view, { dueOn: e.target.value })} className="min-h-9 rounded-control border border-line px-2 text-small text-ink" />
           </label>
         ) : null}
       </span>
       <span className="flex flex-wrap items-center gap-2">
-        <span role="group" aria-label={titles[step.view]} className="inline-flex overflow-hidden rounded-full border border-slate-300 text-sm">
-          <button type="button" aria-pressed={step.required} disabled={OPTIONAL_ONLY_VIEWS.includes(step.view)} onClick={() => update(step.view, { required: true })} className={`min-h-9 px-3 disabled:cursor-not-allowed disabled:opacity-40 ${step.required ? "bg-violet-700 font-semibold text-white" : "bg-white text-slate-700"}`}>{labels.required}</button>
-          <button type="button" aria-pressed={!step.required} onClick={() => update(step.view, { required: false })} className={`min-h-9 px-3 ${!step.required ? "bg-sky-100 font-semibold text-sky-900" : "bg-white text-slate-700"}`}>{labels.optional}</button>
+        <span role="group" aria-label={titles[step.view]} className="inline-flex overflow-hidden rounded-full border border-line text-small">
+          <button type="button" aria-pressed={step.required} disabled={OPTIONAL_ONLY_VIEWS.includes(step.view)} onClick={() => update(step.view, { required: true })} className={`min-h-9 px-3 disabled:cursor-not-allowed disabled:opacity-40 ${step.required ? "bg-action font-semibold text-white" : "bg-surface text-ink-soft"}`}>{labels.required}</button>
+          <button type="button" aria-pressed={!step.required} onClick={() => update(step.view, { required: false })} className={`min-h-9 px-3 ${!step.required ? "bg-sky-100 font-semibold text-sky-900" : "bg-surface text-ink-soft"}`}>{labels.optional}</button>
         </span>
-        <button type="button" onClick={() => remove(step.view)} className="min-h-9 px-2 text-sm text-slate-500 underline-offset-4 hover:text-slate-900 hover:underline">{labels.remove}</button>
+        <button type="button" onClick={() => remove(step.view)} className="min-h-9 px-2 text-small text-muted underline-offset-4 hover:text-ink hover:underline">{labels.remove}</button>
       </span>
     </li>
   );
@@ -98,26 +98,26 @@ export function ProgramFlowEditor({ orgId, initial, titles, labels, flowId = nul
       {flowId ? <input type="hidden" name="flowId" value={flowId} /> : null}
       {flowId ? (
         <label className="block max-w-md">
-          <span className="block text-sm font-semibold text-slate-900">{nameLabel}</span>
-          <input name="name" defaultValue={flowName ?? ""} maxLength={80} required className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm" />
+          <span className="block text-small font-semibold text-ink">{nameLabel}</span>
+          <input name="name" defaultValue={flowName ?? ""} maxLength={80} required className="mt-1 min-h-11 w-full rounded-control border border-line bg-surface px-3 text-small" />
         </label>
       ) : null}
       <input type="hidden" name="steps" value={JSON.stringify(ordered.map((s) => ({ view: s.view, required: s.required, dueOn: s.required && s.dueOn ? s.dueOn : null })))} />
       <div>
-        <p className="text-sm font-semibold text-slate-900">{labels.requiredTitle}</p>
-        {required.length > 0 ? <ol className="mt-2 grid gap-2">{required.map((s, i) => row(s, i, required))}</ol> : <p className="mt-1 text-sm text-slate-500">{labels.none}</p>}
+        <p className="text-small font-semibold text-ink">{labels.requiredTitle}</p>
+        {required.length > 0 ? <ol className="mt-2 grid gap-2">{required.map((s, i) => row(s, i, required))}</ol> : <p className="mt-1 text-small text-muted">{labels.none}</p>}
       </div>
       <div>
-        <p className="text-sm font-semibold text-slate-900">{labels.optionalTitle}</p>
-        {optional.length > 0 ? <ul className="mt-2 grid gap-2">{optional.map((s, i) => row(s, i, optional))}</ul> : <p className="mt-1 text-sm text-slate-500">{labels.none}</p>}
+        <p className="text-small font-semibold text-ink">{labels.optionalTitle}</p>
+        {optional.length > 0 ? <ul className="mt-2 grid gap-2">{optional.map((s, i) => row(s, i, optional))}</ul> : <p className="mt-1 text-small text-muted">{labels.none}</p>}
       </div>
       {off.length > 0 ? (
         <div>
-          <p className="text-sm font-semibold text-slate-900">{labels.offTitle}</p>
+          <p className="text-small font-semibold text-ink">{labels.offTitle}</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {off.map((view) => (
               <li key={view}>
-                <button type="button" onClick={() => add(view)} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-dashed border-slate-300 bg-white px-3 text-sm text-slate-700 hover:border-violet-400">
+                <button type="button" onClick={() => add(view)} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-dashed border-line bg-surface px-3 text-small text-ink-soft hover:border-violet-400">
                   <span aria-hidden="true">＋</span> {titles[view]} <span className="sr-only">{labels.add}</span>
                 </button>
               </li>
@@ -125,8 +125,8 @@ export function ProgramFlowEditor({ orgId, initial, titles, labels, flowId = nul
           </ul>
         </div>
       ) : null}
-      <p className="text-xs leading-5 text-slate-500">{labels.dueHint}</p>
-      <SubmitButton label={labels.save} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold" />
+      <p className="text-xs leading-5 text-muted">{labels.dueHint}</p>
+      <SubmitButton label={labels.save} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-control px-5 text-small font-semibold" />
     </form>
   );
 }

@@ -11,8 +11,8 @@ import { SubmitButton } from "@/features/ui/SubmitButton";
 import { UserText } from "@/features/ui/UserText";
 
 const FIELD = "mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm";
-const LABEL = "block text-xs font-semibold uppercase tracking-[.12em] text-slate-500";
-const SAVE = "inline-flex min-h-11 w-fit items-center rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white";
+const LABEL = "block text-small font-semibold text-muted";
+const SAVE = "inline-flex min-h-11 w-fit items-center rounded-control bg-action px-5 py-2 text-small font-semibold text-white";
 const DELETE = "inline-flex min-h-11 items-center px-2 text-sm font-medium text-rose-700 underline-offset-4 hover:underline";
 
 type T = Awaited<ReturnType<typeof getTranslations>>;
@@ -29,15 +29,15 @@ const hostOf = (url: string) => {
 function LessonLine({ lesson, t }: { lesson: LearningLesson; t: T }) {
   return (
     <div className="min-w-0">
-      <a href={lesson.url} target="_blank" rel="noopener noreferrer" className="break-words text-base font-semibold text-violet-800 underline-offset-4 hover:underline">
+      <a href={lesson.url} target="_blank" rel="noopener noreferrer" className="break-words text-base font-semibold text-action-ink underline-offset-4 hover:underline">
         {lesson.title}
       </a>
-      <p className="break-all text-xs text-slate-500">
+      <p className="break-all text-xs text-muted">
         {t("learningOpens", { host: hostOf(lesson.url) })}
         {lesson.minutes ? ` · ${t("learningMinutes", { count: lesson.minutes })}` : ""}
         {lesson.speaker ? ` · ${lesson.speaker}` : ""}
       </p>
-      {lesson.note ? <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700"><UserText text={lesson.note} /></p> : null}
+      {lesson.note ? <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft"><UserText text={lesson.note} /></p> : null}
     </div>
   );
 }
@@ -87,7 +87,7 @@ function LessonFields({ lesson, t }: { lesson?: LearningLesson; t: T }) {
       <label className="sm:col-span-2">
         <span className={LABEL}>{t("learningSpeaker")}</span>
         <input name="speaker" maxLength={120} defaultValue={lesson?.speaker ?? ""} className={FIELD} />
-        <span className="mt-1 block text-xs leading-5 text-slate-600">{t("learningSpeakerNote")}</span>
+        <span className="mt-1 block text-xs leading-5 text-muted">{t("learningSpeakerNote")}</span>
       </label>
     </div>
   );
@@ -123,21 +123,21 @@ export async function OrgProgramLearning({
   return (
     <section aria-labelledby="learning-title" className="grid gap-3">
       <div>
-        <h2 id="learning-title" className="text-xl font-semibold text-slate-950">{t("learningTitle")}</h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("learningText")}</p>
-        <p className="mt-2 max-w-2xl rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">{t("learningNote")}</p>
+        <h2 id="learning-title" className="text-xl font-semibold text-ink">{t("learningTitle")}</h2>
+        <p className="mt-1 max-w-2xl text-body text-muted">{t("learningText")}</p>
+        <p className="mt-2 max-w-2xl rounded-control bg-page px-4 py-3 text-xs leading-6 text-muted">{t("learningNote")}</p>
       </div>
-      {modules.length === 0 ? <p className="rounded-2xl border border-dashed border-slate-300 px-4 py-4 text-sm text-slate-600">{t("learningEmpty")}</p> : null}
+      {modules.length === 0 ? <p className="rounded-card border border-dashed border-line px-4 py-4 text-small text-muted">{t("learningEmpty")}</p> : null}
       <ul className="grid gap-4">
         {modules.map((module) => (
           <li key={module.moduleId} className="advisor-card p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-base font-semibold text-slate-950">{module.title}</h3>
+              <h3 className="text-base font-semibold text-ink">{module.title}</h3>
               {(() => {
                 const audience = audienceOf(module);
                 const open = module.published || audience.programs > 0 || audience.persons > 0;
                 return (
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${open ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${open ? "bg-emerald-50 text-emerald-800" : "bg-page text-ink-soft"}`}>
                     {module.published
                       ? t("learningLiveAll")
                       : open
@@ -147,15 +147,15 @@ export async function OrgProgramLearning({
                 );
               })()}
             </div>
-            {module.description ? <p className="mt-1 text-sm leading-6 text-slate-700">{module.description}</p> : null}
-            {module.lessons.length === 0 ? <p className="mt-3 text-sm text-slate-600">{t("learningNoLessons")}</p> : null}
-            <ul className="mt-3 divide-y divide-slate-100">
+            {module.description ? <p className="mt-1 text-body text-ink-soft">{module.description}</p> : null}
+            {module.lessons.length === 0 ? <p className="mt-3 text-small text-muted">{t("learningNoLessons")}</p> : null}
+            <ul className="mt-3 divide-y divide-line">
               {module.lessons.map((lesson) => (
                 <li key={lesson.lessonId} className="py-3">
                   <LessonLine lesson={lesson} t={t} />
                   {isOwner ? (
                     <details className="mt-1">
-                      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-slate-500">{t("materialsEdit")}</summary>
+                      <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-medium text-muted">{t("materialsEdit")}</summary>
                       <form action={saveLearningLessonAction} className="mt-2 grid gap-3">
                         <input type="hidden" name="orgId" value={orgId} />
                         <input type="hidden" name="moduleId" value={module.moduleId} />
@@ -174,9 +174,9 @@ export async function OrgProgramLearning({
               ))}
             </ul>
             {isOwner ? (
-              <div className="mt-2 grid gap-1 border-t border-slate-100 pt-2">
+              <div className="mt-2 grid gap-1 border-t border-line pt-2">
                 <details>
-                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-900">{t("learningNewLesson")}</summary>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-ink">{t("learningNewLesson")}</summary>
                   <form action={saveLearningLessonAction} className="mt-2 grid gap-3">
                     <input type="hidden" name="orgId" value={orgId} />
                     <input type="hidden" name="moduleId" value={module.moduleId} />
@@ -185,11 +185,11 @@ export async function OrgProgramLearning({
                   </form>
                 </details>
                 <details>
-                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-900">{t("learningAudience")}</summary>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-ink">{t("learningAudience")}</summary>
                   <form action={setModuleAudienceAction} className="mt-2 grid gap-3">
                     <input type="hidden" name="orgId" value={orgId} />
                     <input type="hidden" name="moduleId" value={module.moduleId} />
-                    <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-slate-900">
+                    <label className="flex min-h-11 items-center gap-3 text-small font-medium text-ink">
                       <input name="allPrograms" type="checkbox" defaultChecked={module.published} className="size-5" />
                       <span>{t("learningAudienceAll")}</span>
                     </label>
@@ -197,7 +197,7 @@ export async function OrgProgramLearning({
                       <fieldset className="grid gap-1">
                         <legend className={LABEL}>{t("learningAudienceTeams")}</legend>
                         {teams.map((team) => (
-                          <label key={team.programId} className="flex min-h-11 items-center gap-3 text-sm text-slate-900">
+                          <label key={team.programId} className="flex min-h-11 items-center gap-3 text-small text-ink">
                             <input name="programId" type="checkbox" value={team.programId} defaultChecked={shares.some((share) => share.moduleId === module.moduleId && share.programId === team.programId)} className="size-5" />
                             <span>{team.name}</span>
                           </label>
@@ -208,19 +208,19 @@ export async function OrgProgramLearning({
                       <fieldset className="grid gap-1">
                         <legend className={LABEL}>{t("learningAudiencePeople")}</legend>
                         {people.map((person) => (
-                          <label key={person.userId} className="flex min-h-11 items-center gap-3 text-sm text-slate-900">
+                          <label key={person.userId} className="flex min-h-11 items-center gap-3 text-small text-ink">
                             <input name="personId" type="checkbox" value={person.userId} defaultChecked={shares.some((share) => share.moduleId === module.moduleId && share.subjectUserId === person.userId)} className="size-5" />
                             <span>{person.name}</span>
                           </label>
                         ))}
                       </fieldset>
                     ) : null}
-                    <p className="text-xs leading-5 text-slate-600">{t("learningAudienceNote")}</p>
+                    <p className="text-xs leading-5 text-muted">{t("learningAudienceNote")}</p>
                     <SubmitButton label={t("materialsSave")} pendingLabel="…" className={SAVE} />
                   </form>
                 </details>
                 <details>
-                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-slate-500">{t("learningEditModule")}</summary>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-medium text-muted">{t("learningEditModule")}</summary>
                   <form action={saveLearningModuleAction} className="mt-2 grid gap-3">
                     <input type="hidden" name="orgId" value={orgId} />
                     <input type="hidden" name="moduleId" value={module.moduleId} />
@@ -239,8 +239,8 @@ export async function OrgProgramLearning({
         ))}
       </ul>
       {isOwner ? (
-        <details open={modules.length === 0} className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-4">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-900">{t("learningNewModule")}</summary>
+        <details open={modules.length === 0} className="rounded-card border border-dashed border-line bg-white/70 p-4">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-ink">{t("learningNewModule")}</summary>
           <form action={saveLearningModuleAction} className="mt-3 grid gap-3">
             <input type="hidden" name="orgId" value={orgId} />
             <ModuleFields t={t} />
@@ -257,16 +257,16 @@ export async function TeamProgramLearning({ modules }: { modules: (LearningModul
   const t = await getTranslations("advisor.teamProgram");
   if (modules.length === 0) return null;
   return (
-    <section aria-labelledby="my-learning-title" className="mt-6 rounded-3xl border border-slate-200 bg-white p-5">
-      <h2 id="my-learning-title" className="text-lg font-semibold text-slate-950">{t("myLearningTitle")}</h2>
-      <p className="mt-1 text-xs leading-5 text-slate-600">{t("myLearningText")}</p>
+    <section aria-labelledby="my-learning-title" className="mt-6 rounded-card border border-line bg-surface p-5">
+      <h2 id="my-learning-title" className="text-heading font-semibold text-ink">{t("myLearningTitle")}</h2>
+      <p className="mt-1 text-xs leading-5 text-muted">{t("myLearningText")}</p>
       <div className="mt-3 grid gap-5">
         {modules.map((module) => (
           <div key={module.moduleId}>
-            <h3 className="text-base font-semibold text-slate-950">{module.title}</h3>
-            <p className="text-xs text-slate-500">{module.orgName}</p>
-            {module.description ? <p className="mt-1 text-sm leading-6 text-slate-700">{module.description}</p> : null}
-            <ul className="mt-2 divide-y divide-slate-100">
+            <h3 className="text-base font-semibold text-ink">{module.title}</h3>
+            <p className="text-xs text-muted">{module.orgName}</p>
+            {module.description ? <p className="mt-1 text-body text-ink-soft">{module.description}</p> : null}
+            <ul className="mt-2 divide-y divide-line">
               {module.lessons.map((lesson) => (
                 <li key={lesson.lessonId} className="py-3"><LessonLine lesson={lesson} t={t} /></li>
               ))}

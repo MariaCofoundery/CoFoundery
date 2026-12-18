@@ -95,7 +95,7 @@ export function IdentityCardFlow({
         </button>
         <div className="flex flex-wrap items-center gap-3">
           {savesForm ? (
-            <button type="submit" form={formId} className="min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+            <button type="submit" form={formId} className="min-h-11 rounded-full bg-action px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 text-white">
               {copy.save}
             </button>
           ) : null}

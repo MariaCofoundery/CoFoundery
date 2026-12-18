@@ -93,20 +93,20 @@ export default async function AdvisorInvitePage({
           {WAYS.map((way) => {
             const blocked = way === "program" && !isOwner;
             return (
-              <li key={way} className="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
-                <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-100 text-violet-700">
+              <li key={way} className="flex flex-col rounded-card border border-line bg-surface p-5 sm:p-6">
+                <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-card bg-violet-100 text-action-ink">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     {WAY_ICON[way]}
                   </svg>
                 </span>
-                <h2 className="mt-4 text-lg font-semibold text-slate-950">{t(`invite.ways.${way}.title`)}</h2>
-                <p className="mt-1 text-sm leading-6 text-slate-600">{t(`invite.ways.${way}.text`)}</p>
-                <p className="mt-2 text-xs leading-5 text-slate-500">{t(`invite.ways.${way}.sees`)}</p>
+                <h2 className="mt-4 text-heading font-semibold text-ink">{t(`invite.ways.${way}.title`)}</h2>
+                <p className="mt-1 text-body text-muted">{t(`invite.ways.${way}.text`)}</p>
+                <p className="mt-2 text-xs leading-5 text-muted">{t(`invite.ways.${way}.sees`)}</p>
                 <div className="mt-auto pt-4">
                   {blocked ? (
-                    <p className="text-xs leading-5 text-slate-500">{t("invite.programOwnerOnly")}</p>
+                    <p className="text-xs leading-5 text-muted">{t("invite.programOwnerOnly")}</p>
                   ) : (
-                    <Link href={wayHref[way]} className="brand-cta inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold">
+                    <Link href={wayHref[way]} className="brand-cta inline-flex min-h-11 items-center rounded-control px-5 text-small font-semibold">
                       {t(`invite.ways.${way}.cta`)}
                     </Link>
                   )}
@@ -117,17 +117,17 @@ export default async function AdvisorInvitePage({
         </ul>
       ) : (
         <div className="mt-6 grid gap-6">
-          <Link href="/advisor/einladen" className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+          <Link href="/advisor/einladen" className="inline-flex min-h-11 w-fit items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">
             ← {t("invite.back")}
           </Link>
           {art === "person" && query.notice === "invited" ? (
-            <p role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-900">
+            <p role="status" className="rounded-card border border-emerald-200 bg-emerald-50 px-4 py-3 text-body text-emerald-900">
               {tInvites("noticeInvited", { count: Math.max(1, Number(query.count) || 1) })}
               {Number(query.failed) > 0 ? ` ${tInvites("noticeFailed", { failed: Number(query.failed) })}` : ""}
             </p>
           ) : null}
           {art === "person" && query.error ? (
-            <p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800">
+            <p role="alert" className="rounded-card border border-rose-200 bg-rose-50 px-4 py-3 text-body text-rose-800">
               {query.error === "email" ? tInvites("errorEmail") : query.error === "scopes" ? tInvites("errorScopes") : tInvites("errorCreate")}
             </p>
           ) : null}
@@ -141,15 +141,15 @@ export default async function AdvisorInvitePage({
             <section
               id="team-round"
               aria-labelledby="team-round-title"
-              className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7"
+              className="rounded-card border border-line bg-surface p-5 sm:p-7"
             >
-              <h2 id="team-round-title" className="text-xl font-semibold text-slate-950">{t("invite.roundTitle")}</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">{tIntake("intro")}</p>
+              <h2 id="team-round-title" className="text-xl font-semibold text-ink">{t("invite.roundTitle")}</h2>
+              <p className="mt-2 max-w-2xl text-body text-muted">{tIntake("intro")}</p>
               <div className="mt-4 flex flex-wrap gap-3">
-                <Link href="/advisor/intake/new" className="brand-cta inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold">
+                <Link href="/advisor/intake/new" className="brand-cta inline-flex min-h-11 items-center rounded-control px-5 text-small font-semibold">
                   {t("invite.roundCta")}
                 </Link>
-                <Link href="/team-intake" className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <Link href="/team-intake" className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-small font-semibold text-ink-soft hover:bg-page">
                   {t("invite.roundList")}
                 </Link>
               </div>

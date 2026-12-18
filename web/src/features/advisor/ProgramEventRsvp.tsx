@@ -31,10 +31,10 @@ export async function ProgramEventRsvp({ programId, eventId, rows }: { programId
   );
 
   return (
-    <div className="mt-3 rounded-2xl bg-slate-50 p-3">
+    <div className="mt-3 rounded-card bg-page p-3">
       <form action={setProgramEventRsvpAction} className="flex flex-wrap items-center gap-2">
         {hidden}
-        <span className="mr-1 text-sm font-semibold text-slate-900">{t("rsvpQuestion")}</span>
+        <span className="mr-1 text-small font-semibold text-ink">{t("rsvpQuestion")}</span>
         {(["yes", "no"] as const).map((response) => (
           <button
             key={response}
@@ -49,14 +49,14 @@ export async function ProgramEventRsvp({ programId, eventId, rows }: { programId
           </button>
         ))}
       </form>
-      {me.response && !me.bySelf ? <p className="mt-1 text-xs text-slate-600">{t("rsvpSetForYou")}</p> : null}
+      {me.response && !me.bySelf ? <p className="mt-1 text-xs text-muted">{t("rsvpSetForYou")}</p> : null}
 
       {others.length > 0 ? (
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-soft">
           {/* Die eigene Zeile zuerst, danach die anderen wie geliefert. */}
           {[me, ...others].map((row) => (
             <li key={row.userId}>
-              <span className="font-medium text-slate-900">{row.isMe ? t("rsvpYou") : row.name ?? t("unnamedPerson")}</span>
+              <span className="font-medium text-ink">{row.isMe ? t("rsvpYou") : row.name ?? t("unnamedPerson")}</span>
               {": "}
               <span className={row.response ? "" : "text-slate-500"}>{t(`rsvpState_${row.response ?? "open"}`)}</span>
             </li>
@@ -65,15 +65,15 @@ export async function ProgramEventRsvp({ programId, eventId, rows }: { programId
       ) : null}
 
       {wholeTeamHelps ? (
-        <form action={setProgramEventRsvpAction} className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
+        <form action={setProgramEventRsvpAction} className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
           {hidden}
           <input type="hidden" name="whole" value="1" />
-          <span className="text-xs text-slate-600">{t("rsvpWholeLabel")}</span>
-          <SubmitButton fieldName="response" intent="yes" label={t("rsvpWholeYes")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50" />
-          <SubmitButton fieldName="response" intent="no" label={t("rsvpWholeNo")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50" />
+          <span className="text-xs text-muted">{t("rsvpWholeLabel")}</span>
+          <SubmitButton fieldName="response" intent="yes" label={t("rsvpWholeYes")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-small font-semibold text-ink-soft hover:bg-page" />
+          <SubmitButton fieldName="response" intent="no" label={t("rsvpWholeNo")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-small font-semibold text-ink-soft hover:bg-page" />
         </form>
       ) : null}
-      <p className="mt-2 text-xs leading-5 text-slate-500">{t("rsvpNote")}</p>
+      <p className="mt-2 text-xs leading-5 text-muted">{t("rsvpNote")}</p>
     </div>
   );
 }

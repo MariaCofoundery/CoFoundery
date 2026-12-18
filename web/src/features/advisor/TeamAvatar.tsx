@@ -13,7 +13,7 @@ export function TeamAvatar({ name, size = 40 }: { name: string; size?: number })
   return (
     <span
       aria-hidden="true"
-      className="grid shrink-0 place-items-center rounded-xl font-bold text-white"
+      className="grid shrink-0 place-items-center rounded-control font-bold text-white"
       style={{ width: size, height: size, background: GRADIENTS[index], fontSize: size * 0.4 }}
     >
       {label.slice(0, 1).toUpperCase()}

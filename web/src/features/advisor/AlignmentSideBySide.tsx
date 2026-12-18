@@ -85,13 +85,13 @@ export function AlignmentSideBySide({
   }));
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-semibold text-slate-950">{copy.title}</h2>
-      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{copy.intro}</p>
+    <section className="rounded-card border border-line bg-surface p-6">
+      <h2 className="text-heading font-semibold text-ink">{copy.title}</h2>
+      <p className="mt-2 max-w-3xl text-body text-muted">{copy.intro}</p>
 
       {/* Wer welcher Punkt ist. Ohne diese Zeile ist die Grafik unlesbar -
           und eine unlesbare Grafik ueber Menschen ist schlimmer als keine. */}
-      <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-small">
         {withColor.map((person) => (
           <li key={person.userId} className="flex items-center gap-2">
             <span aria-hidden className={`size-2.5 rounded-full ${person.color.dot}`} />
@@ -114,7 +114,7 @@ export function AlignmentSideBySide({
 
           return (
             <li key={dimension}>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <p className="text-micro font-semibold text-muted">
                 {meta.canonicalName}
               </p>
 
@@ -133,7 +133,7 @@ export function AlignmentSideBySide({
                 ))}
               </div>
 
-              <div className="mt-1 flex justify-between gap-4 text-xs leading-5 text-slate-500">
+              <div className="mt-1 flex justify-between gap-4 text-xs leading-5 text-muted">
                 <span>{meta.reportLeftPole}</span>
                 <span className="text-right">{meta.reportRightPole}</span>
               </div>
@@ -145,7 +145,7 @@ export function AlignmentSideBySide({
               </p>
 
               {missing.length > 0 ? (
-                <p className="mt-1 text-xs leading-5 text-slate-400">
+                <p className="mt-1 text-xs leading-5 text-muted">
                   {copy.noValue.replace("{names}", missing.map((person) => person.name).join(", "))}
                 </p>
               ) : null}
@@ -154,7 +154,7 @@ export function AlignmentSideBySide({
         })}
       </ul>
 
-      <p className="mt-6 text-xs leading-5 text-slate-500">{copy.basis}</p>
+      <p className="mt-6 text-xs leading-5 text-muted">{copy.basis}</p>
     </section>
   );
 }

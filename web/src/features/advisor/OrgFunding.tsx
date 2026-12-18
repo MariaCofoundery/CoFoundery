@@ -32,7 +32,7 @@ import {
  */
 
 const CARD = "advisor-card p-5 sm:p-6";
-const LABEL = "block text-xs font-semibold uppercase tracking-[.12em] text-slate-500";
+const LABEL = "block text-small font-semibold text-muted";
 const INPUT = "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm";
 const PRIMARY = "brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold";
 const QUIET = "inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50";
@@ -87,39 +87,39 @@ export async function FundingReportView({ report, locale, compact = false, first
   return (
     <ol className="grid gap-4">
       {report.requirements.map((requirement, index) => (
-        <li key={requirement.id} className={`break-inside-avoid rounded-2xl border bg-white p-4 sm:p-5 ${requirement.fulfilled ? "border-emerald-200" : requirement.overdue ? "border-rose-200" : "border-slate-200"}`}>
+        <li key={requirement.id} className={`break-inside-avoid rounded-card border bg-surface p-4 sm:p-5 ${requirement.fulfilled ? "border-emerald-200" : requirement.overdue ? "border-rose-200" : "border-line"}`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{`${firstNumber + index}. ${t(`kinds.${requirement.kind}`)}`}</p>
-              <h3 className="mt-0.5 text-base font-semibold text-slate-950">{requirement.title}</h3>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="text-xs font-semibold text-muted">{`${firstNumber + index}. ${t(`kinds.${requirement.kind}`)}`}</p>
+              <h3 className="mt-0.5 text-base font-semibold text-ink">{requirement.title}</h3>
+              <p className="mt-0.5 text-xs text-muted">
                 {t(`measures.${requirement.measure}`, { kind: requirement.eventKind ? t(`eventKinds.${requirement.eventKind}`) : t("eventKinds.any") })}
                 {requirement.dueOn ? ` · ${t("dueOn", { date: day(requirement.dueOn) })}` : ""}
               </p>
             </div>
-            <span className={`${CHIP} ${requirement.fulfilled ? "bg-emerald-100 text-emerald-900" : requirement.overdue ? "bg-rose-100 text-rose-800" : "bg-slate-100 text-slate-700"}`}>
+            <span className={`${CHIP} ${requirement.fulfilled ? "bg-emerald-100 text-emerald-900" : requirement.overdue ? "bg-rose-100 text-rose-800" : "bg-page text-ink-soft"}`}>
               {requirement.fulfilled ? t("fulfilled") : requirement.overdue ? t("overdue") : t("open")}
             </span>
           </div>
           {requirement.kind === "count" && requirement.target !== null ? (
-            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-950">
+            <p className="mt-3 text-2xl font-bold tracking-tight text-ink">
               {t("ofTarget", { achieved: amount(requirement, requirement.achieved), target: amount(requirement, requirement.target) })}
             </p>
           ) : null}
           {requirement.kind === "per_team" && requirement.target !== null ? (
             <div className="mt-3">
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-small font-semibold text-ink">
                 {t("teamsFulfilled", { done: teamsFulfilled(requirement), total: requirement.teams.length, target: amount(requirement, requirement.target) })}
               </p>
-              {requirement.teams.length === 0 ? <p className="mt-1 text-xs text-slate-500">{t("noTeamsVisible")}</p> : (
-                <table className="mt-2 w-full border-collapse text-sm">
+              {requirement.teams.length === 0 ? <p className="mt-1 text-xs text-muted">{t("noTeamsVisible")}</p> : (
+                <table className="mt-2 w-full border-collapse text-small">
                   <tbody>
                     {requirement.teams.map((team) => (
-                      <tr key={team.programId} className="border-t border-slate-100">
-                        <td className="py-1.5 pr-3 text-slate-800">{team.name}</td>
-                        <td className="py-1.5 pr-3 text-right tabular-nums text-slate-800">{t("ofTarget", { achieved: amount(requirement, team.achieved), target: amount(requirement, requirement.target as number) })}</td>
+                      <tr key={team.programId} className="border-t border-line">
+                        <td className="py-1.5 pr-3 text-ink-soft">{team.name}</td>
+                        <td className="py-1.5 pr-3 text-right tabular-nums text-ink-soft">{t("ofTarget", { achieved: amount(requirement, team.achieved), target: amount(requirement, requirement.target as number) })}</td>
                         <td className="py-1.5 text-right">
-                          <span className={`${CHIP} ${team.fulfilled ? "bg-emerald-100 text-emerald-900" : "bg-slate-100 text-slate-700"}`}>{team.fulfilled ? t("fulfilled") : t("open")}</span>
+                          <span className={`${CHIP} ${team.fulfilled ? "bg-emerald-100 text-emerald-900" : "bg-page text-ink-soft"}`}>{team.fulfilled ? t("fulfilled") : t("open")}</span>
                         </td>
                       </tr>
                     ))}
@@ -130,12 +130,12 @@ export async function FundingReportView({ report, locale, compact = false, first
           ) : null}
           {!compact && requirement.evidence.length > 0 ? (
             <div className="mt-3">
-              <p className="text-xs font-semibold text-slate-600">{t("evidenceTitle")}</p>
-              <ul className="mt-1 grid gap-1 text-sm text-slate-700">
+              <p className="text-xs font-semibold text-muted">{t("evidenceTitle")}</p>
+              <ul className="mt-1 grid gap-1 text-small text-ink-soft">
                 {requirement.evidence.map((entry, entryIndex) => (
                   <li key={entryIndex}>
                     {[day(entry.doneOn), requirement.kind === "once" ? null : amount(requirement, entry.amount), entry.teamName].filter(Boolean).join(" · ")}
-                    {entry.note ? <span className="text-slate-600"> – <UserText text={entry.note} /></span> : null}
+                    {entry.note ? <span className="text-muted"> – <UserText text={entry.note} /></span> : null}
                   </li>
                 ))}
               </ul>
@@ -201,7 +201,7 @@ async function RequirementForm({ ctx, grantId, requirement, suggestion }: { ctx:
           <input type="date" name="dueOn" defaultValue={requirement?.dueOn ?? ""} className={INPUT} />
         </label>
       </div>
-      <p className="text-xs leading-5 text-slate-500">{t("form.hint")}</p>
+      <p className="text-xs leading-5 text-muted">{t("form.hint")}</p>
       <label className="block">
         <span className={LABEL}>{t("form.notes")}</span>
         <textarea name="notes" rows={2} maxLength={2000} defaultValue={requirement?.notes ?? ""} className={`${INPUT} py-2`} />
@@ -281,33 +281,33 @@ export async function OrgFunding({
   return (
     <div className="grid gap-6">
       {message ? (
-        <p role={message.tone === "rose" ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-sm ${message.tone === "rose" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
+        <p role={message.tone === "rose" ? "alert" : "status"} className={`rounded-control border px-4 py-3 text-small ${message.tone === "rose" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
           {message.text}
         </p>
       ) : null}
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-slate-950">{t("title")}</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("text")}</p>
+          <h2 className="text-xl font-semibold text-ink">{t("title")}</h2>
+          <p className="mt-1 max-w-2xl text-body text-muted">{t("text")}</p>
         </div>
         {grants.length > 0 ? (
           <nav aria-label={t("grantsLabel")} className="flex flex-wrap gap-1.5">
             {grants.map((entry) => (
-              <Link key={entry.id} href={href({ grant: entry.id })} aria-current={grant?.id === entry.id ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm ${grant?.id === entry.id ? "brand-here font-semibold" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+              <Link key={entry.id} href={href({ grant: entry.id })} aria-current={grant?.id === entry.id ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-full border px-4 text-small ${grant?.id === entry.id ? "brand-here font-semibold" : "border-line bg-surface text-ink-soft hover:bg-page"}`}>
                 {entry.name}
               </Link>
             ))}
-            {ownerCanEdit ? <Link href={href({ newGrant: "1" })} className="inline-flex min-h-10 items-center rounded-full border border-dashed border-violet-300 px-4 text-sm text-violet-800">+ {t("grant.add")}</Link> : null}
+            {ownerCanEdit ? <Link href={href({ newGrant: "1" })} className="inline-flex min-h-10 items-center rounded-full border border-dashed border-violet-300 px-4 text-small text-action-ink">+ {t("grant.add")}</Link> : null}
           </nav>
         ) : null}
       </div>
 
       {grants.length === 0 || newGrant ? (
-        <section className="rounded-3xl border border-violet-200 bg-violet-50/70 p-6 sm:p-8">
-          <h2 className="text-lg font-semibold text-slate-950">{grants.length === 0 ? t("emptyTitle") : t("grant.add")}</h2>
-          {grants.length === 0 ? <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-700">{t("emptyText")}</p> : null}
-          <div className="mt-5">{ownerCanEdit ? <GrantForm ctx={ctx} /> : <p className="text-sm text-slate-600">{t("ownerOnly")}</p>}</div>
+        <section className="rounded-card border border-violet-200 bg-violet-50/70 p-6 sm:p-8">
+          <h2 className="text-heading font-semibold text-ink">{grants.length === 0 ? t("emptyTitle") : t("grant.add")}</h2>
+          {grants.length === 0 ? <p className="mt-2 max-w-2xl text-body text-ink-soft">{t("emptyText")}</p> : null}
+          <div className="mt-5">{ownerCanEdit ? <GrantForm ctx={ctx} /> : <p className="text-small text-muted">{t("ownerOnly")}</p>}</div>
         </section>
       ) : null}
 
@@ -316,30 +316,30 @@ export async function OrgFunding({
           <section className={CARD}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[.12em] text-violet-700">{[grant.funder, grant.reference].filter(Boolean).join(" · ") || t("grant.label")}</p>
-                <h2 className="mt-1 text-2xl font-semibold text-slate-950">{grant.name}</h2>
-                <p className="mt-1 text-sm text-slate-600">{t("grant.period", { from: day(grant.startsOn), to: day(grant.endsOn), until: day(report.countedUntil) })}</p>
+                <p className="text-xs font-semibold text-action-ink">{[grant.funder, grant.reference].filter(Boolean).join(" · ") || t("grant.label")}</p>
+                <h2 className="mt-1 text-2xl font-semibold text-ink">{grant.name}</h2>
+                <p className="mt-1 text-small text-muted">{t("grant.period", { from: day(grant.startsOn), to: day(grant.endsOn), until: day(report.countedUntil) })}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/advisor/organisation/foerderung?${new URLSearchParams({ org: ctx.orgId, grant: grant.id }).toString()}`} className={QUIET}>{t("report.view")}</Link>
                 <a href={`/advisor/organisation/foerderung/csv?${new URLSearchParams({ org: ctx.orgId, grant: grant.id }).toString()}`} className={QUIET}>{t("report.csv")}</a>
               </div>
             </div>
-            {grant.notes ? <p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700"><UserText text={grant.notes} /></p> : null}
-            {!ctx.isOwner ? <p className="mt-3 text-xs text-slate-500">{t("visibleTeamsOnly")}</p> : null}
+            {grant.notes ? <p className="mt-3 whitespace-pre-line text-body text-ink-soft"><UserText text={grant.notes} /></p> : null}
+            {!ctx.isOwner ? <p className="mt-3 text-xs text-muted">{t("visibleTeamsOnly")}</p> : null}
             {ownerCanEdit ? (
-              <details className="mt-4 rounded-2xl border border-slate-200 bg-white/70 p-4">
-                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-800">{t("grant.edit")}</summary>
+              <details className="mt-4 rounded-card border border-line bg-white/70 p-4">
+                <summary className="flex min-h-11 cursor-pointer items-center text-small font-semibold text-ink-soft">{t("grant.edit")}</summary>
                 <div className="mt-3"><GrantForm ctx={ctx} grant={grant} /></div>
-                <form action={deleteGrantAction} className="mt-4 border-t border-slate-100 pt-3">
+                <form action={deleteGrantAction} className="mt-4 border-t border-line pt-3">
                   <Hidden ctx={ctx} grantId={grant.id} />
-                  <SubmitButton label={t("grant.delete")} pendingLabel="…" className="text-sm font-medium text-rose-700 underline-offset-4 hover:underline" />
+                  <SubmitButton label={t("grant.delete")} pendingLabel="…" className="text-small font-medium text-rose-700 underline-offset-4 hover:underline" />
                 </form>
               </details>
             ) : null}
           </section>
 
-          {report.requirements.length === 0 ? <p className="text-sm text-slate-600">{t("requirementsEmpty")}</p> : null}
+          {report.requirements.length === 0 ? <p className="text-small text-muted">{t("requirementsEmpty")}</p> : null}
           <ol className="grid gap-4">
             {report.requirements.map((item, index) => {
               const requirement = requirements.find((entry) => entry.id === item.id);
@@ -347,22 +347,22 @@ export async function OrgFunding({
               return (
                 <li key={item.id} className="grid gap-3">
                   <FundingReportView report={{ ...report, requirements: [item] }} locale={ctx.locale} compact firstNumber={index + 1} />
-                  <details className="-mt-2 rounded-b-2xl border border-t-0 border-slate-200 bg-slate-50/70 px-4 py-2">
-                    <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-violet-800">
+                  <details className="-mt-2 rounded-b-2xl border border-t-0 border-line bg-page px-4 py-2">
+                    <summary className="flex min-h-11 cursor-pointer items-center text-small font-semibold text-action-ink">
                       {t("evidenceSummary", { count: mine.length, index: index + 1 })}
                     </summary>
                     <ul className="mt-1 grid gap-1.5">
                       {mine.map((entry) => (
-                        <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700">
+                        <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 text-small text-ink-soft">
                           <span>
                             {[day(entry.doneOn), item.kind === "once" ? null : `${num(ctx.locale, entry.amount)}${item.unit ? ` ${item.unit}` : ""}`, entry.programId ? ctx.programs.find((program) => program.programId === entry.programId)?.name ?? null : null].filter(Boolean).join(" · ")}
-                            {entry.note ? <span className="text-slate-600"> – <UserText text={entry.note} /></span> : null}
+                            {entry.note ? <span className="text-muted"> – <UserText text={entry.note} /></span> : null}
                           </span>
                           {ctx.canWrite ? (
                             <form action={deleteRequirementEntryAction}>
                               <Hidden ctx={ctx} grantId={grant.id} />
                               <input type="hidden" name="entryId" value={entry.id} />
-                              <SubmitButton label={t("evidenceDelete")} pendingLabel="…" className="text-xs text-slate-500 underline-offset-4 hover:underline" />
+                              <SubmitButton label={t("evidenceDelete")} pendingLabel="…" className="text-xs text-muted underline-offset-4 hover:underline" />
                             </form>
                           ) : null}
                         </li>
@@ -400,16 +400,16 @@ export async function OrgFunding({
                       {item.kind === "once" && ctx.canWrite ? (
                         <form action={requirementTaskAction}>
                           <Hidden ctx={ctx} grantId={grant.id} requirementId={item.id} />
-                          <SubmitButton label={t("asTask")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-full border border-dashed border-violet-300 bg-white px-4 text-sm font-semibold text-violet-800" />
+                          <SubmitButton label={t("asTask")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-full border border-dashed border-violet-300 bg-surface px-4 text-small font-semibold text-action-ink" />
                         </form>
                       ) : null}
                       {ownerCanEdit && requirement ? (
                         <details className="w-full">
-                          <summary className="flex min-h-11 cursor-pointer items-center text-sm text-slate-600">{t("editRequirement")}</summary>
+                          <summary className="flex min-h-11 cursor-pointer items-center text-small text-muted">{t("editRequirement")}</summary>
                           <div className="mt-2"><RequirementForm ctx={ctx} grantId={grant.id} requirement={requirement} /></div>
                           <form action={deleteRequirementAction} className="mt-3">
                             <Hidden ctx={ctx} grantId={grant.id} requirementId={item.id} />
-                            <SubmitButton label={t("deleteRequirement")} pendingLabel="…" className="text-sm font-medium text-rose-700 underline-offset-4 hover:underline" />
+                            <SubmitButton label={t("deleteRequirement")} pendingLabel="…" className="text-small font-medium text-rose-700 underline-offset-4 hover:underline" />
                           </form>
                         </details>
                       ) : null}
@@ -422,11 +422,11 @@ export async function OrgFunding({
 
           {ownerCanEdit ? (
             <section className={CARD} id="new-requirement">
-              <h2 className="text-lg font-semibold text-slate-950">{t("addTitle")}</h2>
-              <p className="mt-1 text-sm text-slate-600">{t("suggestionsText")}</p>
+              <h2 className="text-heading font-semibold text-ink">{t("addTitle")}</h2>
+              <p className="mt-1 text-small text-muted">{t("suggestionsText")}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {(Object.keys(REQUIREMENT_SUGGESTIONS) as SuggestionKey[]).map((key) => (
-                  <Link key={key} href={`${href({ grant: grant.id, suggest: key })}#new-requirement`} aria-current={suggestion === key ? "true" : undefined} className={`inline-flex min-h-10 items-center rounded-full border px-3 text-sm ${suggestion === key ? "brand-here font-semibold" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+                  <Link key={key} href={`${href({ grant: grant.id, suggest: key })}#new-requirement`} aria-current={suggestion === key ? "true" : undefined} className={`inline-flex min-h-10 items-center rounded-full border px-3 text-small ${suggestion === key ? "brand-here font-semibold" : "border-line bg-surface text-ink-soft hover:bg-page"}`}>
                     {t(`suggestions.${key}`)}
                   </Link>
                 ))}
@@ -437,8 +437,8 @@ export async function OrgFunding({
 
           {ctx.isOwner ? (
             <section className={CARD}>
-              <h2 className="text-lg font-semibold text-slate-950">{t("snapshots.title")}</h2>
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("snapshots.text")}</p>
+              <h2 className="text-heading font-semibold text-ink">{t("snapshots.title")}</h2>
+              <p className="mt-1 max-w-2xl text-body text-muted">{t("snapshots.text")}</p>
               {ctx.canWrite ? (
                 <form action={takeFundingSnapshotAction} className="mt-4 flex flex-wrap items-end gap-3">
                   <Hidden ctx={ctx} grantId={grant.id} />
@@ -450,18 +450,18 @@ export async function OrgFunding({
                 </form>
               ) : null}
               {snapshots.length > 0 ? (
-                <ul className="mt-4 divide-y divide-slate-100">
+                <ul className="mt-4 divide-y divide-line">
                   {snapshots.map((snapshot) => (
-                    <li key={snapshot.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                      <span className="text-slate-800">{[day(snapshot.takenAt), snapshot.note].filter(Boolean).join(" · ")}</span>
+                    <li key={snapshot.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-small">
+                      <span className="text-ink-soft">{[day(snapshot.takenAt), snapshot.note].filter(Boolean).join(" · ")}</span>
                       <span className="flex flex-wrap items-center gap-3">
-                        <Link href={`/advisor/organisation/foerderung?${new URLSearchParams({ org: ctx.orgId, grant: grant.id, snapshot: snapshot.id }).toString()}`} className="text-violet-800 underline-offset-4 hover:underline">{t("report.view")}</Link>
-                        <a href={`/advisor/organisation/foerderung/csv?${new URLSearchParams({ org: ctx.orgId, grant: grant.id, snapshot: snapshot.id }).toString()}`} className="text-violet-800 underline-offset-4 hover:underline">{t("report.csv")}</a>
+                        <Link href={`/advisor/organisation/foerderung?${new URLSearchParams({ org: ctx.orgId, grant: grant.id, snapshot: snapshot.id }).toString()}`} className="text-action-ink underline-offset-4 hover:underline">{t("report.view")}</Link>
+                        <a href={`/advisor/organisation/foerderung/csv?${new URLSearchParams({ org: ctx.orgId, grant: grant.id, snapshot: snapshot.id }).toString()}`} className="text-action-ink underline-offset-4 hover:underline">{t("report.csv")}</a>
                         {ctx.canWrite ? (
                           <form action={deleteFundingSnapshotAction}>
                             <Hidden ctx={ctx} grantId={grant.id} />
                             <input type="hidden" name="snapshotId" value={snapshot.id} />
-                            <SubmitButton label={t("snapshots.delete")} pendingLabel="…" className="text-xs text-slate-500 underline-offset-4 hover:underline" />
+                            <SubmitButton label={t("snapshots.delete")} pendingLabel="…" className="text-xs text-muted underline-offset-4 hover:underline" />
                           </form>
                         ) : null}
                       </span>

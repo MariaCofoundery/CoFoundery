@@ -22,7 +22,7 @@ function linkClassName(active: boolean, compact: boolean) {
   // anderen, nicht die Hauptnavigation, und darf diese nicht verdraengen.
   return `whitespace-nowrap rounded-full font-medium transition ${compact ? "px-2.5 py-1 text-[13px]" : "px-3 py-1.5 text-sm"} ${
     active
-      ? "bg-[color:var(--brand-primary)] text-slate-900 shadow-[0_8px_18px_rgba(103,232,249,0.22)]"
+      ? "bg-action text-white "
       : "text-slate-600 hover:bg-white/80 hover:text-slate-900"
   }`;
 }

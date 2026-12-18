@@ -25,11 +25,11 @@ export async function ProgramSetupView({
   const dateFormatter = new Intl.DateTimeFormat(getPresentationLocale(locale), { dateStyle: "medium" });
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="program-setup-title">
-      <h2 id="program-setup-title" className="text-lg font-semibold text-slate-950">{tp("setupTitle")}</h2>
-      <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{includesSetup ? tp("setupText") : tp("setupNotIncluded")}</p>
+    <section className="rounded-card border border-line bg-surface p-5 sm:p-6" aria-labelledby="program-setup-title">
+      <h2 id="program-setup-title" className="text-heading font-semibold text-ink">{tp("setupTitle")}</h2>
+      <p className="mt-1 max-w-3xl text-body text-muted">{includesSetup ? tp("setupText") : tp("setupNotIncluded")}</p>
       {includesSetup && items.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-dashed border-slate-300 px-4 py-4 text-sm leading-6 text-slate-600">{tp("setupEmpty")}</p>
+        <p className="mt-4 rounded-control border border-dashed border-line px-4 py-4 text-body text-muted">{tp("setupEmpty")}</p>
       ) : null}
       {includesSetup && items.length > 0 ? (
         <div className="mt-5 grid gap-5">
@@ -43,27 +43,27 @@ export async function ProgramSetupView({
             if (categoryItems.length === 0) return null;
             return (
               <section key={category}>
-                <h3 className="text-sm font-semibold text-slate-900">{t(`categories.${category}`)}</h3>
+                <h3 className="text-small font-semibold text-ink">{t(`categories.${category}`)}</h3>
                 <div className="mt-3 grid gap-3">
                   {categoryItems.map((item) => {
                     const href = safeDocumentationHref(item.documentationReference);
                     return (
-                      <article key={item.itemKey} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                      <article key={item.itemKey} className="rounded-control border border-line bg-page p-4">
                         <div className="flex flex-wrap items-start justify-between gap-2">
-                          <h4 className="text-sm font-semibold text-slate-950">{t(`items.${item.itemKey}.title`)}</h4>
-                          <span className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700">
+                          <h4 className="text-small font-semibold text-ink">{t(`items.${item.itemKey}.title`)}</h4>
+                          <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-soft">
                             {t(`statuses.${item.resolutionStatus}`)}
                           </span>
                         </div>
-                        {item.note ? <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700"><UserText text={item.note} /></p> : null}
+                        {item.note ? <p className="mt-3 whitespace-pre-wrap text-body text-ink-soft"><UserText text={item.note} /></p> : null}
                         {item.documentationReference ? (
-                          <p className="mt-3 text-sm text-slate-600">
+                          <p className="mt-3 text-small text-muted">
                             {href ? (
                               <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-4">{item.documentationReference} ↗</a>
                             ) : item.documentationReference}
                           </p>
                         ) : null}
-                        <p className="mt-3 text-xs text-slate-500">{t("advisorView.confirmedAt", { date: dateFormatter.format(new Date(item.confirmedAt)) })}</p>
+                        <p className="mt-3 text-xs text-muted">{t("advisorView.confirmedAt", { date: dateFormatter.format(new Date(item.confirmedAt)) })}</p>
                       </article>
                     );
                   })}

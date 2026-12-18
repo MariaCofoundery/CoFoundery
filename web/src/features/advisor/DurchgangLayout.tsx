@@ -28,7 +28,7 @@ export function DurchgangLayout({ steps, children, labels }: { steps: ReactNode;
     });
   };
   const button = (
-    <button type="button" onClick={toggle} aria-expanded={!collapsed} className="ws-no-print no-print hidden min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 lg:inline-flex" data-durchgang-toggle>
+    <button type="button" onClick={toggle} aria-expanded={!collapsed} className="ws-no-print no-print hidden min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-3 text-small font-semibold text-ink-soft hover:bg-page lg:inline-flex" data-durchgang-toggle>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="4" width="18" height="16" rx="2" />
         <path d="M9 4v16" />

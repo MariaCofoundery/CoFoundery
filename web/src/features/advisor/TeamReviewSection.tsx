@@ -49,32 +49,32 @@ export async function TeamReviewSection({ requests }: { requests: TeamReviewRequ
   return (
     <section
       id="team-review"
-      className="mt-5 scroll-mt-24 rounded-[24px] border border-[#e4e2f0] bg-white p-5 sm:p-[26px]"
+      className="mt-5 scroll-mt-24 rounded-card border border-line bg-surface p-5 sm:p-[26px]"
     >
-      <h2 className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("title")}</h2>
-      <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">{t("text")}</p>
+      <h2 className="text-xl font-semibold leading-tight text-ink">{t("title")}</h2>
+      <p className="mt-2 max-w-2xl text-body text-muted">{t("text")}</p>
 
       {open.length > 0 ? (
         <ul className="mt-5 space-y-3">
           {open.map((request) => (
             <li
               key={request.reviewId}
-              className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4"
+              className="rounded-card border border-amber-200 bg-amber-50/50 p-4"
             >
               {/* MIT WEM - ganz vorn, weil es der Gegenstand der Entscheidung
                   ist und nicht ein Detail. */}
-              <p className="text-sm font-semibold text-slate-950">
+              <p className="text-small font-semibold text-ink">
                 {t("withWhom", { names: request.otherNames.join(", ") })}
               </p>
-              <p className="mt-1 text-xs leading-5 text-slate-600">
+              <p className="mt-1 text-xs leading-5 text-muted">
                 {t("askedByLine", { who: who(request) })}
               </p>
               {request.requestNote ? (
-                <blockquote className="mt-2 border-l-2 border-amber-300 pl-3 text-sm italic leading-6 text-slate-700">
+                <blockquote className="mt-2 border-l-2 border-amber-300 pl-3 text-small italic leading-6 text-ink-soft">
                   „{request.requestNote}“
                 </blockquote>
               ) : null}
-              <p className="mt-2 text-xs leading-5 text-slate-600">{t("whatItMeans")}</p>
+              <p className="mt-2 text-xs leading-5 text-muted">{t("whatItMeans")}</p>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 <form action={decideTeamReviewAction}>
@@ -83,7 +83,7 @@ export async function TeamReviewSection({ requests }: { requests: TeamReviewRequ
                   <SubmitButton
                     label={t("approve")}
                     pendingLabel={t("pending")}
-                    className="inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-[18px] text-[15px] font-semibold text-white hover:opacity-90"
+                    className="inline-flex min-h-11 items-center rounded-control bg-action px-[18px] text-body font-semibold text-white hover:bg-action-strong"
                   />
                 </form>
                 <form action={decideTeamReviewAction}>
@@ -92,7 +92,7 @@ export async function TeamReviewSection({ requests }: { requests: TeamReviewRequ
                   <SubmitButton
                     label={t("decline")}
                     pendingLabel={t("pending")}
-                    className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+                    className="inline-flex min-h-11 items-center rounded-control border border-line px-4 py-2 text-small font-medium text-ink-soft"
                   />
                 </form>
               </div>
@@ -106,13 +106,13 @@ export async function TeamReviewSection({ requests }: { requests: TeamReviewRequ
           {[...running, ...waiting].map((request) => (
             <li
               key={request.reviewId}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line p-4"
             >
               <span className="min-w-0">
-                <span className="block text-sm font-medium text-slate-950">
+                <span className="block text-small font-medium text-ink">
                   {t("withWhom", { names: request.otherNames.join(", ") })}
                 </span>
-                <span className="mt-0.5 block text-xs text-slate-500">
+                <span className="mt-0.5 block text-xs text-muted">
                   {t("askedByLine", { who: who(request) })}
                   {" · "}
                   {request.status === "active"
@@ -127,7 +127,7 @@ export async function TeamReviewSection({ requests }: { requests: TeamReviewRequ
                 <SubmitButton
                   label={t("revoke")}
                   pendingLabel={t("pending")}
-                  className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+                  className="inline-flex min-h-11 items-center rounded-control border border-line px-4 py-2 text-small font-medium text-ink-soft"
                 />
               </form>
             </li>
@@ -137,7 +137,7 @@ export async function TeamReviewSection({ requests }: { requests: TeamReviewRequ
 
       {/* Dass ein Ausstieg das Ganze beendet, gehört hierher und nicht in eine
           Bestätigungsfrage: Wer es vorher weiß, entscheidet freier. */}
-      <p className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">
+      <p className="mt-5 rounded-control bg-page px-4 py-3 text-xs leading-6 text-muted">
         {t("revokeMeaning")}
       </p>
     </section>

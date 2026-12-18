@@ -40,15 +40,15 @@ export async function OrgProgramOverview({
     if (lines.length === 0) return null;
     return (
       <section className="advisor-card p-4 sm:p-5">
-        <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+        <h3 className="text-small font-semibold text-ink">{title}</h3>
         <ul className="mt-3 grid gap-2.5">
           {lines.map(([name, n]) => (
-            <li key={name} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_2rem] items-center gap-3 text-sm">
-              <span className="truncate text-slate-800">{name}</span>
-              <span className="h-2.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+            <li key={name} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_2rem] items-center gap-3 text-small">
+              <span className="truncate text-ink-soft">{name}</span>
+              <span className="h-2.5 overflow-hidden rounded-full bg-page" aria-hidden="true">
                 <span className="block h-full rounded-full bg-gradient-to-r from-violet-500 to-sky-500" style={{ width: `${Math.max(4, Math.round((n / active.length) * 100))}%` }} />
               </span>
-              <span className="text-right font-semibold tabular-nums text-slate-900">{n}</span>
+              <span className="text-right font-semibold tabular-nums text-ink">{n}</span>
             </li>
           ))}
         </ul>
@@ -78,8 +78,8 @@ export async function OrgProgramOverview({
   return (
     <section aria-labelledby="org-dash-title" className="grid gap-4">
       <div>
-        <h2 id="org-dash-title" className="text-xl font-semibold text-slate-950">{t("dashTitle")}</h2>
-        <p className="mt-1 max-w-2xl text-xs leading-6 text-slate-600">{t("dashText")}</p>
+        <h2 id="org-dash-title" className="text-xl font-semibold text-ink">{t("dashTitle")}</h2>
+        <p className="mt-1 max-w-2xl text-xs leading-6 text-muted">{t("dashText")}</p>
       </div>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
@@ -89,8 +89,8 @@ export async function OrgProgramOverview({
           [t("dashAlumni"), alumni.length],
         ].map(([label, value]) => (
           <div key={label as string} className="advisor-card px-4 py-3">
-            <dd className="text-2xl font-extrabold tracking-tight text-slate-950">{value}</dd>
-            <dt className="mt-0.5 text-xs leading-5 text-slate-600">{label}</dt>
+            <dd className="text-2xl font-extrabold tracking-tight text-ink">{value}</dd>
+            <dt className="mt-0.5 text-xs leading-5 text-muted">{label}</dt>
           </div>
         ))}
       </dl>
@@ -99,30 +99,30 @@ export async function OrgProgramOverview({
         <div className="grid gap-3 lg:grid-cols-2">
           {breakdown(t("dashByBatch"), batches, withoutBatch, t("dashNoBatch"))}
           {breakdown(t("dashByCategory"), categories, withoutCategory, t("dashNoCategory"))}
-          <p className="text-xs leading-6 text-slate-600 lg:col-span-2">{t("dashBarsNote")}</p>
+          <p className="text-xs leading-6 text-muted lg:col-span-2">{t("dashBarsNote")}</p>
         </div>
       ) : null}
 
       {outcomeBatches.size > 0 ? (
         <section aria-labelledby="org-outcomes-title" className="grid gap-3">
           <div>
-            <h3 id="org-outcomes-title" className="text-base font-semibold text-slate-950">{t("dashOutcomesTitle")}</h3>
-            <p className="mt-1 max-w-2xl text-xs leading-6 text-slate-600">{t("dashOutcomesNote")}</p>
+            <h3 id="org-outcomes-title" className="text-base font-semibold text-ink">{t("dashOutcomesTitle")}</h3>
+            <p className="mt-1 max-w-2xl text-xs leading-6 text-muted">{t("dashOutcomesNote")}</p>
           </div>
           <div className="grid gap-3 lg:grid-cols-2">
             {[...outcomeBatches.entries()].map(([name, rows]) => (
               <section key={name ?? "none"} className="advisor-card p-4 sm:p-5">
-                <h4 className="text-sm font-semibold text-slate-900">
-                  {name ?? t("dashNoBatch")} <span className="font-normal text-slate-600">· {t("dashOutcomesTeams", { count: rows[0].teamsTotal })}</span>
+                <h4 className="text-small font-semibold text-ink">
+                  {name ?? t("dashNoBatch")} <span className="font-normal text-muted">· {t("dashOutcomesTeams", { count: rows[0].teamsTotal })}</span>
                 </h4>
                 <ul className="mt-3 grid gap-2.5">
                   {rows.map((row) => (
-                    <li key={row.catalogId} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
-                      <span className="truncate text-slate-800">{outcomeLabel(row)}</span>
-                      <span className="h-2.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                    <li key={row.catalogId} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-small">
+                      <span className="truncate text-ink-soft">{outcomeLabel(row)}</span>
+                      <span className="h-2.5 overflow-hidden rounded-full bg-page" aria-hidden="true">
                         <span className="block h-full rounded-full bg-gradient-to-r from-violet-500 to-sky-500" style={{ width: `${row.teamsDone === 0 ? 0 : Math.max(4, Math.round((row.teamsDone / row.teamsTotal) * 100))}%` }} />
                       </span>
-                      <span className="text-right text-xs font-semibold tabular-nums text-slate-900">{t("dashOutcomesOf", { done: row.teamsDone, total: row.teamsTotal })}</span>
+                      <span className="text-right text-xs font-semibold tabular-nums text-ink">{t("dashOutcomesOf", { done: row.teamsDone, total: row.teamsTotal })}</span>
                     </li>
                   ))}
                 </ul>
@@ -134,7 +134,7 @@ export async function OrgProgramOverview({
 
       {batches.length > 0 ? (
         <nav aria-label={t("dashByBatch")} className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{t("dashByBatch")}</span>
+          <span className="text-xs font-semibold text-muted">{t("dashByBatch")}</span>
           <Link href={href(null, category)} aria-current={!batch ? "page" : undefined} className={chip(!batch)}>{t("dashAll")}</Link>
           {batches.map(([name, n]) => (
             <Link key={name} href={href(name, category)} aria-current={batch === name ? "page" : undefined} className={chip(batch === name)}>
@@ -145,7 +145,7 @@ export async function OrgProgramOverview({
       ) : null}
       {categories.length > 0 ? (
         <nav aria-label={t("dashByCategory")} className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{t("dashByCategory")}</span>
+          <span className="text-xs font-semibold text-muted">{t("dashByCategory")}</span>
           <Link href={href(batch, null)} aria-current={!category ? "page" : undefined} className={chip(!category)}>{t("dashAll")}</Link>
           {categories.map(([name, n]) => (
             <Link key={name} href={href(batch, name)} aria-current={category === name ? "page" : undefined} className={chip(category === name)}>
@@ -156,17 +156,17 @@ export async function OrgProgramOverview({
       ) : null}
 
       {shown.length === 0 ? (
-        <p className="text-sm text-slate-600">{active.length === 0 ? t("dashEmpty") : t("dashNone")}</p>
+        <p className="text-small text-muted">{active.length === 0 ? t("dashEmpty") : t("dashNone")}</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {shown.map((program) => (
             <li key={program.programId}>
               <Link href={`/advisor/programm/${program.programId}`} className="advisor-card block px-4 py-3 hover:border-violet-300">
-                <span className="font-semibold text-slate-900">{program.teamName ?? t("unnamedTeam")}</span>
-                <span className="mt-1 flex flex-wrap gap-2 text-xs text-slate-600">
+                <span className="font-semibold text-ink">{program.teamName ?? t("unnamedTeam")}</span>
+                <span className="mt-1 flex flex-wrap gap-2 text-xs text-muted">
                   <span>{program.batch ?? t("dashNoBatch")}</span>
                   <span>· {program.category ?? t("dashNoCategory")}</span>
-                  {program.isAlumni ? <span className="rounded-full bg-violet-50 px-2 font-semibold text-violet-800">{t("dashAlumni")}</span> : null}
+                  {program.isAlumni ? <span className="rounded-full bg-violet-50 px-2 font-semibold text-action-ink">{t("dashAlumni")}</span> : null}
                 </span>
               </Link>
             </li>

@@ -4,7 +4,7 @@ import type { ProgramOrgData } from "@/features/advisor/teamProgramData";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
 const FIELD = "mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm";
-const LABEL = "block text-xs font-semibold uppercase tracking-[.12em] text-slate-500";
+const LABEL = "block text-small font-semibold text-muted";
 
 /** Die Organisation pflegt ihre Stammdaten zum Team. Das Team sieht sie, aber schreibt sie nicht. */
 export async function ProgramOrgDataForm({ programId, data }: { programId: string; data: ProgramOrgData | null }) {
@@ -12,9 +12,9 @@ export async function ProgramOrgDataForm({ programId, data }: { programId: strin
   return (
     <section aria-labelledby={`od-${programId}`} className="advisor-card grid gap-3 p-4 sm:p-5">
       <div>
-        <h2 id={`od-${programId}`} className="text-base font-semibold text-slate-950">{t("orgDataTitle")}</h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("orgDataText")}</p>
-        <p className="mt-1 text-xs leading-5 text-slate-500">{t("orgDataTeamSees")}</p>
+        <h2 id={`od-${programId}`} className="text-base font-semibold text-ink">{t("orgDataTitle")}</h2>
+        <p className="mt-1 max-w-2xl text-body text-muted">{t("orgDataText")}</p>
+        <p className="mt-1 text-xs leading-5 text-muted">{t("orgDataTeamSees")}</p>
       </div>
       <form action={saveProgramOrgDataAction} className="grid gap-3 sm:grid-cols-2">
         <input type="hidden" name="programId" value={programId} />
@@ -59,7 +59,7 @@ export async function ProgramOrgDataForm({ programId, data }: { programId: strin
           <textarea name="note" maxLength={1000} rows={3} defaultValue={data?.note ?? ""} className={`${FIELD} py-2`} />
         </label>
         <div className="sm:col-span-2">
-          <SubmitButton label={t("orgDataSave")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white" />
+          <SubmitButton label={t("orgDataSave")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-control bg-action px-4 py-2 text-small font-semibold text-white" />
         </div>
       </form>
     </section>
@@ -85,19 +85,19 @@ export async function ProgramOrgDataTeamView({ data }: { data: ProgramOrgData | 
     : [];
   return (
     <section aria-labelledby="od-team" className="grid gap-2">
-      <h2 id="od-team" className="text-xl font-semibold text-slate-950">{t("orgDataTeamTitle")}</h2>
-      <p className="max-w-2xl text-sm leading-6 text-slate-600">{t("orgDataTeamText")}</p>
+      <h2 id="od-team" className="text-xl font-semibold text-ink">{t("orgDataTeamTitle")}</h2>
+      <p className="max-w-2xl text-body text-muted">{t("orgDataTeamText")}</p>
       {rows.length > 0 ? (
-        <dl className="grid gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
+        <dl className="grid gap-2 rounded-card border border-line bg-surface p-4 sm:grid-cols-2">
           {rows.map(([label, value]) => (
             <div key={label}>
-              <dt className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{label}</dt>
-              <dd className="break-words text-sm text-slate-800">{value}</dd>
+              <dt className="text-xs font-semibold text-muted">{label}</dt>
+              <dd className="break-words text-small text-ink-soft">{value}</dd>
             </div>
           ))}
         </dl>
       ) : (
-        <p className="text-sm text-slate-600">{t("orgDataTeamEmpty")}</p>
+        <p className="text-small text-muted">{t("orgDataTeamEmpty")}</p>
       )}
     </section>
   );

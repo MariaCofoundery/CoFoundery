@@ -122,11 +122,11 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
   if (!hasOrgFeature(org, "plan")) {
     return (
       <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
-        <h1 className="font-brand text-[30px] font-semibold text-slate-950">{t("title")}</h1>
-        <div className="mt-5 rounded-[18px] border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-slate-950">{t("disabled.title")}</h2>
-          <p className="mt-1 text-[15px] leading-6 text-slate-700">{t("disabled.text")}</p>
-          <Link href={`/advisor/organisation?${new URLSearchParams({ org: org.id, tab: "features" }).toString()}`} className="brand-cta mt-4 inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold">{t("disabled.link")}</Link>
+        <h1 className="font-sans text-[30px] font-semibold text-ink">{t("title")}</h1>
+        <div className="mt-5 rounded-card border border-line bg-surface p-6">
+          <h2 className="text-heading font-semibold text-ink">{t("disabled.title")}</h2>
+          <p className="mt-1 text-body leading-6 text-ink-soft">{t("disabled.text")}</p>
+          <Link href={`/advisor/organisation?${new URLSearchParams({ org: org.id, tab: "features" }).toString()}`} className="brand-cta mt-4 inline-flex min-h-11 items-center rounded-control px-5 text-small font-semibold">{t("disabled.link")}</Link>
         </div>
       </main>
     );
@@ -210,8 +210,8 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
   const marks = holidayMarks(holidayPrefs, view === "week" ? week : grid[0][0].day, view === "week" ? addDays(week, 6) : grid[grid.length - 1][6].day);
   const markLabels = (mark: DayMarks | undefined, showSchool: boolean) => (
     <>
-      {mark?.holiday ? <span className="block min-w-0 truncate rounded-[6px] bg-rose-50 px-1.5 py-0.5 text-[11.5px] font-semibold leading-4 text-rose-900" title={holidayName(mark.holiday, locale)}>{holidayName(mark.holiday, locale)}</span> : null}
-      {mark?.school && showSchool ? <span className="block min-w-0 truncate rounded-[6px] bg-teal-50 px-1.5 py-0.5 text-[11.5px] font-semibold leading-4 text-teal-900" title={holidayName(mark.school, locale)}>{holidayName(mark.school, locale)}</span> : null}
+      {mark?.holiday ? <span className="block min-w-0 truncate rounded-[6px] bg-rose-50 px-1.5 py-0.5 text-micro font-semibold leading-4 text-rose-900" title={holidayName(mark.holiday, locale)}>{holidayName(mark.holiday, locale)}</span> : null}
+      {mark?.school && showSchool ? <span className="block min-w-0 truncate rounded-[6px] bg-teal-50 px-1.5 py-0.5 text-micro font-semibold leading-4 text-teal-900" title={holidayName(mark.school, locale)}>{holidayName(mark.school, locale)}</span> : null}
     </>
   );
 
@@ -253,14 +253,14 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
         href={item.href}
         title={item.label}
         style={brandColor ? { borderLeft: `5px solid ${brandColor}` } : undefined}
-        className={`flex w-full min-w-0 items-center gap-1.5 rounded-[7px] px-1.5 text-left text-[12px] font-semibold leading-4 transition hover:brightness-95 ${large ? "min-h-8 py-1.5 text-[13px]" : "min-h-6 py-0.5"} ${
+        className={`flex w-full min-w-0 items-center gap-1.5 rounded-[7px] px-1.5 text-left text-[12px] font-semibold leading-4 transition hover:brightness-95 ${large ? "min-h-8 py-1.5 text-small" : "min-h-6 py-0.5"} ${
           item.suggestion ? "border border-dashed border-pink-500 bg-white text-pink-950" : `${style.chip} border border-transparent`
         } ${active ? "ring-2 ring-violet-600" : ""} ${item.done ? "opacity-70" : ""}`}
       >
         <span aria-hidden="true" className={`h-[7px] w-[7px] shrink-0 rounded-[2px] ${style.dot}`} />
         {item.time && item.layer !== "post" ? <span className="shrink-0 font-bold">{item.time}</span> : null}
         <span className={large ? "min-w-0 flex-1" : "min-w-0 flex-1 truncate"}>{item.label}</span>
-        {item.internal ? <span className="shrink-0 rounded bg-white/70 px-1 text-[10px] font-bold uppercase">{t("internalShort")}</span> : null}
+        {item.internal ? <span className="shrink-0 rounded bg-white/70 px-1 text-micro font-bold">{t("internalShort")}</span> : null}
         {item.warn ? (
           <svg role="img" aria-label={t("weekendWarn")} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#B45309" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M12 3 2 20h20z" /><path d="M12 10v4M12 17v.5" /></svg>
         ) : null}
@@ -283,14 +283,14 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
   };
   const agenda = (days: string[]) =>
     days.length === 0 ? (
-      <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-6 text-[15px] text-slate-700">{t("agendaEmpty")}</p>
+      <p className="rounded-card border border-dashed border-line bg-surface px-4 py-6 text-body text-ink-soft">{t("agendaEmpty")}</p>
     ) : (
       <ol className="grid gap-3">
         {days.map((day) => (
-          <li key={day} className="rounded-[18px] border border-slate-200 bg-white p-3.5">
+          <li key={day} className="rounded-card border border-line bg-surface p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <p className={`text-[14px] font-bold ${day === today ? "text-violet-800" : "text-slate-950"}`}>{dayLong.format(new Date(`${day}T00:00:00Z`))}</p>
-              {isOwner ? <Link href={linkOrg({ neu: "termin", tag: day })} aria-label={t("addOn", { day: dayLong.format(new Date(`${day}T00:00:00Z`)) })} className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 text-slate-700 hover:bg-slate-50">+</Link> : null}
+              <p className={`text-body font-bold ${day === today ? "text-action-ink" : "text-ink"}`}>{dayLong.format(new Date(`${day}T00:00:00Z`))}</p>
+              {isOwner ? <Link href={linkOrg({ neu: "termin", tag: day })} aria-label={t("addOn", { day: dayLong.format(new Date(`${day}T00:00:00Z`)) })} className="grid h-9 w-9 place-items-center rounded-full border border-line text-ink-soft hover:bg-page">+</Link> : null}
             </div>
             <div className="mt-2 grid gap-1.5">{markLabels(marks.get(day), true)}{(byDay.get(day) ?? []).map((item) => chip(item, true))}</div>
           </li>
@@ -326,35 +326,35 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
     <main className="mx-auto w-full max-w-[1400px] px-4 pb-8 pt-5 sm:px-6 sm:pt-7 lg:px-8">
       <header className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <p className="text-[13px] text-slate-600">{org.name}</p>
+          <p className="text-small text-muted">{org.name}</p>
           <div className="flex items-center gap-3">
-            <h1 className="font-brand text-[30px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[34px]">{t("title")}</h1>
+            <h1 className="font-sans text-[30px] font-semibold leading-tight tracking-tight text-ink sm:text-[34px]">{t("title")}</h1>
             <PinStar title={view === "month" ? t("title") : `${t("title")} › ${t(`views.${view}`)}`} />
           </div>
         </div>
-        <nav aria-label={t("viewLabel")} className="inline-flex rounded-xl bg-[#E9EAF3] p-[3px]">
+        <nav aria-label={t("viewLabel")} className="inline-flex rounded-control bg-[#E9EAF3] p-[3px]">
           {CALENDAR_VIEWS.map((entry) => (
-            <Link key={entry} href={viewHref(entry)} aria-current={view === entry ? "page" : undefined} className={`inline-flex min-h-9 items-center rounded-[9px] px-3.5 text-[13.5px] font-semibold ${view === entry ? "bg-white text-slate-950 shadow-[0_1px_3px_rgba(23,23,58,0.14)]" : "text-slate-700 hover:text-slate-950"}`}>
+            <Link key={entry} href={viewHref(entry)} aria-current={view === entry ? "page" : undefined} className={`inline-flex min-h-9 items-center rounded-[9px] px-3.5 text-small font-semibold ${view === entry ? "bg-surface text-ink shadow-[0_1px_3px_rgba(23,23,58,0.14)]" : "text-ink-soft hover:text-ink"}`}>
               {t(`views.${entry}`)}
             </Link>
           ))}
         </nav>
         {/* Vorlagen & Kampagnen gehoeren zum Kalender (Entwurf B, 03.12.2026): kein eigener Eintrag in der Seitenleiste mehr. */}
-        <Link href={`${teamraumPath("social")}?reiter=vorlagen`} className="inline-flex min-h-11 items-center text-[13.5px] font-semibold text-violet-800 underline-offset-4 hover:underline">{t("templatesLink")}</Link>
+        <Link href={`${teamraumPath("social")}?reiter=vorlagen`} className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">{t("templatesLink")}</Link>
         <span className="flex-1" />
         {view !== "formats" && view !== "plan" ? (
           <nav aria-label={t("rangeLabel")} className="flex items-center gap-1">
-            <Link href={prevHref} aria-label={t("prev")} className="grid h-10 w-10 place-items-center rounded-[10px] border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">‹</Link>
-            <span className="min-w-36 text-center text-[16px] font-bold capitalize text-slate-950">{view === "week" ? weekLabel : monthLabel}</span>
-            <Link href={nextHref} aria-label={t("next")} className="grid h-10 w-10 place-items-center rounded-[10px] border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">›</Link>
-            <Link href={todayHref} className="ml-1 inline-flex min-h-10 items-center rounded-[10px] border border-slate-200 bg-white px-3 text-[13.5px] font-semibold text-slate-800 hover:bg-slate-50">{t("today")}</Link>
+            <Link href={prevHref} aria-label={t("prev")} className="grid h-10 w-10 place-items-center rounded-control border border-line bg-surface text-ink-soft hover:bg-page">‹</Link>
+            <span className="min-w-36 text-center text-lead font-bold capitalize text-ink">{view === "week" ? weekLabel : monthLabel}</span>
+            <Link href={nextHref} aria-label={t("next")} className="grid h-10 w-10 place-items-center rounded-control border border-line bg-surface text-ink-soft hover:bg-page">›</Link>
+            <Link href={todayHref} className="ml-1 inline-flex min-h-10 items-center rounded-control border border-line bg-surface px-3 text-small font-semibold text-ink-soft hover:bg-page">{t("today")}</Link>
           </nav>
         ) : null}
         {canWrite ? (
           <div className="flex gap-2">
-            {isOwner ? <Link href={linkOrg({ neu: "liste" })} className="hidden min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 sm:inline-flex">{t("addMany")}</Link> : null}
-            <Link href={linkOrg({ neu: "post", tag: today })} className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50">{t("addPost")}</Link>
-            {isOwner ? <Link href={linkOrg({ neu: "termin" })} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#6D49E0] px-4 text-sm font-semibold text-white hover:bg-[#5B36D6]">
+            {isOwner ? <Link href={linkOrg({ neu: "liste" })} className="hidden min-h-11 items-center rounded-control border border-line bg-surface px-4 text-small font-semibold text-ink hover:bg-page sm:inline-flex">{t("addMany")}</Link> : null}
+            <Link href={linkOrg({ neu: "post", tag: today })} className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-small font-semibold text-ink hover:bg-page">{t("addPost")}</Link>
+            {isOwner ? <Link href={linkOrg({ neu: "termin" })} className="inline-flex min-h-11 items-center gap-2 rounded-control bg-action px-4 text-small font-semibold text-white hover:bg-action-strong">
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
               {t("addEvent")}
             </Link> : null}
@@ -363,11 +363,11 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
       </header>
 
       <AreaTips area="calendar" />
-      {message ? <p role={message.tone === "rose" ? "alert" : "status"} className={`mb-4 rounded-xl border px-4 py-3 text-sm ${message.tone === "rose" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>{message.text}</p> : null}
+      {message ? <p role={message.tone === "rose" ? "alert" : "status"} className={`mb-4 rounded-control border px-4 py-3 text-small ${message.tone === "rose" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>{message.text}</p> : null}
 
       {view !== "formats" && view !== "plan" ? (
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[13px] font-semibold text-slate-700">{t("layersLabel")}</span>
+          <span className="mr-1 text-small font-semibold text-ink-soft">{t("layersLabel")}</span>
           {CALENDAR_LAYERS.map((layer) => {
             const on = !hidden.has(layer);
             const toggled = new Set(hidden);
@@ -379,33 +379,33 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
                 {t(`layers.${layer}`)}
               </>
             );
-            const cls = `inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-[13.5px] font-semibold ${on ? "border-slate-300 bg-white text-slate-950" : "border-slate-200 bg-slate-100 text-slate-700"}`;
+            const cls = `inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-small font-semibold ${on ? "border-slate-300 bg-white text-slate-950" : "border-slate-200 bg-slate-100 text-slate-700"}`;
             return layer === "program" ? (
               <span key={layer} className={cls}>{body}</span>
             ) : (
-              <Link key={layer} href={calendarHref(orgs.length > 1 ? org.id : null, { ...keep, aus: hiddenParam(toggled) || null })} aria-pressed={on} className={`${cls} hover:bg-slate-50`}>
+              <Link key={layer} href={calendarHref(orgs.length > 1 ? org.id : null, { ...keep, aus: hiddenParam(toggled) || null })} aria-pressed={on} className={`${cls} hover:bg-page`}>
                 {body}
               </Link>
             );
           })}
-          <Link href={calendarHref(orgs.length > 1 ? org.id : null, { ...keep, nur: onlyPosts ? null : "posts" })} aria-pressed={onlyPosts} className={`ml-1 inline-flex min-h-9 items-center rounded-full border px-3 text-[13.5px] font-semibold ${onlyPosts ? "border-pink-500 bg-pink-50 text-pink-950" : "border-slate-300 bg-white text-slate-900 hover:bg-slate-50"}`}>{t("onlyPosts")}</Link>
-          <span className="ml-1 text-[13px] text-slate-700">{t("layersHint")}</span>
+          <Link href={calendarHref(orgs.length > 1 ? org.id : null, { ...keep, nur: onlyPosts ? null : "posts" })} aria-pressed={onlyPosts} className={`ml-1 inline-flex min-h-9 items-center rounded-full border px-3 text-small font-semibold ${onlyPosts ? "border-pink-500 bg-pink-50 text-pink-950" : "border-line bg-surface text-ink hover:bg-page"}`}>{t("onlyPosts")}</Link>
+          <span className="ml-1 text-small text-ink-soft">{t("layersHint")}</span>
           <details className="group ml-1">
-            <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-slate-300 bg-white px-3 text-[13.5px] font-semibold text-slate-900 hover:bg-slate-50">
+            <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-surface px-3 text-small font-semibold text-ink hover:bg-page">
               <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-[3px] ${holidayPrefs ? "bg-teal-500" : "bg-slate-400"}`} />
               {t("holidays.button")}{holidayPrefs ? ` · ${t(`holidays.states.${holidayPrefs.state}`)}` : ""}
             </summary>
-            <form action={setCalendarHolidaysAction} className="mt-2 grid max-w-sm gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+            <form action={setCalendarHolidaysAction} className="mt-2 grid max-w-sm gap-3 rounded-card border border-line bg-surface p-4">
               <input type="hidden" name="back" value={link()} />
-              <label className="block text-sm font-semibold text-slate-900">{t("holidays.state")}
-                <select name="state" defaultValue={holidayPrefs?.state ?? "BE"} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-[15px] font-normal">
+              <label className="block text-small font-semibold text-ink">{t("holidays.state")}
+                <select name="state" defaultValue={holidayPrefs?.state ?? "BE"} className="mt-1.5 min-h-11 w-full rounded-control border border-line bg-surface px-3 text-body font-normal">
                   {HOLIDAY_STATES.map((code) => <option key={code} value={code}>{t(`holidays.states.${code}`)}</option>)}
                 </select>
               </label>
-              <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-slate-900"><input type="checkbox" name="publicHolidays" defaultChecked={holidayPrefs?.publicHolidays ?? true} className="h-5 w-5" />{t("holidays.public")}</label>
-              <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-slate-900"><input type="checkbox" name="school" defaultChecked={holidayPrefs?.school ?? false} className="h-5 w-5" />{t("holidays.school")}</label>
-              <p className="text-xs leading-5 text-slate-600">{t("holidays.hint")}</p>
-              <button type="submit" className="inline-flex min-h-11 w-fit items-center rounded-xl bg-[#6D49E0] px-5 text-sm font-semibold text-white hover:bg-[#5B36D6]">{t("holidays.save")}</button>
+              <label className="flex min-h-11 items-center gap-3 text-small font-semibold text-ink"><input type="checkbox" name="publicHolidays" defaultChecked={holidayPrefs?.publicHolidays ?? true} className="h-5 w-5" />{t("holidays.public")}</label>
+              <label className="flex min-h-11 items-center gap-3 text-small font-semibold text-ink"><input type="checkbox" name="school" defaultChecked={holidayPrefs?.school ?? false} className="h-5 w-5" />{t("holidays.school")}</label>
+              <p className="text-xs leading-5 text-muted">{t("holidays.hint")}</p>
+              <button type="submit" className="inline-flex min-h-11 w-fit items-center rounded-control bg-action px-5 text-small font-semibold text-white hover:bg-action-strong">{t("holidays.save")}</button>
             </form>
           </details>
         </div>
@@ -415,43 +415,43 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
         <form method="get" action="/advisor/kalender" aria-label={t("filter.label")} className="mb-4 flex flex-wrap items-center gap-2">
           {orgs.length > 1 ? <input type="hidden" name="org" value={org.id} /> : null}
           {Object.entries(keep).filter(([key]) => key !== "marke" && key !== "saeule" && key !== "stand").map(([key, value]) => <input key={key} type="hidden" name={key} value={value} />)}
-          <span className="mr-1 text-[13px] font-semibold text-slate-700">{t("filter.label")}</span>
+          <span className="mr-1 text-small font-semibold text-ink-soft">{t("filter.label")}</span>
           <label className="sr-only" htmlFor="filter-brand">{t("filter.brand")}</label>
-          <select id="filter-brand" name="marke" defaultValue={filterBrand ?? ""} className="min-h-10 rounded-full border-[1.5px] border-slate-300 bg-white px-3 text-[13.5px] font-semibold text-slate-900">
+          <select id="filter-brand" name="marke" defaultValue={filterBrand ?? ""} className="min-h-10 rounded-full border-[1.5px] border-line bg-surface px-3 text-small font-semibold text-ink">
             <option value="">{t("filter.brandAll")}</option>
             {contentItems.filter((entry) => entry.kind === "brand").map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
           </select>
           <label className="sr-only" htmlFor="filter-pillar">{t("filter.pillar")}</label>
-          <select id="filter-pillar" name="saeule" defaultValue={filterPillar ?? ""} className="min-h-10 rounded-full border-[1.5px] border-slate-300 bg-white px-3 text-[13.5px] font-semibold text-slate-900">
+          <select id="filter-pillar" name="saeule" defaultValue={filterPillar ?? ""} className="min-h-10 rounded-full border-[1.5px] border-line bg-surface px-3 text-small font-semibold text-ink">
             <option value="">{t("filter.pillarAll")}</option>
             {contentItems.filter((entry) => entry.kind === "pillar").map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
           </select>
           <label className="sr-only" htmlFor="filter-status">{t("filter.status")}</label>
-          <select id="filter-status" name="stand" defaultValue={filterStatus ?? ""} className="min-h-10 rounded-full border-[1.5px] border-slate-300 bg-white px-3 text-[13.5px] font-semibold text-slate-900">
+          <select id="filter-status" name="stand" defaultValue={filterStatus ?? ""} className="min-h-10 rounded-full border-[1.5px] border-line bg-surface px-3 text-small font-semibold text-ink">
             <option value="">{t("filter.statusAll")}</option>
             {POST_STATUSES.map((status) => <option key={status} value={status}>{ts(`status.${status}`)}</option>)}
           </select>
-          <button type="submit" className="inline-flex min-h-10 items-center rounded-full bg-slate-950 px-4 text-[13.5px] font-semibold text-white">{t("filter.apply")}</button>
-          {filterBrand || filterPillar || filterStatus ? <Link href={link({ marke: null, saeule: null, stand: null })} className="inline-flex min-h-10 items-center px-2 text-[13.5px] font-semibold text-violet-800 underline-offset-4 hover:underline">{t("filter.reset")}</Link> : null}
+          <button type="submit" className="inline-flex min-h-10 items-center rounded-full bg-action px-4 text-small font-semibold text-white">{t("filter.apply")}</button>
+          {filterBrand || filterPillar || filterStatus ? <Link href={link({ marke: null, saeule: null, stand: null })} className="inline-flex min-h-10 items-center px-2 text-small font-semibold text-action-ink underline-offset-4 hover:underline">{t("filter.reset")}</Link> : null}
         </form>
       ) : null}
 
       {needPosts.length > 0 && view !== "formats" && view !== "plan" ? (
-        <Link href={linkOrg({ termin: needPosts[0].eventId, reiter: "social" })} className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-[#FFF4E0] px-4 py-3.5 text-[#5C3300] hover:brightness-95">
-          <span aria-hidden="true" className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-white"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B45309" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg></span>
-          <span className="min-w-0 flex-1 text-[14.5px]">
+        <Link href={linkOrg({ termin: needPosts[0].eventId, reiter: "social" })} className="mb-4 flex flex-wrap items-center gap-3 rounded-card bg-[#FFF4E0] px-4 py-3.5 text-[#5C3300] hover:brightness-95">
+          <span aria-hidden="true" className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-control bg-surface"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B45309" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg></span>
+          <span className="min-w-0 flex-1 text-body">
             <strong>{t("needsPosts", { count: needPosts.length })}</strong> {needPosts.slice(0, 3).map((event) => event.title).join(", ")}
           </span>
-          <span className="text-[14px] font-bold text-[#7A4300]">{t("needsPostsAction")} →</span>
+          <span className="text-body font-bold text-[#7A4300]">{t("needsPostsAction")} →</span>
         </Link>
       ) : null}
 
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1">
           {view === "formats" ? (
-            <section id="formats" aria-labelledby="formats-title" className="rounded-[20px] border border-slate-200 bg-white p-5 sm:p-6">
-              <h2 id="formats-title" className="text-lg font-semibold text-slate-950">{tp("formats.title", { count: formats.length })}</h2>
-              <p className="mt-1 max-w-2xl text-[14px] leading-6 text-slate-700">{t("formatsText")}</p>
+            <section id="formats" aria-labelledby="formats-title" className="rounded-card border border-line bg-surface p-5 sm:p-6">
+              <h2 id="formats-title" className="text-heading font-semibold text-ink">{tp("formats.title", { count: formats.length })}</h2>
+              <p className="mt-1 max-w-2xl text-body leading-6 text-ink-soft">{t("formatsText")}</p>
               <div className="mt-4">
                 <EventFormats orgId={org.id} formats={formats} isOwner={isOwner} back="plan" error={query.formatError === "1"} />
               </div>
@@ -460,9 +460,9 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
 
           {view === "month" ? (
             <>
-              <section aria-label={monthLabel} className="hidden overflow-hidden rounded-[20px] border border-slate-200 bg-white md:block">
-                <div className="grid grid-cols-7 border-b border-slate-200">
-                  {weekdayNames.map((name) => <p key={name} className="px-2.5 py-2.5 text-xs font-bold uppercase tracking-[0.06em] text-slate-600">{name}</p>)}
+              <section aria-label={monthLabel} className="hidden overflow-hidden rounded-card border border-line bg-surface md:block">
+                <div className="grid grid-cols-7 border-b border-line">
+                  {weekdayNames.map((name) => <p key={name} className="px-2.5 py-2.5 text-xs font-bold text-muted">{name}</p>)}
                 </div>
                 {grid.map((row) => (
                   <div key={row[0].day} className="grid grid-cols-7">
@@ -471,14 +471,14 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
                       const weekend = new Date(`${cell.day}T00:00:00Z`).getUTCDay() % 6 === 0;
                       const mark = marks.get(cell.day);
                       return (
-                        <DropDay key={cell.day} day={cell.day} kind="post" move={movePostToDayAction} failedLabel={t("dragFailed")} label={dayLong.format(new Date(`${cell.day}T00:00:00Z`))} className={`group relative flex min-h-[116px] min-w-0 flex-col gap-[3px] border-b border-r border-slate-100 p-1.5 ${mark?.school ? "border-t-[3px] border-t-teal-300" : ""} ${cell.inMonth ? (mark?.holiday ? "bg-rose-50/40" : weekend ? "bg-slate-50/70" : "bg-white") : "bg-slate-50 text-slate-500"}`}>
+                        <DropDay key={cell.day} day={cell.day} kind="post" move={movePostToDayAction} failedLabel={t("dragFailed")} label={dayLong.format(new Date(`${cell.day}T00:00:00Z`))} className={`group relative flex min-h-[116px] min-w-0 flex-col gap-[3px] border-b border-r border-line p-1.5 ${mark?.school ? "border-t-[3px] border-t-teal-300" : ""} ${cell.inMonth ? (mark?.holiday ? "bg-rose-50/40" : weekend ? "bg-page" : "bg-surface") : "bg-page text-muted"}`}>
                           <div className="flex items-center justify-between">
-                            <span className={`grid h-[26px] min-w-[26px] place-items-center rounded-full px-1 text-[13px] font-semibold ${cell.day === today ? "bg-[#6D49E0] text-white" : cell.inMonth ? "text-slate-950" : "text-slate-500"}`}>{Number(cell.day.slice(8))}</span>
-                            {isOwner ? <Link href={linkOrg({ neu: "termin", tag: cell.day })} aria-label={t("addOn", { day: dayLong.format(new Date(`${cell.day}T00:00:00Z`)) })} className="grid h-6 w-6 place-items-center rounded-full text-sm text-slate-500 opacity-0 hover:bg-violet-50 hover:text-violet-800 focus:opacity-100 group-hover:opacity-100">+</Link> : null}
+                            <span className={`grid h-[26px] min-w-[26px] place-items-center rounded-full px-1 text-small font-semibold ${cell.day === today ? "bg-action text-white" : cell.inMonth ? "text-ink" : "text-muted"}`}>{Number(cell.day.slice(8))}</span>
+                            {isOwner ? <Link href={linkOrg({ neu: "termin", tag: cell.day })} aria-label={t("addOn", { day: dayLong.format(new Date(`${cell.day}T00:00:00Z`)) })} className="grid h-6 w-6 place-items-center rounded-full text-small text-muted opacity-0 hover:bg-violet-50 hover:text-action-ink focus:opacity-100 group-hover:opacity-100">+</Link> : null}
                           </div>
                           {markLabels(mark, mark?.schoolStarts === true || new Date(`${cell.day}T00:00:00Z`).getUTCDay() === 1)}
                           {list.slice(0, 3).map((item) => chip(item))}
-                          {list.length > 3 ? <Link href={calendarHref(orgs.length > 1 ? org.id : null, { ansicht: "woche", woche: weekOf(cell.day, today), ...(hidden.size > 0 ? { aus: hiddenParam(hidden) } : {}) })} className="pl-1.5 text-[12px] font-semibold text-slate-700 hover:underline">{t("moreCount", { count: list.length - 3 })}</Link> : null}
+                          {list.length > 3 ? <Link href={calendarHref(orgs.length > 1 ? org.id : null, { ansicht: "woche", woche: weekOf(cell.day, today), ...(hidden.size > 0 ? { aus: hiddenParam(hidden) } : {}) })} className="pl-1.5 text-[12px] font-semibold text-ink-soft hover:underline">{t("moreCount", { count: list.length - 3 })}</Link> : null}
                         </DropDay>
                       );
                     })}
@@ -491,10 +491,10 @@ export async function CalendarScreen({ searchParams }: { searchParams?: Promise<
 
           {view === "week" ? (
             <>
-              <section aria-label={weekLabel} className="hidden grid-cols-7 overflow-hidden rounded-[20px] border border-slate-200 bg-white md:grid">
+              <section aria-label={weekLabel} className="hidden grid-cols-7 overflow-hidden rounded-card border border-line bg-surface md:grid">
                 {weekDays.map((day) => (
-                  <div key={day} className="min-h-64 min-w-0 border-r border-slate-100 p-2 last:border-r-0">
-                    <p className={`mb-2 text-[12px] font-bold uppercase tracking-[0.06em] ${day === today ? "text-violet-800" : "text-slate-600"}`}>{dayLong.format(new Date(`${day}T00:00:00Z`)).split(",")[0]}<span className={`ml-1.5 inline-grid h-7 min-w-7 place-items-center rounded-full text-[14px] ${day === today ? "bg-[#6D49E0] text-white" : "text-slate-950"}`}>{Number(day.slice(8))}</span></p>
+                  <div key={day} className="min-h-64 min-w-0 border-r border-line p-2 last:border-r-0">
+                    <p className={`mb-2 text-[12px] font-bold ${day === today ? "text-action-ink" : "text-muted"}`}>{dayLong.format(new Date(`${day}T00:00:00Z`)).split(",")[0]}<span className={`ml-1.5 inline-grid h-7 min-w-7 place-items-center rounded-full text-body ${day === today ? "bg-action text-white" : "text-ink"}`}>{Number(day.slice(8))}</span></p>
                     <div className="mb-1.5 grid gap-1">{markLabels(marks.get(day), true)}</div>
                     <div className="grid gap-1.5">{(byDay.get(day) ?? []).map((item) => chip(item, true))}</div>
                   </div>

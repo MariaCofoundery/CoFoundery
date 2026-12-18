@@ -47,15 +47,15 @@ export function PlanCampaign({ orgId, month, today, events }: { orgId: string; m
       </div>
       <DictationMessage dictation={dictation} />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={recognize} disabled={text.trim().length < 5} className="inline-flex min-h-11 items-center rounded-xl border border-violet-300 bg-white px-4 text-sm font-semibold text-violet-800 hover:bg-violet-50 disabled:opacity-50">
+        <button type="button" onClick={recognize} disabled={text.trim().length < 5} className="inline-flex min-h-11 items-center rounded-control border border-violet-300 bg-surface px-4 text-small font-semibold text-action-ink hover:bg-violet-50 disabled:opacity-50">
           {t("plan.recognize")}
         </button>
-        <span className="text-xs text-slate-500">{t("plan.hint")}</span>
+        <span className="text-xs text-muted">{t("plan.hint")}</span>
       </div>
 
       {drafts !== null ? (
         drafts.length === 0 ? (
-          <p role="status" className="text-sm text-slate-600">{t("plan.none")}</p>
+          <p role="status" className="text-small text-muted">{t("plan.none")}</p>
         ) : (
           <form action={createCampaignAction} className="grid gap-3">
             <input type="hidden" name="orgId" value={orgId} />
@@ -65,12 +65,12 @@ export function PlanCampaign({ orgId, month, today, events }: { orgId: string; m
               <span className={LABEL}>{t("plan.campaign")}</span>
               <input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} className={INPUT} />
             </label>
-            <p role="status" className="text-sm font-semibold text-slate-900">{t("plan.found", { count: drafts.length })}</p>
+            <p role="status" className="text-small font-semibold text-ink">{t("plan.found", { count: drafts.length })}</p>
             <ul className="grid gap-2">
               {drafts.map((draft) => (
                 <li key={draft.key} className={`advisor-card grid gap-3 p-3 ${draft.include ? "" : "opacity-60"}`}>
                   <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-end">
-                    <label className="flex min-h-11 items-center gap-2 text-xs font-semibold text-slate-600">
+                    <label className="flex min-h-11 items-center gap-2 text-xs font-semibold text-muted">
                       <input type="checkbox" checked={draft.include} onChange={(event) => change(draft.key, { include: event.target.checked })} className="size-5" />
                       <span className="sm:sr-only">{t("plan.include")}</span>
                     </label>
@@ -102,8 +102,8 @@ export function PlanCampaign({ orgId, month, today, events }: { orgId: string; m
               ))}
             </ul>
             <div className="flex flex-wrap items-center gap-3">
-              {chosen.length > 0 ? <SubmitButton label={t("plan.create", { count: chosen.length })} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold" /> : null}
-              <button type="button" onClick={() => setDrafts(null)} className="inline-flex min-h-11 items-center px-2 text-sm text-slate-600 underline-offset-4 hover:underline">{t("plan.discard")}</button>
+              {chosen.length > 0 ? <SubmitButton label={t("plan.create", { count: chosen.length })} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-control px-5 text-small font-semibold" /> : null}
+              <button type="button" onClick={() => setDrafts(null)} className="inline-flex min-h-11 items-center px-2 text-small text-muted underline-offset-4 hover:underline">{t("plan.discard")}</button>
             </div>
           </form>
         )

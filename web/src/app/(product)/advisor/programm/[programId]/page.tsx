@@ -115,14 +115,14 @@ export default async function AdvisorProgramTeamPage({
 
       {onNotes ? null : (
         <nav aria-label={t("teamLinks")} className="mt-4 flex flex-wrap gap-x-5">
-          <Link href={`/advisor/teamraum/aufgaben?${new URLSearchParams({ org: orgOfProgram.id, team: programId }).toString()}`} className="inline-flex min-h-11 items-center text-sm font-medium text-violet-800 underline-offset-4 hover:underline">{t("teamTasks")}</Link>
-          <Link href={calendarHref(orgOfProgram.id)} className="inline-flex min-h-11 items-center text-sm font-medium text-violet-800 underline-offset-4 hover:underline">{t("teamDates")}</Link>
+          <Link href={`/advisor/teamraum/aufgaben?${new URLSearchParams({ org: orgOfProgram.id, team: programId }).toString()}`} className="inline-flex min-h-11 items-center text-small font-medium text-action-ink underline-offset-4 hover:underline">{t("teamTasks")}</Link>
+          <Link href={calendarHref(orgOfProgram.id)} className="inline-flex min-h-11 items-center text-small font-medium text-action-ink underline-offset-4 hover:underline">{t("teamDates")}</Link>
         </nav>
       )}
 
       <div className="mt-2">
         {!program.isActive && !opensWhileWaiting ? (
-          <p role="status" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p role="status" className="rounded-control bg-amber-50 px-4 py-3 text-small text-amber-900">
             {t("teamPageInactive")} ({t("statusWaiting", { approved: program.approvedCount, total: program.memberCount })})
           </p>
         ) : tab === "erfolge" ? (
@@ -132,7 +132,7 @@ export default async function AdvisorProgramTeamPage({
           </div>
         ) : tab === "notizen" ? (
           <>
-          <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">{t("notesEndNote")}</p>
+          <p className="rounded-control bg-page px-4 py-3 text-xs leading-6 text-muted">{t("notesEndNote")}</p>
           {/* Seit 09.12.2026: Zettel statt eines langen Textfelds (Notizblock). Die Wiedervorlage bleibt darunter. */}
           <NotesBoard
             notes={await listProgramNotes(client, programId)}

@@ -194,7 +194,7 @@ export function OrgChatThread({
         aria-live="polite"
         aria-label={t("messagesLabel")}
       >
-        {messages.length === 0 ? <p className="mx-auto mt-10 max-w-sm text-center text-sm leading-6 text-slate-500">{isDirect ? t("emptyDirect") : t("emptyTeam")}</p> : null}
+        {messages.length === 0 ? <p className="mx-auto mt-10 max-w-sm text-center text-body text-muted">{isDirect ? t("emptyDirect") : t("emptyTeam")}</p> : null}
         <ol className="grid gap-1">
           {messages.map((message, index) => {
             const mine = message.authorUserId === me;
@@ -208,7 +208,7 @@ export function OrgChatThread({
             return (
               <li key={message.id} className="grid">
                 {breaks.has(index) ? (
-                  <p className="my-3 justify-self-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{dayFormat.format(new Date(message.createdAt))}</p>
+                  <p className="my-3 justify-self-center rounded-full bg-page px-3 py-1 text-xs font-semibold text-muted">{dayFormat.format(new Date(message.createdAt))}</p>
                 ) : null}
                 <div className={`flex items-end gap-2 ${mine ? "justify-end" : "justify-start"} ${first ? "mt-2" : ""}`}>
                   {!mine && !isDirect ? (
@@ -230,26 +230,26 @@ export function OrgChatThread({
                           setSelected(selected === message.id ? null : message.id);
                         }
                       }}
-                      className={`rounded-2xl px-3.5 py-2 text-left text-[15px] leading-6 shadow-sm ${
+                      className={`rounded-card px-3.5 py-2 text-left text-body leading-6 shadow-sm ${
                         message.retracted
-                          ? "border border-dashed border-slate-300 bg-white italic text-slate-400"
+                          ? "border border-dashed border-line bg-surface italic text-muted"
                           : mine
-                            ? "rounded-br-md bg-violet-600 text-white"
-                            : "rounded-bl-md border border-slate-200 bg-white text-slate-900"
+                            ? "rounded-br-md bg-action text-white"
+                            : "rounded-bl-md border border-line bg-surface text-ink"
                       }`}
                     >
-                      {!mine && !isDirect && first ? <span className="block text-xs font-semibold text-violet-700">{name}</span> : null}
+                      {!mine && !isDirect && first ? <span className="block text-xs font-semibold text-action-ink">{name}</span> : null}
                       {message.attachment && !message.retracted ? (
                         message.attachment.isImage ? (
                           <a href={`/api/org-chat-file/${message.id}`} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="mt-1 block">
                             {/* eslint-disable-next-line @next/next/no-img-element -- privater Speicher, geprueft ueber die eigene Route */}
-                            <img src={`/api/org-chat-file/${message.id}`} alt={message.attachment.name} loading="lazy" className="max-h-72 rounded-xl object-cover" />
+                            <img src={`/api/org-chat-file/${message.id}`} alt={message.attachment.name} loading="lazy" className="max-h-72 rounded-control object-cover" />
                           </a>
                         ) : (
                           <a
                             href={`/api/org-chat-file/${message.id}`}
                             onClick={(event) => event.stopPropagation()}
-                            className={`mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${mine ? "bg-violet-500/60 text-white" : "bg-slate-100 text-slate-800"}`}
+                            className={`mt-1 flex items-center gap-2 rounded-control px-3 py-2 text-small ${mine ? "bg-violet-500/60 text-white" : "bg-page text-ink-soft"}`}
                           >
                             <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>
                             <span className="min-w-0">
@@ -260,7 +260,7 @@ export function OrgChatThread({
                         )
                       ) : null}
                       {message.retracted ? t("retracted") : message.body ? <span className="block whitespace-pre-line break-words"><UserText text={message.body} /></span> : null}
-                      <span className={`mt-0.5 block text-right text-[11px] ${mine && !message.retracted ? "text-violet-100" : "text-slate-400"}`}>{timeFormat.format(new Date(message.createdAt))}</span>
+                      <span className={`mt-0.5 block text-right text-micro ${mine && !message.retracted ? "text-violet-100" : "text-muted"}`}>{timeFormat.format(new Date(message.createdAt))}</span>
                     </div>
                     {counts.length > 0 ? (
                       <div className="flex flex-wrap gap-1">
@@ -272,7 +272,7 @@ export function OrgChatThread({
                             onClick={() => void react(message.id, entry.emoji)}
                             aria-pressed={entry.mineToo}
                             aria-label={t("reactionCount", { emoji: entry.emoji, count: entry.count })}
-                            className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2 text-xs ${entry.mineToo ? "border-violet-300 bg-violet-50 font-semibold text-violet-900" : "border-slate-200 bg-white text-slate-700"}`}
+                            className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2 text-xs ${entry.mineToo ? "border-violet-300 bg-violet-50 font-semibold text-violet-900" : "border-line bg-surface text-ink-soft"}`}
                           >
                             <span aria-hidden="true">{entry.emoji}</span>
                             {entry.count}
@@ -281,9 +281,9 @@ export function OrgChatThread({
                       </div>
                     ) : null}
                     {selected === message.id ? (
-                      <div className="flex flex-wrap items-center gap-1 rounded-full border border-slate-200 bg-white px-1.5 py-1 shadow-md">
+                      <div className="flex flex-wrap items-center gap-1 rounded-full border border-line bg-surface px-1.5 py-1 shadow-md">
                         {REACTIONS.map((emoji) => (
-                          <button key={emoji} type="button" onClick={() => void react(message.id, emoji)} aria-label={t("react", { emoji })} className="grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-slate-100">
+                          <button key={emoji} type="button" onClick={() => void react(message.id, emoji)} aria-label={t("react", { emoji })} className="grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-page">
                             {emoji}
                           </button>
                         ))}
@@ -306,19 +306,19 @@ export function OrgChatThread({
             event.preventDefault();
             void send();
           }}
-          className="sticky bottom-0 border-t border-slate-200 bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur sm:px-5"
+          className="sticky bottom-0 border-t border-line bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur sm:px-5"
         >
-          {error ? <p role="alert" className="mb-2 text-sm text-rose-700">{error}</p> : null}
+          {error ? <p role="alert" className="mb-2 text-small text-rose-700">{error}</p> : null}
           {file ? (
-            <div className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-800">
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-control bg-page px-3 py-2 text-small text-ink-soft">
               <span className="min-w-0 truncate">📎 {file.name} · {sizeLabel(file.size, locale)}</span>
-              <button type="button" onClick={() => pickFile(null)} className="shrink-0 text-xs font-semibold text-slate-600 underline-offset-4 hover:underline">{t("removeFile")}</button>
+              <button type="button" onClick={() => pickFile(null)} className="shrink-0 text-xs font-semibold text-muted underline-offset-4 hover:underline">{t("removeFile")}</button>
             </div>
           ) : null}
           <DictationMessage dictation={dictation} />
           <div className="flex items-end gap-2">
             <input ref={fileInput} type="file" accept={ATTACHMENT_TYPES.join(",")} className="sr-only" id={`chat-file-${chatId}`} onChange={(event) => pickFile(event.target.files?.[0] ?? null)} />
-            <label htmlFor={`chat-file-${chatId}`} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-slate-500 hover:bg-slate-100" title={t("attach")}>
+            <label htmlFor={`chat-file-${chatId}`} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:bg-page" title={t("attach")}>
               <span className="sr-only">{t("attach")}</span>
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9" /></svg>
             </label>
@@ -337,7 +337,7 @@ export function OrgChatThread({
                 rows={1}
                 maxLength={4000}
                 placeholder={t("placeholder")}
-                className="max-h-40 min-h-11 w-full resize-none rounded-2xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-12 text-[15px] leading-6"
+                className="max-h-40 min-h-11 w-full resize-none rounded-card border border-line bg-surface py-2.5 pl-3.5 pr-12 text-body leading-6"
               />
               <DictationButton dictation={dictation} />
             </div>
@@ -352,10 +352,10 @@ export function OrgChatThread({
               </svg>
             </button>
           </div>
-          <p className="mt-1 hidden text-[11px] text-slate-400 sm:block">{t("enterHint")}</p>
+          <p className="mt-1 hidden text-micro text-muted sm:block">{t("enterHint")}</p>
         </form>
       ) : (
-        <p className="border-t border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">{t("readOnly")}</p>
+        <p className="border-t border-line bg-surface px-4 py-3 text-small text-muted">{t("readOnly")}</p>
       )}
     </div>
   );

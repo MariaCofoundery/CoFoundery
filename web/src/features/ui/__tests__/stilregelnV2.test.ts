@@ -197,3 +197,48 @@ test("Paket 4: Find, Connect, Nachrichten, Programm, Konto und Team-Intake - ein
   // Connect-Uebersicht ohne Cyan-Schleier im Hintergrund.
   assert.doesNotMatch(read("src/app/(product)/connect/page.tsx"), /radial-gradient|rgba\(103,232,249/);
 });
+
+test("Paket 5: Begleiter-Bereich - ein Kopf (Nachtblau ohne Label), Grafiken in der Auswertung ohne Quote und Rangfolge", () => {
+  const css = read("src/app/globals.css");
+  const hero = css.slice(css.indexOf(".advisor-hero {"), css.indexOf("}", css.indexOf(".advisor-hero {")));
+  assert.match(hero, /background-color: var\(--color-night\)/, "derselbe Grund wie .brand-panel und die Leiste");
+  assert.doesNotMatch(css, /\.advisor-hero::after/);
+  for (const file of ["src/features/advisor/AdvisorPageHeader.tsx", "src/features/advisor/AdvisorDetailHeader.tsx"]) {
+    const source = read(file);
+    assert.doesNotMatch(source, /\{eyebrow\}|uppercase/, file);
+    assert.match(source, /advisor-hero/, file);
+  }
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) { if (entry.name !== "__tests__") walk(path); continue; }
+      if (/\.tsx$/.test(entry.name)) files.push(path);
+    }
+  };
+  walk("src/app/(product)/advisor");
+  walk("src/features/advisor");
+  for (const file of files) {
+    const source = read(file);
+    assert.doesNotMatch(source, /brand-primary|bg-slate-900|bg-\[linear-gradient\(120deg,#6d49e0/, `${file}: ein lila Haupt-Knopf`);
+    // Gesperrt bleiben duerfen nur Codes zum Abtippen (Programmcode), nie Labels.
+    assert.doesNotMatch(source, /\buppercase\b/, `${file}: keine Sperrschrift-Labels`);
+  }
+  // Auswertung: drei Grafiken, Zaehlwerte mit Text daneben, keine Quote, keine Rangfolge.
+  const report = read("src/features/advisor/OrgProgramReport.tsx");
+  assert.match(report, /<AttendanceBar/);
+  assert.match(report, /<EventTimeline/);
+  assert.match(report, /<PresenceMatrix/);
+  assert.match(report, /t\("matrixAsTable"\)/, "die Tabelle bleibt zum Aufklappen");
+  const charts = read("src/features/advisor/ReportCharts.tsx").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+  // Prozent steht nur als CSS-Hoehe der Saeule, nie als Zahl im Text.
+  assert.doesNotMatch(charts, /percent|Prozent|toFixed|\brank|score/i);
+  assert.doesNotMatch(charts.replace(/`\$\{\(event\.teams \/ max\) \* 100\}%`/, ""), /%/);
+  assert.match(charts, /sort\(\(a, b\) => a\.startsAt\.localeCompare\(b\.startsAt\)\)/, "Veranstaltungen nach Datum");
+  assert.match(charts, /StateLegend tally=\{tally\}/, "jede Zahl auch als Text");
+  assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.m2f-grow-x, \.m2f-grow-y \{ animation: none; \}/);
+  for (const locale of ["de", "en"]) {
+    const report = JSON.parse(read(`messages/${locale}/advisor.json`)).programReport;
+    for (const key of ["timelineTitle", "timelineText", "timelineScale", "matrixAsTable", "notCounted"]) assert.ok(report[key], `${locale}.${key}`);
+  }
+});

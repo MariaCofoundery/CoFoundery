@@ -51,10 +51,10 @@ export function PageDraftKeeper({
 
   if (!draft) return null;
   return (
-    <div role="note" className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-      <p className="text-sm font-semibold text-amber-950">{title}</p>
+    <div role="note" className="rounded-card border border-amber-200 bg-amber-50 p-4">
+      <p className="text-small font-semibold text-amber-950">{title}</p>
       <p className="mt-1 text-xs leading-5 text-amber-900">{hint}</p>
-      <textarea readOnly value={draft} rows={8} className="mt-2 w-full rounded-xl border border-amber-200 bg-white p-3 text-sm text-slate-800" />
+      <textarea readOnly value={draft} rows={8} className="mt-2 w-full rounded-control border border-amber-200 bg-surface p-3 text-small text-ink-soft" />
     </div>
   );
 }

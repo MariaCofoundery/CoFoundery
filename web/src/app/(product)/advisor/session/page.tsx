@@ -144,25 +144,25 @@ export default async function AdvisorSessionPage({
         <AdvisorTeamNav invitationId={data.invitationId} teamContext={teamContext} active="session" />
 
         <header>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">
+          <p className="text-micro text-muted">
             {t("session.eyebrow")}
           </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
+          <h1 className="mt-3 text-title font-bold text-balance md:text-display">
             {t("session.title")}
           </h1>
-          <p className="mt-2 text-base text-slate-600">
+          <p className="mt-2 text-base text-muted">
             {data.participantAName} · {data.participantBName}
           </p>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">{t("session.text")}</p>
+          <p className="mt-3 max-w-2xl text-body text-muted">{t("session.text")}</p>
         </header>
 
         {saved ? (
-          <p role="status" className="mt-6 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <p role="status" className="mt-6 rounded-card bg-emerald-50 px-4 py-3 text-small text-emerald-900">
             {t(`session.saved.${saved}`)}
           </p>
         ) : null}
         {errorKey ? (
-          <p role="alert" className="mt-6 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p role="alert" className="mt-6 rounded-card bg-amber-50 px-4 py-3 text-small text-amber-900">
             {t(`session.errors.${errorKey}`)}
           </p>
         ) : null}
@@ -171,7 +171,7 @@ export default async function AdvisorSessionPage({
             jemand diese Seite ueberhaupt aufmacht. */}
         <section className={`mt-8 ${CARD}`} aria-labelledby="follow-up-title">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 id="follow-up-title" className="text-lg font-semibold text-slate-950">
+            <h2 id="follow-up-title" className="text-heading font-semibold text-ink">
               {t("session.followUp.title")}
             </h2>
             {followUp && !followUp.completedAt ? (
@@ -179,7 +179,7 @@ export default async function AdvisorSessionPage({
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
                   followUpDue
                     ? "bg-amber-100 text-amber-900"
-                    : "bg-slate-100 text-slate-700"
+                    : "bg-page text-ink-soft"
                 }`}
               >
                 {followUpDue
@@ -190,10 +190,10 @@ export default async function AdvisorSessionPage({
               </span>
             ) : null}
           </div>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{t("session.followUp.help")}</p>
+          <p className="mt-2 text-body text-muted">{t("session.followUp.help")}</p>
 
           <form action={saveFollowUp} className="mt-4 grid gap-4 sm:grid-cols-[auto_1fr]">
-            <label className="block text-sm font-medium text-slate-800">
+            <label className="block text-small font-medium text-ink-soft">
               {t("session.followUp.dateLabel")}
               <input
                 type="date"
@@ -203,7 +203,7 @@ export default async function AdvisorSessionPage({
                 className={INPUT}
               />
             </label>
-            <label className="block text-sm font-medium text-slate-800">
+            <label className="block text-small font-medium text-ink-soft">
               {t("session.followUp.noteLabel")}
               <input
                 name="followUpNote"
@@ -217,7 +217,7 @@ export default async function AdvisorSessionPage({
               <ReportActionButton type="submit" variant="utility" className="min-h-11">
                 {t("session.followUp.save")}
               </ReportActionButton>
-              <span className="text-xs leading-5 text-slate-500">
+              <span className="text-xs leading-5 text-muted">
                 {t("session.followUp.clearHint")}
               </span>
             </div>
@@ -236,10 +236,10 @@ export default async function AdvisorSessionPage({
             steht direkt daran und nicht im Kleingedruckten - sonst schreibt
             niemand ehrlich hinein. */}
         <section className={`mt-6 ${CARD}`} aria-labelledby="note-title">
-          <h2 id="note-title" className="text-lg font-semibold text-slate-950">
+          <h2 id="note-title" className="text-heading font-semibold text-ink">
             {t("session.note.title")}
           </h2>
-          <p className="mt-2 flex items-start gap-2 text-sm leading-6 text-slate-700">
+          <p className="mt-2 flex items-start gap-2 text-body text-ink-soft">
             <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-1 h-4 w-4 shrink-0 fill-none stroke-slate-500" strokeWidth="1.6">
               <rect x="3.25" y="7" width="9.5" height="6.25" rx="1.5" />
               <path d="M5.75 7V5.25a2.25 2.25 0 0 1 4.5 0V7" strokeLinecap="round" />
@@ -247,7 +247,7 @@ export default async function AdvisorSessionPage({
             <span>{t("session.note.privacy")}</span>
           </p>
           <form action={saveNote} className="mt-4">
-            <label className="block text-sm font-medium text-slate-800">
+            <label className="block text-small font-medium text-ink-soft">
               {t("session.note.label")}
               <textarea
                 name="body"
@@ -263,7 +263,7 @@ export default async function AdvisorSessionPage({
                 {t("session.note.save")}
               </ReportActionButton>
               {note.updatedAt ? (
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-muted">
                   {t("session.note.updatedAt", {
                     date: dateFormatter.format(new Date(note.updatedAt)),
                   })}
@@ -276,17 +276,17 @@ export default async function AdvisorSessionPage({
         {/* Was das Team bestaetigt hat - der einzige Teil seiner Arbeit, den die
             Founder freigegeben haben. */}
         <section className={`mt-6 ${CARD}`} aria-labelledby="settled-title">
-          <h2 id="settled-title" className="text-lg font-semibold text-slate-950">
+          <h2 id="settled-title" className="text-heading font-semibold text-ink">
             {t("session.settled.title")}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{t("session.settled.help")}</p>
+          <p className="mt-2 text-body text-muted">{t("session.settled.help")}</p>
           {data.founderSetupAccess.status !== "active" ? (
-            <div className="mt-4 rounded-2xl bg-slate-50 px-4 py-3">
-              <p className="text-sm leading-6 text-slate-700">
+            <div className="mt-4 rounded-card bg-page px-4 py-3">
+              <p className="text-body text-ink-soft">
                 {t(`dashboard.setupStatuses.${data.founderSetupAccess.status}`)}
               </p>
               {setupPauseReason ? (
-                <p className="mt-1 text-sm leading-6 text-slate-600">
+                <p className="mt-1 text-body text-muted">
                   {t(`dashboard.setupPauseReasons.${setupPauseReason}`)}
                 </p>
               ) : null}
@@ -301,7 +301,7 @@ export default async function AdvisorSessionPage({
                 // Kein Team heisst: Es gibt nichts freizugeben. Das ist kein
                 // Fehler und keine Sache der Begleitung - die Founder legen
                 // ihr Team-Homebase selbst an.
-                <p className="mt-3 text-sm leading-6 text-slate-600">
+                <p className="mt-3 text-body text-muted">
                   {t("session.settled.noFounderTeam")}
                 </p>
               ) : data.founderSetupAccess.status === "not_granted" ? (
@@ -309,28 +309,28 @@ export default async function AdvisorSessionPage({
                   <ReportActionButton type="submit" variant="utility" className="min-h-11">
                     {t("session.settled.requestAccess")}
                   </ReportActionButton>
-                  <p className="mt-2 text-xs leading-5 text-slate-500">
+                  <p className="mt-2 text-xs leading-5 text-muted">
                     {t("session.settled.requestAccessHint")}
                   </p>
                 </form>
               ) : null}
             </div>
           ) : data.founderSetupItems.length === 0 ? (
-            <p className="mt-4 text-sm leading-6 text-slate-600">{t("session.settled.empty")}</p>
+            <p className="mt-4 text-body text-muted">{t("session.settled.empty")}</p>
           ) : (
             <ul className="mt-4 space-y-3">
               {data.founderSetupItems.map((item) => (
-                <li key={item.itemKey} className="rounded-2xl bg-slate-50 px-4 py-3">
+                <li key={item.itemKey} className="rounded-card bg-page px-4 py-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-small font-semibold text-ink">
                       {setupT(`items.${item.itemKey}.title`)}
                     </p>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-muted">
                       {dateFormatter.format(new Date(item.confirmedAt))}
                     </span>
                   </div>
                   {item.note ? (
-                    <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                    <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft">
                       <UserText text={item.note} />
                     </p>
                   ) : null}
@@ -343,20 +343,20 @@ export default async function AdvisorSessionPage({
         {/* Und was er den Foundern schon geschrieben hat - damit er es im
             Gespraech nicht wiederholt oder sich widerspricht. */}
         <section className={`mt-6 ${CARD}`} aria-labelledby="impulses-title">
-          <h2 id="impulses-title" className="text-lg font-semibold text-slate-950">
+          <h2 id="impulses-title" className="text-heading font-semibold text-ink">
             {t("session.impulses.title")}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{t("session.impulses.help")}</p>
+          <p className="mt-2 text-body text-muted">{t("session.impulses.help")}</p>
           {writtenImpulses.length === 0 ? (
-            <p className="mt-4 text-sm leading-6 text-slate-600">{t("session.impulses.empty")}</p>
+            <p className="mt-4 text-body text-muted">{t("session.impulses.empty")}</p>
           ) : (
             <ul className="mt-4 space-y-3">
               {writtenImpulses.map((entry) => (
                 <li key={entry.key}>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <p className="text-xs font-semibold text-muted">
                     {entry.title}
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                  <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft">
                     <UserText text={entry.text} />
                   </p>
                 </li>
@@ -366,7 +366,7 @@ export default async function AdvisorSessionPage({
           <p className="mt-4">
             <Link
               href={`${reportHref}#advisor-impulses`}
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-700 underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center text-small font-semibold text-ink-soft underline-offset-4 hover:underline"
             >
               {t("session.impulses.edit")}
             </Link>

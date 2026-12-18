@@ -1767,7 +1767,12 @@
     "guestTeams": "Startups im Programm",
     "guestUpcoming": "Kommende Termine",
     "guestHeld": "Bisherige Termine",
-    "guestOff": "Die Auswertung ist für dich nicht freigeschaltet."
+    "guestOff": "Die Auswertung ist für dich nicht freigeschaltet.",
+    "timelineTitle": "Verlauf",
+    "timelineText": "Eine Säule je Veranstaltung, nach Datum. Die Höhe ist die Zahl der Teams, die Farben zeigen, wie sie eingetragen sind. Geplante Veranstaltungen stehen gestrichelt.",
+    "timelineScale": "{count, plural, =1 {1 Team} other {# Teams}}",
+    "matrixAsTable": "Als Tabelle anzeigen",
+    "notCounted": "galt nicht für dieses Team"
   },
   "teamraum": {
     "nobody": "Noch niemand",
@@ -2075,7 +2080,7 @@
       "eyebrow": "{org} · nur für euch im Team",
       "eyebrowWeek": "{org} · {from}. – {to}",
       "backToCalendar": "← Kalender",
-    "sections": {
+      "sections": {
         "week": "Diese Woche",
         "tasks": "Aufgaben",
         "chat": "Chat",
@@ -3253,7 +3258,13 @@
       "more": "{count, plural, =1 {+ 1 weiteres} other {+ # weitere}}"
     },
     "note": "Ohne Zustimmung aller im Team seht ihr nur, wer noch zustimmen muss. Prozent, Rangfolge oder eine Gesamtbewertung gibt es hier nicht. Steht jemand bei „fehlt noch“, ist das ein Anlass, nachzufragen.",
-    "views": {"label": "Ansicht", "teams": "Teams", "people": "Personen", "hints": "Hinweise", "notes": "Notizen"},
+    "views": {
+      "label": "Ansicht",
+      "teams": "Teams",
+      "people": "Personen",
+      "hints": "Hinweise",
+      "notes": "Notizen"
+    },
     "peopleTitle": "Founder in euren Programmen",
     "peopleSummary": "{people, plural, =1 {1 Person} other {# Personen}} in {teams, plural, =1 {1 Team} other {# Teams}}",
     "peopleWaiting": "{count, plural, =1 {1 noch ohne Zustimmung} other {# noch ohne Zustimmung}}",
@@ -3273,7 +3284,8 @@
       "seesTitle": "Freigegeben"
     },
     "tabs": {
-      "overview": "Übersicht", "durchgang": "Durchgang",
+      "overview": "Übersicht",
+      "durchgang": "Durchgang",
       "team_compare": "Auswertung",
       "venture_compare": "Vorhaben-Vergleich",
       "setup": "Founder Setup",
@@ -3400,7 +3412,11 @@
       "workLabel": "Ziele & Aufgaben",
       "notesLabel": "Notizen",
       "stand": "Stand im Programm",
-      "compareTabs": { "label": "Ansicht", "short": "Nur Arbeitsweise (kurz)", "long": "Ausführlicher Bericht" },
+      "compareTabs": {
+        "label": "Ansicht",
+        "short": "Nur Arbeitsweise (kurz)",
+        "long": "Ausführlicher Bericht"
+      },
       "compareFrame": "Die Beschreibungen sprechen über das Team, die Fragen sind so formuliert, dass du sie dem Team direkt stellen kannst. Du liest nur, ohne die Knöpfe, die das Team betreffen.",
       "compareTitle": "Zusammenspiel von {team}",
       "peopleTitle": "Personen",
@@ -3519,9 +3535,9 @@
     },
     "inUse": "Teams sehen beim Beitritt euren Programmablauf und stimmen ihm zu:",
     "edit": "Ablauf bearbeiten",
-      "currentLine": "Es gilt der Programmablauf „{name}“ ({steps} Schritte).",
-      "currentLineNone": "Noch kein Programmablauf festgelegt.",
-      "changeInSettings": "Ändern unter Einstellungen →",
+    "currentLine": "Es gilt der Programmablauf „{name}“ ({steps} Schritte).",
+    "currentLineNone": "Noch kein Programmablauf festgelegt.",
+    "changeInSettings": "Ändern unter Einstellungen →",
     "noFlow": "Tipp: Mit einem Programmablauf legt ihr einmal fest, was Pflicht und was optional ist, statt bei jedem Code anzukreuzen.",
     "noFlowLink": "Ablauf anlegen",
     "founder": {

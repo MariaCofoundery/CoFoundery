@@ -72,30 +72,30 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
           text={t("pageText")}
           action={
             <div className="flex flex-wrap gap-2">
-              <Link href="/advisor/organisation?tab=program" title={t("manageHint")} className="inline-flex min-h-11 items-center rounded-xl border border-white/40 px-4 text-sm font-semibold text-white hover:bg-white/10">
+              <Link href="/advisor/organisation?tab=program" title={t("manageHint")} className="inline-flex min-h-11 items-center rounded-control border border-white/40 px-4 text-small font-semibold text-white hover:bg-white/10">
                 {t("manage")}
               </Link>
-              <Link href="/advisor/organisation?tab=enroll" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-900">
+              <Link href="/advisor/organisation?tab=enroll" className="inline-flex min-h-11 items-center rounded-control bg-surface px-4 text-small font-semibold text-ink">
                 {t("invite")}
               </Link>
             </div>
           }
         />
         {programs.length === 0 ? (
-          <section className="mt-6 rounded-3xl border border-[#e4e2f0] bg-white p-6">
-            <h2 className="text-xl font-semibold text-[#0b1f3a]">{t("emptyTitle")}</h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">{t("emptyText")}</p>
-            <Link href="/advisor/organisation?tab=enroll" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-5 text-sm font-semibold text-white">
+          <section className="mt-6 rounded-card border border-line bg-surface p-6">
+            <h2 className="text-xl font-semibold text-ink">{t("emptyTitle")}</h2>
+            <p className="mt-2 max-w-xl text-body text-muted">{t("emptyText")}</p>
+            <Link href="/advisor/organisation?tab=enroll" className="mt-4 inline-flex min-h-11 items-center rounded-control bg-action px-5 text-small font-semibold text-white">
               {t("emptyCta")}
             </Link>
           </section>
         ) : (
           <>
-            <nav aria-label={t("views.label")} className="mt-6 inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1" data-teams-views>
-              <Link href="/advisor/teams" aria-current={peopleView || hintsView || notesView ? undefined : "page"} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${peopleView || hintsView || notesView ? "text-slate-700 hover:bg-slate-100" : "bg-[#0b1f3a] text-white"}`}>{t("views.teams")}</Link>
-              <Link href="/advisor/teams?ansicht=personen" aria-current={peopleView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${peopleView ? "bg-[#0b1f3a] text-white" : "text-slate-700 hover:bg-slate-100"}`}>{t("views.people")}</Link>
-              <Link href="/advisor/teams?ansicht=hinweise" aria-current={hintsView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${hintsView ? "bg-[#0b1f3a] text-white" : "text-slate-700 hover:bg-slate-100"}`} data-teams-view-hints>{t("views.hints")}</Link>
-              <Link href="/advisor/teams?ansicht=notizen" aria-current={notesView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${notesView ? "bg-[#0b1f3a] text-white" : "text-slate-700 hover:bg-slate-100"}`} data-teams-view-notes>{t("views.notes")}</Link>
+            <nav aria-label={t("views.label")} className="mt-6 inline-flex flex-wrap gap-1 rounded-control border border-line bg-surface p-1" data-teams-views>
+              <Link href="/advisor/teams" aria-current={peopleView || hintsView || notesView ? undefined : "page"} className={`inline-flex min-h-10 items-center rounded-control px-4 text-small font-semibold ${peopleView || hintsView || notesView ? "text-ink-soft hover:bg-page" : "bg-night text-white"}`}>{t("views.teams")}</Link>
+              <Link href="/advisor/teams?ansicht=personen" aria-current={peopleView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-control px-4 text-small font-semibold ${peopleView ? "bg-night text-white" : "text-ink-soft hover:bg-page"}`}>{t("views.people")}</Link>
+              <Link href="/advisor/teams?ansicht=hinweise" aria-current={hintsView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-control px-4 text-small font-semibold ${hintsView ? "bg-night text-white" : "text-ink-soft hover:bg-page"}`} data-teams-view-hints>{t("views.hints")}</Link>
+              <Link href="/advisor/teams?ansicht=notizen" aria-current={notesView ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-control px-4 text-small font-semibold ${notesView ? "bg-night text-white" : "text-ink-soft hover:bg-page"}`} data-teams-view-notes>{t("views.notes")}</Link>
             </nav>
             {notesView ? (
               <NotesBoard
@@ -121,14 +121,14 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
                   key={f}
                   href={href(f)}
                   aria-current={f === filter ? "page" : undefined}
-                  className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium ${f === filter ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700"}`}
+                  className={`inline-flex min-h-10 items-center rounded-full border px-4 text-small font-medium ${f === filter ? "border-action bg-action text-white" : "border-line bg-surface text-ink-soft"}`}
                 >
                   {t(`filters.${f}`)}
                 </Link>
               ))}
             </nav>
             {erinnert === "ja" || erinnert === "zufrueh" || erinnert === "fehler" ? (
-              <p role={erinnert === "ja" ? "status" : "alert"} className={`mt-5 rounded-xl border px-4 py-3 text-sm ${erinnert === "ja" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}>
+              <p role={erinnert === "ja" ? "status" : "alert"} className={`mt-5 rounded-control border px-4 py-3 text-small ${erinnert === "ja" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}>
                 {tFlow(erinnert === "ja" ? "nudged" : erinnert === "zufrueh" ? "tooSoon" : "nudgeFailed")}
               </p>
             ) : null}
@@ -136,26 +136,26 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
               {shown.map((program) => {
                 const closed = !program.checklist?.active;
                 return (
-                  <li key={program.programId} className="grid gap-4 rounded-3xl border border-[#e4e2f0] bg-white p-5 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)_auto] sm:items-center sm:p-6">
+                  <li key={program.programId} className="grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)_auto] sm:items-center sm:p-6">
                     <div className="min-w-0">
-                      <h2 className="break-words text-lg font-semibold text-[#0b1f3a]">
+                      <h2 className="break-words text-heading font-semibold text-ink">
                         {/* Auch ein Team, das noch auf Zustimmung wartet, laesst sich oeffnen: Die Seite zeigt, wer schon zugestimmt hat (05.12.2026). */}
                         <Link href={`/advisor/teams/${program.programId}`} className="hover:underline">{program.teamName ?? "—"}</Link>
                       </h2>
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-small text-muted">
                         {t("people", { count: program.memberCount })} · {program.orgName}
                         {program.isContact ? ` · ${t("coach")}` : ""}
                       </p>
-                      {program.origin ? <p className="mt-0.5 text-[13px] text-slate-500">{t(program.origin.label ? (program.origin.kind === "code" ? "originCode" : "originLink") : (program.origin.kind === "code" ? "originCodeNoLabel" : "originLinkNoLabel"), { label: program.origin.label ?? "" })}</p> : null}
+                      {program.origin ? <p className="mt-0.5 text-small text-muted">{t(program.origin.label ? (program.origin.kind === "code" ? "originCode" : "originLink") : (program.origin.kind === "code" ? "originCodeNoLabel" : "originLinkNoLabel"), { label: program.origin.label ?? "" })}</p> : null}
                     </div>
                     {program.checklist ? <ProgramTeamChips checklist={program.checklist} locale={locale} optional={(flowStatus.get(program.programId)?.steps ?? []).filter((step) => !step.required).map((step) => step.view)} /> : <span />}
                     {closed ? (
-                      <span className="grid gap-1 text-sm text-slate-500 sm:max-w-[11rem] sm:justify-items-end sm:text-right">
+                      <span className="grid gap-1 text-small text-muted sm:max-w-[11rem] sm:justify-items-end sm:text-right">
                         <span>{t(`reasons.${program.checklist?.reason ?? "waiting_consent"}.list`)}</span>
-                        <Link href={`/advisor/teams/${program.programId}`} className="inline-flex min-h-10 items-center font-semibold text-violet-800 underline-offset-4 hover:underline">{t("open")}</Link>
+                        <Link href={`/advisor/teams/${program.programId}`} className="inline-flex min-h-10 items-center font-semibold text-action-ink underline-offset-4 hover:underline">{t("open")}</Link>
                       </span>
                     ) : (
-                      <Link href={`/advisor/teams/${program.programId}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline sm:justify-self-end">
+                      <Link href={`/advisor/teams/${program.programId}`} className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline sm:justify-self-end">
                         {t("open")}
                       </Link>
                     )}
@@ -166,7 +166,7 @@ export default async function AdvisorTeamsPage({ searchParams }: { searchParams?
                 );
               })}
             </ul>
-            <p className="mt-6 max-w-3xl text-sm leading-6 text-slate-500">{t("note")}</p>
+            <p className="mt-6 max-w-3xl text-body text-muted">{t("note")}</p>
             </>
             )}
           </>
@@ -187,18 +187,18 @@ function PeopleList({ programs, t }: { programs: Awaited<ReturnType<typeof listS
   const waiting = rows.filter((row) => !row.member.consented).length;
   const orgs = new Set(programs.map((program) => program.orgId)).size;
   return (
-    <section aria-labelledby="advisor-people-title" className="mt-5 rounded-3xl border border-[#e4e2f0] bg-white p-5 sm:p-6" data-people-list>
-      <h2 id="advisor-people-title" className="text-lg font-semibold text-[#0b1f3a]">{t("peopleTitle")}</h2>
-      <p className="mt-1 text-sm text-slate-600">
+    <section aria-labelledby="advisor-people-title" className="mt-5 rounded-card border border-line bg-surface p-5 sm:p-6" data-people-list>
+      <h2 id="advisor-people-title" className="text-heading font-semibold text-ink">{t("peopleTitle")}</h2>
+      <p className="mt-1 text-small text-muted">
         {t("peopleSummary", { people: rows.length, teams: programs.length })}
         {waiting > 0 ? ` · ${t("peopleWaiting", { count: waiting })}` : ""}
       </p>
       {rows.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-500">{t("peopleEmpty")}</p>
+        <p className="mt-4 text-small text-muted">{t("peopleEmpty")}</p>
       ) : (
         <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[22rem] text-left text-sm">
-          <thead className="border-b border-slate-200 text-xs uppercase tracking-[.08em] text-slate-500">
+        <table className="w-full min-w-[22rem] text-left text-small">
+          <thead className="border-b border-line text-xs text-muted">
             <tr>
               <th scope="col" className="py-2 pr-3 font-semibold">{t("peopleColName")}</th>
               <th scope="col" className="py-2 pr-3 font-semibold">{t("peopleColTeam")}</th>
@@ -206,17 +206,17 @@ function PeopleList({ programs, t }: { programs: Awaited<ReturnType<typeof listS
               <th scope="col" className="py-2"><span className="sr-only">{t("peopleOpen")}</span></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {rows.map(({ program, member, key }) => {
               const canOpen = Boolean(program.checklist?.active && member.consented && member.personId);
               return (
                 <tr key={key} data-person-row={member.consented ? "consented" : "waiting"}>
-                  <td className="py-2.5 pr-3 font-medium text-slate-900">
-                    {member.consented ? member.name || t("peopleNoName") : <span className="font-normal text-slate-500">{t("peopleHidden")}</span>}
+                  <td className="py-2.5 pr-3 font-medium text-ink">
+                    {member.consented ? member.name || t("peopleNoName") : <span className="font-normal text-muted">{t("peopleHidden")}</span>}
                   </td>
-                  <td className="py-2.5 pr-3 text-slate-700">
+                  <td className="py-2.5 pr-3 text-ink-soft">
                     {program.checklist?.active ? <Link href={`/advisor/teams/${program.programId}`} className="hover:underline">{program.teamName ?? "—"}</Link> : program.teamName ?? "—"}
-                    {orgs > 1 ? <span className="block text-xs text-slate-500">{program.orgName}</span> : null}
+                    {orgs > 1 ? <span className="block text-xs text-muted">{program.orgName}</span> : null}
                   </td>
                   <td className="py-2.5 pr-3">
                     <span className={`rounded-full px-2 py-[2px] text-xs font-semibold ${member.consented ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
@@ -224,7 +224,7 @@ function PeopleList({ programs, t }: { programs: Awaited<ReturnType<typeof listS
                     </span>
                   </td>
                   <td className="py-2.5 text-right">
-                    {canOpen ? <Link href={`/advisor/teams/${program.programId}/person/${member.personId}`} className="text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">{t("peopleOpen")}</Link> : null}
+                    {canOpen ? <Link href={`/advisor/teams/${program.programId}/person/${member.personId}`} className="text-small font-semibold text-action-ink underline-offset-4 hover:underline">{t("peopleOpen")}</Link> : null}
                   </td>
                 </tr>
               );
@@ -233,7 +233,7 @@ function PeopleList({ programs, t }: { programs: Awaited<ReturnType<typeof listS
         </table>
         </div>
       )}
-      <p className="mt-4 max-w-3xl text-xs leading-5 text-slate-500">{t("peopleNote")}</p>
+      <p className="mt-4 max-w-3xl text-xs leading-5 text-muted">{t("peopleNote")}</p>
     </section>
   );
 }

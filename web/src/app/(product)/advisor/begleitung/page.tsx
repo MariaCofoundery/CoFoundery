@@ -75,8 +75,8 @@ export default async function AdvisorFollowPage({ searchParams }: { searchParams
               key={entry}
               href={PARAM_OF[entry] ? `/advisor/begleitung?art=${PARAM_OF[entry]}` : "/advisor/begleitung"}
               aria-current={filter === entry ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm ${
-                filter === entry ? "brand-here font-semibold" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-small ${
+                filter === entry ? "brand-here font-semibold" : "border-line bg-surface text-muted hover:bg-page"
               }`}
             >
               {t(`follow.filters.${entry}`)}
@@ -88,10 +88,10 @@ export default async function AdvisorFollowPage({ searchParams }: { searchParams
           <AccountDeletionNoticeList notices={deletionNotices} />
 
           {nothing ? (
-            <div className="rounded-3xl border border-dashed border-slate-300 bg-white/80 p-8">
-              <p className="text-lg font-semibold text-slate-900">{tAdvisor("dashboard.emptyTitle")}</p>
-              <p className="mt-3 text-sm leading-7 text-slate-600">{t("follow.empty")}</p>
-              <Link href="/advisor/einladen" className="brand-cta mt-4 inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold">
+            <div className="rounded-card border border-dashed border-line bg-white/80 p-8">
+              <p className="text-heading font-semibold text-ink">{tAdvisor("dashboard.emptyTitle")}</p>
+              <p className="mt-3 text-body text-muted">{t("follow.empty")}</p>
+              <Link href="/advisor/einladen" className="brand-cta mt-4 inline-flex min-h-11 items-center rounded-control px-5 text-small font-semibold">
                 {t("start.invite")}
               </Link>
             </div>
@@ -99,7 +99,7 @@ export default async function AdvisorFollowPage({ searchParams }: { searchParams
 
           {show("teams") && (teams.length > 0 || pendingInvites.length > 0) ? (
             <section aria-labelledby="follow-teams-title" id="advisor-teams" className="scroll-mt-24">
-              <h2 id="follow-teams-title" className="text-xl font-semibold text-slate-950">{t("follow.teamsTitle")}</h2>
+              <h2 id="follow-teams-title" className="text-xl font-semibold text-ink">{t("follow.teamsTitle")}</h2>
               <PendingInviteSection invites={pendingInvites} t={tAdvisor} locale={locale} />
               <TeamSection title={tAdvisor("dashboard.readySectionTitle")} description={tAdvisor("dashboard.readySectionDescription")} teams={readyTeams} t={tAdvisor} locale={locale} />
               <TeamSection title={tAdvisor("dashboard.waitingSectionTitle")} description={tAdvisor("dashboard.waitingSectionDescription")} teams={waitingTeams} t={tAdvisor} locale={locale} />
@@ -109,7 +109,7 @@ export default async function AdvisorFollowPage({ searchParams }: { searchParams
 
           {show("people") && accompanied.length > 0 ? (
             <section aria-labelledby="follow-people-title">
-              <h2 id="follow-people-title" className="text-xl font-semibold text-slate-950">{t("follow.peopleTitle")}</h2>
+              <h2 id="follow-people-title" className="text-xl font-semibold text-ink">{t("follow.peopleTitle")}</h2>
               <AccompaniedPeopleList people={accompanied} />
             </section>
           ) : null}
@@ -117,26 +117,26 @@ export default async function AdvisorFollowPage({ searchParams }: { searchParams
           {show("groups") ? (
             <section aria-labelledby="follow-groups-title">
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 id="follow-groups-title" className="text-xl font-semibold text-slate-950">{t("follow.groupsTitle")}</h2>
+                <h2 id="follow-groups-title" className="text-xl font-semibold text-ink">{t("follow.groupsTitle")}</h2>
                 {accompanied.filter((person) => person.scopes.includes("capability")).length >= 2 ? (
-                  <Link href="/advisor/group" className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+                  <Link href="/advisor/group" className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">
                     {t("follow.groupsRequest")}
                   </Link>
                 ) : null}
               </div>
               {reviews.length === 0 ? (
-                <p className="mt-2 text-sm leading-6 text-slate-600">{t("follow.groupsEmpty")}</p>
+                <p className="mt-2 text-body text-muted">{t("follow.groupsEmpty")}</p>
               ) : (
                 <ul className="mt-3 grid gap-3">
                   {reviews.map((review) => (
-                    <li key={review.reviewId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm">
-                      <span className="font-semibold text-slate-900">{review.subjectUserIds.map((id) => nameOf(id)).join(", ")}</span>
+                    <li key={review.reviewId} className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 text-small">
+                      <span className="font-semibold text-ink">{review.subjectUserIds.map((id) => nameOf(id)).join(", ")}</span>
                       {review.status === "active" ? (
-                        <Link href={`/advisor/review/${review.reviewId}`} className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 px-4 font-semibold text-slate-700 hover:bg-slate-50">
+                        <Link href={`/advisor/review/${review.reviewId}`} className="inline-flex min-h-11 items-center rounded-control border border-line px-4 font-semibold text-ink-soft hover:bg-page">
                           {tAdvisor("group.reviewOpen")}
                         </Link>
                       ) : (
-                        <span className="text-slate-500">{tAdvisor("group.reviewWaiting", { count: review.pendingCount })}</span>
+                        <span className="text-muted">{tAdvisor("group.reviewWaiting", { count: review.pendingCount })}</span>
                       )}
                     </li>
                   ))}

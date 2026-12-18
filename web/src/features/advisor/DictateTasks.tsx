@@ -15,7 +15,7 @@ import { suggestTasks, type DictationMember, type DictationProgram, type TaskSug
  */
 
 const LABEL = "block text-sm font-semibold text-slate-900";
-const INPUT = "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-[15px]";
+const INPUT = "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-body";
 
 type Draft = TaskSuggestion & { key: number; include: boolean };
 
@@ -63,7 +63,7 @@ export function DictateTasks({
 
   const input = variant === "line" ? (
     <>
-      <div className="flex items-center gap-2 rounded-2xl border border-slate-300 bg-white py-1.5 pl-4 pr-1.5 shadow-sm focus-within:border-violet-400">
+      <div className="flex items-center gap-2 rounded-card border border-line bg-surface py-1.5 pl-4 pr-1.5 shadow-sm focus-within:border-violet-400">
         <span aria-hidden="true" className="text-xl font-semibold text-violet-600">+</span>
         <label htmlFor={`dictate-${tab}`} className="sr-only">{t("lineLabel")}</label>
         <input
@@ -78,18 +78,18 @@ export function DictateTasks({
           }}
           maxLength={4000}
           placeholder={narrow ? t("linePlaceholderShort") : t("linePlaceholder")}
-          className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-slate-950 outline-none placeholder:text-slate-500"
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted"
         />
         <DictationButton dictation={dictation} inline />
-        <button type="button" onClick={recognize} disabled={text.trim().length < 3} className="brand-cta inline-flex min-h-11 shrink-0 items-center rounded-xl px-4 text-sm font-semibold sm:px-5">
+        <button type="button" onClick={recognize} disabled={text.trim().length < 3} className="brand-cta inline-flex min-h-11 shrink-0 items-center rounded-control px-4 text-small font-semibold sm:px-5">
           {t("lineAdd")}
         </button>
       </div>
       <DictationBadge dictation={dictation} />
       <DictationMessage dictation={dictation} />
-      <p className="px-1 text-[13px] leading-5 text-slate-600">
+      <p className="px-1 text-small leading-5 text-muted">
         {t("lineHint")}{" "}
-        {moreHref ? <a href={moreHref} className="font-semibold text-violet-800 underline-offset-4 hover:underline">{t("lineMore")}</a> : null}
+        {moreHref ? <a href={moreHref} className="font-semibold text-action-ink underline-offset-4 hover:underline">{t("lineMore")}</a> : null}
       </p>
     </>
   ) : null;
@@ -114,26 +114,26 @@ export function DictateTasks({
       </div>
       <DictationMessage dictation={dictation} />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={recognize} disabled={text.trim().length < 3} className="inline-flex min-h-11 items-center rounded-xl border border-violet-300 bg-white px-4 text-sm font-semibold text-violet-800 hover:bg-violet-50 disabled:opacity-50">
+        <button type="button" onClick={recognize} disabled={text.trim().length < 3} className="inline-flex min-h-11 items-center rounded-control border border-violet-300 bg-surface px-4 text-small font-semibold text-action-ink hover:bg-violet-50 disabled:opacity-50">
           {t("recognize")}
         </button>
-        <span className="text-[13px] text-slate-600">{t("hint")}</span>
+        <span className="text-small text-muted">{t("hint")}</span>
       </div>
       </>)}
 
       {drafts !== null ? (
         drafts.length === 0 ? (
-          <p role="status" className="text-sm text-slate-600">{t("none")}</p>
+          <p role="status" className="text-small text-muted">{t("none")}</p>
         ) : (
           <form action={createOrgTasksAction} className="grid gap-3">
             <input type="hidden" name="orgId" value={orgId} />
             <input type="hidden" name="tab" value={tab} />
             <input type="hidden" name="tasks" value={JSON.stringify(chosen.map(({ title, assigneeUserId, dueOn, programId }) => ({ title, assigneeUserId, dueOn, programId })))} />
-            <p role="status" className="text-sm font-semibold text-slate-900">{t("found", { count: drafts.length })}</p>
+            <p role="status" className="text-small font-semibold text-ink">{t("found", { count: drafts.length })}</p>
             <ul className="grid gap-2">
               {drafts.map((draft) => (
                 <li key={draft.key} className={`advisor-card grid gap-3 p-3 sm:grid-cols-[auto_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-end ${draft.include ? "" : "opacity-60"}`}>
-                  <label className="flex min-h-11 items-center gap-2 text-xs font-semibold text-slate-600 sm:pb-0.5">
+                  <label className="flex min-h-11 items-center gap-2 text-xs font-semibold text-muted sm:pb-0.5">
                     <input type="checkbox" checked={draft.include} onChange={(event) => change(draft.key, { include: event.target.checked })} className="size-5" />
                     <span className="sm:sr-only">{t("include")}</span>
                   </label>
@@ -163,8 +163,8 @@ export function DictateTasks({
               ))}
             </ul>
             <div className="flex flex-wrap items-center gap-3">
-              {chosen.length > 0 ? <SubmitButton label={t("create", { count: chosen.length })} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold" /> : null}
-              <button type="button" onClick={() => setDrafts(null)} className="inline-flex min-h-11 items-center px-2 text-sm text-slate-600 underline-offset-4 hover:underline">{t("discard")}</button>
+              {chosen.length > 0 ? <SubmitButton label={t("create", { count: chosen.length })} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-control px-5 text-small font-semibold" /> : null}
+              <button type="button" onClick={() => setDrafts(null)} className="inline-flex min-h-11 items-center px-2 text-small text-muted underline-offset-4 hover:underline">{t("discard")}</button>
             </div>
           </form>
         )

@@ -44,13 +44,13 @@ export async function StartTasks({
   const peopleOf = (task: OrgTask) => task.assigneeUserIds.map((userId) => (userId === me ? t("me") : names.get(userId) ?? null)).filter((name): name is string => name !== null);
   const firstOrg = orgs[0]?.id ?? null;
   const chip = (active: boolean) =>
-    `inline-flex min-h-9 items-center rounded-full border px-3.5 text-[13.5px] font-medium ${active ? "border-slate-950 bg-slate-950 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`;
+    `inline-flex min-h-9 items-center rounded-full border px-3.5 text-small font-medium ${active ? "border-action bg-action text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`;
 
   return (
-    <section id="start-tasks" aria-labelledby="start-tasks-title" className="work-ui scroll-mt-24 rounded-[18px] border border-slate-200 bg-white px-5 py-[18px]">
+    <section id="start-tasks" aria-labelledby="start-tasks-title" className="work-ui scroll-mt-24 rounded-card border border-line bg-surface px-5 py-[18px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 id="start-tasks-title" className="text-[15px] font-semibold text-slate-950">{t("title")}</h2>
+          <h2 id="start-tasks-title" className="text-body font-semibold text-ink">{t("title")}</h2>
           <nav aria-label={t("filterLabel")} className="flex gap-1.5">
             <Link href="/advisor/dashboard#start-tasks" aria-current={view === "mine" ? "page" : undefined} className={chip(view === "mine")}>
               {t("mine", { count: mine.length })}
@@ -60,33 +60,33 @@ export async function StartTasks({
             </Link>
           </nav>
         </div>
-        <div className="flex items-center gap-4 text-[13.5px] font-medium">
-          {firstOrg ? <Link href={teamraumHref("tasks", orgs.length > 1 ? firstOrg : null, { new: "1" })} className="text-violet-800 underline-offset-4 hover:underline">+ {t("new")}</Link> : null}
-          <Link href={teamraumHref("tasks", null, view === "mine" ? { filter: "mine" } : {})} className="text-violet-800 underline-offset-4 hover:underline">{t("all")}</Link>
+        <div className="flex items-center gap-4 text-small font-medium">
+          {firstOrg ? <Link href={teamraumHref("tasks", orgs.length > 1 ? firstOrg : null, { new: "1" })} className="text-action-ink underline-offset-4 hover:underline">+ {t("new")}</Link> : null}
+          <Link href={teamraumHref("tasks", null, view === "mine" ? { filter: "mine" } : {})} className="text-action-ink underline-offset-4 hover:underline">{t("all")}</Link>
         </div>
       </div>
-      {error ? <p role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">{t("error")}</p> : null}
+      {error ? <p role="alert" className="mt-3 rounded-control border border-rose-200 bg-rose-50 px-4 py-2.5 text-small text-rose-800">{t("error")}</p> : null}
       {shown.length === 0 ? (
-        <p className="mt-3 text-[15px] text-slate-700">{view === "mine" ? t("mineNone") : t("teamNone")}</p>
+        <p className="mt-3 text-body text-ink-soft">{view === "mine" ? t("mineNone") : t("teamNone")}</p>
       ) : (
         <ul className="mt-1">
           {shown.map((task) => {
             const overdue = isOverdue(task, today);
             const people = peopleOf(task);
             return (
-              <li key={task.id} className="flex min-h-14 items-center gap-3 border-t border-slate-100 py-2 first:border-t-0">
+              <li key={task.id} className="flex min-h-14 items-center gap-3 border-t border-line py-2 first:border-t-0">
                 <form action={moveOrgTaskAction}>
                   <input type="hidden" name="orgId" value={task.orgId} />
                   <input type="hidden" name="taskId" value={task.id} />
                   <input type="hidden" name="status" value="done" />
                   <input type="hidden" name="back" value={view === "team" ? "start-team" : "start"} />
                   <button type="submit" aria-label={t("markDone", { task: task.title })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
-                    <span aria-hidden="true" className="h-[22px] w-[22px] rounded-full border-2 border-slate-400 bg-white hover:border-violet-500" />
+                    <span aria-hidden="true" className="h-[22px] w-[22px] rounded-full border-2 border-slate-400 bg-surface hover:border-violet-500" />
                   </button>
                 </form>
                 <div className="min-w-0 flex-1">
-                  <Link href={`${teamraumHref("tasks", task.orgId, { task: task.id })}#task-detail`} className="block text-[15px] font-medium text-slate-950 underline-offset-4 hover:underline">{task.title}</Link>
-                  <p className="mt-0.5 text-[13px] text-slate-600">
+                  <Link href={`${teamraumHref("tasks", task.orgId, { task: task.id })}#task-detail`} className="block text-body font-medium text-ink underline-offset-4 hover:underline">{task.title}</Link>
+                  <p className="mt-0.5 text-small text-muted">
                     {[
                       task.dueOn ? (overdue ? t("overdue", { date: dayOf(task.dueOn) }) : dayOf(task.dueOn)) : t("noDate"),
                       people.length > 0 ? people.join(", ") : t("nobody"),
@@ -107,7 +107,7 @@ export async function StartTasks({
         </ul>
       )}
       {tasks.length > SHOWN ? (
-        <Link href={teamraumHref("tasks", null, view === "mine" ? { filter: "mine" } : {})} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+        <Link href={teamraumHref("tasks", null, view === "mine" ? { filter: "mine" } : {})} className="mt-2 inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">
           {t("more", { count: tasks.length - SHOWN })}
         </Link>
       ) : null}

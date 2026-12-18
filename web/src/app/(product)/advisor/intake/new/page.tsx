@@ -16,7 +16,7 @@ export default async function Page() {
       <Link href="/team-intake" className="underline">
         {t("back")}
       </Link>
-      <h1 className="text-3xl font-semibold">{t("new")}</h1>
+      <h1 className="text-title font-bold text-balance md:text-display">{t("new")}</h1>
       <p>{t("intro")}</p>
       {error || !data ? (
         <p role="alert">{t("error")}</p>

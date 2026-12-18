@@ -47,17 +47,17 @@ export function SetupBar() {
   return (
     <div role="region" aria-label={t("bar.label")} className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-violet-200 bg-violet-50/95 px-4 py-2.5 backdrop-blur print:hidden min-[700px]:bottom-0">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="min-w-0 flex-1 text-[14px] text-violet-950">
+        <p className="min-w-0 flex-1 text-body text-violet-950">
           <span className="font-semibold">{t("bar.step", { step: index + 1, total })}</span> · {t(`steps.${session.step}.title`)}
         </p>
-        {prev ? <Link href={setupStepUrl(session.orgId, prev)} className="inline-flex min-h-10 items-center rounded-xl px-3 text-[13.5px] font-semibold text-violet-900 hover:bg-violet-100">← {t("bar.back")}</Link> : null}
-        <Link href={`/advisor/los-gehts?${new URLSearchParams({ org: session.orgId, schritt: session.step }).toString()}`} className="inline-flex min-h-10 items-center rounded-xl px-3 text-[13.5px] font-semibold text-violet-900 hover:bg-violet-100">{t("bar.overview")}</Link>
+        {prev ? <Link href={setupStepUrl(session.orgId, prev)} className="inline-flex min-h-10 items-center rounded-control px-3 text-small font-semibold text-violet-900 hover:bg-violet-100">← {t("bar.back")}</Link> : null}
+        <Link href={`/advisor/los-gehts?${new URLSearchParams({ org: session.orgId, schritt: session.step }).toString()}`} className="inline-flex min-h-10 items-center rounded-control px-3 text-small font-semibold text-violet-900 hover:bg-violet-100">{t("bar.overview")}</Link>
         {next ? (
-          <Link href={setupStepUrl(session.orgId, next)} className="inline-flex min-h-10 items-center rounded-xl bg-[#6D49E0] px-4 text-[14px] font-semibold text-white hover:bg-[#5B36D6]">{t("bar.next")} →</Link>
+          <Link href={setupStepUrl(session.orgId, next)} className="inline-flex min-h-10 items-center rounded-control bg-action px-4 text-body font-semibold text-white hover:bg-action-strong">{t("bar.next")} →</Link>
         ) : (
-          <SetupSessionEnd href="/advisor/dashboard" className="inline-flex min-h-10 items-center rounded-xl bg-[#6D49E0] px-4 text-[14px] font-semibold text-white hover:bg-[#5B36D6]">{t("bar.finish")}</SetupSessionEnd>
+          <SetupSessionEnd href="/advisor/dashboard" className="inline-flex min-h-10 items-center rounded-control bg-action px-4 text-body font-semibold text-white hover:bg-action-strong">{t("bar.finish")}</SetupSessionEnd>
         )}
-        <button type="button" onClick={() => { clearCookie(); setSession(null); }} aria-label={t("bar.end")} title={t("bar.end")} className="grid h-10 w-10 place-items-center rounded-xl text-violet-900 hover:bg-violet-100">×</button>
+        <button type="button" onClick={() => { clearCookie(); setSession(null); }} aria-label={t("bar.end")} title={t("bar.end")} className="grid h-10 w-10 place-items-center rounded-control text-violet-900 hover:bg-violet-100">×</button>
       </div>
     </div>
   );

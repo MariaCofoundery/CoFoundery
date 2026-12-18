@@ -52,13 +52,13 @@ export function NotesBoard({
   const groups = single
     ? [{ programId: programFilter ?? "", teamName: "", notes: shown }]
     : [...new Map(shown.map((note) => [note.programId, note.teamName || "—"])).entries()].map(([programId, teamName]) => ({ programId, teamName, notes: shown.filter((note) => note.programId === programId) }));
-  const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium ${on ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`;
+  const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full border px-4 text-small font-medium ${on ? "border-action bg-action text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`;
   const message = status === "aufgabe-team" ? r("Aufgabe angelegt, fürs Team sichtbar: unter „Ziele & Aufgaben“.", "Task created, visible to the team: under “Goals & tasks”.") : status === "aufgabe-intern" ? r("Interne Aufgabe angelegt: unter „Ziele & Aufgaben“, nur für die Begleitung.", "Internal task created: under “Goals & tasks”, only for the support team.") : status === "gespeichert" ? r("Gespeichert.", "Saved.") : status === "geteilt" ? r("Der Zettel ist jetzt fürs Team sichtbar. Das Team hat eine Nachricht bekommen.", "The note is now visible to the team. The team got a message.") : status === "geloescht" ? r("Gelöscht.", "Deleted.") : status === "leer" ? r("Bitte schreib etwas.", "Please write something.") : status === "fehler" ? r("Das hat nicht geklappt. Begleitest du dieses Team noch?", "That did not work. Are you still supporting this team?") : null;
   const visibilityField = (name: string, current: NoteVisibility = "me") => (
     <fieldset className="flex flex-wrap gap-2">
       <legend className="sr-only">{r("Wer sieht den Zettel", "Who sees the note")}</legend>
       {(["me", "org", "team"] as const).map((vis) => (
-        <label key={vis} className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm font-semibold ring-1 ${TONE[vis]}`}>
+        <label key={vis} className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-control px-3 text-small font-semibold ring-1 ${TONE[vis]}`}>
           <input type="radio" name={name} value={vis} defaultChecked={vis === current} className="accent-slate-900" />
           {visLabel[vis]}
         </label>
@@ -68,12 +68,12 @@ export function NotesBoard({
   return (
     <section className="mt-5 grid gap-4" aria-labelledby="notes-board-title" data-notes-board>
       <div>
-        <h2 id="notes-board-title" className="text-xl font-semibold text-[#0b1f3a]">{r("Notizen", "Notes")}</h2>
-        <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">
+        <h2 id="notes-board-title" className="text-xl font-semibold text-ink">{r("Notizen", "Notes")}</h2>
+        <p className="mt-1 max-w-3xl text-body text-muted">
           {r("Jede Notiz ein Zettel. Gelb sieht nur du, blau die Begleitung dieses Teams, grün das Team selbst. Neue Zettel sind immer erst „Nur ich“.", "Each note is a card. Yellow only you see, blue the support team for this team, green the team itself. New notes always start as “Only me”.")}
         </p>
       </div>
-      {message ? <p role="status" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800">{message}</p> : null}
+      {message ? <p role="status" className="rounded-control border border-line bg-surface px-4 py-2.5 text-small text-ink-soft">{message}</p> : null}
       <nav aria-label={r("Sichtbarkeit", "Visibility")} className="flex flex-wrap gap-2">
         {NOTE_FILTERS.map((f) => (
           <Link key={f} href={hrefFor(f, programFilter)} aria-current={f === filter ? "page" : undefined} className={chip(f === filter)}>
@@ -91,86 +91,86 @@ export function NotesBoard({
       ) : null}
 
       {programs.length > 0 ? (
-        <details className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-2" data-new-note>
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-800">+ {r("Neuer Zettel", "New note")}</summary>
+        <details className="rounded-card border border-dashed border-line bg-surface px-4 py-2" data-new-note>
+          <summary className="flex min-h-11 cursor-pointer items-center text-small font-semibold text-ink-soft">+ {r("Neuer Zettel", "New note")}</summary>
           <form action={saveProgramNoteFormAction} className="grid gap-3 pb-3 pt-1">
             <input type="hidden" name="back" value={back} />
             {single ? (
               <input type="hidden" name="programId" value={programs[0]!.programId} />
             ) : (
-              <label className="grid gap-1 text-sm font-semibold text-slate-800">
+              <label className="grid gap-1 text-small font-semibold text-ink-soft">
                 {r("Team", "Team")}
-                <select name="programId" defaultValue={programFilter ?? programs[0]!.programId} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-[15px] font-normal">
+                <select name="programId" defaultValue={programFilter ?? programs[0]!.programId} className="min-h-11 rounded-control border border-line bg-surface px-3 text-body font-normal">
                   {programs.map((program) => <option key={program.programId} value={program.programId}>{program.teamName}</option>)}
                 </select>
               </label>
             )}
-            <label className="grid gap-1 text-sm font-semibold text-slate-800">
+            <label className="grid gap-1 text-small font-semibold text-ink-soft">
               {r("Thema (optional)", "Topic (optional)")}
-              <input name="topic" maxLength={80} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-[15px] font-normal" />
+              <input name="topic" maxLength={80} className="min-h-11 rounded-control border border-line bg-surface px-3 text-body font-normal" />
             </label>
-            <label className="grid gap-1 text-sm font-semibold text-slate-800">
+            <label className="grid gap-1 text-small font-semibold text-ink-soft">
               {r("Notiz", "Note")}
-              <textarea name="body" required maxLength={2000} rows={3} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-[15px] font-normal" />
+              <textarea name="body" required maxLength={2000} rows={3} className="rounded-control border border-line bg-surface px-3 py-2 text-body font-normal" />
             </label>
             {visibilityField("visibility")}
-            <p className="text-xs leading-5 text-slate-500">{r("„Team“: Alle im Team sehen den Zettel auf ihrer Teamseite und bekommen eine Nachricht.", "“Team”: everyone in the team sees the note on their team page and gets a message.")}</p>
-            <SubmitButton label={r("Zettel speichern", "Save note")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-5 text-sm font-semibold text-white" />
+            <p className="text-xs leading-5 text-muted">{r("„Team“: Alle im Team sehen den Zettel auf ihrer Teamseite und bekommen eine Nachricht.", "“Team”: everyone in the team sees the note on their team page and gets a message.")}</p>
+            <SubmitButton label={r("Zettel speichern", "Save note")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-control bg-action px-5 text-small font-semibold text-white" />
           </form>
         </details>
       ) : null}
 
       {shown.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-5 text-sm leading-6 text-slate-600">
+        <p className="rounded-card border border-dashed border-line bg-surface px-4 py-5 text-body text-muted">
           {r("Noch keine Zettel. Notizen schreibst du hier, im Durchgang oder über „Notiz & Hinweis“ auf jeder Teamseite.", "No notes yet. You write notes here, in the walkthrough or via “Note & hint” on every team page.")}
         </p>
       ) : (
         <div className={`grid gap-5 ${single ? "" : "lg:grid-cols-3 md:grid-cols-2"}`}>
           {groups.map((group) => (
             <div key={group.programId} className="grid content-start gap-3">
-              {single ? null : <h3 className="flex items-baseline justify-between gap-2 text-[15px] font-semibold text-[#0b1f3a]">{group.teamName}<small className="text-xs font-medium text-slate-500">{group.notes.length === 1 ? r("1 Zettel", "1 note") : r(`${group.notes.length} Zettel`, `${group.notes.length} notes`)}</small></h3>}
+              {single ? null : <h3 className="flex items-baseline justify-between gap-2 text-body font-semibold text-ink">{group.teamName}<small className="text-xs font-medium text-muted">{group.notes.length === 1 ? r("1 Zettel", "1 note") : r(`${group.notes.length} Zettel`, `${group.notes.length} notes`)}</small></h3>}
               <ul className={`grid gap-3 ${single ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
                 {group.notes.map((note) => (
                   <li key={note.id} className={`grid gap-2 rounded-[4px_4px_16px_4px] p-4 shadow-[0_8px_18px_rgba(16,26,42,0.10)] ring-1 ${TONE[note.visibility]} ${note.done ? "opacity-60" : ""}`} data-note-visibility={note.visibility}>
-                    <div className="flex items-start justify-between gap-2 text-[11.5px] font-semibold uppercase tracking-wide">
+                    <div className="flex items-start justify-between gap-2 text-micro font-semibold tracking-wide">
                       <span className="min-w-0">{note.topic ?? r("Allgemein", "General")} · {fmt(note.createdAt)}</span>
                       <span className="shrink-0 rounded-full bg-white/70 px-2 py-0.5">{visLabel[note.visibility]}</span>
                     </div>
-                    <p className={`whitespace-pre-wrap text-[15px] leading-6 ${note.done ? "line-through decoration-1" : ""}`}><UserText text={note.body} /></p>
+                    <p className={`whitespace-pre-wrap text-body leading-6 ${note.done ? "line-through decoration-1" : ""}`}><UserText text={note.body} /></p>
                     {note.isMine ? null : <p className="text-xs opacity-80">{note.author}</p>}
                     {note.done ? null : (
                       <form action={noteToTaskAction} data-note-to-task>
                         <input type="hidden" name="back" value={back} /><input type="hidden" name="noteId" value={note.id} /><input type="hidden" name="programId" value={note.programId} />
-                        <SubmitButton label={note.visibility === "team" ? r("→ Aufgabe fürs Team", "→ Task for the team") : r("→ Interne Aufgabe", "→ Internal task")} pendingLabel="…" className="inline-flex min-h-9 items-center rounded-lg bg-white/75 px-2.5 text-xs font-semibold text-slate-800 ring-1 ring-black/5" />
+                        <SubmitButton label={note.visibility === "team" ? r("→ Aufgabe fürs Team", "→ Task for the team") : r("→ Interne Aufgabe", "→ Internal task")} pendingLabel="…" className="inline-flex min-h-9 items-center rounded-control bg-white/75 px-2.5 text-xs font-semibold text-ink-soft ring-1 ring-black/5" />
                       </form>
                     )}
                     {note.isMine ? (
                       <div className="flex flex-wrap gap-1.5">
                         <form action={setProgramNoteStateAction}>
                           <input type="hidden" name="back" value={back} /><input type="hidden" name="noteId" value={note.id} /><input type="hidden" name="done" value={note.done ? "0" : "1"} />
-                          <SubmitButton label={note.done ? r("Wieder offen", "Reopen") : r("Erledigt", "Done")} pendingLabel="…" className="inline-flex min-h-9 items-center rounded-lg bg-white/75 px-2.5 text-xs font-semibold text-slate-800 ring-1 ring-black/5" />
+                          <SubmitButton label={note.done ? r("Wieder offen", "Reopen") : r("Erledigt", "Done")} pendingLabel="…" className="inline-flex min-h-9 items-center rounded-control bg-white/75 px-2.5 text-xs font-semibold text-ink-soft ring-1 ring-black/5" />
                         </form>
                         <details className="w-full">
-                          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center rounded-lg bg-white/75 px-2.5 text-xs font-semibold text-slate-800 ring-1 ring-black/5">{r("Ändern …", "Change …")}</summary>
+                          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center rounded-control bg-white/75 px-2.5 text-xs font-semibold text-ink-soft ring-1 ring-black/5">{r("Ändern …", "Change …")}</summary>
                           <div className="mt-2 grid gap-2">
                             {note.visibility !== "team" ? (
-                              <form action={setProgramNoteStateAction} className="grid gap-2 rounded-xl bg-white/85 p-3 text-xs leading-5 text-slate-700" data-share-note>
+                              <form action={setProgramNoteStateAction} className="grid gap-2 rounded-control bg-white/85 p-3 text-xs leading-5 text-ink-soft" data-share-note>
                                 <input type="hidden" name="back" value={back} /><input type="hidden" name="noteId" value={note.id} /><input type="hidden" name="visibility" value="team" />
                                 <span>{r("Fürs Team sichtbar machen: Alle im Team sehen den Zettel ab jetzt auf ihrer Teamseite und bekommen eine Nachricht.", "Show to the team: everyone in the team will see the note on their team page and get a message.")}</span>
-                                <SubmitButton label={r("Ja, fürs Team sichtbar", "Yes, show to team")} pendingLabel="…" className="inline-flex min-h-9 w-fit items-center rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white" />
+                                <SubmitButton label={r("Ja, fürs Team sichtbar", "Yes, show to team")} pendingLabel="…" className="inline-flex min-h-9 w-fit items-center rounded-control bg-emerald-700 px-3 text-xs font-semibold text-white" />
                               </form>
                             ) : null}
-                            <form action={saveProgramNoteFormAction} className="grid gap-2 rounded-xl bg-white/85 p-3">
+                            <form action={saveProgramNoteFormAction} className="grid gap-2 rounded-control bg-white/85 p-3">
                               <input type="hidden" name="back" value={back} /><input type="hidden" name="noteId" value={note.id} />
-                              <input name="topic" defaultValue={note.topic ?? ""} maxLength={80} aria-label={r("Thema", "Topic")} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2 text-sm" />
-                              <textarea name="body" defaultValue={note.body} required maxLength={2000} rows={4} aria-label={r("Notiz", "Note")} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm" />
+                              <input name="topic" defaultValue={note.topic ?? ""} maxLength={80} aria-label={r("Thema", "Topic")} className="min-h-10 rounded-control border border-line bg-surface px-2 text-small" />
+                              <textarea name="body" defaultValue={note.body} required maxLength={2000} rows={4} aria-label={r("Notiz", "Note")} className="rounded-control border border-line bg-surface px-2 py-1.5 text-small" />
                               {visibilityField("visibility", note.visibility)}
-                              <SubmitButton label={r("Speichern", "Save")} pendingLabel="…" className="inline-flex min-h-9 w-fit items-center rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white" />
+                              <SubmitButton label={r("Speichern", "Save")} pendingLabel="…" className="inline-flex min-h-9 w-fit items-center rounded-control bg-action px-3 text-xs font-semibold text-white" />
                             </form>
-                            <form action={deleteProgramNoteAction} className="flex flex-wrap items-center gap-2 rounded-xl bg-white/85 p-3 text-xs text-slate-700">
+                            <form action={deleteProgramNoteAction} className="flex flex-wrap items-center gap-2 rounded-control bg-white/85 p-3 text-xs text-ink-soft">
                               <input type="hidden" name="back" value={back} /><input type="hidden" name="noteId" value={note.id} />
                               <span>{r("Zettel endgültig löschen?", "Delete this note for good?")}</span>
-                              <SubmitButton label={r("Löschen", "Delete")} pendingLabel="…" className="inline-flex min-h-9 w-fit items-center rounded-lg bg-rose-700 px-3 text-xs font-semibold text-white" />
+                              <SubmitButton label={r("Löschen", "Delete")} pendingLabel="…" className="inline-flex min-h-9 w-fit items-center rounded-control bg-rose-700 px-3 text-xs font-semibold text-white" />
                             </form>
                           </div>
                         </details>

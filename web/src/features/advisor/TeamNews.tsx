@@ -13,28 +13,28 @@ export async function TeamNews({ items, more, teamNameOf, locale }: { items: Tea
   const t = await getTranslations("advisor.teamNews");
   const date = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" });
   return (
-    <section aria-labelledby="team-news-title" className="rounded-3xl border border-violet-200 bg-violet-50/50 p-5 sm:p-6" data-team-news>
-      <h2 id="team-news-title" className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-800">{t("title")}</h2>
+    <section aria-labelledby="team-news-title" className="rounded-card border border-violet-200 bg-violet-50/50 p-5 sm:p-6" data-team-news>
+      <h2 id="team-news-title" className="text-xs font-semibold text-action-ink">{t("title")}</h2>
       <ul className="mt-3 grid gap-2">
         {items.map((item) => (
-          <li key={item.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-violet-100 bg-white px-4 py-3" data-team-news-kind={item.kind}>
+          <li key={item.id} className="flex flex-wrap items-center gap-3 rounded-card border border-violet-100 bg-surface px-4 py-3" data-team-news-kind={item.kind}>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-slate-950">{(item.programId ? teamNameOf(item.programId) : null) ?? "—"}</span>
-              <span className="block text-sm leading-5 text-slate-700">{t(`kinds.${item.kind}`)}</span>
-              <span className="block text-xs text-slate-500">{t("since", { date: date.format(new Date(item.createdAt)) })}</span>
+              <span className="block text-small font-semibold text-ink">{(item.programId ? teamNameOf(item.programId) : null) ?? "—"}</span>
+              <span className="block text-body text-ink-soft">{t(`kinds.${item.kind}`)}</span>
+              <span className="block text-xs text-muted">{t("since", { date: date.format(new Date(item.createdAt)) })}</span>
             </span>
             <form action={openInAppNoticeAction}>
               <input type="hidden" name="noticeId" value={item.id} />
-              <SubmitButton label={t("open")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white hover:bg-slate-800" />
+              <SubmitButton label={t("open")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-control bg-action px-4 text-small font-semibold text-white hover:bg-action-strong" />
             </form>
             <form action={dismissInAppNoticeAction}>
               <input type="hidden" name="noticeId" value={item.id} />
-              <SubmitButton label={t("dismiss")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 px-3 text-sm font-medium text-slate-700 hover:border-slate-500" />
+              <SubmitButton label={t("dismiss")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-control border border-line px-3 text-small font-medium text-ink-soft hover:border-slate-500" />
             </form>
           </li>
         ))}
       </ul>
-      {more > 0 ? <p className="mt-2 text-xs text-slate-500">{t("more", { count: more })}</p> : null}
+      {more > 0 ? <p className="mt-2 text-xs text-muted">{t("more", { count: more })}</p> : null}
     </section>
   );
 }

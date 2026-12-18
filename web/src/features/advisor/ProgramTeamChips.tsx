@@ -51,12 +51,12 @@ export async function ProgramTeamChips({ checklist, locale, optional = [] }: { c
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Status">
       {chips.map((chip) => (
-        <li key={chip.key} className={`inline-flex items-center rounded-full px-3 py-1.5 text-[13px] font-medium leading-tight ${TONE[chip.tone]}`}>
+        <li key={chip.key} className={`inline-flex items-center rounded-full px-3 py-1.5 text-small font-medium leading-tight ${TONE[chip.tone]}`}>
           {MARK[chip.tone]}
           {chip.text}
         </li>
       ))}
-      {more > 0 ? <li className="inline-flex items-center rounded-full bg-white px-3 py-1.5 text-[13px] text-slate-500 ring-1 ring-slate-200">{t("more", { count: more })}</li> : null}
+      {more > 0 ? <li className="inline-flex items-center rounded-full bg-surface px-3 py-1.5 text-small text-muted ring-1 ring-slate-200">{t("more", { count: more })}</li> : null}
     </ul>
   );
 }

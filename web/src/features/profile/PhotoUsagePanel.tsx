@@ -64,7 +64,7 @@ export async function PhotoUsagePanel({
           }}
         />
       ) : null}
-      <SubmitButton intent="photo_usage" label={t("identity.photoUsage.save")} pendingLabel={t("pending.save")} className="min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold" />
+      <SubmitButton intent="photo_usage" label={t("identity.photoUsage.save")} pendingLabel={t("pending.save")} className="min-h-11 rounded-full bg-action px-5 text-sm font-semibold text-white" />
     </form>
   );
 }

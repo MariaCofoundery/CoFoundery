@@ -30,8 +30,8 @@ test("Kachel „nächstes Update“ zeigt ein Datum, kein JJJJ-MM-TT", () => {
 
 test("Werkzeuge: Finanzierungs-Check und Check-in zeigen einen Satz, wenn noch nichts da ist", () => {
   const page = code("src/app/(product)/advisor/teams/[programId]/werkzeuge/page.tsx");
-  assert.match(page, /\) : \(\s*<p className="mt-3 text-sm text-slate-500">\{t\("tools\.financingNone"\)\}<\/p>/);
-  assert.match(page, /\) : \(\s*<p className="mt-3 text-sm text-slate-500">\{t\("tools\.checkinNone"\)\}<\/p>/);
+  assert.match(page, /\) : \(\s*<p className="mt-3 text-small text-muted">\{t\("tools\.financingNone"\)\}<\/p>/);
+  assert.match(page, /\) : \(\s*<p className="mt-3 text-small text-muted">\{t\("tools\.checkinNone"\)\}<\/p>/);
 });
 
 test("Handy: Reiter als wischbare Zeile, Je Person als Karten, Founder Setup als kompakte Zeilen", () => {

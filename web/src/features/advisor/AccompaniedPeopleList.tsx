@@ -20,13 +20,13 @@ export async function AccompaniedPeopleList({ people }: { people: AccompaniedPer
       {people.map((person) => (
         <li
           key={person.subjectUserId}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 text-small"
         >
           <div>
-            <span className="font-semibold text-slate-900">{person.name ?? t("personUnnamed")}</span>
-            <span className="ml-2 text-slate-500">{t("personScopes", { count: person.scopes.length })}</span>
+            <span className="font-semibold text-ink">{person.name ?? t("personUnnamed")}</span>
+            <span className="ml-2 text-muted">{t("personScopes", { count: person.scopes.length })}</span>
             {person.pendingScopes.length > 0 ? (
-              <span className="ml-2 text-slate-500">{t("personPending", { count: person.pendingScopes.length })}</span>
+              <span className="ml-2 text-muted">{t("personPending", { count: person.pendingScopes.length })}</span>
             ) : null}
           </div>
           {/* Der Weg zur Ansicht steht nur da, wenn ueberhaupt etwas freigegeben
@@ -34,7 +34,7 @@ export async function AccompaniedPeopleList({ people }: { people: AccompaniedPer
           {person.scopes.length > 0 ? (
             <Link
               href={`/advisor/person/${person.subjectUserId}`}
-              className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-small font-semibold text-ink-soft hover:bg-page"
             >
               {t("personOpen")}
             </Link>

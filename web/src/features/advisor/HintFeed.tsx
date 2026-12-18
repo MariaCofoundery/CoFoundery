@@ -21,12 +21,12 @@ export async function HintFeed({ groups, filter, programId, locale }: { groups: 
     if (team) params.set("team", team);
     return `/advisor/teams?${params.toString()}`;
   };
-  const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium ${on ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`;
+  const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full border px-4 text-small font-medium ${on ? "border-action bg-action text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`;
   return (
     <section className="mt-5 grid gap-4" aria-labelledby="hint-feed-title" data-hint-feed>
       <div>
-        <h2 id="hint-feed-title" className="text-xl font-semibold text-[#0b1f3a]">{t("title")}</h2>
-        <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{t("text")}</p>
+        <h2 id="hint-feed-title" className="text-xl font-semibold text-ink">{t("title")}</h2>
+        <p className="mt-1 max-w-3xl text-body text-muted">{t("text")}</p>
       </div>
       <nav aria-label={t("filterLabel")} className="flex flex-wrap gap-2">
         {HINT_FILTERS.map((f) => (
@@ -46,26 +46,26 @@ export async function HintFeed({ groups, filter, programId, locale }: { groups: 
         </nav>
       ) : null}
       {entries.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-5 text-sm leading-6 text-slate-600">{t(`empty.${filter}`)}</p>
+        <p className="rounded-card border border-dashed border-line bg-surface px-4 py-5 text-body text-muted">{t(`empty.${filter}`)}</p>
       ) : (
         <ul className="grid gap-3">
           {entries.map((entry) => (
-            <li key={entry.hintId} className="grid gap-2 rounded-2xl border border-[#e4e2f0] bg-white p-4" data-hint-state={entry.state}>
+            <li key={entry.hintId} className="grid gap-2 rounded-card border border-line bg-surface p-4" data-hint-state={entry.state}>
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <p className="text-[15px] font-semibold text-[#0b1f3a]">{entry.teamName} · {tSetup(`items.${entry.itemKey}.title`)}</p>
+                <p className="text-body font-semibold text-ink">{entry.teamName} · {tSetup(`items.${entry.itemKey}.title`)}</p>
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${STATE_TONE[entry.state]}`}>{t(`states.${entry.state}`)}</span>
               </div>
-              <p className="text-[13px] text-slate-500">
+              <p className="text-small text-muted">
                 {t("hintBy", { author: entry.author || t("someone"), date: fmt(entry.createdAt) })}
                 {entry.lastReply ? ` · ${t("lastReply", { author: entry.lastReply.author || t("someone"), date: fmt(entry.lastReply.createdAt) })}` : ` · ${t("noReply")}`}
               </p>
-              <p className="whitespace-pre-wrap text-[15px] leading-6 text-slate-900"><UserText text={entry.body} /></p>
+              <p className="whitespace-pre-wrap text-body leading-6 text-ink"><UserText text={entry.body} /></p>
               {entry.lastReply ? (
-                <blockquote className="whitespace-pre-wrap rounded-xl bg-[#f7f6fb] px-3 py-2 text-[14px] leading-6 text-slate-800">
+                <blockquote className="whitespace-pre-wrap rounded-control bg-[#f7f6fb] px-3 py-2 text-body leading-6 text-ink-soft">
                   <UserText text={entry.lastReply.body} />
                 </blockquote>
               ) : null}
-              <Link href={`/advisor/teams/${encodeURIComponent(entry.programId)}/setup#thema-${entry.itemKey}`} className="justify-self-start text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+              <Link href={`/advisor/teams/${encodeURIComponent(entry.programId)}/setup#thema-${entry.itemKey}`} className="justify-self-start text-small font-semibold text-action-ink underline-offset-4 hover:underline">
                 {t("toTopic")} →
               </Link>
             </li>

@@ -65,7 +65,7 @@ export function EventPostSuggestions({
   };
   const chosen = rows.filter((row) => row.include && row.title.trim());
 
-  if (events.length === 0) return <p className="text-[15px] text-slate-700">{t("allCovered")}</p>;
+  if (events.length === 0) return <p className="text-body text-ink-soft">{t("allCovered")}</p>;
 
   return (
     <form action={createEventPostsAction} className="grid grid-cols-[minmax(0,1fr)] gap-4">
@@ -76,24 +76,24 @@ export function EventPostSuggestions({
       {events.map((event) => {
         const eventRows = rows.filter((row) => row.eventId === event.eventId).sort((a, b) => (a.plannedOn < b.plannedOn ? -1 : a.plannedOn > b.plannedOn ? 1 : 0));
         return (
-          <section key={event.eventId} aria-label={event.title} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
+          <section key={event.eventId} aria-label={event.title} className="min-w-0 rounded-card border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="min-w-0 text-[15px] font-semibold text-slate-950">
-                {event.title} <span className="font-normal text-slate-600">· {dayOf(event.day, day)}</span>
+              <p className="min-w-0 text-body font-semibold text-ink">
+                {event.title} <span className="font-normal text-muted">· {dayOf(event.day, day)}</span>
               </p>
-              <label className="flex min-w-0 max-w-full items-center gap-2 text-[13px] text-slate-700">
+              <label className="flex min-w-0 max-w-full items-center gap-2 text-small text-ink-soft">
                 <span>{t("template")}</span>
-                <select value={templateOf[event.eventId] ?? 0} onChange={(input) => applyTemplate(event, Number(input.target.value))} className="min-h-9 min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-2 text-[13px]">
+                <select value={templateOf[event.eventId] ?? 0} onChange={(input) => applyTemplate(event, Number(input.target.value))} className="min-h-9 min-w-0 max-w-full rounded-control border border-line bg-surface px-2 text-small">
                   {choices.map((choice, index) => <option key={choice.templateId ?? "default"} value={index}>{choice.name}</option>)}
                 </select>
               </label>
             </div>
-            {eventRows.length === 0 ? <p className="mt-2 text-[13px] text-slate-600">{t("nothingAhead")}</p> : null}
+            {eventRows.length === 0 ? <p className="mt-2 text-small text-muted">{t("nothingAhead")}</p> : null}
             <ul className="mt-2 grid gap-2">
               {eventRows.map((row) => {
                 const check = checkPostDay(row.plannedOn);
                 return (
-                  <li key={row.key} className={`grid gap-2 rounded-xl border px-3 py-2.5 ${row.include ? "border-slate-200" : "border-slate-200 opacity-60"}`}>
+                  <li key={row.key} className={`grid gap-2 rounded-control border px-3 py-2.5 ${row.include ? "border-line" : "border-line opacity-60"}`}>
                     <div className={compact ? "flex flex-wrap items-center gap-2" : "grid items-center gap-2 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto]"}>
                       <input type="checkbox" aria-label={t("include")} checked={row.include} onChange={(input) => change(row.key, { include: input.target.checked })} className="size-5" />
                       <span className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold ${CHANNEL_STYLE[row.channel].chip}`}>
@@ -102,24 +102,24 @@ export function EventPostSuggestions({
                       </span>
                       <label className={compact ? "min-w-0 basis-full" : "min-w-0"}>
                         <span className="sr-only">{t("title")}</span>
-                        <input value={row.title} maxLength={160} onChange={(input) => change(row.key, { title: input.target.value })} className="min-h-10 w-full min-w-0 rounded-lg border border-slate-300 px-2.5 text-[14px]" />
+                        <input value={row.title} maxLength={160} onChange={(input) => change(row.key, { title: input.target.value })} className="min-h-10 w-full min-w-0 rounded-control border border-line px-2.5 text-body" />
                       </label>
                       <label>
                         <span className="sr-only">{t("day")}</span>
-                        <input type="date" value={row.plannedOn} onChange={(input) => { if (input.target.value) change(row.key, { plannedOn: input.target.value }); }} className="min-h-10 rounded-lg border border-slate-300 px-2 text-[14px]" />
+                        <input type="date" value={row.plannedOn} onChange={(input) => { if (input.target.value) change(row.key, { plannedOn: input.target.value }); }} className="min-h-10 rounded-control border border-line px-2 text-body" />
                       </label>
                       <label>
                         <span className="sr-only">{t("time")}</span>
-                        <input type="time" value={row.plannedTime ?? ""} onChange={(input) => change(row.key, { plannedTime: input.target.value || null })} className="min-h-10 rounded-lg border border-slate-300 px-2 text-[14px]" />
+                        <input type="time" value={row.plannedTime ?? ""} onChange={(input) => change(row.key, { plannedTime: input.target.value || null })} className="min-h-10 rounded-control border border-line px-2 text-body" />
                       </label>
                     </div>
                     {!check.ok ? (
-                      <div role="note" className="flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-[13px] text-amber-950">
+                      <div role="note" className="flex flex-wrap items-center gap-2 rounded-control bg-amber-50 px-3 py-2 text-small text-amber-950">
                         <span>
                           {check.reason === "holiday" ? t("warnHoliday", { day: dayOf(row.plannedOn, day), holiday: check.holiday ?? "" }) : t("warnWeekend", { day: dayOf(row.plannedOn, day) })}
                         </span>
-                        <button type="button" onClick={() => change(row.key, { plannedOn: check.before })} className="inline-flex min-h-8 items-center rounded-full border border-amber-300 bg-white px-3 font-semibold">{t("instead", { day: dayOf(check.before) })}</button>
-                        <button type="button" onClick={() => change(row.key, { plannedOn: check.after })} className="inline-flex min-h-8 items-center rounded-full border border-amber-300 bg-white px-3 font-semibold">{t("instead", { day: dayOf(check.after) })}</button>
+                        <button type="button" onClick={() => change(row.key, { plannedOn: check.before })} className="inline-flex min-h-8 items-center rounded-full border border-amber-300 bg-surface px-3 font-semibold">{t("instead", { day: dayOf(check.before) })}</button>
+                        <button type="button" onClick={() => change(row.key, { plannedOn: check.after })} className="inline-flex min-h-8 items-center rounded-full border border-amber-300 bg-surface px-3 font-semibold">{t("instead", { day: dayOf(check.after) })}</button>
                       </div>
                     ) : null}
                   </li>
@@ -129,10 +129,10 @@ export function EventPostSuggestions({
           </section>
         );
       })}
-      <p className="text-[13px] text-slate-600">
-        {t("note")} {templatesHref ? <a href={templatesHref} className="font-semibold text-violet-800 underline-offset-4 hover:underline">{t("editTemplates")}</a> : null}
+      <p className="text-small text-muted">
+        {t("note")} {templatesHref ? <a href={templatesHref} className="font-semibold text-action-ink underline-offset-4 hover:underline">{t("editTemplates")}</a> : null}
       </p>
-      {chosen.length > 0 ? <SubmitButton label={t("create", { count: chosen.length })} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold" /> : null}
+      {chosen.length > 0 ? <SubmitButton label={t("create", { count: chosen.length })} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-control px-5 text-small font-semibold" /> : null}
     </form>
   );
 }

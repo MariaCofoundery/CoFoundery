@@ -181,7 +181,7 @@ export function AdvisorTeamInviteForm() {
               <button
                 type="submit"
                 disabled={isPending}
-                className="inline-flex rounded-lg border border-[color:var(--brand-primary)] bg-[color:var(--brand-primary)] px-4 py-2 text-sm font-medium text-slate-900 transition hover:bg-[color:var(--brand-primary-hover)] disabled:opacity-60"
+                className="inline-flex rounded-lg border border-action bg-action px-4 py-2 text-sm font-medium text-white transition hover:bg-action-strong disabled:opacity-60"
               >
                 {isPending ? t("dashboard.inviteTeam.submitting") : t("dashboard.inviteTeam.submit")}
               </button>

@@ -15,10 +15,10 @@ export async function ProgramConsentPending({ programs, teamId }: { programs: My
   return (
     <section aria-label={t("title")} className="grid gap-3" data-program-consent-pending>
       {pending.map((program) => (
-        <div key={program.programId} className="rounded-2xl border border-violet-200 bg-violet-50/70 p-4 sm:p-5">
-          <p className="text-sm font-semibold text-[#0b1f3a]">{t("title")}</p>
-          <p className="mt-1 text-sm leading-6 text-slate-700">{t("text", { org: program.orgName })}</p>
-          <Link href={`/programm#programm-${program.programId}`} className="brand-cta mt-3 inline-flex min-h-10 w-fit items-center rounded-xl px-4 text-sm font-semibold">
+        <div key={program.programId} className="rounded-card border border-violet-200 bg-violet-50/70 p-4 sm:p-5">
+          <p className="text-small font-semibold text-ink">{t("title")}</p>
+          <p className="mt-1 text-body text-ink-soft">{t("text", { org: program.orgName })}</p>
+          <Link href={`/programm#programm-${program.programId}`} className="brand-cta mt-3 inline-flex min-h-10 w-fit items-center rounded-control px-4 text-small font-semibold">
             {t("button")}
           </Link>
         </div>

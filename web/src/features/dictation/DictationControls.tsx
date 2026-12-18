@@ -37,7 +37,7 @@ export function DictationButton({ dictation, inline = false }: { dictation: Dict
       // inline: als eigener Knopf neben einem einzeiligen Feld (Teamraum "Diese Woche"), nicht ueber dem Feld.
       className={`${inline ? "relative h-11 w-11 shrink-0 rounded-xl" : "absolute right-3 top-3 h-9 w-9 rounded-full"} inline-flex items-center justify-center border transition ${
         dictation.active
-          ? "border-[color:var(--brand-primary)]/30 bg-[color:var(--brand-primary)]/10 text-[color:var(--brand-primary)] shadow-[0_10px_24px_rgba(15,23,42,0.08)]"
+          ? "border-action bg-action-soft text-action-ink shadow-[0_10px_24px_rgba(15,23,42,0.08)]"
           : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
       }`}
       aria-label={dictation.active ? t("stop") : t("start")}
@@ -64,7 +64,7 @@ function DictationBadgeChrome({ active }: { active: boolean }) {
   return (
     <div className="pointer-events-none absolute left-4 top-3 inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/92 px-2.5 py-1 text-[11px] text-slate-600 shadow-[0_8px_20px_rgba(15,23,42,0.06)]">
       <span
-        className={`h-2 w-2 rounded-full ${active ? "bg-[color:var(--brand-primary)]" : "bg-amber-400"}`}
+        className={`h-2 w-2 rounded-full ${active ? "bg-action" : "bg-amber-400"} text-white`}
       />
       <span>{active ? t("recording") : t("waiting")}</span>
     </div>
@@ -90,7 +90,7 @@ export function DictationMessage({ dictation }: { dictation: DictationHandle }) 
         dictation.status === "error"
           ? "text-rose-600"
           : dictation.active
-            ? "text-[color:var(--brand-primary)]"
+            ? "text-action-ink"
             : "text-slate-500"
       }`}
     >

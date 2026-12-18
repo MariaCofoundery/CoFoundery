@@ -29,18 +29,18 @@ export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, c
       setStatus({ area, kind: "error", text: copy.errors[result.reason] });
     }
   };
-  const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[15px] text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500";
-  const button = "mt-3 inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-5 text-sm font-semibold text-white disabled:opacity-50";
+  const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-body text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500";
+  const button = "mt-3 inline-flex min-h-11 items-center rounded-control bg-action px-5 text-small font-semibold text-white disabled:opacity-50";
   const message = (area: "note" | "hint") => (
-    <p role="status" aria-live="polite" className={`mt-2 min-h-5 text-sm font-semibold ${status?.kind === "error" ? "text-rose-700" : "text-emerald-800"}`}>{status?.area === area ? status.text : ""}</p>
+    <p role="status" aria-live="polite" className={`mt-2 min-h-5 text-small font-semibold ${status?.kind === "error" ? "text-rose-700" : "text-emerald-800"}`}>{status?.area === area ? status.text : ""}</p>
   );
 
   return (
     <div className={`grid gap-4 ${showHint ? "md:grid-cols-2" : ""}`} data-durchgang-tools>
-      <section className="rounded-2xl border border-slate-200 bg-white p-4" aria-label={copy.tabNote}>
-        <h3 className="text-base font-semibold text-[#0b1f3a]">{copy.tabNote}</h3>
-        <p className="mt-1 text-[13px] leading-5 text-slate-600">{copy.notePrivate}</p>
-        <label className="mt-3 block text-sm font-semibold text-slate-800">
+      <section className="rounded-card border border-line bg-surface p-4" aria-label={copy.tabNote}>
+        <h3 className="text-base font-semibold text-ink">{copy.tabNote}</h3>
+        <p className="mt-1 text-small leading-5 text-muted">{copy.notePrivate}</p>
+        <label className="mt-3 block text-small font-semibold text-ink-soft">
           {copy.noteLabel}
           <textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={2000} rows={4} placeholder={copy.notePlaceholder} className={field} />
         </label>
@@ -52,18 +52,18 @@ export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, c
       </section>
 
       {showHint ? (
-      <section className="rounded-2xl border border-slate-200 bg-white p-4" aria-label={copy.tabHint}>
-        <h3 className="text-base font-semibold text-[#0b1f3a]">{copy.tabHint}</h3>
+      <section className="rounded-card border border-line bg-surface p-4" aria-label={copy.tabHint}>
+        <h3 className="text-base font-semibold text-ink">{copy.tabHint}</h3>
         {hintItems ? (
           <>
-            <p className="mt-1 rounded-xl bg-[#f3f1fb] px-3 py-2 text-[13px] leading-5 text-slate-700">{copy.hintInfo}</p>
-            <label className="mt-3 block text-sm font-semibold text-slate-800">
+            <p className="mt-1 rounded-control bg-[#f3f1fb] px-3 py-2 text-small leading-5 text-ink-soft">{copy.hintInfo}</p>
+            <label className="mt-3 block text-small font-semibold text-ink-soft">
               {copy.hintItem}
               <select value={item} onChange={(event) => setItem(event.target.value)} className={field}>
                 {hintItems.map((entry) => <option key={entry.key} value={entry.key}>{entry.label}</option>)}
               </select>
             </label>
-            <label className="mt-3 block text-sm font-semibold text-slate-800">
+            <label className="mt-3 block text-small font-semibold text-ink-soft">
               {copy.hintLabel}
               <textarea value={hint} onChange={(event) => setHint(event.target.value)} maxLength={2000} rows={3} placeholder={copy.hintPlaceholder} className={field} />
             </label>
@@ -73,7 +73,7 @@ export function DurchgangTools({ programId, stepTitle, defaultItem, hintItems, c
             {message("hint")}
           </>
         ) : (
-          <p className="mt-2 text-sm leading-6 text-slate-600">{copy.hintUnavailable}</p>
+          <p className="mt-2 text-body text-muted">{copy.hintUnavailable}</p>
         )}
       </section>
       ) : null}

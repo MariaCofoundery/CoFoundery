@@ -94,14 +94,14 @@ export default async function AdvisorReportPage({
   if (data.status === "missing_report") {
     return (
       <main className="mx-auto min-h-screen w-full max-w-4xl px-6 py-16 md:px-10">
-        <section className="rounded-[32px] border border-slate-200/80 bg-white/95 p-10 shadow-[0_16px_50px_rgba(15,23,42,0.05)]">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">
+        <section className="rounded-[32px] border border-line bg-white/95 p-10 shadow-[0_16px_50px_rgba(15,23,42,0.05)]">
+          <p className="text-micro text-muted">
             {t("report.eyebrow")}
           </p>
-          <h1 className="mt-4 text-3xl font-semibold text-slate-950">
+          <h1 className="mt-4 text-title font-bold text-balance md:text-display">
             {t("report.missingTitle")}
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-700">
+          <p className="mt-4 max-w-2xl text-body text-ink-soft">
             {t("report.missingText")}
           </p>
         </section>

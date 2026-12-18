@@ -27,26 +27,26 @@ export async function ProgramRewards({
   const next = rewards.find((reward) => !reward.unlockedAt);
   return (
     <section aria-labelledby={`rewards-${programId}`} className="grid gap-3">
-      <h3 id={`rewards-${programId}`} className="text-base font-semibold text-slate-950">{t("rewardsTitle")}</h3>
+      <h3 id={`rewards-${programId}`} className="text-base font-semibold text-ink">{t("rewardsTitle")}</h3>
       {next ? (
         <div>
-          <p className="text-xs text-slate-600">{t("rewardsNext", { missing: Math.max(0, next.starsNeeded - total), title: next.title })}</p>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={next.starsNeeded} aria-valuenow={Math.min(total, next.starsNeeded)}>
+          <p className="text-xs text-muted">{t("rewardsNext", { missing: Math.max(0, next.starsNeeded - total), title: next.title })}</p>
+          <div className="mt-1 h-2 overflow-hidden rounded-full bg-page" role="progressbar" aria-valuemin={0} aria-valuemax={next.starsNeeded} aria-valuenow={Math.min(total, next.starsNeeded)}>
             <div className="h-full rounded-full bg-amber-400" style={{ width: `${Math.min(100, Math.round((total / next.starsNeeded) * 100))}%` }} />
           </div>
         </div>
       ) : (
-        <p className="text-xs text-slate-600">{t("rewardsAll")}</p>
+        <p className="text-xs text-muted">{t("rewardsAll")}</p>
       )}
       <ul className="grid gap-2">
         {rewards.map((reward) => (
-          <li key={reward.rewardId} className={`rounded-2xl border px-4 py-3 shadow-[0_1px_2px_rgba(40,30,110,0.05)] ${reward.unlockedAt ? "border-amber-300 bg-amber-50/60" : "border-slate-200 bg-white"}`}>
+          <li key={reward.rewardId} className={`rounded-card border px-4 py-3 shadow-[0_1px_2px_rgba(40,30,110,0.05)] ${reward.unlockedAt ? "border-amber-300 bg-amber-50/60" : "border-line bg-surface"}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-sm font-semibold text-slate-950">{reward.title}</span>
-              <span className="text-sm text-amber-500">{"★"} {reward.starsNeeded}</span>
+              <span className="text-small font-semibold text-ink">{reward.title}</span>
+              <span className="text-small text-amber-500">{"★"} {reward.starsNeeded}</span>
             </div>
-            {reward.description ? <p className="mt-1 text-sm leading-6 text-slate-700">{reward.description}</p> : null}
-            <p className="mt-1 text-xs text-slate-600">
+            {reward.description ? <p className="mt-1 text-body text-ink-soft">{reward.description}</p> : null}
+            <p className="mt-1 text-xs text-muted">
               {reward.redeemedAt
                 ? t("rewardRedeemed", { date: format.format(new Date(reward.redeemedAt)) })
                 : reward.unlockedAt
@@ -59,7 +59,7 @@ export async function ProgramRewards({
                 <input type="hidden" name="programId" value={programId} />
                 <input type="hidden" name="rewardId" value={reward.rewardId} />
                 <input type="hidden" name="redeemed" value={reward.redeemedAt ? "no" : "yes"} />
-                <SubmitButton label={reward.redeemedAt ? t("rewardUndo") : t("rewardRedeem")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700" />
+                <SubmitButton label={reward.redeemedAt ? t("rewardUndo") : t("rewardRedeem")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-3 text-small font-medium text-ink-soft" />
               </form>
             ) : null}
           </li>

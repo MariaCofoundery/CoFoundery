@@ -18,7 +18,7 @@ import { getPresentationLocale } from "@/i18n/presentationLocale";
  * Inhalt ist unveraendert.
  */
 const PRIMARY_CTA_CLASS =
-  "inline-flex items-center rounded-lg border border-[color:var(--brand-primary)] bg-[color:var(--brand-primary)] px-4 py-2 text-sm font-medium text-slate-900 transition-colors hover:bg-[color:var(--brand-primary-hover)]";
+  "inline-flex items-center rounded-control border border-action bg-action px-4 py-2 text-small font-medium text-white transition-colors hover:bg-action-strong";
 const SECONDARY_CTA_CLASS =
   "inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50";
 const TERTIARY_CTA_CLASS =
@@ -196,14 +196,14 @@ function TeamFounderAvatars({ team }: { team: AdvisorDashboardTeam }) {
         avatarId={team.founderAAvatarId}
         imageUrl={team.founderAAvatarUrl}
         className="h-9 w-9 rounded-full border-2 border-white object-cover shadow-sm"
-        fallbackClassName="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-slate-100 text-[11px] font-semibold text-slate-700 shadow-sm"
+        fallbackClassName="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-slate-100 text-micro font-semibold text-slate-700 shadow-sm"
       />
       <ProfileAvatar
         displayName={team.founderBName}
         avatarId={team.founderBAvatarId}
         imageUrl={team.founderBAvatarUrl}
         className="h-9 w-9 rounded-full border-2 border-white object-cover shadow-sm"
-        fallbackClassName="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-stone-100 text-[11px] font-semibold text-slate-700 shadow-sm"
+        fallbackClassName="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-stone-100 text-micro font-semibold text-slate-700 shadow-sm"
       />
     </div>
   );
@@ -212,7 +212,7 @@ function TeamFounderAvatars({ team }: { team: AdvisorDashboardTeam }) {
 function Chip({ label, value, toneClass }: { label: string; value: string; toneClass: string }) {
   return (
     <span className={`inline-flex min-w-0 max-w-full flex-wrap items-center gap-x-1.5 rounded-full border px-3 py-1 text-xs ${toneClass}`}>
-      <span className="text-[11px] uppercase tracking-[0.12em] opacity-70">{label}</span>
+      <span className="text-micro opacity-70">{label}</span>
       <span className="font-semibold">{value}</span>
     </span>
   );
@@ -227,10 +227,10 @@ function TeamCard({ team, t, locale }: { team: AdvisorDashboardTeam; t: AdvisorT
         <div className="flex min-w-0 items-center gap-3">
           <TeamFounderAvatars team={team} />
           <div className="min-w-0">
-            <h3 className="break-words text-lg font-semibold leading-snug text-slate-950">
+            <h3 className="break-words text-heading font-semibold leading-snug text-ink">
               {team.founderAName} & {team.founderBName}
             </h3>
-            <p className="mt-0.5 break-words text-sm text-slate-600">
+            <p className="mt-0.5 break-words text-small text-muted">
               {team.teamName ? `${t("dashboard.teamProject", { name: team.teamName })} · ` : ""}
               {team.teamContext === "existing_team" ? t("teamContext.existingRelationship") : t("teamContext.exploringRelationship")}
             </p>
@@ -259,21 +259,21 @@ function TeamCard({ team, t, locale }: { team: AdvisorDashboardTeam; t: AdvisorT
         <Chip label={t("dashboard.fields.last")} value={last} toneClass="border-slate-200 bg-slate-50 text-slate-600" />
       </div>
 
-      <p className="mt-3 text-sm leading-6 text-slate-700">
-        <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">{t("dashboard.fields.nextLook")}</span>{" "}
-        <span className="font-medium text-slate-900">{teamAttentionLabel(team, t)}</span>
+      <p className="mt-3 text-body text-ink-soft">
+        <span className="text-micro text-muted">{t("dashboard.fields.nextLook")}</span>{" "}
+        <span className="font-medium text-ink">{teamAttentionLabel(team, t)}</span>
       </p>
       {setupPause ? (
-        <p className="mt-1 text-xs leading-5 text-slate-500">{t(`dashboard.setupPauseReasons.${setupPause}`)}</p>
+        <p className="mt-1 text-xs leading-5 text-muted">{t(`dashboard.setupPauseReasons.${setupPause}`)}</p>
       ) : null}
-      <details className="mt-2 text-xs leading-5 text-slate-500">
-        <summary className="inline-flex min-h-8 cursor-pointer items-center font-medium text-slate-600">{t("dashboard.fields.teamAccess")}</summary>
+      <details className="mt-2 text-xs leading-5 text-muted">
+        <summary className="inline-flex min-h-8 cursor-pointer items-center font-medium text-muted">{t("dashboard.fields.teamAccess")}</summary>
         <p className="mt-1 max-w-xl">{accessStatusDescription(team, t)}</p>
       </details>
 
       {/* Genau EIN hervorgehobener Weg - das Sitzungsblatt, wo die eigene Arbeit liegt. Der Report daneben,
           der Snapshot still. Die eigene Wiedervorlage steht abgesetzt von allem, was das Team betrifft. */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <div className="flex flex-wrap items-center gap-3">
           {team.reportAvailable ? (
             <>
@@ -295,8 +295,8 @@ function TeamCard({ team, t, locale }: { team: AdvisorDashboardTeam; t: AdvisorT
             </Link>
           ) : null}
         </div>
-        <p className="text-xs leading-5 text-slate-500">
-          <span className="uppercase tracking-[0.14em] text-slate-400">{t("dashboard.fields.followUp")}</span>{" "}
+        <p className="text-xs leading-5 text-muted">
+          <span className=" text-muted">{t("dashboard.fields.followUp")}</span>{" "}
           {advisorFollowUpLabel(team.followUp, t)}
         </p>
       </div>
@@ -323,10 +323,10 @@ export function TeamSection({
     <section className="mt-8">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-600">{description}</p>
+          <h2 className="text-heading font-semibold text-ink">{title}</h2>
+          <p className="mt-1 text-body text-muted">{description}</p>
         </div>
-        <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-500">
+        <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted">
           {t("dashboard.teamCount", { count: teams.length })}
         </span>
       </div>
@@ -366,27 +366,27 @@ function PendingInviteCard({
     <article className="advisor-card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="break-words text-lg font-semibold leading-snug text-slate-950">
+          <h3 className="break-words text-heading font-semibold leading-snug text-ink">
             {invite.teamName || `${invite.founderALabel} & ${invite.founderBLabel}`}
           </h3>
-          <p className="mt-0.5 break-words text-sm text-slate-600">
+          <p className="mt-0.5 break-words text-small text-muted">
             {invite.teamName ? `${invite.founderALabel} & ${invite.founderBLabel} · ` : ""}
             {t("dashboard.pending.type")}
           </p>
         </div>
-        <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${bothStarted && !expired ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-white text-slate-700"}`}>
+        <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${bothStarted && !expired ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-line bg-surface text-ink-soft"}`}>
           {badge}
         </span>
       </div>
 
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {founders.map((founder) => (
-          <li key={founder.slot} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl border border-slate-200 px-3 py-2">
-            <span className="min-w-0 break-all text-sm font-medium text-slate-900">{founder.label}</span>
+          <li key={founder.slot} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-control border border-line px-3 py-2">
+            <span className="min-w-0 break-all text-small font-medium text-ink">{founder.label}</span>
             <span className="flex items-center gap-3">
               <span
                 className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                  founder.started ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-500"
+                  founder.started ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-line bg-page text-muted"
                 }`}
               >
                 {pendingFounderProgressLabel(invite, founder.key, t)}
@@ -395,7 +395,7 @@ function PendingInviteCard({
                 <form action={resendAdvisorTeamInviteFounderAction}>
                   <input type="hidden" name="pendingTeamId" value={invite.id} />
                   <input type="hidden" name="founderSlot" value={founder.slot} />
-                  <button type="submit" className="text-xs font-medium text-slate-700 underline underline-offset-4">{t("dashboard.pending.resend")}</button>
+                  <button type="submit" className="text-xs font-medium text-ink-soft underline underline-offset-4">{t("dashboard.pending.resend")}</button>
                 </form>
               ) : null}
             </span>
@@ -403,10 +403,10 @@ function PendingInviteCard({
         ))}
       </ul>
 
-      <p className="mt-3 text-sm leading-6 text-slate-700">
-        <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">{t("dashboard.fields.nextLook")}</span>{" "}
-        <span className="font-medium text-slate-900">{expired ? t("dashboard.statuses.inviteAgain") : pendingAttentionLabel(invite, t)}</span>
-        <span className="text-slate-500"> · {t("dashboard.fields.last")} {formatPendingTimestamp(invite.lastActivityAt, locale)}</span>
+      <p className="mt-3 text-body text-ink-soft">
+        <span className="text-micro text-muted">{t("dashboard.fields.nextLook")}</span>{" "}
+        <span className="font-medium text-ink">{expired ? t("dashboard.statuses.inviteAgain") : pendingAttentionLabel(invite, t)}</span>
+        <span className="text-muted"> · {t("dashboard.fields.last")} {formatPendingTimestamp(invite.lastActivityAt, locale)}</span>
       </p>
 
       {invite.status === "pending" || expired ? (
@@ -414,12 +414,12 @@ function PendingInviteCard({
           {invite.status === "pending" ? (
             <form action={revokeAdvisorPendingTeamInviteAction}>
               <input type="hidden" name="pendingTeamId" value={invite.id} />
-              <button type="submit" className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-800">
+              <button type="submit" className="inline-flex min-h-10 items-center rounded-control border border-line bg-surface px-3 text-xs font-medium text-muted transition-colors hover:bg-page hover:text-ink-soft">
                 {t("dashboard.pending.remove")}
               </button>
             </form>
           ) : (
-            <a href="#advisor-invite-form" className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100">
+            <a href="#advisor-invite-form" className="inline-flex min-h-10 items-center rounded-control border border-line bg-surface px-3 text-xs font-medium text-ink-soft transition-colors hover:bg-page">
               {t("dashboard.pending.createNew")}
             </a>
           )}
@@ -446,12 +446,12 @@ export function PendingInviteSection({
     <section className="mt-8">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-950">{t("dashboard.pending.title")}</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
+          <h2 className="text-heading font-semibold text-ink">{t("dashboard.pending.title")}</h2>
+          <p className="mt-1 text-body text-muted">
             {t("dashboard.pending.description")}
           </p>
         </div>
-        <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-500">
+        <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted">
           {t("dashboard.pending.openCount", { count: invites.length })}
         </span>
       </div>

@@ -94,20 +94,20 @@ export default async function AdvisorSnapshotPage({
           matchingHref={reportHref}
         />
         <main className="mx-auto min-h-screen w-full max-w-4xl px-6 py-16 md:px-10">
-          <div className="rounded-[32px] border border-slate-200/80 bg-white/95 p-10 shadow-[0_16px_50px_rgba(15,23,42,0.05)]">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">
+          <div className="rounded-[32px] border border-line bg-white/95 p-10 shadow-[0_16px_50px_rgba(15,23,42,0.05)]">
+            <p className="text-micro text-muted">
               {t("snapshot.eyebrow")}
             </p>
-            <h1 className="mt-4 text-3xl font-semibold text-slate-950">
+            <h1 className="mt-4 text-title font-bold text-balance md:text-display">
               {t("snapshot.notAvailableTitle")}
             </h1>
-            <p className="mt-4 text-sm leading-7 text-slate-700">
+            <p className="mt-4 text-body text-ink-soft">
               {t("snapshot.notAvailableText")}
             </p>
             <div className="mt-6">
               <Link
                 href="/advisor/dashboard"
-                className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="inline-flex items-center rounded-control border border-line bg-surface px-4 py-2 text-small font-medium text-ink-soft transition-colors hover:bg-page"
               >
                 {t("snapshot.backToDashboard")}
               </Link>
@@ -152,30 +152,30 @@ export default async function AdvisorSnapshotPage({
           />
         </div>
 
-        <section className="rounded-[32px] border border-slate-200/80 bg-white/95 p-8 shadow-[0_16px_50px_rgba(15,23,42,0.05)] print:rounded-none print:border-none print:p-0 print:shadow-none">
-        <header className="border-b border-slate-200 pb-8">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">
+        <section className="rounded-[32px] border border-line bg-white/95 p-8 shadow-[0_16px_50px_rgba(15,23,42,0.05)] print:rounded-none print:border-none print:p-0 print:shadow-none">
+        <header className="border-b border-line pb-8">
+          <p className="text-micro text-muted">
             {t("snapshot.eyebrow")}
           </p>
-          <h1 className="mt-3 text-3xl font-semibold text-slate-950">
+          <h1 className="mt-3 text-title font-bold text-balance md:text-display">
             {founderALabel} x {founderBLabel}
           </h1>
           <div className="mt-4 flex flex-wrap gap-3">
-            <span className="inline-flex rounded-full border border-[color:var(--brand-accent)]/18 bg-[color:var(--brand-accent)]/7 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-700">
+            <span className="inline-flex rounded-full border border-[color:var(--brand-accent)]/18 bg-[color:var(--brand-accent)]/7 px-3 py-1 text-micro font-medium text-ink-soft">
               {teamContextLabel(data.teamContext, t)}
             </span>
-            <span className="inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-700">
+            <span className="inline-flex rounded-full border border-line bg-page px-3 py-1 text-micro font-medium text-ink-soft">
               {followUpLabel(data.workbook.advisorFollowUp, t)}
             </span>
           </div>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-700">
+          <p className="mt-4 max-w-3xl text-body text-ink-soft">
             {t("snapshot.intro")}
           </p>
         </header>
 
         <div className="mt-8 grid gap-5">
-          <section className="rounded-3xl border border-slate-200 bg-slate-50/70 p-6">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{t("snapshot.focus.eyebrow")}</p>
+          <section className="rounded-card border border-line bg-page p-6">
+            <p className="text-micro text-muted">{t("snapshot.focus.eyebrow")}</p>
             <div className="mt-4 grid gap-3 md:grid-cols-3">
               <FocusCard
                 title={t("snapshot.focus.first")}
@@ -194,9 +194,9 @@ export default async function AdvisorSnapshotPage({
               />
             </div>
             {focusSteps.length > 0 ? (
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-white/90 p-4">
-                <p className="text-sm font-semibold text-slate-900">{t("snapshot.focus.prioritized")}</p>
-                <ul className="mt-3 space-y-2 text-sm leading-7 text-slate-700">
+              <div className="mt-5 rounded-card border border-line bg-white/90 p-4">
+                <p className="text-small font-semibold text-ink">{t("snapshot.focus.prioritized")}</p>
+                <ul className="mt-3 space-y-2 text-body text-ink-soft">
                   {focusSteps.map((step) => (
                     <li key={step.id}>• {step.title}</li>
                   ))}
@@ -205,8 +205,8 @@ export default async function AdvisorSnapshotPage({
             ) : null}
           </section>
 
-          <section className="rounded-3xl border border-[color:var(--brand-accent)]/16 bg-[color:var(--brand-accent)]/6 p-6">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{t("snapshot.advisorClosing.eyebrow")}</p>
+          <section className="rounded-card border border-[color:var(--brand-accent)]/16 bg-[color:var(--brand-accent)]/6 p-6">
+            <p className="text-micro text-muted">{t("snapshot.advisorClosing.eyebrow")}</p>
             <div className="mt-4 grid gap-4">
               <FocusCard
                 title={t("snapshot.advisorClosing.observations")}
@@ -223,12 +223,12 @@ export default async function AdvisorSnapshotPage({
             </div>
           </section>
 
-          <section className="rounded-3xl border border-[color:var(--brand-primary)]/18 bg-[color:var(--brand-primary)]/6 p-6">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{t("snapshot.founderResponse.eyebrow")}</p>
-            <p className="mt-3 text-sm font-semibold text-slate-900">
+          <section className="rounded-card border border-action/18 bg-action/6 p-6 text-white">
+            <p className="text-micro text-muted">{t("snapshot.founderResponse.eyebrow")}</p>
+            <p className="mt-3 text-small font-semibold text-ink">
               {founderReactionLabel(data.workbook.founderReaction.status, t)}
             </p>
-            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700">
+            <p className="mt-2 whitespace-pre-line text-body text-ink-soft">
               {data.workbook.founderReaction.comment || t("snapshot.founderResponse.emptyComment")}
             </p>
           </section>
@@ -241,9 +241,9 @@ export default async function AdvisorSnapshotPage({
 
 function FocusCard({ title, text }: { title: string; text: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white/92 p-4">
-      <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{title}</p>
-      <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700">{text}</p>
+    <div className="rounded-card border border-line bg-white/92 p-4">
+      <p className="text-micro text-muted">{title}</p>
+      <p className="mt-2 whitespace-pre-line text-body text-ink-soft">{text}</p>
     </div>
   );
 }

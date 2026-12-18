@@ -19,7 +19,7 @@ const REMOTE_MODES = ["onsite", "hybrid", "remote", "flexible"] as const;
 const field =
   "mt-2 min-h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:ring-4 focus:ring-slate-100";
 const hint = "mt-1 block text-xs leading-5 text-slate-500";
-const primary = "min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold";
+const primary = "min-h-11 rounded-full bg-action px-5 text-sm font-semibold text-white";
 const secondary = "inline-flex min-h-11 items-center rounded-full border border-slate-200 px-5 text-sm font-semibold";
 
 /**

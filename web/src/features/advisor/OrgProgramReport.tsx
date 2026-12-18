@@ -1,11 +1,12 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { buildProgramReport, type AttendanceStatus, type EventKind } from "@/features/advisor/programReport";
 import { getOrgNumbers, getOrgReportRows } from "@/features/advisor/teamProgramData";
+import { AttendanceBar, EventTimeline, PresenceMatrix, STATE_ORDER, StateLegend, type StateKey } from "@/features/advisor/ReportCharts";
 import { getPresentationLocale } from "@/i18n/presentationLocale";
 import { createClient } from "@/lib/supabase/server";
 
-const TH = "whitespace-nowrap px-3 py-2 text-left text-xs font-semibold uppercase tracking-[.08em] text-slate-500";
-const TD = "whitespace-nowrap px-3 py-2 text-sm text-slate-800";
+const TH = "whitespace-nowrap px-3 py-2 text-left text-small font-semibold text-muted";
+const TD = "whitespace-nowrap px-3 py-2 text-small text-ink-soft";
 const NUM = `${TD} tabular-nums`;
 
 /** Berliner Datum als YYYY-MM-DD, n Tage zurueck. */
@@ -40,8 +41,8 @@ export async function OrgProgramReport({
     return (
       <section aria-labelledby="report-title" className="grid min-w-0 gap-5 [&>*]:min-w-0">
         <div>
-          <h2 id="report-title" className="text-xl font-semibold text-slate-950">{t("title")}</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("guestText")}</p>
+          <h2 id="report-title" className="text-xl font-semibold text-ink">{t("title")}</h2>
+          <p className="mt-1 max-w-2xl text-body text-muted">{t("guestText")}</p>
         </div>
         {numbers ? (
           <dl className="grid grid-cols-3 gap-3">
@@ -50,14 +51,14 @@ export async function OrgProgramReport({
               [t("guestUpcoming"), numbers.eventsUpcoming],
               [t("guestHeld"), numbers.eventsHeld],
             ].map(([label, value]) => (
-              <div key={label as string} className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                <dd className="text-2xl font-extrabold tracking-tight text-slate-950">{value}</dd>
-                <dt className="mt-0.5 text-xs leading-5 text-slate-600">{label}</dt>
+              <div key={label as string} className="rounded-card border border-line bg-surface px-4 py-3">
+                <dd className="text-2xl font-extrabold tracking-tight text-ink">{value}</dd>
+                <dt className="mt-0.5 text-xs leading-5 text-muted">{label}</dt>
               </div>
             ))}
           </dl>
         ) : (
-          <p className="rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm text-slate-700">{t("guestOff")}</p>
+          <p className="rounded-card border border-line bg-surface px-4 py-4 text-small text-ink-soft">{t("guestOff")}</p>
         )}
       </section>
     );
@@ -71,6 +72,8 @@ export async function OrgProgramReport({
   const eventDay = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Europe/Berlin" });
   const kindLabel = (kind: EventKind) => tProgram(kind === "internal" ? "kindInternal" : kind === "external" ? "kindExternal" : "kindEducation");
   const statusLabel = (status: AttendanceStatus | null) => t(status ?? "unmarked");
+  const stateLabel = (state: StateKey) => t(state);
+  const shortDay = new Intl.DateTimeFormat(locale, { day: "numeric", month: "numeric", timeZone: "Europe/Berlin" });
 
   const link = (from: string | null, to: string | null, extra: Record<string, string> = {}) => {
     const params = new URLSearchParams({ org: orgId, tab: "report", ...extra });
@@ -103,17 +106,17 @@ export async function OrgProgramReport({
   return (
     <section aria-labelledby="report-title" className="grid min-w-0 gap-5 [&>*]:min-w-0">
       <div>
-        <h2 id="report-title" className="text-xl font-semibold text-slate-950">{t("title")}</h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("text")}</p>
-        <p className="mt-1 text-xs text-slate-500">{t(isOwner ? "scopeOwner" : "scopeContact")}</p>
+        <h2 id="report-title" className="text-xl font-semibold text-ink">{t("title")}</h2>
+        <p className="mt-1 max-w-2xl text-body text-muted">{t("text")}</p>
+        <p className="mt-1 text-xs text-muted">{t(isOwner ? "scopeOwner" : "scopeContact")}</p>
       </div>
 
       <form method="get" action="/advisor/organisation" className="advisor-card grid gap-3 p-4">
         <input type="hidden" name="org" value={orgId} />
         <input type="hidden" name="tab" value="report" />
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-sm font-semibold text-slate-900">{t("rangeTitle")}</h3>
-          <p className="text-sm text-slate-600">{rangeText}</p>
+          <h3 className="text-small font-semibold text-ink">{t("rangeTitle")}</h3>
+          <p className="text-small text-muted">{rangeText}</p>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {presets.map((preset) => {
@@ -123,7 +126,7 @@ export async function OrgProgramReport({
                 key={preset.key}
                 href={`/advisor/organisation?${link(preset.from, preset.to)}`}
                 aria-current={on ? "true" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${on ? "border-violet-500 bg-violet-50 text-violet-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-small font-semibold ${on ? "border-violet-500 bg-violet-50 text-violet-900" : "border-line bg-surface text-ink-soft hover:bg-page"}`}
               >
                 {t(preset.key)}
               </a>
@@ -132,19 +135,19 @@ export async function OrgProgramReport({
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <label>
-            <span className="block text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{t("from")}</span>
-            <input type="date" name="from" defaultValue={range.from ?? ""} className="mt-1 min-h-11 rounded-xl border border-slate-300 px-3 text-sm" />
+            <span className="block text-xs font-semibold text-muted">{t("from")}</span>
+            <input type="date" name="from" defaultValue={range.from ?? ""} className="mt-1 min-h-11 rounded-control border border-line px-3 text-small" />
           </label>
           <label>
-            <span className="block text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{t("to")}</span>
-            <input type="date" name="to" defaultValue={range.to ?? ""} className="mt-1 min-h-11 rounded-xl border border-slate-300 px-3 text-sm" />
+            <span className="block text-xs font-semibold text-muted">{t("to")}</span>
+            <input type="date" name="to" defaultValue={range.to ?? ""} className="mt-1 min-h-11 rounded-control border border-line px-3 text-small" />
           </label>
-          <button type="submit" className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white">{t("apply")}</button>
+          <button type="submit" className="inline-flex min-h-11 items-center rounded-control bg-action px-5 text-small font-semibold text-white">{t("apply")}</button>
         </div>
       </form>
 
       {report.totals.teams === 0 && report.events.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-600">{t("empty")}</p>
+        <p className="rounded-card border border-dashed border-line px-4 py-6 text-small text-muted">{t("empty")}</p>
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -157,32 +160,48 @@ export async function OrgProgramReport({
                 : { label: t("totalCheckIns"), value: null, note: t("checkInsOff") },
             ].map((tile) => (
               <div key={tile.label} className="advisor-card p-4">
-                <dt className="text-xs font-semibold uppercase tracking-[.1em] text-slate-500">{tile.label}</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{tile.value ?? "–"}</dd>
-                {tile.note ? <dd className="mt-0.5 text-xs leading-5 text-slate-600">{tile.note}</dd> : null}
+                <dt className="text-small font-semibold text-muted">{tile.label}</dt>
+                <dd className="mt-1 text-title font-bold tabular-nums text-ink">{tile.value ?? "–"}</dd>
+                {tile.note ? <dd className="mt-0.5 text-micro text-muted">{tile.note}</dd> : null}
               </div>
             ))}
           </dl>
 
           {held.length > 0 ? (
             <div className="advisor-card p-4">
-              <h3 className="text-sm font-semibold text-slate-900">{t("attendanceTitle")}</h3>
-              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-800">
-                {(["present", "absent", "excused", "unmarked"] as const).map((key) => (
-                  <li key={key}>
-                    {t(key)}: <span className="font-semibold tabular-nums">{report.totals.attendance[key]}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-xs leading-5 text-slate-500">{t("attendanceNote")}</p>
+              <h3 className="text-body font-semibold text-ink">{t("attendanceTitle")}</h3>
+              <div className="mt-3">
+                <AttendanceBar
+                  tally={report.totals.attendance}
+                  labelOf={stateLabel}
+                  summary={STATE_ORDER.map((key) => `${stateLabel(key)} ${report.totals.attendance[key]}`).join(", ")}
+                />
+              </div>
+              <p className="mt-3 text-micro text-muted">{t("attendanceNote")}</p>
+            </div>
+          ) : null}
+
+          {report.events.length > 0 ? (
+            <div className="advisor-card p-4">
+              <h3 className="text-body font-semibold text-ink">{t("timelineTitle")}</h3>
+              <p className="mt-1 max-w-2xl text-small text-muted">{t("timelineText")}</p>
+              <div className="mt-8">
+                <EventTimeline
+                  events={report.events}
+                  labelOf={stateLabel}
+                  dateOf={(startsAt) => shortDay.format(new Date(startsAt))}
+                  plannedLabel={t("planned")}
+                  scaleLabel={(count) => t("timelineScale", { count })}
+                />
+              </div>
             </div>
           ) : null}
 
           {report.teams.length > 0 ? (
             <div className="advisor-card p-4">
-              <h3 className="text-sm font-semibold text-slate-900">{t("teamsTitle")}</h3>
+              <h3 className="text-small font-semibold text-ink">{t("teamsTitle")}</h3>
               <div className="mt-2 overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-100">
+                <table className="min-w-full divide-y divide-line">
                   <thead>
                     <tr>
                       <th scope="col" className={TH}>{t("colTeam")}</th>
@@ -200,7 +219,7 @@ export async function OrgProgramReport({
                       ) : null}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line">
                     {report.teams.map((team) => (
                       <tr key={team.programId}>
                         <th scope="row" className={`${TD} text-left font-medium`}>{team.teamName ?? tProgram("unnamedTeam")}</th>
@@ -225,12 +244,12 @@ export async function OrgProgramReport({
           ) : null}
 
           <div className="advisor-card p-4">
-            <h3 className="text-sm font-semibold text-slate-900">{t("eventsTitle")}</h3>
+            <h3 className="text-small font-semibold text-ink">{t("eventsTitle")}</h3>
             {report.events.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-600">{t("emptyEvents")}</p>
+              <p className="mt-2 text-small text-muted">{t("emptyEvents")}</p>
             ) : (
               <div className="mt-2 overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-100">
+                <table className="min-w-full divide-y divide-line">
                   <thead>
                     <tr>
                       <th scope="col" className={TH}>{t("colDate")}</th>
@@ -243,13 +262,13 @@ export async function OrgProgramReport({
                       <th scope="col" className={TH}>{t("colRsvp")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line">
                     {report.events.map((event) => (
                       <tr key={event.eventId}>
                         <td className={TD}>{when.format(new Date(event.startsAt))}</td>
                         <th scope="row" className={`${TD} text-left font-medium`}>
                           {event.title}
-                          <span className="block text-xs font-normal text-slate-500">{kindLabel(event.kind)}{event.held ? "" : ` · ${t("planned")}`}</span>
+                          <span className="block text-xs font-normal text-muted">{kindLabel(event.kind)}{event.held ? "" : ` · ${t("planned")}`}</span>
                         </th>
                         <td className={NUM}>{event.teams}</td>
                         {event.held ? (
@@ -260,7 +279,7 @@ export async function OrgProgramReport({
                             <td className={NUM}>{event.attendance.unmarked}</td>
                           </>
                         ) : (
-                          <td colSpan={4} className={`${TD} text-slate-500`}>{t("planned")}</td>
+                          <td colSpan={4} className={`${TD} text-muted`}>{t("planned")}</td>
                         )}
                         <td className={TD}>{t("rsvpCell", event.rsvp)}</td>
                       </tr>
@@ -272,28 +291,41 @@ export async function OrgProgramReport({
           </div>
 
           {held.length > 0 && report.teams.length > 0 ? (
-            <details className="advisor-card p-4">
-              <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-900">{t("matrixTitle")}</summary>
-              <p className="text-xs leading-5 text-slate-500">{t("matrixText")}</p>
+            <div className="advisor-card p-4">
+              <h3 className="text-body font-semibold text-ink">{t("matrixTitle")}</h3>
+              <p className="mt-1 max-w-2xl text-small text-muted">{t("matrixText")}</p>
+              <div className="mt-4">
+                <PresenceMatrix
+                  teams={report.teams}
+                  events={held}
+                  unnamed={tProgram("unnamedTeam")}
+                  labelOf={stateLabel}
+                  dateOf={(startsAt) => shortDay.format(new Date(startsAt))}
+                  notCounted={t("notCounted")}
+                />
+              </div>
+              <div className="mt-3"><StateLegend labelOf={stateLabel} /></div>
+              <details className="mt-3">
+                <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-action-ink">{t("matrixAsTable")}</summary>
               <div className="mt-2 overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-100">
+                <table className="min-w-full divide-y divide-line">
                   <thead>
                     <tr>
                       <th scope="col" className={TH}>{t("colTeam")}</th>
                       {held.map((event) => (
                         <th key={event.eventId} scope="col" className={`${TH} normal-case tracking-normal`}>
                           {event.title}
-                          <span className="block font-normal text-slate-400">{eventDay.format(new Date(event.startsAt))}</span>
+                          <span className="block font-normal text-muted">{eventDay.format(new Date(event.startsAt))}</span>
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line">
                     {report.teams.map((team) => (
                       <tr key={team.programId}>
                         <th scope="row" className={`${TD} text-left font-medium`}>{team.teamName ?? tProgram("unnamedTeam")}</th>
                         {held.map((event) => (
-                          <td key={event.eventId} className={`${TD} ${team.byEvent[event.eventId] ? "" : "text-slate-500"}`}>
+                          <td key={event.eventId} className={`${TD} ${team.byEvent[event.eventId] ? "" : "text-muted"}`}>
                             {event.eventId in team.byEvent ? statusLabel(team.byEvent[event.eventId]) : "–"}
                           </td>
                         ))}
@@ -302,16 +334,17 @@ export async function OrgProgramReport({
                   </tbody>
                 </table>
               </div>
-            </details>
+              </details>
+            </div>
           ) : null}
 
           <div className="advisor-card p-4">
-            <h3 className="text-sm font-semibold text-slate-900">{t("downloadTitle")}</h3>
+            <h3 className="text-small font-semibold text-ink">{t("downloadTitle")}</h3>
             <ul className="mt-2 grid gap-1">
-              <li><a href={download("attendance")} className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline underline-offset-4">{t("downloadAttendance")}</a></li>
-              <li><a href={download("teams")} className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline underline-offset-4">{t("downloadTeams")}</a></li>
+              <li><a href={download("attendance")} className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline underline-offset-4">{t("downloadAttendance")}</a></li>
+              <li><a href={download("teams")} className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline underline-offset-4">{t("downloadTeams")}</a></li>
             </ul>
-            <p className="mt-1 text-xs leading-5 text-slate-500">{t("downloadNote")}</p>
+            <p className="mt-1 text-xs leading-5 text-muted">{t("downloadNote")}</p>
           </div>
         </>
       )}

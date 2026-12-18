@@ -11,7 +11,7 @@ export function OrgAreaNav({ groups, activeTab, ariaLabel, part }: { groups: Gro
   const active = groups.find((group) => group.tabs.some((entry) => entry.key === activeTab)) ?? groups[0];
   if (part === "groups") {
     return (
-      <nav aria-label={ariaLabel} className="relative z-10 flex flex-wrap gap-1.5 rounded-[14px] bg-white/10 p-1">
+      <nav aria-label={ariaLabel} className="relative z-10 flex flex-wrap gap-1.5 rounded-control bg-white/10 p-1">
         {groups.map((group) => {
           const isActive = group.key === active.key;
           return (
@@ -19,7 +19,7 @@ export function OrgAreaNav({ groups, activeTab, ariaLabel, part }: { groups: Gro
               key={group.key}
               href={group.tabs[0].href}
               aria-current={isActive ? "true" : undefined}
-              className={`inline-flex min-h-10 items-center rounded-[10px] px-4 text-sm ${isActive ? "bg-white font-semibold text-indigo-950" : "font-medium text-white hover:bg-white/10"}`}
+              className={`inline-flex min-h-10 items-center rounded-control px-4 text-small ${isActive ? "bg-surface font-semibold text-indigo-950" : "font-medium text-white hover:bg-white/10"}`}
             >
               {group.label}
             </Link>
@@ -29,14 +29,14 @@ export function OrgAreaNav({ groups, activeTab, ariaLabel, part }: { groups: Gro
     );
   }
   return (
-    <nav aria-label={active.label} className="-mx-4 flex gap-6 overflow-x-auto border-b border-slate-200 px-4 text-sm [scrollbar-width:none] sm:mx-0 sm:px-1">
+    <nav aria-label={active.label} className="-mx-4 flex gap-6 overflow-x-auto border-b border-line px-4 text-small [scrollbar-width:none] sm:mx-0 sm:px-1">
       {active.tabs.map((entry) => (
         <Link
           key={entry.key}
           href={entry.href}
           aria-current={activeTab === entry.key ? "page" : undefined}
           className={`-mb-px inline-flex min-h-12 shrink-0 items-center whitespace-nowrap border-b-2 ${
-            activeTab === entry.key ? "border-slate-950 font-semibold text-slate-950" : "border-transparent text-slate-600 hover:text-slate-950"
+            activeTab === entry.key ? "border-action font-semibold text-ink" : "border-transparent text-muted hover:text-ink"
           }`}
         >
           {entry.label}

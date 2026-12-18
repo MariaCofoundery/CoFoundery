@@ -63,7 +63,7 @@ import { SubmitButton } from "@/features/ui/SubmitButton";
 const feld =
   "mt-2 min-h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:ring-4 focus:ring-slate-100";
 const primaer =
-  "min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold";
+  "min-h-11 rounded-full bg-action px-5 text-sm font-semibold text-white";
 
 export type OwnResourcesCopy = {
   title: string;

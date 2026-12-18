@@ -64,7 +64,7 @@ export default async function CompareCapabilityPage({
           </p>
           <Link
             href="/profile?step=evidence"
-            className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold"
+            className="mt-5 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-sm font-semibold text-white"
           >
             {t("comparison.fillOwn")}
           </Link>

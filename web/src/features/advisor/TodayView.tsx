@@ -24,12 +24,12 @@ export function TodayTiles({ teams, updates, invites, labels }: { teams: number;
     <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
       {tiles.map(([label, value, icon, tone]) => (
         <div key={label} className="advisor-card flex items-start gap-3 px-4 py-4">
-          <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tone}`}>
+          <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-control ${tone}`}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
           </span>
           <div>
-            <dd className="text-3xl font-bold leading-none tracking-tight text-slate-950">{value}</dd>
-            <dt className="mt-1 text-sm leading-5 text-slate-600">{label}</dt>
+            <dd className="text-3xl font-bold leading-none tracking-tight text-ink">{value}</dd>
+            <dt className="mt-1 text-body text-muted">{label}</dt>
           </div>
         </div>
       ))}
@@ -42,12 +42,12 @@ export function WaitingItems({ items }: { items: WaitingItem[] }) {
   return (
     <ul className="mt-4 grid gap-3">
       {items.map((item) => (
-        <li key={item.key} className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900">
-          <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-violet-100 text-violet-700">
+        <li key={item.key} className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-card border border-line px-3 py-2.5 text-small text-ink">
+          <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-control bg-violet-100 text-action-ink">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{ICON(item.icon)}</svg>
           </span>
           <span className="min-w-0">{item.text}</span>
-          <Link href={item.href} className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+          <Link href={item.href} className="inline-flex min-h-10 items-center rounded-control border border-line bg-surface px-3 text-small font-semibold text-ink-soft hover:bg-page">
             {item.cta}
           </Link>
         </li>

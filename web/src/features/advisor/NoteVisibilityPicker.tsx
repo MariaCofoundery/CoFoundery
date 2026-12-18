@@ -14,10 +14,10 @@ export function NoteVisibilityPicker({ value, onChange, copy, name }: { value: P
   const label: Record<PickedVisibility, string> = { me: copy.visMe, org: copy.visOrg, team: copy.visTeam };
   return (
     <fieldset className="mt-3">
-      <legend className="text-sm font-semibold text-slate-800">{copy.visLabel}</legend>
+      <legend className="text-small font-semibold text-ink-soft">{copy.visLabel}</legend>
       <div className="mt-1 flex flex-wrap gap-2">
         {(["me", "org", "team"] as const).map((vis) => (
-          <label key={vis} className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm font-semibold ring-1 ${TONE[vis]} ${value === vis ? "ring-2 ring-slate-900" : ""}`}>
+          <label key={vis} className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-control px-3 text-small font-semibold ring-1 ${TONE[vis]} ${value === vis ? "ring-2 ring-slate-900" : ""}`}>
             <input type="radio" name={name} value={vis} checked={value === vis} onChange={() => onChange(vis)} className="accent-slate-900" />
             {label[vis]}
           </label>

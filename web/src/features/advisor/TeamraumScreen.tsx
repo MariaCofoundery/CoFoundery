@@ -219,13 +219,13 @@ export async function TeamraumScreen({ section, searchParams }: { section: Teamr
           auf jeder Breite (vorher nur unter 1280 Pixeln: am Rechner kam man mit der Seitenleiste nicht mehr zu "Diese Woche"
           und "Wer macht was"). Chat, Seiten und Vorlagen haben eigene Stationen. */}
       {section === "week" || section === "tasks" || section === "who" ? (
-        <nav aria-label={t("sectionsLabel")} className="-mx-4 -mt-5 mb-5 flex gap-5 overflow-x-auto border-b border-slate-200 px-4 text-[14.5px] [scrollbar-width:none] sm:-mx-6 sm:-mt-7 sm:px-6 lg:mx-0 lg:mt-0 lg:px-0">
+        <nav aria-label={t("sectionsLabel")} className="-mx-4 -mt-5 mb-5 flex gap-5 overflow-x-auto border-b border-line px-4 text-body [scrollbar-width:none] sm:-mx-6 sm:-mt-7 sm:px-6 lg:mx-0 lg:mt-0 lg:px-0">
           {(["week", "tasks", "who"] as const).map((entry) => (
             <Link
               key={entry}
               href={teamraumHref(entry, orgs.length > 1 ? org.id : null)}
               aria-current={entry === section ? "page" : undefined}
-              className={`-mb-px inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 ${entry === section ? "border-slate-950 font-semibold text-slate-950" : "border-transparent text-slate-600"}`}
+              className={`-mb-px inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 ${entry === section ? "border-action font-semibold text-ink" : "border-transparent text-muted"}`}
             >
               {t(`sections.${entry}`)}
             </Link>
@@ -234,10 +234,10 @@ export async function TeamraumScreen({ section, searchParams }: { section: Teamr
       ) : null}
       <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <p className="text-[13px] text-slate-600">{eyebrow}</p>
-          {section === "social" ? <Link href={calendarHref(org.id, {})} className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">{t("backToCalendar")}</Link> : null}
+          <p className="text-small text-muted">{eyebrow}</p>
+          {section === "social" ? <Link href={calendarHref(org.id, {})} className="inline-flex min-h-11 items-center text-small font-medium text-muted underline-offset-4 hover:underline">{t("backToCalendar")}</Link> : null}
           <div className="mt-1 flex items-center gap-3">
-            <h1 className="font-brand text-[30px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[34px]">{t(`sections.${section}`)}</h1>
+            <h1 className="font-sans text-[30px] font-semibold leading-tight tracking-tight text-ink sm:text-[34px]">{t(`sections.${section}`)}</h1>
             <PinStar />
           </div>
         </div>
@@ -248,7 +248,7 @@ export async function TeamraumScreen({ section, searchParams }: { section: Teamr
               <Link
                 href={teamraumHref("tasks", org.id, query.dictate === "1" ? keepForActions : { ...keepForActions, dictate: "1" })}
                 aria-pressed={query.dictate === "1"}
-                className={`hidden min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold md:inline-flex ${query.dictate === "1" ? "border-violet-400 bg-violet-50 text-violet-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
+                className={`hidden min-h-11 items-center gap-2 rounded-control border px-4 text-small font-semibold md:inline-flex ${query.dictate === "1" ? "border-violet-400 bg-violet-50 text-violet-900" : "border-line bg-surface text-ink-soft hover:bg-page"}`}
               >
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
                 {t("dictate")}
@@ -256,7 +256,7 @@ export async function TeamraumScreen({ section, searchParams }: { section: Teamr
               <Link
                 href={teamraumHref("tasks", org.id, query.new === "1" ? keepForActions : { ...keepForActions, new: "1" })}
                 aria-pressed={query.new === "1"}
-                className={`hidden min-h-11 items-center rounded-xl px-[18px] text-sm font-semibold md:inline-flex ${query.new === "1" ? "border border-violet-400 bg-violet-50 text-violet-900" : "brand-cta"}`}
+                className={`hidden min-h-11 items-center rounded-control px-[18px] text-small font-semibold md:inline-flex ${query.new === "1" ? "border border-violet-400 bg-violet-50 text-violet-900" : "brand-cta"}`}
               >
                 {query.new === "1" ? "×" : "+"} {t("newTask")}
               </Link>

@@ -246,12 +246,12 @@ export default async function AdvisorOrganisationPage({
   return (
     <main className="work-ui mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       {/* Schmaler Kopf (Entwurf vom 05.11.2026): Ort und Schwerpunkte, Name. Die Bereiche stehen in der Seitenleiste; darunter die Reiter der Gruppe. */}
-      <header className="advisor-hero flex flex-col gap-4 rounded-[22px] px-6 py-5 sm:px-7 md:flex-row md:items-center md:justify-between">
+      <header className="advisor-hero flex flex-col gap-4 rounded-card px-6 py-5 sm:px-7 md:flex-row md:items-center md:justify-between">
         <div className="relative z-10 min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[.12em] text-indigo-200">
+          <p className="text-xs font-semibold text-indigo-200">
             {[org.locationRegion, org.focus.join(", ") || null, org.status === "suspended" ? t("orgPage.suspendedShort") : null].filter(Boolean).join(" · ") || t("eyebrow")}
           </p>
-          <h1 className="font-brand mt-1 break-words text-[28px] font-semibold leading-tight text-white sm:text-[30px]">{org.name}</h1>
+          <h1 className="font-sans mt-1 break-words text-[28px] font-semibold leading-tight text-white sm:text-[30px]">{org.name}</h1>
         </div>
         {/* Reiter ohne eigenen Eintrag in der Seitenleiste lassen sich hier anheften (Schnellzugriff). */}
         <div className="relative z-10 shrink-0"><PinStar tone="dark" title={`${org.name} › ${tabLabels[TABS.indexOf(tab)] ?? tab}`} /></div>
@@ -261,38 +261,38 @@ export default async function AdvisorOrganisationPage({
       <div className="mt-6">
         <AreaTips area="program" />
         {["enroll", "flow", "page", "features", "members", "access", "profile"].includes(tab) && query.losgehts !== "1" ? (
-          <p className="mb-4 text-[14px] text-slate-700">
+          <p className="mb-4 text-body text-ink-soft">
             {tAdvisor("setup.findAgain")}{" "}
-            <Link href={`/advisor/los-gehts?org=${encodeURIComponent(org.id)}`} className="font-semibold text-violet-800 underline-offset-4 hover:underline">{tAdvisor("setup.title")} →</Link>
+            <Link href={`/advisor/los-gehts?org=${encodeURIComponent(org.id)}`} className="font-semibold text-action-ink underline-offset-4 hover:underline">{tAdvisor("setup.title")} →</Link>
           </p>
         ) : null}
         {/* Eingerichtet wird von der Fuehrung; andere Mitglieder lesen mit und wissen, wen sie fragen. */}
         {(!canTeams && (tab === "enroll" || tab === "flow")) || (!canProfile && (tab === "page" || tab === "profile")) || (!isOwner && tab === "features") ? (
-          <p role="note" className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+          <p role="note" className="mb-5 rounded-card border border-amber-200 bg-amber-50 px-4 py-3 text-body text-amber-950">
             {t("orgPage.ownerOnlyNote", { names: ownerNames.join(", ") || t("kinds.unnamed") })}
           </p>
         ) : null}
         {tab === "overview" ? (
           <div className="grid gap-6">
             <OrgProgramOverview orgId={org.id} programs={programs} outcomeCounts={outcomeCounts} batch={query.batch?.slice(0, 60) || null} category={query.category?.slice(0, 60) || null} />
-            {org.description ? <p className="max-w-3xl text-sm leading-7 text-slate-700">{org.description}</p> : null}
+            {org.description ? <p className="max-w-3xl text-body text-ink-soft">{org.description}</p> : null}
             <dl className="grid grid-cols-3 gap-3">
               {[
                 [t("orgPage.statTeams"), programs.filter((program) => program.isActive).length],
                 [t("orgPage.statWaiting"), programs.filter((program) => !program.isActive).length],
                 [t("orgPage.statMembers"), activeMembers],
               ].map(([label, value]) => (
-                <div key={label as string} className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                  <dd className="text-2xl font-extrabold tracking-tight text-slate-950">{value}</dd>
-                  <dt className="mt-0.5 text-xs leading-5 text-slate-600">{label}</dt>
+                <div key={label as string} className="rounded-card border border-line bg-surface px-4 py-3">
+                  <dd className="text-2xl font-extrabold tracking-tight text-ink">{value}</dd>
+                  <dt className="mt-0.5 text-xs leading-5 text-muted">{label}</dt>
                 </div>
               ))}
             </dl>
             {deadlines.length > 0 ? (
-              <section aria-labelledby="org-deadlines-title" className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                <h2 id="org-deadlines-title" className="text-sm font-semibold text-slate-900">{tAdvisor("teamProgram.deadlinesTitle")}</h2>
-                <p className="mt-1 text-xs leading-6 text-slate-600">{tAdvisor("teamProgram.deadlinesText")}</p>
-                <ul className="mt-2 grid gap-1 text-sm text-slate-800">
+              <section aria-labelledby="org-deadlines-title" className="rounded-card border border-line bg-surface px-4 py-3">
+                <h2 id="org-deadlines-title" className="text-small font-semibold text-ink">{tAdvisor("teamProgram.deadlinesTitle")}</h2>
+                <p className="mt-1 text-xs leading-6 text-muted">{tAdvisor("teamProgram.deadlinesText")}</p>
+                <ul className="mt-2 grid gap-1 text-small text-ink-soft">
                   {deadlines.map((entry, index) => (
                     <li key={`${entry.programId}-${index}`}>
                       <Link href={`/advisor/programm/${entry.programId}?tab=meilensteine`} className="underline-offset-4 hover:underline">
@@ -303,7 +303,7 @@ export default async function AdvisorOrganisationPage({
                 </ul>
               </section>
             ) : null}
-            <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">{t("orgPage.overviewNote")}</p>
+            <p className="rounded-control bg-page px-4 py-3 text-xs leading-6 text-muted">{t("orgPage.overviewNote")}</p>
           </div>
         ) : null}
 
@@ -334,9 +334,9 @@ export default async function AdvisorOrganisationPage({
         ) : null}
 
         {tab === "members" ? (
-          <p className="mb-4 text-[14px] text-slate-700">
+          <p className="mb-4 text-body text-ink-soft">
             {tAdvisor("org.membersWho")}{" "}
-            <Link href={`/advisor/teamraum/wer-macht-was?org=${encodeURIComponent(org.id)}`} className="font-semibold text-violet-800 underline-offset-4 hover:underline">{tAdvisor("org.membersWhoLink")}</Link>
+            <Link href={`/advisor/teamraum/wer-macht-was?org=${encodeURIComponent(org.id)}`} className="font-semibold text-action-ink underline-offset-4 hover:underline">{tAdvisor("org.membersWhoLink")}</Link>
           </p>
         ) : null}
         {tab === "members" ? <AdvisorOrgSection orgs={[org]} members={memberList} openInvites={openInvites} suggestions={suggestions} error={orgError} saved={query.saved === "1"} part="members" /> : null}
@@ -348,15 +348,15 @@ export default async function AdvisorOrganisationPage({
 
         {tab === "page" ? (
           <div className="grid gap-4">
-            {query.pageSaved === "1" ? <p role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{tAdvisor("programPage.saved")}</p> : null}
+            {query.pageSaved === "1" ? <p role="status" className="rounded-card border border-emerald-200 bg-emerald-50 px-4 py-3 text-small text-emerald-900">{tAdvisor("programPage.saved")}</p> : null}
             {query.pageError ? (
-              <p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+              <p role="alert" className="rounded-card border border-rose-200 bg-rose-50 px-4 py-3 text-small text-rose-800">
                 {tAdvisor(`programPage.errors.${["slug_taken", "slug_invalid", "logo"].includes(query.pageError) ? query.pageError : "failed"}`)}
               </p>
             ) : null}
             <div>
-              <h2 className="text-xl font-semibold text-slate-950">{tAdvisor("programPage.title")}</h2>
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{tAdvisor("programPage.text")}</p>
+              <h2 className="text-xl font-semibold text-ink">{tAdvisor("programPage.title")}</h2>
+              <p className="mt-1 max-w-2xl text-body text-muted">{tAdvisor("programPage.text")}</p>
             </div>
             {canProfile ? (
               <ProgramPageEditor
@@ -410,7 +410,7 @@ export default async function AdvisorOrganisationPage({
                 }}
               />
             ) : (
-              <p className="text-sm text-slate-600">{tAdvisor("programPage.ownerOnly")}</p>
+              <p className="text-small text-muted">{tAdvisor("programPage.ownerOnly")}</p>
             )}
             {canProfile ? <OrgAiTipForm orgId={org.id} tip={await getOrgAiTip(client, org.id)} /> : null}
           </div>
@@ -431,7 +431,7 @@ export default async function AdvisorOrganisationPage({
 
         {tab === "materials" && !tabOff ? (
           <>
-            {query.materialError ? <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{tAdvisor("teamProgram.materialsError")}</p> : null}
+            {query.materialError ? <p role="alert" className="mb-4 rounded-control border border-rose-200 bg-rose-50 px-4 py-3 text-small text-rose-800">{tAdvisor("teamProgram.materialsError")}</p> : null}
             <div>
               <OrgProgramMaterials orgId={org.id} isOwner={canPlan} materials={materials} />
             </div>
@@ -440,7 +440,7 @@ export default async function AdvisorOrganisationPage({
 
         {tab === "learning" && !tabOff ? (
           <>
-            {query.learningError ? <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{tAdvisor(query.learningError === "audience" ? "teamProgram.learningAudienceError" : "teamProgram.learningError")}</p> : null}
+            {query.learningError ? <p role="alert" className="mb-4 rounded-control border border-rose-200 bg-rose-50 px-4 py-3 text-small text-rose-800">{tAdvisor(query.learningError === "audience" ? "teamProgram.learningAudienceError" : "teamProgram.learningError")}</p> : null}
             <div>
               <OrgProgramLearning
                 orgId={org.id}
@@ -455,9 +455,9 @@ export default async function AdvisorOrganisationPage({
         ) : null}
 
         {tabOff ? (
-          <p role="status" className="rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm leading-6 text-slate-700">
+          <p role="status" className="rounded-card border border-line bg-surface px-4 py-4 text-body text-ink-soft">
             {tAdvisor("org.features.offNotice")}{" "}
-            <Link href={base("features")} className="font-semibold text-violet-800 underline-offset-4 hover:underline">{tAdvisor("org.features.offNoticeLink")}</Link>
+            <Link href={base("features")} className="font-semibold text-action-ink underline-offset-4 hover:underline">{tAdvisor("org.features.offNoticeLink")}</Link>
           </p>
         ) : null}
 
@@ -472,7 +472,7 @@ export default async function AdvisorOrganisationPage({
             />
             {hasOrgFeature(org, "plan") ? (
               <section aria-labelledby="org-formats-title" className="scroll-mt-24">
-                <h2 id="org-formats-title" className="text-xl font-semibold text-slate-950">{tAdvisor("teamProgram.formats.setupTitle")}</h2>
+                <h2 id="org-formats-title" className="text-xl font-semibold text-ink">{tAdvisor("teamProgram.formats.setupTitle")}</h2>
                 <div className="mt-2">
                   <EventFormats orgId={org.id} formats={planExtras?.formats ?? []} isOwner={canPlan} back="features" error={query.formatError === "1"} />
                 </div>
@@ -481,9 +481,9 @@ export default async function AdvisorOrganisationPage({
             {/* Ein Schalter fuer Erfolge (oben, mit den anderen Bereichen); was dazugehoert, steht darunter. */}
             {hasOrgFeature(org, "success") ? (
               <section id="erfolge" aria-labelledby="org-success-title" className="scroll-mt-24">
-                <h2 id="org-success-title" className="text-xl font-semibold text-slate-950">{t("orgPage.successTitle")}</h2>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("orgPage.successText")}</p>
-                {query.successError ? <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{tAdvisor("teamProgram.catalogError")}</p> : null}
+                <h2 id="org-success-title" className="text-xl font-semibold text-ink">{t("orgPage.successTitle")}</h2>
+                <p className="mt-1 max-w-2xl text-body text-muted">{t("orgPage.successText")}</p>
+                {query.successError ? <p role="alert" className="mt-4 rounded-control border border-rose-200 bg-rose-50 px-4 py-3 text-small text-rose-800">{tAdvisor("teamProgram.catalogError")}</p> : null}
                 <div className="mt-4">
                   <OrgOutcomeCatalog orgId={org.id} isOwner={isOwner} items={outcomeCatalog} />
                   <OrgRewards orgId={org.id} isOwner={isOwner} rewards={orgRewards} />
@@ -502,18 +502,18 @@ export default async function AdvisorOrganisationPage({
         {tab === "program" || tab === "enroll" ? (
           <>
             {orgError ? (
-              <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800">
+              <p role="alert" className="mb-4 rounded-control border border-rose-200 bg-rose-50 px-4 py-3 text-body text-rose-800">
                 {tAdvisor(`org.errors.${orgError}`)}
               </p>
             ) : null}
-            {query.teamRemoved === "1" ? <p role="status" className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{tAdvisor("teamProgram.teamRemoved")}</p> : null}
+            {query.teamRemoved === "1" ? <p role="status" className="mb-4 rounded-card border border-emerald-200 bg-emerald-50 px-4 py-3 text-small text-emerald-900">{tAdvisor("teamProgram.teamRemoved")}</p> : null}
             {/* Vom Programmablauf steht beim Einladen nur eine Zeile; bearbeitet wird er unter Einstellungen. */}
             {tab === "enroll" && canTeams ? (
-              <div className="mb-5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-700" data-flow-summary>
+              <div className="mb-5 rounded-card border border-line bg-surface px-4 py-3 text-body text-ink-soft" data-flow-summary>
                 {flowStatus === "assigned" ? <p role="status" className="mb-1 font-medium text-emerald-800">{tAdvisor("programFlow.assigned")}</p> : null}
                 {query.flowError ? <p role="alert" className="mb-1 font-medium text-rose-800">{tAdvisor("programFlow.errors.assign")}</p> : null}
                 {tAdvisor(selectedFlow ? "programFlow.currentLine" : "programFlow.currentLineNone", { name: selectedFlow?.name ?? "", steps: selectedFlow?.steps ?? 0 })}{" "}
-                <Link href={`/advisor/organisation?org=${encodeURIComponent(org.id)}&tab=flow`} className="font-semibold text-violet-800 underline-offset-4 hover:underline">{tAdvisor("programFlow.changeInSettings")}</Link>
+                <Link href={`/advisor/organisation?org=${encodeURIComponent(org.id)}&tab=flow`} className="font-semibold text-action-ink underline-offset-4 hover:underline">{tAdvisor("programFlow.changeInSettings")}</Link>
               </div>
             ) : null}
             <OrgTeamProgramsSection flows={flows} flowSteps={flowSteps} inviteRecipients={inviteRecipients} entryTeams={entryTeams} part={tab === "enroll" ? "enroll" : "teams"} seatsText={seatsText} lastActivity={lastActivity} org={org} members={members} programs={programs} stars={programStars} invites={invites} freshToken={query.programInvite ?? null} mailState={["sent", "failed", "invalid"].includes(query.programInviteMail ?? "") ? (query.programInviteMail as string) : null} inviteError={["limit", "end", "views"].includes(query.programInviteError ?? "") ? (query.programInviteError as string) : null} codes={codes} codeError={["limit", "end", "views"].includes(query.programCodeError ?? "") ? (query.programCodeError as string) : null} codeMail={/^(sent-\d{1,2}|partial-\d{1,2}|invalid|toomany|failed)$/.test(query.programCodeMail ?? "") ? (query.programCodeMail as string) : null} codeNew={/^[0-9a-f-]{36}$/.test(query.programCodeNew ?? "") ? (query.programCodeNew as string) : null} />

@@ -43,8 +43,8 @@ export async function EventSheet({
     return (
       <SidePanel closeHref={closeHref} closeLabel={t("close")} titleId="sheet-title" eyebrow={t("bulkEyebrow")}>
         <div className="grid gap-4 px-5 pb-6 pt-2 sm:px-7">
-          <h2 id="sheet-title" className="font-brand text-[26px] font-semibold leading-tight text-slate-950">{t("bulkTitle")}</h2>
-          <p className="text-[14.5px] leading-6 text-slate-700">{tp("bulk.text")}</p>
+          <h2 id="sheet-title" className="font-sans text-[26px] font-semibold leading-tight text-ink">{t("bulkTitle")}</h2>
+          <p className="text-body leading-6 text-ink-soft">{tp("bulk.text")}</p>
           <PlanEventList orgId={orgId} today={today} formats={formats} />
         </div>
       </SidePanel>
@@ -62,8 +62,8 @@ export async function EventSheet({
       formAction={saveProgramEventAction}
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2.5">
-          <Link href={closeHref} className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-slate-800 hover:bg-slate-100">{t("cancel")}</Link>
-          <SubmitButton label={existing ? t("saveChanges") : tp("event.save")} pendingLabel="…" className="inline-flex min-h-[46px] items-center rounded-xl bg-[#6D49E0] px-6 text-[14.5px] font-semibold text-white hover:bg-[#5B36D6]" />
+          <Link href={closeHref} className="inline-flex min-h-11 items-center rounded-control px-4 text-small font-semibold text-ink-soft hover:bg-page">{t("cancel")}</Link>
+          <SubmitButton label={existing ? t("saveChanges") : tp("event.save")} pendingLabel="…" className="inline-flex min-h-[46px] items-center rounded-control bg-action px-6 text-body font-semibold text-white hover:bg-action-strong" />
         </div>
       }
     >

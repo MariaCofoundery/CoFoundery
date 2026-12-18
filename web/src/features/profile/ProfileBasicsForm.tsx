@@ -391,7 +391,7 @@ export function ProfileBasicsForm({
                   }}
                   className={`rounded-2xl border p-2 transition ${
                     selected
-                      ? "border-[color:var(--brand-primary)] bg-[color:var(--brand-primary)]/10 shadow-[0_10px_24px_rgba(34,211,238,0.14)]"
+                      ? "border-action bg-action-soft "
                       : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
                   }`}
                   aria-pressed={selected}
@@ -667,7 +667,7 @@ export function ProfileBasicsForm({
                 key={stepId}
                 className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${
                   index <= activeStepIndex
-                    ? "bg-[linear-gradient(90deg,var(--brand-primary),var(--brand-accent))]"
+                    ? "brand-moment"
                     : "bg-slate-200/80"
                 }`}
               />
@@ -744,7 +744,7 @@ export function ProfileBasicsForm({
           {isFinalStep ? (
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center rounded-full bg-[linear-gradient(120deg,var(--brand-accent),var(--brand-primary))] px-6 text-sm font-semibold text-slate-900 shadow-[0_10px_28px_rgba(124,58,237,0.16)] transition hover:brightness-105"
+              className="inline-flex min-h-11 items-center rounded-full bg-action px-6 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(124,58,237,0.16)] transition hover:brightness-105"
             >
               {isConnectPlan ? t("onboarding.startConnectButton") : submitLabel}
             </button>
@@ -753,7 +753,7 @@ export function ProfileBasicsForm({
               type="button"
               onClick={() => setActiveStepIndex((current) => Math.min(lastStepIndex, current + 1))}
               disabled={!canGoNext}
-              className="inline-flex min-h-11 items-center rounded-full bg-[linear-gradient(120deg,var(--brand-accent),var(--brand-primary))] px-6 text-sm font-semibold text-slate-900 shadow-[0_10px_28px_rgba(124,58,237,0.16)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+              className="inline-flex min-h-11 items-center rounded-full bg-action px-6 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(124,58,237,0.16)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
             >
               {activeStep === "welcome" ? t(welcomeLetter ? "onboarding.letterStart" : "onboarding.startButton") : nextButtonLabel}
             </button>

@@ -335,7 +335,7 @@ function FeedbackTextarea({
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
           rows={rows}
-          className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 pr-14 text-sm leading-7 text-slate-800 outline-none transition focus:border-[color:var(--brand-primary)] focus:ring-2 focus:ring-[color:var(--brand-primary)]/20"
+          className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 pr-14 text-sm leading-7 text-slate-800 outline-none transition focus:border-action focus:ring-2 focus:ring-action/20"
         />
         <DictationButton dictation={dictation} />
         <DictationBadge dictation={dictation} />

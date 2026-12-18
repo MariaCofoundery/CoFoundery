@@ -55,14 +55,14 @@ export default async function OrgChatPage({
   const here = teamraumChatHref(org.id, chat.id);
 
   return (
-    <main className="work-ui mx-auto flex h-[calc(100dvh-9rem)] w-full min-[700px]:h-[calc(100dvh-4.5rem)] max-w-3xl flex-col bg-slate-50/60 sm:border-x sm:border-slate-200">
-      <header className="flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:px-5">
-        <Link href={listHref} aria-label={t("back")} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-700 hover:bg-slate-100">
+    <main className="work-ui mx-auto flex h-[calc(100dvh-9rem)] w-full min-[700px]:h-[calc(100dvh-4.5rem)] max-w-3xl flex-col bg-page sm:border-x sm:border-line">
+      <header className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2 sm:px-5">
+        <Link href={listHref} aria-label={t("back")} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-page">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-base font-semibold text-slate-950">{chat.kind === "team" ? t("teamTitle") : chat.kind === "group" ? chat.name : names[other ?? ""] ?? t("formerMember")}</h1>
-          <p className="truncate text-xs text-slate-500">
+          <h1 className="truncate text-base font-semibold text-ink">{chat.kind === "team" ? t("teamTitle") : chat.kind === "group" ? chat.name : names[other ?? ""] ?? t("formerMember")}</h1>
+          <p className="truncate text-xs text-muted">
             {chat.kind === "team"
               ? t("teamSubtitle", { org: org.name, count: members.filter((member) => member.status === "active").length })
               : chat.kind === "group"
@@ -74,7 +74,7 @@ export default async function OrgChatPage({
           <input type="hidden" name="orgId" value={org.id} />
           <input type="hidden" name="chatId" value={chat.id} />
           <input type="hidden" name="muted" value={muted ? "no" : "yes"} />
-          <SubmitButton label={muted ? t("unmute") : t("mute")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-full border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50" />
+          <SubmitButton label={muted ? t("unmute") : t("mute")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink-soft hover:bg-page" />
         </form>
         <div className="hidden sm:block">
           <QuietQuickSwitch paused={quiet.pausedUntil !== null} back={here} compact />
@@ -84,35 +84,35 @@ export default async function OrgChatPage({
       {query.groupSaved === "1" ? <p role="status" className="bg-emerald-50 px-4 py-1.5 text-center text-xs text-emerald-900">{t("groupSaved")}</p> : null}
       {query.groupError === "1" ? <p role="alert" className="bg-rose-50 px-4 py-1.5 text-center text-xs text-rose-800">{t("groupError")}</p> : null}
       {chat.kind === "group" ? (
-        <details className="border-b border-slate-200 bg-white px-4 py-1">
-          <summary className="flex min-h-10 cursor-pointer items-center text-xs font-semibold text-violet-800">{canEditGroup ? t("groupManage") : t("groupInfo")}</summary>
+        <details className="border-b border-line bg-surface px-4 py-1">
+          <summary className="flex min-h-10 cursor-pointer items-center text-xs font-semibold text-action-ink">{canEditGroup ? t("groupManage") : t("groupInfo")}</summary>
           <div className="grid gap-3 pb-3 pt-1">
             {canEditGroup ? (
               <form action={updateOrgChatGroupAction} className="grid gap-3">
                 <input type="hidden" name="orgId" value={org.id} />
                 <input type="hidden" name="chatId" value={chat.id} />
                 <label className="block max-w-sm">
-                  <span className="block text-sm font-semibold text-slate-900">{t("groupName")}</span>
-                  <input name="name" required maxLength={80} defaultValue={chat.name ?? ""} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm" />
+                  <span className="block text-small font-semibold text-ink">{t("groupName")}</span>
+                  <input name="name" required maxLength={80} defaultValue={chat.name ?? ""} className="mt-1 min-h-11 w-full rounded-control border border-line bg-surface px-3 text-small" />
                 </label>
                 <fieldset>
-                  <legend className="text-sm font-semibold text-slate-900">{t("groupMembers")}</legend>
+                  <legend className="text-small font-semibold text-ink">{t("groupMembers")}</legend>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {members.filter((member) => member.status === "active").map((member) => (
-                      <label key={member.userId} className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm has-[:checked]:border-violet-300 has-[:checked]:bg-violet-50">
+                      <label key={member.userId} className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-3 text-small has-[:checked]:border-violet-300 has-[:checked]:bg-violet-50">
                         <input type="checkbox" name="member" value={member.userId} defaultChecked={groupMembers.includes(member.userId)} disabled={member.userId === user.id} className="size-4" />
                         {member.userId === user.id ? t("you") : member.displayName ?? t("formerMember")}
                       </label>
                     ))}
                   </div>
                 </fieldset>
-                <SubmitButton label={t("groupSave")} pendingLabel="…" className="brand-cta inline-flex min-h-10 w-fit items-center rounded-xl px-4 text-sm font-semibold" />
+                <SubmitButton label={t("groupSave")} pendingLabel="…" className="brand-cta inline-flex min-h-10 w-fit items-center rounded-control px-4 text-small font-semibold" />
               </form>
             ) : null}
             <form action={leaveOrgChatGroupAction}>
               <input type="hidden" name="orgId" value={org.id} />
               <input type="hidden" name="chatId" value={chat.id} />
-              <SubmitButton label={t("groupLeave")} pendingLabel="…" className="text-sm font-medium text-rose-700 underline-offset-4 hover:underline" />
+              <SubmitButton label={t("groupLeave")} pendingLabel="…" className="text-small font-medium text-rose-700 underline-offset-4 hover:underline" />
             </form>
           </div>
         </details>

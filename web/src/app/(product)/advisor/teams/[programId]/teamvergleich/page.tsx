@@ -55,10 +55,10 @@ export default async function ProgramTeamComparePage({ params, searchParams }: {
           <div className="mt-5"><TeamDepthNav teamId={meta.teamId} current="topic" locale={locale as AppLocale} hrefs={{ short: `/advisor/teams/${encodeURIComponent(programId)}/auswertung`, topic: `/advisor/teams/${encodeURIComponent(programId)}/teamvergleich`, full: `/advisor/teams/${encodeURIComponent(programId)}/teamvergleich/ausfuehrlich`, clarify: `/advisor/teams/${encodeURIComponent(programId)}/klaeren` }} /></div>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-[#0b1f3a]">{t("compareTitle", { team: meta.teamName ?? "—" })}</h1>
+          <h1 className="text-title font-bold text-balance md:text-display">{t("compareTitle", { team: meta.teamName ?? "—" })}</h1>
           {team && team !== "not_ready" ? <div className="ws-no-print"><PrintReportButton label={tReport("print")} /></div> : null}
         </div>
-        <p className="ws-no-print mt-2 max-w-3xl rounded-xl bg-[#f3f1fb] px-4 py-3 text-sm leading-6 text-slate-700" data-advisor-compare-frame>{t("compareFrame")}</p>
+        <p className="ws-no-print mt-2 max-w-3xl rounded-control bg-[#f3f1fb] px-4 py-3 text-body text-ink-soft" data-advisor-compare-frame>{t("compareFrame")}</p>
         <div className="mt-6">
           {!team || team === "not_ready" ? (
             <WaitingNotice id="advisor-not-ready-title" title={tReport("advisorNotReady.title")} text={tReport("advisorNotReady.body")} />

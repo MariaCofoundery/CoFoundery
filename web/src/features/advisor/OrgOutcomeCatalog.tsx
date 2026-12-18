@@ -15,35 +15,35 @@ export async function OrgOutcomeCatalog({ orgId, isOwner, items }: { orgId: stri
   return (
     <section aria-labelledby="catalog-title" className="grid gap-4">
       <div>
-        <h2 id="catalog-title" className="text-xl font-semibold text-slate-950">{t("catalogTitle")}</h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("catalogText")}</p>
-        <p className="mt-2 max-w-2xl rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">{t("catalogNote")}</p>
+        <h2 id="catalog-title" className="text-xl font-semibold text-ink">{t("catalogTitle")}</h2>
+        <p className="mt-1 max-w-2xl text-body text-muted">{t("catalogText")}</p>
+        <p className="mt-2 max-w-2xl rounded-control bg-page px-4 py-3 text-xs leading-6 text-muted">{t("catalogNote")}</p>
       </div>
       {isOwner ? (
-        <details className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-4">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-900">{t("catalogNew")}</summary>
+        <details className="rounded-card border border-dashed border-line bg-white/70 p-4">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-ink">{t("catalogNew")}</summary>
           <form action={saveOutcomeCatalogItemAction} className="mt-3 flex flex-wrap items-end gap-3">
             <input type="hidden" name="orgId" value={orgId} />
             <label className="min-w-0 flex-1">
-              <span className="block text-xs text-slate-500">{t("catalogItemTitle")}</span>
+              <span className="block text-xs text-muted">{t("catalogItemTitle")}</span>
               <input name="title" required maxLength={120} className={`${FIELD} w-full`} />
             </label>
             <label>
-              <span className="block text-xs text-slate-500">{t("catalogStars")}</span>
+              <span className="block text-xs text-muted">{t("catalogStars")}</span>
               <select name="stars" defaultValue="1" className={FIELD}>
                 <option value="1">★</option>
                 <option value="2">★★</option>
                 <option value="3">★★★</option>
               </select>
             </label>
-            <SubmitButton label={t("catalogAdd")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white" />
+            <SubmitButton label={t("catalogAdd")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-control bg-action px-4 text-small font-semibold text-white" />
           </form>
         </details>
       ) : null}
-      <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+      <ul className="divide-y divide-line rounded-card border border-line bg-surface">
         {items.map((item) => (
           <li key={item.catalogId} className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2 ${item.active ? "" : "opacity-60"}`}>
-            <span className="min-w-0 text-sm font-medium text-slate-900">{label(item)}</span>
+            <span className="min-w-0 text-small font-medium text-ink">{label(item)}</span>
             {isOwner ? (
               <form action={saveOutcomeCatalogItemAction} className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="orgId" value={orgId} />
@@ -59,10 +59,10 @@ export async function OrgOutcomeCatalog({ orgId, isOwner, items }: { orgId: stri
                   <option value="yes">{t("catalogOn")}</option>
                   <option value="no">{t("catalogOff")}</option>
                 </select>
-                <SubmitButton label={t("catalogSave")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700" />
+                <SubmitButton label={t("catalogSave")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-3 text-small font-medium text-ink-soft" />
               </form>
             ) : (
-              <span className="text-sm text-amber-500" aria-label={t("outcomeStarsLabel", { count: item.stars })}>{"★".repeat(item.stars)}</span>
+              <span className="text-small text-amber-500" aria-label={t("outcomeStarsLabel", { count: item.stars })}>{"★".repeat(item.stars)}</span>
             )}
           </li>
         ))}

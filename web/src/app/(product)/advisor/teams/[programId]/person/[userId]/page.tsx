@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false } };
 
 const CARD = "min-w-0 rounded-3xl border border-[#e4e2f0] bg-white p-5 sm:p-6";
-const H = "text-lg font-semibold text-[#0b1f3a]";
+const H = "text-heading font-semibold text-ink";
 const CHIP = "rounded-full bg-[#f3f1fb] px-3 py-1.5 text-sm text-slate-700";
 
 /**
@@ -71,19 +71,19 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
     : [];
   const date = meta.accessEndsAt ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", { dateStyle: "long", timeZone: "Europe/Berlin" }).format(new Date(meta.accessEndsAt)) : "—";
   const name = person.name || "—";
-  const none = <p className="mt-2 text-sm text-slate-500">{t("person.nothing")}</p>;
+  const none = <p className="mt-2 text-small text-muted">{t("person.nothing")}</p>;
 
   return (
     <>
       <ProductNavigationOverride activeView="advisor" matchingHref="/advisor/teams" />
       <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <ProgramTeamHeader meta={meta} active="people" names={checklist.members.map((m) => m.name)} locale={locale} />
-        <Link href={`/advisor/teams/${programId}/personen`} className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">
+        <Link href={`/advisor/teams/${programId}/personen`} className="mt-4 inline-flex min-h-11 items-center text-small font-medium text-muted underline-offset-4 hover:underline">
           {t("person.back", { team: meta.teamName ?? "" })}
         </Link>
-        <h2 className="text-2xl font-semibold tracking-tight text-[#0b1f3a]">{t("person.title", { name })}</h2>
-        <p className="mt-1 text-sm text-slate-600">{t("person.banner", { date })}</p>
-        <p className="mt-3 text-xs text-slate-500">{t("person.source")}</p>
+        <h2 className="text-2xl font-semibold tracking-tight text-ink">{t("person.title", { name })}</h2>
+        <p className="mt-1 text-small text-muted">{t("person.banner", { date })}</p>
+        <p className="mt-3 text-xs text-muted">{t("person.source")}</p>
 
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {has("capability") ? (
@@ -117,9 +117,9 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
             <section className={CARD} aria-labelledby="pp-dir">
               <h2 id="pp-dir" className={H}>{t("person.direction")}</h2>
               {view.direction && view.direction.length > 0 ? (
-                <ul className="mt-3 grid gap-2 text-sm leading-6 text-slate-700">
+                <ul className="mt-3 grid gap-2 text-body text-ink-soft">
                   {view.direction.map((d) => (
-                    <li key={`${d.facet}-${d.statement}`}><span className="block text-xs text-slate-500">{tDir(d.facet)}</span>{d.statement}</li>
+                    <li key={`${d.facet}-${d.statement}`}><span className="block text-xs text-muted">{tDir(d.facet)}</span>{d.statement}</li>
                   ))}
                 </ul>
               ) : none}
@@ -130,11 +130,11 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
             <section className={CARD} aria-labelledby="pp-val">
               <h2 id="pp-val" className={H}>{t("person.values")}</h2>
               {values && values.length > 0 ? (
-                <ol className="mt-3 grid gap-2 text-sm text-slate-700">
+                <ol className="mt-3 grid gap-2 text-small text-ink-soft">
                   {values.map((v) => (
                     <li key={v.slot}>
-                      <b className="text-slate-900">{valueName({ key: v.value_key as ValueKey | "custom", label: v.label }, (k: ValueKey) => tVal(`names.${k}`))}</b>
-                      {v.meaning ? <span className="block text-slate-600">{v.meaning}</span> : null}
+                      <b className="text-ink">{valueName({ key: v.value_key as ValueKey | "custom", label: v.label }, (k: ValueKey) => tVal(`names.${k}`))}</b>
+                      {v.meaning ? <span className="block text-muted">{v.meaning}</span> : null}
                     </li>
                   ))}
                 </ol>
@@ -146,7 +146,7 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
             <section className={CARD} aria-labelledby="pp-bg">
               <h2 id="pp-bg" className={H}>{t("person.background")}</h2>
               {background && (background.location_region || background.industries.length > 0 || background.expertise.length > 0) ? (
-                <p className="mt-3 text-sm leading-6 text-slate-700">{[background.location_region, background.industries.join(", "), background.expertise.join(", ")].filter(Boolean).join(" · ")}</p>
+                <p className="mt-3 text-body text-ink-soft">{[background.location_region, background.industries.join(", "), background.expertise.join(", ")].filter(Boolean).join(" · ")}</p>
               ) : none}
             </section>
           ) : null}
@@ -161,21 +161,21 @@ export default async function ProgramPersonPage({ params }: { params: Promise<{ 
 
         {has("emotional") ? (
           <section className="mt-8" aria-labelledby="pp-emotional">
-            <h2 id="pp-emotional" className="text-xl font-semibold text-[#0b1f3a]">{tEc("title")}</h2>
+            <h2 id="pp-emotional" className="text-xl font-semibold text-ink">{tEc("title")}</h2>
             <div className="mt-3">{emotional ? <EcProgramView data={emotional} name={name} locale={locale} /> : none}</div>
           </section>
         ) : null}
 
         {has("venture") ? (
           <section className="mt-8" aria-labelledby="pp-venture">
-            <h2 id="pp-venture" className="text-xl font-semibold text-[#0b1f3a]">{t("person.venture")}</h2>
-            <p className="mt-1 text-sm text-slate-500">{t("person.ventureNote")}</p>
+            <h2 id="pp-venture" className="text-xl font-semibold text-ink">{t("person.venture")}</h2>
+            <p className="mt-1 text-small text-muted">{t("person.ventureNote")}</p>
             {ventureBlocks.length > 0 ? (
               <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {ventureBlocks.map((block) => (
                   <article key={block.key} className={CARD}>
-                    <h3 className="text-sm font-semibold text-rose-700">{block.title}</h3>
-                    <div className="mt-2 grid gap-2 text-sm leading-6 text-slate-700">{block.lines.map((line) => <p key={line}>{line}</p>)}</div>
+                    <h3 className="text-small font-semibold text-rose-700">{block.title}</h3>
+                    <div className="mt-2 grid gap-2 text-body text-ink-soft">{block.lines.map((line) => <p key={line}>{line}</p>)}</div>
                   </article>
                 ))}
               </div>

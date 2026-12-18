@@ -60,8 +60,8 @@ export default async function ProgramEvaluationPage({ params }: { params: Promis
         <div className="ws-no-print no-print mt-5">
           <TeamDepthNav teamId={meta.teamId} current="short" locale={locale} hrefs={hrefs} />
         </div>
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-[#0b1f3a]">{r(`${name} auf einen Blick`, `${name} at a glance`)}</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+        <h1 className="mt-6 text-title font-bold text-balance md:text-display">{r(`${name} auf einen Blick`, `${name} at a glance`)}</h1>
+        <p className="mt-2 max-w-3xl text-body text-muted">
           {r("Zuerst das Bild, dann tiefer: Über die Stufen oben geht es zu den einzelnen Themen und zum ausführlichen Bericht. Nur Bereiche, die das Programm sehen darf, nur lesen.", "First the picture, then deeper: the steps above lead to the individual topics and the full report. Only areas the programme may see, read-only.")}
         </p>
         <div className="mt-5">

@@ -122,7 +122,7 @@ export default async function CapabilityInterviewPage({
             <form action={startInterviewAction} className="mt-5">
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold text-slate-900"
+                className="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-sm font-semibold text-white"
               >
                 {t("interview.start")}
               </button>

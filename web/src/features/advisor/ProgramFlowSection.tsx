@@ -33,23 +33,23 @@ export async function ProgramFlowSection({ orgId, flows, selected, flow, status,
   const labels = Object.fromEntries(keys.map((key) => [key, t(key)])) as ProgramFlowLabels;
   const base = `/advisor/organisation?org=${encodeURIComponent(orgId)}&tab=flow`;
   return (
-    <section id="programmablauf" aria-labelledby="program-flow-title" className="scroll-mt-24 rounded-3xl border border-[#e4e2f0] bg-[#f7f6fc] p-5 sm:p-6" data-program-flow>
-      <h2 id="program-flow-title" className="text-lg font-semibold text-slate-950">{t("title")}</h2>
-      <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{t("intro")} {t("perBatch")}</p>
-      <p className="mt-2 max-w-3xl rounded-xl bg-white px-3 py-2 text-xs leading-5 text-slate-600" data-program-flow-consent>{t("consentNote")}</p>
-      {status ? <p role="status" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">{t(status)}</p> : null}
-      {error ? <p role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">{t(`errors.${ERRORS.includes(error) ? error : "invalid"}`)}</p> : null}
+    <section id="programmablauf" aria-labelledby="program-flow-title" className="scroll-mt-24 rounded-card border border-line bg-[#f7f6fc] p-5 sm:p-6" data-program-flow>
+      <h2 id="program-flow-title" className="text-heading font-semibold text-ink">{t("title")}</h2>
+      <p className="mt-1 max-w-3xl text-body text-muted">{t("intro")} {t("perBatch")}</p>
+      <p className="mt-2 max-w-3xl rounded-control bg-surface px-3 py-2 text-xs leading-5 text-muted" data-program-flow-consent>{t("consentNote")}</p>
+      {status ? <p role="status" className="mt-3 rounded-control border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-small text-emerald-900">{t(status)}</p> : null}
+      {error ? <p role="alert" className="mt-3 rounded-control border border-rose-200 bg-rose-50 px-4 py-2.5 text-small text-rose-800">{t(`errors.${ERRORS.includes(error) ? error : "invalid"}`)}</p> : null}
 
       {flows.length > 0 ? (
         <div className="mt-4" data-program-flows>
-          <p className="text-sm font-semibold text-slate-900">{t("flowsTitle")}</p>
+          <p className="text-small font-semibold text-ink">{t("flowsTitle")}</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {flows.map((f) => (
               <li key={f.flowId}>
                 <a href={`${base}&flow=${f.flowId}#programmablauf`} aria-current={selected?.flowId === f.flowId ? "page" : undefined}
-                  className={`inline-flex min-h-11 flex-col justify-center rounded-2xl border px-4 py-1.5 text-left ${selected?.flowId === f.flowId ? "border-violet-600 bg-white ring-2 ring-violet-200" : "border-slate-200 bg-white hover:border-violet-300"}`}>
-                  <span className="text-sm font-semibold text-slate-900">{f.name}{f.isDefault && f.name.trim().toLowerCase() !== t("standard").toLowerCase() ? <span className="ml-2 rounded-full bg-violet-100 px-2 py-[1px] text-[11px] font-semibold text-violet-900">{t("standard")}</span> : null}</span>
-                  <span className="text-xs text-slate-500">{t("stepsTeams", { steps: f.steps, teams: f.teams })}</span>
+                  className={`inline-flex min-h-11 flex-col justify-center rounded-card border px-4 py-1.5 text-left ${selected?.flowId === f.flowId ? "border-violet-600 bg-surface ring-2 ring-violet-200" : "border-line bg-surface hover:border-violet-300"}`}>
+                  <span className="text-small font-semibold text-ink">{f.name}{f.isDefault && f.name.trim().toLowerCase() !== t("standard").toLowerCase() ? <span className="ml-2 rounded-full bg-violet-100 px-2 py-[1px] text-micro font-semibold text-violet-900">{t("standard")}</span> : null}</span>
+                  <span className="text-xs text-muted">{t("stepsTeams", { steps: f.steps, teams: f.teams })}</span>
                 </a>
               </li>
             ))}
@@ -57,15 +57,15 @@ export async function ProgramFlowSection({ orgId, flows, selected, flow, status,
         </div>
       ) : null}
 
-      <div className="mt-4 rounded-2xl border border-slate-200 bg-white/60 p-4">
-        {selected ? <p className="mb-3 text-xs font-semibold text-violet-800">{t("editing", { name: selected.name })}</p> : null}
+      <div className="mt-4 rounded-card border border-line bg-white/60 p-4">
+        {selected ? <p className="mb-3 text-xs font-semibold text-action-ink">{t("editing", { name: selected.name })}</p> : null}
         <ProgramFlowEditor orgId={orgId} initial={flow} titles={titles} labels={labels} flowId={selected?.flowId ?? null} flowName={selected?.name ?? null} nameLabel={t("nameLabel")} />
         {selected && !selected.isDefault ? (
           <form action={deleteProgramFlowAction} className="mt-3 flex flex-wrap items-center gap-3">
             <input type="hidden" name="orgId" value={orgId} />
             <input type="hidden" name="flowId" value={selected.flowId} />
-            <SubmitButton label={t("delete")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-xl px-3 text-sm font-medium text-rose-700 underline-offset-4 hover:underline" />
-            <span className="text-xs text-slate-500">{t("deleteHint")}</span>
+            <SubmitButton label={t("delete")} pendingLabel="…" className="inline-flex min-h-10 items-center rounded-control px-3 text-small font-medium text-rose-700 underline-offset-4 hover:underline" />
+            <span className="text-xs text-muted">{t("deleteHint")}</span>
           </form>
         ) : null}
       </div>
@@ -74,16 +74,16 @@ export async function ProgramFlowSection({ orgId, flows, selected, flow, status,
         <form action={createProgramFlowAction} className="mt-4 flex flex-wrap items-end gap-3" data-program-flow-new>
           <input type="hidden" name="orgId" value={orgId} />
           <label className="min-w-0">
-            <span className="block text-sm font-semibold text-slate-900">{t("newTitle")}</span>
-            <input name="name" required maxLength={80} placeholder={t("newName")} className="mt-1 min-h-11 w-64 max-w-full rounded-xl border border-slate-300 bg-white px-3 text-sm" />
+            <span className="block text-small font-semibold text-ink">{t("newTitle")}</span>
+            <input name="name" required maxLength={80} placeholder={t("newName")} className="mt-1 min-h-11 w-64 max-w-full rounded-control border border-line bg-surface px-3 text-small" />
           </label>
           <label>
-            <span className="block text-xs text-slate-600">{t("copyFrom")}</span>
-            <select name="copyFrom" defaultValue={selected?.flowId ?? ""} className="mt-1 min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm">
+            <span className="block text-xs text-muted">{t("copyFrom")}</span>
+            <select name="copyFrom" defaultValue={selected?.flowId ?? ""} className="mt-1 min-h-11 rounded-control border border-line bg-surface px-3 text-small">
               {flows.map((f) => <option key={f.flowId} value={f.flowId}>{f.name}</option>)}
             </select>
           </label>
-          <SubmitButton label={t("create")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50" />
+          <SubmitButton label={t("create")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-small font-semibold text-ink-soft hover:bg-page" />
         </form>
       ) : null}
     </section>

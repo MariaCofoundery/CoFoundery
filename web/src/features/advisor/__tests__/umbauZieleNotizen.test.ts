@@ -58,11 +58,11 @@ test("Rückwege: Speichern springt in die Übersicht, alte Adressen leiten weite
 
 test("Reiter: Unterreiter als unterstrichene Textreiter, Kopf bleibt Pillen, Beschriftungen in beiden Sprachen", () => {
   const header = code("src/features/advisor/ProgramTeamHeader.tsx");
-  assert.match(header, /border-b-2 px-0\.5 text-sm font-semibold/);
+  assert.match(header, /border-b-2 px-0\.5 text-small font-semibold/);
   assert.doesNotMatch(header, /rounded-full border px-3\.5/);
-  assert.match(header, /rounded-full px-4 text-sm font-medium/);
+  assert.match(header, /rounded-full px-4 text-small font-medium/);
   const nav = code("src/features/advisor/ScrollingTabNav.tsx");
-  assert.match(nav, /subnav \? "mt-6 gap-6 border-b border-slate-200" : "gap-2"/);
+  assert.match(nav, /subnav \? "mt-6 gap-6 border-b border-line" : "gap-2"/);
   for (const locale of ["de", "en"]) {
     const t = json(`messages/${locale}/advisor.json`);
     for (const key of ["teamInfoTitle", "adminTitle", "adminText"]) assert.ok(String(t.programTeams.overview[key]).length > 3, `${locale} ${key}`);

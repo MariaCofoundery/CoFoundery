@@ -22,14 +22,13 @@ export function ProgramBrandHeader({
       <div className="relative z-10 flex flex-col items-center">
         {hasLogo && slug ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api/program-logo/${slug}`} alt="" className="h-20 w-20 rounded-2xl bg-white object-contain p-2 shadow-lg" />
+          <img src={`/api/program-logo/${slug}`} alt="" className="h-20 w-20 rounded-card bg-surface object-contain p-2 shadow-lg" />
         ) : (
-          <span className="grid h-20 w-20 place-items-center rounded-2xl bg-current/10 text-3xl font-extrabold ring-1 ring-current/25">
+          <span className="grid h-20 w-20 place-items-center rounded-card bg-current/10 text-3xl font-extrabold ring-1 ring-current/25">
             {orgName.slice(0, 1).toUpperCase()}
           </span>
         )}
-        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] opacity-75">{eyebrow}</p>
-        <h1 className="mt-2 break-words text-3xl font-semibold tracking-tight sm:text-4xl">{orgName}</h1>
+        <h1 className="mt-2 break-words text-title font-bold text-balance md:text-display">{orgName}</h1>
       </div>
     </div>
   );

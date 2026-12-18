@@ -53,20 +53,20 @@ export function EmailChipsField({
 
   return (
     <div>
-      <span className="block text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{label}</span>
+      <span className="block text-xs font-semibold text-muted">{label}</span>
       <div
-        className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-300 bg-white p-2 focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-100"
+        className="mt-2 flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface p-2 focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-100"
         onClick={() => inputRef.current?.focus()}
       >
         {emails.map((email) => (
-          <span key={email} className="inline-flex items-center gap-1 rounded-full bg-violet-50 py-1 pl-3 pr-1 text-sm font-medium text-violet-900">
+          <span key={email} className="inline-flex items-center gap-1 rounded-full bg-violet-50 py-1 pl-3 pr-1 text-small font-medium text-violet-900">
             {email}
             <input type="hidden" name="email" value={email} />
             <button
               type="button"
               aria-label={removeLabel.replace("{email}", email)}
               onClick={() => setEmails((current) => current.filter((entry) => entry !== email))}
-              className="grid h-6 w-6 place-items-center rounded-full text-violet-700 hover:bg-violet-100"
+              className="grid h-6 w-6 place-items-center rounded-full text-action-ink hover:bg-violet-100"
             >
               <svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="m5 5 10 10M15 5 5 15" />
@@ -102,12 +102,12 @@ export function EmailChipsField({
             }
           }}
           aria-invalid={invalid}
-          className="min-h-10 min-w-[12rem] flex-1 bg-transparent px-2 text-sm outline-none"
+          className="min-h-10 min-w-[12rem] flex-1 bg-transparent px-2 text-small outline-none"
         />
         <button
           type="button"
           onClick={() => commit(draft)}
-          className="inline-flex min-h-10 items-center rounded-full bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800"
+          className="inline-flex min-h-10 items-center rounded-full bg-action px-4 text-small font-semibold text-white hover:bg-action-strong"
         >
           {addLabel}
         </button>
@@ -115,9 +115,9 @@ export function EmailChipsField({
       {invalid ? (
         <p role="alert" className="mt-1 text-xs text-rose-700">{invalidLabel}</p>
       ) : addedLabel && emails.length > 0 ? (
-        <p role="status" className="mt-1 text-xs font-semibold leading-5 text-violet-800" data-emails-added>{addedLabel}</p>
+        <p role="status" className="mt-1 text-xs font-semibold leading-5 text-action-ink" data-emails-added>{addedLabel}</p>
       ) : (
-        <p className="mt-1 text-xs leading-5 text-slate-500">{hint}</p>
+        <p className="mt-1 text-xs leading-5 text-muted">{hint}</p>
       )}
     </div>
   );

@@ -24,11 +24,11 @@ export async function OrgFeaturesForm({
   return (
     <section aria-labelledby="features-title" className="grid max-w-3xl gap-4">
       <div>
-        <h2 id="features-title" className="text-xl font-semibold text-slate-950">{setup ? t("setupTitle") : t("title")}</h2>
-        <p className="mt-1 text-sm leading-6 text-slate-600">{setup ? t("setupText") : t("text")}</p>
-        <p className="mt-2 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">{t("alwaysOn")}</p>
+        <h2 id="features-title" className="text-xl font-semibold text-ink">{setup ? t("setupTitle") : t("title")}</h2>
+        <p className="mt-1 text-body text-muted">{setup ? t("setupText") : t("text")}</p>
+        <p className="mt-2 rounded-control bg-page px-4 py-3 text-xs leading-6 text-muted">{t("alwaysOn")}</p>
       </div>
-      {saved ? <p role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{t("saved")}</p> : null}
+      {saved ? <p role="status" className="rounded-card border border-emerald-200 bg-emerald-50 px-4 py-3 text-small text-emerald-900">{t("saved")}</p> : null}
       <form action={setOrgFeaturesAction} className="grid gap-3">
         <input type="hidden" name="orgId" value={orgId} />
         {setup ? <input type="hidden" name="setup" value="1" /> : null}
@@ -38,18 +38,18 @@ export async function OrgFeaturesForm({
               <label className="advisor-card flex min-h-11 cursor-pointer items-start gap-3 p-4">
                 <input type="checkbox" name="feature" value={feature} defaultChecked={enabled.includes(feature)} disabled={!isOwner} className="mt-1 size-5" />
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-slate-950">{t(`${feature}Title`)}</span>
-                  <span className="mt-0.5 block text-sm leading-6 text-slate-600">{t(`${feature}Text`)}</span>
+                  <span className="block text-small font-semibold text-ink">{t(`${feature}Title`)}</span>
+                  <span className="mt-0.5 block text-body text-muted">{t(`${feature}Text`)}</span>
                 </span>
               </label>
             </li>
           ))}
         </ul>
-        <p className="text-xs leading-5 text-slate-600">{t("offNote")}</p>
+        <p className="text-xs leading-5 text-muted">{t("offNote")}</p>
         {isOwner ? (
-          <SubmitButton label={setup ? t("saveSetup") : t("save")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white" />
+          <SubmitButton label={setup ? t("saveSetup") : t("save")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-control bg-action px-5 py-2 text-small font-semibold text-white" />
         ) : (
-          <p className="text-xs text-slate-600">{t("ownerOnly")}</p>
+          <p className="text-xs text-muted">{t("ownerOnly")}</p>
         )}
       </form>
     </section>

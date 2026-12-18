@@ -161,13 +161,13 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
     <nav aria-label={r("Schritte des Durchgangs", "Walkthrough steps")} className="grid gap-4">
       {groups.map(([group, inGroup]) => (
         <div key={group}>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-700">{groupTitle(group, appLocale)}</p>
+          <p className="text-xs font-semibold text-action-ink">{groupTitle(group, appLocale)}</p>
           <ol className="mt-1.5 grid gap-1">
             {inGroup.map((step) => (
               <li key={step.key}>
-                <Link href={href(step)} aria-current={step.key === current.key ? "step" : undefined} className={`flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 text-[14.5px] ${step.key === current.key ? "bg-[#0b1f3a] font-semibold text-white" : step.missing ? "text-slate-400 hover:bg-slate-100" : "text-slate-700 hover:bg-slate-100"}`} data-step-missing={step.missing ?? undefined}>
+                <Link href={href(step)} aria-current={step.key === current.key ? "step" : undefined} className={`flex min-h-11 items-center justify-between gap-2 rounded-control px-3 text-body ${step.key === current.key ? "bg-night font-semibold text-white" : step.missing ? "text-muted hover:bg-page" : "text-ink-soft hover:bg-page"}`} data-step-missing={step.missing ?? undefined}>
                   <span className="min-w-0">{step.title}</span>
-                  {step.missing ? <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${step.key === current.key ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>{step.missing === "team" ? r("fehlt noch", "missing") : r("nicht freigegeben", "not shared")}</span> : null}
+                  {step.missing ? <span className={`shrink-0 rounded-full px-2 py-0.5 text-micro font-semibold ${step.key === current.key ? "bg-white/20 text-white" : "bg-page text-muted"}`}>{step.missing === "team" ? r("fehlt noch", "missing") : r("nicht freigegeben", "not shared")}</span> : null}
                 </Link>
               </li>
             ))}
@@ -182,35 +182,35 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
       <ProductNavigationOverride activeView="advisor" matchingHref="/advisor/teams" />
       <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8" data-durchgang>
         {header}
-        <p className="mt-5 max-w-3xl rounded-xl bg-[#f3f1fb] px-4 py-3 text-sm leading-6 text-slate-700">
+        <p className="mt-5 max-w-3xl rounded-control bg-[#f3f1fb] px-4 py-3 text-body text-ink-soft">
           {r("Ein Thema nach dem anderen, zum gemeinsamen Durchgehen. Was das Team hier sieht und was nicht, bestimmt allein die Freigabe. Notizen sind nur für dich; Hinweise ans Founder Setup gehen als Nachricht ans Team.", "One topic after another, to go through together. What you see here is set by the team's release. Notes are only for you; hints to Founder Setup go to the team as a message.")}
         </p>
         <DurchgangLayout
           labels={{ hide: r("Schritte ausblenden", "Hide steps"), show: r("Schritte einblenden", "Show steps") }}
           steps={<>
-            <details className="rounded-2xl border border-slate-200 bg-white p-3 lg:hidden">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[#0b1f3a]">{r(`Alle Schritte (${index + 1} von ${ordered.length})`, `All steps (${index + 1} of ${ordered.length})`)}</summary>
+            <details className="rounded-card border border-line bg-surface p-3 lg:hidden">
+              <summary className="min-h-11 cursor-pointer py-2 text-small font-semibold text-ink">{r(`Alle Schritte (${index + 1} von ${ordered.length})`, `All steps (${index + 1} of ${ordered.length})`)}</summary>
               <div className="mt-2">{stepList}</div>
             </details>
-            <div className="hidden rounded-2xl border border-slate-200 bg-white p-4 lg:block">{stepList}</div>
+            <div className="hidden rounded-card border border-line bg-surface p-4 lg:block">{stepList}</div>
           </>}
         >
-            <article className="rounded-3xl border border-[#e4e2f0] bg-white p-5 shadow-[0_10px_25px_rgba(15,23,42,0.035)] sm:p-7" aria-labelledby="durchgang-title">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">
+            <article className="rounded-card border border-line bg-surface p-5 shadow-[0_10px_25px_rgba(15,23,42,0.035)] sm:p-7" aria-labelledby="durchgang-title">
+              <p className="text-xs font-semibold text-action-ink">
                 {groupTitle(current.group, appLocale)} · {r(`Schritt ${index + 1} von ${ordered.length}`, `Step ${index + 1} of ${ordered.length}`)}
               </p>
-              <h1 id="durchgang-title" className="mt-1 text-2xl font-semibold tracking-tight text-[#0b1f3a] sm:text-3xl">{current.title}</h1>
-              {current.tone ? <p className="mt-2"><span className="inline-flex rounded-full bg-violet-50 px-3 py-1 text-sm font-semibold text-violet-900">{toneWord(current.tone, appLocale)}</span></p> : null}
+              <h1 id="durchgang-title" className="mt-1 text-title font-bold text-balance md:text-display">{current.title}</h1>
+              {current.tone ? <p className="mt-2"><span className="inline-flex rounded-full bg-violet-50 px-3 py-1 text-small font-semibold text-violet-900">{toneWord(current.tone, appLocale)}</span></p> : null}
               {current.missing ? (
-                <p className={`mt-4 max-w-3xl rounded-2xl px-4 py-3 text-[15.5px] leading-7 ${current.missing === "team" ? "bg-amber-50 text-amber-950" : "bg-slate-100 text-slate-700"}`} data-durchgang-missing={current.missing}>{current.lead}</p>
-              ) : current.lead ? <p className="mt-4 max-w-3xl text-[16px] leading-7 text-slate-800">{current.lead}</p> : null}
+                <p className={`mt-4 max-w-3xl rounded-card px-4 py-3 text-body leading-7 ${current.missing === "team" ? "bg-amber-50 text-amber-950" : "bg-page text-ink-soft"}`} data-durchgang-missing={current.missing}>{current.lead}</p>
+              ) : current.lead ? <p className="mt-4 max-w-3xl text-lead leading-7 text-ink-soft">{current.lead}</p> : null}
 
               {/* Die Grafik des Schritts (09.12.2026): dieselben Bilder wie im ausfuehrlichen Bericht. */}
               {workArea && scalePeople.length > 0 ? (
-                <div className="pc-root dg-lines mt-5 grid gap-1 rounded-2xl border border-slate-200 bg-white px-4 py-3" role="group" aria-label={r("Die Linien aller Personen", "Everyone's lines")} data-durchgang-scale>
+                <div className="pc-root dg-lines mt-5 grid gap-1 rounded-card border border-line bg-surface px-4 py-3" role="group" aria-label={r("Die Linien aller Personen", "Everyone's lines")} data-durchgang-scale>
                   {scalePeople.map((person, personIndex) => (
-                    <div key={person.person_id} className="grid gap-0.5 border-b border-slate-100 py-1.5 last:border-b-0" style={{ "--c": PERSON_COLORS[personIndex % PERSON_COLORS.length] } as CSSProperties}>
-                      <b className="text-[14px]" style={{ color: "var(--c)" }}>{person.name}</b>
+                    <div key={person.person_id} className="grid gap-0.5 border-b border-line py-1.5 last:border-b-0" style={{ "--c": PERSON_COLORS[personIndex % PERSON_COLORS.length] } as CSSProperties}>
+                      <b className="text-body" style={{ color: "var(--c)" }}>{person.name}</b>
                       <WorkstyleScale
                         profile={person.workstyle}
                         areaKey={workArea}
@@ -221,7 +221,7 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
                       />
                     </div>
                   ))}
-                  <p className="mt-1 text-[12.5px] leading-5 text-slate-500">
+                  <p className="mt-1 text-small leading-5 text-muted">
                     {r("Jeder Punkt ist eine Situation aus dem Fragebogen. Ein farbiger Streifen heißt: Die Antworten dieser Person liegen auf beiden Seiten, es kommt auf die Situation an.", "Each dot is one situation from the questionnaire. A coloured band means this person's answers fall on both sides: it depends on the situation.")}
                   </p>
                 </div>
@@ -236,41 +236,41 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
                 <dl className="mt-5 grid gap-2">
                   {current.rows.map((row, rowIndex) =>
                     row.text ? (
-                      <div key={`${row.label}-${rowIndex}`} className="grid gap-1 rounded-xl bg-[#f7f6fb] px-4 py-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
-                        <dt className="text-[13.5px] font-semibold text-slate-600">{row.label}</dt>
-                        <dd className="text-[15px] leading-6 text-slate-900">
+                      <div key={`${row.label}-${rowIndex}`} className="grid gap-1 rounded-control bg-[#f7f6fb] px-4 py-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
+                        <dt className="text-small font-semibold text-muted">{row.label}</dt>
+                        <dd className="text-body leading-6 text-ink">
                           {current.visual?.kind === "chips" ? (
                             <span className="flex flex-wrap gap-1.5">
                               {row.text.split(" · ").map((chip) => (
-                                <span key={chip} className="inline-flex rounded-full bg-white px-3 py-1 text-[14px] font-medium text-slate-800 ring-1 ring-slate-200">{chip}</span>
+                                <span key={chip} className="inline-flex rounded-full bg-surface px-3 py-1 text-body font-medium text-ink-soft ring-1 ring-slate-200">{chip}</span>
                               ))}
                             </span>
                           ) : row.text}
                         </dd>
                       </div>
                     ) : (
-                      <p key={`${row.label}-${rowIndex}`} className="mt-3 text-[15px] font-semibold leading-6 text-[#0b1f3a] first:mt-0">{row.label}</p>
+                      <p key={`${row.label}-${rowIndex}`} className="mt-3 text-body font-semibold leading-6 text-ink first:mt-0">{row.label}</p>
                     ),
                   )}
                 </dl>
               ) : null}
 
               {current.questions.length > 0 ? (
-                <section className="mt-6 rounded-2xl border border-violet-200 bg-violet-50 p-4" aria-label={r("Fragen fürs Gespräch", "Questions to talk about")}>
-                  <h2 className="text-sm font-semibold text-violet-900">{r("Fragen fürs Gespräch", "Questions to talk about")}</h2>
+                <section className="mt-6 rounded-card border border-violet-200 bg-violet-50 p-4" aria-label={r("Fragen fürs Gespräch", "Questions to talk about")}>
+                  <h2 className="text-small font-semibold text-violet-900">{r("Fragen fürs Gespräch", "Questions to talk about")}</h2>
                   <ul className="mt-2 grid gap-2">
-                    {current.questions.map((question) => <li key={question} className="text-[15px] leading-6 text-slate-900">{question}</li>)}
+                    {current.questions.map((question) => <li key={question} className="text-body leading-6 text-ink">{question}</li>)}
                   </ul>
                 </section>
               ) : null}
-              {current.note ? <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600">{current.note}</p> : null}
+              {current.note ? <p className="mt-4 max-w-3xl text-body text-muted">{current.note}</p> : null}
               {setupBoard ? (
                 <div className="mt-5" data-durchgang-setup>
-                  {hintMessage ? <p role="status" className="mb-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800">{hintMessage}</p> : null}
+                  {hintMessage ? <p role="status" className="mb-3 rounded-control border border-line bg-surface px-4 py-2.5 text-small text-ink-soft">{hintMessage}</p> : null}
                   <ProgramSetupBoard programId={programId} board={setupBoard} locale={locale} back={`${base}?schritt=setup`} />
                 </div>
               ) : null}
-              {current.link ? <p className="mt-5"><Link href={current.link.href} className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50">{current.link.label} →</Link></p> : null}
+              {current.link ? <p className="mt-5"><Link href={current.link.href} className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-5 text-small font-semibold text-ink-soft hover:bg-page">{current.link.label} →</Link></p> : null}
             </article>
 
             <div className="ws-no-print no-print">
@@ -278,8 +278,8 @@ export default async function ProgramDurchgangPage({ params, searchParams }: { p
             </div>
 
             <nav aria-label={r("Weiter oder zurück", "Next or back")} className="ws-no-print no-print flex flex-wrap items-center justify-between gap-3">
-              {previous ? <Link href={href(previous)} className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50">← {previous.title}</Link> : <span />}
-              {next ? <Link href={href(next)} className="inline-flex min-h-12 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-6 text-sm font-semibold text-white hover:opacity-90">{next.title} →</Link> : <Link href={`/advisor/teams/${encodeURIComponent(programId)}`} className="inline-flex min-h-12 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-6 text-sm font-semibold text-white hover:opacity-90">{r("Durchgang beenden", "Finish walkthrough")}</Link>}
+              {previous ? <Link href={href(previous)} className="inline-flex min-h-12 items-center rounded-control border border-line bg-surface px-5 text-small font-semibold text-ink-soft hover:bg-page">← {previous.title}</Link> : <span />}
+              {next ? <Link href={href(next)} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 text-small font-semibold text-white hover:bg-action-strong">{next.title} →</Link> : <Link href={`/advisor/teams/${encodeURIComponent(programId)}`} className="inline-flex min-h-12 items-center rounded-control bg-action px-6 text-small font-semibold text-white hover:bg-action-strong">{r("Durchgang beenden", "Finish walkthrough")}</Link>}
             </nav>
         </DurchgangLayout>
       </main>

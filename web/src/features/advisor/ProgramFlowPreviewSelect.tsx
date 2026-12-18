@@ -33,39 +33,39 @@ export function ProgramFlowPreviewSelect({
   const list = (title: string, steps: FlowPreview["steps"]) =>
     steps.length === 0 ? null : (
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-700">{title}</p>
-        <ul className="mt-1 grid gap-1 text-sm text-slate-800">
+        <p className="text-xs font-semibold text-action-ink">{title}</p>
+        <ul className="mt-1 grid gap-1 text-small text-ink-soft">
           {steps.map((step) => (
             <li key={step.view} className="flex flex-wrap items-baseline gap-x-2">
               <span aria-hidden="true" className="text-emerald-700">✓</span>
               <span>{step.title}</span>
-              {step.beta ? <span className="rounded-full bg-amber-100 px-1.5 py-[1px] text-[11px] font-semibold uppercase text-amber-900">{labels.beta}</span> : null}
-              {step.due ? <span className="text-xs text-slate-500">{step.due}</span> : null}
+              {step.beta ? <span className="rounded-full bg-amber-100 px-1.5 py-[1px] text-micro font-semibold text-amber-900">{labels.beta}</span> : null}
+              {step.due ? <span className="text-xs text-muted">{step.due}</span> : null}
             </li>
           ))}
         </ul>
       </div>
     );
   return (
-    <div className="grid gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5" data-program-flow-chooser>
+    <div className="grid gap-2 rounded-control border border-line bg-page px-3 py-2.5" data-program-flow-chooser>
       <label htmlFor={`${idPrefix}-flow`} className="grid gap-1">
-        <span className="text-sm font-semibold text-slate-900">{labels.choose}</span>
-        <select id={`${idPrefix}-flow`} name="flowId" value={selected} onChange={(event) => setSelected(event.target.value)} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm">
+        <span className="text-small font-semibold text-ink">{labels.choose}</span>
+        <select id={`${idPrefix}-flow`} name="flowId" value={selected} onChange={(event) => setSelected(event.target.value)} className="min-h-11 rounded-control border border-line bg-surface px-3 text-small">
           {flows.map((f) => <option key={f.flowId} value={f.flowId}>{f.label}</option>)}
         </select>
       </label>
-      <div className="grid gap-2 rounded-lg bg-white px-3 py-2" data-program-flow-preview aria-live="polite">
-        <p className="text-xs text-slate-500">{labels.title}</p>
+      <div className="grid gap-2 rounded-control bg-surface px-3 py-2" data-program-flow-preview aria-live="polite">
+        <p className="text-xs text-muted">{labels.title}</p>
         {flow && flow.steps.length > 0 ? (
           <>
             {list(labels.required, required)}
             {list(labels.optional, optional)}
           </>
         ) : (
-          <p className="text-sm text-slate-600">{labels.none}</p>
+          <p className="text-small text-muted">{labels.none}</p>
         )}
       </div>
-      <span className="text-xs leading-5 text-slate-500">{labels.hint} <a href={editHref} className="font-semibold text-violet-800 underline-offset-4 hover:underline">{labels.edit}</a></span>
+      <span className="text-xs leading-5 text-muted">{labels.hint} <a href={editHref} className="font-semibold text-action-ink underline-offset-4 hover:underline">{labels.edit}</a></span>
     </div>
   );
 }

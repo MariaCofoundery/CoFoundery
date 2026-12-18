@@ -74,16 +74,16 @@ export async function ReviewTeamContext({
   return (
     <section
       aria-labelledby="review-team-context-title"
-      className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5"
+      className="mt-6 rounded-card border border-line bg-page p-4 sm:p-5"
     >
-      <h2 id="review-team-context-title" className="text-base font-semibold text-slate-950">
+      <h2 id="review-team-context-title" className="text-base font-semibold text-ink">
         {t("title")}
       </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-700">{text}</p>
+      <p className="mt-2 max-w-2xl text-body text-ink-soft">{text}</p>
       {state.state === "active_with_team" ? (
         <Link
           href={`/teams/${encodeURIComponent(state.teamId)}/workstyle`}
-          className="mt-3 inline-flex min-h-11 items-center break-words text-sm font-medium text-slate-900 underline underline-offset-4"
+          className="mt-3 inline-flex min-h-11 items-center break-words text-small font-medium text-ink underline underline-offset-4"
         >
           {t("openTeam", { team: teamName ?? t("teamFallback") })}
         </Link>
@@ -91,7 +91,7 @@ export async function ReviewTeamContext({
       {canRequestNew && subjectUserIds.length >= 2 ? (
         <Link
           href={requestHref}
-          className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+          className="mt-3 inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 py-2 text-small font-medium text-ink-soft hover:bg-page"
         >
           {t("requestNew")}
         </Link>

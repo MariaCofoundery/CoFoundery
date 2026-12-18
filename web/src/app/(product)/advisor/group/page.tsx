@@ -75,30 +75,30 @@ export default async function AdvisorGroupPage({
     <main className="mx-auto w-full max-w-4xl px-5 py-10">
       <Link
         href="/advisor/begleitung"
-        className="text-sm font-medium text-slate-600 underline-offset-4 hover:underline"
+        className="text-small font-medium text-muted underline-offset-4 hover:underline"
       >
         {t("back")}
       </Link>
 
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950">{t("title")}</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">{t("intro")}</p>
+      <h1 className="mt-4 text-title font-bold text-balance md:text-display">{t("title")}</h1>
+      <p className="mt-3 max-w-2xl text-body text-muted">{t("intro")}</p>
 
       {/* ------------------------------------------------------------------
           Die Auswahl. Ein GET-Formular - damit ist jede Aufstellung ein Link,
           den man im Team weitergeben kann, ohne sie zu speichern.
           ------------------------------------------------------------------ */}
-      <form method="get" className="mt-6 rounded-3xl border border-slate-200 bg-white p-5">
+      <form method="get" className="mt-6 rounded-card border border-line bg-surface p-5">
         <fieldset>
-          <legend className="text-sm font-semibold text-slate-900">{t("chooseTitle")}</legend>
-          <p className="mt-1 text-xs leading-5 text-slate-600">{t("chooseHint")}</p>
+          <legend className="text-small font-semibold text-ink">{t("chooseTitle")}</legend>
+          <p className="mt-1 text-xs leading-5 text-muted">{t("chooseHint")}</p>
 
           {people.length === 0 ? (
-            <div className="mt-3 text-sm leading-6 text-slate-600">
+            <div className="mt-3 text-body text-muted">
               <p>{t("nobody")}</p>
               {/* Phase 12C.1C: der Weg zur Personen-Einladung statt Sackgasse. */}
               <Link
                 href="/advisor/einladen?art=person#person-invites"
-                className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                className="mt-3 inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 py-2 text-small font-medium text-ink-soft hover:bg-page"
               >
                 {t("nobodyCta")}
               </Link>
@@ -109,7 +109,7 @@ export default async function AdvisorGroupPage({
                 const ready = person.scopes.includes("base") && person.scopes.includes("capability");
                 return (
                   <li key={person.subjectUserId}>
-                    <label className="flex min-h-11 items-center gap-3 rounded-xl px-2 text-sm">
+                    <label className="flex min-h-11 items-center gap-3 rounded-control px-2 text-small">
                       <input
                         type="checkbox"
                         name="p"
@@ -137,7 +137,7 @@ export default async function AdvisorGroupPage({
 
           <button
             type="submit"
-            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white"
+            className="mt-4 inline-flex min-h-11 items-center rounded-control bg-action px-5 text-small font-semibold text-white"
           >
             {t("show")}
           </button>
@@ -170,21 +170,21 @@ export default async function AdvisorGroupPage({
       {selected.length >= 2 ? (
         <form
           action={requestTeamReviewAction}
-          className="mt-6 rounded-3xl border border-slate-200 bg-white p-5"
+          className="mt-6 rounded-card border border-line bg-surface p-5"
         >
           {selected.map((id) => (
             <input key={id} type="hidden" name="p" value={id} />
           ))}
           {orgId ? <input type="hidden" name="orgId" value={orgId} /> : null}
 
-          <h2 className="text-base font-semibold text-slate-900">{t("requestTitle")}</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("requestText")}</p>
-          <p className="mt-2 max-w-2xl rounded-xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+          <h2 className="text-base font-semibold text-ink">{t("requestTitle")}</h2>
+          <p className="mt-1 max-w-2xl text-body text-muted">{t("requestText")}</p>
+          <p className="mt-2 max-w-2xl rounded-control bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
             {t("requestDisclosure")}
           </p>
 
           <label className="mt-3 block">
-            <span className="block text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+            <span className="block text-xs font-semibold text-muted">
               {t("requestNoteLabel")}
             </span>
             <textarea
@@ -192,44 +192,44 @@ export default async function AdvisorGroupPage({
               rows={2}
               maxLength={400}
               placeholder={t("requestNotePlaceholder")}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-control border border-line px-3 py-2 text-small"
             />
           </label>
 
           <SubmitButton
             label={t("requestSubmit")}
             pendingLabel={t("requestPending")}
-            className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white"
+            className="mt-3 inline-flex min-h-11 items-center rounded-control bg-action px-5 text-small font-semibold text-white"
           />
 
           {params.status === "team_review_requested" ? (
-            <p className="mt-3 text-sm leading-6 text-emerald-800">{t("requestDone")}</p>
+            <p className="mt-3 text-body text-emerald-800">{t("requestDone")}</p>
           ) : null}
           {params.error === "team_review" ? (
-            <p className="mt-3 text-sm leading-6 text-rose-800">{t("requestFailed")}</p>
+            <p className="mt-3 text-body text-rose-800">{t("requestFailed")}</p>
           ) : null}
         </form>
       ) : null}
 
       {/* Was schon laeuft oder noch auf Antworten wartet. */}
       {reviews.length > 0 ? (
-        <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-5">
-          <h2 className="text-base font-semibold text-slate-900">{t("reviewsTitle")}</h2>
-          <ul className="mt-3 space-y-2 text-sm leading-6">
+        <section className="mt-6 rounded-card border border-line bg-surface p-5">
+          <h2 className="text-base font-semibold text-ink">{t("reviewsTitle")}</h2>
+          <ul className="mt-3 space-y-2 text-body">
             {reviews.map((review) => (
               <li key={review.reviewId} className="flex flex-wrap items-baseline gap-x-3">
-                <span className="text-slate-900">
+                <span className="text-ink">
                   {review.subjectUserIds.map((id) => nameOf(id)).join(", ")}
                 </span>
                 {review.status === "active" ? (
                   <Link
                     href={`/advisor/review/${review.reviewId}`}
-                    className="text-xs font-medium text-slate-700 underline underline-offset-4"
+                    className="text-xs font-medium text-ink-soft underline underline-offset-4"
                   >
                     {t("reviewOpen")}
                   </Link>
                 ) : (
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted">
                     {t("reviewWaiting", { count: review.pendingCount })}
                   </span>
                 )}

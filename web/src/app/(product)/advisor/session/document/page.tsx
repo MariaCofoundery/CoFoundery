@@ -86,52 +86,52 @@ export default async function AdvisorSessionDocumentPage({
     <main className="mx-auto w-full max-w-3xl px-5 py-10 print:max-w-none print:px-0 print:py-0">
       <Link
         href={sessionHref}
-        className="text-sm font-medium text-slate-600 underline-offset-4 hover:underline print:hidden"
+        className="text-small font-medium text-muted underline-offset-4 hover:underline print:hidden"
       >
         {t("document.back")}
       </Link>
 
-      <header className="mt-6 border-b-2 border-slate-900 pb-5">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-950">
+      <header className="mt-6 border-b-2 border-action pb-5">
+        <h1 className="text-title font-bold text-balance md:text-display">
           {t("document.title")}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-small text-muted">
           {data.participantAName} · {data.participantBName}
         </p>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-small text-muted">
           {t("document.asOf", { date: dateFormatter.format(new Date()) })}
         </p>
       </header>
 
-      <p className="mt-5 text-sm leading-7 text-slate-700">{t("document.intro")}</p>
+      <p className="mt-5 text-body text-ink-soft">{t("document.intro")}</p>
 
       {/* Was das Team festgehalten hat - der freigegebene Teil. */}
       <section className="mt-8">
-        <h2 className="border-b border-slate-300 pb-1 text-sm font-semibold uppercase tracking-[0.14em] text-slate-600">
+        <h2 className="border-b border-line pb-1 text-small font-semibold text-muted">
           {t("document.settledTitle")}
         </h2>
         {settled.length === 0 ? (
-          <p className="mt-4 text-sm leading-7 text-slate-600">{t("document.settledEmpty")}</p>
+          <p className="mt-4 text-body text-muted">{t("document.settledEmpty")}</p>
         ) : (
           <ol className="mt-4 space-y-5">
             {settled.map((item) => (
               <li key={item.itemKey} className="break-inside-avoid">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-semibold text-slate-950">
+                  <h3 className="font-semibold text-ink">
                     {setupT(`items.${item.itemKey}.title`)}
                   </h3>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted">
                     {setupT(`outcomes.${item.resolutionStatus}`)} ·{" "}
                     {dateFormatter.format(new Date(item.confirmedAt))}
                   </span>
                 </div>
                 {item.note ? (
-                  <p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-slate-800">
+                  <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft">
                     <UserText text={item.note} />
                   </p>
                 ) : null}
                 {item.documentationReference ? (
-                  <p className="mt-1 text-xs text-slate-500">{item.documentationReference}</p>
+                  <p className="mt-1 text-xs text-muted">{item.documentationReference}</p>
                 ) : null}
               </li>
             ))}
@@ -141,17 +141,17 @@ export default async function AdvisorSessionDocumentPage({
 
       {/* Seine Impulse - die kennen die Founder schon, sie standen im Report. */}
       <section className="mt-9">
-        <h2 className="border-b border-slate-300 pb-1 text-sm font-semibold uppercase tracking-[0.14em] text-slate-600">
+        <h2 className="border-b border-line pb-1 text-small font-semibold text-muted">
           {t("document.impulsesTitle")}
         </h2>
         {impulses.length === 0 ? (
-          <p className="mt-4 text-sm leading-7 text-slate-600">{t("document.impulsesEmpty")}</p>
+          <p className="mt-4 text-body text-muted">{t("document.impulsesEmpty")}</p>
         ) : (
           <ol className="mt-4 space-y-5">
             {impulses.map((entry) => (
               <li key={entry.key} className="break-inside-avoid">
-                <h3 className="font-semibold text-slate-950">{entry.title}</h3>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-slate-800">
+                <h3 className="font-semibold text-ink">{entry.title}</h3>
+                <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft">
                   <UserText text={entry.text} />
                 </p>
               </li>
@@ -161,11 +161,11 @@ export default async function AdvisorSessionDocumentPage({
       </section>
 
       {followUp && !followUp.completedAt ? (
-        <section className="mt-9 break-inside-avoid rounded-xl border border-slate-300 p-5 print:border-slate-400">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-600">
+        <section className="mt-9 break-inside-avoid rounded-control border border-line p-5 print:border-slate-400">
+          <h2 className="text-small font-semibold text-muted">
             {t("document.nextTitle")}
           </h2>
-          <p className="mt-2 text-sm leading-7 text-slate-700">
+          <p className="mt-2 text-body text-ink-soft">
             {dateFormatter.format(new Date(followUp.dueOn))}
             {followUp.note ? ` · ${followUp.note}` : ""}
           </p>
@@ -175,15 +175,15 @@ export default async function AdvisorSessionDocumentPage({
       {/* Der Hinweis, dass die eigenen Notizen NICHT hier stehen - damit
           niemand glaubt, das Dokument sei vollstaendig, und damit klar ist,
           dass die Zusage am Notizfeld gilt. */}
-      <p className="mt-9 border-t border-slate-300 pt-4 text-xs leading-6 text-slate-500">
+      <p className="mt-9 border-t border-line pt-4 text-xs leading-6 text-muted">
         {t("document.notesExcluded")}
       </p>
-      <p className="mt-2 text-xs leading-6 text-slate-500">{t("document.disclaimer")}</p>
+      <p className="mt-2 text-xs leading-6 text-muted">{t("document.disclaimer")}</p>
 
       <p className="mt-6 print:hidden">
         <PrintButton
           label={t("document.print")}
-          className="inline-flex min-h-11 items-center rounded-full bg-slate-900 px-5 text-sm font-semibold text-white"
+          className="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white"
         />
       </p>
     </main>

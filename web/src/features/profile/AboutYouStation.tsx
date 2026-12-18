@@ -120,7 +120,7 @@ export function AboutYouStation({
       <div className="mt-5">
         <Link
           href={cta.href}
-          className="inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold text-slate-900"
+          className="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-sm font-semibold text-white"
         >
           {cta.label}
         </Link>

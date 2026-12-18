@@ -33,21 +33,21 @@ export async function AdvisorTeamNav({
     <div className="mb-6 print:hidden">
       <Link
         href="/advisor/begleitung"
-        className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline"
+        className="inline-flex min-h-11 items-center text-small font-medium text-muted underline-offset-4 hover:text-ink hover:underline"
       >
         ← {t("detail.back")}
       </Link>
-      <nav aria-label={t("team.tabsLabel")} className="-mx-4 mt-1 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0">
+      <nav aria-label={t("team.tabsLabel")} className="-mx-4 mt-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0">
         <ul className="flex min-w-max items-end gap-1">
           {tabs.map((tab) => (
             <li key={tab.key}>
               <Link
                 href={tab.href}
                 aria-current={active === tab.key ? "page" : undefined}
-                className={`-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm transition sm:px-4 ${
+                className={`-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-small transition sm:px-4 ${
                   active === tab.key
-                    ? "border-violet-500 font-semibold text-slate-950"
-                    : "border-transparent font-medium text-slate-500 hover:border-slate-300 hover:text-slate-900"
+                    ? "border-violet-500 font-semibold text-ink"
+                    : "border-transparent font-medium text-muted hover:border-line hover:text-ink"
                 }`}
               >
                 {t(`team.tabs.${tab.key}`)}

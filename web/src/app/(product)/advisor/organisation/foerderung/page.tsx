@@ -40,14 +40,13 @@ export default async function FundingReportPage({ searchParams }: { searchParams
     <main className="mx-auto w-full max-w-3xl px-5 py-10 print:max-w-none print:px-0 print:py-0">
       <Link
         href={`/advisor/organisation?${new URLSearchParams({ org: orgId, tab: "funding", grant: grantId }).toString()}`}
-        className="text-sm font-medium text-slate-600 underline-offset-4 hover:underline print:hidden"
+        className="text-small font-medium text-muted underline-offset-4 hover:underline print:hidden"
       >
         ← {t("report.back")}
       </Link>
-      <header className="mt-6 border-b border-slate-200 pb-5">
-        <p className="text-xs font-semibold uppercase tracking-[.14em] text-slate-500">{t("report.eyebrow")}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">{report.grant.name}</h1>
-        <dl className="mt-3 grid gap-1 text-sm text-slate-700 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-6">
+      <header className="mt-6 border-b border-line pb-5">
+        <h1 className="mt-1 text-title font-bold text-balance md:text-display">{report.grant.name}</h1>
+        <dl className="mt-3 grid gap-1 text-small text-ink-soft sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-6">
           {report.grant.funder ? (<><dt className="font-semibold">{t("grant.funder")}</dt><dd>{report.grant.funder}</dd></>) : null}
           {report.grant.reference ? (<><dt className="font-semibold">{t("grant.reference")}</dt><dd>{report.grant.reference}</dd></>) : null}
           <dt className="font-semibold">{t("report.period")}</dt>
@@ -56,14 +55,14 @@ export default async function FundingReportPage({ searchParams }: { searchParams
           <dd>{dayOf(report.countedUntil)}</dd>
           {data.takenAt ? (<><dt className="font-semibold">{t("report.snapshotOf")}</dt><dd>{[dayOf(data.takenAt), data.note].filter(Boolean).join(" · ")}</dd></>) : null}
         </dl>
-        <p className="mt-4 text-sm font-semibold text-slate-900">{t("report.summary", { fulfilled, total: report.requirements.length })}</p>
+        <p className="mt-4 text-small font-semibold text-ink">{t("report.summary", { fulfilled, total: report.requirements.length })}</p>
       </header>
       <div className="mt-6">
         <FundingReportView report={report} locale={locale} />
       </div>
-      <p className="mt-6 text-xs leading-5 text-slate-500">{t("report.footnote")}</p>
+      <p className="mt-6 text-xs leading-5 text-muted">{t("report.footnote")}</p>
       <p className="mt-6 print:hidden">
-        <PrintButton label={t("report.print")} className="brand-cta inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold" />
+        <PrintButton label={t("report.print")} className="brand-cta inline-flex min-h-11 items-center rounded-control px-5 text-small font-semibold" />
       </p>
     </main>
   );

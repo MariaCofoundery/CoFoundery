@@ -99,7 +99,7 @@ export default async function AdvisorTeamReviewPage({
         title={names.length > 0 ? names.join(", ") : t("untitled")}
         subtitle={null}
       />
-      <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-600">{t("intro")}</p>
+      <p className="mt-5 max-w-3xl text-body text-muted">{t("intro")}</p>
 
       <ReviewTeamContext state={reviewState} teamName={boundTeamName} subjectUserIds={detail.subjectUserIds} />
 
@@ -108,10 +108,10 @@ export default async function AdvisorTeamReviewPage({
           ------------------------------------------------------------------ */}
       {detail.group ? (
         <section className="mt-8">
-          <h2 className="text-lg font-semibold text-slate-950">{t("rolesTitle")}</h2>
+          <h2 className="text-heading font-semibold text-ink">{t("rolesTitle")}</h2>
 
           {detail.group.omitted.length > 0 ? (
-            <p className="mt-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4 text-sm leading-6 text-slate-600">
+            <p className="mt-3 rounded-card border border-dashed border-line bg-page p-4 text-body text-muted">
               {t("rolesOmitted", { count: detail.group.omitted.length })}
             </p>
           ) : null}
@@ -121,7 +121,7 @@ export default async function AdvisorTeamReviewPage({
           </div>
         </section>
       ) : (
-        <p className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-700">
+        <p className="mt-8 rounded-card border border-line bg-page p-5 text-body text-ink-soft">
           {t("noRoles")}
         </p>
       )}
@@ -148,14 +148,14 @@ export default async function AdvisorTeamReviewPage({
           entsperrt das Nebeneinanderstellen, nicht die Daten - was von einer
           Person zu sehen ist, entscheidet weiterhin ihre eigene Freigabe. */}
       {detail.withoutAlignment.length > 0 ? (
-        <p className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4 text-sm leading-6 text-slate-600">
+        <p className="mt-4 rounded-card border border-dashed border-line bg-page p-4 text-body text-muted">
           {t("alignmentMissing", { names: detail.withoutAlignment.join(", ") })}
         </p>
       ) : null}
 
       {/* WAS DIESE SEITE NICHT TUT - unter dem Ergebnis, weil sie dort
           gelesen wird. */}
-      <p className="mt-8 rounded-2xl border border-slate-300 bg-slate-50/80 p-5 text-sm leading-6 text-slate-700">
+      <p className="mt-8 rounded-card border border-line bg-page p-5 text-body text-ink-soft">
         {t("notAVerdict")}
       </p>
 

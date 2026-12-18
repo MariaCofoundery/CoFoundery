@@ -23,24 +23,24 @@ export async function ProgramTodoDashboard({ todos, flows = [] }: { todos: Progr
   // Mehrere Programme: der Name der Organisation steht dann an jedem Schritt statt einmal oben.
   const several = new Set([...flowNext.map(({ flow }) => flow.programId), ...next.map(({ todo }) => todo.programId)]).size > 1;
   return (
-    <section aria-labelledby="dash-program-todo" className="rounded-3xl border border-[#e4e2f0] bg-white p-5 shadow-[0_10px_25px_rgba(15,23,42,0.035)] sm:p-6" data-program-todo-dashboard>
-      {several ? null : <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">{head?.orgName}</p>}
-      <h2 id="dash-program-todo" className="mt-1 text-xl font-semibold text-[#0b1f3a]">{flowNext.length > 0 ? tFlow("dashboard.title") : t("title")}</h2>
+    <section aria-labelledby="dash-program-todo" className="rounded-card border border-line bg-surface p-5 shadow-[0_10px_25px_rgba(15,23,42,0.035)] sm:p-6" data-program-todo-dashboard>
+      {several ? null : <p className="text-xs font-semibold text-action-ink">{head?.orgName}</p>}
+      <h2 id="dash-program-todo" className="mt-1 text-xl font-semibold text-ink">{flowNext.length > 0 ? tFlow("dashboard.title") : t("title")}</h2>
       {pendingConsent.length > 0 ? (
-        <p className="mt-3 text-sm leading-6 text-slate-700">
-          <Link href="/programm" className="font-semibold text-violet-800 underline-offset-4 hover:underline">{t("consent")}</Link>
+        <p className="mt-3 text-body text-ink-soft">
+          <Link href="/programm" className="font-semibold text-action-ink underline-offset-4 hover:underline">{t("consent")}</Link>
         </p>
       ) : null}
       {flowNext.length > 0 && titles ? (
-        <ol className="mt-3 divide-y divide-slate-100" data-program-flow-dashboard>
+        <ol className="mt-3 divide-y divide-line" data-program-flow-dashboard>
           {flowNext.map(({ flow, step }, index) => (
             <li key={`${flow.programId}-${step.view}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <span className="min-w-0 text-[15px] font-semibold text-[#0b1f3a]">
+              <span className="min-w-0 text-body font-semibold text-ink">
                 {titles[step.view]}
-                {index === 0 ? <span className="ml-2 rounded-full bg-violet-600 px-2 py-0.5 align-middle text-xs font-semibold text-white">{tFlow("founder.next")}</span> : null}
-                {several ? <span className="block text-xs font-medium text-slate-500">{flow.orgName}</span> : null}
+                {index === 0 ? <span className="ml-2 rounded-full bg-action px-2 py-0.5 align-middle text-xs font-semibold text-white">{tFlow("founder.next")}</span> : null}
+                {several ? <span className="block text-xs font-medium text-muted">{flow.orgName}</span> : null}
               </span>
-              <Link href={step.href} className="inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-4 text-sm font-semibold text-white hover:opacity-90">
+              <Link href={step.href} className="inline-flex min-h-11 items-center rounded-control bg-action px-4 text-small font-semibold text-white hover:bg-action-strong">
                 {step.kind === "person" ? tFlow("founder.ctaPerson") : tFlow("founder.ctaTeam")}
               </Link>
             </li>
@@ -48,21 +48,21 @@ export async function ProgramTodoDashboard({ todos, flows = [] }: { todos: Progr
         </ol>
       ) : null}
       {next.length > 0 ? (
-        <ul className="mt-3 divide-y divide-slate-100">
+        <ul className="mt-3 divide-y divide-line">
           {next.map(({ todo, step }) => (
             <li key={`${todo.programId}-${step.key}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <span className="min-w-0 text-[15px] font-semibold text-[#0b1f3a]">
+              <span className="min-w-0 text-body font-semibold text-ink">
                 {tStep(step.key)}
-                {several ? <span className="block text-xs font-medium text-slate-500">{todo.orgName}</span> : null}
+                {several ? <span className="block text-xs font-medium text-muted">{todo.orgName}</span> : null}
               </span>
-              <Link href={step.href} className="inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-4 text-sm font-semibold text-white hover:opacity-90">
+              <Link href={step.href} className="inline-flex min-h-11 items-center rounded-control bg-action px-4 text-small font-semibold text-white hover:bg-action-strong">
                 {t(`steps.${step.key}.cta`)}
               </Link>
             </li>
           ))}
         </ul>
       ) : null}
-      <Link href="/programm" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">{t("dashboard.more")} →</Link>
+      <Link href="/programm" className="mt-3 inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">{t("dashboard.more")} →</Link>
     </section>
   );
 }

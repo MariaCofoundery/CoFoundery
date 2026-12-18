@@ -29,12 +29,12 @@ export async function ProgramOverviewTiles({
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {tiles.map(([label, value, icon, tone]) => (
         <div key={label} className="advisor-card flex items-start gap-3 px-4 py-4">
-          <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tone}`}>
+          <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-control ${tone}`}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
           </span>
           <div className="min-w-0">
-            <dd className="text-2xl font-bold leading-none tracking-tight text-slate-950">{value}</dd>
-            <dt className="mt-1 text-xs leading-5 text-slate-600">{label}</dt>
+            <dd className="text-2xl font-bold leading-none tracking-tight text-ink">{value}</dd>
+            <dt className="mt-1 text-xs leading-5 text-muted">{label}</dt>
           </div>
         </div>
       ))}

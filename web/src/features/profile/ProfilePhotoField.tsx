@@ -190,7 +190,7 @@ export function ProfilePhotoField({
               }}
               className={`rounded-xl border p-1 transition ${
                 vorschauId === illustration.id
-                  ? "border-[color:var(--brand-primary)] bg-[color:var(--brand-primary)]/10"
+                  ? "border-action bg-action-soft"
                   : "border-slate-200 hover:border-slate-300"
               }`}
             >
@@ -217,7 +217,7 @@ export function ProfilePhotoField({
             <SubmitButton
               label={copy.save}
               pendingLabel={copy.pending}
-              className="min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold"
+              className="min-h-11 rounded-full bg-action px-5 text-sm font-semibold text-white"
             />
           </form>
         ) : null}

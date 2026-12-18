@@ -29,7 +29,7 @@ export default async function NavSettingsPage({ searchParams }: { searchParams?:
   return (
     <main className="work-ui mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
       <NavSettings hasOrg={(roleViews.advisorOrgNames ?? []).length > 0} prefs={prefs} orgId={org?.id ?? null} orgName={org?.name ?? null} error={query.fehler === "1"} />
-      <Link href="/advisor/dashboard" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">← {t("back")}</Link>
+      <Link href="/advisor/dashboard" className="mt-5 inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">← {t("back")}</Link>
     </main>
   );
 }

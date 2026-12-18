@@ -79,10 +79,10 @@ async function PageEditor({
         <Hidden ctx={ctx} pageId={page?.id} />
         {page ? <input type="hidden" name="expected" value={page.updatedAt} /> : null}
         {!page && isNote ? <input type="hidden" name="visibility" value="private" /> : null}
-        {isNote ? <p className="rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900">{t("noteHint")}</p> : null}
+        {isNote ? <p className="rounded-control bg-sky-50 px-4 py-3 text-small text-sky-900">{t("noteHint")}</p> : null}
         <label className="block">
           <span className={LABEL}>{t("titleLabel")}</span>
-          <input name="title" required maxLength={160} defaultValue={page?.title ?? prefill.title} className={`${INPUT} text-lg font-semibold`} />
+          <input name="title" required maxLength={160} defaultValue={page?.title ?? prefill.title} className={`${INPUT} text-heading font-semibold`} />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           {isNote ? <input type="hidden" name="parentId" value="" /> : (
@@ -109,17 +109,17 @@ async function PageEditor({
         <label className="block">
           <span className={LABEL}>{t("bodyLabel")}</span>
           <textarea name="body" rows={18} maxLength={50000} defaultValue={page?.body ?? prefill.body} className={`${INPUT} py-3 leading-7`} />
-          <span className="mt-1 block text-xs leading-5 text-slate-500">{t("formatHint")}</span>
+          <span className="mt-1 block text-xs leading-5 text-muted">{t("formatHint")}</span>
         </label>
         {isNote ? null : (
-          <label className="flex min-h-11 items-center gap-3 text-sm text-slate-800">
+          <label className="flex min-h-11 items-center gap-3 text-small text-ink-soft">
             <input type="checkbox" name="isTemplate" value="yes" defaultChecked={page?.isTemplate ?? false} className="size-5" />
             {t("isTemplate")}
           </label>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <SubmitButton label={t("save")} pendingLabel="…" className="brand-cta inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold" />
-          <Link href={page ? href("pages", { doc: page.id }) : href("pages")} className="inline-flex min-h-11 items-center px-2 text-sm text-slate-600 underline-offset-4 hover:underline">
+          <SubmitButton label={t("save")} pendingLabel="…" className="brand-cta inline-flex min-h-11 items-center rounded-control px-5 text-small font-semibold" />
+          <Link href={page ? href("pages", { doc: page.id }) : href("pages")} className="inline-flex min-h-11 items-center px-2 text-small text-muted underline-offset-4 hover:underline">
             {t("cancel")}
           </Link>
         </div>
@@ -148,23 +148,23 @@ async function PageView({ ctx, page, pages }: { ctx: TeamraumContext; page: OrgP
           {page.visibility === "private" ? (
             <span className={`${CHIP} bg-sky-100 text-sky-900`}>{t("onlyYou")}</span>
           ) : (
-            <span className={`${CHIP} bg-slate-100 text-slate-700`}>{t("onlyTeam")}</span>
+            <span className={`${CHIP} bg-page text-ink-soft`}>{t("onlyTeam")}</span>
           )}
         </div>
-        <p className="flex items-center gap-2 text-xs text-slate-500">
-          {editor ? <Avatar userId={editor.userId} name={editor.name} size="h-6 w-6 text-[11px]" /> : null}
+        <p className="flex items-center gap-2 text-xs text-muted">
+          {editor ? <Avatar userId={editor.userId} name={editor.name} size="h-6 w-6 text-micro" /> : null}
           {t("lastEdited", { name: editor?.name ?? tTasks("formerMember"), date: timeOf(page.updatedAt) })}
         </p>
       </div>
-      <h2 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950">{page.title}</h2>
+      <h2 className="mt-4 text-3xl font-semibold tracking-tight text-ink">{page.title}</h2>
 
-      {blocks.length === 0 ? <p className="mt-4 text-sm text-slate-500">{t("emptyBody")}</p> : null}
-      <div className="mt-4 grid gap-3 text-[15px] leading-7 text-slate-800">
+      {blocks.length === 0 ? <p className="mt-4 text-small text-muted">{t("emptyBody")}</p> : null}
+      <div className="mt-4 grid gap-3 text-body leading-7 text-ink-soft">
         {blocks.map((block, blockIndex) => {
           if (block.kind === "heading") {
             const Tag = block.level === 1 ? "h3" : block.level === 2 ? "h4" : "h5";
             return (
-              <Tag key={blockIndex} className={`${block.level === 1 ? "mt-4 text-2xl" : block.level === 2 ? "mt-3 text-xl" : "mt-2 text-lg"} font-semibold text-slate-950`}>
+              <Tag key={blockIndex} className={`${block.level === 1 ? "mt-4 text-2xl" : block.level === 2 ? "mt-3 text-xl" : "mt-2 text-lg"} font-semibold text-ink`}>
                 <UserText text={block.text} />
               </Tag>
             );
@@ -195,14 +195,14 @@ async function PageView({ ctx, page, pages }: { ctx: TeamraumContext; page: OrgP
                   type="submit"
                   disabled={!ctx.canWrite}
                   aria-label={block.done ? tTasks("detail.uncheck", { item: block.text }) : tTasks("detail.check", { item: block.text })}
-                  className={`grid h-7 w-7 place-items-center rounded-lg border-2 text-sm ${block.done ? "border-violet-600 bg-violet-600 text-white" : "border-slate-300 bg-white text-transparent hover:border-violet-400"}`}
+                  className={`grid h-7 w-7 place-items-center rounded-control border-2 text-small ${block.done ? "border-violet-600 bg-action text-white" : "border-line bg-surface text-transparent hover:border-violet-400"}`}
                 >
                   ✓
                 </button>
               </form>
-              <span className={`min-w-0 flex-1 ${block.done ? "text-slate-500 line-through" : ""}`}><UserText text={block.text} /></span>
+              <span className={`min-w-0 flex-1 ${block.done ? "text-muted line-through" : ""}`}><UserText text={block.text} /></span>
               {task ? (
-                <Link href={`${href("tasks", { task: task.id })}#task-detail`} className={`${CHIP} bg-violet-100 text-violet-800 underline-offset-4 hover:underline`}>
+                <Link href={`${href("tasks", { task: task.id })}#task-detail`} className={`${CHIP} bg-violet-100 text-action-ink underline-offset-4 hover:underline`}>
                   {[t("taskChip"), assignee?.name ?? tTasks("nobody"), task.dueOn ? dayOf(task.dueOn) : null].filter(Boolean).join(" · ")}
                 </Link>
               ) : !block.done && ctx.canWrite ? (
@@ -210,7 +210,7 @@ async function PageView({ ctx, page, pages }: { ctx: TeamraumContext; page: OrgP
                   <Hidden ctx={ctx} pageId={page.id} />
                   <input type="hidden" name="index" value={block.index} />
                   <input type="hidden" name="text" value={block.text} />
-                  <SubmitButton label={t("makeTask")} pendingLabel="…" className="inline-flex min-h-9 items-center rounded-full border border-dashed border-violet-300 bg-white px-3 text-xs font-semibold text-violet-800 hover:bg-violet-50" />
+                  <SubmitButton label={t("makeTask")} pendingLabel="…" className="inline-flex min-h-9 items-center rounded-full border border-dashed border-violet-300 bg-surface px-3 text-xs font-semibold text-action-ink hover:bg-violet-50" />
                 </form>
               ) : null}
             </div>
@@ -219,23 +219,23 @@ async function PageView({ ctx, page, pages }: { ctx: TeamraumContext; page: OrgP
       </div>
 
       {children.length > 0 || event || linked.length > 0 ? (
-        <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">
+        <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-page px-4 py-3 text-small text-ink-soft">
           <span className="font-semibold">{t("linked")}</span>
           {children.map((child) => (
-            <Link key={child.id} href={href("pages", { doc: child.id })} className="text-violet-800 underline-offset-4 hover:underline">{child.title}</Link>
+            <Link key={child.id} href={href("pages", { doc: child.id })} className="text-action-ink underline-offset-4 hover:underline">{child.title}</Link>
           ))}
           {event ? (
-            <Link href={`/advisor/organisation?${new URLSearchParams({ org: ctx.orgId, tab: "plan", open: event.eventId }).toString()}`} className="text-violet-800 underline-offset-4 hover:underline">{t("eventLink", { title: event.title })}</Link>
+            <Link href={`/advisor/organisation?${new URLSearchParams({ org: ctx.orgId, tab: "plan", open: event.eventId }).toString()}`} className="text-action-ink underline-offset-4 hover:underline">{t("eventLink", { title: event.title })}</Link>
           ) : null}
           {linked.length > 0 ? <span>{t("linkedTasks", { count: linked.length })}</span> : null}
         </div>
       ) : null}
 
       {ctx.canWrite ? (
-        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
-          <Link href={href("pages", { doc: page.id, edit: "1" })} className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white">{t("edit")}</Link>
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <Link href={href("pages", { doc: page.id, edit: "1" })} className="inline-flex min-h-11 items-center rounded-control bg-action px-5 text-small font-semibold text-white">{t("edit")}</Link>
           {page.visibility === "team" ? (
-            <Link href={href("pages", { newDoc: "1", parent: page.id })} className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">{t("newChild")}</Link>
+            <Link href={href("pages", { newDoc: "1", parent: page.id })} className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-small font-medium text-ink-soft hover:bg-page">{t("newChild")}</Link>
           ) : null}
           {page.createdByUserId === ctx.me && (page.visibility === "private" || children.length === 0) ? (
             <form action={setOrgPageVisibilityAction}>
@@ -249,12 +249,12 @@ async function PageView({ ctx, page, pages }: { ctx: TeamraumContext; page: OrgP
             </form>
           ) : null}
           {page.isTemplate ? (
-            <Link href={href("pages", { newDoc: "1", template: page.id })} className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">{t("useTemplate")}</Link>
+            <Link href={href("pages", { newDoc: "1", template: page.id })} className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-small font-medium text-ink-soft hover:bg-page">{t("useTemplate")}</Link>
           ) : null}
           {canDelete ? (
             <form action={deleteOrgPageAction} className="ml-auto">
               <Hidden ctx={ctx} pageId={page.id} />
-              <SubmitButton label={t("delete")} pendingLabel="…" className="inline-flex min-h-11 items-center text-sm font-medium text-rose-700 underline-offset-4 hover:underline" />
+              <SubmitButton label={t("delete")} pendingLabel="…" className="inline-flex min-h-11 items-center text-small font-medium text-rose-700 underline-offset-4 hover:underline" />
             </form>
           ) : null}
         </div>
@@ -296,19 +296,19 @@ export async function TeamraumPages({
   return (
     <div>
       {message ? (
-        <p role={message.tone === "rose" ? "alert" : "status"} className={`mb-4 rounded-xl border px-4 py-3 text-sm ${message.tone === "rose" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
+        <p role={message.tone === "rose" ? "alert" : "status"} className={`mb-4 rounded-control border px-4 py-3 text-small ${message.tone === "rose" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
           {message.text}
         </p>
       ) : null}
       <div className="flex flex-wrap items-start gap-5">
         <nav aria-label={t("treeLabel")} className={`${CARD} w-full p-3 md:w-72 md:flex-none`}>
           <div className="flex items-center justify-between px-2 pb-2 pt-1">
-            <p className="text-[13px] font-semibold text-slate-700">{t("treeLabel")}</p>
+            <p className="text-small font-semibold text-ink-soft">{t("treeLabel")}</p>
             {ctx.canWrite ? (
-              <Link href={href("pages", { newDoc: "1" })} aria-label={t("new")} className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-lg leading-none text-slate-700 hover:bg-slate-50">+</Link>
+              <Link href={href("pages", { newDoc: "1" })} aria-label={t("new")} className="grid h-9 w-9 place-items-center rounded-control border border-line bg-surface text-lg leading-none text-ink-soft hover:bg-page">+</Link>
             ) : null}
           </div>
-          {tree.length === 0 ? <p className="px-2 pb-2 text-sm leading-6 text-slate-600">{t("treeEmpty")}</p> : null}
+          {tree.length === 0 ? <p className="px-2 pb-2 text-body text-muted">{t("treeEmpty")}</p> : null}
           <ul className="grid gap-0.5">
             {tree.map((entry) => (
               <li key={entry.id}>
@@ -324,18 +324,18 @@ export async function TeamraumPages({
               </li>
             ))}
           </ul>
-          <div className="mt-3 border-t border-slate-100 pt-3">
+          <div className="mt-3 border-t border-line pt-3">
             <div className="flex items-center justify-between px-2 pb-1">
-              <p className="text-[13px] font-semibold text-slate-700">{t("notesLabel")}</p>
+              <p className="text-small font-semibold text-ink-soft">{t("notesLabel")}</p>
               {ctx.canWrite ? (
-                <Link href={href("pages", { newDoc: "1", note: "1" })} aria-label={t("newNote")} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-base leading-none text-slate-700 hover:bg-slate-50">+</Link>
+                <Link href={href("pages", { newDoc: "1", note: "1" })} aria-label={t("newNote")} className="grid h-8 w-8 place-items-center rounded-control border border-line bg-surface text-base leading-none text-ink-soft hover:bg-page">+</Link>
               ) : null}
             </div>
-            {notes.length === 0 ? <p className="px-2 pb-1 text-xs leading-5 text-slate-500">{t("notesEmpty")}</p> : null}
+            {notes.length === 0 ? <p className="px-2 pb-1 text-xs leading-5 text-muted">{t("notesEmpty")}</p> : null}
             <ul className="grid gap-0.5">
               {notes.map((entry) => (
                 <li key={entry.id}>
-                  <Link href={href("pages", { doc: entry.id })} aria-current={page?.id === entry.id ? "page" : undefined} className={`flex min-h-10 items-center gap-2 rounded-xl px-2.5 text-sm ${page?.id === entry.id ? "bg-sky-100 font-semibold text-slate-950" : "text-slate-700 hover:bg-sky-50"}`}>
+                  <Link href={href("pages", { doc: entry.id })} aria-current={page?.id === entry.id ? "page" : undefined} className={`flex min-h-10 items-center gap-2 rounded-control px-2.5 text-small ${page?.id === entry.id ? "bg-sky-100 font-semibold text-ink" : "text-ink-soft hover:bg-sky-50"}`}>
                     <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 text-sky-700" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9" rx="3" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></svg>
                     {entry.title}
                   </Link>
@@ -343,12 +343,12 @@ export async function TeamraumPages({
               ))}
             </ul>
           </div>
-          <div className="mt-3 border-t border-slate-100 pt-3">
-            <p className="px-2 pb-1 text-[13px] font-semibold text-slate-700">{t("templatesLabel")}</p>
+          <div className="mt-3 border-t border-line pt-3">
+            <p className="px-2 pb-1 text-small font-semibold text-ink-soft">{t("templatesLabel")}</p>
             <ul className="grid gap-0.5">
               {templates.map((entry) => (
                 <li key={entry.id}>
-                  <Link href={href("pages", { doc: entry.id })} aria-current={page?.id === entry.id ? "page" : undefined} className={`flex min-h-10 items-center rounded-xl px-2.5 text-sm ${page?.id === entry.id ? "bg-violet-100 font-semibold text-slate-950" : "text-slate-700 hover:bg-violet-50"}`}>
+                  <Link href={href("pages", { doc: entry.id })} aria-current={page?.id === entry.id ? "page" : undefined} className={`flex min-h-10 items-center rounded-control px-2.5 text-small ${page?.id === entry.id ? "bg-violet-100 font-semibold text-ink" : "text-ink-soft hover:bg-violet-50"}`}>
                     {entry.title}
                   </Link>
                 </li>
@@ -356,7 +356,7 @@ export async function TeamraumPages({
               {ctx.canWrite
                 ? BUILT_IN_TEMPLATES.map((key) => (
                     <li key={key}>
-                      <Link href={href("pages", { newDoc: "1", template: key })} className="flex min-h-10 items-center rounded-xl px-2.5 text-sm text-slate-700 hover:bg-violet-50">
+                      <Link href={href("pages", { newDoc: "1", template: key })} className="flex min-h-10 items-center rounded-control px-2.5 text-small text-ink-soft hover:bg-violet-50">
                         {t(`templates.${key}.title`)}
                       </Link>
                     </li>
@@ -369,22 +369,22 @@ export async function TeamraumPages({
         <div className="min-w-0 flex-1 basis-96">
           {mode === "new" || (mode === "edit" && page) ? (
             <section className={`${CARD} p-5 sm:p-7`} aria-label={mode === "new" ? t("new") : t("edit")}>
-              <h2 className="mb-4 text-xl font-semibold text-slate-950">{mode === "new" ? (prefill.isNote ? t("newNote") : t("new")) : t("editTitle", { title: page?.title ?? "" })}</h2>
+              <h2 className="mb-4 text-xl font-semibold text-ink">{mode === "new" ? (prefill.isNote ? t("newNote") : t("new")) : t("editTitle", { title: page?.title ?? "" })}</h2>
               <PageEditor ctx={ctx} pages={pages} page={mode === "edit" ? page : null} prefill={prefill} feedback={feedback} />
             </section>
           ) : page ? (
             <PageView ctx={ctx} page={page} pages={pages} />
           ) : (
-            <section className="rounded-3xl border border-violet-200 bg-violet-50/70 p-6 sm:p-8">
-              <h2 className="text-xl font-semibold text-slate-950">{t("introTitle")}</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-700">{t("introText")}</p>
+            <section className="rounded-card border border-violet-200 bg-violet-50/70 p-6 sm:p-8">
+              <h2 className="text-xl font-semibold text-ink">{t("introTitle")}</h2>
+              <p className="mt-2 max-w-2xl text-body text-ink-soft">{t("introText")}</p>
               {ctx.canWrite ? (
                 <ul className="mt-5 grid gap-3 sm:grid-cols-3">
                   {BUILT_IN_TEMPLATES.map((key) => (
                     <li key={key}>
                       <Link href={href("pages", { newDoc: "1", template: key })} className="card-lift advisor-card block h-full p-4">
-                        <span className="block text-sm font-semibold text-slate-950">{t(`templates.${key}.title`)}</span>
-                        <span className="mt-1 block text-xs leading-5 text-slate-600">{t(`templates.${key}.hint`)}</span>
+                        <span className="block text-small font-semibold text-ink">{t(`templates.${key}.title`)}</span>
+                        <span className="mt-1 block text-xs leading-5 text-muted">{t(`templates.${key}.hint`)}</span>
                       </Link>
                     </li>
                   ))}

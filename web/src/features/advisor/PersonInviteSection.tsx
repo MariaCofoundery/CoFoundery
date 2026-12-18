@@ -43,9 +43,9 @@ export async function PersonInviteSection({
   const stepTitle = "text-sm font-semibold text-slate-950";
 
   return (
-    <section id="person-invites" className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(15,23,42,0.04)] sm:p-7">
-      <h2 className="text-xl font-semibold text-slate-950">{t("title")}</h2>
-      <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">{t("text")}</p>
+    <section id="person-invites" className="scroll-mt-24 rounded-card border border-line bg-surface p-5 shadow-[0_12px_30px_rgba(15,23,42,0.04)] sm:p-7">
+      <h2 className="text-xl font-semibold text-ink">{t("title")}</h2>
+      <p className="mt-2 max-w-2xl text-body text-muted">{t("text")}</p>
 
       <form action={invitePersonAction} className="mt-6 grid gap-6">
         <div className="grid gap-3">
@@ -74,7 +74,7 @@ export async function PersonInviteSection({
               <select
                 name="holder"
                 defaultValue={`org:${orgs[0]!.id}`}
-                className="min-h-11 w-full max-w-md rounded-xl border border-slate-300 px-3 text-sm"
+                className="min-h-11 w-full max-w-md rounded-control border border-line px-3 text-small"
               >
                 {orgs.map((org) => (
                   <option key={org.id} value={`org:${org.id}`}>
@@ -83,7 +83,7 @@ export async function PersonInviteSection({
                 ))}
                 <option value="self">{t("holderSelf")}</option>
               </select>
-              <span className="mt-1 block text-xs leading-5 text-slate-500">{t("holderHint")}</span>
+              <span className="mt-1 block text-xs leading-5 text-muted">{t("holderHint")}</span>
             </label>
           </div>
         ) : null}
@@ -93,12 +93,12 @@ export async function PersonInviteSection({
             <span className={stepNumber}>{orgs.length > 0 ? 3 : 2}</span>
             <span className={stepTitle}>{t("scopesLabel")}</span>
           </legend>
-          <p className="text-xs leading-5 text-slate-500">{t("scopesHint")}</p>
+          <p className="text-xs leading-5 text-muted">{t("scopesHint")}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {ADVISOR_SCOPES.map((scope) => (
               <label
                 key={scope}
-                className="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 transition hover:border-violet-300 has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50 has-[:checked]:text-violet-950"
+                className="flex cursor-pointer items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-small text-ink-soft transition hover:border-violet-300 has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50 has-[:checked]:text-violet-950"
               >
                 <input type="checkbox" name={`scope_${scope}`} className="h-4 w-4 accent-violet-600" />
                 {tScopes(scope)}
@@ -117,14 +117,14 @@ export async function PersonInviteSection({
             rows={2}
             maxLength={400}
             placeholder={t("notePlaceholder")}
-            className="w-full max-w-xl rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-100"
+            className="w-full max-w-xl rounded-card border border-line px-4 py-3 text-small focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-100"
           />
         </div>
 
         <SubmitButton
           label={t("invite")}
           pendingLabel={t("pending")}
-          className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-6 py-3 text-sm font-semibold"
+          className="brand-cta inline-flex min-h-11 w-fit items-center rounded-control px-6 py-3 text-small font-semibold"
         />
       </form>
 
@@ -133,11 +133,11 @@ export async function PersonInviteSection({
           {open.map((invite) => (
             <li
               key={invite.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line px-4 py-3"
             >
-              <span className="min-w-0 text-sm text-slate-800">
+              <span className="min-w-0 text-small text-ink-soft">
                 {invite.inviteeEmail}
-                <span className="ml-2 text-xs text-slate-500">
+                <span className="ml-2 text-xs text-muted">
                   {t("scopeCount", { count: invite.scopes.length })}
                 </span>
               </span>
@@ -146,7 +146,7 @@ export async function PersonInviteSection({
                 <SubmitButton
                   label={t("revoke")}
                   pendingLabel={t("pending")}
-                  className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700"
+                  className="inline-flex min-h-11 items-center rounded-control border border-line px-3 py-2 text-small font-medium text-ink-soft"
                 />
               </form>
             </li>
@@ -155,7 +155,7 @@ export async function PersonInviteSection({
       ) : null}
 
       {/* WAS EINE EINLADUNG IST UND WAS NICHT - hier, wo sie abgeschickt wird. */}
-      <p className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">
+      <p className="mt-5 rounded-control bg-page px-4 py-3 text-xs leading-6 text-muted">
         {t("notAnAccess")}
       </p>
     </section>

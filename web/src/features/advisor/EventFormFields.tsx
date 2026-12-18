@@ -72,12 +72,12 @@ export function EventFormFields({
           maxLength={160}
           defaultValue={event?.title ?? ""}
           placeholder={tc("titlePlaceholder")}
-          className="font-brand w-full border-0 border-b-2 border-slate-200 bg-transparent pb-2.5 pt-1 text-[28px] font-semibold leading-tight text-slate-950 outline-none placeholder:font-normal placeholder:text-slate-400 focus:border-violet-500"
+          className="font-sans w-full border-0 border-b-2 border-line bg-transparent pb-2.5 pt-1 text-[28px] font-semibold leading-tight text-ink outline-none placeholder:font-normal placeholder:text-muted focus:border-violet-500"
         />
       </label>
 
       <div className="grid gap-2.5">
-        <span className="text-[13px] font-bold text-slate-700">{t("format")}</span>
+        <span className="text-small font-bold text-ink-soft">{t("format")}</span>
         <input type="hidden" name="formatId" value={formatId} />
         <div role="group" aria-label={t("format")} className="flex flex-wrap gap-2">
           {formats.map((format) => (
@@ -86,18 +86,18 @@ export function EventFormFields({
               type="button"
               aria-pressed={formatId === format.formatId}
               onClick={() => setFormatId(formatId === format.formatId ? "" : format.formatId)}
-              className={`inline-flex min-h-10 items-center rounded-full border-[1.5px] px-3.5 text-[13.5px] font-semibold transition ${formatId === format.formatId ? "border-violet-500 bg-violet-50 text-violet-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
+              className={`inline-flex min-h-10 items-center rounded-full border-[1.5px] px-3.5 text-small font-semibold transition ${formatId === format.formatId ? "border-violet-500 bg-violet-50 text-violet-900" : "border-line bg-surface text-ink-soft hover:bg-page"}`}
             >
               {format.label}
             </button>
           ))}
-          <a href={formatsHref} className="inline-flex min-h-10 items-center rounded-full border-[1.5px] border-dashed border-violet-300 px-3.5 text-[13.5px] font-bold text-violet-800">+ {t("newFormat")}</a>
+          <a href={formatsHref} className="inline-flex min-h-10 items-center rounded-full border-[1.5px] border-dashed border-violet-300 px-3.5 text-small font-bold text-action-ink">+ {t("newFormat")}</a>
         </div>
       </div>
 
       <div className="grid gap-2.5">
         <span className={SECTION_TITLE}>
-          <span className="text-violet-700"><Icon><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon></span>
+          <span className="text-action-ink"><Icon><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon></span>
           {tc("when")}
         </span>
         <div className="grid gap-2.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
@@ -118,7 +118,7 @@ export function EventFormFields({
 
       <div className="grid gap-2.5">
         <span className={SECTION_TITLE}>
-          <span className="text-violet-700"><Icon><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></Icon></span>
+          <span className="text-action-ink"><Icon><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></Icon></span>
           {t("where")}
         </span>
         <Segmented name="venue" label={t("where")} value={venue} onChange={setVenue} options={[{ value: "onsite", label: t("venue.onsite") }, { value: "online", label: t("venue.online") }, { value: "hybrid", label: t("venue.hybrid") }]} />
@@ -130,20 +130,20 @@ export function EventFormFields({
 
       <div className="grid gap-2.5">
         <span className={SECTION_TITLE}>
-          <span className="text-violet-700"><Icon><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></Icon></span>
+          <span className="text-action-ink"><Icon><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></Icon></span>
           {t("forWhom")}
         </span>
         <Segmented name="audience" label={t("forWhom")} value={audience} onChange={setAudience} options={[{ value: "all", label: tc("audienceAll") }, { value: "selected", label: tc("audienceSelected") }, { value: "internal", label: tc("audienceInternal") }]} />
-        {internal ? <span className="text-[13px] leading-5 text-slate-600">{t("internalHint")}</span> : null}
+        {internal ? <span className="text-small leading-5 text-muted">{t("internalHint")}</span> : null}
         {audience === "selected" ? (
           programs.length === 0 ? (
-            <span className="text-[13px] leading-5 text-slate-600">{t("noTeams")}</span>
+            <span className="text-small leading-5 text-muted">{t("noTeams")}</span>
           ) : (
             <div role="group" aria-label={t("audience.selected")} className="flex flex-wrap gap-2">
               {programs.map((program) => {
                 const on = chosenTeams.includes(program.programId);
                 return (
-                  <label key={program.programId} className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-3.5 text-[13.5px] font-semibold ${on ? "border-violet-500 bg-violet-50 text-violet-900" : "border-slate-300 bg-white text-slate-700"}`}>
+                  <label key={program.programId} className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-3.5 text-small font-semibold ${on ? "border-violet-500 bg-violet-50 text-violet-900" : "border-line bg-surface text-ink-soft"}`}>
                     <input type="checkbox" name="programId" value={program.programId} checked={on} onChange={() => setChosenTeams(on ? chosenTeams.filter((id) => id !== program.programId) : [...chosenTeams, program.programId])} className="size-4" />
                     {program.name}
                   </label>
@@ -153,7 +153,7 @@ export function EventFormFields({
           )
         ) : null}
         <div className="grid gap-2.5 sm:grid-cols-2">
-          <div className="rounded-[14px] bg-[#F4F5FB]">
+          <div className="rounded-control bg-[#F4F5FB]">
             <Switch name="mandatory" label={t("mandatory")} checked={mandatory} onChange={setMandatory} />
           </div>
           <Segmented name="host" label={t("host")} value={host} onChange={setHost} options={[{ value: "us", label: tc("hostUs") }, { value: "partner", label: tc("hostPartner") }]} className="self-stretch" />
@@ -162,10 +162,10 @@ export function EventFormFields({
 
       <div className="grid gap-2.5">
         <span className={SECTION_TITLE}>
-          <span className="text-violet-700"><Icon><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></Icon></span>
+          <span className="text-action-ink"><Icon><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></Icon></span>
           {tc("attached")}
         </span>
-        <div className="divide-y divide-slate-100 overflow-hidden rounded-[18px] border border-slate-200 bg-white">
+        <div className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
           {!event ? (
             <Switch
               name="orgaTask"
@@ -177,18 +177,18 @@ export function EventFormFields({
             />
           ) : null}
           <div className="flex items-center gap-3 px-4 py-3.5">
-            <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-pink-100 text-pink-800"><Icon><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6l-6 4H4a1 1 0 0 0-1 1z" /><path d="M17 8a5 5 0 0 1 0 8" /></Icon></span>
+            <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-pink-100 text-pink-800"><Icon><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6l-6 4H4a1 1 0 0 0-1 1z" /><path d="M17 8a5 5 0 0 1 0 8" /></Icon></span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-[14.5px] font-semibold text-slate-950">{tc("socialTitle")}</span>
-              <span className="text-[12.5px] leading-[1.4] text-slate-600">{internal ? tc("socialInternal") : tc("socialHint")}</span>
+              <span className="text-body font-semibold text-ink">{tc("socialTitle")}</span>
+              <span className="text-small leading-[1.4] text-muted">{internal ? tc("socialInternal") : tc("socialHint")}</span>
             </span>
           </div>
           {internal ? (
             <div className="flex items-center gap-3 px-4 py-3.5">
-              <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-sky-100 text-sky-800"><Icon><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></Icon></span>
+              <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-sky-100 text-sky-800"><Icon><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></Icon></span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-[14.5px] font-semibold text-slate-950">{t("publicTitle")}</span>
-                <span className="text-[12.5px] leading-[1.4] text-slate-600">{t("publicInternal")}</span>
+                <span className="text-body font-semibold text-ink">{t("publicTitle")}</span>
+                <span className="text-small leading-[1.4] text-muted">{t("publicInternal")}</span>
               </span>
               <input type="hidden" name="makePublic" value="no" />
             </div>
@@ -209,15 +209,15 @@ export function EventFormFields({
                   <input type="url" name="publicUrl" pattern="https://.+" required defaultValue={event?.publicUrl ?? ""} placeholder="https://" className={TILE_INPUT} />
                 </label>
               ) : null}
-              {event?.publicStatus ? <p className="mb-3 ml-[4.25rem] text-[13px] font-semibold text-slate-700">{t(`publicStatus.${event.publicStatus}`)}</p> : null}
+              {event?.publicStatus ? <p className="mb-3 ml-[4.25rem] text-small font-semibold text-ink-soft">{t(`publicStatus.${event.publicStatus}`)}</p> : null}
             </div>
           )}
           {requirements.length > 0 ? (
             <div className="flex items-center gap-3 px-4 py-3.5">
-              <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-emerald-100 text-emerald-800"><Icon><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="m9 15 2 2 4-4" /></Icon></span>
+              <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-emerald-100 text-emerald-800"><Icon><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="m9 15 2 2 4-4" /></Icon></span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-[14.5px] font-semibold text-slate-950">{t("fundingTitle")}</span>
-                <span className="text-[12.5px] leading-[1.4] text-slate-600">
+                <span className="text-body font-semibold text-ink">{t("fundingTitle")}</span>
+                <span className="text-small leading-[1.4] text-muted">
                   {counts.length === 0 ? t("fundingNone") : counts.map((entry) => t("fundingCounts", { title: entry.title, grant: entry.grantName })).join(" · ")}
                 </span>
               </span>

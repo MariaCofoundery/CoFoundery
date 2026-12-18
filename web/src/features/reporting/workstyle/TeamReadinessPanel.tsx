@@ -24,7 +24,7 @@ export async function TeamReadinessPanel({ readiness, teamId, status = null }: {
             {t("yourPart.title")}
           </h2>
           <p className="mt-2 max-w-2xl leading-7 text-slate-700">{t("yourPart.body")}</p>
-          <Link href={CURRENT_WORKSTYLE_REPORT_HREF} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold text-slate-950">
+          <Link href={CURRENT_WORKSTYLE_REPORT_HREF} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-sm font-semibold text-white">
             {t("yourPart.cta")}
           </Link>
         </section>
@@ -55,7 +55,7 @@ export async function TeamReadinessPanel({ readiness, teamId, status = null }: {
           })}
         </ul>
         {viewer && !viewer.has_current_workstyle ? (
-          <Link href={CURRENT_WORKSTYLE_HREF} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold text-slate-950">
+          <Link href={CURRENT_WORKSTYLE_HREF} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-sm font-semibold text-white">
             {t("completeWorkstyle")}
           </Link>
         ) : null}

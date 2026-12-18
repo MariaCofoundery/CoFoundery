@@ -193,7 +193,7 @@ export function ProgramPageEditor({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       {/* Enter im Formular speichert mit dem bisherigen Status; die Knoepfe unten setzen ihn ausdruecklich (03.12.2026). */}
-      <form action={saveProgramPageWithStatusAction.bind(null, initialPublished)} className="grid gap-5 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+      <form action={saveProgramPageWithStatusAction.bind(null, initialPublished)} className="grid gap-5 rounded-card border border-line bg-surface p-5 sm:p-6">
         <input type="hidden" name="orgId" value={orgId} />
         <input type="hidden" name="logo_image_data" value={logo} />
         <input type="hidden" name="removeLogo" value={removeLogo ? "yes" : "no"} />
@@ -201,26 +201,26 @@ export function ProgramPageEditor({
         {/* Status statt Haken (03.12.2026): gut sichtbar oben, die Entscheidung faellt mit den Knoepfen unten. */}
         <p
           data-program-page-status={initialPublished ? "published" : "draft"}
-          className={`flex flex-wrap items-baseline gap-x-2 rounded-2xl border px-4 py-3 text-sm ${initialPublished ? "border-emerald-200 bg-emerald-50 text-emerald-950" : "border-amber-200 bg-amber-50 text-amber-950"}`}
+          className={`flex flex-wrap items-baseline gap-x-2 rounded-card border px-4 py-3 text-small ${initialPublished ? "border-emerald-200 bg-emerald-50 text-emerald-950" : "border-amber-200 bg-amber-50 text-amber-950"}`}
         >
           <b className="font-semibold">{initialPublished ? labels.statusPublished : labels.statusDraft}</b>
-          <span className="text-[13px] leading-6">{initialPublished ? labels.statusPublishedHint : labels.statusDraftHint}</span>
+          <span className="text-small leading-6">{initialPublished ? labels.statusPublishedHint : labels.statusDraftHint}</span>
         </p>
 
         <label className="block">
-          <span className="block text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{labels.slug}</span>
+          <span className="block text-xs font-semibold text-muted">{labels.slug}</span>
           <input
             name="slug"
             value={slug}
             maxLength={40}
             onChange={(event) => setSlug(event.target.value.toLowerCase().replace(SLUG_FILTER, "-"))}
-            className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+            className="mt-1 min-h-11 w-full rounded-control border border-line px-3 text-small"
           />
-          <span className="mt-1 block break-all text-xs leading-5 text-slate-500">{labels.slugHint}</span>
+          <span className="mt-1 block break-all text-xs leading-5 text-muted">{labels.slugHint}</span>
         </label>
 
         <div className="block">
-          <label htmlFor="program-welcome" className="block text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{labels.welcome}</label>
+          <label htmlFor="program-welcome" className="block text-xs font-semibold text-muted">{labels.welcome}</label>
           <div className="mt-2 flex flex-wrap items-center gap-1" role="toolbar" aria-label={labels.welcome}>
             {([["bold", labels.bold, "B", "font-extrabold"], ["italic", labels.italic, "I", "italic"], ["bigger", labels.bigger, "A+", "text-base font-semibold"], ["smaller", labels.smaller, "A−", "text-xs"], ["list", labels.list, "•", ""]] as const).map(([kind, label, glyph, extra]) => (
               <button
@@ -229,7 +229,7 @@ export function ProgramPageEditor({
                 aria-label={label}
                 title={label}
                 onClick={() => (kind === "bigger" ? changeSize(1) : kind === "smaller" ? changeSize(-1) : format(kind))}
-                className={`grid h-9 w-9 place-items-center rounded-lg border border-slate-300 bg-white text-sm text-slate-800 hover:bg-slate-100 ${extra}`}
+                className={`grid h-9 w-9 place-items-center rounded-control border border-line bg-surface text-small text-ink-soft hover:bg-page ${extra}`}
               >
                 {glyph}
               </button>
@@ -242,7 +242,7 @@ export function ProgramPageEditor({
                 aria-label={label}
                 title={label}
                 onClick={() => changeAlign(align)}
-                className="grid h-9 w-9 place-items-center rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+                className="grid h-9 w-9 place-items-center rounded-control border border-line bg-surface text-ink-soft hover:bg-page"
               >
                 <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                   <path d={path} />
@@ -259,13 +259,13 @@ export function ProgramPageEditor({
             value={welcome}
             placeholder={labels.welcomePlaceholder}
             onChange={(event) => setWelcome(event.target.value)}
-            className="mt-2 w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-100"
+            className="mt-2 w-full rounded-card border border-line px-4 py-3 text-small focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-100"
           />
-          <span className="mt-1 block text-xs leading-5 text-slate-500">{labels.formatHint}</span>
+          <span className="mt-1 block text-xs leading-5 text-muted">{labels.formatHint}</span>
         </div>
 
         <fieldset className="grid gap-3">
-          <legend className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{labels.accent}</legend>
+          <legend className="text-xs font-semibold text-muted">{labels.accent}</legend>
           <input type="hidden" name="accent" value={colorA} />
           <input type="hidden" name="accentB" value={colorB} />
           <div className="flex flex-wrap gap-2">
@@ -280,7 +280,7 @@ export function ProgramPageEditor({
                   title={preset.name}
                   onClick={() => setBoth(preset.a, preset.b)}
                   style={{ background: preset.a === preset.b ? preset.a : `linear-gradient(135deg, ${preset.a}, ${preset.b})` }}
-                  className={`h-10 w-14 rounded-xl ring-offset-2 transition ${on ? "ring-2 ring-slate-900" : "ring-1 ring-slate-200 hover:ring-slate-400"}`}
+                  className={`h-10 w-14 rounded-control ring-offset-2 transition ${on ? "ring-2 ring-slate-900" : "ring-1 ring-slate-200 hover:ring-slate-400"}`}
                 />
               );
             })}
@@ -288,14 +288,14 @@ export function ProgramPageEditor({
           <div className="grid gap-3 sm:grid-cols-2">
             {([["a", labels.accentA, colorA, hexA], ["b", labels.accentB, colorB, hexB]] as const).map(([which, label, color, hex]) => (
               <div key={which}>
-                <span className="block text-xs font-medium text-slate-600">{label}</span>
+                <span className="block text-xs font-medium text-muted">{label}</span>
                 <div className="mt-1 flex items-center gap-2">
                   <input
                     type="color"
                     aria-label={label}
                     value={color}
                     onChange={(event) => (which === "a" ? (setColorA(event.target.value.toLowerCase()), setHexA(event.target.value.toLowerCase())) : (setColorB(event.target.value.toLowerCase()), setHexB(event.target.value.toLowerCase())))}
-                    className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-slate-300 bg-white p-1"
+                    className="h-11 w-11 shrink-0 cursor-pointer rounded-control border border-line bg-surface p-1"
                   />
                   <input
                     type="text"
@@ -307,72 +307,72 @@ export function ProgramPageEditor({
                     autoComplete="off"
                     onChange={(event) => typeHex(which, event.target.value)}
                     aria-invalid={!parseAccent(hex)}
-                    className={`min-h-11 w-full rounded-xl border px-3 font-mono text-sm uppercase ${parseAccent(hex) ? "border-slate-300" : "border-rose-400 bg-rose-50"}`}
+                    className={`min-h-11 w-full rounded-control border px-3 font-mono text-small ${parseAccent(hex) ? "border-line" : "border-rose-400 bg-rose-50"}`}
                   />
                 </div>
               </div>
             ))}
           </div>
-          <span className="text-xs leading-5 text-slate-500">{labels.accentHint}</span>
+          <span className="text-xs leading-5 text-muted">{labels.accentHint}</span>
         </fieldset>
 
         <div>
-          <span className="block text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{labels.logo}</span>
+          <span className="block text-xs font-semibold text-muted">{labels.logo}</span>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-control border border-line bg-surface px-4 text-small font-medium text-ink-soft hover:bg-page">
               {shownLogo ? labels.logoChange : labels.logo}
               <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onLogo} className="sr-only" />
             </label>
             {shownLogo ? (
-              <button type="button" onClick={() => { setLogo(""); setRemoveLogo(true); }} className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-slate-500 underline-offset-4 hover:text-slate-900 hover:underline">
+              <button type="button" onClick={() => { setLogo(""); setRemoveLogo(true); }} className="inline-flex min-h-11 items-center px-2 text-small font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
                 {labels.logoRemove}
               </button>
             ) : null}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4" data-program-page-actions>
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4" data-program-page-actions>
           <SubmitButton
             label={initialPublished ? labels.saveChanges : labels.publishNow}
             pendingLabel="…"
             formAction={saveProgramPageWithStatusAction.bind(null, true)}
-            className="brand-cta inline-flex min-h-12 items-center rounded-xl px-6 py-3 text-[15px] font-semibold"
+            className="brand-cta inline-flex min-h-12 items-center rounded-control px-6 py-3 text-body font-semibold"
           />
           <SubmitButton
             label={initialPublished ? labels.unpublish : labels.saveDraft}
             pendingLabel="…"
             formAction={saveProgramPageWithStatusAction.bind(null, false)}
             formNoValidate
-            className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex min-h-12 items-center rounded-control border border-line bg-surface px-5 py-3 text-small font-semibold text-ink-soft hover:bg-page"
           />
         </div>
       </form>
 
       <aside aria-label={labels.previewTitle} className="grid content-start gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{labels.previewTitle}</p>
-        <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_20px_50px_-24px_rgba(60,40,180,0.4)]">
+        <p className="text-xs font-semibold text-muted">{labels.previewTitle}</p>
+        <div className="overflow-hidden rounded-panel border border-line bg-surface shadow-[0_20px_50px_-24px_rgba(60,40,180,0.4)]">
           <div className="relative overflow-hidden px-5 pb-6 pt-6 text-center" style={{ background: look.background, color: look.text }}>
             <div className="relative z-10 flex flex-col items-center">
               {shownLogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={shownLogo} alt="" className="h-14 w-14 rounded-xl bg-white object-contain p-1.5 shadow" />
+                <img src={shownLogo} alt="" className="h-14 w-14 rounded-control bg-surface object-contain p-1.5 shadow" />
               ) : (
-                <span className="grid h-14 w-14 place-items-center rounded-xl bg-current/10 text-xl font-extrabold ring-1 ring-current/25">{orgName.slice(0, 1).toUpperCase()}</span>
+                <span className="grid h-14 w-14 place-items-center rounded-control bg-current/10 text-xl font-extrabold ring-1 ring-current/25">{orgName.slice(0, 1).toUpperCase()}</span>
               )}
-              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.2em] opacity-75">{labels.eyebrow}</p>
+              <p className="mt-3 text-micro font-semibold opacity-75">{labels.eyebrow}</p>
               <p className="mt-1 break-words text-xl font-semibold tracking-tight">{orgName}</p>
             </div>
           </div>
           <div className="px-5 py-5">
-            <ProgramRichText text={welcome || labels.welcomePlaceholder} className="text-sm leading-6 text-slate-700" />
+            <ProgramRichText text={welcome || labels.welcomePlaceholder} className="text-body text-ink-soft" />
             <div className="mt-4 grid gap-2">
-              <div className="rounded-xl border border-slate-300 px-3 py-2.5 text-center text-sm font-semibold tracking-[.25em] text-slate-400">{labels.previewCode}</div>
-              <div className="rounded-xl px-4 py-2.5 text-center text-sm font-semibold" style={{ background: look.button, color: look.buttonText }}>{labels.previewGo}</div>
+              <div className="rounded-control border border-line px-3 py-2.5 text-center text-small font-semibold tracking-[.25em] text-muted">{labels.previewCode}</div>
+              <div className="rounded-control px-4 py-2.5 text-center text-small font-semibold" style={{ background: look.button, color: look.buttonText }}>{labels.previewGo}</div>
             </div>
           </div>
         </div>
-        {!initialPublished ? <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">{labels.draftNote}</p> : null}
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700">
+        {!initialPublished ? <p className="rounded-control bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">{labels.draftNote}</p> : null}
+        <div className="flex flex-wrap items-center gap-2 rounded-control bg-page px-3 py-2 text-xs text-ink-soft">
           <span className="min-w-0 flex-1 break-all font-medium">{url}</span>
           <button
             type="button"
@@ -385,13 +385,13 @@ export function ProgramPageEditor({
                 /* Kopieren wird manchmal abgelehnt - die Adresse steht ohnehin da. */
               }
             }}
-            className="inline-flex min-h-9 items-center rounded-lg border border-slate-300 bg-white px-3 font-semibold text-slate-700 hover:bg-slate-100"
+            className="inline-flex min-h-9 items-center rounded-control border border-line bg-surface px-3 font-semibold text-ink-soft hover:bg-page"
           >
             {copied ? labels.copied : labels.copy}
           </button>
         </div>
         {initialPublished && initialSlug ? (
-          <a href={`/p/${initialSlug}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">
+          <a href={`/p/${initialSlug}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">
             {labels.previewOpen} ↗
           </a>
         ) : null}

@@ -18,7 +18,7 @@ import { SubmitButton } from "@/features/ui/SubmitButton";
  * wiederkommt, waere die Forschungsfrage vom 29.09. noch einmal.
  */
 const CONFIRM =
-  "inline-flex min-h-11 items-center rounded-full bg-[linear-gradient(120deg,var(--brand-accent),var(--brand-primary))] px-6 text-sm font-semibold text-slate-900 shadow-[0_10px_28px_rgba(124,58,237,0.16)] transition hover:brightness-105 disabled:opacity-60";
+  "inline-flex min-h-11 items-center rounded-full bg-action px-6 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(124,58,237,0.16)] transition hover:brightness-105 disabled:opacity-60";
 
 export async function WelcomeLetterGate({ client, userId }: { client: SupabaseClient; userId: string }) {
   const { data, error } = await client

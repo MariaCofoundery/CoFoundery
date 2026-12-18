@@ -11,19 +11,19 @@ async function PastUpdates({ updates }: { updates: ProgramUpdate[] }) {
   const t = await getTranslations("advisor.teamProgram");
   return (
     <div>
-      <h3 className="text-sm font-semibold text-slate-900">{t("updatesPast")}</h3>
+      <h3 className="text-small font-semibold text-ink">{t("updatesPast")}</h3>
       {updates.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-600">{t("updatesNone")}</p>
+        <p className="mt-2 text-small text-muted">{t("updatesNone")}</p>
       ) : (
         <ul className="mt-2 grid gap-3">
           {updates.map((update) => (
-            <li key={update.updateId} className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
-              <p className="text-xs font-semibold text-slate-500">{update.submittedAt.slice(0, 10)}</p>
+            <li key={update.updateId} className="rounded-card border border-line bg-surface px-4 py-3">
+              <p className="text-xs font-semibold text-muted">{update.submittedAt.slice(0, 10)}</p>
               <dl className="mt-1 grid gap-2">
                 {update.answers.map((entry, index) => (
                   <div key={index}>
-                    <dt className="text-sm font-semibold text-slate-900">{entry.q}</dt>
-                    <dd className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-700"><UserText text={entry.a || "–"} /></dd>
+                    <dt className="text-small font-semibold text-ink">{entry.q}</dt>
+                    <dd className="whitespace-pre-wrap break-words text-body text-ink-soft"><UserText text={entry.a || "–"} /></dd>
                   </div>
                 ))}
               </dl>
@@ -52,21 +52,21 @@ export async function TeamProgramUpdates({
   return (
     <section aria-labelledby={`up-${programId}`} className="grid gap-4">
       <div>
-        <h2 id={`up-${programId}`} className="text-xl font-semibold text-slate-950">{t("updatesTitle")}</h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">{t("updatesText")}</p>
-        {due ? <p className="mt-1 text-sm font-semibold text-slate-800">{t("updateDue", { date: due })}</p> : null}
-        <p className="mt-1 text-xs text-slate-500">{t("updatesTeamNote")}</p>
+        <h2 id={`up-${programId}`} className="text-xl font-semibold text-ink">{t("updatesTitle")}</h2>
+        <p className="mt-1 max-w-2xl text-body text-muted">{t("updatesText")}</p>
+        {due ? <p className="mt-1 text-small font-semibold text-ink-soft">{t("updateDue", { date: due })}</p> : null}
+        <p className="mt-1 text-xs text-muted">{t("updatesTeamNote")}</p>
       </div>
-      <form action={submitProgramUpdateAction} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <form action={submitProgramUpdateAction} className="grid gap-3 rounded-card border border-line bg-surface p-4">
         <input type="hidden" name="programId" value={programId} />
         {shown.map((question, index) => (
           <label key={index} className="block">
             <input type="hidden" name="question" value={question} />
-            <span className="block text-sm font-semibold text-slate-900">{question}</span>
+            <span className="block text-small font-semibold text-ink">{question}</span>
             <textarea name="answer" maxLength={2000} aria-label={`${question} – ${t("updateAnswerLabel")}`} className={AREA} />
           </label>
         ))}
-        <SubmitButton label={t("updateSubmit")} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold" />
+        <SubmitButton label={t("updateSubmit")} pendingLabel="…" className="brand-cta inline-flex min-h-11 w-fit items-center rounded-control px-5 text-small font-semibold" />
       </form>
       <PastUpdates updates={updates} />
     </section>
@@ -91,16 +91,16 @@ export async function ManageProgramUpdates({
   const current = questions.length > 0 ? questions : t("defaultQuestions").split(" | ");
   return (
     <section className="grid gap-5">
-      {due ? <p className="text-sm font-semibold text-slate-800">{t("updateDue", { date: due })}</p> : null}
-      <form action={setProgramUpdateQuestionsAction} className="grid gap-2 rounded-2xl border border-slate-200 bg-white p-4">
+      {due ? <p className="text-small font-semibold text-ink-soft">{t("updateDue", { date: due })}</p> : null}
+      <form action={setProgramUpdateQuestionsAction} className="grid gap-2 rounded-card border border-line bg-surface p-4">
         <input type="hidden" name="programId" value={programId} />
         <input type="hidden" name="returnTo" value={returnTo} />
         <label>
-          <span className="block text-sm font-semibold text-slate-900">{t("questionsTitle")}</span>
-          <span className="block text-xs leading-5 text-slate-600">{t("questionsHint")}</span>
+          <span className="block text-small font-semibold text-ink">{t("questionsTitle")}</span>
+          <span className="block text-xs leading-5 text-muted">{t("questionsHint")}</span>
           <textarea name="questions" defaultValue={current.join("\n")} maxLength={1100} className={AREA} />
         </label>
-        <SubmitButton label={t("questionsSave")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white" />
+        <SubmitButton label={t("questionsSave")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-control bg-action px-4 py-2 text-small font-semibold text-white" />
       </form>
       <PastUpdates updates={updates} />
     </section>
