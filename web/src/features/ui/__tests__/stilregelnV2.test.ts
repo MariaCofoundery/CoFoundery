@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { isProductChromePath } from "@/features/navigation/productChromePath";
 import { button, chip, notice } from "@/features/ui/design";
@@ -136,4 +137,34 @@ test("Paket 2: Start, Profil, Berichte und Fragebögen ohne Label-Stapel, mit ei
   }
   // Was Seiten ueber Freigaben sagen, bleibt: der Bericht behaelt seinen Freigaben-Abschnitt.
   assert.match(read("src/app/me/profile/workstyle/page.tsx"), /id="freigaben"/);
+});
+
+test("Paket 3: Teamseiten ohne schwebende Kreise, Label-Stapel und Verlaufs-/Schwarz-Knoepfe", () => {
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) { if (entry.name !== "__tests__") walk(path); continue; }
+      if (/\.tsx$/.test(entry.name)) files.push(path);
+    }
+  };
+  walk("src/app/(product)/teams");
+  walk("src/features/teams");
+  assert.ok(files.length > 40);
+  for (const file of files) {
+    const source = read(file);
+    assert.doesNotMatch(source, /className="orb /, `${file}: keine schwebenden Kreise`);
+    assert.doesNotMatch(source, /bg-\[linear-gradient\(120deg,#6d49e0,#0a80b8\)\]/, `${file}: Haupt-Knopf ist gedecktes Lila`);
+    assert.doesNotMatch(source, /uppercase tracking|tracking-\[0\.\d+em\]/, `${file}: keine Sperrschrift-Labels`);
+    assert.doesNotMatch(source, /bg-slate-900/, `${file}: kein schwarzer Knopf`);
+  }
+  // Der Kopf der Teamseite: Titel allein auf Nachtblau, der naechste Schritt als Karte mit Haupt-Knopf.
+  const overview = read("src/features/teams/TeamOverview.tsx");
+  assert.match(overview, /<h1 id="team-title"/);
+  assert.doesNotMatch(overview, /t\("eyebrow"\)/);
+  assert.match(overview, /button\("primary"\)/);
+  // Setup: der Fortschritt laeuft im Logo-Verlauf, ohne Kasten im Kasten.
+  assert.match(read("src/app/(product)/teams/[teamId]/setup/page.tsx"), /brand-moment h-full rounded-full/);
+  // "Wenn ihr moegt": zwei Spalten statt vier Karten in drei Spalten.
+  assert.doesNotMatch(read("src/app/(product)/teams/[teamId]/page.tsx"), /sm:grid-cols-2 lg:grid-cols-3/);
 });

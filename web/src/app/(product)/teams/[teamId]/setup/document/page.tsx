@@ -63,25 +63,25 @@ export default async function FounderSetupDocument({
     <main className="mx-auto w-full max-w-3xl px-5 py-10 print:max-w-none print:px-0 print:py-0">
       <Link
         href={`/teams/${teamId}/setup`}
-        className="text-sm font-medium text-slate-600 underline-offset-4 hover:underline print:hidden"
+        className="text-small font-medium text-muted underline-offset-4 hover:underline print:hidden"
       >
         {t("backToSetup")}
       </Link>
 
       <header className="mt-6 border-b-2 border-slate-900 pb-5">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-950">
+        <h1 className="text-title font-bold text-balance md:text-display">
           {t("document.title")}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">{names}</p>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-2 text-small text-muted">{names}</p>
+        <p className="mt-1 text-small text-muted">
           {t("document.asOf", { date: dateFormatter.format(new Date()) })}
         </p>
       </header>
 
-      <p className="mt-5 text-sm leading-7 text-slate-700">{t("document.intro")}</p>
+      <p className="mt-5 text-body text-ink-soft">{t("document.intro")}</p>
 
       {settled.length === 0 ? (
-        <p className="mt-8 rounded-xl bg-slate-50 px-4 py-4 text-sm leading-7 text-slate-600">
+        <p className="mt-8 rounded-control bg-page px-4 py-4 text-body text-muted">
           {t("document.nothingYet")}
         </p>
       ) : (
@@ -92,15 +92,15 @@ export default async function FounderSetupDocument({
           if (items.length === 0) return null;
           return (
             <section key={phase} className="mt-8 break-inside-avoid">
-              <h2 className="border-b border-slate-300 pb-1 text-sm font-semibold uppercase tracking-[0.14em] text-slate-600">
+              <h2 className="border-b border-line pb-1 text-small font-semibold text-muted">
                 {t(`phases.${phase}.title`)}
               </h2>
               <ol className="mt-4 space-y-5">
                 {items.map((item) => (
                   <li key={item.key} className="break-inside-avoid">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="font-semibold text-slate-950">{t(`items.${item.key}.title`)}</h3>
-                      <span className="text-xs text-slate-500">
+                      <h3 className="font-semibold text-ink">{t(`items.${item.key}.title`)}</h3>
+                      <span className="text-xs text-muted">
                         {item.outcome ? t(`outcomes.${item.outcome}`) : t(`stages.${item.stage}`)}
                         {item.currentConfirmedRevision?.confirmedAt
                           ? ` · ${t("document.confirmedOn", {
@@ -110,12 +110,12 @@ export default async function FounderSetupDocument({
                       </span>
                     </div>
                     {item.currentConfirmedRevision?.note ? (
-                      <p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-slate-800">
+                      <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft">
                         <UserText text={item.currentConfirmedRevision.note} />
                       </p>
                     ) : null}
                     {item.currentConfirmedRevision?.documentationReference ? (
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-muted">
                         {t("document.reference", { reference: item.currentConfirmedRevision.documentationReference })}
                       </p>
                     ) : null}
@@ -128,31 +128,31 @@ export default async function FounderSetupDocument({
       )}
 
       {open.length > 0 ? (
-        <section className="mt-9 break-inside-avoid rounded-xl border border-amber-300 bg-amber-50/60 p-5 print:bg-white">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-amber-900">
+        <section className="mt-9 break-inside-avoid rounded-control border border-amber-300 bg-amber-50/60 p-5 print:bg-surface">
+          <h2 className="text-small font-semibold text-amber-900">
             {t("document.openTitle")}
           </h2>
-          <p className="mt-2 text-sm leading-7 text-slate-700">
+          <p className="mt-2 text-body text-ink-soft">
             {open.map((item) => t(`items.${item.key}.title`)).join(" · ")}
           </p>
         </section>
       ) : null}
 
-      <section className="mt-9 break-inside-avoid rounded-xl border border-slate-300 p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-700">
+      <section className="mt-9 break-inside-avoid rounded-control border border-line p-5">
+        <h2 className="text-small font-semibold text-ink-soft">
           {t("document.legalReview.title")}
         </h2>
-        <p className="mt-2 text-sm leading-7 text-slate-700">{t("document.legalReview.intro")}</p>
+        <p className="mt-2 text-body text-ink-soft">{t("document.legalReview.intro")}</p>
         <ul className="mt-4 space-y-2">
           {legalReview.map((entry) => (
-            <li key={entry.key} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
-              <span className="font-medium text-slate-950">{t(`items.${entry.key}.title`)}</span>
-              <span className="flex flex-wrap items-baseline gap-x-3 text-slate-600">
+            <li key={entry.key} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-small">
+              <span className="font-medium text-ink">{t(`items.${entry.key}.title`)}</span>
+              <span className="flex flex-wrap items-baseline gap-x-3 text-muted">
                 {t(`document.legalReview.status.${entry.status}`)}
                 {entry.libraryTermSlug ? (
                   <Link
                     href={founderLibraryTermHref(entry.libraryTermSlug)}
-                    className="text-xs font-medium text-slate-600 underline underline-offset-4 print:hidden"
+                    className="text-xs font-medium text-muted underline underline-offset-4 print:hidden"
                   >
                     {t("document.legalReview.libraryLink")}
                   </Link>
@@ -161,17 +161,17 @@ export default async function FounderSetupDocument({
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-xs leading-6 text-slate-500">{t("document.legalReview.note")}</p>
+        <p className="mt-4 text-xs leading-6 text-muted">{t("document.legalReview.note")}</p>
       </section>
 
-      <p className="mt-9 border-t border-slate-300 pt-4 text-xs leading-6 text-slate-500">
+      <p className="mt-9 border-t border-line pt-4 text-xs leading-6 text-muted">
         {t("document.disclaimer")}
       </p>
 
       <p className="mt-6 print:hidden">
         <PrintButton
           label={t("document.print")}
-          className="inline-flex min-h-11 items-center rounded-full bg-slate-900 px-5 text-sm font-semibold text-white"
+          className="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white"
         />
       </p>
     </main>

@@ -35,89 +35,88 @@ export default async function TeamValuesPage({ params }: { params: Promise<{ tea
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       <TeamPageHeader teamId={teamId} active="values" title={t("title")} teamLabel={teamLabel} hideTitle />
-      <section className="brand-panel mt-5 rounded-[28px] p-6 sm:p-8" aria-labelledby="team-values-title">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{t("eyebrow")}</p>
-        <h1 id="team-values-title" className="mt-2 text-3xl font-semibold leading-tight">{t("title")}</h1>
+      <section className="brand-panel mt-5 rounded-panel p-6 sm:p-8" aria-labelledby="team-values-title">
+        <h1 id="team-values-title" className="mt-2 text-title font-bold text-balance md:text-display">{t("title")}</h1>
         <p className="mt-3 max-w-2xl text-base leading-7 text-white">{t("intro")}</p>
       </section>
 
       {ownState !== "shared" ? (
-        <section aria-labelledby="own-values-prompt" className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-200 bg-violet-50 p-5">
+        <section aria-labelledby="own-values-prompt" className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-card border border-violet-200 bg-violet-50 p-5">
           <div className="min-w-0 flex-1 basis-72">
-            <h2 id="own-values-prompt" className="text-lg font-semibold text-[#0b1f3a]">{t(ownState === "missing" ? "ownMissingTitle" : "ownNotSharedTitle")}</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-700">{t(ownState === "missing" ? "ownMissingText" : "ownNotSharedText")}</p>
+            <h2 id="own-values-prompt" className="text-lg font-semibold text-ink">{t(ownState === "missing" ? "ownMissingTitle" : "ownNotSharedTitle")}</h2>
+            <p className="mt-1 text-body text-ink-soft">{t(ownState === "missing" ? "ownMissingText" : "ownNotSharedText")}</p>
           </div>
-          <Link href={ownState === "missing" ? "/me/profile/werte" : "/me/profile/werte#teilen"} className="inline-flex min-h-11 items-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-5 text-sm font-semibold text-white hover:opacity-90">
+          <Link href={ownState === "missing" ? "/me/profile/werte" : "/me/profile/werte#teilen"} className="inline-flex min-h-11 items-center rounded-control bg-action px-5 text-small font-semibold text-white hover:bg-action-strong">
             {t(ownState === "missing" ? "ownMissingCta" : "ownNotSharedCta")}
           </Link>
         </section>
       ) : null}
 
-      <ul className="mt-5 flex flex-wrap gap-2.5 text-[13.5px]">
+      <ul className="mt-5 flex flex-wrap gap-2.5 text-small">
         {data.sharing.map((entry) => (
-          <li key={entry.userId} className={`rounded-full px-3.5 py-2 font-semibold ${entry.shared ? "bg-emerald-100 text-emerald-900" : "bg-slate-200 text-slate-700"}`}>
+          <li key={entry.userId} className={`rounded-full px-3.5 py-2 font-semibold ${entry.shared ? "bg-emerald-100 text-emerald-900" : "bg-slate-200 text-ink-soft"}`}>
             {entry.shared ? t("shared", { name: entry.isSelf ? t("you") : entry.name || t("someone") }) : t("notShared", { name: entry.isSelf ? t("you") : entry.name || t("someone") })}
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-sm"><Link href="/me/profile/werte#teilen" className="font-semibold text-violet-800 underline-offset-4 hover:underline">{t("manage")}</Link></p>
+      <p className="mt-2 text-small"><Link href="/me/profile/werte#teilen" className="font-semibold text-action-ink underline-offset-4 hover:underline">{t("manage")}</Link></p>
 
       {data.rows.length === 0 ? (
-        <p className={`${CARD} mt-5 text-sm leading-6 text-slate-700`}>{t("empty")}</p>
+        <p className={`${CARD} mt-5 text-body text-ink-soft`}>{t("empty")}</p>
       ) : (
         <div className="mt-5 grid gap-4">
           {sharedList.length > 0 ? (
             <section aria-labelledby="shared-values" className={`${CARD} grid gap-4`}>
-              <h2 id="shared-values" className="text-xl font-semibold text-[#0b1f3a]">{t("bothTitle")}</h2>
+              <h2 id="shared-values" className="text-xl font-semibold text-ink">{t("bothTitle")}</h2>
               {sharedList.map((group) => (
-                <div key={group.name} className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                  <b className="text-[16px]">{group.name}</b>
+                <div key={group.name} className="grid gap-2 border-t border-line pt-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                  <b className="text-lead">{group.name}</b>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {group.rows.map((row) => (
-                      <div key={`${row.userId}-${row.slot}`} className="rounded-xl bg-[#f7f6fb] px-3.5 py-3">
-                        <b className="text-xs uppercase tracking-wide text-slate-600">{t("place", { name: nameOf(row.userId), place: row.slot })}</b>
-                        <p className="mt-1 text-[14px] leading-5">{row.meaning || t("noMeaning")}</p>
+                      <div key={`${row.userId}-${row.slot}`} className="rounded-control bg-[#f7f6fb] px-3.5 py-3">
+                        <b className="text-xs tracking-wide text-muted">{t("place", { name: nameOf(row.userId), place: row.slot })}</b>
+                        <p className="mt-1 text-body leading-5">{row.meaning || t("noMeaning")}</p>
                       </div>
                     ))}
                   </div>
                 </div>
               ))}
-              <p className="text-[13px] text-slate-600">{t("bothNote")}</p>
+              <p className="text-small text-muted">{t("bothNote")}</p>
             </section>
           ) : null}
 
           <section aria-labelledby="own-order" className={`${CARD} grid gap-3`}>
-            <h2 id="own-order" className="text-xl font-semibold text-[#0b1f3a]">{t("singleTitle")}</h2>
+            <h2 id="own-order" className="text-xl font-semibold text-ink">{t("singleTitle")}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {[...byUser.entries()].map(([userId, rows]) => (
-                <article key={userId} className="rounded-2xl border border-slate-200 p-4">
-                  <h3 className="text-[15px] font-bold">{nameOf(userId)}</h3>
+                <article key={userId} className="rounded-card border border-line p-4">
+                  <h3 className="text-body font-bold">{nameOf(userId)}</h3>
                   <ol className="mt-2 grid gap-2">
                     {rows.map((row) => (
                       <li key={row.slot} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2">
-                        <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-violet-50 text-[12.5px] font-bold text-violet-900">{row.slot}</span>
-                        <span><b className="text-[14.5px]">{valueName(row, catalog)}</b>{row.meaning ? <span className="block text-[13.5px] leading-5 text-slate-700">{row.meaning}</span> : null}</span>
+                        <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-violet-50 text-small font-bold text-violet-900">{row.slot}</span>
+                        <span><b className="text-body">{valueName(row, catalog)}</b>{row.meaning ? <span className="block text-small leading-5 text-ink-soft">{row.meaning}</span> : null}</span>
                       </li>
                     ))}
                   </ol>
                 </article>
               ))}
             </div>
-            <p className="text-[13px] text-slate-600">{byUser.size >= 2 ? t("singleNote") : t("onlyOne")}</p>
+            <p className="text-small text-muted">{byUser.size >= 2 ? t("singleNote") : t("onlyOne")}</p>
           </section>
 
-          <section aria-labelledby="values-questions" className="rounded-3xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
+          <section aria-labelledby="values-questions" className="rounded-card border border-amber-200 bg-amber-50 p-5 sm:p-6">
             <h2 id="values-questions" className="text-xl font-semibold text-amber-950">{t("questionsTitle")}</h2>
-            <ul className="mt-3 grid gap-2 pl-5 text-[14.5px] leading-6 text-amber-950 [list-style:disc]">
+            <ul className="mt-3 grid gap-2 pl-5 text-body leading-6 text-amber-950 [list-style:disc]">
               {sharedNames.map((name) => <li key={`s-${name}`}>{t("questionShared", { value: name })}</li>)}
               {byUser.size >= 2 ? single.map((name) => <li key={`o-${name}`}>{t("questionSingle", { value: name })}</li>) : null}
               <li>{t("questionGeneral")}</li>
             </ul>
-            <Link href={`/teams/${teamId}/setup`} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">{t("toSetup")}</Link>
+            <Link href={`/teams/${teamId}/setup`} className="mt-3 inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">{t("toSetup")}</Link>
           </section>
         </div>
       )}
-      <p className="mt-5 rounded-2xl border border-[#e4e2f0] bg-[#f7f6fb] px-4 py-3 text-sm leading-6 text-[#5f5e7a]">{t("privacy")}</p>
+      <p className="mt-5 rounded-card border border-line bg-[#f7f6fb] px-4 py-3 text-body text-muted">{t("privacy")}</p>
     </main>
   );
 }

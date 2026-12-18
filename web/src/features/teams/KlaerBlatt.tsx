@@ -114,7 +114,7 @@ export function KlaerBlatt({
     <div className="lb klb" id="klaer-blatt" lang={locale}>
       <div className="lb-bar no-print">
         {staff ? <span /> : (
-          <Link href={backHref} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700">
+          <Link href={backHref} className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-small text-ink-soft">
             {r("Zurück", "Back")}
           </Link>
         )}

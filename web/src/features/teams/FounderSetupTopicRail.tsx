@@ -25,20 +25,20 @@ async function RailList({ teamId, groups, current }: { teamId: string; groups: F
     <>
       {groups.map((group) => (
         <div key={group.phase} className="mt-3 first:mt-0">
-          <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-[0.1em] text-[#5f5e7a]">{t(`phases.${group.phase}.title`)}</p>
+          <p className="px-2 pb-1 text-micro font-bold text-muted">{t(`phases.${group.phase}.title`)}</p>
           <ul>
             {group.entries.map((entry) => (
               <li key={entry.key}>
                 <Link
                   href={`/teams/${teamId}/setup/${entry.key}`}
                   aria-current={entry.key === current ? "page" : undefined}
-                  className={`flex min-h-9 items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm transition hover:bg-[#f7f6fb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] ${entry.key === current ? "bg-[#efeafc] font-semibold text-[#0b1f3a]" : "text-[#2c2b4a]"}`}
+                  className={`flex min-h-9 items-center gap-2.5 rounded-control px-2 py-1.5 text-small transition hover:bg-[#f7f6fb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] ${entry.key === current ? "bg-[#efeafc] font-semibold text-ink" : "text-[#2c2b4a]"}`}
                 >
                   <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT[entry.state]}`} />
                   <span className="min-w-0 flex-1">{t(`items.${entry.key}.title`)}</span>
                   <span className="sr-only">{t(`topic.railState.${entry.state}`)}</span>
                   {entry.state === "waiting_for_you" ? (
-                    <span aria-hidden="true" className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">{t("topic.youTag")}</span>
+                    <span aria-hidden="true" className="rounded-full bg-amber-100 px-2 py-0.5 text-micro font-bold text-amber-900">{t("topic.youTag")}</span>
                   ) : null}
                 </Link>
               </li>
@@ -69,9 +69,9 @@ export async function FounderSetupTopicRail({
     <>
       {/* Handy und schmale Fenster: eingeklappt, damit das Thema oben bleibt. */}
       <details className={`${box} lg:hidden`}>
-        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-1 text-sm font-bold text-[#0b1f3a]">
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-1 text-small font-bold text-ink">
           <span>{t("topic.allTopics")}</span>
-          <span className="font-semibold text-[#5f5e7a]">{t("topic.position", { n: position, total })}</span>
+          <span className="font-semibold text-muted">{t("topic.position", { n: position, total })}</span>
         </summary>
         <nav aria-label={t("topic.railLabel")} className="mt-2"><RailList teamId={teamId} groups={groups} current={current} /></nav>
       </details>

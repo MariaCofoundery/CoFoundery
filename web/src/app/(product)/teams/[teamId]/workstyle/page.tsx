@@ -71,25 +71,25 @@ export default async function Page({
     return `/teams/${teamId}/workstyle${qs ? `?${qs}` : ""}`;
   };
   const fullLink = (
-    <Link className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-950" href={viewHref(!full)}>
+    <Link className="inline-flex min-h-11 items-center text-small font-medium text-ink-soft underline decoration-slate-300 underline-offset-4 hover:text-ink" href={viewHref(!full)}>
       {full ? t("compactVersion") : t("fullVersion")}
     </Link>
   );
   // Der Langbericht liegt auf einer eigenen Seite und gilt nur fuer den aktuellen Stand (nicht fuer einen gespeicherten Snapshot).
   const longLink = !snapshot && membership ? (
-    <Link className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-950" href={`/teams/${teamId}/langbericht`}>
+    <Link className="inline-flex min-h-11 items-center text-small font-medium text-ink-soft underline decoration-slate-300 underline-offset-4 hover:text-ink" href={`/teams/${teamId}/langbericht`}>
       {t("longReport")}
     </Link>
   ) : null;
   const clarifyLink = !snapshot && membership ? (
-    <Link className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-950" href={`/teams/${teamId}/klaeren`}>
+    <Link className="inline-flex min-h-11 items-center text-small font-medium text-ink-soft underline decoration-slate-300 underline-offset-4 hover:text-ink" href={`/teams/${teamId}/klaeren`}>
       {t("clarifySheet")}
     </Link>
   ) : null;
   // Nur fuers Team: die Begleitung liest, haelt aber keinen Stand des Teams fest (Team-Arbeitsplatz, 02.12.2026).
   const snapshotForm = !snapshot && membership ? (
     <form action={saveProductSnapshot.bind(null, teamId)}>
-      <button className="min-h-11 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50">
+      <button className="min-h-11 rounded-full border border-line bg-surface px-4 text-small font-medium text-ink-soft hover:bg-page">
         {t("snapshot")}
       </button>
     </form>
@@ -110,10 +110,10 @@ export default async function Page({
         <div className="team-actions-mobile flex items-center gap-2 sm:hidden">
           <PrintReportButton label={t("print")} />
           <details className="relative">
-            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-full border border-line bg-surface px-4 text-small font-medium text-ink-soft [&::-webkit-details-marker]:hidden">
               {t("moreActions")}
             </summary>
-            <div className="absolute right-0 z-20 mt-2 grid w-64 gap-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
+            <div className="absolute right-0 z-20 mt-2 grid w-64 gap-1 rounded-card border border-line bg-surface p-3 shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
               {longLink}
               {clarifyLink}
               {fullLink}
@@ -125,10 +125,10 @@ export default async function Page({
     ) : null;
   const notes = (
     <>
-      {full && team !== "not_ready" && <p className="mt-3 text-sm text-slate-500">{t("fullVersionNote")}</p>}
+      {full && team !== "not_ready" && <p className="mt-3 text-small text-muted">{t("fullVersionNote")}</p>}
       {query.error && <p role="alert">{t("snapshotError")}</p>}
       {snapshot && (
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-small text-muted">
           {t("snapshotSaved", {
             date: new Date(snapshot.generated_at).toLocaleString(locale === "en" ? "en-US" : "de-DE"),
           })}{" "}
@@ -153,13 +153,13 @@ export default async function Page({
       ) : (
         <header>
           {/* Advisors erreichen den Bericht ueber ihre eigene Freigabe; keine Teamnavigation. */}
-          <Link href="/advisor/dashboard" className="ws-no-print inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline-offset-4 hover:underline">
+          <Link href="/advisor/dashboard" className="ws-no-print inline-flex min-h-11 items-center text-small font-medium text-muted underline-offset-4 hover:underline">
             ← {t("backToAdvisor")}
           </Link>
-          <p className="mt-1 text-sm font-medium text-slate-500">
+          <p className="mt-1 text-small font-medium text-muted">
             {team !== "not_ready" ? (team.team_name ?? t("teamFallbackName")) : t("teamFallbackName")}
           </p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight sm:text-3xl">{t("teamTitle")}</h1>
+          <h1 className="mt-0.5 text-title font-bold text-balance md:text-display">{t("teamTitle")}</h1>
           {actions ? <div className="ws-no-print mt-4 flex flex-wrap items-center gap-3">{actions}</div> : null}
         </header>
       )}

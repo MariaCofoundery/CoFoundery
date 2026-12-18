@@ -278,12 +278,12 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
         departures={openDepartures}
       />
       {query.austritt ? (
-        <p role="status" className="mt-3 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">
+        <p role="status" className="mt-3 rounded-control bg-page px-4 py-3 text-small text-ink-soft">
           {departureT(query.austritt === "aufgeloest" ? "dissolvedFeedback" : query.austritt === "weiter" ? "continueFeedback" : query.austritt === "gespeichert" ? "savedFeedback" : "error")}
         </p>
       ) : null}
       {linkedAdvisors.length > 0 ? (
-        <p className="mt-3 text-sm leading-6 text-slate-600">{t("header.advisors", { names: linkedAdvisors.join(", ") })}</p>
+        <p className="mt-3 text-body text-muted">{t("header.advisors", { names: linkedAdvisors.join(", ") })}</p>
       ) : null}
       <TeamInviteLinks
         teamId={team.id}
@@ -297,10 +297,10 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
       {/* WARTET AUF EUCH: nur, wenn jemand etwas tun muss. Die Teamfreigabe steht hier, solange sie
           fehlt - ohne sie gibt es kein Zusammenspiel. Steht sie, liegt sie eingeklappt unten. */}
       {waitingCount > 0 ? (
-        <section aria-labelledby="team-waiting-title" className="mt-5 rounded-[24px] border border-[#f3dca8] bg-[#fff8ea] p-5 sm:p-6">
+        <section aria-labelledby="team-waiting-title" className="mt-5 rounded-card border border-wait/20 bg-wait-soft p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <IconTile name="bell" tone="amber" />
-            <h2 id="team-waiting-title" className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#7a4300]">{t("groups.waiting.title")}</h2>
+            <h2 id="team-waiting-title" className="text-body font-semibold text-wait">{t("groups.waiting.title")}</h2>
           </div>
           <div className="mt-4 grid gap-3">
             {!teamShareActive ? (
@@ -313,16 +313,16 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
               />
             ) : null}
             {pendingSetupAdvisorTask ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4">
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-slate-900">{t("setup.advisorTask.title")}</p>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">{t("setup.advisorTask.description")}</p>
+                  <p className="text-body font-semibold text-ink">{t("setup.advisorTask.title")}</p>
+                  <p className="mt-1 text-body text-muted">{t("setup.advisorTask.description")}</p>
                 </div>
                 <Link href={`/teams/${teamId}/setup#advisor-setup-access`} className={CARD_LINK_CLASS}>{t("setup.advisorTask.cta")}</Link>
               </div>
             ) : null}
             {rosterChanged ? (
-              <p className="rounded-2xl bg-white p-4 text-sm leading-6 text-slate-700">{setupT("rosterChanged")}</p>
+              <p className="rounded-card bg-surface p-4 text-body text-ink-soft">{setupT("rosterChanged")}</p>
             ) : null}
           </div>
         </section>
@@ -367,10 +367,10 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
           <p className={GROUP_TEXT_CLASS}>{t("groups.everyday.text")}</p>
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             {team.alignment.length > 0 ? (
-              <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="test-project-title">
+              <article className="card-lift flex flex-col gap-3 rounded-card border border-line bg-surface p-6" aria-labelledby="test-project-title">
                 <div className="flex items-center justify-between gap-2"><IconTile name="flask" tone="amber" /></div>
-                <h3 id="test-project-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{testProjectT("card.title")}</h3>
-                <p className="text-sm leading-6 text-slate-700">{testProjectT("card.description")}</p>
+                <h3 id="test-project-title" className="text-xl font-semibold leading-tight text-ink">{testProjectT("card.title")}</h3>
+                <p className="text-body text-ink-soft">{testProjectT("card.description")}</p>
                 <ul className="mt-auto grid gap-3">
                   {team.alignment.map((entry) => {
                     const state = openTestProjects.get(entry.relationshipId);
@@ -378,9 +378,9 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
                       <li key={entry.relationshipId} className={isPairTeam ? "flex flex-wrap items-center gap-3" : "flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between"}>
                         <div>
                           {!isPairTeam ? (
-                            <p className="text-sm font-semibold text-slate-900">{commitmentT("pair", { names: pairName(entry.participantUserIds, names, fallback) })}</p>
+                            <p className="text-small font-semibold text-ink">{commitmentT("pair", { names: pairName(entry.participantUserIds, names, fallback) })}</p>
                           ) : null}
-                          {state ? <p className="mt-1 text-xs font-medium text-slate-600">{testProjectT(state === "active" ? "card.active" : "card.draft")}</p> : null}
+                          {state ? <p className="mt-1 text-xs font-medium text-muted">{testProjectT(state === "active" ? "card.active" : "card.draft")}</p> : null}
                         </div>
                         <Link href={testProjectHref(teamId, entry.relationshipId)} className={QUIET_LINK.replace("mt-auto ", "")}>
                           {testProjectT(state ? "card.continue" : "card.start")}
@@ -391,10 +391,10 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
                 </ul>
               </article>
             ) : null}
-            <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-check-in-title">
+            <article className="card-lift flex flex-col gap-3 rounded-card border border-line bg-surface p-6" aria-labelledby="team-check-in-title">
               <div className="flex items-center justify-between gap-2"><IconTile name="clock" tone={checkInCard?.state === "due" ? "amber" : "blue"} /></div>
-              <h3 id="team-check-in-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{checkInT("card.title")}</h3>
-              <p className="text-sm leading-6 text-slate-700">
+              <h3 id="team-check-in-title" className="text-xl font-semibold leading-tight text-ink">{checkInT("card.title")}</h3>
+              <p className="text-body text-ink-soft">
                 {checkInCard?.state === "open"
                   ? checkInT("card.running")
                   : checkInCard?.state === "due"
@@ -416,32 +416,32 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
           <p className={GROUP_TEXT_CLASS}>{t("groups.extras.text")}</p>
           {/* Durchsicht 30.11.2026: Werte, Stärken, Fähigkeiten und das Vorhaben stehen schon oben in "Wir auf einen Blick" - hier nicht ein
               zweites Mal (und das Vorhaben ist Kern, keine Ergänzung). Übrig bleiben die echten Ergänzungen, ohne Aufklapper. */}
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <TradeoffsTeamCard client={supabase} teamId={teamId} memberCount={team.members.length} />
-            <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-financing-title">
+            <article className="card-lift flex flex-col gap-3 rounded-card border border-line bg-surface p-6" aria-labelledby="team-financing-title">
               <div className="flex items-center justify-between gap-2"><IconTile name="chart" tone="green" /></div>
-              <h3 id="team-financing-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{financingT("card.title")}</h3>
-              <p className="text-sm leading-6 text-slate-700">{financingT("card.text")}</p>
+              <h3 id="team-financing-title" className="text-xl font-semibold leading-tight text-ink">{financingT("card.title")}</h3>
+              <p className="text-body text-ink-soft">{financingT("card.text")}</p>
               <Link href={financingHref(teamId)} className={QUIET_LINK}>{financingT("card.open")}</Link>
             </article>
             <FounderLibraryHomebaseCard teamId={teamId} />
-            <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-ai-start-title">
+            <article className="card-lift flex flex-col gap-3 rounded-card border border-line bg-surface p-6" aria-labelledby="team-ai-start-title">
               <div className="flex items-center justify-between gap-2"><IconTile name="flask" tone="teal" /></div>
-              <h3 id="team-ai-start-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("extras.aiStart.title")}</h3>
-              <p className="text-sm leading-6 text-slate-700">{t("extras.aiStart.text")}</p>
+              <h3 id="team-ai-start-title" className="text-xl font-semibold leading-tight text-ink">{t("extras.aiStart.title")}</h3>
+              <p className="text-body text-ink-soft">{t("extras.aiStart.text")}</p>
               <Link href={`/teams/${team64}/ki-start`} className={QUIET_LINK}>{t("extras.aiStart.open")}</Link>
             </article>
             {/* Freiwillige Ergaenzung seit 02.12.2026, Beta: eigene Freigabe je Bereich, gegenseitig. Die Karte verlinkt nur, sie liest nichts. */}
-            <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-emotional-title">
-              <div className="flex items-center justify-between gap-2"><IconTile name="heart" tone="violet" /><span className="rounded-full bg-amber-100 px-2.5 py-[3px] text-[11px] font-semibold uppercase tracking-[0.06em] text-amber-900">{t("extras.emotional.beta")}</span></div>
-              <h3 id="team-emotional-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("extras.emotional.title")}</h3>
-              <p className="text-sm leading-6 text-slate-700">{t("extras.emotional.text")}</p>
+            <article className="card-lift flex flex-col gap-3 rounded-card border border-line bg-surface p-6" aria-labelledby="team-emotional-title">
+              <div className="flex items-center justify-between gap-2"><IconTile name="heart" tone="violet" /><span className="rounded-full bg-amber-100 px-2.5 py-[3px] text-micro font-semibold text-amber-900">{t("extras.emotional.beta")}</span></div>
+              <h3 id="team-emotional-title" className="text-xl font-semibold leading-tight text-ink">{t("extras.emotional.title")}</h3>
+              <p className="text-body text-ink-soft">{t("extras.emotional.text")}</p>
               <Link href={`/teams/${encodeURIComponent(teamId)}/emotionale-kompetenzen`} className={QUIET_LINK}>{t("extras.emotional.open")}</Link>
             </article>
-            <article className="card-lift flex flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6" aria-labelledby="team-program-title">
+            <article className="card-lift flex flex-col gap-3 rounded-card border border-line bg-surface p-6" aria-labelledby="team-program-title">
               <div className="flex items-center justify-between gap-2"><IconTile name="globe" tone="blue" /></div>
-              <h3 id="team-program-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{t("extras.program.title")}</h3>
-              <p className="text-sm leading-6 text-slate-700">{t("extras.program.text")}</p>
+              <h3 id="team-program-title" className="text-xl font-semibold leading-tight text-ink">{t("extras.program.title")}</h3>
+              <p className="text-body text-ink-soft">{t("extras.program.text")}</p>
               <Link href="/programm" className={QUIET_LINK}>{t("extras.program.open")}</Link>
             </article>
           </div>
@@ -451,37 +451,37 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
         <div className="grid gap-4">
           {/* VERTIEFEN: ausdruecklich zu zweit. Nur tatsaechlich vorhandene
               Paare - keine erfundenen Paarungen, keine neuen Relationships. */}
-          <details id="team-deep-dives" className="scroll-mt-24 rounded-[24px] border border-dashed border-[#d8d5ea] bg-white px-5 py-3">
+          <details id="team-deep-dives" className="scroll-mt-24 rounded-card border border-dashed border-line-strong bg-surface px-5 py-3">
             <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 [&::-webkit-details-marker]:hidden">
               <span className="flex">
                 <IconTile name="chat" tone="pink" size="sm" />
-                <span className="-ml-1.5 rounded-xl ring-2 ring-white"><IconTile name="globe" tone="teal" size="sm" /></span>
-                <span className="-ml-1.5 rounded-xl ring-2 ring-white"><IconTile name="heart" tone="violet" size="sm" /></span>
+                <span className="-ml-1.5 rounded-control ring-2 ring-white"><IconTile name="globe" tone="teal" size="sm" /></span>
+                <span className="-ml-1.5 rounded-control ring-2 ring-white"><IconTile name="heart" tone="violet" size="sm" /></span>
               </span>
-              <span className="text-base font-semibold text-slate-900">{t("deepen.summary")}</span>
-              <span className="text-sm text-slate-600">{t("deepen.summaryHint")}</span>
+              <span className="text-base font-semibold text-ink">{t("deepen.summary")}</span>
+              <span className="text-small text-muted">{t("deepen.summaryHint")}</span>
             </summary>
             <section className="mt-4 pb-3" aria-labelledby="team-deepen-title">
               <h2 id="team-deepen-title" className="sr-only">{t("groups.discover.title")}</h2>
-              <p className="max-w-3xl text-sm leading-6 text-slate-600">{t("groups.discover.text")}</p>
+              <p className="max-w-3xl text-body text-muted">{t("groups.discover.text")}</p>
               {isNewPair ? (
-                <p className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 px-5 py-4 text-sm leading-7 text-slate-700">
+                <p className="mt-4 rounded-card border border-line bg-page px-5 py-4 text-body text-ink-soft">
                   {t("groups.whereToStart")}
                 </p>
               ) : null}
               {isPairTeam ? (
-                <p className="mt-4 text-sm font-semibold text-slate-900">
+                <p className="mt-4 text-small font-semibold text-ink">
                   {t("deepen.pair", { names: founderNames.join(" & ") })}
                 </p>
               ) : (
-                <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600">{t("deepen.twoOnly")}</p>
+                <p className="mt-4 max-w-3xl text-body text-muted">{t("deepen.twoOnly")}</p>
               )}
 
               <div className="mt-4 grid gap-4">
                 {team.alignment.length > 0 ? (
                   <section className={CARD_CLASS} aria-labelledby="commitment-lab-title">
-                    <h3 id="commitment-lab-title" className="text-base font-semibold text-slate-950">{commitmentT("title")}</h3>
-                    <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{commitmentT("description")}</p>
+                    <h3 id="commitment-lab-title" className="text-base font-semibold text-ink">{commitmentT("title")}</h3>
+                    <p className="mt-2 max-w-3xl text-body text-muted">{commitmentT("description")}</p>
                     <ul className="mt-4 grid gap-3">
                       {team.alignment.map((entry) => {
                         const participants = pairName(entry.participantUserIds, names, fallback);
@@ -501,9 +501,9 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
                             <div>
                               {/* Im Zweierteam ist das Paar oben genannt; ab drei steht es an jeder Zeile. */}
                               {!isPairTeam ? (
-                                <p className="text-sm font-semibold text-slate-900">{commitmentT("pair", { names: participants })}</p>
+                                <p className="text-small font-semibold text-ink">{commitmentT("pair", { names: participants })}</p>
                               ) : null}
-                              {completed ? <p className="mt-1 text-xs font-medium text-slate-600">{commitmentT("completed")}</p> : null}
+                              {completed ? <p className="mt-1 text-xs font-medium text-muted">{commitmentT("completed")}</p> : null}
                             </div>
                             <Link
                               href={`/teams/${encodeURIComponent(teamId)}/commitment-lab/${encodeURIComponent(entry.relationshipId)}`}
@@ -545,8 +545,8 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
           </details>
 
           {/* Rueckblick: eingeklappt, am Ende, nicht gleichrangig. */}
-          <details id="team-alignment" className="scroll-mt-24 rounded-[24px] border border-dashed border-[#d8d5ea] bg-white px-5 py-3">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-lg text-base font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+          <details id="team-alignment" className="scroll-mt-24 rounded-card border border-dashed border-line-strong bg-surface px-5 py-3">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-control text-base font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
               <IconTile name="book" tone="violet" size="sm" />
               {t("alignment.history")}
             </summary>
@@ -554,15 +554,15 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
           className={`${SECTION_CLASS} scroll-mt-32`}
           aria-labelledby="team-alignment-title"
         >
-          <h2 id="team-alignment-title" className="text-xl font-semibold text-slate-950">
+          <h2 id="team-alignment-title" className="text-xl font-semibold text-ink">
             {t("alignment.title")}
           </h2>
-          <p className="mt-2 text-sm leading-7 text-slate-600">
+          <p className="mt-2 text-body text-muted">
             {t("alignment.description")}
           </p>
 
           {team.alignment.length === 0 ? (
-            <p className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            <p className="mt-5 rounded-control bg-page px-4 py-3 text-small text-muted">
               {t("alignment.empty")}
             </p>
           ) : (
@@ -579,9 +579,9 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
                 return (
                   <article
                     key={entry.relationshipId}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                    className="rounded-control border border-line bg-page p-4"
                   >
-                    <h3 className="text-sm font-semibold text-slate-900">
+                    <h3 className="text-small font-semibold text-ink">
                       {t("alignment.pair", { names: participants })}
                     </h3>
                     {hasLinks ? (
@@ -604,14 +604,14 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
                         {entry.classicReport ? (
                           <Link
                             href={entry.classicReport.href}
-                            className="inline-flex min-h-11 items-center text-sm text-slate-500 underline underline-offset-2 hover:text-slate-800"
+                            className="inline-flex min-h-11 items-center text-small text-muted underline underline-offset-2 hover:text-ink-soft"
                           >
                             {t("alignment.report")}
                           </Link>
                         ) : null}
                       </div>
                     ) : (
-                      <p className="mt-3 text-sm leading-6 text-slate-600">
+                      <p className="mt-3 text-body text-muted">
                         {t("alignment.noArtifacts")}
                       </p>
                     )}
@@ -622,14 +622,14 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
           )}
         </section>
         <section className={SECTION_CLASS} aria-labelledby="team-agreements-title">
-          <h2 id="team-agreements-title" className="text-xl font-semibold text-slate-950">
+          <h2 id="team-agreements-title" className="text-xl font-semibold text-ink">
             {t("agreements.title")}
           </h2>
-          <p className="mt-2 text-sm leading-7 text-slate-600">
+          <p className="mt-2 text-body text-muted">
             {t("agreements.description")}
           </p>
           {team.agreements.length === 0 ? (
-            <p className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            <p className="mt-5 rounded-control bg-page px-4 py-3 text-small text-muted">
               {t("agreements.empty")}
             </p>
           ) : (
@@ -639,15 +639,15 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
                 return (
                   <li
                     key={`${agreement.source}:${agreement.relationshipId}`}
-                    className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-control border border-line bg-page p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-small font-semibold text-ink">
                         {agreement.source === "workbook"
                           ? t("agreements.workbook")
                           : t("agreements.workspace")}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-muted">
                         {t("agreements.pair", { names: participants })}
                       </p>
                     </div>
@@ -665,8 +665,8 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
 
           {/* Die Teamfreigabe, wenn sie steht: hier zum Nachlesen und Zuruecknehmen. */}
           {teamShareActive ? (
-            <details className="scroll-mt-24 rounded-[24px] border border-dashed border-[#d8d5ea] bg-white px-5 py-3" open={Boolean(query.teamfreigabe)}>
-              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 text-base font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">
+            <details className="scroll-mt-24 rounded-card border border-dashed border-line-strong bg-surface px-5 py-3" open={Boolean(query.teamfreigabe)}>
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
                 <IconTile name="shield" tone="green" size="sm" />
                 {t("shareDetails")}
               </summary>

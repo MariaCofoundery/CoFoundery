@@ -49,30 +49,26 @@ export async function TeamComparisonHeader({
       <TeamPageHeader teamId={teamId} active={active} title={title} teamLabel={teamLabel} hideTitle />
       {intro ? (
         <>
-          <section className="brand-panel mt-5 rounded-[28px] p-6 sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">
-              {teamLabel ? `${teamLabel} · ` : ""}
-              {t("eyebrow")}
-              {badge ? <span className="ml-2 rounded-full border border-white/70 px-2 py-0.5 text-[10px] text-white">{badge}</span> : null}
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{title}</h1>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-white">{intro}</p>
+          <section className="brand-panel mt-5 rounded-panel p-6 sm:p-8">
+            {badge ? <p className="mb-2"><span className="rounded-full border border-white/60 px-2.5 py-0.5 text-micro font-semibold text-white">{badge}</span></p> : null}
+            <h1 className="text-title font-bold text-balance md:text-display">{title}</h1>
+            <p className="mt-3 max-w-2xl text-lead text-night-text">{intro}</p>
           </section>
         </>
       ) : null}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-5">
         {intro ? null : <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-500">
+          <p className="text-small font-medium text-muted">
             {teamLabel ? `${teamLabel} · ` : ""}
             {t("eyebrow")}
             {badge ? (
-              <span className="ml-2 rounded-full border border-slate-300 px-2 py-0.5 text-[10px] text-slate-600">{badge}</span>
+              <span className="ml-2 rounded-full border border-line px-2 py-0.5 text-micro text-muted">{badge}</span>
             ) : null}
           </p>
-          <h1 className="mt-1 text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-4xl">{title}</h1>
+          <h1 className="mt-1 text-title font-bold text-balance md:text-display">{title}</h1>
         </div>}
         {allShared && members.length > 0 ? (
-          <div className="ws-no-print flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+          <div className="ws-no-print flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
             <ul className="flex -space-x-2">
               {members.map((member, index) => (
                 <li key={member.userId}>
@@ -87,9 +83,9 @@ export async function TeamComparisonHeader({
                 </li>
               ))}
             </ul>
-            <p className="text-sm leading-5">
-              <strong className="block font-semibold text-slate-900">{t("allShared")}</strong>
-              <span className="text-slate-500">{t("sameReport")}</span>
+            <p className="text-body">
+              <strong className="block font-semibold text-ink">{t("allShared")}</strong>
+              <span className="text-muted">{t("sameReport")}</span>
             </p>
           </div>
         ) : null}

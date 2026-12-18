@@ -113,7 +113,6 @@ export function TeamWorkstyleReport({
     <div className={`ws-report rp-sheet ${full ? "ws-print-full" : ""}`} lang={locale}>
       <header id="gespraech" className="rp-cover">
         <div>
-          <p className="rp-eyebrow">{staff ? reportText(locale, "Zusammenspiel des Teams · Arbeitsweise", "How the team works together · work style") : reportText(locale, "Euer Zusammenspiel · Arbeitsweise", "How you work together · work style")}</p>
           <h2 id="ws-talk-title" className="rp-title">{staff ? reportText(locale, "Das Wichtigste fürs Gespräch mit dem Team", "What matters most for your conversation with the team") : reportText(locale, "Das Wichtigste für euer Gespräch", "What matters most for your conversation")}</h2>
           <ul className="rp-people" aria-label={reportText(locale, "Wer vergleicht", "Who is compared")}>
             {team.people.map((p, n) => (
@@ -213,8 +212,8 @@ export function TeamWorkstyleReport({
             label: reportText(locale, "Vorhaben", "Venture"),
             children: (
               <section key="vorhaben" id="venture" aria-labelledby="ws-venture-title">
-                <h2 id="ws-venture-title" className="text-2xl font-semibold tracking-tight text-slate-950">{staff ? reportText(locale, "Was das Team aufbauen will", "What the team wants to build") : reportText(locale, "Was ihr aufbauen wollt", "What you want to build")}</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+                <h2 id="ws-venture-title" className="text-2xl font-semibold tracking-tight text-ink">{staff ? reportText(locale, "Was das Team aufbauen will", "What the team wants to build") : reportText(locale, "Was ihr aufbauen wollt", "What you want to build")}</h2>
+                <p className="mt-2 max-w-3xl text-body text-muted">
                   {staff
                     ? reportText(locale, "Getrennt von den Arbeitsweisen: die Wünsche und Erwartungen der Einzelnen an dieses Vorhaben, kein beobachtetes Verhalten und noch keine Vereinbarung. Den Vergleich siehst du im Reiter „Vorhaben“, wenn er auf der Liste des Programms steht und alle abgegeben und geteilt haben.", "Separate from the work styles: each person's wishes and expectations for this venture, not observed behaviour and not yet an agreement. You see the comparison in the “Venture” tab if it is on the programme's list and everyone has submitted and shared.")
                     : reportText(locale, "Getrennt von euren Arbeitsweisen: eure Wünsche und Erwartungen an dieses konkrete Vorhaben – kein beobachtetes Verhalten und noch keine Vereinbarung. Den Vergleich gibt es für das Team auf einer eigenen Seite: Er erscheint, sobald alle abgegeben und geteilt haben.", "Separate from your workstyles: your wishes and expectations for this specific venture – not observed behavior and not yet an agreement. The comparison has its own page for the team: it appears once everyone has submitted and shared.")}
@@ -227,10 +226,10 @@ export function TeamWorkstyleReport({
                       <li key={entry.href} className="flex">
                         <Link
                           href={entry.href}
-                          className={`flex w-full flex-col gap-1 rounded-2xl border p-4 transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${index === 0 ? "border-violet-300 bg-violet-50" : "border-slate-200 bg-white"}`}
+                          className={`flex w-full flex-col gap-1 rounded-card border p-4 transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${index === 0 ? "border-violet-300 bg-violet-50" : "border-line bg-surface"}`}
                         >
-                          <span className="text-[15px] font-semibold text-slate-950">{entry.title} →</span>
-                          <span className="text-[13.5px] leading-5 text-slate-600">{entry.text}</span>
+                          <span className="text-body font-semibold text-ink">{entry.title} →</span>
+                          <span className="text-small leading-5 text-muted">{entry.text}</span>
                         </Link>
                       </li>
                     ))}
@@ -245,8 +244,8 @@ export function TeamWorkstyleReport({
             children: (
               <Fragment key="vereinbarungen">
       <section id="vereinbarungen" aria-labelledby="ws-setup-title">
-        <h2 id="ws-setup-title" className="text-2xl font-semibold tracking-tight text-slate-950">{staff ? reportText(locale, "Was das Team bereits vereinbart hat", "What the team has already agreed") : reportText(locale, "Was ihr bereits vereinbart habt", "What you have already agreed")}</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+        <h2 id="ws-setup-title" className="text-2xl font-semibold tracking-tight text-ink">{staff ? reportText(locale, "Was das Team bereits vereinbart hat", "What the team has already agreed") : reportText(locale, "Was ihr bereits vereinbart habt", "What you have already agreed")}</h2>
+        <p className="mt-2 max-w-3xl text-body text-muted">
           {staff
             ? reportText(locale, "Nur Vereinbarungen aus Founder Setup, die alle aktuellen Mitglieder bestätigt haben. Alles andere ist noch nicht vereinbart, auch dort, wo sie ähnlich antworten.", "Only agreements from Founder Setup that all current members have confirmed. Everything else hasn't been agreed yet, even where their responses are similar.")
             : reportText(locale, "Nur Vereinbarungen aus Founder Setup, die alle aktuellen Mitglieder bestätigt haben. Alles andere ist noch nicht vereinbart – auch dort, wo ihr ähnlich antwortet.", "Only agreements from Founder Setup that all current members have confirmed. Everything else hasn't been agreed yet, even where your responses are similar.")}
@@ -254,20 +253,20 @@ export function TeamWorkstyleReport({
         {team.setup.length ? (
           <div className="mt-5 grid gap-4">
             {team.setup.map((s) => (
-              <article key={s.item_key} className="ws-text-card rounded-xl border border-slate-200 bg-white p-4">
+              <article key={s.item_key} className="ws-text-card rounded-control border border-line bg-surface p-4">
                 <h3 className="font-semibold">
                   {(setupCopy.setup.items as Record<string, { title: string }>)[s.item_key]?.title ?? s.item_key}
                 </h3>
-                <p className="mt-2 text-sm">
+                <p className="mt-2 text-small">
                   {(setupCopy.setup.outcomes as Record<string, string>)[s.resolution_status] ?? s.resolution_status}
                 </p>
-                {s.note && <p className="mt-2 whitespace-pre-wrap text-sm leading-6"><UserText text={s.note} /></p>}
-                <p className="mt-2 text-xs text-slate-500">{reportText(locale, "Bestätigt am", "Confirmed on")} {new Date(s.confirmed_at).toLocaleDateString(locale === "en" ? "en-US" : "de-DE")}</p>
+                {s.note && <p className="mt-2 whitespace-pre-wrap text-body"><UserText text={s.note} /></p>}
+                <p className="mt-2 text-xs text-muted">{reportText(locale, "Bestätigt am", "Confirmed on")} {new Date(s.confirmed_at).toLocaleDateString(locale === "en" ? "en-US" : "de-DE")}</p>
               </article>
             ))}
           </div>
         ) : (
-          <p className="mt-4 text-sm">{reportText(locale, "Es gibt noch keine Vereinbarungen, die alle aktuellen Mitglieder bestätigt haben.", "There are no agreements that all current members have confirmed yet.")}</p>
+          <p className="mt-4 text-small">{reportText(locale, "Es gibt noch keine Vereinbarungen, die alle aktuellen Mitglieder bestätigt haben.", "There are no agreements that all current members have confirmed yet.")}</p>
         )}
         {team.setup_available && !staff && (
           <Link className="ws-no-print mt-4 inline-block underline" href={`/teams/${team.team_id}/setup`}>
@@ -282,9 +281,9 @@ export function TeamWorkstyleReport({
         ]}
       />
 
-      <section aria-labelledby="ws-team-method-title" className="ws-text-card rounded-2xl border border-slate-200 bg-white/70 p-5">
+      <section aria-labelledby="ws-team-method-title" className="ws-text-card rounded-card border border-line bg-white/70 p-5">
         <h2 id="ws-team-method-title" className="text-base font-semibold">{reportText(locale, "Was der Bericht aussagt und was nicht", "What this report says and what it does not")}</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+        <p className="mt-2 max-w-3xl text-body text-muted">
           {staff
             ? reportText(locale, "Dieser Bericht stellt die Selbstauskünfte des Teams nebeneinander. Er sagt nicht, wie gut die Personen zusammenpassen, sondern zeigt, wie ihre Zusammenarbeit aussehen könnte und worüber sich ein Gespräch lohnt. Ähnlichkeit ist kein Ziel, ein Unterschied kein Makel. Wie das Vorgehen der einen bei den anderen ankommt, misst der Bericht nicht. Das Instrument ist noch in Entwicklung.", "This report shows the team's self-reported responses side by side. It does not rate how well the people fit together; it shows what their collaboration might look like and what is worth talking about. Similarity is not a goal, and difference is not a flaw. The report does not measure how one person's approach lands with the others. The instrument is still in development.")
             : reportText(locale, "Dieser Bericht stellt eure Selbstauskünfte nebeneinander. Er sagt nicht, wie gut ihr zusammenpasst, sondern zeigt, wie eure Zusammenarbeit aussehen könnte und worüber sich ein Gespräch lohnt. Ähnlichkeit ist kein Ziel, ein Unterschied kein Makel – beides sind Gesprächsanlässe, keine Bewertung. Wie euer Vorgehen beim jeweils anderen ankommt, misst der Bericht nicht. Das Workstyle-Instrument ist noch in Entwicklung.", "This report shows your self-reported responses side by side. It does not rate compatibility. It shows what working together might look like and what you could discuss. Similarity is not a goal, and difference is not a flaw. Both are discussion points, not ratings. The report does not measure how others experience your approach. The workstyle instrument is still in development.")}

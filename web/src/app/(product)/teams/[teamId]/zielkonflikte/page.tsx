@@ -64,10 +64,10 @@ export default async function TradeoffsTeamPage({ params }: { params: Promise<{ 
       {rows ? (
         <TradeoffsComparison rows={rows} />
       ) : (
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
-          <h2 className="text-base font-semibold text-slate-900">{t("compare.notReadyTitle")}</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-700">{t("compare.notReady")}</p>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
+        <section className="mt-6 rounded-card border border-line bg-page p-5">
+          <h2 className="text-base font-semibold text-ink">{t("compare.notReadyTitle")}</h2>
+          <p className="mt-2 text-body text-ink-soft">{t("compare.notReady")}</p>
+          <p className="mt-3 text-body text-muted">
             {t("compare.yourPart")}
             {readiness.own.state === "not_started"
               ? t("team.not_started")
@@ -79,7 +79,7 @@ export default async function TradeoffsTeamPage({ params }: { params: Promise<{ 
           </p>
           <Link
             href={`/founder-alignment/vorhaben/zielkonflikte?venture=${encodeURIComponent(teamId)}${readiness.own.state === "completed" ? "#teilen" : ""}`}
-            className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+            className="mt-4 inline-flex min-h-11 items-center rounded-control border border-line px-4 py-2 text-small font-medium text-ink-soft"
           >
             {readiness.own.state === "completed"
               ? readiness.own.shared

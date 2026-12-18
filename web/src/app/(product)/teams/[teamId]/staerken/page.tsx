@@ -47,9 +47,9 @@ export default async function TeamStrengthsPage({
   return (
     <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       <TeamPageHeader teamId={teamId} active="strengths" title={t("pageTitle")} teamLabel={teamLabel} hideTitle />
-      <section className="brand-panel mt-5 rounded-[28px] p-6 sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{teamLabel}</p>
-        <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{t("pageTitle")}</h1>
+      <section className="brand-panel mt-5 rounded-panel p-6 sm:p-8">
+        <p className="text-xs font-semibold text-white">{teamLabel}</p>
+        <h1 className="mt-2 text-title font-bold text-balance md:text-display">{t("pageTitle")}</h1>
         <p className="mt-3 max-w-2xl text-base leading-7 text-white">{t("pageText")}</p>
       </section>
       <TeamStrengthsView

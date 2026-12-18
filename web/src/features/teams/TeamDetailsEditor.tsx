@@ -41,19 +41,19 @@ export async function TeamDetailsEditor({
   return (
     <details className="group">
       <summary
-        className="cursor-pointer list-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 [&::-webkit-details-marker]:hidden"
+        className="cursor-pointer list-none rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 [&::-webkit-details-marker]:hidden"
         aria-label={t("editAria")}
       >
         {summary ?? (
           <>
             <span className="flex items-start justify-between gap-2">
-              <span className="text-lg font-semibold text-slate-950">{displayName}</span>
+              <span className="text-lg font-semibold text-ink">{displayName}</span>
               <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-violet-600" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 20h9" />
                 <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
               </svg>
             </span>
-            <span className={`mt-1 block text-sm leading-6 ${description ? "text-slate-600" : "text-slate-400"}`}>
+            <span className={`mt-1 block text-body ${description ? "text-muted" : "text-muted"}`}>
               {description ?? t("descPrompt")}
             </span>
           </>
@@ -62,16 +62,16 @@ export async function TeamDetailsEditor({
       <form action={updateTeamDetailsAction} className="mt-3 flex flex-col gap-2">
         <input type="hidden" name="teamId" value={teamId} />
         <input type="hidden" name="returnTo" value={returnTo} />
-        <label className="block text-xs font-semibold text-slate-600" htmlFor={`team-name-${teamId}`}>
+        <label className="block text-xs font-semibold text-muted" htmlFor={`team-name-${teamId}`}>
           {t("nameLabel")}
           <input id={`team-name-${teamId}`} name="name" type="text" maxLength={60} defaultValue={name ?? ""} placeholder={t("namePlaceholder")} className={`${field} min-h-11`} />
         </label>
-        <label className="block text-xs font-semibold text-slate-600" htmlFor={`team-desc-${teamId}`}>
+        <label className="block text-xs font-semibold text-muted" htmlFor={`team-desc-${teamId}`}>
           {t("descLabel")}
           <textarea id={`team-desc-${teamId}`} name="description" maxLength={200} rows={2} defaultValue={description ?? ""} placeholder={t("descPlaceholder")} className={`${field} py-2 leading-6`} />
         </label>
-        <p className={`text-xs leading-5 ${brand ? "text-white" : "text-slate-500"}`}>{t("nameHint")}</p>
-        <button type="submit" className="inline-flex min-h-11 items-center justify-center self-start rounded-xl bg-violet-700 px-4 text-sm font-semibold text-white">
+        <p className={`text-xs leading-5 ${brand ? "text-white" : "text-muted"}`}>{t("nameHint")}</p>
+        <button type="submit" className="inline-flex min-h-11 items-center justify-center self-start rounded-control bg-action px-4 text-small font-semibold text-white">
           {t("nameSave")}
         </button>
       </form>

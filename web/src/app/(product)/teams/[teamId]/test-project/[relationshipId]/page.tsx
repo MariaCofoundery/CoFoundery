@@ -43,7 +43,7 @@ type Props = {
 };
 
 const CARD = "rounded-[24px] border border-[#e4e2f0] bg-white p-5 sm:p-[26px]";
-const LABEL = "text-[13px] font-semibold uppercase tracking-[0.06em] text-[#5f5e7a]";
+const LABEL = "text-small font-semibold text-muted";
 const FEEDBACK = ["saved", "agreed", "started", "withdrawn", "cancelled", "submitted", "closed"];
 const FLOW = ["draft", "agree", "work", "interim", "closing"] as const;
 const FLOW_ICONS = ["pencil", "check", "tools", "clock", "chat"] as const;
@@ -78,9 +78,9 @@ function Flow({ t, index }: { t: Translator; index: number }) {
   return (
     <ol className="grid grid-cols-5" aria-label={t("title")}>
       {FLOW.map((step, i) => (
-        <li key={step} className="relative flex flex-col items-center gap-2 px-1 text-center text-xs font-semibold text-[#33325e] sm:text-[13.5px]">
+        <li key={step} className="relative flex flex-col items-center gap-2 px-1 text-center text-xs font-semibold text-ink-soft sm:text-small">
           {i > 0 ? <span aria-hidden="true" className="absolute left-[-50%] top-[17px] h-[3px] w-full bg-[#e4e2f0] sm:top-[21px]" /> : null}
-          <span aria-current={i === index ? "step" : undefined} className={`relative z-[1] inline-flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-[#f7f6fb] sm:h-11 sm:w-11 ${i <= index ? "bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] text-white" : "bg-[#efeafd] text-[#4a2fb8]"}`}>
+          <span aria-current={i === index ? "step" : undefined} className={`relative z-[1] inline-flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-[#f7f6fb] sm:h-11 sm:w-11 ${i <= index ? "bg-action text-white" : "bg-[#efeafd] text-action-ink"}`}>
             <AppIcon name={i < index ? "check" : FLOW_ICONS[i]} />
           </span>
           {t(`flow.${step}`)}
@@ -110,30 +110,30 @@ function ResultsBlock({
   const questions = byUser.find((entry) => entry.response)?.response?.answers.map((entry) => entry.q) ?? [];
   return (
     <section className={CARD} aria-label={title}>
-      <h3 className="text-lg font-semibold text-[#0b1f3a]">{title}</h3>
-      {!complete ? <p className="mt-2 text-sm text-[#5f5e7a]">{t(phase === "interim" ? "interim.waiting" : "closing.waiting")}</p> : (
+      <h3 className="text-lg font-semibold text-ink">{title}</h3>
+      {!complete ? <p className="mt-2 text-small text-muted">{t(phase === "interim" ? "interim.waiting" : "closing.waiting")}</p> : (
         <>
-          <p className="mt-1 text-sm text-[#5f5e7a]">{t("results.help")}</p>
+          <p className="mt-1 text-small text-muted">{t("results.help")}</p>
           <div className="mt-4 grid gap-4">
             {questions.map((question, index) => (
-              <div key={index} className="rounded-2xl bg-[#f7f6fb] p-4">
-                <p className="text-sm font-semibold text-[#0b1f3a]">{question}</p>
+              <div key={index} className="rounded-card bg-[#f7f6fb] p-4">
+                <p className="text-small font-semibold text-ink">{question}</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {byUser.map((entry) => (
-                    <div key={entry.id} className="min-w-0 rounded-xl border border-[#e4e2f0] bg-white p-3">
+                    <div key={entry.id} className="min-w-0 rounded-control border border-line bg-surface p-3">
                       <p className={LABEL}>{t(entry.id === meId ? "results.own" : "results.other", { name: entry.name })}</p>
-                      <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-6 text-[#0b1f3a]"><UserText text={entry.response?.answers[index]?.a.trim() || t("results.noAnswer")} /></p>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-body leading-6 text-ink"><UserText text={entry.response?.answers[index]?.a.trim() || t("results.noAnswer")} /></p>
                     </div>
                   ))}
                 </div>
               </div>
             ))}
             {phase === "closing" ? (
-              <div className="rounded-2xl bg-[#efeafd] p-4">
-                <p className="text-sm font-semibold text-[#0b1f3a]">{t("results.outcome")}</p>
+              <div className="rounded-card bg-[#efeafd] p-4">
+                <p className="text-small font-semibold text-ink">{t("results.outcome")}</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {byUser.map((entry) => (
-                    <p key={entry.id} className="text-[15px] text-[#0b1f3a]"><span className="font-semibold">{entry.name}:</span> {entry.response?.outcome ? t(`closing.outcomes.${entry.response.outcome}`) : t("results.noAnswer")}</p>
+                    <p key={entry.id} className="text-body text-ink"><span className="font-semibold">{entry.name}:</span> {entry.response?.outcome ? t(`closing.outcomes.${entry.response.outcome}`) : t("results.noAnswer")}</p>
                   ))}
                 </div>
               </div>
@@ -196,26 +196,24 @@ export default async function TestProjectPage({ params, searchParams }: Props) {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       <TeamPageHeader teamId={teamId} active="testproject" title={t("title")} teamLabel={teamLabel} hideTitle />
-      <section className="brand-panel relative mt-5 overflow-hidden rounded-[28px] px-6 py-8 sm:px-9">
-        <span aria-hidden="true" className="orb -top-14 right-10 hidden h-40 w-40 md:block" />
+      <section className="brand-panel relative mt-5 overflow-hidden rounded-panel px-6 py-8 sm:px-9">
         <div className="relative flex items-center gap-[18px]">
-          <span aria-hidden="true" className="hidden h-14 w-14 flex-none items-center justify-center rounded-[14px] bg-white/20 sm:inline-flex"><AppIcon name="flask" /></span>
+          <span aria-hidden="true" className="hidden h-14 w-14 flex-none items-center justify-center rounded-control bg-white/20 sm:inline-flex"><AppIcon name="flask" /></span>
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-white opacity-90">{t("eyebrow")}</p>
             <h1 className="mt-0.5 text-[30px] font-semibold leading-[1.15] sm:text-[34px]">{t("title")}</h1>
             <p className="mt-2 max-w-2xl text-base leading-7 text-white opacity-95">{t("intro")}</p>
-            <p className="mt-3"><span className="inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-[13px] font-semibold text-white">{t("pair", { names: view.participantNames.join(" & ") })}</span></p>
+            <p className="mt-3"><span className="inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-small font-semibold text-white">{t("pair", { names: view.participantNames.join(" & ") })}</span></p>
           </div>
         </div>
       </section>
 
-      <p role="note" className="mt-5 flex items-start gap-3 rounded-2xl border border-[#f0d28a] bg-[#fff4dc] px-4 py-3 text-sm leading-6 text-[#6b4a00]">
+      <p role="note" className="mt-5 flex items-start gap-3 rounded-card border border-[#f0d28a] bg-[#fff4dc] px-4 py-3 text-body text-[#6b4a00]">
         <span aria-hidden="true" className="mt-0.5 flex-none"><AppIcon name="warn" /></span>
         <span>{t("disclaimer")}</span>
       </p>
 
       {feedback ? (
-        <p role="status" className="mt-5 rounded-xl bg-[#f1f0f7] px-4 py-3 text-sm text-[#33325e]">{t(`feedback.${feedback}`)}</p>
+        <p role="status" className="mt-5 rounded-control bg-page px-4 py-3 text-small text-ink-soft">{t(`feedback.${feedback}`)}</p>
       ) : null}
 
       <div className="mt-6"><Flow t={t} index={flowIndex} /></div>
@@ -226,16 +224,16 @@ export default async function TestProjectPage({ params, searchParams }: Props) {
             {previous ? (
               <section className={CARD} aria-labelledby="tp-previous-title">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 id="tp-previous-title" className="text-xl font-semibold text-[#0b1f3a]">{t("previous.title")}</h2>
-                  <span className="rounded-full bg-[#f1f0f7] px-2.5 py-0.5 text-[13px] font-semibold text-[#33325e]">{t(`previous.${previous.status === "closed" ? "closed" : "cancelled"}`)}</span>
+                  <h2 id="tp-previous-title" className="text-xl font-semibold text-ink">{t("previous.title")}</h2>
+                  <span className="rounded-full bg-page px-2.5 py-0.5 text-small font-semibold text-ink-soft">{t(`previous.${previous.status === "closed" ? "closed" : "cancelled"}`)}</span>
                 </div>
-                <p className="mt-2 text-[15px] font-semibold text-[#0b1f3a]">{previous.title}</p>
+                <p className="mt-2 text-body font-semibold text-ink">{previous.title}</p>
                 <div className="mt-4 grid gap-4">
                   <ResultsBlock phase="interim" responses={previousResponses} view={view} meId={user.id} t={t} title={t("results.interim")} />
                   <ResultsBlock phase="closing" responses={previousResponses} view={view} meId={user.id} t={t} title={t("results.closing")} />
                 </div>
                 {previous.status === "closed" ? (
-                  <p className="mt-4 text-sm text-[#5f5e7a]">{t("results.next")} <Link href={`/teams/${encodeURIComponent(teamId)}/setup`} className="font-semibold text-[#6d49e0] hover:underline">{t("results.nextLink")}</Link></p>
+                  <p className="mt-4 text-small text-muted">{t("results.next")} <Link href={`/teams/${encodeURIComponent(teamId)}/setup`} className="font-semibold text-[#6d49e0] hover:underline">{t("results.nextLink")}</Link></p>
                 ) : null}
               </section>
             ) : null}
@@ -295,30 +293,30 @@ export default async function TestProjectPage({ params, searchParams }: Props) {
               <div className="flex items-start gap-3.5">
                 <IconTile name="rocket" tone="green" />
                 <div className="min-w-0">
-                  <h2 id="tp-active-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">{current.title}</h2>
-                  <p className="mt-1 text-sm text-[#5f5e7a]">
+                  <h2 id="tp-active-title" className="text-xl font-semibold leading-tight text-ink">{current.title}</h2>
+                  <p className="mt-1 text-small text-muted">
                     {daysLeft === 0 ? t("active.endsToday") : daysLeft === 1 ? t("active.daysLeftOne") : t("active.daysLeft", { count: daysLeft ?? 0 })}
                     {current.endsAt ? ` · ${t("active.until", { date: date.format(new Date(current.endsAt)) })}` : ""}
                   </p>
                 </div>
               </div>
               <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-                <div><dt className={LABEL}>{t("active.task")}</dt><dd className="mt-1 whitespace-pre-wrap text-[15px] leading-6"><UserText text={current.task} /></dd></div>
-                {current.roles ? <div><dt className={LABEL}>{t("active.roles")}</dt><dd className="mt-1 whitespace-pre-wrap text-[15px] leading-6"><UserText text={current.roles} /></dd></div> : null}
-                <div><dt className={LABEL}>{t("active.done")}</dt><dd className="mt-1"><ul className="list-disc pl-5 text-[15px] leading-6">{activeTestProjectItems(current.doneItems).map((item, i) => <li key={i}>{item.t}</li>)}</ul></dd></div>
-                {current.note ? <div><dt className={LABEL}>{t("active.note")}</dt><dd className="mt-1 whitespace-pre-wrap text-[15px] leading-6"><UserText text={current.note} /></dd></div> : null}
-                {activeTestProjectItems(current.rightsItems).length ? <div className="sm:col-span-2"><dt className={LABEL}>{t("active.rights")}</dt><dd className="mt-1"><ul className="list-disc pl-5 text-[15px] leading-6">{activeTestProjectItems(current.rightsItems).map((item, i) => <li key={i}>{item.t}</li>)}</ul></dd></div> : null}
+                <div><dt className={LABEL}>{t("active.task")}</dt><dd className="mt-1 whitespace-pre-wrap text-body leading-6"><UserText text={current.task} /></dd></div>
+                {current.roles ? <div><dt className={LABEL}>{t("active.roles")}</dt><dd className="mt-1 whitespace-pre-wrap text-body leading-6"><UserText text={current.roles} /></dd></div> : null}
+                <div><dt className={LABEL}>{t("active.done")}</dt><dd className="mt-1"><ul className="list-disc pl-5 text-body leading-6">{activeTestProjectItems(current.doneItems).map((item, i) => <li key={i}>{item.t}</li>)}</ul></dd></div>
+                {current.note ? <div><dt className={LABEL}>{t("active.note")}</dt><dd className="mt-1 whitespace-pre-wrap text-body leading-6"><UserText text={current.note} /></dd></div> : null}
+                {activeTestProjectItems(current.rightsItems).length ? <div className="sm:col-span-2"><dt className={LABEL}>{t("active.rights")}</dt><dd className="mt-1"><ul className="list-disc pl-5 text-body leading-6">{activeTestProjectItems(current.rightsItems).map((item, i) => <li key={i}>{item.t}</li>)}</ul></dd></div> : null}
               </dl>
               {current.taskItems.length ? (
                 <div className="mt-5">
                   <p className={LABEL}>{t("active.tasks")}</p>
                   <div className="mt-2 grid gap-3 sm:grid-cols-3">
                     {groupTestProjectTasks(current.taskItems, view.participantUserIds).map((group) => (
-                      <div key={group.who} className="rounded-2xl bg-[#f7f6fb] p-4">
-                        <p className="text-sm font-semibold text-[#0b1f3a]">{group.who === TEST_PROJECT_BOTH ? t("active.both") : group.who === user.id ? t("active.you") : nameOf(group.who)}</p>
-                        <ul className="mt-2 grid gap-1.5 text-[15px] leading-6">
+                      <div key={group.who} className="rounded-card bg-[#f7f6fb] p-4">
+                        <p className="text-small font-semibold text-ink">{group.who === TEST_PROJECT_BOTH ? t("active.both") : group.who === user.id ? t("active.you") : nameOf(group.who)}</p>
+                        <ul className="mt-2 grid gap-1.5 text-body leading-6">
                           {group.tasks.map((task, i) => (
-                            <li key={i}>{task.t}{task.f ? <span className="ml-1.5 rounded-full bg-white px-2 py-0.5 text-[13px] text-[#5f5e7a]">{task.f}</span> : null}</li>
+                            <li key={i}>{task.t}{task.f ? <span className="ml-1.5 rounded-full bg-surface px-2 py-0.5 text-small text-muted">{task.f}</span> : null}</li>
                           ))}
                         </ul>
                       </div>
@@ -333,11 +331,11 @@ export default async function TestProjectPage({ params, searchParams }: Props) {
                     {view.participantUserIds.filter((id) => view.currentContributions.some((entry) => entry.userId === id)).map((id) => {
                       const entry = contributionOf(view.currentContributions, id);
                       return (
-                        <div key={id} className="rounded-2xl bg-[#f7f6fb] p-4">
-                          <p className="text-sm font-semibold text-[#0b1f3a]">{id === user.id ? t("active.you") : nameOf(id)}</p>
-                          {entry.text ? <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-6"><UserText text={entry.text} /></p> : null}
+                        <div key={id} className="rounded-card bg-[#f7f6fb] p-4">
+                          <p className="text-small font-semibold text-ink">{id === user.id ? t("active.you") : nameOf(id)}</p>
+                          {entry.text ? <p className="mt-1 whitespace-pre-wrap break-words text-body leading-6"><UserText text={entry.text} /></p> : null}
                           {entry.areaIds.length ? (
-                            <ul className="mt-2 flex flex-wrap gap-1.5">{entry.areaIds.map((areaId) => <li key={areaId} className="rounded-full bg-white px-3 py-1 text-sm text-[#33325e]">{areaLabels[areaId] ?? areaId}</li>)}</ul>
+                            <ul className="mt-2 flex flex-wrap gap-1.5">{entry.areaIds.map((areaId) => <li key={areaId} className="rounded-full bg-surface px-3 py-1 text-small text-ink-soft">{areaLabels[areaId] ?? areaId}</li>)}</ul>
                           ) : null}
                         </div>
                       );
@@ -345,12 +343,12 @@ export default async function TestProjectPage({ params, searchParams }: Props) {
                   </div>
                 </div>
               ) : null}
-              <p className="mt-4 text-[13px] text-[#5f5e7a]">{t("active.frozen")}</p>
+              <p className="mt-4 text-small text-muted">{t("active.frozen")}</p>
             </section>
 
             <section className={CARD} aria-labelledby="tp-interim-title">
-              <h2 id="tp-interim-title" className="text-xl font-semibold text-[#0b1f3a]">{t("interim.title")}</h2>
-              <p className="mt-1 text-sm leading-6 text-[#5f5e7a]">{t("interim.help")}</p>
+              <h2 id="tp-interim-title" className="text-xl font-semibold text-ink">{t("interim.title")}</h2>
+              <p className="mt-1 text-body text-muted">{t("interim.help")}</p>
               <div className="mt-4">
                 <TestProjectResponseForm
                   teamId={teamId} relationshipId={relationshipId} projectId={current.id} phase="interim"
@@ -358,14 +356,14 @@ export default async function TestProjectPage({ params, searchParams }: Props) {
                   initialAnswers={ownResponse("interim")?.answers.map((entry) => entry.a) ?? []}
                   initialOutcome={null} locked={interimDone} labels={labels}
                 />
-                {interimDone ? <p className="mt-3 text-sm text-[#5f5e7a]">{t("interim.locked")}</p> : ownResponse("interim") ? <p className="mt-3 text-sm text-[#5f5e7a]">{t("interim.waiting")}</p> : null}
+                {interimDone ? <p className="mt-3 text-small text-muted">{t("interim.locked")}</p> : ownResponse("interim") ? <p className="mt-3 text-small text-muted">{t("interim.waiting")}</p> : null}
               </div>
             </section>
             <ResultsBlock phase="interim" responses={currentResponses} view={view} meId={user.id} t={t} title={t("results.interim")} />
 
             <section className={CARD} aria-labelledby="tp-closing-title">
-              <h2 id="tp-closing-title" className="text-xl font-semibold text-[#0b1f3a]">{t("closing.title")}</h2>
-              <p className="mt-1 text-sm leading-6 text-[#5f5e7a]">{t("closing.help")}</p>
+              <h2 id="tp-closing-title" className="text-xl font-semibold text-ink">{t("closing.title")}</h2>
+              <p className="mt-1 text-body text-muted">{t("closing.help")}</p>
               <div className="mt-4">
                 <TestProjectResponseForm
                   teamId={teamId} relationshipId={relationshipId} projectId={current.id} phase="closing"

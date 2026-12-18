@@ -58,8 +58,8 @@ function SectionHead({ id, title, help }: { id: string; title: string; help: str
     <div className="flex items-start gap-3.5">
       <IconTile name={icon.icon} tone={icon.tone} />
       <div className="min-w-0">
-        <h2 id={id} className="text-xl font-semibold leading-tight text-[#0b1f3a]">{title}</h2>
-        <p className="mt-1 text-sm leading-[1.55] text-[#5f5e7a]">{help}</p>
+        <h2 id={id} className="text-xl font-semibold leading-tight text-ink">{title}</h2>
+        <p className="mt-1 text-small leading-[1.55] text-muted">{help}</p>
       </div>
     </div>
   );
@@ -118,57 +118,55 @@ export default async function CommitmentLabPage({ params, searchParams }: Props)
     <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       {/* Phase 11.7B.1: gemeinsamer Teamkopf; das Lab gehoert zur Uebersicht. */}
       <TeamPageHeader teamId={teamId} active="overview" title={t("title")} teamLabel={teamLabel} hideTitle />
-      <section className="brand-panel relative mt-5 overflow-hidden rounded-[28px] px-6 py-8 sm:px-9">
-        <span aria-hidden="true" className="orb -top-14 right-10 hidden h-40 w-40 md:block" />
+      <section className="brand-panel relative mt-5 overflow-hidden rounded-panel px-6 py-8 sm:px-9">
         <div className="relative flex items-center gap-[18px]">
-          <span aria-hidden="true" className="hidden h-14 w-14 flex-none items-center justify-center rounded-[14px] bg-white/20 sm:inline-flex"><AppIcon name="link" /></span>
+          <span aria-hidden="true" className="hidden h-14 w-14 flex-none items-center justify-center rounded-control bg-white/20 sm:inline-flex"><AppIcon name="link" /></span>
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-white opacity-90">{t("eyebrow")}</p>
             <h1 className="mt-0.5 text-[30px] font-semibold leading-[1.15] sm:text-[34px]">{t("title")}</h1>
             <p className="mt-2 max-w-2xl text-base leading-7 text-white opacity-95">{t("intro")}</p>
-            <p className="mt-3"><span className="inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-[13px] font-semibold text-white">{t("pair", { names: lab.participantNames.join(" & ") })}</span></p>
+            <p className="mt-3"><span className="inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-small font-semibold text-white">{t("pair", { names: lab.participantNames.join(" & ") })}</span></p>
           </div>
         </div>
       </section>
-      {feedback ? <p role="status" className="mt-5 rounded-xl bg-[#f1f0f7] px-4 py-3 text-sm text-[#33325e]">{t(`feedback.${feedback}`)}</p> : null}
+      {feedback ? <p role="status" className="mt-5 rounded-control bg-page px-4 py-3 text-small text-ink-soft">{t(`feedback.${feedback}`)}</p> : null}
 
       <CommitmentLabMarkerProvider initialMarkers={ownEntry?.discussionMarkers ?? []}>
       <form action={personalAction} className="mt-6 grid gap-6">
         <section className={CARD} aria-labelledby="reality-title">
           <SectionHead id="reality-title" title={t("personal.title")} help={t("personal.help")} />
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-medium text-[#33325e]">{t("personal.currentHours")}<input type="number" name="currentHours" min={0} max={168} defaultValue={ownEntry?.currentHours ?? ""} className={INPUT} placeholder={t("personal.hours")} /></label>
-            <label className="text-sm font-medium text-[#33325e]">{t("personal.difficultHours")}<input type="number" name="difficultWeekHours" min={0} max={168} defaultValue={ownEntry?.difficultWeekHours ?? ""} className={INPUT} placeholder={t("personal.hours")} /></label>
+            <label className="text-small font-medium text-ink-soft">{t("personal.currentHours")}<input type="number" name="currentHours" min={0} max={168} defaultValue={ownEntry?.currentHours ?? ""} className={INPUT} placeholder={t("personal.hours")} /></label>
+            <label className="text-small font-medium text-ink-soft">{t("personal.difficultHours")}<input type="number" name="difficultWeekHours" min={0} max={168} defaultValue={ownEntry?.difficultWeekHours ?? ""} className={INPUT} placeholder={t("personal.hours")} /></label>
           </div>
           <fieldset className="mt-5">
-            <legend className="text-sm font-medium text-[#33325e]">{t("personal.obligations")}</legend>
+            <legend className="text-small font-medium text-ink-soft">{t("personal.obligations")}</legend>
             <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {COMMITMENT_LAB_OBLIGATIONS.map((key) => <label key={key} className="flex min-h-11 items-center gap-3 rounded-xl border border-[#e4e2f0] px-3 py-2 text-sm text-[#33325e]"><input type="checkbox" name="obligations" value={key} defaultChecked={ownEntry?.obligationCategories.includes(key)} />{t(`obligations.${key}`)}</label>)}
+              {COMMITMENT_LAB_OBLIGATIONS.map((key) => <label key={key} className="flex min-h-11 items-center gap-3 rounded-control border border-line px-3 py-2 text-small text-ink-soft"><input type="checkbox" name="obligations" value={key} defaultChecked={ownEntry?.obligationCategories.includes(key)} />{t(`obligations.${key}`)}</label>)}
             </div>
           </fieldset>
-          <label className="mt-5 block text-sm font-medium text-[#33325e]" htmlFor="change-note">{t("personal.changeNote")}</label>
+          <label className="mt-5 block text-small font-medium text-ink-soft" htmlFor="change-note">{t("personal.changeNote")}</label>
           <CommitmentLabSpeechTextarea id="change-note" name="changeNote" defaultValue={ownEntry?.changeNote} />
-          <label className="mt-5 block text-sm font-medium text-[#33325e]">{t("personal.realityFit")}<select name="realityFit" defaultValue={ownEntry?.realityFit ?? ""} className={INPUT}><option value="">{t("personal.realityOptions.empty")}</option><option value="realistic">{t("personal.realityOptions.realistic")}</option><option value="partly">{t("personal.realityOptions.partly")}</option><option value="reconsider">{t("personal.realityOptions.reconsider")}</option></select></label>
+          <label className="mt-5 block text-small font-medium text-ink-soft">{t("personal.realityFit")}<select name="realityFit" defaultValue={ownEntry?.realityFit ?? ""} className={INPUT}><option value="">{t("personal.realityOptions.empty")}</option><option value="realistic">{t("personal.realityOptions.realistic")}</option><option value="partly">{t("personal.realityOptions.partly")}</option><option value="reconsider">{t("personal.realityOptions.reconsider")}</option></select></label>
         </section>
 
         <section className={CARD} aria-labelledby="meaning-title">
           <SectionHead id="meaning-title" title={t("meaning.title")} help={t("meaning.aspectsHelp")} />
-          <label className="mt-5 block text-sm font-medium text-[#33325e]" htmlFor="commitment-meaning">{t("meaning.core")}</label>
+          <label className="mt-5 block text-small font-medium text-ink-soft" htmlFor="commitment-meaning">{t("meaning.core")}</label>
           <CommitmentLabSpeechTextarea id="commitment-meaning" name="commitmentMeaning" defaultValue={ownEntry?.commitmentMeaning} rows={5} />
           <CommitmentLabMarkerToggle marker="commitment_meaning" />
           <div className="mt-6 grid gap-5">
             {COMMITMENT_LAB_ASPECTS.map((aspect) => {
               const field = `${aspect}Reflection` as const;
-              return <div key={aspect}><label className="block text-sm font-medium text-[#33325e]" htmlFor={`aspect-${aspect}`}>{t(`meaning.${aspect}`)}</label><CommitmentLabSpeechTextarea id={`aspect-${aspect}`} name={field} defaultValue={ownEntry?.[field]} /><CommitmentLabMarkerToggle marker={`aspect:${aspect}`} /></div>;
+              return <div key={aspect}><label className="block text-small font-medium text-ink-soft" htmlFor={`aspect-${aspect}`}>{t(`meaning.${aspect}`)}</label><CommitmentLabSpeechTextarea id={`aspect-${aspect}`} name={field} defaultValue={ownEntry?.[field]} /><CommitmentLabMarkerToggle marker={`aspect:${aspect}`} /></div>;
             })}
           </div>
         </section>
 
         <section className={CARD} aria-labelledby="difficulty-title">
           <SectionHead id="difficulty-title" title={t("difficulty.title")} help={t("difficulty.help")} />
-          <label className="mt-5 block text-sm font-medium text-[#33325e]" htmlFor="difficult-situation">{t("difficulty.question")}</label>
+          <label className="mt-5 block text-small font-medium text-ink-soft" htmlFor="difficult-situation">{t("difficulty.question")}</label>
           <CommitmentLabSpeechTextarea id="difficult-situation" name="difficultSituation" defaultValue={ownEntry?.difficultSituation} />
-          <label className="mt-5 block text-sm font-medium text-[#33325e]" htmlFor="desired-alternative">{t("difficulty.desired")}</label>
+          <label className="mt-5 block text-small font-medium text-ink-soft" htmlFor="desired-alternative">{t("difficulty.desired")}</label>
           <CommitmentLabSpeechTextarea id="desired-alternative" name="desiredAlternative" defaultValue={ownEntry?.desiredAlternative} />
           <CommitmentLabMarkerToggle marker="difficulty_wish" />
         </section>
@@ -176,9 +174,9 @@ export default async function CommitmentLabPage({ params, searchParams }: Props)
         <section className={CARD} aria-labelledby="scenarios-title">
           <SectionHead id="scenarios-title" title={t("scenarios.title")} help={t("scenarios.help")} />
           <div className="mt-5 grid gap-5">
-            {COMMITMENT_LAB_SCENARIOS.map((scenario, index) => <article key={scenario} className="rounded-xl border border-[#e4e2f0] bg-[#f7f6fb]/60 p-4"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5f5e7a]">{index + 1}</p><h3 className="mt-2 text-sm font-semibold leading-6 text-[#0b1f3a]">{t(`scenarios.${scenario}`)}</h3><label className="mt-4 block text-sm font-medium text-[#33325e]" htmlFor={`${scenario}-action`}>{t("scenarios.action")}</label><CommitmentLabSpeechTextarea id={`${scenario}-action`} name={`scenario.${scenario}.action`} defaultValue={ownEntry?.scenarioAnswers[scenario].action} /><label className="mt-4 block text-sm font-medium text-[#33325e]" htmlFor={`${scenario}-expectation`}>{t("scenarios.expectation")}</label><CommitmentLabSpeechTextarea id={`${scenario}-expectation`} name={`scenario.${scenario}.expectation`} defaultValue={ownEntry?.scenarioAnswers[scenario].expectation} /><CommitmentLabMarkerToggle marker={`scenario:${scenario}`} /></article>)}
+            {COMMITMENT_LAB_SCENARIOS.map((scenario, index) => <article key={scenario} className="rounded-control border border-line bg-[#f7f6fb]/60 p-4"><p className="text-xs font-semibold text-muted">{index + 1}</p><h3 className="mt-2 text-small font-semibold leading-6 text-ink">{t(`scenarios.${scenario}`)}</h3><label className="mt-4 block text-small font-medium text-ink-soft" htmlFor={`${scenario}-action`}>{t("scenarios.action")}</label><CommitmentLabSpeechTextarea id={`${scenario}-action`} name={`scenario.${scenario}.action`} defaultValue={ownEntry?.scenarioAnswers[scenario].action} /><label className="mt-4 block text-small font-medium text-ink-soft" htmlFor={`${scenario}-expectation`}>{t("scenarios.expectation")}</label><CommitmentLabSpeechTextarea id={`${scenario}-expectation`} name={`scenario.${scenario}.expectation`} defaultValue={ownEntry?.scenarioAnswers[scenario].expectation} /><CommitmentLabMarkerToggle marker={`scenario:${scenario}`} /></article>)}
           </div>
-          <p className="mt-4 text-xs leading-5 text-[#5f5e7a]">{t("markers.limit")}</p>
+          <p className="mt-4 text-xs leading-5 text-muted">{t("markers.limit")}</p>
           <ReportActionButton type="submit" variant="primary" className="mt-6 min-h-11">{t("personal.save")}</ReportActionButton>
         </section>
       </form>
@@ -201,10 +199,10 @@ export default async function CommitmentLabPage({ params, searchParams }: Props)
 
         <section className={CARD} aria-labelledby="discussion-title">
           <SectionHead id="discussion-title" title={t("discussion.title")} help={t("discussion.help")} />
-          {lab.sharedDiscussionMarkers.length ? <div className="mt-5 rounded-xl border border-[#d9cff8] bg-[#f5f2fe]/50 p-4"><h3 className="font-semibold text-[#0b1f3a]">{t("markers.sharedTitle")}</h3><p className="mt-1 text-sm leading-6 text-[#5f5e7a]">{t("markers.sharedHelp")}</p><ul className="mt-3 grid gap-3 sm:grid-cols-2">{lab.sharedDiscussionMarkers.map(({ userId, marker }) => { const entry = entriesByUser.get(userId)!; return <li key={`${userId}:${marker}`} className="rounded-lg bg-white p-3"><p className="text-xs font-semibold text-[#3a2394]">{memberName(userId)} · {markerLabel(marker)}</p><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-[#33325e]"><UserText text={getCommitmentLabMarkerAnswer(entry, marker)} /></p></li>; })}</ul></div> : null}
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">{prompts.map((prompt) => <li key={prompt} className="rounded-xl bg-[#f7f6fb] px-4 py-3 text-sm leading-6 text-[#33325e]">{prompt}</li>)}</ul>
+          {lab.sharedDiscussionMarkers.length ? <div className="mt-5 rounded-control border border-[#d9cff8] bg-[#f5f2fe]/50 p-4"><h3 className="font-semibold text-ink">{t("markers.sharedTitle")}</h3><p className="mt-1 text-body text-muted">{t("markers.sharedHelp")}</p><ul className="mt-3 grid gap-3 sm:grid-cols-2">{lab.sharedDiscussionMarkers.map(({ userId, marker }) => { const entry = entriesByUser.get(userId)!; return <li key={`${userId}:${marker}`} className="rounded-control bg-surface p-3"><p className="text-xs font-semibold text-[#3a2394]">{memberName(userId)} · {markerLabel(marker)}</p><p className="mt-2 whitespace-pre-wrap break-words text-body text-ink-soft"><UserText text={getCommitmentLabMarkerAnswer(entry, marker)} /></p></li>; })}</ul></div> : null}
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">{prompts.map((prompt) => <li key={prompt} className="rounded-control bg-[#f7f6fb] px-4 py-3 text-body text-ink-soft">{prompt}</li>)}</ul>
           <CommitmentLabDiscussionComposer action={discussionAction} />
-          {threads.length ? <ol className="mt-6 space-y-4">{threads.map((thread) => <li key={thread.root.id} className="rounded-xl border border-[#e4e2f0] bg-[#f7f6fb]/60 p-4"><p className="text-xs text-[#5f5e7a]">{memberName(thread.root.authorUserId)} · {date.format(new Date(thread.root.createdAt))}</p><p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-[#33325e]"><UserText text={thread.root.body} /></p>{thread.replies.length ? <ol className="mt-4 space-y-3 border-l-2 border-[#e4e2f0] pl-4">{thread.replies.map((reply) => <li key={reply.id}><p className="text-xs text-[#5f5e7a]">{memberName(reply.authorUserId)} · {date.format(new Date(reply.createdAt))}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#33325e]"><UserText text={reply.body} /></p></li>)}</ol> : null}<details className="mt-3"><summary className="cursor-pointer text-sm font-medium text-[#5f5e7a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)]">{t("discussion.reply")}</summary><CommitmentLabDiscussionComposer action={discussionAction} parentEntryId={thread.root.id} /></details></li>)}</ol> : <p className="mt-5 rounded-xl border border-dashed border-[#d8d5ea] px-4 py-4 text-sm text-[#5f5e7a]">{t("discussion.empty")}</p>}
+          {threads.length ? <ol className="mt-6 space-y-4">{threads.map((thread) => <li key={thread.root.id} className="rounded-control border border-line bg-[#f7f6fb]/60 p-4"><p className="text-xs text-muted">{memberName(thread.root.authorUserId)} · {date.format(new Date(thread.root.createdAt))}</p><p className="mt-2 whitespace-pre-wrap text-body text-ink-soft"><UserText text={thread.root.body} /></p>{thread.replies.length ? <ol className="mt-4 space-y-3 border-l-2 border-line pl-4">{thread.replies.map((reply) => <li key={reply.id}><p className="text-xs text-muted">{memberName(reply.authorUserId)} · {date.format(new Date(reply.createdAt))}</p><p className="mt-1 whitespace-pre-wrap text-body text-ink-soft"><UserText text={reply.body} /></p></li>)}</ol> : null}<details className="mt-3"><summary className="cursor-pointer text-small font-medium text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)]">{t("discussion.reply")}</summary><CommitmentLabDiscussionComposer action={discussionAction} parentEntryId={thread.root.id} /></details></li>)}</ol> : <p className="mt-5 rounded-control border border-dashed border-line-strong px-4 py-4 text-small text-muted">{t("discussion.empty")}</p>}
         </section>
 
         <section className={CARD} aria-labelledby="reflection-title">
@@ -212,10 +210,10 @@ export default async function CommitmentLabPage({ params, searchParams }: Props)
           <form action={reflectionAction} className="mt-4"><CommitmentLabSpeechTextarea id="shared-reflection" name="sharedReflection" defaultValue={lab.sharedReflection} rows={6} /><ReportActionButton type="submit" variant="utility" className="mt-4 min-h-11">{t("reflection.save")}</ReportActionButton></form>
         </section>
 
-        <section className="rounded-2xl border border-[#d9cff8] bg-[#f5f2fe]/40 p-5 sm:p-6" aria-labelledby="handoff-title">
+        <section className="rounded-card border border-[#d9cff8] bg-[#f5f2fe]/40 p-5 sm:p-6" aria-labelledby="handoff-title">
           <SectionHead id="handoff-title" title={t("handoff.title")} help={lab.team.members.length > 2 ? t("handoff.three") : t("handoff.help")} />
-          {lab.team.members.length === 2 ? <form action={handoffAction} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"><label className="text-sm font-medium text-[#33325e]">{t("handoff.choose")}<select name="setupKey" defaultValue="time_commitment" className={INPUT}><option value="time_commitment">{t("handoff.time")}</option><option value="changing_commitment">{t("handoff.changing")}</option></select></label><ReportActionButton type="submit" disabled={!lab.sharedReflection.trim()} className="min-h-11">{t("handoff.copy")}</ReportActionButton></form> : <div className="mt-4 flex flex-wrap gap-3"><Link href={`/teams/${teamId}/setup/time_commitment`} className="inline-flex min-h-11 items-center rounded-lg border border-[#d8d5ea] bg-white px-4 py-2 text-sm font-semibold text-[#33325e]">{t("handoff.time")}</Link><Link href={`/teams/${teamId}/setup/changing_commitment`} className="inline-flex min-h-11 items-center rounded-lg border border-[#d8d5ea] bg-white px-4 py-2 text-sm font-semibold text-[#33325e]">{t("handoff.changing")}</Link></div>}
-          {lab.setupWorkingNotes.time_commitment.trim() || lab.setupWorkingNotes.changing_commitment.trim() ? <p className="mt-3 text-xs leading-5 text-[#5f5e7a]">{t("handoff.existing")}</p> : null}
+          {lab.team.members.length === 2 ? <form action={handoffAction} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"><label className="text-small font-medium text-ink-soft">{t("handoff.choose")}<select name="setupKey" defaultValue="time_commitment" className={INPUT}><option value="time_commitment">{t("handoff.time")}</option><option value="changing_commitment">{t("handoff.changing")}</option></select></label><ReportActionButton type="submit" disabled={!lab.sharedReflection.trim()} className="min-h-11">{t("handoff.copy")}</ReportActionButton></form> : <div className="mt-4 flex flex-wrap gap-3"><Link href={`/teams/${teamId}/setup/time_commitment`} className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-surface px-4 py-2 text-small font-semibold text-ink-soft">{t("handoff.time")}</Link><Link href={`/teams/${teamId}/setup/changing_commitment`} className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-surface px-4 py-2 text-small font-semibold text-ink-soft">{t("handoff.changing")}</Link></div>}
+          {lab.setupWorkingNotes.time_commitment.trim() || lab.setupWorkingNotes.changing_commitment.trim() ? <p className="mt-3 text-xs leading-5 text-muted">{t("handoff.existing")}</p> : null}
         </section>
       </div>
     </main>

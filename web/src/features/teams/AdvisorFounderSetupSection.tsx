@@ -28,27 +28,27 @@ export async function AdvisorFounderSetupSection({
 
   return (
     <section
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+      className="rounded-card border border-line bg-surface p-6 shadow-sm"
       aria-labelledby="advisor-founder-setup-title"
     >
-      <h2 id="advisor-founder-setup-title" className="text-lg font-semibold text-slate-950">
+      <h2 id="advisor-founder-setup-title" className="text-lg font-semibold text-ink">
         {t("advisorView.title")}
       </h2>
-      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+      <p className="mt-2 max-w-3xl text-body text-muted">
         {t("advisorView.subtitle")}
       </p>
 
-      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-        <span className="inline-flex rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700">
+      <div className="mt-4 rounded-control border border-line bg-page p-4">
+        <span className="inline-flex rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-soft">
           {t(`advisorView.accessStatuses.${access.status}`)}
         </span>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+        <p className="mt-2 text-body text-muted">
           {t(`advisorView.accessDescriptions.${access.status}`)}
         </p>
       </div>
 
       {access.status === "active" && items.length === 0 ? (
-        <p className="mt-5 rounded-xl border border-dashed border-slate-300 bg-white p-4 text-sm leading-6 text-slate-600">
+        <p className="mt-5 rounded-control border border-dashed border-line bg-surface p-4 text-body text-muted">
           {t("advisorView.empty")}
         </p>
       ) : null}
@@ -66,7 +66,7 @@ export async function AdvisorFounderSetupSection({
             <section key={category} aria-labelledby={`advisor-setup-category-${category}`}>
               <h3
                 id={`advisor-setup-category-${category}`}
-                className="text-sm font-semibold text-slate-900"
+                className="text-small font-semibold text-ink"
               >
                 {t(`categories.${category}`)}
               </h3>
@@ -76,24 +76,24 @@ export async function AdvisorFounderSetupSection({
                   return (
                     <article
                       key={item.itemKey}
-                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                      className="rounded-control border border-line bg-page p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <h4 className="text-sm font-semibold text-slate-950">
+                        <h4 className="text-small font-semibold text-ink">
                           {t(`items.${item.itemKey}.title`)}
                         </h4>
-                        <span className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700">
+                        <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-soft">
                           {t(`statuses.${item.resolutionStatus}`)}
                         </span>
                       </div>
                       {item.note ? (
-                        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                        <p className="mt-3 whitespace-pre-wrap text-body text-ink-soft">
                           <UserText text={item.note} />
                         </p>
                       ) : null}
                       {item.documentationReference ? (
-                        <p className="mt-3 text-sm text-slate-600">
-                          <span className="font-medium text-slate-700">
+                        <p className="mt-3 text-small text-muted">
+                          <span className="font-medium text-ink-soft">
                             {t("advisorView.documentationReference")}: {" "}
                           </span>
                           {href ? (
@@ -108,7 +108,7 @@ export async function AdvisorFounderSetupSection({
                           ) : item.documentationReference}
                         </p>
                       ) : null}
-                      <p className="mt-3 text-xs text-slate-500">
+                      <p className="mt-3 text-xs text-muted">
                         {t("advisorView.confirmedAt", {
                           date: dateFormatter.format(new Date(item.confirmedAt)),
                         })}

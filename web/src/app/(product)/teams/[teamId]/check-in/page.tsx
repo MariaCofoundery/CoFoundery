@@ -31,7 +31,7 @@ import { UserText } from "@/features/ui/UserText";
 type Props = { params: Promise<{ teamId: string }>; searchParams: Promise<{ result?: string }> };
 
 const CARD = "rounded-[24px] border border-[#e4e2f0] bg-white p-5 sm:p-[26px]";
-const LABEL = "text-[13px] font-semibold uppercase tracking-[0.06em] text-[#5f5e7a]";
+const LABEL = "text-small font-semibold text-muted";
 const FEEDBACK = ["started", "submitted", "closed", "skipped", "interval", "topic", "retro"];
 const TONES: IconTone[] = ["violet", "teal", "amber", "blue", "green", "pink"];
 const ICONS: IconName[] = ["scale", "clock", "chat", "heart", "check", "link"];
@@ -135,10 +135,10 @@ export default async function CheckInPage({ params, searchParams }: Props) {
   const AnswerList = ({ detail, entry }: { detail: CheckInDetail; entry: (typeof closedSummary)[number] }) => (
     <ul className="mt-2 grid gap-2 sm:grid-cols-2">
       {entry.answers.map((answer) => (
-        <li key={answer.userId} className="min-w-0 rounded-xl border border-[#e4e2f0] bg-white p-3">
+        <li key={answer.userId} className="min-w-0 rounded-control border border-line bg-surface p-3">
           <p className={LABEL}>{t(answer.userId === user.id ? "results.own" : "results.other", { name: nameOf(answer.userId) })}</p>
-          <p className="mt-1 text-[15px] font-semibold text-[#0b1f3a]">{t(`open.answers.${answer.answer}`)}</p>
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[#5f5e7a]"><UserText text={answer.note.trim() || t("results.noNote")} /></p>
+          <p className="mt-1 text-body font-semibold text-ink">{t(`open.answers.${answer.answer}`)}</p>
+          <p className="mt-1 whitespace-pre-wrap break-words text-body text-muted"><UserText text={answer.note.trim() || t("results.noNote")} /></p>
         </li>
       ))}
       {topicOf(detail, entry.topicId)?.itemKey && entry.answers.some((answer) => answer.answer === "talk") ? (
@@ -150,20 +150,18 @@ export default async function CheckInPage({ params, searchParams }: Props) {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       <TeamPageHeader teamId={teamId} active="checkin" title={t("title")} teamLabel={teamLabel} hideTitle />
-      <section className="brand-panel relative mt-5 overflow-hidden rounded-[28px] px-6 py-8 sm:px-9">
-        <span aria-hidden="true" className="orb -top-14 right-10 hidden h-40 w-40 md:block" />
+      <section className="brand-panel relative mt-5 overflow-hidden rounded-panel px-6 py-8 sm:px-9">
         <div className="relative flex items-center gap-[18px]">
-          <span aria-hidden="true" className="hidden h-14 w-14 flex-none items-center justify-center rounded-[14px] bg-white/20 sm:inline-flex"><AppIcon name="clock" /></span>
+          <span aria-hidden="true" className="hidden h-14 w-14 flex-none items-center justify-center rounded-control bg-white/20 sm:inline-flex"><AppIcon name="clock" /></span>
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-white opacity-90">{t("eyebrow")}</p>
             <h1 className="mt-0.5 text-[30px] font-semibold leading-[1.15] sm:text-[34px]">{t("title")}</h1>
             <p className="mt-2 max-w-2xl text-base leading-7 text-white opacity-95">{t("intro")}</p>
           </div>
         </div>
       </section>
-      <p className="mt-3 text-[13px] text-[#5f5e7a]">{t("disclaimer")}</p>
+      <p className="mt-3 text-small text-muted">{t("disclaimer")}</p>
 
-      {feedback ? <p role="status" className="mt-4 rounded-xl bg-[#f1f0f7] px-4 py-3 text-sm text-[#33325e]">{t(`feedback.${feedback}`)}</p> : null}
+      {feedback ? <p role="status" className="mt-4 rounded-control bg-page px-4 py-3 text-small text-ink-soft">{t(`feedback.${feedback}`)}</p> : null}
 
       <div className="mt-6 grid gap-5">
         {open ? (
@@ -181,13 +179,13 @@ export default async function CheckInPage({ params, searchParams }: Props) {
             <div className="flex items-start gap-3.5">
               <IconTile name="clock" tone={isDue ? "amber" : "violet"} />
               <div className="min-w-0">
-                <h2 id="ci-due-title" className="text-xl font-semibold leading-tight text-[#0b1f3a]">
+                <h2 id="ci-due-title" className="text-xl font-semibold leading-tight text-ink">
                   {view.eligibleCount === 0 ? t("due.none") : isDue ? t("due.now") : due ? t("due.on", { date: dateFormat.format(due) }) : t("due.none")}
                 </h2>
               </div>
             </div>
             {view.eligibleCount === 0 ? (
-              <p className="mt-4 text-sm leading-6 text-[#5f5e7a]">{t("noTopics")} <Link href={`/teams/${encodeURIComponent(teamId)}/setup`} className="font-semibold text-[#6d49e0] hover:underline">{t("toSetup")}</Link></p>
+              <p className="mt-4 text-body text-muted">{t("noTopics")} <Link href={`/teams/${encodeURIComponent(teamId)}/setup`} className="font-semibold text-[#6d49e0] hover:underline">{t("toSetup")}</Link></p>
             ) : (
               <div className="mt-4"><CheckInStartButtons teamId={teamId} canStart={view.eligibleCount > 0} labels={labels} /></div>
             )}
@@ -196,15 +194,15 @@ export default async function CheckInPage({ params, searchParams }: Props) {
 
         {lastClosed ? (
           <section className={CARD} aria-labelledby="ci-results-title">
-            <h2 id="ci-results-title" className="text-xl font-semibold text-[#0b1f3a]">{t("results.title")}</h2>
-            <p className="mt-1 text-sm leading-6 text-[#5f5e7a]">{t("results.help")}{lastClosed.checkIn.closedAt ? ` · ${t("results.closedOn", { date: dateFormat.format(new Date(lastClosed.checkIn.closedAt)) })}` : ""}</p>
-            {notable.length === 0 ? <p className="mt-4 rounded-2xl bg-[#e3f6ec] px-4 py-3 text-sm text-[#17794a]">{t("results.nothing")}</p> : (
+            <h2 id="ci-results-title" className="text-xl font-semibold text-ink">{t("results.title")}</h2>
+            <p className="mt-1 text-body text-muted">{t("results.help")}{lastClosed.checkIn.closedAt ? ` · ${t("results.closedOn", { date: dateFormat.format(new Date(lastClosed.checkIn.closedAt)) })}` : ""}</p>
+            {notable.length === 0 ? <p className="mt-4 rounded-card bg-[#e3f6ec] px-4 py-3 text-small text-[#17794a]">{t("results.nothing")}</p> : (
               <ul className="mt-4 grid gap-4">
                 {notable.map((entry) => {
                   const topic = topicOf(lastClosed, entry.topicId);
                   return (
-                    <li key={entry.topicId} className="rounded-2xl bg-[#f7f6fb] p-4">
-                      <p className="text-base font-semibold text-[#0b1f3a]">{topic ? topicTitle(topic) : ""}</p>
+                    <li key={entry.topicId} className="rounded-card bg-[#f7f6fb] p-4">
+                      <p className="text-base font-semibold text-ink">{topic ? topicTitle(topic) : ""}</p>
                       <AnswerList detail={lastClosed} entry={entry} />
                     </li>
                   );
@@ -212,14 +210,14 @@ export default async function CheckInPage({ params, searchParams }: Props) {
               </ul>
             )}
             {calm.length > 0 ? (
-              <details className="mt-4 rounded-2xl border border-[#e4e2f0] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-semibold text-[#33325e]">{t("results.calm", { count: calm.length })}</summary>
+              <details className="mt-4 rounded-card border border-line px-4 py-3">
+                <summary className="cursor-pointer text-small font-semibold text-ink-soft">{t("results.calm", { count: calm.length })}</summary>
                 <ul className="mt-3 grid gap-3">
                   {calm.map((entry) => {
                     const topic = topicOf(lastClosed, entry.topicId);
                     return (
                       <li key={entry.topicId}>
-                        <p className="text-sm font-semibold text-[#0b1f3a]">{topic ? topicTitle(topic) : ""}</p>
+                        <p className="text-small font-semibold text-ink">{topic ? topicTitle(topic) : ""}</p>
                         <AnswerList detail={lastClosed} entry={entry} />
                       </li>
                     );
@@ -240,17 +238,17 @@ export default async function CheckInPage({ params, searchParams }: Props) {
               <CheckInRetro teamId={teamId} checkInId={retroTarget.checkIn.id} state={state} labels={labels} defaults={CHECK_IN_RETRO_QUESTIONS.map((q) => q[locale])} />
               {rows.length > 0 && grid.length >= 2 ? (
                 <section className={CARD} aria-labelledby="ci-retro-results-title">
-                  <h2 id="ci-retro-results-title" className="text-xl font-semibold text-[#0b1f3a]">{t("retro.resultsTitle")}</h2>
-                  <p className="mt-1 text-sm text-[#5f5e7a]">{t("retro.resultsHelp")}</p>
+                  <h2 id="ci-retro-results-title" className="text-xl font-semibold text-ink">{t("retro.resultsTitle")}</h2>
+                  <p className="mt-1 text-small text-muted">{t("retro.resultsHelp")}</p>
                   <div className="mt-4 grid gap-4">
                     {rows.map((row, index) => (
-                      <div key={index} className="rounded-2xl bg-[#f7f6fb] p-4">
-                        <p className="text-sm font-semibold text-[#0b1f3a]">{row.question}</p>
+                      <div key={index} className="rounded-card bg-[#f7f6fb] p-4">
+                        <p className="text-small font-semibold text-ink">{row.question}</p>
                         <div className="mt-3 grid gap-3 sm:grid-cols-2">
                           {row.byUser.map((entry) => (
-                            <div key={entry.id} className="min-w-0 rounded-xl border border-[#e4e2f0] bg-white p-3">
+                            <div key={entry.id} className="min-w-0 rounded-control border border-line bg-surface p-3">
                               <p className={LABEL}>{t(entry.id === user.id ? "results.own" : "results.other", { name: nameOf(entry.id) })}</p>
-                              <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-6 text-[#0b1f3a]"><UserText text={entry.answer.trim() || t("retro.noAnswer")} /></p>
+                              <p className="mt-1 whitespace-pre-wrap break-words text-body leading-6 text-ink"><UserText text={entry.answer.trim() || t("retro.noAnswer")} /></p>
                             </div>
                           ))}
                         </div>
@@ -264,12 +262,12 @@ export default async function CheckInPage({ params, searchParams }: Props) {
         })() : null}
 
         <section className={CARD} aria-labelledby="ci-settings-title">
-          <h2 id="ci-settings-title" className="text-xl font-semibold text-[#0b1f3a]">{t("settings.title")}</h2>
+          <h2 id="ci-settings-title" className="text-xl font-semibold text-ink">{t("settings.title")}</h2>
           <div className="mt-3"><CheckInIntervalControl teamId={teamId} current={view.intervalDays} labels={labels} /></div>
-          <div className="mt-4 rounded-2xl bg-[#f7f6fb] px-4 py-3 text-[13.5px] leading-6 text-[#3f3e5a]">
-            <p className="font-semibold text-[#0b1f3a]">{t("reminders.title")}</p>
+          <div className="mt-4 rounded-card bg-[#f7f6fb] px-4 py-3 text-small leading-6 text-[#3f3e5a]">
+            <p className="font-semibold text-ink">{t("reminders.title")}</p>
             <p className="mt-1">{t(`reminders.state.${reminderState}`)}</p>
-            <p className="mt-1 text-[#5f5e7a]">{t("reminders.missWarning")}</p>
+            <p className="mt-1 text-muted">{t("reminders.missWarning")}</p>
             <Link href="/account#post" className="mt-2 inline-block font-semibold text-[#6d49e0] underline underline-offset-2">
               {t("reminders.link")}
             </Link>

@@ -9,13 +9,13 @@ export async function OpenSetupHints({ teamId, itemKeys }: { teamId: string; ite
   if (itemKeys.length === 0) return null;
   const [tHints, tSetup] = await Promise.all([getTranslations("teams.programHints"), getTranslations("teams.setup")]);
   return (
-    <section className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3" aria-labelledby="setup-hints-title" data-setup-open-hints>
-      <h2 id="setup-hints-title" className="text-sm font-semibold text-amber-950">{tHints("overviewTitle")}</h2>
-      <p className="mt-0.5 text-sm text-amber-950">{tHints("overviewText")}</p>
+    <section className="mt-4 rounded-card border border-amber-200 bg-amber-50 px-4 py-3" aria-labelledby="setup-hints-title" data-setup-open-hints>
+      <h2 id="setup-hints-title" className="text-small font-semibold text-amber-950">{tHints("overviewTitle")}</h2>
+      <p className="mt-0.5 text-small text-amber-950">{tHints("overviewText")}</p>
       <ul className="mt-2 flex flex-wrap gap-2">
         {itemKeys.map((key) => (
           <li key={key}>
-            <Link href={`/teams/${teamId}/setup/${key}#program-hints-title`} className="inline-flex min-h-9 items-center rounded-full bg-white px-3 text-sm font-medium text-amber-950 ring-1 ring-amber-200 hover:bg-amber-100">
+            <Link href={`/teams/${teamId}/setup/${key}#program-hints-title`} className="inline-flex min-h-9 items-center rounded-full bg-surface px-3 text-small font-medium text-amber-950 ring-1 ring-amber-200 hover:bg-amber-100">
               {tSetup(`items.${key}.title`)} →
             </Link>
           </li>

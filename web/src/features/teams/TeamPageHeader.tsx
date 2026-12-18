@@ -53,14 +53,14 @@ export async function TeamPageHeader({
     <div className="team-page-header">
       <Link
         href="/connections"
-        className="ws-no-print inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2"
+        className="ws-no-print inline-flex min-h-11 items-center rounded-sm text-small font-medium text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2"
       >
         ← {t("backShort")}
       </Link>
       {hideTitle ? null : (
         <>
-          <p className="mt-1 truncate text-sm font-medium text-slate-500">{line}</p>
-          <h1 className="mt-0.5 break-words text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">{title}</h1>
+          <p className="mt-1 truncate text-small font-medium text-muted">{line}</p>
+          <h1 className="mt-0.5 break-words text-title font-bold text-balance md:text-display">{title}</h1>
         </>
       )}
       <FounderTeamNavigation

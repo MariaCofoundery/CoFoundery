@@ -82,7 +82,7 @@ export default async function FinancingPage({ params, searchParams }: Props) {
       key={which}
       href={financingHref(teamId, which)}
       aria-current={view === which ? "page" : undefined}
-      className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d49e0] ${view === which ? "border-[#0b1f3a] bg-[#0b1f3a] text-white" : "border-[#e4e2f0] bg-white text-[#0b1f3a] hover:bg-[#f7f6fb]"}`}
+      className={`inline-flex min-h-10 items-center rounded-full border px-4 text-small font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d49e0] ${view === which ? "border-[#0b1f3a] bg-[#0b1f3a] text-white" : "border-line bg-surface text-ink hover:bg-[#f7f6fb]"}`}
     >
       {t(`tabs.${which}`)}
     </Link>
@@ -92,9 +92,8 @@ export default async function FinancingPage({ params, searchParams }: Props) {
     <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       <TeamPageHeader teamId={teamId} active="financing" title={t("title")} teamLabel={teamLabel} hideTitle />
 
-      <section className="brand-panel mt-5 rounded-[28px] p-6 sm:p-8" aria-labelledby="financing-title">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{t("eyebrow")}</p>
-        <h1 id="financing-title" className="mt-2 text-3xl font-semibold leading-tight">{t(`hero.${view}.title`)}</h1>
+      <section className="brand-panel mt-5 rounded-panel p-6 sm:p-8" aria-labelledby="financing-title">
+        <h1 id="financing-title" className="mt-2 text-title font-bold text-balance md:text-display">{t(`hero.${view}.title`)}</h1>
         <p className="mt-3 max-w-2xl text-base leading-7 text-white">{t(`hero.${view}.intro`)}</p>
       </section>
 
@@ -104,28 +103,28 @@ export default async function FinancingPage({ params, searchParams }: Props) {
 
       {view === "guide" ? (
         <div className="mt-5 grid gap-4">
-          <p className="rounded-2xl border border-[#e4e2f0] bg-[#f7f6fb] px-4 py-3 text-sm leading-6 text-[#5f5e7a]">{t("guideNote")}</p>
+          <p className="rounded-card border border-line bg-[#f7f6fb] px-4 py-3 text-body text-muted">{t("guideNote")}</p>
           {FINANCING_AREAS.map((area) => (
             <section key={area} className={CARD} aria-labelledby={`financing-area-${area}`}>
-              <h2 id={`financing-area-${area}`} className="text-xl font-semibold text-[#0b1f3a]">{t(`areas.${area}.title`)}</h2>
-              <p className="mt-1 text-sm text-[#5f5e7a]">{t(`areas.${area}.text`)}</p>
+              <h2 id={`financing-area-${area}`} className="text-xl font-semibold text-ink">{t(`areas.${area}.title`)}</h2>
+              <p className="mt-1 text-small text-muted">{t(`areas.${area}.text`)}</p>
               <ul className="mt-4 grid gap-2">
                 {FINANCING_ITEMS.filter((item) => item.area === area).map((item) => {
                   const entry = statuses.get(item.key);
                   const hint = t(`items.${item.key}.hint`);
                   const editor = nameOf(entry?.updatedByUserId ?? null);
                   return (
-                    <li key={item.key} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#e4e2f0] bg-white px-4 py-3">
+                    <li key={item.key} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
                       <div className="min-w-0 flex-1 basis-72">
-                        <p className="font-medium text-[#0b1f3a]">{t(`items.${item.key}.title`)}</p>
-                        {hint ? <p className="mt-0.5 text-[13px] text-[#5f5e7a]">{hint}</p> : null}
+                        <p className="font-medium text-ink">{t(`items.${item.key}.title`)}</p>
+                        {hint ? <p className="mt-0.5 text-small text-muted">{hint}</p> : null}
                         {item.setupTopic ? (
-                          <p className="mt-1 text-[13px] text-[#5f5e7a]">
+                          <p className="mt-1 text-small text-muted">
                             {t("setupHint", { state: stageLabel(item.setupTopic) })} ·{" "}
                             <Link href={`/teams/${encodeURIComponent(teamId)}/setup/${item.setupTopic}`} className="font-semibold text-[#6d49e0] underline underline-offset-2">{t("setupLink")}</Link>
                           </p>
                         ) : null}
-                        {editor && entry && entry.status !== "open" ? <p className="mt-0.5 text-xs text-[#5f5e7a]">{t("lastChanged", { name: editor })}</p> : null}
+                        {editor && entry && entry.status !== "open" ? <p className="mt-0.5 text-xs text-muted">{t("lastChanged", { name: editor })}</p> : null}
                       </div>
                       <FinancingStatusButton
                         teamId={teamId}
@@ -146,7 +145,7 @@ export default async function FinancingPage({ params, searchParams }: Props) {
 
       {view === "agreements" ? (
         <div className="mt-5 grid gap-4">
-          <p className="rounded-2xl border border-[#e4e2f0] bg-[#f7f6fb] px-4 py-3 text-sm leading-6 text-[#5f5e7a]">{t("agreementsNote")}</p>
+          <p className="rounded-card border border-line bg-[#f7f6fb] px-4 py-3 text-body text-muted">{t("agreementsNote")}</p>
           <div className="grid gap-4 md:grid-cols-2">
             {FINANCING_AGREEMENT_TOPICS.map((key) => {
               const item = setupItem(key);
@@ -160,14 +159,14 @@ export default async function FinancingPage({ params, searchParams }: Props) {
                       label={t(`stages.${item?.stage ?? "open"}`)}
                     />
                   </div>
-                  <h2 className="text-lg font-semibold text-[#0b1f3a]">{setupT(`items.${key}.title`)}</h2>
-                  <details className="border-t border-[#e4e2f0] pt-2">
-                    <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-semibold text-[#0b1f3a]">{t("questionsToggle")}</summary>
-                    <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-6 text-[#5f5e7a]">
+                  <h2 className="text-lg font-semibold text-ink">{setupT(`items.${key}.title`)}</h2>
+                  <details className="border-t border-line pt-2">
+                    <summary className="inline-flex min-h-10 cursor-pointer items-center text-small font-semibold text-ink">{t("questionsToggle")}</summary>
+                    <ul className="mt-1 list-disc space-y-1 pl-5 text-body text-muted">
                       {questions.map((question) => <li key={question}>{question}</li>)}
                     </ul>
                   </details>
-                  <Link href={`/teams/${encodeURIComponent(teamId)}/setup/${key}`} className="mt-auto text-sm font-semibold text-[#6d49e0] underline underline-offset-2">{t("setupLink")}</Link>
+                  <Link href={`/teams/${encodeURIComponent(teamId)}/setup/${key}`} className="mt-auto text-small font-semibold text-[#6d49e0] underline underline-offset-2">{t("setupLink")}</Link>
                 </article>
               );
             })}
@@ -177,14 +176,14 @@ export default async function FinancingPage({ params, searchParams }: Props) {
 
       {view === "prep" ? (
         <div className="mt-5 grid gap-4">
-          <p className="rounded-2xl border border-[#e4e2f0] bg-[#f7f6fb] px-4 py-3 text-sm leading-6 text-[#5f5e7a]">{t("prepNote")}</p>
+          <p className="rounded-card border border-line bg-[#f7f6fb] px-4 py-3 text-body text-muted">{t("prepNote")}</p>
           <section className={CARD} aria-labelledby="financing-alignment-title">
-            <h2 id="financing-alignment-title" className="text-xl font-semibold text-[#0b1f3a]">{alignT("title")}</h2>
-            <p className="mt-1 max-w-3xl text-sm leading-6 text-[#5f5e7a]">{alignT("intro")}</p>
-            <p className="mt-1 text-xs leading-5 text-[#5f5e7a]">{alignT("privacy")}</p>
+            <h2 id="financing-alignment-title" className="text-xl font-semibold text-ink">{alignT("title")}</h2>
+            <p className="mt-1 max-w-3xl text-body text-muted">{alignT("intro")}</p>
+            <p className="mt-1 text-xs leading-5 text-muted">{alignT("privacy")}</p>
 
             {memberCount < 2 ? (
-              <p className="mt-4 rounded-2xl bg-[#f7f6fb] px-4 py-3 text-sm text-[#5f5e7a]">{alignT("needTwo")}</p>
+              <p className="mt-4 rounded-card bg-[#f7f6fb] px-4 py-3 text-small text-muted">{alignT("needTwo")}</p>
             ) : alignment.open && !mySubmitted ? (
               <div className="mt-4">
                 <FinancingAlignmentForm
@@ -206,8 +205,8 @@ export default async function FinancingPage({ params, searchParams }: Props) {
                 />
               </div>
             ) : alignment.open ? (
-              <div className="mt-4 rounded-2xl bg-[#f7f6fb] px-4 py-3 text-sm leading-6 text-[#33325e]">
-                <p className="font-semibold text-[#0b1f3a]">{alignT("youSubmitted")}</p>
+              <div className="mt-4 rounded-card bg-[#f7f6fb] px-4 py-3 text-body text-ink-soft">
+                <p className="font-semibold text-ink">{alignT("youSubmitted")}</p>
                 {missingNames.length > 0 ? <p className="mt-1">{alignT("waitingFor", { names: missingNames.join(", ") })}</p> : null}
               </div>
             ) : (
@@ -222,10 +221,10 @@ export default async function FinancingPage({ params, searchParams }: Props) {
             )}
 
             {alignment.lastClosed ? (
-              <div className="mt-6 border-t border-[#e4e2f0] pt-4">
-                <h3 className="text-base font-semibold text-[#0b1f3a]">{alignT("resultsTitle")}</h3>
+              <div className="mt-6 border-t border-line pt-4">
+                <h3 className="text-base font-semibold text-ink">{alignT("resultsTitle")}</h3>
                 {alignment.lastClosed.closedAt ? (
-                  <p className="mt-0.5 text-xs text-[#5f5e7a]">
+                  <p className="mt-0.5 text-xs text-muted">
                     {alignT("closedOn", { date: new Intl.DateTimeFormat(getPresentationLocale(locale), { dateStyle: "medium" }).format(new Date(alignment.lastClosed.closedAt)) })}
                   </p>
                 ) : null}
@@ -234,27 +233,27 @@ export default async function FinancingPage({ params, searchParams }: Props) {
                   if (entries.length === 0) return null;
                   return (
                     <div key={state} className="mt-4">
-                      <h4 className="text-xs font-bold uppercase tracking-[0.1em] text-[#5f5e7a]">
+                      <h4 className="text-xs font-bold text-muted">
                         {alignT(state === "differ" ? "differTitle" : state === "open" ? "unsureTitle" : "sameTitle")}
                       </h4>
                       <ul className="mt-2 grid gap-2">
                         {entries.map((entry) => (
-                          <li key={entry.question} className="rounded-2xl border border-[#e4e2f0] bg-white px-4 py-3">
-                            <p className="font-medium text-[#0b1f3a]">{alignT(`questions.${entry.question}.title`)}</p>
+                          <li key={entry.question} className="rounded-card border border-line bg-surface px-4 py-3">
+                            <p className="font-medium text-ink">{alignT(`questions.${entry.question}.title`)}</p>
                             {state === "same" ? (
-                              <p className="mt-1 text-sm text-[#33325e]">{answerLabel(entry.question, entry.answers[0]?.answer ?? "unsure")}</p>
+                              <p className="mt-1 text-small text-ink-soft">{answerLabel(entry.question, entry.answers[0]?.answer ?? "unsure")}</p>
                             ) : (
                               <ul className="mt-2 grid gap-1.5">
                                 {entry.answers.map((answer) => (
-                                  <li key={answer.userId} className="flex flex-wrap gap-x-2 text-sm text-[#33325e]">
-                                    <span className="font-semibold text-[#0b1f3a]">{nameOf(answer.userId) ?? setupT("formerMember")}:</span>
+                                  <li key={answer.userId} className="flex flex-wrap gap-x-2 text-small text-ink-soft">
+                                    <span className="font-semibold text-ink">{nameOf(answer.userId) ?? setupT("formerMember")}:</span>
                                     <span>{answerLabel(entry.question, answer.answer)}</span>
                                   </li>
                                 ))}
                               </ul>
                             )}
                             {state !== "same" ? (
-                              <Link href={`/teams/${encodeURIComponent(teamId)}/setup/${FINANCING_ALIGNMENT_SETUP_TOPIC[entry.question]}`} className="mt-2 inline-block text-sm font-semibold text-[#6d49e0] underline underline-offset-2">
+                              <Link href={`/teams/${encodeURIComponent(teamId)}/setup/${FINANCING_ALIGNMENT_SETUP_TOPIC[entry.question]}`} className="mt-2 inline-block text-small font-semibold text-[#6d49e0] underline underline-offset-2">
                                 {alignT("talk")}
                               </Link>
                             ) : null}
@@ -268,7 +267,7 @@ export default async function FinancingPage({ params, searchParams }: Props) {
             ) : null}
           </section>
           <section className={CARD} aria-labelledby="financing-prep-title">
-            <h2 id="financing-prep-title" className="text-xl font-semibold text-[#0b1f3a]">{t("prepTitle")}</h2>
+            <h2 id="financing-prep-title" className="text-xl font-semibold text-ink">{t("prepTitle")}</h2>
             <ul className="mt-4 grid gap-3">
               {FINANCING_PREP_QUESTIONS.map((key) => (
                 <li key={key}>
@@ -293,10 +292,10 @@ export default async function FinancingPage({ params, searchParams }: Props) {
         </div>
       ) : null}
 
-      <p className="mt-6 text-xs leading-6 text-[#5f5e7a]">{t("disclaimer")}</p>
-      <details className="mt-3 rounded-2xl border border-[#e4e2f0] bg-white p-4">
-        <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-semibold text-[#0b1f3a]">{t("sourcesTitle")}</summary>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#5f5e7a]">{t("sources")}</p>
+      <p className="mt-6 text-xs leading-6 text-muted">{t("disclaimer")}</p>
+      <details className="mt-3 rounded-card border border-line bg-surface p-4">
+        <summary className="inline-flex min-h-10 cursor-pointer items-center text-small font-semibold text-ink">{t("sourcesTitle")}</summary>
+        <p className="mt-2 max-w-3xl text-body text-muted">{t("sources")}</p>
       </details>
     </main>
   );

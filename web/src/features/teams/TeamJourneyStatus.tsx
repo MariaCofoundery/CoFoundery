@@ -90,11 +90,11 @@ export async function TeamJourneyStatus({ teamId, state }: { teamId: string; sta
         <li key={entry.key} className="min-w-0">
           <Link
             href={entry.href}
-            className="block rounded-lg py-1 text-sm font-medium text-slate-800 underline decoration-slate-300 underline-offset-4 hover:text-slate-950 hover:decoration-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2"
+            className="block rounded-control py-1 text-small font-medium text-ink-soft underline decoration-slate-300 underline-offset-4 hover:text-ink hover:decoration-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2"
           >
             {t(`items.${entry.key}`)}
           </Link>
-          <p className="text-xs leading-5 text-slate-500">{entry.status}</p>
+          <p className="text-xs leading-5 text-muted">{entry.status}</p>
         </li>
       ))}
     </ul>

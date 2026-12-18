@@ -35,11 +35,11 @@ export async function TeamDepartureCard({
             key={departure.id}
             id="team-austritt"
             aria-labelledby={`departure-title-${departure.id}`}
-            className="mt-5 scroll-mt-24 rounded-[24px] border border-[#e4e2f0] bg-white p-6"
+            className="mt-5 scroll-mt-24 rounded-card border border-line bg-surface p-6"
           >
-            <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#5f5e7a]">{t("eyebrow", { date: dateFormat.format(new Date(departure.leftAt)) })}</p>
-            <h2 id={`departure-title-${departure.id}`} className="mt-1 text-xl font-semibold text-[#0b1f3a]">{t("title")}</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{t("intro")}</p>
+            <p className="text-xs font-bold text-muted">{t("eyebrow", { date: dateFormat.format(new Date(departure.leftAt)) })}</p>
+            <h2 id={`departure-title-${departure.id}`} className="mt-1 text-xl font-semibold text-ink">{t("title")}</h2>
+            <p className="mt-2 max-w-2xl text-body text-muted">{t("intro")}</p>
 
             <form action={action} className="mt-4 grid gap-2 sm:grid-cols-3">
               {TEAM_DEPARTURE_CHOICES.map((choice) => (
@@ -49,28 +49,28 @@ export async function TeamDepartureCard({
                   name="choice"
                   value={choice}
                   aria-pressed={own === choice}
-                  className={`min-h-12 rounded-2xl border px-4 py-2 text-left text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] ${own === choice ? "border-[#0b1f3a] bg-[#0b1f3a] text-white" : "border-[#e4e2f0] bg-white text-[#0b1f3a] hover:bg-[#f7f6fb]"}`}
+                  className={`min-h-12 rounded-card border px-4 py-2 text-left text-small font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] ${own === choice ? "border-[#0b1f3a] bg-[#0b1f3a] text-white" : "border-line bg-surface text-ink hover:bg-[#f7f6fb]"}`}
                 >
                   {t(`choices.${choice}.label`)}
-                  <span className={`mt-0.5 block text-xs font-normal ${own === choice ? "text-white/80" : "text-slate-600"}`}>{t(`choices.${choice}.help`)}</span>
+                  <span className={`mt-0.5 block text-xs font-normal ${own === choice ? "text-white/80" : "text-muted"}`}>{t(`choices.${choice}.help`)}</span>
                 </button>
               ))}
             </form>
 
-            <h3 className="mt-5 text-sm font-semibold text-slate-900">{t("whoChose")}</h3>
+            <h3 className="mt-5 text-small font-semibold text-ink">{t("whoChose")}</h3>
             <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
               {members.map((member) => {
                 const choice = departure.choices.find((entry) => entry.userId === member.userId)?.choice ?? null;
                 return (
-                  <li key={member.userId} className="flex items-center justify-between gap-3 rounded-xl bg-[#f7f6fb] px-3 py-2 text-sm text-slate-800">
+                  <li key={member.userId} className="flex items-center justify-between gap-3 rounded-control bg-[#f7f6fb] px-3 py-2 text-small text-ink-soft">
                     <span className="min-w-0 truncate">{member.displayName}{member.userId === currentUserId ? ` (${t("you")})` : ""}</span>
-                    <span className="shrink-0 text-xs font-semibold text-slate-600">{choice ? t(`choices.${choice}.short`) : t("notChosen")}</span>
+                    <span className="shrink-0 text-xs font-semibold text-muted">{choice ? t(`choices.${choice}.short`) : t("notChosen")}</span>
                   </li>
                 );
               })}
             </ul>
-            {split ? <p role="status" className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{t("split")}</p> : null}
-            <p className="mt-4 text-xs leading-5 text-slate-500">{t("note")}</p>
+            {split ? <p role="status" className="mt-3 rounded-control bg-amber-50 px-4 py-3 text-small text-amber-900">{t("split")}</p> : null}
+            <p className="mt-4 text-xs leading-5 text-muted">{t("note")}</p>
           </section>
         );
       })}

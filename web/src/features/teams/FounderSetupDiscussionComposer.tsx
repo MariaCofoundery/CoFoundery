@@ -87,7 +87,7 @@ export function FounderSetupDiscussionComposer({
         maxLength={5000}
         rows={compact ? 3 : 4}
         placeholder={parentEntryId ? t("replyPlaceholder") : t("postPlaceholder")}
-        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-950 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200"
+        className="w-full rounded-control border border-line bg-surface px-3 py-3 text-small text-ink focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200"
       />
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <ReportActionButton type="submit" variant={compact ? "utility" : "primary"} disabled={!body.trim()}>
@@ -96,13 +96,13 @@ export function FounderSetupDiscussionComposer({
         <button
           type="button"
           onClick={toggleDictation}
-          className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2"
+          className="min-h-10 rounded-control border border-line bg-surface px-3 py-2 text-small font-medium text-ink-soft hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2"
           aria-pressed={listening}
         >
           {listening ? t("dictationStop") : t("dictationStart")}
         </button>
-        {listening ? <span role="status" className="text-xs text-slate-600">{t("dictationListening")}</span> : null}
-        {speechError ? <span role="status" className="text-xs text-slate-600">{t("dictationUnavailable")}</span> : null}
+        {listening ? <span role="status" className="text-xs text-muted">{t("dictationListening")}</span> : null}
+        {speechError ? <span role="status" className="text-xs text-muted">{t("dictationUnavailable")}</span> : null}
       </div>
     </form>
   );

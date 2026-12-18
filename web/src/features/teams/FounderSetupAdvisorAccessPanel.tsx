@@ -15,7 +15,7 @@ type Props = {
 };
 
 const PRIMARY =
-  "inline-flex min-h-10 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2";
+  "inline-flex min-h-10 items-center justify-center rounded-control bg-action px-4 py-2 text-small font-semibold text-white transition hover:bg-action-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2";
 const SECONDARY =
   "inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2";
 
@@ -32,12 +32,12 @@ export async function FounderSetupAdvisorAccessPanel({
     <section
       id="advisor-setup-access"
       aria-labelledby="advisor-setup-access-title"
-      className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(15,23,42,0.04)] sm:p-6"
+      className="mt-8 rounded-card border border-line bg-surface p-5 shadow-[0_12px_30px_rgba(15,23,42,0.04)] sm:p-6"
     >
-      <h2 id="advisor-setup-access-title" className="text-xl font-semibold text-slate-950">
+      <h2 id="advisor-setup-access-title" className="text-xl font-semibold text-ink">
         {t("advisorAccess.title")}
       </h2>
-      <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-600">
+      <p className="mt-2 max-w-3xl text-body text-muted">
         {t("advisorAccess.description")}
       </p>
 
@@ -50,12 +50,12 @@ export async function FounderSetupAdvisorAccessPanel({
           return (
             <article
               key={entry.sourceRelationshipAdvisorId}
-              className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+              className="rounded-control border border-line bg-page p-4"
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-950">{advisorName}</h3>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <h3 className="text-small font-semibold text-ink">{advisorName}</h3>
+                  <p className="mt-1 text-small text-muted">
                     {entry.accessActive
                       ? t("advisorAccess.active")
                       : entry.grantId
@@ -67,13 +67,13 @@ export async function FounderSetupAdvisorAccessPanel({
                       beiden Faellen nur "wartet auf Zustimmung", und niemand
                       wuesste, dass jemand darauf wartet. */}
                   {entry.requestedByAdvisor && !entry.accessActive ? (
-                    <p className="mt-1 text-sm leading-6 text-slate-700">
+                    <p className="mt-1 text-body text-ink-soft">
                       {t("advisorAccess.requestedByAdvisor", { name: advisorName })}
                     </p>
                   ) : null}
                 </div>
                 {entry.accessActive ? (
-                  <span className="w-fit rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700">
+                  <span className="w-fit rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-soft">
                     {t("advisorAccess.activeBadge")}
                   </span>
                 ) : null}
@@ -89,11 +89,11 @@ export async function FounderSetupAdvisorAccessPanel({
                     return (
                       <li
                         key={member.userId}
-                        className="flex items-center gap-2 text-sm text-slate-700"
+                        className="flex items-center gap-2 text-small text-ink-soft"
                       >
                         <span aria-hidden="true">{approved ? "✓" : "–"}</span>
                         <span>{name}</span>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-muted">
                           {approved ? t("advisorAccess.approved") : t("advisorAccess.approvalOpen")}
                         </span>
                       </li>

@@ -14,6 +14,7 @@ import { getFounderSetupAdvisorAccess } from "@/features/teams/founderSetupAdvis
 import { TeamPageHeader, getTeamLabel } from "@/features/teams/TeamPageHeader";
 import { getTeamSetupHints } from "@/features/teams/programSetupHintsData";
 import { getCollaborationConversationPointCounts } from "@/features/collaborationLab/collaborationConversationPoints";
+import { button } from "@/features/ui/design";
 
 type Props = { params: Promise<{ teamId: string }>; searchParams: Promise<{ filter?: string; notiz?: string; thema?: string }> };
 
@@ -90,24 +91,24 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
     <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       <TeamPageHeader teamId={teamId} active="setup" title={t("title")} teamLabel={teamLabel} hideTitle />
       {openHintKeys.length > 0 ? (
-        <section className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3" aria-labelledby="setup-hints-title" data-setup-open-hints>
-          <h2 id="setup-hints-title" className="text-sm font-semibold text-amber-950">{tHints("overviewTitle")}</h2>
-          <p className="mt-0.5 text-sm text-amber-950">{tHints("overviewText")}</p>
+        <section className="mt-4 rounded-card border border-amber-200 bg-amber-50 px-4 py-3" aria-labelledby="setup-hints-title" data-setup-open-hints>
+          <h2 id="setup-hints-title" className="text-small font-semibold text-amber-950">{tHints("overviewTitle")}</h2>
+          <p className="mt-0.5 text-small text-amber-950">{tHints("overviewText")}</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {openHintKeys.map((key) => (
-              <li key={key}><Link href={`/teams/${teamId}/setup/${key}#program-hints-title`} className="inline-flex min-h-9 items-center rounded-full bg-white px-3 text-sm font-medium text-amber-950 ring-1 ring-amber-200 hover:bg-amber-100">{t(`items.${key}.title`)}</Link></li>
+              <li key={key}><Link href={`/teams/${teamId}/setup/${key}#program-hints-title`} className="inline-flex min-h-9 items-center rounded-full bg-surface px-3 text-small font-medium text-amber-950 ring-1 ring-amber-200 hover:bg-amber-100">{t(`items.${key}.title`)}</Link></li>
             ))}
           </ul>
         </section>
       ) : null}
-      <section className="brand-panel mt-5 rounded-[28px] p-6 sm:p-8" aria-labelledby="setup-title">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{teamLabel}</p>
-        <h1 id="setup-title" className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{t("title")}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-white">{t("subtitle")}</p>
+      <section className="brand-panel mt-5 rounded-panel p-6 sm:p-8" aria-labelledby="setup-title">
+        <p className="text-small font-medium text-night-label">{teamLabel}</p>
+        <h1 id="setup-title" className="mt-2 text-title font-bold text-balance md:text-display">{t("title")}</h1>
+        <p className="mt-2 max-w-2xl text-body text-white">{t("subtitle")}</p>
         {setup.started ? (
           <ul className="mt-5 flex flex-wrap gap-2" aria-label={t("hero.stateLabel")}>
             {chips.map((chip) => (
-              <li key={chip.key} className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1.5 text-sm font-semibold">
+              <li key={chip.key} className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1.5 text-small font-semibold">
                 <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${chip.dot === "border-2 border-white" ? "border-2 border-white" : chip.dot}`} />
                 {t(`hero.chips.${chip.key}`, { count: chip.count })}
               </li>
@@ -116,30 +117,30 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
         ) : null}
         {setup.started ? (
           <div className="mt-5" role="img" aria-label={t("list.progressLabel", { done: settledCount, total: setup.items.length })}>
-            <div className="h-2 max-w-md overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white" style={{ width: `${Math.round((settledCount / Math.max(setup.items.length, 1)) * 100)}%` }} /></div>
-            <p className="mt-1.5 text-sm font-semibold text-white">{t("list.progressLabel", { done: settledCount, total: setup.items.length })}</p>
+            <div className="h-2 max-w-md overflow-hidden rounded-full bg-white/25"><div className="brand-moment h-full rounded-full" style={{ width: `${Math.round((settledCount / Math.max(setup.items.length, 1)) * 100)}%` }} /></div>
+            <p className="mt-1.5 text-small font-semibold text-white">{t("list.progressLabel", { done: settledCount, total: setup.items.length })}</p>
           </div>
         ) : null}
-        <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-white/15 p-4">
+        <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-white/15 pt-5">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{t("hero.nextEyebrow")}</p>
-            <p className="mt-1 text-lg font-semibold">{nextItem ? t(`items.${nextItem.key}.title`) : t("hero.allDone")}</p>
+            <p className="text-small font-medium text-night-label">{t("hero.nextEyebrow")}</p>
+            <p className="mt-1 text-heading font-semibold">{nextItem ? t(`items.${nextItem.key}.title`) : t("hero.allDone")}</p>
           </div>
           {nextItem ? (
             <Link
               href={`/teams/${teamId}/setup/${nextItem.key}`}
-              className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 text-sm font-semibold text-violet-800 transition hover:bg-violet-50"
+              className={button("primary", "md", "px-5")}
             >
               {t("hero.openTopic")}
             </Link>
           ) : null}
-          <Link href={`/teams/${teamId}/setup/document`} className="text-sm text-white underline underline-offset-4">
+          <Link href={`/teams/${teamId}/setup/document`} className="text-small text-white underline underline-offset-4">
             {t("document.open")}
           </Link>
         </div>
       </section>
 
-      {setup.items.some(item => item.rosterConfirmationMissing) ? <p className="mt-5 rounded-xl border border-slate-200 p-4 text-sm leading-6">{t("rosterChanged")}</p> : null}
+      {setup.items.some(item => item.rosterConfirmationMissing) ? <p className="mt-5 rounded-control border border-line p-4 text-body">{t("rosterChanged")}</p> : null}
 
       {/* Ein Blick auf alles Offene oder alles, was auf dich wartet - ohne
           jedes Thema aufzumachen. Reine Links mit ?filter=, kein Zustand. */}
@@ -149,7 +150,7 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
             key={which}
             href={which === "all" ? `/teams/${teamId}/setup` : `/teams/${teamId}/setup?filter=${which}`}
             aria-current={filter === which ? "true" : undefined}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] ${filter === which ? "border-[#0b1f3a] bg-[#0b1f3a] text-white" : "border-[#e4e2f0] bg-white text-[#0b1f3a] hover:bg-[#f7f6fb]"}`}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-small font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] ${filter === which ? "border-[#0b1f3a] bg-[#0b1f3a] text-white" : "border-line bg-surface text-ink hover:bg-[#f7f6fb]"}`}
           >
             {t(`list.filters.${which}`)} <span className={filter === which ? "text-white/80" : "text-[#5f5e7a]"}>{filterCounts[which]}</span>
           </Link>
@@ -183,20 +184,20 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
           return (
             <section key={phase} aria-labelledby={`setup-phase-${phase}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 id={`setup-phase-${phase}`} className="text-xl font-semibold text-slate-950">
+                <h2 id={`setup-phase-${phase}`} className="text-xl font-semibold text-ink">
                   {t(`phases.${phase}.title`)}
                 </h2>
                 <div className="flex flex-wrap items-center gap-3">
                   {openCritical > 0 ? (
-                    <span className="text-sm font-medium text-amber-800">
+                    <span className="text-small font-medium text-amber-800">
                       {t("phases.openCritical", { count: openCritical })}
                     </span>
                   ) : null}
-                  <span className="text-sm text-slate-600">{t("list.phaseProgress", { done: phaseItems.filter((item) => item.stage === "settled").length, total: phaseItems.length })}</span>
+                  <span className="text-small text-muted">{t("list.phaseProgress", { done: phaseItems.filter((item) => item.stage === "settled").length, total: phaseItems.length })}</span>
                   <span aria-hidden="true" className="h-1.5 w-28 overflow-hidden rounded-full bg-[#e4e2f0]"><span className="block h-full rounded-full bg-gradient-to-r from-[#6d49e0] to-[#0a80b8]" style={{ width: `${Math.round((phaseItems.filter((item) => item.stage === "settled").length / phaseItems.length) * 100)}%` }} /></span>
                 </div>
               </div>
-              <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">
+              <p className="mt-1 max-w-3xl text-body text-muted">
                 {t(`phases.${phase}.text`)}
               </p>
               <ul className="mt-4 grid gap-3 md:grid-cols-2">
@@ -206,14 +207,14 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
                     <li key={item.key}>
                       <Link
                         href={`/teams/${teamId}/setup/${item.key}`}
-                        className="group flex h-full min-h-16 w-full items-start gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition hover:border-violet-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] sm:px-5"
+                        className="group flex h-full min-h-16 w-full items-start gap-3 rounded-card border border-line bg-surface px-4 py-3 transition hover:border-violet-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] sm:px-5"
                       >
                         <span aria-hidden="true" className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${DOT[railState(item)]}`} />
                         <span className="min-w-0 flex-1">
-                          <span className="block font-medium text-slate-950">
+                          <span className="block font-medium text-ink">
                             {t(`items.${item.key}.title`)}
                           </span>
-                          <span className="mt-0.5 block text-xs text-slate-500">
+                          <span className="mt-0.5 block text-xs text-muted">
                             {t(`categories.${item.category}`)}
                             {conversationPointCounts.get(item.key)
                               ? ` · ${t("conversationPoints.listHint", { count: conversationPointCounts.get(item.key)! })}`
@@ -264,18 +265,18 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
       {/* Eine Legende, weil der Unterschied sonst geraten werden muss.
           "Dokumentiert" ist staerker als "Geklaert" - das sah man den
           Zeichen nicht an. */}
-      <details className="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-800">
+      <details className="mt-8 rounded-card border border-line bg-surface p-5">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-ink-soft">
           {t("legendTitle")}
         </summary>
-        <p className="mt-3 text-sm leading-7 text-slate-600">{t("legendStages")}</p>
-        <p className="mt-2 text-sm leading-7 text-slate-600">{t("legendOutcomes")}</p>
-        <p className="mt-2 text-sm leading-7 text-slate-600"><span className="font-semibold text-rose-800">{t("list.conflict")}</span>: {t("list.conflictHelp")} <Link href="/founder-library?view=research" className="font-semibold underline underline-offset-2">{t("list.conflictSources")}</Link></p>
+        <p className="mt-3 text-body text-muted">{t("legendStages")}</p>
+        <p className="mt-2 text-body text-muted">{t("legendOutcomes")}</p>
+        <p className="mt-2 text-body text-muted"><span className="font-semibold text-rose-800">{t("list.conflict")}</span>: {t("list.conflictHelp")} <Link href="/founder-library?view=research" className="font-semibold underline underline-offset-2">{t("list.conflictSources")}</Link></p>
         <dl className="mt-4 grid gap-3 sm:grid-cols-3">
           {(["clarified", "documented", "not_relevant"] as const).map((outcome) => (
-            <div key={outcome} className="rounded-xl bg-slate-50 px-4 py-3">
-              <dt className="text-sm font-semibold text-slate-900">{t(`outcomes.${outcome}`)}</dt>
-              <dd className="mt-1 text-xs leading-6 text-slate-600">{t(`outcomeHelp.${outcome}`)}</dd>
+            <div key={outcome} className="rounded-control bg-page px-4 py-3">
+              <dt className="text-small font-semibold text-ink">{t(`outcomes.${outcome}`)}</dt>
+              <dd className="mt-1 text-xs leading-6 text-muted">{t(`outcomeHelp.${outcome}`)}</dd>
             </div>
           ))}
         </dl>
@@ -283,14 +284,14 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
 
       {/* Der Weg zu dem, was herauskommt. Ohne ihn bliebe das Dokument eine
           Seite, die niemand findet. */}
-      <section className="mt-8 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="mt-8 flex flex-col gap-3 rounded-card border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-semibold text-slate-950">{t("document.title")}</p>
-          <p className="mt-1 text-sm leading-6 text-slate-600">{t("document.openHelp")}</p>
+          <p className="font-semibold text-ink">{t("document.title")}</p>
+          <p className="mt-1 text-body text-muted">{t("document.openHelp")}</p>
         </div>
         <Link
           href={`/teams/${teamId}/setup/document`}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-slate-300 px-5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-line px-5 text-small font-semibold text-ink-soft transition hover:bg-page"
         >
           {t("document.open")}
         </Link>
@@ -302,7 +303,7 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
         members={setup.members}
         access={advisorAccess}
       />
-      <p className="mt-8 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-600">{t("legalGeneral")}</p>
+      <p className="mt-8 rounded-control bg-page px-4 py-3 text-xs leading-6 text-muted">{t("legalGeneral")}</p>
     </main>
   );
 }

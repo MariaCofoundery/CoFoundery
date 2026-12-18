@@ -69,7 +69,7 @@ export function FounderTeamNavigation({ teamId, active, labels }: Props) {
     }`;
 
   return (
-    <nav aria-label={labels.ariaLabel} className="ws-no-print team-tabs mt-4 overflow-x-auto border-b border-slate-200">
+    <nav aria-label={labels.ariaLabel} className="ws-no-print team-tabs mt-4 overflow-x-auto border-b border-line">
       <ul className="flex min-w-max items-end gap-x-1 sm:gap-x-2">
         {tabs.map((key) => (
           <li key={key}>

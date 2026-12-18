@@ -11,6 +11,7 @@ import { getTeamCapabilityForTeam } from "@/features/capability/capabilityTeamDa
 import { TeamPageHeader, getTeamLabel } from "@/features/teams/TeamPageHeader";
 import { getFounderTeamHomebase } from "@/features/teams/founderTeamHomebaseData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { button } from "@/features/ui/design";
 
 /**
  * Rollen und Zuständigkeiten im Team.
@@ -54,27 +55,27 @@ export default async function TeamRolesPage({
   return (
     <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
       <TeamPageHeader teamId={teamId} active="roles" title={t("team.title")} teamLabel={teamLabel} hideTitle />
-      <h1 className="mt-5 text-2xl font-semibold tracking-tight text-slate-950">{t("team.title")}</h1>
-      <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{t("team.text")}</p>
+      <h1 className="mt-5 text-title font-bold text-balance md:text-display">{t("team.title")}</h1>
+      <p className="mt-1 max-w-3xl text-body text-muted">{t("team.text")}</p>
 
       {!data || data.contributing === 0 ? (
         /* NICHTS GETEILT IST KEIN FEHLER UND KEINE LEERE SEITE. Es ist der
            Normalfall am Anfang, und es hat genau zwei Ursachen - noch keine
            Angaben, oder noch keine Teamfreigabe fuer dieses Team. Beide Wege
            stehen deshalb dabei. */
-        <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
-          <h2 className="text-lg font-semibold text-slate-900">{t("team.emptyTitle")}</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{t("team.emptyText")}</p>
+        <section className="mt-6 rounded-card border border-line bg-surface p-5 sm:p-7">
+          <h2 className="text-heading font-semibold text-ink">{t("team.emptyTitle")}</h2>
+          <p className="mt-2 text-body text-muted">{t("team.emptyText")}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link
               href="/profile/interview"
-              className="inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold text-slate-900"
+              className={button("primary")}
             >
               {t("team.emptyInterview")}
             </Link>
             <Link
               href={`/teams/${encodeURIComponent(teamId)}#teamfreigabe`}
-              className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800"
+              className={button("secondary")}
             >
               {t("team.emptyDisclosure")}
             </Link>
@@ -89,7 +90,7 @@ export default async function TeamRolesPage({
             exampleHref="/align/beispiel/team"
             matrix={
               <div className="ws-report">
-                <p className="max-w-3xl text-sm leading-6 text-slate-600">
+                <p className="max-w-3xl text-body text-muted">
                   {t("team.teamBasis", { contributing: data.contributing, members: data.memberCount, withDepth: data.withDepth })}
                 </p>
                 <ComponentMatrix locale={locale} people={data.people} areas={data.areas} heading={false} />
