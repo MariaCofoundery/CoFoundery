@@ -52,7 +52,7 @@ export function ConnectPersonLink({
     <Link
       href={`/connect/people/${userId}`}
       aria-label={t("linkPerson", { name })}
-      className={`group/person ${base} min-h-11 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500`}
+      className={`group/person ${base} min-h-11 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500`}
     >
       {inner}
     </Link>

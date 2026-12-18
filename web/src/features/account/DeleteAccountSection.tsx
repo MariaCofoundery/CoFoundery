@@ -53,21 +53,21 @@ export function DeleteAccountSection({
   };
 
   return (
-    <details className="rounded-2xl border border-[#f3c9dd] bg-[#fffafc] p-4">
-      <summary className="cursor-pointer text-[15px] font-semibold text-[#a3195b]">
+    <details className="rounded-card border border-[#f3c9dd] bg-[#fffafc] p-4">
+      <summary className="cursor-pointer text-body font-semibold text-[#a3195b]">
         {t("account.delete.summary")}
       </summary>
-      <div className="mt-4 rounded-2xl border border-red-200/80 bg-white/70 p-4">
-        <p className="text-sm font-medium text-slate-900">{t("account.delete.title")}</p>
-        <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">
+      <div className="mt-4 rounded-card border border-red-200/80 bg-white/70 p-4">
+        <p className="text-small font-medium text-ink">{t("account.delete.title")}</p>
+        <p className="mt-2 whitespace-pre-line text-body text-ink-soft">
           {t("account.delete.confirmText")}
         </p>
         {hasOutlivable ? (
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-sm font-semibold text-slate-900">
+          <div className="mt-4 rounded-card border border-line bg-page p-4">
+            <p className="text-small font-semibold text-ink">
               {t("account.delete.outlivesTitle")}
             </p>
-            <p className="mt-2 text-sm leading-6 text-slate-700">
+            <p className="mt-2 text-body text-ink-soft">
               {t("account.delete.outlivesText")}
             </p>
 
@@ -77,13 +77,13 @@ export function DeleteAccountSection({
                   type="checkbox"
                   checked={keepProblems}
                   onChange={(event) => setKeepProblems(event.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-slate-300"
+                  className="mt-1 h-4 w-4 rounded border-line"
                 />
                 <span>
-                  <span className="block text-sm font-medium text-slate-900">
+                  <span className="block text-small font-medium text-ink">
                     {t("account.delete.outlivesProblems", { count: outlivable.problems })}
                   </span>
-                  <span className="mt-1 block text-xs leading-5 text-slate-600">
+                  <span className="mt-1 block text-xs leading-5 text-muted">
                     {t("account.delete.outlivesProblemsHint")}
                   </span>
                 </span>
@@ -96,13 +96,13 @@ export function DeleteAccountSection({
                   type="checkbox"
                   checked={keepApproaches}
                   onChange={(event) => setKeepApproaches(event.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-slate-300"
+                  className="mt-1 h-4 w-4 rounded border-line"
                 />
                 <span>
-                  <span className="block text-sm font-medium text-slate-900">
+                  <span className="block text-small font-medium text-ink">
                     {t("account.delete.outlivesApproaches", { count: outlivable.approaches })}
                   </span>
-                  <span className="mt-1 block text-xs leading-5 text-slate-600">
+                  <span className="mt-1 block text-xs leading-5 text-muted">
                     {t("account.delete.outlivesApproachesHint")}
                   </span>
                 </span>
@@ -113,7 +113,7 @@ export function DeleteAccountSection({
                 Trennen des Namens laesst sich nicht ruecknehmen, und es
                 saeubert den Text nicht. */}
             {keepProblems || keepApproaches ? (
-              <div className="mt-4 rounded-xl bg-amber-50 p-3">
+              <div className="mt-4 rounded-control bg-amber-50 p-3">
                 <p className="text-xs leading-5 text-amber-900">
                   {t("account.delete.outlivesIrreversible")}
                 </p>
@@ -131,26 +131,26 @@ export function DeleteAccountSection({
           </div>
         ) : null}
 
-        <label className="mt-4 grid gap-2 text-sm text-slate-700">
-          {t("account.delete.inputHelp")} <span className="font-semibold text-slate-900">{confirmToken}</span>,{" "}
+        <label className="mt-4 grid gap-2 text-small text-ink-soft">
+          {t("account.delete.inputHelp")} <span className="font-semibold text-ink">{confirmToken}</span>,{" "}
           {t("account.delete.inputHelpSuffix")}
           <input
             value={confirmationText}
             onChange={(event) => setConfirmationText(event.target.value)}
             placeholder={confirmToken}
-            className="h-11 rounded-lg border border-red-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-red-300 focus:ring-2 focus:ring-red-100"
+            className="h-11 rounded-control border border-red-200 bg-surface px-3 text-small text-ink-soft outline-none focus:border-red-300 focus:ring-2 focus:ring-red-100"
           />
         </label>
         <button
           type="button"
           onClick={onDelete}
           disabled={isPending || confirmationText.trim() !== confirmToken}
-          className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-4 inline-flex min-h-11 items-center rounded-control border border-red-300 bg-surface px-4 py-2 text-small font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending ? t("account.delete.pending") : t("account.delete.button")}
         </button>
         {errorMessage(error, t) ? (
-          <p className="mt-3 text-sm text-red-700">{errorMessage(error, t)}</p>
+          <p className="mt-3 text-small text-red-700">{errorMessage(error, t)}</p>
         ) : null}
       </div>
     </details>

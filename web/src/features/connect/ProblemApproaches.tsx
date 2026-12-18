@@ -75,15 +75,15 @@ export async function ProblemApproaches({
   return (
     <section className={className}>
       <h2 className="text-lg font-semibold">{t("problems.approachesTitle")}</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-600">{t("problems.approachesText")}</p>
+      <p className="mt-2 text-body text-muted">{t("problems.approachesText")}</p>
 
       {approaches.length ? (
         <ul className="mt-5 space-y-4">
           {approaches.map((approach) => {
             const author = approach.author_user_id ? authors.get(approach.author_user_id) : undefined;
             return (
-              <li key={approach.id} className="rounded-2xl bg-slate-50 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[.14em] text-slate-500">
+              <li key={approach.id} className="rounded-card bg-page p-4">
+                <p className="text-xs font-semibold text-muted">
                   {t("problems.approachBy", {
                     name:
                       approach.author_user_id === null
@@ -101,29 +101,29 @@ export async function ProblemApproaches({
                     className="mt-2"
                   />
                 ) : author?.headline ? (
-                  <p className="mt-1 text-sm text-slate-600">{author.headline}</p>
+                  <p className="mt-1 text-small text-muted">{author.headline}</p>
                 ) : null}
-                <p className="mt-3 whitespace-pre-wrap leading-7 text-slate-800">
+                <p className="mt-3 whitespace-pre-wrap leading-7 text-ink-soft">
                   <UserText text={approach.summary} />
                 </p>
                 <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-[.14em] text-slate-500">
+                    <dt className="text-xs font-semibold text-muted">
                       {t("problems.approachAudienceLabel")}
                     </dt>
-                    <dd className="mt-1 text-sm leading-6 text-slate-700">{approach.audience}</dd>
+                    <dd className="mt-1 text-body text-ink-soft">{approach.audience}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-semibold uppercase tracking-[.14em] text-slate-500">
+                    <dt className="text-xs font-semibold text-muted">
                       {t("problems.approachNeedsLabel")}
                     </dt>
-                    <dd className="mt-1 text-sm leading-6 text-slate-700">{approach.needs}</dd>
+                    <dd className="mt-1 text-body text-ink-soft">{approach.needs}</dd>
                   </div>
                 </dl>
                 {author?.visibility === "public" && author.status === "active" ? (
                   <Link
                     href={`/connect/p/${author.public_slug}`}
-                    className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 hover:underline"
+                    className="mt-4 inline-flex min-h-11 items-center text-small font-semibold text-action-ink hover:underline"
                   >
                     {t("problems.approachContact")}
                   </Link>
@@ -132,13 +132,13 @@ export async function ProblemApproaches({
                 {/* Der Weg zu dieser Person. Er laeuft ueber dieselbe Meldung
                     wie beim Problem - nur an einen anderen Empfaenger. */}
                 {canWrite ? (
-                  <div className="mt-4 border-t border-slate-200 pt-4">
+                  <div className="mt-4 border-t border-line pt-4">
                     {ownReplies.get(approach.id) ? (
                       <>
-                        <p className="text-sm font-semibold">
+                        <p className="text-small font-semibold">
                           {t("problems.yourApproachReplyTitle")}
                         </p>
-                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                        <p className="mt-2 whitespace-pre-wrap text-body text-ink-soft">
                           <UserText text={ownReplies.get(approach.id)?.note} />
                         </p>
                         <form action={withdrawConnectProblemInterestAction} className="mt-3">
@@ -150,7 +150,7 @@ export async function ProblemApproaches({
                             confirmLabel={t("problems.withdrawInterestConfirm")}
                             cancelLabel={t("problems.withdrawInterestCancel")}
                             pendingLabel={t("pending.save")}
-                            className="text-sm font-semibold text-slate-500 underline underline-offset-2"
+                            className="text-small font-semibold text-muted underline underline-offset-2"
                             confirmClassName={`${secondaryClassName} border-rose-200 bg-rose-50 text-rose-900`}
                           />
                         </form>
@@ -166,13 +166,13 @@ export async function ProblemApproaches({
                       />
                     ) : (
                       <details>
-                        <summary className="cursor-pointer text-sm font-semibold text-violet-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200">
+                        <summary className="cursor-pointer text-small font-semibold text-action-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200">
                           {t("problems.approachReplyTitle")}
                         </summary>
                         <form action={expressConnectProblemInterestAction} className="mt-3">
                           <input type="hidden" name="problem_id" value={problemId} />
                           <input type="hidden" name="approach_id" value={approach.id} />
-                          <p className="text-sm leading-6 text-slate-600">
+                          <p className="text-body text-muted">
                             {t("problems.approachReplyText")}
                           </p>
                           <textarea
@@ -202,11 +202,11 @@ export async function ProblemApproaches({
           })}
         </ul>
       ) : ownApproach ? null : (
-        <p className="mt-4 text-sm leading-6 text-slate-600">{t("problems.approachesEmpty")}</p>
+        <p className="mt-4 text-body text-muted">{t("problems.approachesEmpty")}</p>
       )}
 
       {canWrite ? (
-        <div className="mt-6 border-t border-slate-100 pt-6">
+        <div className="mt-6 border-t border-line pt-6">
           {!hasProfile ? (
             <ConnectProfileRequired
               returnTo={`/connect/problems/${problemId}`}
@@ -219,21 +219,21 @@ export async function ProblemApproaches({
           ) : (
             <>
               {ownApproach?.status === "withdrawn" ? (
-                <p className="mb-4 rounded-2xl bg-slate-50 p-3 text-sm text-slate-700">
+                <p className="mb-4 rounded-card bg-page p-3 text-small text-ink-soft">
                   {t("problems.yourApproachWithdrawn")}
                 </p>
               ) : null}
 
               <form action={saveConnectProblemApproachAction}>
                 <input type="hidden" name="problem_id" value={problemId} />
-                <h3 className="text-sm font-semibold">
+                <h3 className="text-small font-semibold">
                   {t(ownApproach ? "problems.yourApproachTitle" : "problems.approachFormTitle")}
                 </h3>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
+                <p className="mt-1 text-body text-muted">
                   {t("problems.approachFormText")}
                 </p>
 
-                <label className="mt-4 block text-sm font-medium">
+                <label className="mt-4 block text-small font-medium">
                   {t("problems.approachSummary")}
                   <textarea
                     name="summary"
@@ -250,7 +250,7 @@ export async function ProblemApproaches({
                   </span>
                 </label>
 
-                <label className="mt-4 block text-sm font-medium">
+                <label className="mt-4 block text-small font-medium">
                   {t("problems.approachAudience")}
                   <input
                     name="audience"
@@ -263,7 +263,7 @@ export async function ProblemApproaches({
                   />
                 </label>
 
-                <label className="mt-4 block text-sm font-medium">
+                <label className="mt-4 block text-small font-medium">
                   {t("problems.approachNeeds")}
                   <textarea
                     name="needs"
@@ -278,19 +278,19 @@ export async function ProblemApproaches({
                   <span className={hintClassName}>{t("problems.approachNeedsHint")}</span>
                 </label>
 
-                <label className="mt-4 flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 p-3">
+                <label className="mt-4 flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-line p-3">
                   <input
                     type="checkbox"
                     name="outlives_account"
                     value="yes"
                     defaultChecked={ownApproach?.outlives_account ?? false}
-                    className="mt-1 h-4 w-4 rounded border-slate-300"
+                    className="mt-1 h-4 w-4 rounded border-line"
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-slate-900">
+                    <span className="block text-small font-semibold text-ink">
                       {t("problems.outlivesApproachLabel")}
                     </span>
-                    <span className="mt-1 block text-xs leading-5 text-slate-500">
+                    <span className="mt-1 block text-xs leading-5 text-muted">
                       {t("problems.outlivesApproachHint")}
                     </span>
                   </span>
@@ -310,17 +310,17 @@ export async function ProblemApproaches({
               {/* Die Meldungen zum eigenen Ansatz - dieselbe Zurueckhaltung
                   wie beim Problem: Die Namen sieht nur, wem sie gelten. */}
               {ownApproach?.status === "active" ? (
-                <div className="mt-6 border-t border-slate-100 pt-5">
-                  <h4 className="text-sm font-semibold">{t("problems.approachRepliesTitle")}</h4>
+                <div className="mt-6 border-t border-line pt-5">
+                  <h4 className="text-small font-semibold">{t("problems.approachRepliesTitle")}</h4>
                   {receivedReplies.length ? (
                     <ul className="mt-3 space-y-4">
                       {receivedReplies.map((reply) => (
-                        <li key={reply.id} className="rounded-2xl bg-slate-50 p-4">
+                        <li key={reply.id} className="rounded-card bg-page p-4">
                           <p className="font-medium">
                             {authors.get(reply.user_id)?.display_name ??
                               t("problems.unknownAuthor")}
                           </p>
-                          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                          <p className="mt-2 whitespace-pre-wrap text-body text-ink-soft">
                             <UserText text={reply.note} />
                           </p>
                           <form action={acceptConnectProblemInterestAction} className="mt-3">
@@ -336,7 +336,7 @@ export async function ProblemApproaches({
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-sm text-slate-600">
+                    <p className="mt-2 text-small text-muted">
                       {t("problems.approachRepliesEmpty")}
                     </p>
                   )}
@@ -352,7 +352,7 @@ export async function ProblemApproaches({
                     confirmLabel={t("problems.withdrawApproachConfirm")}
                     cancelLabel={t("problems.withdrawApproachCancel")}
                     pendingLabel={t("pending.save")}
-                    className="text-sm font-semibold text-slate-500 underline underline-offset-2"
+                    className="text-small font-semibold text-muted underline underline-offset-2"
                     confirmClassName={`${secondaryClassName} border-rose-200 bg-rose-50 text-rose-900`}
                   />
                 </form>

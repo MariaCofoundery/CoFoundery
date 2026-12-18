@@ -20,7 +20,7 @@ export async function ConnectParticipationSection({
   return (
     <section id="connect" className={`${ACCOUNT_CARD} mt-5 space-y-4`}>
       <AccountHead icon="link" tone="blue" title={t("participation")} text={t(suspended ? "suspended" : inactive ? "inactive" : "active")} />
-      {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{t("error")}</p>}
+      {error && <p role="alert" className="rounded-control bg-red-50 px-4 py-3 text-small text-red-800">{t("error")}</p>}
       {!suspended && (
         <details>
           <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-[#a3195b]">
@@ -28,10 +28,10 @@ export async function ConnectParticipationSection({
           </summary>
           <form action={setConnectParticipationAction} className="space-y-4">
             <input type="hidden" name="active" value={String(inactive)} />
-            <p className="text-sm leading-6">
+            <p className="text-body">
               {t(inactive ? "returnConsequences" : "leaveConsequences")}
             </p>
-            <label className="flex items-start gap-3 text-sm">
+            <label className="flex items-start gap-3 text-small">
               <input name="confirm" type="checkbox" required className="mt-1" />
               {t("confirmConsequences")}
             </label>

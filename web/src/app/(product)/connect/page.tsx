@@ -65,18 +65,18 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
   const savedSearchCount = (await getOwnSavedSearches(client, "connect").catch(() => [])).length;
   const connectAttentionCount = getConnectAttentionCount(incomingContacts, unreadMessages);
   const cofounderHref = coFounderBridgeHref(hasProfileRole(baseProfile?.roles, "founder"));
-  return <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(103,232,249,.13),transparent_30%),linear-gradient(180deg,#fff,#f8fafc)] px-5 py-8 text-slate-950 md:px-8">
+  return <main className="min-h-screen px-5 py-8 text-ink md:px-8">
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Orientierung, Discoveryarten, Highlights, Beitrag und Suche. */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold leading-tight tracking-[-0.01em] text-slate-950 sm:text-[2rem]">{t("title")}</h1>
-          <p className="mt-2 max-w-2xl text-base leading-7 text-[#5f5e7a]">{t("subtitle")}</p>
+          <h1 className="text-title font-bold text-balance md:text-display">{t("title")}</h1>
+          <p className="mt-2 max-w-2xl text-lead text-muted">{t("subtitle")}</p>
         </div>
         {/* Rechts oben steht, was einem selbst gehoert. Aus Connect fuehrte
             vorher kein Weg dorthin - man sah ausschliesslich das, was andere
             gemacht haben. */}
-        {connectAttentionCount > 0 ? <Link href="/connect/contacts" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-violet-800 underline underline-offset-4">{t("actions.contacts")}<span aria-label={t("messages.attentionCount", { count: connectAttentionCount })} className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[.68rem] font-bold leading-none text-white">{Math.min(connectAttentionCount, 99)}</span></Link> : null}
+        {connectAttentionCount > 0 ? <Link href="/connect/contacts" className="inline-flex min-h-11 items-center gap-2 text-small font-semibold text-action-ink underline underline-offset-4">{t("actions.contacts")}<span aria-label={t("messages.attentionCount", { count: connectAttentionCount })} className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[.68rem] font-bold leading-none text-white">{Math.min(connectAttentionCount, 99)}</span></Link> : null}
       </header>
 
       {/* Erst die Highlights, dann "Fuer dich" als schmale Zeile: Highlights sind fuer alle
@@ -86,9 +86,9 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
       <HighlightConsentPrompt client={client} userId={user.id} />
       <ConnectHighlight highlights={highlights} />
       {suggestionStrip.length > 0 ? (
-        <section aria-labelledby="connect-for-you" className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#e4e2f0] bg-white px-5 py-3">
-          <p className="text-sm text-slate-600"><span id="connect-for-you" className="font-semibold text-slate-950">{t("suggestions.title")}</span> · {t("suggestions.strip", { count: suggestionStrip.length })}</p>
-          <Link href="/connect/suggestions" className="inline-flex min-h-11 items-center rounded-xl bg-[#f1f0f7] px-4 text-sm font-semibold text-slate-900 hover:bg-[#e9e7f4]">{t("suggestions.all")}</Link>
+        <section aria-labelledby="connect-for-you" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-5 py-3">
+          <p className="text-small text-muted"><span id="connect-for-you" className="font-semibold text-ink">{t("suggestions.title")}</span> · {t("suggestions.strip", { count: suggestionStrip.length })}</p>
+          <Link href="/connect/suggestions" className="inline-flex min-h-11 items-center rounded-control bg-page px-4 text-small font-semibold text-ink hover:bg-line">{t("suggestions.all")}</Link>
         </section>
       ) : null}
 
@@ -106,21 +106,21 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
             type="search"
             form="connect-filter"
             defaultValue={filters.q}
-            className="min-h-12 w-full rounded-xl border border-[#d8d5ea] bg-white pl-11 pr-4 text-sm text-slate-900 placeholder:text-[#8a88a8]"
+            className="min-h-12 w-full rounded-control border border-line-strong bg-surface pl-11 pr-4 text-small text-ink placeholder:text-[#8a88a8]"
             placeholder={t("filters.search")}
             aria-label={t("filters.search")}
           />
         </div>
-        <button form="connect-filter" className="min-h-12 shrink-0 rounded-xl bg-[#f1f0f7] px-5 text-sm font-semibold text-slate-900 hover:bg-[#e9e7f4]">{t("filters.searchButton")}</button>
+        <button form="connect-filter" className="min-h-12 shrink-0 rounded-control bg-page px-5 text-small font-semibold text-ink hover:bg-line">{t("filters.searchButton")}</button>
         <details className="relative">
-          <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-5 text-sm font-semibold text-white [&::-webkit-details-marker]:hidden">{t("post.create")} <span aria-hidden="true">▾</span></summary>
-          <div className="absolute right-0 z-20 mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-[#e4e2f0] bg-white p-4 shadow-[0_16px_40px_rgba(15,23,42,.12)]">
-            <p className="text-[13px] font-semibold uppercase tracking-[.08em] text-[#5f5e7a]">{t("post.title")}</p>
-            <p className="mt-1 text-sm leading-6 text-[#5f5e7a]">{t("post.text")}</p>
+          <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-control bg-action px-5 text-small font-semibold text-white [&::-webkit-details-marker]:hidden">{t("post.create")} <span aria-hidden="true">▾</span></summary>
+          <div className="absolute right-0 z-20 mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-card border border-line bg-surface p-4 shadow-[0_16px_40px_rgba(15,23,42,.12)]">
+            <p className="text-small font-semibold text-muted">{t("post.title")}</p>
+            <p className="mt-1 text-body text-muted">{t("post.text")}</p>
             <div className="mt-3 grid gap-2">
-              <Link href="/connect/listings/new?direction=seeking" className="inline-flex min-h-11 items-center rounded-xl bg-[#efeafd] px-4 text-sm font-semibold text-[#4a2fb8]">{t("actions.seek")}</Link>
-              <Link href="/connect/listings/new?direction=offering" className="inline-flex min-h-11 items-center rounded-xl bg-[#dcf3ef] px-4 text-sm font-semibold text-[#0b5d56]">{t("actions.offer")}</Link>
-              <Link href={cofounderHref} className="inline-flex min-h-11 items-center rounded-xl bg-[#f1f0f7] px-4 text-sm font-semibold text-slate-900">{t("actions.cofounder")}</Link>
+              <Link href="/connect/listings/new?direction=seeking" className="inline-flex min-h-11 items-center rounded-control bg-action-soft px-4 text-small font-semibold text-action-ink">{t("actions.seek")}</Link>
+              <Link href="/connect/listings/new?direction=offering" className="inline-flex min-h-11 items-center rounded-control bg-glow-soft px-4 text-small font-semibold text-glow-ink">{t("actions.offer")}</Link>
+              <Link href={cofounderHref} className="inline-flex min-h-11 items-center rounded-control bg-page px-4 text-small font-semibold text-ink">{t("actions.cofounder")}</Link>
             </div>
           </div>
         </details>
@@ -128,48 +128,48 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
         <div className="space-y-4">
-          <form id="connect-filter" className="rounded-[22px] border border-[#e4e2f0] bg-white p-5">
+          <form id="connect-filter" className="rounded-card border border-line bg-surface p-5">
             <details className="connect-filter-details" open>
-              <summary className="flex min-h-9 cursor-pointer items-center text-[13px] font-semibold uppercase tracking-[.08em] text-[#5f5e7a]">{t("filtersLabel")}{activeFilterCount ? ` (${activeFilterCount})` : ""}</summary>
+              <summary className="flex min-h-9 cursor-pointer items-center text-small font-semibold text-muted">{t("filtersLabel")}{activeFilterCount ? ` (${activeFilterCount})` : ""}</summary>
               <div className="mt-3 grid gap-5">
                 <fieldset className="grid gap-1">
-                  <legend className="mb-1 text-[13px] font-semibold uppercase tracking-[.08em] text-[#5f5e7a]">{t("feed.art")}</legend>
-                  {FEED_KINDS.map((kind) => <label key={kind} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-[15px] text-slate-900">
+                  <legend className="mb-1 text-small font-semibold text-muted">{t("feed.art")}</legend>
+                  {FEED_KINDS.map((kind) => <label key={kind} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-body text-ink">
                     <input type="checkbox" name="art" value={kind} defaultChecked={selectedKinds.includes(kind)} className="h-[18px] w-[18px] shrink-0 rounded-[5px] border-2 border-[#b9b6d6] accent-[#6d49e0]" />
                     {t(`feed.artOptions.${kind}`)}
                   </label>)}
                 </fieldset>
-                <label className="grid gap-1.5 text-[13px] font-semibold uppercase tracking-[.08em] text-[#5f5e7a]">{t("feed.topic")}
+                <label className="grid gap-1.5 text-small font-semibold text-muted">{t("feed.topic")}
                   <input name="topic" list="connect-topics" defaultValue={filters.topic || ""} autoComplete="off" placeholder={t("feed.topicPlaceholder")} className={selectField} />
                   <datalist id="connect-topics">{topicSuggestions.map((topic) => <option key={topic} value={topic} />)}</datalist>
                 </label>
-                <label className="grid gap-1.5 text-[13px] font-semibold uppercase tracking-[.08em] text-[#5f5e7a]">{t("feed.place")}
+                <label className="grid gap-1.5 text-small font-semibold text-muted">{t("feed.place")}
                   <input name="location" list="connect-places" defaultValue={filters.location || ""} autoComplete="off" placeholder={t("feed.placePlaceholder")} className={selectField} />
                   <datalist id="connect-places">{placeSuggestions.map((place) => <option key={place} value={place} />)}</datalist>
                 </label>
                 <fieldset className="grid gap-1">
-                  <legend className="mb-1 text-[13px] font-semibold uppercase tracking-[.08em] text-[#5f5e7a]">{t("feed.work")}</legend>
-                  {FEED_WORK.map((mode) => <label key={mode} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-[15px] text-slate-900">
+                  <legend className="mb-1 text-small font-semibold text-muted">{t("feed.work")}</legend>
+                  {FEED_WORK.map((mode) => <label key={mode} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-body text-ink">
                     <input type="checkbox" name="work" value={mode} defaultChecked={selectedWork.includes(mode)} className="h-[18px] w-[18px] shrink-0 rounded-[5px] border-2 border-[#b9b6d6] accent-[#6d49e0]" />
                     {t(`feed.workOptions.${mode}`)}
                   </label>)}
-                  <p className="text-xs text-[#5f5e7a]">{t("feed.workHint")}</p>
+                  <p className="text-xs text-muted">{t("feed.workHint")}</p>
                 </fieldset>
               </div>
             </details>
             {/* Zuruecksetzen nur, wenn es etwas zurueckzusetzen gibt. */}
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button className="min-h-11 rounded-xl bg-[#f1f0f7] px-5 text-sm font-semibold text-slate-900 hover:bg-[#e9e7f4]">{t("filters.apply")}</button>
-              {isFiltered ? <Link href="/connect" className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 hover:underline">{t("empty.reset")}</Link> : null}
+              <button className="min-h-11 rounded-control bg-page px-5 text-small font-semibold text-ink hover:bg-line">{t("filters.apply")}</button>
+              {isFiltered ? <Link href="/connect" className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink hover:underline">{t("empty.reset")}</Link> : null}
             </div>
           </form>
-        <div className="rounded-[22px] border border-[#e4e2f0] bg-white/70 p-5">
+        <div className="rounded-card border border-line bg-white/70 p-5">
         {/* AUCH EINGEKLAPPT, seit dem 21.09.2026: Dieser Block war der Rest der
             grossen Filterflaeche - mit der Faehigkeiten-Auswahl darin war er
             grosser als die eingeklappten Filter darueber. Speichern ist der
             zweite Schritt nach dem Eingrenzen, nicht der erste beim Ansehen. */}
         <details>
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-700">{t("rememberSearch")}</summary>
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-ink-soft">{t("rememberSearch")}</summary>
         <form action={saveConnectSearchAction} className="mt-3">
           <input type="hidden" name="q" value={filters.q ?? ""} />
           <input type="hidden" name="direction" value={selectedKinds.includes("seeking") && !selectedKinds.includes("offering") ? "seeking" : selectedKinds.includes("offering") && !selectedKinds.includes("seeking") ? "offering" : ""} />
@@ -181,7 +181,7 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
           {/* Das Feld zaehlt, sobald es da ist - deshalb nur rendern, wenn die Art gewaehlt ist. */}
           {selectedKinds.includes("seeking") || selectedKinds.includes("offering") ? <input type="hidden" name="include_listings" value="1" /> : null}
           {selectedKinds.includes("problem") ? <input type="hidden" name="include_problems" value="1" /> : null}
-          <p className="text-xs leading-5 text-slate-500">{t("searches.saveText")}</p>
+          <p className="text-xs leading-5 text-muted">{t("searches.saveText")}</p>
           {/* Die Faehigkeiten waren bisher nur eine Spalte in der Datenbank -
               ohne diese Auswahl liess sich das Kriterium nirgends setzen. */}
           <div className="mt-3">
@@ -194,17 +194,17 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <input name="label" required minLength={2} maxLength={80} className={field} placeholder={t("searches.labelPlaceholder")} aria-label={t("searches.labelPlaceholder")} />
-            <SubmitButton label={t("searches.save")} pendingLabel={t("pending.save")} className={`${action} border border-slate-200`} />
+            <SubmitButton label={t("searches.save")} pendingLabel={t("pending.save")} className={`${action} border border-line`} />
           </div>
         </form>
-        <Link href="/connect/searches" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 hover:underline">{t("searches.open")}</Link>
+        <Link href="/connect/searches" className="mt-3 inline-flex min-h-11 items-center text-small font-semibold text-action-ink hover:underline">{t("searches.open")}</Link>
         </details>
         </div>
         </div>
 
         <div className="space-y-3">
-          <p className="text-sm text-[#5f5e7a]">{feed.hasMore ? t("feed.resultMore", { count: listings.length }) : t("feed.result", { count: listings.length })}</p>
-      {listings.length ? <section aria-label={t("browseTitle")} className="divide-y divide-[#e4e2f0] overflow-hidden rounded-[22px] border border-[#e4e2f0] bg-white">{listings.map((entry) => <ConnectFeedRow key={entry.key} entry={entry} t={t} locale={locale} />)}</section> : <section className={`${card} text-center`}>
+          <p className="text-small text-muted">{feed.hasMore ? t("feed.resultMore", { count: listings.length }) : t("feed.result", { count: listings.length })}</p>
+      {listings.length ? <section aria-label={t("browseTitle")} className="divide-y divide-[#e4e2f0] overflow-hidden rounded-card border border-line bg-surface">{listings.map((entry) => <ConnectFeedRow key={entry.key} entry={entry} t={t} locale={locale} />)}</section> : <section className={`${card} text-center`}>
         {/* Zwei verschiedene Leerzustaende, die vorher gleich aussahen.
             Wer ohne Filter auf eine leere Flaeche kommt, ist der erste
             Mensch hier - "kein Eintrag passt zu allen Kriterien" und ein
@@ -212,15 +212,15 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
             wie eine Stoerung. */}
         {isFiltered ? <div className="mb-6 text-left"><SearchStarter t={t} compact topic={filters.topic || filters.q || ""} location={filters.location || ""} topics={topicSuggestions} places={placeSuggestions} /></div> : null}
         <h2 className="text-xl font-semibold">{t(isFiltered ? "empty.title" : "empty.firstTitle")}</h2>
-        <p className="mt-2 text-sm text-slate-600">{t(isFiltered ? "empty.text" : "empty.firstText")}</p>
+        <p className="mt-2 text-small text-muted">{t(isFiltered ? "empty.text" : "empty.firstText")}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
-          {isFiltered ? <Link href="/connect" className={`${action} border border-slate-200`}>{t("empty.reset")}</Link> : null}
-          <Link href="/connect/listings/new?direction=seeking" className={`${action} bg-[color:var(--brand-primary)]`}>{t("empty.createSeeking")}</Link>
-          <Link href="/connect/listings/new?direction=offering" className={`${action} border border-slate-200`}>{t("empty.createOffering")}</Link>
+          {isFiltered ? <Link href="/connect" className={`${action} border border-line`}>{t("empty.reset")}</Link> : null}
+          <Link href="/connect/listings/new?direction=seeking" className={`${action} bg-action`}>{t("empty.createSeeking")}</Link>
+          <Link href="/connect/listings/new?direction=offering" className={`${action} border border-line`}>{t("empty.createOffering")}</Link>
           {/* Dazugekommen am 21.09.2026: Wer noch keine Anzeige hat, hat
               vielleicht ein Unternehmen - und eine leere Flaeche, die nur nach
               Anzeigen fragt, sieht aus wie eine Pinnwand. */}
-          <Link href="/connect/ventures/mine" className={`${action} border border-slate-200`}>{t("empty.createVenture")}</Link>
+          <Link href="/connect/ventures/mine" className={`${action} border border-line`}>{t("empty.createVenture")}</Link>
         </div>
       </section>}
         </div>

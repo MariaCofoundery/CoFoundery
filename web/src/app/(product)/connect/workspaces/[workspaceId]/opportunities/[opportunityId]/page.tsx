@@ -52,8 +52,8 @@ export default async function Page({
       >
         {t("backWorkspace")}
       </Link>
-      <header className="brand-panel rounded-[28px] p-6 sm:p-8">
-        <h1 className="break-words text-3xl font-semibold leading-tight sm:text-4xl">{o.title}</h1>
+      <header className="brand-panel rounded-panel p-6 sm:p-8">
+        <h1 className="break-words text-title font-bold text-balance md:text-display">{o.title}</h1>
         <p className="mt-3 text-white">
           {common(o.status)} · {common("private")}
         </p>
@@ -82,7 +82,7 @@ export default async function Page({
                 className="whitespace-pre-wrap break-words border-l-2 pl-3"
               >
                 <p>{e.content}</p>
-                <footer className="text-sm">
+                <footer className="text-small">
                   {common(`types.${e.type}`)} · {e.author_name}
                 </footer>
               </blockquote>

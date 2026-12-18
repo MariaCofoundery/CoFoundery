@@ -45,28 +45,28 @@ export default async function DiscoverySearchesPage({
   const saved = SAVED_KEYS.includes(params.saved ?? "") ? params.saved : null;
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#fff,#f8fafc)] px-5 py-10 text-slate-950 md:px-8">
+    <main className="min-h-screen bg-[linear-gradient(180deg,#fff,#f8fafc)] px-5 py-10 text-ink md:px-8">
       <div className="mx-auto w-full max-w-3xl">
         <Link
           href="/discovery?mode=search#search"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600"
+          className="inline-flex min-h-11 items-center text-small font-semibold text-muted"
         >
           ← {t("v2.searches.back")}
         </Link>
-        <div className="mt-3 brand-panel rounded-[28px] p-6 sm:p-8 flex flex-wrap items-start justify-between gap-4">
+        <div className="mt-3 brand-panel rounded-panel p-6 sm:p-8 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t("v2.searches.title")}</h1>
+            <h1 className="text-title font-bold text-balance md:text-display">{t("v2.searches.title")}</h1>
             <p className="mt-3 max-w-2xl leading-7 text-white">{t("v2.searches.text")}</p>
           </div>
         </div>
 
         {saved ? (
-          <p role="status" className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">
+          <p role="status" className="mt-5 rounded-card bg-emerald-50 p-4 text-small text-emerald-900">
             {t(`v2.searches.saved.${saved}`)}
           </p>
         ) : null}
         {params.error ? (
-          <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+          <p role="alert" className="mt-5 rounded-card bg-amber-50 p-4 text-small text-amber-900">
             {t("v2.searches.error")}
           </p>
         ) : null}
@@ -102,7 +102,7 @@ export default async function DiscoverySearchesPage({
               return (
                 <article key={search.id} className={CARD}>
                   <h2 className="text-lg font-semibold">{search.label}</h2>
-                  <ul className="mt-3 space-y-1 text-sm text-slate-600">
+                  <ul className="mt-3 space-y-1 text-small text-muted">
                     {criteria.map((line) => (
                       <li key={line}>· {line}</li>
                     ))}
@@ -120,11 +120,11 @@ export default async function DiscoverySearchesPage({
                       Hier stand bis zum 30.09.2026 ein Hinweis auf die alten
                       Alignment-Dimensionen - einen Filter, den es nie gab. */}
                   {search.discoveryPreferences.length ? (
-                    <div className="mt-3 border-t border-slate-100 pt-3">
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+                    <div className="mt-3 border-t border-line pt-3">
+                      <p className="text-xs font-semibold text-muted">
                         {t("v2.searches.criteria.themes")}
                       </p>
-                      <p className="mt-1 text-sm text-slate-700">
+                      <p className="mt-1 text-small text-ink-soft">
                         {search.discoveryPreferences
                           .map(
                             (entry) =>
@@ -134,7 +134,7 @@ export default async function DiscoverySearchesPage({
                           )
                           .join(" · ")}
                       </p>
-                      <p className="mt-2 text-xs leading-5 text-slate-500">
+                      <p className="mt-2 text-xs leading-5 text-muted">
                         {t("v2.searches.themesHint")}
                       </p>
                     </div>
@@ -147,10 +147,10 @@ export default async function DiscoverySearchesPage({
                       <SubmitButton
                         label={t(search.notify ? "v2.searches.notifyOff" : "v2.searches.notifyOn")}
                         pendingLabel={t("v2.watch.saving")}
-                        className="min-h-11 rounded-full border border-slate-200 px-4 text-sm font-semibold"
+                        className="min-h-11 rounded-full border border-line px-4 text-small font-semibold"
                       />
                     </form>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-muted">
                       {t(search.notify ? "v2.searches.notifyStateOn" : "v2.searches.notifyStateOff")}
                     </span>
                     <form action={deleteDiscoverySearchAction}>
@@ -161,7 +161,7 @@ export default async function DiscoverySearchesPage({
                         confirmLabel={t("v2.searches.deleteConfirm")}
                         cancelLabel={t("v2.searches.deleteCancel")}
                         pendingLabel={t("v2.watch.saving")}
-                        className="text-xs font-semibold text-slate-500 underline underline-offset-2"
+                        className="text-xs font-semibold text-muted underline underline-offset-2"
                         confirmClassName="min-h-11 rounded-full border border-rose-200 bg-rose-50 px-4 text-xs font-semibold text-rose-900"
                       />
                     </form>
@@ -173,10 +173,10 @@ export default async function DiscoverySearchesPage({
         ) : (
           <section className={`${CARD} mt-6 text-center`}>
             <h2 className="text-xl font-semibold">{t("v2.searches.emptyTitle")}</h2>
-            <p className="mt-2 text-sm text-slate-600">{t("v2.searches.emptyText")}</p>
+            <p className="mt-2 text-small text-muted">{t("v2.searches.emptyText")}</p>
             <Link
               href="/discovery?mode=search#search"
-              className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold"
+              className="mt-5 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white"
             >
               {t("v2.searches.emptyCta")}
             </Link>

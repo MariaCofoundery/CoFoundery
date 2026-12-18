@@ -44,7 +44,7 @@ export function ConnectProblemForm({
     <form id="problem-form" action={action} className="problem-card mt-6 space-y-6 p-6">
       {problem ? <input type="hidden" name="problem_id" value={problem.id} /> : null}
 
-      <label className="block text-sm font-medium">
+      <label className="block text-small font-medium">
         {t("problems.form.title")}
         <input
           name="title"
@@ -60,7 +60,7 @@ export function ConnectProblemForm({
 
       {/* Diktierbar wie die Erzaehlung im Profil: Wer ein Problem schildert,
           erzaehlt es meist leichter, als er es tippt. */}
-      <label className="block text-sm font-medium" htmlFor="problem-description">
+      <label className="block text-small font-medium" htmlFor="problem-description">
         {t("problems.form.description")}
         <DictatedTextarea
           id="problem-description"
@@ -81,7 +81,7 @@ export function ConnectProblemForm({
       {/* Nur beim Einstellen: Beim Bearbeiten steht der Absatz schon in der
           Beschreibung, ein zweites Feld wuerde ihn doppeln. */}
       {!problem ? (
-        <label className="block text-sm font-medium" htmlFor="problem-tried">
+        <label className="block text-small font-medium" htmlFor="problem-tried">
           {t("problems.form.tried")}
           <textarea
             id="problem-tried"
@@ -96,13 +96,13 @@ export function ConnectProblemForm({
       ) : null}
 
       <fieldset>
-        <legend className="text-sm font-medium">{t("problems.form.intent")}</legend>
+        <legend className="text-small font-medium">{t("problems.form.intent")}</legend>
         <p className={hint}>{t("problems.form.intentHint")}</p>
         <div className="mt-3 grid gap-2">
           {CONNECT_PROBLEM_INTENTS.map((value) => (
             <label
               key={value}
-              className="flex min-h-11 items-start gap-3 rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="flex min-h-11 items-start gap-3 rounded-control border border-line px-3 py-2 text-small"
             >
               <input
                 type="radio"
@@ -122,7 +122,7 @@ export function ConnectProblemForm({
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="text-sm font-medium">
+        <label className="text-small font-medium">
           {t("problems.form.locations")}
           <input
             name="locations"
@@ -132,7 +132,7 @@ export function ConnectProblemForm({
           />
           <span className={hint}>{t("problems.form.locationsHint", { max: 3 })}</span>
         </label>
-        <label className="text-sm font-medium">
+        <label className="text-small font-medium">
           {t("filters.scope")}
           <select
             name="geographic_scope"
@@ -146,12 +146,12 @@ export function ConnectProblemForm({
             ))}
           </select>
         </label>
-        <label className="text-sm font-medium">
+        <label className="text-small font-medium">
           {t("form.topics")}
           <input name="topics" defaultValue={problem?.topics.join(", ")} className={field} />
           <span className={hint}>{t("form.topicsHint", { max: 8 })}</span>
         </label>
-        <label className="text-sm font-medium">
+        <label className="text-small font-medium">
           {t("form.industries")}
           <input name="industries" defaultValue={problem?.industries.join(", ")} className={field} />
           <span className={hint}>{t("form.industriesHint", { max: 5 })}</span>
@@ -160,19 +160,19 @@ export function ConnectProblemForm({
 
       {/* Was passiert, wenn du gehst. Die Frage steht hier als Voreinstellung
           - verbindlich ist die Bestaetigung im Loeschdialog. */}
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 p-4">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-line p-4">
         <input
           type="checkbox"
           name="outlives_account"
           value="yes"
           defaultChecked={problem?.outlives_account ?? false}
-          className="mt-1 h-4 w-4 rounded border-slate-300"
+          className="mt-1 h-4 w-4 rounded border-line"
         />
         <span>
-          <span className="block text-sm font-semibold text-slate-900">
+          <span className="block text-small font-semibold text-ink">
             {t("problems.outlivesLabel")}
           </span>
-          <span className="mt-1 block text-xs leading-5 text-slate-500">
+          <span className="mt-1 block text-xs leading-5 text-muted">
             {t("problems.outlivesHint")}
           </span>
         </span>
@@ -193,7 +193,7 @@ export function ConnectProblemForm({
             previewItems: t("problems.visibilityPreviewItems"),
           }}
         />
-        <p className="mt-2 text-xs leading-5 text-slate-500">{t("problems.visibilityCaution")}</p>
+        <p className="mt-2 text-xs leading-5 text-muted">{t("problems.visibilityCaution")}</p>
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -206,7 +206,7 @@ export function ConnectProblemForm({
           <SubmitButton
             label={t("problems.form.saveChanges")}
             pendingLabel={t("pending.save")}
-            className="min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 py-3 text-sm font-semibold"
+            className="min-h-11 rounded-full bg-action px-5 py-3 text-small font-semibold text-white"
           />
         ) : (
           <>
@@ -215,14 +215,14 @@ export function ConnectProblemForm({
                 intent="publish"
                 label={t("problems.form.publish")}
                 pendingLabel={t("pending.publish")}
-                className="min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 py-3 text-sm font-semibold"
+                className="min-h-11 rounded-full bg-action px-5 py-3 text-small font-semibold text-white"
               />
             ) : null}
             <SubmitButton
               intent="draft"
               label={t("problems.form.saveDraft")}
               pendingLabel={t("pending.save")}
-              className="min-h-11 rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold"
+              className="min-h-11 rounded-full border border-line px-5 py-3 text-small font-semibold"
             />
           </>
         )}

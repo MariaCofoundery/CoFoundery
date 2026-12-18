@@ -70,7 +70,7 @@ export async function OpportunityForm({
       {!!entries.length && (
         <fieldset className="space-y-3">
           <legend className="font-semibold">{t("references")}</legend>
-          <p className="text-sm">{t("referencesHelp")}</p>
+          <p className="text-small">{t("referencesHelp")}</p>
           {entries.map((e) => (
             <label key={e.id} className="flex items-start gap-3 break-words">
               <input

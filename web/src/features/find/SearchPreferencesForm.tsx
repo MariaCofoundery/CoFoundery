@@ -116,24 +116,24 @@ export function SearchPreferencesForm({
         return (
           <section
             key={themeId}
-            className="rounded-2xl border border-slate-200 bg-white p-5"
+            className="rounded-card border border-line bg-surface p-5"
             aria-labelledby={`thema-${themeId}`}
           >
-            <h3 id={`thema-${themeId}`} className="text-base font-semibold text-slate-900">
+            <h3 id={`thema-${themeId}`} className="text-base font-semibold text-ink">
               {text?.title ?? themeId}
             </h3>
-            {text?.text && <p className="mt-1 text-sm leading-7 text-slate-600">{text.text}</p>}
+            {text?.text && <p className="mt-1 text-body text-muted">{text.text}</p>}
 
             <fieldset className="mt-4">
-              <legend className="text-sm font-medium text-slate-900">{copy.directionLabel}</legend>
+              <legend className="text-small font-medium text-ink">{copy.directionLabel}</legend>
               <div className="mt-2 flex flex-wrap gap-2">
                 {DIRECTIONS.map((direction) => (
                   <label
                     key={direction}
-                    className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm ${
+                    className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-small ${
                       gewaehlt.direction === direction
-                        ? "border-slate-900 bg-slate-900 text-white"
-                        : "border-slate-300 text-slate-700 hover:bg-slate-50"
+                        ? "border-slate-900 bg-action text-white"
+                        : "border-line text-ink-soft hover:bg-page"
                     }`}
                   >
                     <input
@@ -150,18 +150,18 @@ export function SearchPreferencesForm({
             </fieldset>
 
             {gewaehlt.direction !== "neutral" && (
-              <fieldset className="mt-4 border-t border-slate-100 pt-4">
-                <legend className="text-sm font-medium text-slate-900">
+              <fieldset className="mt-4 border-t border-line pt-4">
+                <legend className="text-small font-medium text-ink">
                   {copy.importanceLabel}
                 </legend>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {([1, 2, 3] as const).map((importance) => (
                     <label
                       key={importance}
-                      className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm ${
+                      className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-small ${
                         gewaehlt.importance === importance
-                          ? "border-slate-900 bg-slate-100 text-slate-900"
-                          : "border-slate-300 text-slate-700 hover:bg-slate-50"
+                          ? "border-slate-900 bg-page text-ink"
+                          : "border-line text-ink-soft hover:bg-page"
                       }`}
                     >
                       <input
@@ -185,7 +185,7 @@ export function SearchPreferencesForm({
         <button
           type="button"
           disabled={pending}
-          className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          className="rounded-control bg-action px-5 py-2.5 text-small font-medium text-white disabled:opacity-50"
           onClick={() =>
             start(async () => {
               setStatus("idle");
@@ -204,12 +204,12 @@ export function SearchPreferencesForm({
         >
           {pending ? copy.saving : copy.save}
         </button>
-        {status === "saved" && <span className="text-sm text-slate-600">{copy.saved}</span>}
-        <span className="text-sm text-slate-500">{copy.changeLater}</span>
+        {status === "saved" && <span className="text-small text-muted">{copy.saved}</span>}
+        <span className="text-small text-muted">{copy.changeLater}</span>
       </div>
 
       {status === "error" && (
-        <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">
+        <p role="alert" className="rounded-control bg-rose-50 px-3 py-2 text-small text-rose-800">
           {copy.saveFailed}
         </p>
       )}

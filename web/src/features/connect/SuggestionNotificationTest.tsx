@@ -45,22 +45,22 @@ export function SuggestionNotificationTest() {
   };
 
   return (
-    <div className="mt-6 border-t border-slate-100 pt-5">
-      <p className="text-sm font-medium text-slate-900">{t("account.suggestionTest.title")}</p>
-      <p className="mt-1 text-xs leading-5 text-slate-500">{t("account.suggestionTest.text")}</p>
+    <div className="mt-6 border-t border-line pt-5">
+      <p className="text-small font-medium text-ink">{t("account.suggestionTest.title")}</p>
+      <p className="mt-1 text-xs leading-5 text-muted">{t("account.suggestionTest.text")}</p>
 
       <button type="button" disabled={pending} onClick={send} className={`${BUTTON} mt-3`}>
         {pending ? t("account.suggestionTest.pending") : t("account.suggestionTest.send")}
       </button>
 
       {failed ? (
-        <p role="status" className="mt-3 text-sm leading-6 text-red-800">
+        <p role="status" className="mt-3 text-body text-red-800">
           {t("account.suggestionTest.failed")}
         </p>
       ) : null}
 
       {result ? (
-        <div role="status" className="mt-3 text-sm leading-6 text-slate-700">
+        <div role="status" className="mt-3 text-body text-ink-soft">
           <p>
             {result.pushed > 0
               ? t("account.suggestionTest.pushed", { count: result.pushed })

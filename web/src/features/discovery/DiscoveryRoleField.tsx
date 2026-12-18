@@ -114,10 +114,10 @@ export function DiscoveryRoleField({
               style={checked ? { borderColor: hue } : undefined}
               className={`overflow-hidden rounded-[1.15rem] border-[1.5px] transition ${
                 checked
-                  ? "bg-white"
+                  ? "bg-surface"
                   : disabled
-                    ? "border-slate-100 bg-slate-50"
-                    : "border-slate-200 bg-white hover:border-slate-300"
+                    ? "border-line bg-page"
+                    : "border-line bg-surface hover:border-line"
               }`}
             >
               <label
@@ -127,7 +127,7 @@ export function DiscoveryRoleField({
               >
                 <span
                   aria-hidden="true"
-                  className="grid h-[2.6rem] w-[2.6rem] place-items-center rounded-xl"
+                  className="grid h-[2.6rem] w-[2.6rem] place-items-center rounded-control"
                   style={{ background: checked ? hue : `${hue}22`, color: checked ? "#fff" : hue }}
                 >
                   <svg viewBox="0 0 24 24" className="h-[1.3rem] w-[1.3rem] fill-none stroke-current" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -135,8 +135,8 @@ export function DiscoveryRoleField({
                   </svg>
                 </span>
                 <span className="grid gap-0.5">
-                  <strong className="text-[0.95rem] text-slate-950">{option.label}</strong>
-                  {option.help ? <span className="text-[0.8rem] font-medium leading-snug text-slate-500">{option.help}</span> : null}
+                  <strong className="text-[0.95rem] text-ink">{option.label}</strong>
+                  {option.help ? <span className="text-[0.8rem] font-medium leading-snug text-muted">{option.help}</span> : null}
                 </span>
                 {/* Das Ankreuzfeld bleibt ein echtes Feld (wird mitgeschickt, per Tastatur erreichbar); gezeigt wird der Haken. */}
                 <input
@@ -150,7 +150,7 @@ export function DiscoveryRoleField({
                 />
                 <span
                   aria-hidden="true"
-                  className={`grid h-7 w-7 place-items-center rounded-full border-2 transition ${checked ? "text-white" : "border-slate-300 text-transparent"}`}
+                  className={`grid h-7 w-7 place-items-center rounded-full border-2 transition ${checked ? "text-white" : "border-line text-transparent"}`}
                   style={checked ? { background: hue, borderColor: hue } : undefined}
                 >
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -164,7 +164,7 @@ export function DiscoveryRoleField({
                     type="button"
                     aria-expanded={open}
                     onClick={() => setOpenOne((current) => (current === option.value ? null : option.value))}
-                    className="ml-[4.35rem] inline-flex min-h-9 items-center pb-1 text-xs font-bold text-violet-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                    className="ml-[4.35rem] inline-flex min-h-9 items-center pb-1 text-xs font-bold text-action-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                   >
                     {copy.whatBelongs}{pickedCount > 0 ? ` \u00b7 ${pickedCount}` : ""} {open ? "\u25B4" : "\u25BE"}
                   </button>
@@ -180,8 +180,8 @@ export function DiscoveryRoleField({
                               tabIndex={open ? 0 : -1}
                               aria-pressed={picked}
                               onClick={() => togglePart(part.id)}
-                              className={`min-h-9 rounded-[10px] border-[1.5px] px-3 text-[0.82rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
-                                picked ? "text-white" : "border-slate-200 bg-white text-slate-800 hover:border-slate-300"
+                              className={`min-h-9 rounded-control border-[1.5px] px-3 text-[0.82rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+                                picked ? "text-white" : "border-line bg-surface text-ink-soft hover:border-line"
                               }`}
                               style={picked ? { background: hue, borderColor: hue } : undefined}
                             >
@@ -199,7 +199,7 @@ export function DiscoveryRoleField({
                   das es hervorgerufen hat. */}
               {expands ? (
                 <div className="border-t border-slate-900/10 px-3 pb-3 pt-3">
-                  <label className="block text-sm font-medium text-slate-900">
+                  <label className="block text-small font-medium text-ink">
                     {copy.otherLabel}
                     <input
                       name={otherName}
@@ -209,9 +209,9 @@ export function DiscoveryRoleField({
                       maxLength={80}
                       defaultValue={initialOther ?? ""}
                       placeholder={copy.otherPlaceholder}
-                      className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
+                      className="mt-2 w-full rounded-control border border-line bg-surface px-3 py-2 text-small text-ink outline-none transition focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
                     />
-                    <span className="mt-1 block text-xs leading-5 text-slate-500">
+                    <span className="mt-1 block text-xs leading-5 text-muted">
                       {copy.otherHint}
                     </span>
                   </label>
@@ -222,7 +222,7 @@ export function DiscoveryRoleField({
         })}
       </div>
 
-      <p className="mt-2 text-xs leading-5 text-slate-500" aria-live="polite">
+      <p className="mt-2 text-xs leading-5 text-muted" aria-live="polite">
         {copy.counterByCount[selected.length] ?? ""}
         {atLimit ? ` \u00b7 ${copy.limitReached}` : ""}
       </p>

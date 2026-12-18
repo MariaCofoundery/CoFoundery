@@ -15,12 +15,12 @@ export function ConnectProfileRequired({
   copy: { title: string; text: string; cta: string };
 }) {
   return (
-    <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
-      <p className="text-sm font-semibold text-amber-900">{copy.title}</p>
-      <p className="mt-2 text-sm leading-6 text-amber-900">{copy.text}</p>
+    <div className="mt-6 rounded-card border border-amber-200 bg-amber-50 p-5">
+      <p className="text-small font-semibold text-amber-900">{copy.title}</p>
+      <p className="mt-2 text-body text-amber-900">{copy.text}</p>
       <Link
         href={`/connect/profile?next=${encodeURIComponent(returnTo)}`}
-        className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold"
+        className="mt-4 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white"
       >
         {copy.cta}
       </Link>

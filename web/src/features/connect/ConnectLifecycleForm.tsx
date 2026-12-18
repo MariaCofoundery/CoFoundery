@@ -17,8 +17,8 @@ export function ConnectLifecycleForm({
   return (
     <div className="w-full space-y-2">
       {actions.map((action) => (
-        <details key={action} className="rounded-xl border p-3">
-          <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">
+        <details key={action} className="rounded-control border p-3">
+          <summary className="min-h-11 cursor-pointer py-2 text-small font-semibold">
             {t(action === "publish" ? "beta.reviewPublication" : `lifecycle.listing.${action}`)}
           </summary>
           <form action={changeConnectListingStatusAction} className="space-y-4">
@@ -29,17 +29,17 @@ export function ConnectLifecycleForm({
               name="expected"
               value={status === "expired" ? "active" : status}
             />
-            <p className="text-sm leading-6">
+            <p className="text-body">
               {t(`lifecycle.listingConsequences.${action}`)}
             </p>
-            <label className="flex items-start gap-3 text-sm">
+            <label className="flex items-start gap-3 text-small">
               <input type="checkbox" name="confirm" required className="mt-1" />
               {t("lifecycle.confirmConsequences")}
             </label>
             <SubmitButton
               label={t(`lifecycle.listing.${action}`)}
               pendingLabel={t("lifecycle.saving")}
-              className="min-h-11 rounded-xl border px-4 py-2 text-sm"
+              className="min-h-11 rounded-control border px-4 py-2 text-small"
             />
           </form>
         </details>

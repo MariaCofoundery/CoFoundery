@@ -78,30 +78,30 @@ function ProfileCard({
   t: DiscoveryT;
 }) {
   return (
-    <article className="rounded-3xl border border-slate-200 bg-white p-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+    <article className="rounded-card border border-line bg-surface p-5">
+      <p className="text-xs font-semibold text-muted">
         {eyebrow}
       </p>
-      <h2 className="mt-3 text-2xl font-semibold text-slate-950">{profile.displayName}</h2>
-      <p className="mt-2 text-sm font-medium leading-6 text-slate-700">{profile.headline}</p>
-      <dl className="mt-5 grid gap-3 text-sm text-slate-600">
+      <h2 className="mt-3 text-2xl font-semibold text-ink">{profile.displayName}</h2>
+      <p className="mt-2 text-small font-medium leading-6 text-ink-soft">{profile.headline}</p>
+      <dl className="mt-5 grid gap-3 text-small text-muted">
         <div>
-          <dt className="font-semibold text-slate-900">{t("matchingPreparation.profile.brings")}</dt>
+          <dt className="font-semibold text-ink">{t("matchingPreparation.profile.brings")}</dt>
           <dd className="mt-1">{formatRoleList(profile.ownRoles, t)}</dd>
         </div>
         <div>
-          <dt className="font-semibold text-slate-900">{t("matchingPreparation.profile.seeks")}</dt>
+          <dt className="font-semibold text-ink">{t("matchingPreparation.profile.seeks")}</dt>
           <dd className="mt-1">{formatRoleList(profile.seekingRoles, t)}</dd>
         </div>
         <div>
-          <dt className="font-semibold text-slate-900">{t("matchingPreparation.profile.workFrame")}</dt>
+          <dt className="font-semibold text-ink">{t("matchingPreparation.profile.workFrame")}</dt>
           <dd className="mt-1">
             {profile.locationRegion ? `${profile.locationRegion} · ` : ""}
             {t(`remoteModes.${profile.remoteMode}`)}
           </dd>
         </div>
         <div>
-          <dt className="font-semibold text-slate-900">{t("matchingPreparation.profile.commitmentGoal")}</dt>
+          <dt className="font-semibold text-ink">{t("matchingPreparation.profile.commitmentGoal")}</dt>
           <dd className="mt-1">
             {t(`commitmentLevels.${profile.commitmentLevel}`)} ·{" "}
             {t(`ventureGoals.${profile.ventureGoal}`)}
@@ -119,18 +119,18 @@ function ProfileCard({
 
 function UnavailableState({ t }: { t: DiscoveryT }) {
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#fff,#f8fafc)] px-5 py-8 text-slate-950 md:px-8">
-      <section className="mx-auto max-w-3xl rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-8">
+    <main className="min-h-screen bg-[linear-gradient(180deg,#fff,#f8fafc)] px-5 py-8 text-ink md:px-8">
+      <section className="mx-auto max-w-3xl rounded-card border border-line bg-white/90 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-8">
         <Link
           href="/discovery/intros"
-          className="text-sm font-medium text-slate-500 hover:text-slate-900"
+          className="text-small font-medium text-muted hover:text-ink"
         >
           {t("matchingPreparation.backToIntros")}
         </Link>
-        <h1 className="mt-6 text-3xl font-semibold tracking-[-0.04em] text-slate-950">
+        <h1 className="mt-6 text-title font-bold text-balance md:text-display">
           {t("matchingPreparation.unavailable.title")}
         </h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600">
+        <p className="mt-3 text-body text-muted">
           {t("matchingPreparation.unavailable.text")}
         </p>
         <div className="mt-6">
@@ -150,11 +150,11 @@ function PageMessage({ message, ok }: { message: string | null; ok: boolean }) {
 
   return (
     <section
-      className={`rounded-3xl border p-4 ${
+      className={`rounded-card border p-4 ${
         ok ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"
       }`}
     >
-      <p className={`text-sm font-semibold ${ok ? "text-emerald-900" : "text-amber-900"}`}>
+      <p className={`text-small font-semibold ${ok ? "text-emerald-900" : "text-amber-900"}`}>
         {message}
       </p>
     </section>
@@ -192,13 +192,13 @@ function MatchingStartStatusContent({
   if (matchingStart.status === "canceled") {
     return (
       <>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <p className="text-xs font-semibold text-muted">
           {t("matchingPreparation.states.canceledEyebrow")}
         </p>
-        <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+        <h2 className="mt-2 text-2xl font-semibold text-ink">
           {t("matchingPreparation.states.canceledTitle")}
         </h2>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+        <p className="mt-3 max-w-3xl text-body text-muted">
           {t("matchingPreparation.states.canceledText")}
         </p>
       </>
@@ -210,31 +210,31 @@ function MatchingStartStatusContent({
 
     return (
       <>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">
+        <p className="text-xs font-semibold text-amber-700">
           {t("matchingPreparation.states.confirmationEyebrow")}
         </p>
-        <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+        <h2 className="mt-2 text-2xl font-semibold text-ink">
           {isRequester
             ? t("matchingPreparation.states.confirmationRequestedTitle", {
                 name: counterpartName,
               })
             : t("matchingPreparation.states.confirmTitle", { name: counterpartName })}
         </h2>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+        <p className="mt-3 max-w-3xl text-body text-muted">
           {isRequester
             ? t("matchingPreparation.states.confirmationRequestedText", {
                 name: counterpartName,
               })
             : t("matchingPreparation.states.confirmText", { name: counterpartName })}
         </p>
-        <ul className="mt-5 grid gap-3 text-sm leading-6 text-slate-700">
-          <li className="rounded-2xl bg-emerald-50 px-4 py-3 font-medium text-emerald-900">
+        <ul className="mt-5 grid gap-3 text-body text-ink-soft">
+          <li className="rounded-card bg-emerald-50 px-4 py-3 font-medium text-emerald-900">
             {t("matchingPreparation.steps.introAccepted")}
           </li>
-          <li className="rounded-2xl bg-emerald-50 px-4 py-3 font-medium text-emerald-900">
+          <li className="rounded-card bg-emerald-50 px-4 py-3 font-medium text-emerald-900">
             {t("matchingPreparation.steps.preparationCreated")}
           </li>
-          <li className="rounded-2xl bg-amber-50 px-4 py-3 font-medium text-amber-900">
+          <li className="rounded-card bg-amber-50 px-4 py-3 font-medium text-amber-900">
             {t("matchingPreparation.steps.awaitingSecondConfirmation")}
           </li>
         </ul>
@@ -257,23 +257,23 @@ function MatchingStartStatusContent({
 
   return (
     <>
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+      <p className="text-xs font-semibold text-muted">
         {t("matchingPreparation.states.startedEyebrow")}
       </p>
-      <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+      <h2 className="mt-2 text-2xl font-semibold text-ink">
         {t("matchingPreparation.states.startedTitle")}
       </h2>
-      <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+      <p className="mt-3 max-w-3xl text-body text-muted">
         {t("matchingPreparation.states.startedText")}
       </p>
-      <ul className="mt-5 grid gap-3 text-sm leading-6 text-slate-700">
-        <li className="rounded-2xl bg-emerald-50 px-4 py-3 font-medium text-emerald-900">
+      <ul className="mt-5 grid gap-3 text-body text-ink-soft">
+        <li className="rounded-card bg-emerald-50 px-4 py-3 font-medium text-emerald-900">
           {t("matchingPreparation.steps.introAccepted")}
         </li>
-        <li className="rounded-2xl bg-emerald-50 px-4 py-3 font-medium text-emerald-900">
+        <li className="rounded-card bg-emerald-50 px-4 py-3 font-medium text-emerald-900">
           {t("matchingPreparation.steps.preparationCreated")}
         </li>
-        <li className="rounded-2xl bg-slate-50 px-4 py-3">
+        <li className="rounded-card bg-page px-4 py-3">
           {t("matchingPreparation.steps.needsBothConfirmations")}
         </li>
       </ul>
@@ -374,22 +374,19 @@ export default async function DiscoveryIntroMatchingPreparationPage({
       redirect(`/teams/${data}/workstyle`);
     }
     return (
-      <main className="min-h-screen px-5 py-7 text-slate-950 md:px-8 md:py-8">
+      <main className="min-h-screen px-5 py-7 text-ink md:px-8 md:py-8">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
           <section className={CARD_CLASS}>
-            <Link className="text-sm font-medium text-slate-500 hover:text-slate-900" href="/discovery/intros">
+            <Link className="text-small font-medium text-muted hover:text-ink" href="/discovery/intros">
               {t("matchingPreparation.backToIntros")}
             </Link>
-            <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
-              {t("matchingPreparation.team.eyebrow")}
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">
+            <h1 className="mt-2 text-title font-bold text-balance md:text-display">
               {t("matchingPreparation.team.title", { name: otherProfile.displayName })}
             </h1>
-            <p className="mt-4 leading-7 text-slate-700">{t("matchingPreparation.team.text")}</p>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{t("matchingPreparation.team.boundary")}</p>
+            <p className="mt-4 leading-7 text-ink-soft">{t("matchingPreparation.team.text")}</p>
+            <p className="mt-3 text-body text-muted">{t("matchingPreparation.team.boundary")}</p>
             {searchParamValue(resolvedSearchParams.currentTeamError) ? (
-              <p role="alert" className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <p role="alert" className="mt-4 rounded-card bg-amber-50 px-4 py-3 text-small text-amber-900">
                 {t("matchingPreparation.team.error")}
               </p>
             ) : null}
@@ -417,30 +414,27 @@ export default async function DiscoveryIntroMatchingPreparationPage({
   const feedbackOk = matchingFeedback?.ok ?? false;
 
   return (
-    <main className="min-h-screen px-5 py-7 text-slate-950 md:px-8 md:py-8">
+    <main className="min-h-screen px-5 py-7 text-ink md:px-8 md:py-8">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
         <header className="rounded-[1.75rem] border border-white/70 bg-white/82 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.055)] backdrop-blur md:p-7">
           <Link
             href="/discovery/intros"
-            className="text-sm font-medium text-slate-500 hover:text-slate-900"
+            className="text-small font-medium text-muted hover:text-ink"
           >
             {t("matchingPreparation.backToIntros")}
           </Link>
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-            {t("matchingPreparation.eyebrow")}
-          </p>
-          <h1 className="mt-3 max-w-4xl text-3xl font-semibold tracking-[-0.04em] text-slate-950 md:text-5xl">
+          <h1 className="mt-3 max-w-4xl text-title font-bold text-balance md:text-display">
             {t("matchingPreparation.title")}
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600">
+          <p className="mt-4 max-w-3xl text-body text-muted">
             {t("matchingPreparation.subtitle")}
           </p>
         </header>
 
         <PageMessage message={feedbackMessage} ok={feedbackOk} />
 
-        <section className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
-          <p className="text-sm font-semibold leading-6 text-amber-950">
+        <section className="rounded-card border border-amber-200 bg-amber-50 p-5">
+          <p className="text-small font-semibold leading-6 text-amber-950">
             {t("matchingPreparation.safetyNote")}
           </p>
         </section>
@@ -462,11 +456,11 @@ export default async function DiscoveryIntroMatchingPreparationPage({
             die Sackgasse.
             ------------------------------------------------------------------ */}
         {existingSharedContext ? (
-          <section className="rounded-3xl border border-slate-200 bg-white/90 p-5">
-            <h2 className="text-xl font-semibold text-slate-950">
+          <section className="rounded-card border border-line bg-white/90 p-5">
+            <h2 className="text-xl font-semibold text-ink">
               {t("matchingPreparation.existingContextTitle")}
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+            <p className="mt-2 max-w-3xl text-body text-muted">
               {t("matchingPreparation.existingContextText")}
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
@@ -481,13 +475,13 @@ export default async function DiscoveryIntroMatchingPreparationPage({
         ) : null}
 
         <section className={CARD_CLASS}>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <p className="text-xs font-semibold text-muted">
             {t("matchingPreparation.profilesEyebrow")}
           </p>
-          <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+          <h2 className="mt-2 text-2xl font-semibold text-ink">
             {t("matchingPreparation.profilesTitle")}
           </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+          <p className="mt-2 max-w-3xl text-body text-muted">
             {t("matchingPreparation.profilesText")}
           </p>
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
@@ -507,28 +501,28 @@ export default async function DiscoveryIntroMatchingPreparationPage({
             />
           ) : (
             <>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+              <p className="text-xs font-semibold text-muted">
                 {t("matchingPreparation.states.nextStepEyebrow")}
               </p>
-              <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+              <h2 className="mt-2 text-2xl font-semibold text-ink">
                 {existingSharedContext
                   ? t("matchingPreparation.states.alreadyConnectedTitle")
                   : t("matchingPreparation.states.startTitle")}
               </h2>
-              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+              <p className="mt-3 max-w-3xl text-body text-muted">
                 {existingSharedContext
                   ? t("matchingPreparation.states.alreadyConnectedSubtext")
                   : t("matchingPreparation.states.startText")}
               </p>
               {existingSharedContext ? null : (
-                <ol className="mt-5 grid gap-3 text-sm leading-6 text-slate-700">
-                  <li className="rounded-2xl bg-slate-50 px-4 py-3">
+                <ol className="mt-5 grid gap-3 text-body text-ink-soft">
+                  <li className="rounded-card bg-page px-4 py-3">
                     {t("matchingPreparation.steps.startFullMatching")}
                   </li>
-                  <li className="rounded-2xl bg-slate-50 px-4 py-3">
+                  <li className="rounded-card bg-page px-4 py-3">
                     {t("matchingPreparation.steps.answerQuestions")}
                   </li>
-                  <li className="rounded-2xl bg-slate-50 px-4 py-3">
+                  <li className="rounded-card bg-page px-4 py-3">
                     {t("matchingPreparation.steps.reportAndWorkbook")}
                   </li>
                 </ol>
@@ -537,7 +531,7 @@ export default async function DiscoveryIntroMatchingPreparationPage({
                   abgeblendeter waere auch nichts: Er wuerde erklaeren wollen,
                   was schon darueber steht. */}
               {existingSharedContext ? (
-                <p className="mt-6 rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
+                <p className="mt-6 rounded-card bg-page px-4 py-3 text-body text-ink-soft">
                   {t("matchingPreparation.states.alreadyConnectedText")}
                 </p>
               ) : (

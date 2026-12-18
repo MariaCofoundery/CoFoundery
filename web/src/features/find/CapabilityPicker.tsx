@@ -103,13 +103,13 @@ export function CapabilityPicker({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder={copy.searchPlaceholder}
-        className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-slate-400"
+        className="h-11 w-full rounded-card border border-line bg-surface px-4 text-small text-ink outline-none placeholder:text-muted focus:border-slate-400"
       />
 
       {query.trim() && (
-        <div className="mt-2 rounded-2xl border border-slate-200 bg-white p-2">
+        <div className="mt-2 rounded-card border border-line bg-surface p-2">
           {treffer.length === 0 ? (
-            <p className="px-2 py-1 text-sm text-slate-500">{copy.noMatch}</p>
+            <p className="px-2 py-1 text-small text-muted">{copy.noMatch}</p>
           ) : (
             <ul className="space-y-1">
               {treffer.map((area) => (
@@ -121,7 +121,7 @@ export function CapabilityPicker({
                       toggle(area.areaId);
                       setQuery("");
                     }}
-                    className="flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                    className="flex min-h-11 w-full items-center rounded-control px-3 text-left text-small text-ink-soft hover:bg-page disabled:opacity-50"
                   >
                     + {area.label}
                   </button>
@@ -134,7 +134,7 @@ export function CapabilityPicker({
 
       {selected.length > 0 && (
         <div className="mt-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <p className="text-xs font-semibold text-muted">
             {copy.selected}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -144,7 +144,7 @@ export function CapabilityPicker({
                 type="button"
                 onClick={() => toggle(areaId)}
                 aria-label={copy.removeTemplate.replace("{label}", labelOf.get(areaId) ?? areaId)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-900 bg-slate-900 px-4 text-sm text-white"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-900 bg-action px-4 text-small text-white"
               >
                 {labelOf.get(areaId) ?? areaId}
                 <span aria-hidden className="text-white/70">×</span>
@@ -159,7 +159,7 @@ export function CapabilityPicker({
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="mt-4 text-sm font-medium text-slate-900 underline"
+        className="mt-4 text-small font-medium text-ink underline"
       >
         {open ? copy.hideAll : copy.showAll}
       </button>
@@ -170,8 +170,8 @@ export function CapabilityPicker({
             const darin = areas.filter((area) => area.familyId === family.familyId);
             if (darin.length === 0) return null;
             return (
-              <details key={family.familyId} className="rounded-2xl border border-slate-200 bg-white p-3">
-                <summary className="cursor-pointer text-sm font-semibold text-slate-900">
+              <details key={family.familyId} className="rounded-card border border-line bg-surface p-3">
+                <summary className="cursor-pointer text-small font-semibold text-ink">
                   {family.label}
                 </summary>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -183,10 +183,10 @@ export function CapabilityPicker({
                         type="button"
                         disabled={!gewaehlt && voll}
                         onClick={() => toggle(area.areaId)}
-                        className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm disabled:opacity-40 ${
+                        className={`inline-flex min-h-11 items-center rounded-full border px-4 text-small disabled:opacity-40 ${
                           gewaehlt
-                            ? "border-slate-900 bg-slate-900 text-white"
-                            : "border-slate-300 text-slate-700 hover:bg-slate-50"
+                            ? "border-slate-900 bg-action text-white"
+                            : "border-line text-ink-soft hover:bg-page"
                         }`}
                       >
                         {area.label}

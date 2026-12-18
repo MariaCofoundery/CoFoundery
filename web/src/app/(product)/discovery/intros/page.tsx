@@ -57,11 +57,11 @@ function IntroPageMessage({ message, ok }: { message: string | null; ok: boolean
 
   return (
     <section
-      className={`rounded-3xl border p-4 ${
+      className={`rounded-card border p-4 ${
         ok ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"
       }`}
     >
-      <p className={`text-sm font-semibold ${ok ? "text-emerald-900" : "text-amber-900"}`}>
+      <p className={`text-small font-semibold ${ok ? "text-emerald-900" : "text-amber-900"}`}>
         {message}
       </p>
     </section>
@@ -88,8 +88,8 @@ function ProfileSummary({
     // pausiert, entfernt oder blockiert ist, sieht man hier nicht.
     return (
       <div>
-        <h3 className="text-xl font-semibold text-slate-950">{counterpartName || t("intros.profileHiddenTitle")}</h3>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+        <h3 className="text-xl font-semibold text-ink">{counterpartName || t("intros.profileHiddenTitle")}</h3>
+        <p className="mt-2 text-body text-muted">
           {t("intros.profileHiddenText")}
         </p>
       </div>
@@ -98,19 +98,19 @@ function ProfileSummary({
 
   return (
     <div>
-      <h3 className="text-xl font-semibold text-slate-950">{profile.displayName}</h3>
-      <p className="mt-2 text-sm font-medium leading-6 text-slate-700">{profile.headline}</p>
-      <div className="mt-3 grid gap-2 text-sm text-slate-600 md:grid-cols-2">
+      <h3 className="text-xl font-semibold text-ink">{profile.displayName}</h3>
+      <p className="mt-2 text-small font-medium leading-6 text-ink-soft">{profile.headline}</p>
+      <div className="mt-3 grid gap-2 text-small text-muted md:grid-cols-2">
         <p>
-          <span className="font-semibold text-slate-900">{t("intros.brings")}</span>{" "}
+          <span className="font-semibold text-ink">{t("intros.brings")}</span>{" "}
           {formatRoleList(profile.ownRoles, t)}
         </p>
         <p>
-          <span className="font-semibold text-slate-900">{t("intros.seeks")}</span>{" "}
+          <span className="font-semibold text-ink">{t("intros.seeks")}</span>{" "}
           {formatRoleList(profile.seekingRoles, t)}
         </p>
         <p>
-          <span className="font-semibold text-slate-900">{t("intros.workFrame")}</span>{" "}
+          <span className="font-semibold text-ink">{t("intros.workFrame")}</span>{" "}
           {profile.locationRegion ? `${profile.locationRegion} · ` : ""}
           {t(`remoteModes.${profile.remoteMode}`)}
         </p>
@@ -148,9 +148,9 @@ function RequestMessage({
   }
 
   return (
-    <div className="rounded-2xl bg-slate-50 px-4 py-3">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
-      <p className="mt-1 text-sm leading-6 text-slate-700">{value}</p>
+    <div className="rounded-card bg-page px-4 py-3">
+      <p className="text-xs font-semibold text-muted">{label}</p>
+      <p className="mt-1 text-body text-ink-soft">{value}</p>
     </div>
   );
 }
@@ -175,7 +175,7 @@ function ReceivedIntroCard({
   }
 
   return (
-    <article className="rounded-3xl border border-slate-200 bg-white p-5">
+    <article className="rounded-card border border-line bg-surface p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <ProfileSummary profile={request.profile} counterpartName={request.counterpartDisplayName} t={t} />
         <StatusPill request={request} t={t} />
@@ -210,10 +210,10 @@ function ReceivedIntroCard({
         ) : null}
       </div>
       {canRespondToDiscoveryIntro(request) ? (
-        <div className="mt-5 grid gap-4 rounded-3xl border border-slate-200 bg-slate-50/70 p-4">
+        <div className="mt-5 grid gap-4 rounded-card border border-line bg-page p-4">
           <form action={acceptIntro}>
             <label>
-              <span className="text-sm font-semibold text-slate-900">
+              <span className="text-small font-semibold text-ink">
                 {t("intros.optionalResponse")}
               </span>
               <textarea
@@ -229,7 +229,7 @@ function ReceivedIntroCard({
           </form>
           <form action={declineIntro}>
             <label>
-              <span className="text-sm font-semibold text-slate-900">
+              <span className="text-small font-semibold text-ink">
                 {t("intros.optionalResponse")}
               </span>
               <textarea
@@ -263,7 +263,7 @@ function SentIntroCard({
   }
 
   return (
-    <article className="rounded-3xl border border-slate-200 bg-white p-5">
+    <article className="rounded-card border border-line bg-surface p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <ProfileSummary profile={request.profile} counterpartName={request.counterpartDisplayName} t={t} />
         <StatusPill request={request} t={t} />
@@ -349,11 +349,10 @@ export default async function DiscoveryIntrosPage({
   const introMessage = introFeedback ? t(introFeedback.messageKey) : null;
 
   return (
-    <main className="min-h-screen px-5 py-7 text-slate-950 md:px-8 md:py-8">
+    <main className="min-h-screen px-5 py-7 text-ink md:px-8 md:py-8">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-        <header className="brand-panel rounded-[28px] p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{t("intros.eyebrow")}</p>
-          <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{t("intros.title")}</h1>
+        <header className="brand-panel rounded-panel p-6 sm:p-8">
+          <h1 className="mt-2 text-title font-bold text-balance md:text-display">{t("intros.title")}</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-white">{t("intros.subtitle")}</p>
         </header>
 
@@ -362,10 +361,10 @@ export default async function DiscoveryIntrosPage({
         <section className={CARD_CLASS}>
           <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+              <p className="text-xs font-semibold text-muted">
                 {t("intros.receivedEyebrow")}
               </p>
-              <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+              <h2 className="mt-2 text-2xl font-semibold text-ink">
                 {t("intros.receivedTitle")}
               </h2>
             </div>
@@ -381,9 +380,9 @@ export default async function DiscoveryIntrosPage({
               ))}
             </div>
           ) : (
-            <div className="mt-5 rounded-3xl border border-dashed border-slate-300 bg-slate-50/80 p-5 text-sm leading-6 text-slate-600">
+            <div className="mt-5 rounded-card border border-dashed border-line bg-page p-5 text-body text-muted">
               <p>{t("intros.receivedEmpty")}</p>
-              <Link href="/discovery/profile" className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">
+              <Link href="/discovery/profile" className="mt-3 inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 py-2 text-small font-medium text-ink-soft hover:bg-page">
                 {t("intros.receivedEmptyCta")}
               </Link>
             </div>
@@ -391,10 +390,10 @@ export default async function DiscoveryIntrosPage({
         </section>
 
         <section className={CARD_CLASS}>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <p className="text-xs font-semibold text-muted">
             {t("intros.sentEyebrow")}
           </p>
-          <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+          <h2 className="mt-2 text-2xl font-semibold text-ink">
             {t("intros.sentTitle")}
           </h2>
           {sortedSent.length > 0 ? (
@@ -408,19 +407,19 @@ export default async function DiscoveryIntrosPage({
               ))}
             </div>
           ) : (
-            <div className="mt-5 rounded-3xl border border-dashed border-slate-300 bg-slate-50/80 p-5 text-sm leading-6 text-slate-600">
+            <div className="mt-5 rounded-card border border-dashed border-line bg-page p-5 text-body text-muted">
               <p>{t("intros.sentEmpty")}</p>
-              <Link href="/discovery" className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">
+              <Link href="/discovery" className="mt-3 inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 py-2 text-small font-medium text-ink-soft hover:bg-page">
                 {t("intros.sentEmptyCta")}
               </Link>
             </div>
           )}
         </section>
         <section className={CARD_CLASS}>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <p className="text-xs font-semibold text-muted">
             {t("intros.acceptedEyebrow")}
           </p>
-          <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+          <h2 className="mt-2 text-2xl font-semibold text-ink">
             {t("intros.acceptedTitle")}
           </h2>
           {acceptedReceived.length + acceptedSent.length > 0 ? (
@@ -433,7 +432,7 @@ export default async function DiscoveryIntrosPage({
               ))}
             </div>
           ) : (
-            <div className="mt-5 rounded-3xl border border-dashed border-slate-300 bg-slate-50/80 p-5 text-sm leading-6 text-slate-600">
+            <div className="mt-5 rounded-card border border-dashed border-line bg-page p-5 text-body text-muted">
               <p>{t("intros.acceptedEmpty")}</p>
             </div>
           )}

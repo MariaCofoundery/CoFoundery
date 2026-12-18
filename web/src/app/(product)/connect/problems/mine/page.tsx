@@ -13,13 +13,12 @@ export default async function MyConnectProblemsPage() {
   const { client, user } = await requireConnectMember("/connect/problems/mine");
   const problems = await getOwnConnectProblems(client, user.id);
   return <main className="mx-auto max-w-5xl px-5 py-10">
-    <header className="brand-panel flex flex-wrap items-end justify-between gap-4 rounded-[28px] p-6 sm:p-8">
+    <header className="brand-panel flex flex-wrap items-end justify-between gap-4 rounded-panel p-6 sm:p-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{t("eyebrow")}</p>
-        <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{t("problemsArea.mineTitle")}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-white">{t("problemsArea.mineText")}</p>
+        <h1 className="mt-2 text-title font-bold text-balance md:text-display">{t("problemsArea.mineTitle")}</h1>
+        <p className="mt-2 max-w-2xl text-body text-white">{t("problemsArea.mineText")}</p>
       </div>
-      <Link href="/connect/problems/new" className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-violet-800">{t("problems.create")}</Link>
+      <Link href="/connect/problems/new" className="inline-flex min-h-11 items-center rounded-control bg-surface px-5 py-3 text-small font-semibold text-action-ink">{t("problems.create")}</Link>
     </header>
     {/* Geschilderte Probleme stehen hier und nicht in einer zweiten
         Uebersicht: Ein Ort fuer alles, was man eingestellt hat. Und ohne
@@ -28,26 +27,26 @@ export default async function MyConnectProblemsPage() {
     <section className="mt-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-lg font-semibold">{t("my.problemsTitle")}</h2>
-        <Link href="/connect/problems/new" className="inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 hover:underline">{t("problems.create")}</Link>
+        <Link href="/connect/problems/new" className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink hover:underline">{t("problems.create")}</Link>
       </div>
       {problems.length ? <div className="mt-3 space-y-3">{problems.map((problem) => (
-        <article key={problem.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+        <article key={problem.id} className="rounded-card border border-line bg-surface p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[.14em] text-slate-500">
+              <p className="text-xs font-semibold text-muted">
                 {t(`problems.intents.${problem.author_intent}`)}
                 {problem.status !== "active" ? ` · ${t(`problems.shortStatuses.${problem.status}`)}` : null}
               </p>
               <h3 className="mt-2 font-semibold">{problem.title}</h3>
-              <p className="mt-1 text-xs text-slate-500">{t("problems.interestCount", { count: problem.interest_count })}</p>
+              <p className="mt-1 text-xs text-muted">{t("problems.interestCount", { count: problem.interest_count })}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Link href={`/connect/problems/${problem.id}`} className="inline-flex min-h-11 items-center rounded-full border border-slate-200 px-3 py-2 text-sm">{t("actions.details")}</Link>
-              <Link href={`/connect/problems/${problem.id}/edit`} className="inline-flex min-h-11 items-center rounded-full border border-slate-200 px-3 py-2 text-sm">{t("actions.edit")}</Link>
+              <Link href={`/connect/problems/${problem.id}`} className="inline-flex min-h-11 items-center rounded-full border border-line px-3 py-2 text-small">{t("actions.details")}</Link>
+              <Link href={`/connect/problems/${problem.id}/edit`} className="inline-flex min-h-11 items-center rounded-full border border-line px-3 py-2 text-small">{t("actions.edit")}</Link>
             </div>
           </div>
         </article>
-      ))}</div> : <p className="mt-2 text-sm text-slate-500">{t("my.problemsEmpty")}</p>}
+      ))}</div> : <p className="mt-2 text-small text-muted">{t("my.problemsEmpty")}</p>}
     </section>
   </main>;
 }

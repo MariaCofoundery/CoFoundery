@@ -82,7 +82,7 @@ export async function AccountPreferencesSection({
     section === owner && status ? (
       <p
         role="status"
-        className={`mt-4 rounded-2xl px-4 py-3 text-sm leading-6 ${
+        className={`mt-4 rounded-card px-4 py-3 text-body ${
           isAccountStatusFailure(status) ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-900"
         }`}
       >
@@ -115,7 +115,7 @@ export async function AccountPreferencesSection({
             </div>
           </fieldset>
           {locale === null ? (
-            <p className="mt-3 text-xs leading-5 text-slate-500">{t("account.locale.undecided")}</p>
+            <p className="mt-3 text-xs leading-5 text-muted">{t("account.locale.undecided")}</p>
           ) : null}
           <div className="mt-4">
             <SubmitButton
@@ -144,7 +144,7 @@ export async function AccountPreferencesSection({
             }
             return (
               <fieldset key={area} className="mt-5 first:mt-0">
-                <legend className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#5f5e7a]">
+                <legend className="text-small font-semibold text-muted">
                   {t(`account.notifications.areas.${area}`)}
                 </legend>
                 <div className="mt-2 grid gap-2">
@@ -160,7 +160,7 @@ export async function AccountPreferencesSection({
                       // trotzdem gemeinsam hervor.
                       <div
                         key={kind}
-                        className="rounded-2xl border border-[#e4e2f0] bg-white px-4 py-3 transition has-[:checked]:border-[#d9cff8]"
+                        className="rounded-card border border-line bg-surface px-4 py-3 transition has-[:checked]:border-[#d9cff8]"
                       >
                         <label className="flex min-h-11 cursor-pointer items-center gap-3.5">
                           <input
@@ -172,10 +172,10 @@ export async function AccountPreferencesSection({
                           />
                           <IconTile name={AREA_ICON[area].icon} tone={AREA_ICON[area].tone} size="sm" />
                           <span className="min-w-0 flex-1">
-                            <span className="block text-[15.5px] font-semibold text-[#0b1f3a]">
+                            <span className="block text-[15.5px] font-semibold text-ink">
                               {t(`account.notifications.kinds.${kind}.title`)}
                             </span>
-                            <span className="mt-0.5 block text-[13.5px] leading-5 text-[#5f5e7a]">
+                            <span className="mt-0.5 block text-small leading-5 text-muted">
                               {t(`account.notifications.kinds.${kind}.text`)}
                             </span>
                           </span>
@@ -206,7 +206,7 @@ export async function AccountPreferencesSection({
                               className="peer sr-only"
                             />
                             <SwitchTrack />
-                            <span className="block text-[13px] leading-5 text-[#5f5e7a]">
+                            <span className="block text-small leading-5 text-muted">
                               {t(`account.notifications.emailOptIns.${optIn.kind}`)}
                             </span>
                           </label>
@@ -221,7 +221,7 @@ export async function AccountPreferencesSection({
 
           {/* Eine Einladung IST die Nachricht. Sie taucht deshalb nicht als
               Schalter auf - aber es steht da, statt dass jemand sie sucht. */}
-          <p className="mt-5 rounded-2xl bg-[#f7f6fb] px-4 py-3 text-sm leading-6 text-[#5f5e7a]">
+          <p className="mt-5 rounded-card bg-[#f7f6fb] px-4 py-3 text-body text-muted">
             {t("account.notifications.alwaysSent")}
           </p>
 
@@ -267,11 +267,11 @@ export async function AccountDataSection({ children }: { children?: React.ReactN
   return (
     <section id="daten" className={CARD}>
       <AccountHead icon="download" tone="teal" title={t("account.data.title")} text={t("account.data.text")} />
-      <p className="mt-2 text-sm leading-6 text-[#5f5e7a]">{t("account.data.scope")}</p>
+      <p className="mt-2 text-body text-muted">{t("account.data.scope")}</p>
       <Link href="/api/account/export" download className={`${SECONDARY} mt-4`}>
         {t("account.data.download")}
       </Link>
-      {children ? <div className="mt-6 border-t border-[#e4e2f0] pt-6">{children}</div> : null}
+      {children ? <div className="mt-6 border-t border-line pt-6">{children}</div> : null}
     </section>
   );
 }

@@ -35,21 +35,21 @@ export default async function ConnectSearchesPage({
 
   return (
     <main className="mx-auto max-w-3xl break-words px-5 py-10">
-      <Link href="/connect/my" className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600">
+      <Link href="/connect/my" className="inline-flex min-h-11 items-center text-small font-semibold text-muted">
         ← {t("mine.back")}
       </Link>
-      <header className="mt-3 brand-panel rounded-[28px] p-6 sm:p-8">
-        <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t("searches.title")}</h1>
+      <header className="mt-3 brand-panel rounded-panel p-6 sm:p-8">
+        <h1 className="text-title font-bold text-balance md:text-display">{t("searches.title")}</h1>
         <p className="mt-3 max-w-2xl leading-7 text-white">{t("searches.text")}</p>
       </header>
 
       {saved ? (
-        <p role="status" className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">
+        <p role="status" className="mt-5 rounded-card bg-emerald-50 p-4 text-small text-emerald-900">
           {t(`searches.saved.${saved}`)}
         </p>
       ) : null}
       {errorKey ? (
-        <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+        <p role="alert" className="mt-5 rounded-card bg-amber-50 p-4 text-small text-amber-900">
           {t(`errors.${errorKey}`)}
         </p>
       ) : null}
@@ -76,12 +76,12 @@ export default async function ConnectSearchesPage({
                 <h2 className="text-lg font-semibold">{search.label}</h2>
                 {/* Die Kriterien im Klartext - sonst weiss nach Wochen
                     niemand mehr, warum eine Meldung kam. */}
-                <ul className="mt-3 space-y-1 text-sm text-slate-600">
+                <ul className="mt-3 space-y-1 text-small text-muted">
                   {criteria.map((line) => (
                     <li key={line as string}>· {line}</li>
                   ))}
                 </ul>
-                <p className="mt-3 text-xs text-slate-500">
+                <p className="mt-3 text-xs text-muted">
                   {t(
                     search.includeListings && search.includeProblems
                       ? "searches.scopeBoth"
@@ -97,10 +97,10 @@ export default async function ConnectSearchesPage({
                     <SubmitButton
                       label={t(search.notify ? "searches.notifyOff" : "searches.notifyOn")}
                       pendingLabel={t("pending.save")}
-                      className="min-h-11 rounded-full border border-slate-200 px-4 text-sm font-semibold"
+                      className="min-h-11 rounded-full border border-line px-4 text-small font-semibold"
                     />
                   </form>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted">
                     {t(search.notify ? "searches.notifyStateOn" : "searches.notifyStateOff")}
                   </span>
                   <form action={deleteConnectSearchAction}>
@@ -111,7 +111,7 @@ export default async function ConnectSearchesPage({
                       confirmLabel={t("searches.deleteConfirm")}
                       cancelLabel={t("searches.deleteCancel")}
                       pendingLabel={t("pending.save")}
-                      className="text-xs font-semibold text-slate-500 underline underline-offset-2"
+                      className="text-xs font-semibold text-muted underline underline-offset-2"
                       confirmClassName="min-h-11 rounded-full border border-rose-200 bg-rose-50 px-4 text-xs font-semibold text-rose-900"
                     />
                   </form>
@@ -123,10 +123,10 @@ export default async function ConnectSearchesPage({
       ) : (
         <section className={`${card} mt-6 text-center`}>
           <h2 className="text-xl font-semibold">{t("searches.emptyTitle")}</h2>
-          <p className="mt-2 text-sm text-slate-600">{t("searches.emptyText")}</p>
+          <p className="mt-2 text-small text-muted">{t("searches.emptyText")}</p>
           <Link
             href="/connect"
-            className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold"
+            className="mt-5 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white"
           >
             {t("searches.emptyCta")}
           </Link>

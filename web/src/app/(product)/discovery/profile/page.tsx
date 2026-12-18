@@ -68,7 +68,7 @@ const FIELD_CLASS = FIND_FIELD;
 const LABEL_CLASS = "text-sm font-medium text-slate-900";
 const HELP_CLASS = "mt-1 text-xs leading-5 text-slate-500";
 const PRIMARY_BUTTON_CLASS =
-  "inline-flex items-center justify-center rounded-full bg-[color:var(--brand-primary)] px-5 py-3 text-sm font-semibold text-slate-950 shadow-sm transition hover:bg-[color:var(--brand-primary-hover)]";
+  "inline-flex items-center justify-center rounded-full bg-action px-5 py-3 text-small font-semibold text-white shadow-sm transition hover:bg-action-strong";
 const SECONDARY_BUTTON_CLASS =
   "inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50";
 // Ein Abschnitt im Formular, getrennt durch eine Haarlinie statt durch einen
@@ -246,17 +246,17 @@ function PageMessage({
   const isError = tone ? tone === "error" : issues.length > 0;
   return (
     <section
-      className={`rounded-3xl border p-5 ${
+      className={`rounded-card border p-5 ${
         isError ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"
       }`}
     >
       {message ? (
-        <p className={`text-sm font-semibold ${isError ? "text-amber-900" : "text-emerald-900"}`}>
+        <p className={`text-small font-semibold ${isError ? "text-amber-900" : "text-emerald-900"}`}>
           {message}
         </p>
       ) : null}
       {issues.length > 0 ? (
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-amber-800">
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-amber-800">
           {issues.map((issue) => (
             <li key={issue}>{translatePublishIssue(issue, t)}</li>
           ))}
@@ -402,32 +402,31 @@ export default async function DiscoveryProfilePage({
   }
 
   return (
-    <main className="min-h-screen px-5 py-7 text-slate-950 md:px-8 md:py-8">
+    <main className="min-h-screen px-5 py-7 text-ink md:px-8 md:py-8">
       <ReminderAskSlot />
       {/* Der erste Erfolg: sehen, wie die Suche aussieht - solange das eigene Profil noch nicht aktiv ist (dann ist man noch unsichtbar). */}
       {(profile.status ?? "draft") !== "active" ? <div className="mx-auto w-full max-w-6xl"><FindNewestPreview userId={user.id} /><AreaPayoff title={t("payoff.title")} text={t("payoff.text")} cta={t("payoff.cta")} href="/discovery/suche" note={t("payoff.note")} /></div> : null}
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
         <Link
           href="/discovery"
-          className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-slate-950"
+          className="inline-flex min-h-11 w-fit items-center gap-2 text-small font-semibold text-muted transition hover:text-ink"
         >
           <span aria-hidden>←</span>
           {t("common.backToDiscovery")}
         </Link>
-        <header className="brand-panel rounded-[24px] p-5 sm:p-6">
+        <header className="brand-panel rounded-panel p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{t("common.brandEyebrow")}</p>
-              <h1 className="mt-1 text-2xl font-semibold leading-tight sm:text-3xl">{t("profile.title")}</h1>
+              <h1 className="mt-1 text-title font-bold text-balance md:text-display">{t("profile.title")}</h1>
             </div>
             {/* Der Zustand, der gilt - als Marke an der Kopfzeile statt als eigene Karte. */}
             <span
-              className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-small font-semibold ${
                 (profile.status ?? "draft") === "active"
                   ? "bg-emerald-100 text-emerald-900"
                   : profile.status === "paused"
                     ? "bg-amber-100 text-amber-900"
-                    : "bg-white/90 text-slate-800"
+                    : "bg-white/90 text-ink-soft"
               }`}
             >
               <span
@@ -439,7 +438,7 @@ export default async function DiscoveryProfilePage({
               {t(`status.${profile.status ?? "draft"}`)}
             </span>
           </div>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white">{t("profile.subtitle")}</p>
+          <p className="mt-2 max-w-2xl text-body text-white">{t("profile.subtitle")}</p>
         </header>
 
         <PageMessage
@@ -470,7 +469,7 @@ export default async function DiscoveryProfilePage({
                 cards={[
                   { id: "bring", node: (
               <div className={INNER_SECTION_CLASS}>
-                <h2 className="text-xl font-semibold text-slate-950">{t("profile.brings.title")}</h2>
+                <h2 className="text-xl font-semibold text-ink">{t("profile.brings.title")}</h2>
                 <div className="mt-5 grid gap-5">
                   <div>
                     <p className={LABEL_CLASS}>{t("profile.publicProfile.ownRoles")}</p>
@@ -505,7 +504,7 @@ export default async function DiscoveryProfilePage({
                   { id: "time", node: (
               <div className={INNER_SECTION_CLASS}>
                 <div className="grid gap-5">
-                  <h2 className="mt-2 text-xl font-semibold text-slate-950">
+                  <h2 className="mt-2 text-xl font-semibold text-ink">
                     {t("profile.venture.title")}
                   </h2>
 
@@ -524,17 +523,17 @@ export default async function DiscoveryProfilePage({
                     {/* Die Einheit gehoert ans Feld, nicht in die Frage allein:
                         "20" ohne Angabe liess offen, ob Stunden, Prozent oder
                         Tage gemeint sind. */}
-                    <span className="mt-2 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 transition focus-within:border-slate-400 focus-within:ring-4 focus-within:ring-slate-100">
+                    <span className="mt-2 flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 transition focus-within:border-slate-400 focus-within:ring-4 focus-within:ring-slate-100">
                       <input
                         name="availabilityHoursPerWeek"
                         type="number"
                         min={1}
                         max={100}
                         defaultValue={profile.availabilityHoursPerWeek ?? ""}
-                        className="w-24 border-0 bg-transparent p-0 text-sm text-slate-900 outline-none"
+                        className="w-24 border-0 bg-transparent p-0 text-small text-ink outline-none"
                         placeholder={t("profile.publicProfile.availabilityPlaceholder")}
                       />
-                      <span className="text-sm font-medium text-slate-500">
+                      <span className="text-small font-medium text-muted">
                         {t("profile.publicProfile.availabilitySuffix")}
                       </span>
                     </span>
@@ -589,7 +588,7 @@ export default async function DiscoveryProfilePage({
                   ) },
                   { id: "idea", node: (
               <div className={INNER_SECTION_CLASS}>
-                <h2 className="text-xl font-semibold text-slate-950">{t("profile.cards.idea.title")}</h2>
+                <h2 className="text-xl font-semibold text-ink">{t("profile.cards.idea.title")}</h2>
                 <div className="mt-5 grid gap-6">
                   <fieldset>
                     <legend className={LABEL_CLASS}>{t("profile.venture.stage")}</legend>
@@ -621,7 +620,7 @@ export default async function DiscoveryProfilePage({
                     gehalten, damit daraus kein Lebenslauf wird - und
                     ausdruecklich freiwillig, damit ein leeres Feld nicht wie
                     Durchfallen wirkt. */}
-                <label className="mt-5 block border-t border-slate-200 pt-5 text-sm font-medium">
+                <label className="mt-5 block border-t border-line pt-5 text-small font-medium">
                   <span className={LABEL_CLASS}>{t("profile.venture.recentStepLabel")}</span>
                   <textarea
                     name="recentStep"
@@ -639,8 +638,8 @@ export default async function DiscoveryProfilePage({
                   ) },
                   { id: "search", node: (
               <div className={INNER_SECTION_CLASS}>
-                <h2 className="text-xl font-semibold text-slate-950">{t("profile.cards.search.title")}</h2>
-                <div className="mt-5 grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-2">
+                <h2 className="text-xl font-semibold text-ink">{t("profile.cards.search.title")}</h2>
+                <div className="mt-5 grid gap-4 border-t border-line pt-5 md:grid-cols-2">
                   <label>
                     <span className={LABEL_CLASS}>{t("profile.intent.searchIntent")}</span>
                     <select
@@ -678,11 +677,11 @@ export default async function DiscoveryProfilePage({
                     Warteschleife. Im Connect-Bereich gibt es einen eigenen Weg
                     fuer genau diese Leute - und das Problembrett ist der Ort,
                     an dem aus "noch nichts" etwas wird. */}
-                <div className="mt-5 rounded-2xl border-l-[3px] border-violet-400 bg-white px-4 py-4 shadow-[0_1px_0_rgba(15,23,42,0.06)]">
-                  <p className="text-sm font-semibold text-slate-900">
+                <div className="mt-5 rounded-card border-l-[3px] border-violet-400 bg-surface px-4 py-4 shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+                  <p className="text-small font-semibold text-ink">
                     {t("profile.intent.connectBridgeTitle")}
                   </p>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                  <p className="mt-2 text-body text-muted">
                     {t("profile.intent.connectBridgeText")}
                   </p>
                   <SubmitButton
@@ -691,12 +690,12 @@ export default async function DiscoveryProfilePage({
                     intent="connect"
                     label={t("profile.intent.connectBridgeCta")}
                     pendingLabel={t("profile.publicProfile.identityLinkPending")}
-                    className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 hover:underline"
+                    className="mt-3 inline-flex min-h-11 items-center text-small font-semibold text-action-ink hover:underline"
                   />
                 </div>
 
                 {!profile.searchIntent || !profile.startHorizon ? (
-                  <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+                  <p className="mt-4 rounded-card bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
                     {t("profile.intent.missingHint")}
                   </p>
                 ) : null}
@@ -704,7 +703,7 @@ export default async function DiscoveryProfilePage({
                   ) },
                   { id: "seeking", node: (
               <div className={INNER_SECTION_CLASS}>
-                <h2 className="text-xl font-semibold text-slate-950">{t("profile.seeking.title")}</h2>
+                <h2 className="text-xl font-semibold text-ink">{t("profile.seeking.title")}</h2>
                 <div className="mt-5">
                   <p className={LABEL_CLASS}>{t("profile.publicProfile.seekingRoles")}</p>
                   <p className={HELP_CLASS}>{t("profile.publicProfile.seekingRolesHelp", { count: DISCOVERY_SELECTION_LIMITS.seekingRoles })}</p>
@@ -767,7 +766,7 @@ export default async function DiscoveryProfilePage({
                   </>
                 )}
                 helpNode={(
-              <p className="text-xs leading-5 text-slate-500 sm:text-right">
+              <p className="text-xs leading-5 text-muted sm:text-right">
                 {t(
                   profile.status === "active"
                     ? "profile.actions.saveHelp"
@@ -809,8 +808,8 @@ export default async function DiscoveryProfilePage({
               />
             </form>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-slate-200 pt-4 text-sm">
-              <Link href="/discovery/suche" className="inline-flex min-h-10 items-center font-semibold text-violet-800 hover:underline">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-4 text-small">
+              <Link href="/discovery/suche" className="inline-flex min-h-10 items-center font-semibold text-action-ink hover:underline">
                 {t("v2.alignment.movedCta")} →
               </Link>
               {profile.status === "active" ? (
@@ -818,7 +817,7 @@ export default async function DiscoveryProfilePage({
                   <SubmitButton
                     label={t("profile.actions.pause")}
                     pendingLabel={t("profile.actions.saving")}
-                    className="inline-flex min-h-10 items-center font-semibold text-slate-600 underline underline-offset-4 hover:text-slate-950"
+                    className="inline-flex min-h-10 items-center font-semibold text-muted underline underline-offset-4 hover:text-ink"
                   />
                 </form>
               ) : null}
@@ -832,37 +831,37 @@ export default async function DiscoveryProfilePage({
               className={`${CARD_CLASS} discovery-rise`}
               style={{ "--rise-delay": "180ms" } as CSSProperties}
             >
-              <h2 className="text-lg font-semibold text-slate-950">
+              <h2 className="text-lg font-semibold text-ink">
                 {t("profile.preview.title")}
               </h2>
-              <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-sm font-semibold text-slate-950">
+              <div className="mt-3 rounded-card border border-line bg-page p-4">
+                <p className="text-small font-semibold text-ink">
                   {previewText(
                     core?.display_name || profile.displayName,
                     t("profile.preview.displayNameFallback")
                   )}
                 </p>
-                <p className="mt-1 text-lg font-semibold leading-7 text-slate-950">
+                <p className="mt-1 text-lg font-semibold leading-7 text-ink">
                   {previewText(
                     core?.headline || profile.headline,
                     t("profile.preview.headlineFallback")
                   )}
                 </p>
-                <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">
+                <p className="mt-2 line-clamp-3 text-body text-muted">
                   {previewText(core?.bio || profile.bio, t("profile.preview.bioFallback"))}
                 </p>
-                <dl className="mt-4 grid gap-2.5 text-sm">
+                <dl className="mt-4 grid gap-2.5 text-small">
                   <div>
-                    <dt className="font-semibold text-slate-900">{t("profile.preview.brings")}</dt>
-                    <dd className="mt-1 text-slate-600">{formatRoleList(profile.ownRoles, profile.ownRoleOther, t)}{rolePartLabelList(profile.ownRoleParts, t).length > 0 ? <span className="mt-0.5 block text-xs text-slate-500">{rolePartLabelList(profile.ownRoleParts, t).join(" · ")}</span> : null}</dd>
+                    <dt className="font-semibold text-ink">{t("profile.preview.brings")}</dt>
+                    <dd className="mt-1 text-muted">{formatRoleList(profile.ownRoles, profile.ownRoleOther, t)}{rolePartLabelList(profile.ownRoleParts, t).length > 0 ? <span className="mt-0.5 block text-xs text-muted">{rolePartLabelList(profile.ownRoleParts, t).join(" · ")}</span> : null}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-slate-900">{t("profile.preview.seeks")}</dt>
-                    <dd className="mt-1 text-slate-600">{formatRoleList(profile.seekingRoles, profile.seekingRoleOther, t)}{rolePartLabelList(profile.seekingRoleParts, t).length > 0 ? <span className="mt-0.5 block text-xs text-slate-500">{rolePartLabelList(profile.seekingRoleParts, t).join(" · ")}</span> : null}</dd>
+                    <dt className="font-semibold text-ink">{t("profile.preview.seeks")}</dt>
+                    <dd className="mt-1 text-muted">{formatRoleList(profile.seekingRoles, profile.seekingRoleOther, t)}{rolePartLabelList(profile.seekingRoleParts, t).length > 0 ? <span className="mt-0.5 block text-xs text-muted">{rolePartLabelList(profile.seekingRoleParts, t).join(" · ")}</span> : null}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-slate-900">{t("profile.preview.interests")}</dt>
-                    <dd className="mt-1 text-slate-600">
+                    <dt className="font-semibold text-ink">{t("profile.preview.interests")}</dt>
+                    <dd className="mt-1 text-muted">
                       {formatIndustries(
                         core?.industries?.length ? core.industries : profile.industries ?? [],
                         t
@@ -870,8 +869,8 @@ export default async function DiscoveryProfilePage({
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-slate-900">{t("profile.preview.expertise")}</dt>
-                    <dd className="mt-1 text-slate-600">
+                    <dt className="font-semibold text-ink">{t("profile.preview.expertise")}</dt>
+                    <dd className="mt-1 text-muted">
                       {formatIndustries(
                         core?.expertise?.length ? core.expertise : profile.expertise ?? [],
                         t
@@ -879,8 +878,8 @@ export default async function DiscoveryProfilePage({
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-slate-900">{t("profile.preview.workFrame")}</dt>
-                    <dd className="mt-1 text-slate-600">
+                    <dt className="font-semibold text-ink">{t("profile.preview.workFrame")}</dt>
+                    <dd className="mt-1 text-muted">
                       {core?.location_region || profile.locationRegion
                         ? `${core?.location_region || profile.locationRegion} · `
                         : ""}
@@ -906,45 +905,45 @@ export default async function DiscoveryProfilePage({
                       ) : null}
                     </dd>
                     {profile.availabilityCondition ? (
-                      <dd className="mt-1 text-sm leading-6 text-slate-500">
+                      <dd className="mt-1 text-body text-muted">
                         {profile.availabilityCondition}
                       </dd>
                     ) : null}
                   </div>
                   {profile.recentStep ? (
                     <div>
-                      <dt className="font-semibold text-slate-900">
+                      <dt className="font-semibold text-ink">
                         {t("profile.venture.recentStepTitle")}
                       </dt>
-                      <dd className="mt-1 text-slate-600">{profile.recentStep}</dd>
+                      <dd className="mt-1 text-muted">{profile.recentStep}</dd>
                     </div>
                   ) : null}
                 </dl>
               </div>
-              <p className="mt-3 text-xs leading-5 text-slate-500">
+              <p className="mt-3 text-xs leading-5 text-muted">
                 {t("profile.preview.privacy")}
               </p>
               {/* Das sehen andere in FIND ausserdem - je nach eigener Freigabe. Gleiche Karte
                   wie die Vorschau: Beides beantwortet "Was sehen die anderen?". */}
-              <div className="mt-5 border-t border-slate-200 pt-4" role="group" aria-labelledby="find-visibility-title">
-              <h2 id="find-visibility-title" className="text-sm font-bold text-slate-950">
+              <div className="mt-5 border-t border-line pt-4" role="group" aria-labelledby="find-visibility-title">
+              <h2 id="find-visibility-title" className="text-small font-bold text-ink">
                 {t("profile.visibility.title")}
               </h2>
-              <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-700">
+              <ul className="mt-3 space-y-2 text-body text-ink-soft">
                 <li>
                   {t(core?.photo_visible_to_members ? "profile.visibility.photoOn" : "profile.visibility.photoOff")}{" "}
-                  <Link href="/profile?step=identity" className="font-medium text-slate-900 underline">{t("profile.visibility.change")}</Link>
+                  <Link href="/profile?step=identity" className="font-medium text-ink underline">{t("profile.visibility.change")}</Link>
                 </li>
                 <li>
                   {t(`profile.visibility.capability.${["areas", "areas_depth_on_contact"].includes(capabilityDisclosure) ? capabilityDisclosure : "private"}`)}{" "}
-                  <Link href="/profile?step=sichtbarkeit" className="font-medium text-slate-900 underline">{t("profile.visibility.change")}</Link>
+                  <Link href="/profile?step=sichtbarkeit" className="font-medium text-ink underline">{t("profile.visibility.change")}</Link>
                 </li>
                 <li>
                   {t(workstyleShared ? "profile.visibility.workstyleOn" : "profile.visibility.workstyleOff")}{" "}
-                  <Link href="/discovery/suche#workstyle" className="font-medium text-slate-900 underline">{t("profile.visibility.change")}</Link>
+                  <Link href="/discovery/suche#workstyle" className="font-medium text-ink underline">{t("profile.visibility.change")}</Link>
                 </li>
               </ul>
-              <p className="mt-4 text-xs leading-5 text-slate-500">{t("profile.visibility.never")}</p>
+              <p className="mt-4 text-xs leading-5 text-muted">{t("profile.visibility.never")}</p>
               {/* Getrennt von der Sichtbarkeit darüber: wer Fähigkeiten SIEHT, ändert sich hier nicht. */}
               {matchingPermission ? (
                 <CapabilityMatchingPermissionSection

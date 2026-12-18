@@ -22,22 +22,22 @@ export function ConnectListingCard({ listing, t, locale }: { listing: ConnectLis
   const isSeeking = listing.direction === "seeking";
   return <article className="flex min-w-0 flex-col gap-3 break-words px-5 py-4 transition hover:bg-[#faf9fe] md:flex-row md:items-center md:gap-5">
     <div className="flex shrink-0 flex-wrap items-start gap-2 md:w-32 md:flex-col md:gap-1.5">
-      <span className={`inline-block rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${isSeeking ? "bg-[#efeafd] text-[#4a2fb8]" : "bg-[#dcf3ef] text-[#0b5d56]"}`}>{t(`directions.${listing.direction}`)}</span>
-      <span className="inline-block rounded-2xl bg-[#f1f0f7] px-2.5 py-0.5 text-[13px] font-medium leading-snug text-[#33325e]">{t(`categories.${listing.category}`)}</span>
+      <span className={`inline-block rounded-full px-2.5 py-0.5 text-small font-semibold ${isSeeking ? "bg-[#efeafd] text-action-ink" : "bg-[#dcf3ef] text-[#0b5d56]"}`}>{t(`directions.${listing.direction}`)}</span>
+      <span className="inline-block rounded-card bg-page px-2.5 py-0.5 text-small font-medium leading-snug text-ink-soft">{t(`categories.${listing.category}`)}</span>
     </div>
     <div className="min-w-0 flex-1">
-      <h2 className="text-base font-semibold leading-snug tracking-tight text-slate-950 md:text-[1.0625rem]">{listing.title}</h2>
-      <p className="mt-1 line-clamp-2 text-sm leading-6 text-[#5f5e7a]">{listing.summary}</p>
-      {listing.topics.length ? <div className="mt-2 flex flex-wrap gap-1.5">{listing.topics.slice(0, 4).map((topic) => <span key={topic} className="max-w-full break-words rounded-full bg-[#f1f0f7] px-2.5 py-0.5 text-[13px] font-medium text-[#33325e]">{topic}</span>)}</div> : null}
-      {facts.length ? <p className="mt-2 text-[13px] text-[#5f5e7a]">{facts.join(" · ")}</p> : null}
+      <h2 className="text-base font-semibold leading-snug tracking-tight text-ink md:text-[1.0625rem]">{listing.title}</h2>
+      <p className="mt-1 line-clamp-2 text-body text-muted">{listing.summary}</p>
+      {listing.topics.length ? <div className="mt-2 flex flex-wrap gap-1.5">{listing.topics.slice(0, 4).map((topic) => <span key={topic} className="max-w-full break-words rounded-full bg-page px-2.5 py-0.5 text-small font-medium text-ink-soft">{topic}</span>)}</div> : null}
+      {facts.length ? <p className="mt-2 text-small text-muted">{facts.join(" · ")}</p> : null}
     </div>
     {/* Der Mensch hinter der Anzeige ist ein Link. Bis zum 21.09.2026 stand
         hier nur sein Name - man sah, wer es ist, und kam nicht hin. */}
     {profile?.user_id ? (
       <ConnectPersonLink userId={profile.user_id} name={profile.display_name || "Connect"} profile={profile} headline={profile.headline} className="shrink-0 md:w-48" />
     ) : (
-      <div className="flex min-w-0 shrink-0 items-center gap-3 md:w-48"><ConnectAvatar profile={profile} displayName={profile?.display_name || "Connect"} /><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-900">{profile?.display_name}</p><p className="truncate text-xs text-slate-500">{profile?.headline}</p></div></div>
+      <div className="flex min-w-0 shrink-0 items-center gap-3 md:w-48"><ConnectAvatar profile={profile} displayName={profile?.display_name || "Connect"} /><div className="min-w-0"><p className="truncate text-small font-semibold text-ink">{profile?.display_name}</p><p className="truncate text-xs text-muted">{profile?.headline}</p></div></div>
     )}
-    <Link href={`/connect/listings/${listing.id}`} className="shrink-0 self-start text-sm font-semibold text-[#6d49e0] hover:underline md:self-center">{t("actions.details")} →</Link>
+    <Link href={`/connect/listings/${listing.id}`} className="shrink-0 self-start text-small font-semibold text-[#6d49e0] hover:underline md:self-center">{t("actions.details")} →</Link>
   </article>;
 }

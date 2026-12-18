@@ -20,7 +20,7 @@ export default async function WelcomeMessagePage() {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-10">
-      <Link href="/messages" className="text-sm font-medium text-slate-600 underline underline-offset-2 hover:text-slate-950">
+      <Link href="/messages" className="text-small font-medium text-muted underline underline-offset-2 hover:text-ink">
         {t("back")}
       </Link>
       <WelcomeLetter wide />

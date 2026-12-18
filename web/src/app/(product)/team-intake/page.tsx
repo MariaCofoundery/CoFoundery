@@ -19,7 +19,7 @@ export default async function Page({
   const rounds = (data ?? []) as IntakeRound[];
   return (
     <>
-      <h1 className="text-3xl font-semibold">{t("title")}</h1>
+      <h1 className="text-title font-bold text-balance md:text-display">{t("title")}</h1>
       <p>{t("intro")}</p>
       {hasAdvisor ? (
         <Link
@@ -35,7 +35,7 @@ export default async function Page({
       ) : rounds.length ? (
         <ul className="space-y-4">
           {rounds.map((r) => (
-            <li key={r.id} className="rounded-2xl border p-4">
+            <li key={r.id} className="rounded-card border p-4">
               <Link
                 className="block py-2 text-xl font-semibold underline"
                 href={`/team-intake/${r.id}`}

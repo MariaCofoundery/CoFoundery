@@ -74,8 +74,8 @@ function CardValueGroup({
 }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{title}</p>
-      <p className="mt-2 text-sm leading-6 text-slate-800">
+      <p className="text-xs font-semibold text-muted">{title}</p>
+      <p className="mt-2 text-body text-ink-soft">
         {values.length > 0 ? values.join(", ") : t("common.notProvided")}
         {remaining > 0 ? ` ${t("common.moreCount", { count: remaining })}` : ""}
       </p>
@@ -146,7 +146,7 @@ export function FounderDiscoveryCard({
   );
 
   return (
-    <article className="card-lift flex h-full flex-col rounded-[24px] border border-[#e4e2f0] bg-white p-6">
+    <article className="card-lift flex h-full flex-col rounded-card border border-line bg-surface p-6">
       <div className="flex items-start gap-4">
         {/* Das Bild, wenn diese Person es fuer Mitglieder freigegeben hat -
             sonst wie bisher die Initialen. */}
@@ -155,16 +155,16 @@ export function FounderDiscoveryCard({
           avatarId={photo?.avatarId}
           imageUrl={photo?.avatarUrl}
           className="h-14 w-14 shrink-0 rounded-full object-cover"
-          fallbackClassName="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] text-lg font-bold text-white"
+          fallbackClassName="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-action text-lg font-bold text-white"
         />
         <div className="min-w-0 flex-1">
-          <h3 className="text-[19px] font-semibold leading-tight text-[#0b1f3a]">{profile.displayName}</h3>
-          <p className="mt-1 text-sm leading-6 text-[#5f5e7a]">{profile.headline}</p>
+          <h3 className="text-heading font-semibold leading-tight text-ink">{profile.displayName}</h3>
+          <p className="mt-1 text-body text-muted">{profile.headline}</p>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-600">
-        {profile.searchIntent ? <span className="inline-flex items-center rounded-full bg-[#efeafd] px-2.5 py-0.5 text-[13px] font-semibold text-[#4a2fb8]">{t(`searchIntents.${profile.searchIntent}.short`)}</span> : null}
+      <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted">
+        {profile.searchIntent ? <span className="inline-flex items-center rounded-full bg-[#efeafd] px-2.5 py-0.5 text-small font-semibold text-action-ink">{t(`searchIntents.${profile.searchIntent}.short`)}</span> : null}
         {profile.startHorizon ? <span className={CHIP_CLASS}>{t(`startHorizons.${profile.startHorizon}.short`)}</span> : null}
         {profile.locationRegion ? <span className={CHIP_CLASS}>{profile.locationRegion}</span> : null}
         <span className={CHIP_CLASS}>{t(`remoteModes.${profile.remoteMode}`)}</span>
@@ -174,14 +174,14 @@ export function FounderDiscoveryCard({
         {profile.availabilityFlexibility ? <span className={`${CHIP_CLASS} border-violet-200 bg-violet-50 text-violet-900`}>{t(`profile.publicProfile.availabilityFlexShort.${profile.availabilityFlexibility}`)}</span> : null}
       </div>
 
-      <div className="mt-5 grid gap-4 border-t border-[#e4e2f0] pt-5 sm:grid-cols-2">
+      <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
         <CardValueGroup title={t("v2.cards.brings")} values={[...roles.visible, ...ownParts, ...expertise.visible]} remaining={roles.remaining + expertise.remaining} t={t} />
         <CardValueGroup title={t("v2.cards.seeks")} values={[...seekingRoles.visible, ...seekingParts]} remaining={seekingRoles.remaining} t={t} />
       </div>
 
-      <div className="mt-5 border-t border-[#e4e2f0] pt-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{t("v2.cards.foundingFrame")}</p>
-        <p className="mt-2 text-sm leading-6 text-slate-700">{[
+      <div className="mt-5 border-t border-line pt-5">
+        <p className="text-xs font-semibold text-muted">{t("v2.cards.foundingFrame")}</p>
+        <p className="mt-2 text-body text-ink-soft">{[
           t(`commitmentLevels.${profile.commitmentLevel}`),
           t(`ventureStages.${profile.ventureStage}`),
           t(`ventureGoals.${profile.ventureGoal}`),

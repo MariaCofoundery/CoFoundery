@@ -66,39 +66,38 @@ export default async function ConnectProfilePage({ searchParams }: { searchParam
   return <main className="mx-auto max-w-6xl px-5 py-10">
     <ReminderAskSlot />
     {/* Der erste Erfolg: sehen, was andere im Netzwerk suchen und anbieten - solange das eigene Profil noch nicht aktiv ist. */}
-    <Link href="/connect/my" className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600 hover:text-slate-950">← {t("mine.back")}</Link>
-    <header className="brand-panel mt-3 rounded-[24px] p-5 sm:p-6">
+    <Link href="/connect/my" className="inline-flex min-h-11 items-center text-small font-semibold text-muted hover:text-ink">← {t("mine.back")}</Link>
+    <header className="brand-panel mt-3 rounded-panel p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[.14em] text-white">{t("eyebrow")}</p>
-          <h1 className="mt-1 text-2xl font-semibold leading-tight sm:text-3xl">{t("profile.title")}</h1>
+          <h1 className="mt-1 text-title font-bold text-balance md:text-display">{t("profile.title")}</h1>
         </div>
         {/* Der Zustand, der gilt - als Marke an der Kopfzeile. */}
-        <span className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${profile?.status === "active" ? "bg-emerald-100 text-emerald-900" : "bg-white/90 text-slate-800"}`}>
+        <span className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-small font-semibold ${profile?.status === "active" ? "bg-emerald-100 text-emerald-900" : "bg-white/90 text-ink-soft"}`}>
           <span aria-hidden className={`h-2 w-2 rounded-full ${profile?.status === "active" ? "bg-emerald-600" : "bg-slate-400"}`} />
           {t(`profile.flow.status.${profile?.status === "active" ? "active" : "draft"}`)}
         </span>
       </div>
-      {firstFlow ? null : <p className="mt-2 max-w-2xl text-sm leading-6 text-white">{t("profile.text")}</p>}
+      {firstFlow ? null : <p className="mt-2 max-w-2xl text-body text-white">{t("profile.text")}</p>}
     </header>
-    {params.returned === "1" ? <p role="status" className="my-4 rounded-xl bg-slate-50 p-4">{t("lifecycle.returnHint")}</p> : null}
-    {saved ? <p role="status" className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">{t(`success.profile.${saved}`)}</p> : null}
-    {errorKey ? <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">{t(`errors.${errorKey}`)}</p> : null}
+    {params.returned === "1" ? <p role="status" className="my-4 rounded-control bg-page p-4">{t("lifecycle.returnHint")}</p> : null}
+    {saved ? <p role="status" className="mt-5 rounded-card bg-emerald-50 p-4 text-small text-emerald-900">{t(`success.profile.${saved}`)}</p> : null}
+    {errorKey ? <p role="alert" className="mt-5 rounded-card bg-amber-50 p-4 text-small text-amber-900">{t(`errors.${errorKey}`)}</p> : null}
     {/* Die Identitaet (Name, Headline, Bio, Ort, ...) steht einmal im Profil und ist hier direkt bearbeitbar -
         ausserhalb dieses Formulars, weil Formulare sich nicht verschachteln lassen. */}
     {justPublished ? (
-      <section data-connect-profile-done role="status" className="mt-6 rounded-3xl border-2 border-violet-400 bg-white p-6">
-        <p className="inline-flex items-center gap-2 text-sm font-bold text-emerald-800"><span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-emerald-100"><svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>{t("profile.done.badge")}</p>
-        <h2 className="mt-3 text-3xl font-semibold text-[#0b1f3a]">{t("profile.done.title", { name: profile.display_name.split(" ")[0] ?? "" })}</h2>
-        <p className="mt-2 max-w-xl text-base leading-7 text-slate-700">{t("profile.done.text")}</p>
+      <section data-connect-profile-done role="status" className="mt-6 rounded-card border-2 border-violet-400 bg-surface p-6">
+        <p className="inline-flex items-center gap-2 text-small font-bold text-emerald-800"><span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-emerald-100"><svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>{t("profile.done.badge")}</p>
+        <h2 className="mt-3 text-3xl font-semibold text-ink">{t("profile.done.title", { name: profile.display_name.split(" ")[0] ?? "" })}</h2>
+        <p className="mt-2 max-w-xl text-base leading-7 text-ink-soft">{t("profile.done.text")}</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/connect" className="brand-cta inline-flex min-h-12 items-center rounded-2xl px-6 text-base font-semibold">{t("profile.done.search")}</Link>
-          <Link href="/connect/people" className="inline-flex min-h-12 items-center rounded-2xl border border-slate-300 bg-white px-6 text-base font-semibold text-slate-900">{t("profile.done.network")}</Link>
+          <Link href="/connect" className="brand-cta inline-flex min-h-12 items-center rounded-card px-6 text-base font-semibold">{t("profile.done.search")}</Link>
+          <Link href="/connect/people" className="inline-flex min-h-12 items-center rounded-card border border-line bg-surface px-6 text-base font-semibold text-ink">{t("profile.done.network")}</Link>
         </div>
-        <p className="mt-5 text-sm font-semibold text-slate-800">{t("profile.done.later")}</p>
+        <p className="mt-5 text-small font-semibold text-ink-soft">{t("profile.done.later")}</p>
         <ul className="mt-2 grid gap-2 sm:grid-cols-3">
           {([["photo", "#identity"], ["reach", "#tueren"], ["venture", "/connect/ventures/mine"]] as const).map(([key, href]) => (
-            <li key={key}><Link href={href} className="flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-900"><span aria-hidden="true" className="text-slate-400">○</span>{t(`profile.done.items.${key}`)}</Link></li>
+            <li key={key}><Link href={href} className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-page px-4 text-small font-semibold text-ink"><span aria-hidden="true" className="text-muted">○</span>{t(`profile.done.items.${key}`)}</Link></li>
           ))}
         </ul>
       </section>
@@ -123,11 +122,11 @@ export default async function ConnectProfilePage({ searchParams }: { searchParam
           moreNode={<>
             <ConsentSwitch name="suggestable" title={t("profile.suggestableLabel")} effect={t("profile.suggestableHint")} offEffect={t("profile.suggestableOffHint")} defaultChecked={profile?.suggestable ?? true} />
             <ConsentSwitch name="highlightable" title={t("profile.highlightableLabel")} effect={t("profile.highlightableHint")} offEffect={t("profile.highlightableOffHint")} defaultChecked={profile?.highlight_prompt_answered_at ? profile.highlightable : true} />
-            <p className="rounded-2xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">{t("profile.membersOnlyNote")}</p>
-            <p className="rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">{t("profile.consent")} <Link href="/datenschutz" className="font-semibold underline underline-offset-2">{t("profile.privacyLink")}</Link></p>
+            <p className="rounded-card bg-page p-3 text-xs leading-5 text-muted">{t("profile.membersOnlyNote")}</p>
+            <p className="rounded-card bg-page p-4 text-body text-muted">{t("profile.consent")} <Link href="/datenschutz" className="font-semibold underline underline-offset-2">{t("profile.privacyLink")}</Link></p>
           </>}
-          draftNode={<ConnectSubmitButton intent="draft" label={t("actions.saveDraft")} pendingLabel={t("pending.save")} className="min-h-12 rounded-2xl border border-slate-300 bg-white px-6 text-base font-semibold" />}
-          publishNode={<ConnectSubmitButton intent="publish" label={t("profile.first.publish")} pendingLabel={t("pending.publish")} className="min-h-[52px] rounded-2xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-8 text-lg font-bold text-white" />}
+          draftNode={<ConnectSubmitButton intent="draft" label={t("actions.saveDraft")} pendingLabel={t("pending.save")} className="min-h-12 rounded-card border border-line bg-surface px-6 text-base font-semibold" />}
+          publishNode={<ConnectSubmitButton intent="publish" label={t("profile.first.publish")} pendingLabel={t("pending.publish")} className="min-h-[52px] rounded-card bg-action px-8 text-lg font-bold text-white" />}
           copy={{
             stepOf: t("profile.flow.stepOf", { current: "{current}", total: "{total}" }), back: t("profile.flow.back"), next: t("profile.flow.next"),
             titleRole: t("profile.first.titleRole"), leadRole: t("profile.first.leadRole"), nameLabel: t("profile.first.nameLabel"), headlineLabel: t("profile.first.headlineLabel"),
@@ -147,12 +146,12 @@ export default async function ConnectProfilePage({ searchParams }: { searchParam
     {onePage ? (
       <nav aria-label={t("profile.sections.label")} className="hidden flex-col gap-1 self-start lg:sticky lg:top-6 lg:flex">
         {([["role", sectionDone.role], ["open", sectionDone.open], ["show", true]] as const).map(([id, done]) => (
-          <a key={id} href={`#abschnitt-${id}`} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-slate-800 hover:bg-slate-100">
+          <a key={id} href={`#abschnitt-${id}`} className="flex min-h-11 items-center gap-2 rounded-control px-3 text-small font-medium text-ink-soft hover:bg-page">
             <span aria-hidden="true" className={done ? "text-emerald-700" : "text-amber-700"}>{done ? "✓" : "○"}</span>
             {t(`profile.flow.titles.${id}`)}
           </a>
         ))}
-        <a href="#tueren" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-slate-800 hover:bg-slate-100">
+        <a href="#tueren" className="flex min-h-11 items-center gap-2 rounded-control px-3 text-small font-medium text-ink-soft hover:bg-page">
           <span aria-hidden="true" className={doors.length > 0 ? "text-emerald-700" : "text-slate-500"}>{doors.length > 0 ? "✓" : "○"}</span>
           {t("doors.title")}
         </a>
@@ -167,28 +166,28 @@ export default async function ConnectProfilePage({ searchParams }: { searchParam
         cards={[
           { id: "role", node: (
             <div className="grid gap-4">
-      <h2 className="text-xl font-semibold text-slate-950">{t("profile.flow.rolesQ")}</h2>
+      <h2 className="text-xl font-semibold text-ink">{t("profile.flow.rolesQ")}</h2>
       <fieldset className="mt-3">
         <legend className="sr-only">{t("profile.roles")}</legend>
         <p className={hint}>{t("profile.rolesHint")}</p>
         <div className="mt-3 grid gap-2.5">
           {CONNECT_ROLES.map((role) => (
-            <label key={role} className="group relative flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-2xl border-[1.5px] border-slate-200 bg-white px-4 py-3 transition hover:border-slate-300 has-[:checked]:border-violet-600 has-[:checked]:bg-violet-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-violet-500">
-              <span className="text-[0.95rem] font-semibold text-slate-950">{t(`roles.${role}`)}</span>
+            <label key={role} className="group relative flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-card border-[1.5px] border-line bg-surface px-4 py-3 transition hover:border-line has-[:checked]:border-violet-600 has-[:checked]:bg-violet-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-violet-500">
+              <span className="text-[0.95rem] font-semibold text-ink">{t(`roles.${role}`)}</span>
               <input type="checkbox" name="network_roles" value={role} defaultChecked={profile?.network_roles.includes(role)} className="peer sr-only" />
-              <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-slate-300 text-transparent transition peer-checked:border-violet-600 peer-checked:bg-violet-600 peer-checked:text-white">
+              <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-line text-transparent transition peer-checked:border-violet-600 peer-checked:bg-action peer-checked:text-white">
                 <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
               </span>
             </label>
           ))}
         </div>
       </fieldset>
-      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-        <h2 className="text-sm font-semibold">{t("ventures.profileLink")}</h2>
+      <section className="rounded-card border border-line bg-page p-5">
+        <h2 className="text-small font-semibold">{t("ventures.profileLink")}</h2>
         <p className={hint}>{t("ventures.profileLinkHint")}</p>
         <Link
           href="/connect/ventures/mine"
-          className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 hover:underline"
+          className="mt-3 inline-flex min-h-11 items-center text-small font-semibold text-action-ink hover:underline"
         >
           {t("ventures.title")} →
         </Link>
@@ -199,13 +198,13 @@ export default async function ConnectProfilePage({ searchParams }: { searchParam
           { id: "open", node: (
             <div className="grid gap-5">
       <fieldset>
-        <legend className="text-xl font-semibold text-slate-950">{t("profile.flow.openQ")}</legend>
+        <legend className="text-xl font-semibold text-ink">{t("profile.flow.openQ")}</legend>
         <p className={hint}>{t("profile.openToHint")}</p>
         <div className="mt-3 grid gap-2.5">
           {CONNECT_OPEN_TO_FORMATS.map((format) => (
             <label
               key={format}
-              className="relative flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl border-[1.5px] border-slate-200 bg-white px-4 text-sm font-semibold text-slate-950 transition hover:border-slate-300 has-[:checked]:border-violet-600 has-[:checked]:bg-violet-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-violet-500"
+              className="relative flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-card border-[1.5px] border-line bg-surface px-4 text-small font-semibold text-ink transition hover:border-line has-[:checked]:border-violet-600 has-[:checked]:bg-violet-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-violet-500"
             >
               <input
                 type="checkbox"
@@ -215,13 +214,13 @@ export default async function ConnectProfilePage({ searchParams }: { searchParam
                 className="peer sr-only"
               />
               <span>{t(`profile.openTo.${format}`)}</span>
-              <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-slate-300 text-transparent transition peer-checked:border-violet-600 peer-checked:bg-violet-600 peer-checked:text-white"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+              <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-line text-transparent transition peer-checked:border-violet-600 peer-checked:bg-action peer-checked:text-white"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
             </label>
           ))}
         </div>
       </fieldset>
 
-      <label className="block text-sm font-medium">
+      <label className="block text-small font-medium">
         {t("profile.contactNoteTitle")}
         <input
           name="contact_note"
@@ -244,19 +243,19 @@ export default async function ConnectProfilePage({ searchParams }: { searchParam
         publicHint: t("visibility.profilePublicHint"), confirm: t("visibility.profileConfirm"),
         previewTitle: t("visibility.publicFields"), previewItems: t("visibility.profileFields"),
       }} />
-      {profile?.visibility === "public" && profile.status === "active" ? <Link href={`/connect/p/${profile.public_slug}`} className="inline-flex min-h-11 items-center font-semibold text-violet-800 hover:underline">{t("visibility.openPublicPage")}</Link> : null}
+      {profile?.visibility === "public" && profile.status === "active" ? <Link href={`/connect/p/${profile.public_slug}`} className="inline-flex min-h-11 items-center font-semibold text-action-ink hover:underline">{t("visibility.openPublicPage")}</Link> : null}
       <ConsentSwitch name="suggestable" title={t("profile.suggestableLabel")} effect={t("profile.suggestableHint")} offEffect={t("profile.suggestableOffHint")} defaultChecked={profile?.suggestable ?? true} />
       <ConsentSwitch name="highlightable" title={t("profile.highlightableLabel")} effect={t("profile.highlightableHint")} offEffect={t("profile.highlightableOffHint")} defaultChecked={profile?.highlight_prompt_answered_at ? profile.highlightable : true} />
 
-      <p className="rounded-2xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">
+      <p className="rounded-card bg-page p-3 text-xs leading-5 text-muted">
         {t("profile.membersOnlyNote")}
       </p>
 
-      <p className="rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">{t("profile.consent")} <Link href="/datenschutz" className="font-semibold underline underline-offset-2">{t("profile.privacyLink")}</Link></p>
+      <p className="rounded-card bg-page p-4 text-body text-muted">{t("profile.consent")} <Link href="/datenschutz" className="font-semibold underline underline-offset-2">{t("profile.privacyLink")}</Link></p>
           </div>
         )}
-        draftNode={profile?.status !== "active" ? <ConnectSubmitButton intent="draft" label={t("actions.saveDraft")} pendingLabel={t("pending.save")} className="min-h-11 rounded-full border border-slate-200 px-5 text-sm font-semibold" /> : null}
-        publishNode={<ConnectSubmitButton intent="publish" label={t(profile?.status === "active" ? "actions.save" : "profile.publish")} pendingLabel={t("pending.publish")} className="min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold" />}
+        draftNode={profile?.status !== "active" ? <ConnectSubmitButton intent="draft" label={t("actions.saveDraft")} pendingLabel={t("pending.save")} className="min-h-11 rounded-full border border-line px-5 text-small font-semibold" /> : null}
+        publishNode={<ConnectSubmitButton intent="publish" label={t(profile?.status === "active" ? "actions.save" : "profile.publish")} pendingLabel={t("pending.publish")} className="min-h-11 rounded-full bg-action px-5 text-small font-semibold text-white" />}
         copy={{
           back: t("profile.flow.back"),
           next: t("profile.flow.next"),

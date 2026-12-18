@@ -120,24 +120,24 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-950">{t("pageTitle")}</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">{t("pageText")}</p>
+      <h1 className="text-title font-bold text-balance md:text-display">{t("pageTitle")}</h1>
+      <p className="mt-2 max-w-2xl text-body text-muted">{t("pageText")}</p>
       {isNew ? (
-        <p role="status" className="mt-4 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm leading-6 text-violet-900">
+        <p role="status" className="mt-4 rounded-control border border-violet-200 bg-violet-50 px-4 py-3 text-body text-violet-900">
           {/* Wer als Letzte:r zustimmt, liest nicht "alle anderen muessen noch zustimmen" (02.12.2026). */}
           {t(programs.length > 0 && programs.every((program) => program.memberCount >= 2 && program.approvedCount >= program.memberCount) ? "pageNewAll" : "pageNew")}
         </p>
       ) : null}
       {reconsent.map((entry) => (
-        <form key={entry.programId} action={reconsentProgramAction} className="mt-4 grid gap-2 rounded-2xl border border-violet-200 bg-violet-50/60 p-4" data-program-reconsent>
+        <form key={entry.programId} action={reconsentProgramAction} className="mt-4 grid gap-2 rounded-card border border-violet-200 bg-violet-50/60 p-4" data-program-reconsent>
           <input type="hidden" name="programId" value={entry.programId} />
-          <p className="text-sm font-semibold text-[#0b1f3a]">{tReconsent("title")}</p>
-          <p className="text-sm leading-6 text-slate-700">{tReconsent("text", { org: entry.orgName })}</p>
-          <SubmitButton label={tReconsent("button")} pendingLabel="…" className="brand-cta inline-flex min-h-10 w-fit items-center rounded-xl px-4 text-sm font-semibold" />
+          <p className="text-small font-semibold text-ink">{tReconsent("title")}</p>
+          <p className="text-body text-ink-soft">{tReconsent("text", { org: entry.orgName })}</p>
+          <SubmitButton label={tReconsent("button")} pendingLabel="…" className="brand-cta inline-flex min-h-10 w-fit items-center rounded-control px-4 text-small font-semibold" />
         </form>
       ))}
       {query.ablauf === "zugestimmt" || query.ablauf === "fehler" ? (
-        <p role={query.ablauf === "fehler" ? "alert" : "status"} className={`mt-4 rounded-xl border px-4 py-3 text-sm leading-6 ${query.ablauf === "fehler" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
+        <p role={query.ablauf === "fehler" ? "alert" : "status"} className={`mt-4 rounded-control border px-4 py-3 text-body ${query.ablauf === "fehler" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
           {tFlow(query.ablauf === "fehler" ? "consentFailed" : "consented")}
         </p>
       ) : null}
@@ -145,39 +145,39 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
       {/* Probelauf 05.12.2026: Das grosse Codefeld oben wirkte wie der naechste Schritt - wer schon in einem Programm ist, sieht es eingeklappt. */}
       <details className="mt-6" open={programs.length === 0 || query.code === "invalid"} data-program-code-entry>
       <summary className={programs.length === 0 ? "hidden" : "inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline"}>{t("codeEntryAnother")}</summary>
-      <form action={openTeamProgramCodeAction} className="mt-2 grid gap-2 rounded-2xl border border-dashed border-slate-300 bg-white/70 p-4 sm:max-w-md">
+      <form action={openTeamProgramCodeAction} className="mt-2 grid gap-2 rounded-card border border-dashed border-line bg-white/70 p-4 sm:max-w-md">
         <label>
-          <span className="block text-sm font-semibold text-slate-900">{t("codeEntryTitle")}</span>
-          <span className="block text-xs leading-5 text-slate-600">{t("codeEntryText")}</span>
-          <input name="code" required maxLength={12} autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-label={t("codeEntryLabel")} className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm uppercase tracking-[.2em]" />
+          <span className="block text-small font-semibold text-ink">{t("codeEntryTitle")}</span>
+          <span className="block text-xs leading-5 text-muted">{t("codeEntryText")}</span>
+          <input name="code" required maxLength={12} autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-label={t("codeEntryLabel")} className="mt-2 min-h-11 w-full rounded-control border border-line px-3 text-small" />
         </label>
         {query.code === "invalid" ? <p role="alert" className="text-xs text-rose-800">{t("codeEntryInvalid")}</p> : null}
-        <SubmitButton label={t("codeEntryGo")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white" />
+        <SubmitButton label={t("codeEntryGo")} pendingLabel="…" className="inline-flex min-h-11 w-fit items-center rounded-control bg-action px-4 py-2 text-small font-semibold text-white" />
       </form>
       </details>
 
       <ProgramExtensionForTeam extensions={programExtensions} />
 
       {planEvents.length > 0 ? (
-        <section aria-labelledby="my-plan-title" className="mt-6 rounded-3xl border border-slate-200 bg-white p-5">
-          <h2 id="my-plan-title" className="text-lg font-semibold text-slate-950">{t("myPlanTitle")}</h2>
-          <p className="mt-1 text-xs leading-5 text-slate-600">{t("myPlanText")}</p>
-          <ul className="mt-3 divide-y divide-slate-100">
+        <section aria-labelledby="my-plan-title" className="mt-6 rounded-card border border-line bg-surface p-5">
+          <h2 id="my-plan-title" className="text-lg font-semibold text-ink">{t("myPlanTitle")}</h2>
+          <p className="mt-1 text-xs leading-5 text-muted">{t("myPlanText")}</p>
+          <ul className="mt-3 divide-y divide-line">
             {planEvents.map((event) => (
               <li key={`${event.programId}-${event.eventId}`} id={`event-${event.eventId}`} className="scroll-mt-24 py-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-semibold text-slate-950">{event.title}</span>
-                  <span className="text-sm text-slate-600">{dateFormat.format(new Date(event.startsAt))}{event.endsAt ? `–${new Intl.DateTimeFormat(getPresentationLocale(locale), { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }).format(new Date(event.endsAt))}` : ""}</span>
+                  <span className="font-semibold text-ink">{event.title}</span>
+                  <span className="text-small text-muted">{dateFormat.format(new Date(event.startsAt))}{event.endsAt ? `–${new Intl.DateTimeFormat(getPresentationLocale(locale), { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }).format(new Date(event.endsAt))}` : ""}</span>
                 </div>
-                <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500">
-                  {event.mandatory ? <span className="rounded-full bg-slate-900 px-2 py-0.5 font-semibold text-white">{tEvent("mandatory")}</span> : null}
+                <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+                  {event.mandatory ? <span className="rounded-full bg-action px-2 py-0.5 font-semibold text-white">{tEvent("mandatory")}</span> : null}
                   <span>
                     {[event.orgName, event.formatLabel, tEvent(`venue.${event.venue ?? "onsite"}`), event.location, event.host === "partner" ? tEvent("hostPartner") : null].filter(Boolean).join(" · ")}
                   </span>
                 </p>
-                {event.notes ? <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700"><UserText text={event.notes} /></p> : null}
-                {event.todos ? <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700"><span className="font-semibold">{t("planTodos")}: </span>{event.todos}</p> : null}
-                {event.myStatus ? <p className="mt-1 text-xs font-semibold text-violet-800">{t("myAttendance", { status: t(`attend_${event.myStatus}`) })}</p> : null}
+                {event.notes ? <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft"><UserText text={event.notes} /></p> : null}
+                {event.todos ? <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft"><span className="font-semibold">{t("planTodos")}: </span>{event.todos}</p> : null}
+                {event.myStatus ? <p className="mt-1 text-xs font-semibold text-action-ink">{t("myAttendance", { status: t(`attend_${event.myStatus}`) })}</p> : null}
                 {/* Zusagen nur vor Beginn - danach zaehlt die eingetragene Teilnahme. */}
                 {new Date(event.startsAt).getTime() > now ? (
                   <ProgramEventRsvp
@@ -198,19 +198,19 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
       <AiTipCards client={client} />
 
       {programs.length === 0 ? (
-        <p className="mt-6 text-sm text-slate-600">{t("pageEmpty")}</p>
+        <p className="mt-6 text-small text-muted">{t("pageEmpty")}</p>
       ) : (
         <ul className="mt-6 grid gap-4">
           {programs.map((program) => (
-            <li key={program.programId} id={`programm-${program.programId}`} className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-5">
+            <li key={program.programId} id={`programm-${program.programId}`} className="scroll-mt-24 rounded-card border border-line bg-surface p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold text-slate-950">{program.orgName}</h2>
+                <h2 className="text-lg font-semibold text-ink">{program.orgName}</h2>
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${program.isActive ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
                   {program.isActive ? t("statusActive") : program.memberCount < 2 && !program.soloConfirmed ? t("waitingForCofounders") : t("approvedOf", { approved: program.approvedCount, total: program.memberCount })}
                 </span>
               </div>
-              <div className="mt-3 rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
-                <p className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">{t("readers")}</p>
+              <div className="mt-3 rounded-card bg-page px-4 py-3 text-body text-ink-soft">
+                <p className="text-xs font-semibold text-muted">{t("readers")}</p>
                 <p className="mt-1">
                   {program.contactNames.length > 0
                     ? t("contactsLine", { names: program.contactNames.join(", ") })
@@ -219,7 +219,7 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
                 {program.adminNames.length > 0 ? <p>{t("adminsLine", { names: program.adminNames.join(", ") })}</p> : null}
               </div>
               {program.memberCount < 2 && !program.soloConfirmed ? (
-                <p className="mt-3 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm leading-6 text-violet-900">
+                <p className="mt-3 rounded-card border border-violet-200 bg-violet-50 px-4 py-3 text-body text-violet-900">
                   {t("waitingText")}{" "}
                   <Link href={`/invite/new?team=${program.teamId}`} className="font-semibold underline underline-offset-4">{t("waitingInvite")}</Link>
                 </p>
@@ -228,8 +228,8 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
                 <form action={setTeamProgramSoloAction} className="mt-2">
                   <input type="hidden" name="programId" value={program.programId} />
                   <input type="hidden" name="confirmed" value={program.soloConfirmed ? "no" : "yes"} />
-                  <p className="text-xs leading-6 text-slate-600">{program.soloConfirmed ? t("soloMarkedForTeam") : t("soloTeamText")}</p>
-                  <SubmitButton label={program.soloConfirmed ? t("soloUndo") : t("soloTeamConfirm")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800" />
+                  <p className="text-xs leading-6 text-muted">{program.soloConfirmed ? t("soloMarkedForTeam") : t("soloTeamText")}</p>
+                  <SubmitButton label={program.soloConfirmed ? t("soloUndo") : t("soloTeamConfirm")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 py-2 text-small font-medium text-ink-soft" />
                 </form>
               ) : null}
               {/* Dieselbe Liste wie beim Beitritt (Accelerator-Programm, 01.12.2026). Ältere Programme ohne eigene Auswahl: was die zwei alten Schalter öffneten. */}
@@ -239,25 +239,25 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
               <ProgramViewsNotice className="mt-3" views={program.views.length > 0 ? program.views : legacyViews(program.includesTeamReport, program.includesSetup)} orgName={program.orgName} endsAt={program.accessEndsAt} locale={locale} />
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 {program.iApproved ? (
-                  <span className="text-sm font-semibold text-emerald-800">{t("iApproved")}</span>
+                  <span className="text-small font-semibold text-emerald-800">{t("iApproved")}</span>
                 ) : (
                   <form action={consentTeamProgramAction}>
                     <input type="hidden" name="programId" value={program.programId} />
-                    <SubmitButton label={t("consent")} pendingLabel="…" className="brand-cta inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold" />
+                    <SubmitButton label={t("consent")} pendingLabel="…" className="brand-cta inline-flex min-h-11 items-center rounded-control px-5 text-small font-semibold" />
                   </form>
                 )}
                 <form action={endTeamProgramAction}>
                   <input type="hidden" name="programId" value={program.programId} />
-                  <SubmitButton label={t("end")} pendingLabel="…" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-slate-500 underline-offset-4 hover:text-slate-900 hover:underline" />
+                  <SubmitButton label={t("end")} pendingLabel="…" className="inline-flex min-h-11 items-center px-3 text-small font-medium text-muted underline-offset-4 hover:text-ink hover:underline" />
                 </form>
               </div>
-              <p className="mt-1 text-xs text-slate-500">{t("endHint")}</p>
+              <p className="mt-1 text-xs text-muted">{t("endHint")}</p>
               {program.isActive ? (
                 <>
                 {/* Aeltere Links (/programm#aufgaben, #ziele - Hinweise, Start) fuehren zum ersten Programm. */}
                 {programs[0]?.programId === program.programId ? <span id="aufgaben" className="scroll-mt-24" /> : null}
                 {programs[0]?.programId === program.programId ? <span id="ziele" className="scroll-mt-24" /> : null}
-                <div className="mt-5 border-t border-slate-100 pt-4">
+                <div className="mt-5 border-t border-line pt-4">
                   <ProgramGoals
                     programId={program.programId}
                     side="team"
@@ -271,7 +271,7 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
                     error={query.program === program.programId && query.goalError === "1"}
                   />
                 </div>
-                <div className="mt-5 border-t border-slate-100 pt-4">
+                <div className="mt-5 border-t border-line pt-4">
                   <ProgramTasks
                     programId={program.programId}
                     side="team"
@@ -286,14 +286,14 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
                     error={query.program === program.programId && query.taskError === "1"}
                   />
                 </div>
-                <div className="mt-5 border-t border-slate-100 pt-4">
+                <div className="mt-5 border-t border-line pt-4">
                   <TeamProgramProfileForm programId={program.programId} profile={updatesByProgram.get(program.programId)?.profile ?? null} />
                 </div>
-                <div className="mt-6 border-t border-slate-100 pt-4">
+                <div className="mt-6 border-t border-line pt-4">
                   <ProgramOrgDataTeamView data={updatesByProgram.get(program.programId)?.orgData ?? null} />
                 </div>
                 {(outcomesByProgram.get(program.programId)?.outcomes.length ?? 0) > 0 ? (
-                <div className="mt-6 border-t border-slate-100 pt-4">
+                <div className="mt-6 border-t border-line pt-4">
                   <div className="grid gap-8">
                     <ProgramOutcomes programId={program.programId} outcomes={outcomesByProgram.get(program.programId)?.outcomes ?? []} mode="team" returnTo="/programm" comments={outcomesByProgram.get(program.programId)?.comments ?? []} />
                     <ProgramRewards programId={program.programId} rewards={outcomesByProgram.get(program.programId)?.rewards ?? []} mode="team" returnTo="/programm" />
@@ -301,13 +301,13 @@ export default async function TeamProgramPage({ searchParams }: { searchParams?:
                 </div>
                 ) : null}
                 {/* Gespraech zum Stand gehoert zur Begleitung und steht auch ohne Erfolge (seit 05.11.2026). */}
-                <div className="mt-6 border-t border-slate-100 pt-4">
+                <div className="mt-6 border-t border-line pt-4">
                   <ProgramCheckIn programId={program.programId} checkIns={outcomesByProgram.get(program.programId)?.checkIns ?? []} returnTo="/programm" />
                 </div>
-                <div className="mt-6 border-t border-slate-100 pt-4">
+                <div className="mt-6 border-t border-line pt-4">
                   <ProgramMilestones programId={program.programId} milestones={milestonesByProgram.get(program.programId) ?? []} returnTo="/programm" />
                 </div>
-                <div className="mt-6 border-t border-slate-100 pt-4">
+                <div className="mt-6 border-t border-line pt-4">
                   <TeamProgramUpdates
                     programId={program.programId}
                     questions={updatesByProgram.get(program.programId)?.questions ?? []}

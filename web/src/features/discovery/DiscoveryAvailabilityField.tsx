@@ -42,34 +42,34 @@ export function DiscoveryAvailabilityField({
         return (
           <div
             key={option.value}
-            className={`rounded-2xl border transition ${expands ? "sm:col-span-2" : ""} ${
+            className={`rounded-card border transition ${expands ? "sm:col-span-2" : ""} ${
               checked
                 ? "border-slate-900 bg-slate-900/[0.04]"
-                : "border-slate-200 bg-white hover:border-slate-300"
+                : "border-line bg-surface hover:border-line"
             }`}
           >
-            <label className="flex cursor-pointer items-start gap-3 px-3 py-3 text-sm">
+            <label className="flex cursor-pointer items-start gap-3 px-3 py-3 text-small">
               <input
                 type="radio"
                 name="availabilityFlexibility"
                 value={option.value}
                 checked={checked}
                 onChange={() => setSelected(option.value)}
-                className="mt-1 h-4 w-4 border-slate-300"
+                className="mt-1 h-4 w-4 border-line"
               />
               <span>
                 <span
-                  className={`block ${checked ? "font-semibold text-slate-900" : "text-slate-700"}`}
+                  className={`block ${checked ? "font-semibold text-ink" : "text-ink-soft"}`}
                 >
                   {option.label}
                 </span>
-                <span className="mt-1 block text-xs leading-5 text-slate-500">{option.hint}</span>
+                <span className="mt-1 block text-xs leading-5 text-muted">{option.hint}</span>
               </span>
             </label>
 
             {expands ? (
               <div className="border-t border-slate-900/10 px-3 pb-3 pt-3">
-                <label className="block text-sm font-medium text-slate-900">
+                <label className="block text-small font-medium text-ink">
                   {copy.conditionLabel}
                   <input
                     name="availabilityCondition"
@@ -78,9 +78,9 @@ export function DiscoveryAvailabilityField({
                     maxLength={200}
                     defaultValue={condition ?? ""}
                     placeholder={copy.conditionPlaceholder}
-                    className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
+                    className="mt-2 w-full rounded-control border border-line bg-surface px-3 py-2 text-small text-ink outline-none transition focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
                   />
-                  <span className="mt-1 block text-xs leading-5 text-slate-500">
+                  <span className="mt-1 block text-xs leading-5 text-muted">
                     {copy.conditionHint}
                   </span>
                 </label>

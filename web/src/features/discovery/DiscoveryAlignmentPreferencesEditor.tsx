@@ -108,14 +108,14 @@ export function DiscoveryAlignmentPreferencesEditor({
 
   function renderInfo(dimension: DiscoveryAlignmentDimension) {
     return (
-      <details className="mt-3 rounded-xl bg-violet-50/60 px-3 py-2">
-        <summary className="cursor-pointer text-sm font-semibold text-violet-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100">
+      <details className="mt-3 rounded-control bg-violet-50/60 px-3 py-2">
+        <summary className="cursor-pointer text-small font-semibold text-violet-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100">
           {t("v2.alignment.info.open")}
         </summary>
-        <p className="mt-2 text-sm leading-6 text-slate-700">
+        <p className="mt-2 text-body text-ink-soft">
           {t(`v2.alignment.info.${dimension}.body`)}
         </p>
-        <p className="mt-2 text-sm font-medium leading-6 text-slate-800">
+        <p className="mt-2 text-small font-medium leading-6 text-ink-soft">
           {t(`v2.alignment.info.${dimension}.conversation`)}
         </p>
       </details>
@@ -124,20 +124,20 @@ export function DiscoveryAlignmentPreferencesEditor({
 
   return (
     <div className="mt-4 grid gap-3">
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-violet-100 bg-white p-3">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-violet-100 bg-surface p-3">
         <input
           type="checkbox"
           name="discoveryV2AlignmentEnabled"
           value="true"
           checked={enabled}
           onChange={(event) => setEnabled(event.target.checked)}
-          className="mt-1 h-4 w-4 rounded border-slate-300"
+          className="mt-1 h-4 w-4 rounded border-line"
         />
         <span>
-          <span className="block text-sm font-semibold text-slate-900">
+          <span className="block text-small font-semibold text-ink">
             {t("v2.alignment.enable")}
           </span>
-          <span className="mt-1 block text-xs leading-5 text-slate-500">
+          <span className="mt-1 block text-xs leading-5 text-muted">
             {t("v2.alignment.chooseHelp")}
           </span>
         </span>
@@ -150,9 +150,9 @@ export function DiscoveryAlignmentPreferencesEditor({
           {/* ----------------------------------------------------------------
               Deine Auswahl
               ---------------------------------------------------------------- */}
-          <section className="rounded-2xl border border-violet-200/80 bg-[linear-gradient(120deg,rgba(124,58,237,.05),rgba(34,211,238,.06))] p-4">
+          <section className="rounded-card border border-violet-200/80 bg-[linear-gradient(120deg,rgba(124,58,237,.05),rgba(34,211,238,.06))] p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-violet-900">
+              <h3 className="text-small font-semibold text-violet-900">
                 {t("v2.alignment.yourChoice")}
               </h3>
               <span className="text-xs font-medium text-violet-900/70">
@@ -161,7 +161,7 @@ export function DiscoveryAlignmentPreferencesEditor({
             </div>
 
             {chosen.length === 0 ? (
-              <p className="mt-3 text-sm leading-6 text-slate-600">
+              <p className="mt-3 text-body text-muted">
                 {t("v2.alignment.emptyChoice")}
               </p>
             ) : (
@@ -170,20 +170,20 @@ export function DiscoveryAlignmentPreferencesEditor({
                   const preference = preferences[dimension]!;
                   const ownTendency = ownTendencies.find((entry) => entry.dimension === dimension);
                   return (
-                    <article key={dimension} className="rounded-2xl border border-violet-100 bg-white p-4">
+                    <article key={dimension} className="rounded-card border border-violet-100 bg-surface p-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h4 className="font-semibold text-slate-950">
+                          <h4 className="font-semibold text-ink">
                             {t(`v2.alignment.dimensions.${dimension}`)}
                           </h4>
-                          <p className="mt-1 text-xs leading-5 text-slate-500">
+                          <p className="mt-1 text-xs leading-5 text-muted">
                             {t(`v2.alignment.info.${dimension}.summary`)}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => removeDimension(dimension)}
-                          className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold text-slate-500 underline underline-offset-2 hover:text-slate-800"
+                          className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-small font-semibold text-muted underline underline-offset-2 hover:text-ink-soft"
                         >
                           {t("v2.alignment.remove")}
                         </button>
@@ -194,14 +194,14 @@ export function DiscoveryAlignmentPreferencesEditor({
                           Ausstieg aus einer Liste, in der man gerade erst
                           drin ist - das Entfernen steht jetzt oben. */}
                       <fieldset className="mt-3">
-                        <legend className="text-xs font-medium text-slate-500">
+                        <legend className="text-xs font-medium text-muted">
                           {t("v2.alignment.importance.formLabel")}
                         </legend>
                         <div className="mt-2 flex flex-wrap gap-2">
                           {IMPORTANCE_CHOICES.map((value) => (
                             <label
                               key={value}
-                              className="cursor-pointer has-[:checked]:border-violet-300 has-[:checked]:bg-violet-50 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-violet-100 inline-flex min-h-11 items-center rounded-full border border-slate-200 px-4 text-sm font-medium text-slate-700 transition"
+                              className="cursor-pointer has-[:checked]:border-violet-300 has-[:checked]:bg-violet-50 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-violet-100 inline-flex min-h-11 items-center rounded-full border border-line px-4 text-small font-medium text-ink-soft transition"
                             >
                               <input
                                 type="radio"
@@ -221,7 +221,7 @@ export function DiscoveryAlignmentPreferencesEditor({
                         </div>
                       </fieldset>
 
-                      <label className="mt-3 block text-sm font-medium text-slate-800">
+                      <label className="mt-3 block text-small font-medium text-ink-soft">
                         {t("v2.alignment.relation.label")}
                         <select
                           name={`alignmentRelationPreference.${dimension}`}
@@ -243,14 +243,14 @@ export function DiscoveryAlignmentPreferencesEditor({
                       </label>
 
                       {ownTendency ? (
-                        <aside className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
-                          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+                        <aside className="mt-3 rounded-control border border-line bg-page px-3 py-3">
+                          <p className="text-xs font-semibold text-muted">
                             {t("v2.alignment.ownContext.title")}
                           </p>
-                          <p className="mt-1 text-sm leading-6 text-slate-700">
+                          <p className="mt-1 text-body text-ink-soft">
                             {t("v2.alignment.ownContext.description", { tendency: ownTendency.label })}
                           </p>
-                          <p className="mt-1 text-xs leading-5 text-slate-500">
+                          <p className="mt-1 text-xs leading-5 text-muted">
                             {t("v2.alignment.ownContext.note")}
                           </p>
                         </aside>
@@ -269,24 +269,24 @@ export function DiscoveryAlignmentPreferencesEditor({
               ---------------------------------------------------------------- */}
           {remaining.length > 0 ? (
             <section>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">
+              <h3 className="text-small font-semibold text-muted">
                 {t("v2.alignment.more")}
               </h3>
               {isFull ? (
-                <p className="mt-2 text-xs leading-5 text-slate-500">{t("v2.alignment.full")}</p>
+                <p className="mt-2 text-xs leading-5 text-muted">{t("v2.alignment.full")}</p>
               ) : null}
               <div className="mt-3 grid gap-2">
                 {remaining.map((dimension) => (
                   <article
                     key={dimension}
-                    className="rounded-2xl border border-slate-200 bg-white p-4"
+                    className="rounded-card border border-line bg-surface p-4"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h4 className="font-semibold text-slate-950">
+                        <h4 className="font-semibold text-ink">
                           {t(`v2.alignment.dimensions.${dimension}`)}
                         </h4>
-                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                        <p className="mt-1 text-xs leading-5 text-muted">
                           {t(`v2.alignment.info.${dimension}.summary`)}
                         </p>
                       </div>
@@ -294,7 +294,7 @@ export function DiscoveryAlignmentPreferencesEditor({
                         type="button"
                         onClick={() => addDimension(dimension)}
                         disabled={isFull}
-                        className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-violet-200 bg-white px-4 text-sm font-semibold text-violet-900 transition hover:bg-violet-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-violet-200 bg-surface px-4 text-small font-semibold text-violet-900 transition hover:bg-violet-50 disabled:cursor-not-allowed disabled:border-line disabled:text-muted"
                       >
                         {t("v2.alignment.add")}
                       </button>

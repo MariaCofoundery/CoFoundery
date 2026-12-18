@@ -39,10 +39,10 @@ export async function FindTabs({ active }: { active: Tab }) {
           key={tab.key}
           href={tab.href}
           aria-current={tab.key === active ? "page" : undefined}
-          className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition ${
+          className={`inline-flex min-h-10 items-center rounded-full border px-4 text-small font-semibold transition ${
             tab.key === active
               ? "border-[#0b1f3a] bg-[#0b1f3a] text-white"
-              : "border-[#d8d5ea] bg-white text-[#33325e] hover:bg-[#f5f2fe]"
+              : "border-line-strong bg-surface text-ink-soft hover:bg-[#f5f2fe]"
           }`}
         >
           {tab.key === "saved" ? t("mine.saved") : t(`v2.modes.${tab.key}`)}

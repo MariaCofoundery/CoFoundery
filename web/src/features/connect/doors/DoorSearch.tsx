@@ -6,7 +6,7 @@ import { doorMeta, doorTitle } from "@/features/connect/doors/doorLabels";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
 const FIELD = "mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm";
-const LABEL = "text-xs font-semibold uppercase tracking-[.12em] text-slate-500";
+const LABEL = "text-xs font-semibold text-slate-500";
 
 /**
  * "Zugang zu ..." auf der Seite "Menschen" (Entwurf 10.11.2026): ein eingeklappter Filter mit denselben Kacheln wie beim Anlegen
@@ -16,11 +16,11 @@ export async function DoorSearch({ filters, results }: { filters: DoorFilters | 
   const t = await getTranslations("connect.doors");
   const tt = (key: string, values?: Record<string, string | number>) => t(key, values);
   return (
-    <section aria-labelledby="door-search-title" className="rounded-3xl border border-slate-200/80 bg-white/90 p-5 shadow-[0_16px_40px_rgba(15,23,42,.05)]">
+    <section aria-labelledby="door-search-title" className="rounded-card border border-line bg-white/90 p-5 shadow-[0_16px_40px_rgba(15,23,42,.05)]">
       <details open={Boolean(filters)}>
-        <summary id="door-search-title" className="inline-flex min-h-11 cursor-pointer items-center text-base font-semibold text-slate-950">{t("search.title")}</summary>
+        <summary id="door-search-title" className="inline-flex min-h-11 cursor-pointer items-center text-base font-semibold text-ink">{t("search.title")}</summary>
         <form method="get" className="mt-2 grid gap-3">
-          <p className="max-w-2xl text-sm leading-6 text-slate-700">{t("search.hint")}</p>
+          <p className="max-w-2xl text-body text-ink-soft">{t("search.hint")}</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className={LABEL}>{t("search.group")}
               <select name="tuer_gruppe" defaultValue={filters?.group ?? ""} className={FIELD}><option value="">–</option>{DOOR_GROUPS.map((group) => <option key={group.key} value={group.key}>{t(`groups.${group.key}`)}</option>)}</select>
@@ -37,31 +37,31 @@ export async function DoorSearch({ filters, results }: { filters: DoorFilters | 
             <label className={LABEL}>{t("search.region")}<input name="tuer_region" maxLength={60} defaultValue={filters?.region ?? ""} className={FIELD} /></label>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <SubmitButton label={t("search.show")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-full bg-slate-900 px-5 text-sm font-semibold text-white" />
-            {filters ? <Link href="/connect/people" className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600 underline underline-offset-2">{t("search.reset")}</Link> : null}
+            <SubmitButton label={t("search.show")} pendingLabel="…" className="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white" />
+            {filters ? <Link href="/connect/people" className="inline-flex min-h-11 items-center text-small font-semibold text-muted underline underline-offset-2">{t("search.reset")}</Link> : null}
           </div>
         </form>
       </details>
       {results ? (
         <div className="mt-5">
-          <p className="text-sm font-semibold text-slate-900" role="status">{t("search.results", { count: results.length })}</p>
-          {results.length === 0 ? <p className="mt-2 text-sm text-slate-700">{t("search.none")}</p> : null}
+          <p className="text-small font-semibold text-ink" role="status">{t("search.results", { count: results.length })}</p>
+          {results.length === 0 ? <p className="mt-2 text-small text-ink-soft">{t("search.none")}</p> : null}
           <ul className="mt-3 grid gap-4 md:grid-cols-2">
             {results.map((result) => (
-              <li key={result.id} className="flex flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white p-4">
+              <li key={result.id} className="flex flex-col gap-1.5 rounded-card border border-line bg-surface p-4">
                 <ConnectPersonLink userId={result.userId} name={result.displayName} headline={result.headline} avatar={false} nameClassName="text-[15px] font-semibold text-slate-950" headlineClassName="text-[13px] text-slate-600" />
-                <b className="mt-1 text-[15.5px] text-slate-950">{doorTitle(tt, result)}</b>
-                <span className="text-[13.5px] text-slate-700">{doorMeta(tt, result)}</span>
-                <span className="text-[13.5px] text-slate-900"><b>{t(`closeness.${result.closeness}.label`)}</b>{result.note ? <span className="text-slate-700"> · „{result.note}“</span> : null}</span>
+                <b className="mt-1 text-[15.5px] text-ink">{doorTitle(tt, result)}</b>
+                <span className="text-small text-ink-soft">{doorMeta(tt, result)}</span>
+                <span className="text-small text-ink"><b>{t(`closeness.${result.closeness}.label`)}</b>{result.note ? <span className="text-ink-soft"> · „{result.note}“</span> : null}</span>
                 {result.doorsOpen ? (
-                  <Link href={`/connect/people/${result.userId}/contact?tuer=${result.id}`} className="mt-1 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#6D49E0] px-4 text-sm font-semibold text-white hover:bg-[#5B36D6]">{t("card.ask")}</Link>
+                  <Link href={`/connect/people/${result.userId}/contact?tuer=${result.id}`} className="mt-1 inline-flex min-h-11 items-center justify-center rounded-control bg-[#6D49E0] px-4 text-small font-semibold text-white hover:bg-[#5B36D6]">{t("card.ask")}</Link>
                 ) : (
-                  <span className="mt-1 inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-600">{t("card.paused")}</span>
+                  <span className="mt-1 inline-flex min-h-11 items-center justify-center rounded-control border border-line bg-page px-4 text-small font-semibold text-muted">{t("card.paused")}</span>
                 )}
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs leading-5 text-slate-600">{t("search.footnote")}</p>
+          <p className="mt-4 text-xs leading-5 text-muted">{t("search.footnote")}</p>
         </div>
       ) : null}
     </section>

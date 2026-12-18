@@ -43,7 +43,7 @@ export function WorkspaceEntryForm({
           ))}
         </select>
       </label>
-      <p className="text-sm text-slate-600">{t(`hints.${type}`)}</p>
+      <p className="text-small text-muted">{t(`hints.${type}`)}</p>
       <label className="block">
         {t("content")}
         <textarea
@@ -76,7 +76,7 @@ export function WorkspaceEntryForm({
               className={workspaceField}
             />
           </label>
-          <p className="text-sm text-slate-600">{t("sourceHelp")}</p>
+          <p className="text-small text-muted">{t("sourceHelp")}</p>
         </>
       )}
       <SubmitButton
@@ -97,7 +97,7 @@ function Delivery({ result }: { result: WorkspaceDelivery }) {
         </p>
       )}
       {result.url && (
-        <div className="my-3 space-y-2 rounded-xl border p-3">
+        <div className="my-3 space-y-2 rounded-control border p-3">
           <p>{t(result.sent ? "sent" : "failed")}</p>
           <a href={result.url} className="block break-all underline">
             {t("inviteLink")}: {result.url}

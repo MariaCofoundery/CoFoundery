@@ -54,7 +54,7 @@ export async function SharedIntakeReport({
           {report.pairs.map((a) => (
             <article
               key={`${a.author_user_id}-${a.target_user_id}`}
-              className="rounded-xl border p-4"
+              className="rounded-control border p-4"
             >
               <h4 className="mb-4 font-semibold">
                 {t("direction", {
@@ -71,7 +71,7 @@ export async function SharedIntakeReport({
         <section key={section.title} className="space-y-5">
           <h3 className="text-xl font-semibold">{t(section.title)}</h3>
           {report.common.map((a) => (
-            <article key={a.author_user_id} className="rounded-xl border p-4">
+            <article key={a.author_user_id} className="rounded-control border p-4">
               <h4 className="mb-4 font-semibold">
                 {t("by", { name: name(a.author_user_id) })}
               </h4>
@@ -86,7 +86,7 @@ export async function SharedIntakeReport({
           {report.pairs.map((a) => (
             <article
               key={`${a.author_user_id}-${a.target_user_id}`}
-              className="rounded-xl border p-4"
+              className="rounded-control border p-4"
             >
               <h4 className="mb-4 font-semibold">
                 {t("direction", {
@@ -103,7 +103,7 @@ export async function SharedIntakeReport({
         <section key={section.title} className="space-y-5">
           <h3 className="text-xl font-semibold">{t(section.title)}</h3>
           {report.common.map((a) => (
-            <article key={a.author_user_id} className="rounded-xl border p-4">
+            <article key={a.author_user_id} className="rounded-control border p-4">
               <h4 className="mb-4 font-semibold">
                 {t("by", { name: name(a.author_user_id) })}
               </h4>

@@ -23,9 +23,9 @@ export default async function DirectThanksPage({ params, searchParams }: { param
   const back = `/connect/people/${userId}`;
   return (
     <main className="mx-auto max-w-xl px-5 py-10" data-connect-thanks-form data-connect-thanks-direct>
-      <Link href={back} className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600">← {name}</Link>
-      <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#0b1f3a]">{t("thanks.directTitle", { name })}</h1>
-      <p className="mt-2 text-base leading-7 text-slate-700">{t("thanks.directLead")}</p>
+      <Link href={back} className="inline-flex min-h-11 items-center text-small font-semibold text-muted">← {name}</Link>
+      <h1 className="mt-2 text-title font-bold text-balance md:text-display">{t("thanks.directTitle", { name })}</h1>
+      <p className="mt-2 text-base leading-7 text-ink-soft">{t("thanks.directLead")}</p>
       <ThanksForm
         action={sendDirectThanksAction}
         hidden={[{ name: "helper_user_id", value: userId }, { name: "via", value: via }, { name: "via_id", value: viaId }]}

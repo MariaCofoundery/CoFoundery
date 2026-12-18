@@ -27,14 +27,13 @@ export default async function ConnectSuggestionsPage() {
       <ConnectMarkSuggestionsSeen newCount={suggestions.filter((suggestion) => suggestion.isNew).length} />
       <Link
         href="/connect"
-        className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600 hover:text-slate-950"
+        className="inline-flex min-h-11 items-center text-small font-semibold text-muted hover:text-ink"
       >
         ← {t("navigation.overview")}
       </Link>
 
-      <header className="mt-3 brand-panel rounded-[28px] p-6 sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[.14em] text-white">{t("eyebrow")}</p>
-        <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">
+      <header className="mt-3 brand-panel rounded-panel p-6 sm:p-8">
+        <h1 className="mt-2 text-title font-bold text-balance md:text-display">
           {t("suggestions.title")}
         </h1>
         <p className="mt-3 max-w-2xl leading-7 text-white">{t("suggestions.text")}</p>
@@ -43,8 +42,8 @@ export default async function ConnectSuggestionsPage() {
 
       {suggestions.length === 0 ? (
         <section className={`${card} mt-6`}>
-          <h2 className="text-lg font-semibold text-slate-900">{t("suggestions.emptyTitle")}</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{t("suggestions.emptyText")}</p>
+          <h2 className="text-lg font-semibold text-ink">{t("suggestions.emptyTitle")}</h2>
+          <p className="mt-2 text-body text-muted">{t("suggestions.emptyText")}</p>
           {/* ZWEI WEGE, und der zweite ist seit dem 21.09.2026 der wirksamere:
               Seit die eigenen Gesuche und Probleme zu den Suchbegriffen
               zaehlen (Migration 20261019120000), bringt ein aufgeschriebenes
@@ -54,13 +53,13 @@ export default async function ConnectSuggestionsPage() {
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link
               href="/connect/listings/new?direction=seeking"
-              className="inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold text-slate-900"
+              className="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white"
             >
               {t("suggestions.emptyCtaAsk")}
             </Link>
             <Link
               href="/connect/profile"
-              className="inline-flex min-h-11 items-center rounded-full border border-slate-200 px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-small font-semibold text-ink-soft hover:bg-page"
             >
               {t("suggestions.emptyCta")}
             </Link>
@@ -70,27 +69,27 @@ export default async function ConnectSuggestionsPage() {
         <div className="mt-6 grid gap-4">
           {suggestions.map((suggestion) => (
             <article key={suggestion.id} className={card}>
-              <p className="text-xs font-semibold uppercase tracking-[.12em] text-violet-700">
+              <p className="text-xs font-semibold text-action-ink">
                 {t(`suggestions.kinds.${suggestion.kind}`)}
               </p>
-              <h2 className="mt-1 text-lg font-semibold text-slate-950">
+              <h2 className="mt-1 text-lg font-semibold text-ink">
                 <Link href={suggestion.href} className="hover:underline">
                   {suggestion.title}
                 </Link>
               </h2>
-              <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-700">{suggestion.text}</p>
+              <p className="mt-2 line-clamp-3 text-body text-ink-soft">{suggestion.text}</p>
 
               {/* DER GRUND, und zwar als das, was er ist: die Woerter aus dem
                   eigenen Profil, die getroffen haben. Ohne diese Zeile muesste
                   man einer Maschine glauben. */}
-              <p className="mt-3 text-sm leading-6 text-slate-500">
+              <p className="mt-3 text-body text-muted">
                 {t("suggestions.because", { terms: suggestion.matchedTerms.join(", ") })}
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Link
                   href={suggestion.href}
-                  className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                  className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-small font-semibold text-ink-soft hover:bg-page"
                 >
                   {t("actions.details")}
                 </Link>
@@ -101,7 +100,7 @@ export default async function ConnectSuggestionsPage() {
                 {suggestion.kind === "person" ? (
                   <Link
                     href={`/connect/people/${suggestion.subjectId}/contact`}
-                    className="inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold text-slate-900"
+                    className="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white"
                   >
                     {t("contact.cta")}
                   </Link>
@@ -111,7 +110,7 @@ export default async function ConnectSuggestionsPage() {
                 <form action={dismissConnectSuggestionAction.bind(null, suggestion.id)}>
                   <button
                     type="submit"
-                    className="text-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 transition hover:text-slate-900"
+                    className="text-small font-medium text-muted underline decoration-slate-300 underline-offset-4 transition hover:text-ink"
                   >
                     {t("suggestions.dismiss")}
                   </button>
@@ -122,7 +121,7 @@ export default async function ConnectSuggestionsPage() {
         </div>
       )}
 
-      <p className="mt-6 text-xs leading-5 text-slate-500">{t("suggestions.note")}</p>
+      <p className="mt-6 text-xs leading-5 text-muted">{t("suggestions.note")}</p>
     </main>
   );
 }

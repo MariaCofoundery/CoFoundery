@@ -36,15 +36,14 @@ export default async function SavedFounderDiscoveryPage() {
   const savedCandidates = await getOwnSavedDiscoveryCandidates(user.id, supabase);
 
   return (
-    <main className="min-h-screen px-5 py-7 text-slate-950 md:px-8 md:py-8">
+    <main className="min-h-screen px-5 py-7 text-ink md:px-8 md:py-8">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-        <header className="brand-panel rounded-[28px] p-6 sm:p-8">
+        <header className="brand-panel rounded-panel p-6 sm:p-8">
           {/* DIESELBE REITERREIHE WIE AUF DER UEBERSICHT. "Gemerkte" ist der
               dritte Ausschnitt derselben Profile und kein anderer Ort - wer
               hier steht, kommt mit einem Klick zurueck zu den anderen beiden.
               Damit braucht die Seite auch keinen eigenen Zurueck-Link mehr. */}
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">{t("saved.eyebrow")}</p>
-          <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{t("saved.title")}</h1>
+          <h1 className="mt-2 text-title font-bold text-balance md:text-display">{t("saved.title")}</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-white">{t("saved.description")}</p>
         </header>
         <FindTabs active="saved" />
@@ -63,9 +62,9 @@ export default async function SavedFounderDiscoveryPage() {
             ))}
           </div>
         ) : (
-          <section className="rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)]">
-            <h2 className="text-xl font-semibold text-slate-950">{t("saved.emptyTitle")}</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{t("saved.emptyText")}</p>
+          <section className="rounded-card border border-line bg-white/90 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)]">
+            <h2 className="text-xl font-semibold text-ink">{t("saved.emptyTitle")}</h2>
+            <p className="mt-2 max-w-2xl text-body text-muted">{t("saved.emptyText")}</p>
             <div className="mt-5">
               <Link href="/discovery" className={SECONDARY_CTA_CLASS}>{t("saved.discover")}</Link>
             </div>

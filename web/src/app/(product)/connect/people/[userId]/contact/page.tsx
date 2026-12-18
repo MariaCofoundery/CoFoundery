@@ -56,33 +56,30 @@ export default async function ConnectPersonContactPage({
     : "";
 
   return (
-    <main className="min-h-screen bg-slate-50 px-5 py-9">
+    <main className="min-h-screen bg-page px-5 py-9">
       <div className="mx-auto max-w-2xl">
         <Link
           href={`/connect/people/${userId}`}
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600"
+          className="inline-flex min-h-11 items-center text-small font-semibold text-muted"
         >
           ← {person.display_name}
         </Link>
 
-        <header className="brand-panel mt-3 rounded-[28px] p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[.14em] text-white">
-            {t("contact.eyebrow")}
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{t("contact.personTitle")}</h1>
+        <header className="brand-panel mt-3 rounded-panel p-6 sm:p-8">
+          <h1 className="mt-2 text-title font-bold text-balance md:text-display">{t("contact.personTitle")}</h1>
         </header>
-        <section className="mt-4 rounded-3xl border border-violet-100 bg-white p-6 shadow-sm md:p-8">
+        <section className="mt-4 rounded-card border border-violet-100 bg-surface p-6 shadow-sm md:p-8">
 
-          <div className="mt-5 flex items-center gap-3 rounded-2xl bg-slate-50 p-4">
+          <div className="mt-5 flex items-center gap-3 rounded-card bg-page p-4">
             <ConnectAvatar profile={person} displayName={person.display_name} />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-950">{person.display_name}</p>
-              <p className="truncate text-sm text-slate-600">{person.headline}</p>
+              <p className="truncate text-small font-semibold text-ink">{person.display_name}</p>
+              <p className="truncate text-small text-muted">{person.headline}</p>
             </div>
           </div>
 
           {errorKey ? (
-            <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+            <p role="alert" className="mt-5 rounded-card bg-amber-50 p-4 text-small text-amber-900">
               {t(`errors.${errorKey}`)}
             </p>
           ) : null}
@@ -105,8 +102,8 @@ export default async function ConnectPersonContactPage({
             <form action={door ? requestConnectIntroductionAction : requestConnectPersonContactAction} className="mt-6">
               <input type="hidden" name="recipient_user_id" value={person.user_id} />
               {door ? <input type="hidden" name="door_id" value={door.id} /> : null}
-              {door ? <p className="mb-4 rounded-2xl bg-violet-50 px-4 py-3 text-sm leading-6 text-violet-950"><b>{tDoors("introduction.context", { type: doorTitle((key, values) => tDoors(key, values), door) })}</b> {tDoors("introduction.hint")}</p> : null}
-              <label className="block text-sm font-medium text-slate-900">
+              {door ? <p className="mb-4 rounded-card bg-violet-50 px-4 py-3 text-body text-violet-950"><b>{tDoors("introduction.context", { type: doorTitle((key, values) => tDoors(key, values), door) })}</b> {tDoors("introduction.hint")}</p> : null}
+              <label className="block text-small font-medium text-ink">
                 {t("contact.messageLabel")}
                 <textarea
                   name="message"
@@ -115,12 +112,12 @@ export default async function ConnectPersonContactPage({
                   maxLength={500}
                   rows={6}
                   defaultValue={prefill}
-                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:ring-4 focus:ring-slate-100"
+                  className="mt-2 w-full rounded-card border border-line bg-surface px-4 py-3 text-small outline-none focus:ring-4 focus:ring-slate-100"
                 />
                 {/* Ohne Anzeige fehlt der Anlass, den die andere Person sonst
                     mitliest. Deshalb ein eigener Hinweis: Wer schreibt, soll
                     sagen, warum. */}
-                <span className="mt-2 block text-xs leading-5 text-slate-500">
+                <span className="mt-2 block text-xs leading-5 text-muted">
                   {t("contact.personMessageHint")}
                 </span>
               </label>
@@ -128,7 +125,7 @@ export default async function ConnectPersonContactPage({
                 <ConnectSubmitButton
                   label={t("contact.send")}
                   pendingLabel={t("contact.sending")}
-                  className="min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold"
+                  className="min-h-11 rounded-full bg-action px-5 text-small font-semibold text-white"
                 />
               </div>
             </form>

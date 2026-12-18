@@ -23,23 +23,23 @@ export async function NewestEntries({ client, userId }: { client: SupabaseClient
   const rows = (data ?? []) as Row[];
   return (
     <section data-connect-newest className="mt-6" aria-labelledby="connect-newest-title">
-      <h2 id="connect-newest-title" className="text-xl font-semibold text-[#0b1f3a]">{t("newest.title")}</h2>
+      <h2 id="connect-newest-title" className="text-xl font-semibold text-ink">{t("newest.title")}</h2>
       {rows.length === 0 ? (
-        <p className="mt-2 rounded-2xl border border-slate-200 bg-white p-4 text-[15px] leading-6 text-slate-700">{t("newest.empty")}</p>
+        <p className="mt-2 rounded-card border border-line bg-surface p-4 text-body leading-6 text-ink-soft">{t("newest.empty")}</p>
       ) : (
         <>
-          <p className="mt-1 text-[15px] text-slate-700">{t("newest.lead")}</p>
+          <p className="mt-1 text-body text-ink-soft">{t("newest.lead")}</p>
           <ul className="mt-3 grid gap-3 lg:grid-cols-3">
             {rows.map((row) => {
               const seeking = row.direction === "seeking";
               const place = row.locations?.[0];
               return (
                 <li key={row.id}>
-                  <Link href={`/connect/listings/${row.id}`} className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 hover:bg-[#faf9fe]">
-                    <span className={`w-fit rounded-full px-2.5 py-0.5 text-xs font-bold ${seeking ? "bg-[#efeafd] text-[#4a2fb8]" : "bg-[#dcf3ef] text-[#0b5d56]"}`}>{t(seeking ? "newest.seeking" : "newest.offering")}</span>
-                    <span className="mt-2 text-[17px] font-semibold leading-6 text-slate-950">{row.title}</span>
-                    <span className="mt-1 text-[13px] text-slate-600">{t("newest.since", { days: daysSince(row.published_at) })}{place ? ` · ${place}` : ""}</span>
-                    <span className="mt-auto pt-2 text-sm font-bold text-violet-800">{t(seeking ? "newest.ideaCta" : "newest.viewCta")} →</span>
+                  <Link href={`/connect/listings/${row.id}`} className="flex h-full flex-col rounded-card border border-line bg-surface p-4 hover:bg-[#faf9fe]">
+                    <span className={`w-fit rounded-full px-2.5 py-0.5 text-xs font-bold ${seeking ? "bg-[#efeafd] text-action-ink" : "bg-[#dcf3ef] text-[#0b5d56]"}`}>{t(seeking ? "newest.seeking" : "newest.offering")}</span>
+                    <span className="mt-2 text-lead font-semibold leading-6 text-ink">{row.title}</span>
+                    <span className="mt-1 text-small text-muted">{t("newest.since", { days: daysSince(row.published_at) })}{place ? ` · ${place}` : ""}</span>
+                    <span className="mt-auto pt-2 text-small font-bold text-action-ink">{t(seeking ? "newest.ideaCta" : "newest.viewCta")} →</span>
                   </Link>
                 </li>
               );
@@ -47,7 +47,7 @@ export async function NewestEntries({ client, userId }: { client: SupabaseClient
           </ul>
         </>
       )}
-      <p className="mt-3 text-[13px] leading-5 text-slate-600">{t("newest.note")}</p>
+      <p className="mt-3 text-small leading-5 text-muted">{t("newest.note")}</p>
     </section>
   );
 }

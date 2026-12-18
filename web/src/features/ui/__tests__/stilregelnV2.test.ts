@@ -168,3 +168,32 @@ test("Paket 3: Teamseiten ohne schwebende Kreise, Label-Stapel und Verlaufs-/Sch
   // "Wenn ihr moegt": zwei Spalten statt vier Karten in drei Spalten.
   assert.doesNotMatch(read("src/app/(product)/teams/[teamId]/page.tsx"), /sm:grid-cols-2 lg:grid-cols-3/);
 });
+
+test("Paket 4: Find, Connect, Nachrichten, Programm, Konto und Team-Intake - ein Haupt-Knopf, keine Kreise, keine Sperrschrift-Labels", () => {
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) { if (entry.name !== "__tests__") walk(path); continue; }
+      if (/\.tsx?$/.test(entry.name)) files.push(path);
+    }
+  };
+  for (const dir of [
+    "src/app/(product)/discovery", "src/app/(product)/connect", "src/app/(public-connect)", "src/app/(product)/connections",
+    "src/app/(product)/messages", "src/app/(product)/programm", "src/app/(product)/account", "src/app/(product)/team-intake",
+    "src/features/discovery", "src/features/connect", "src/features/find", "src/features/account", "src/features/team-intake",
+  ]) walk(dir);
+  assert.ok(files.length > 100);
+  for (const file of files) {
+    const source = read(file);
+    assert.doesNotMatch(source, /brand-primary/, `${file}: kein Cyan-Knopf`);
+    assert.doesNotMatch(source, /bg-\[linear-gradient\(120deg,#6d49e0,#0a80b8\)\]/, `${file}: Haupt-Knopf ist gedecktes Lila`);
+    assert.doesNotMatch(source, /className="orb /, `${file}: keine schwebenden Kreise`);
+    assert.doesNotMatch(source, /uppercase tracking|tracking-\[0?\.\d+em\]/, `${file}: keine Sperrschrift-Labels`);
+  }
+  // Die gemeinsamen Find- und Konto-Bausteine sind die Bausteine der Stilregeln.
+  assert.match(read("src/features/discovery/findUi.ts"), /FIND_PRIMARY = button\("primary"\)/);
+  assert.match(read("src/features/account/accountUi.tsx"), /ACCOUNT_PRIMARY = button\("primary"\)/);
+  // Connect-Uebersicht ohne Cyan-Schleier im Hintergrund.
+  assert.doesNotMatch(read("src/app/(product)/connect/page.tsx"), /radial-gradient|rgba\(103,232,249/);
+});

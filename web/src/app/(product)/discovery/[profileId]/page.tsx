@@ -68,9 +68,9 @@ function formatIndustries(values: string[], t: DiscoveryT) {
 
 function DetailItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-      <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">{label}</dt>
-      <dd className="mt-2 text-sm font-medium leading-6 text-slate-900">{value}</dd>
+    <div className="rounded-card border border-line bg-page p-4">
+      <dt className="text-xs font-semibold text-muted">{label}</dt>
+      <dd className="mt-2 text-small font-medium leading-6 text-ink">{value}</dd>
     </div>
   );
 }
@@ -96,11 +96,11 @@ function IntroPageMessage({ message, ok }: { message: string | null; ok: boolean
 
   return (
     <section
-      className={`rounded-3xl border p-4 ${
+      className={`rounded-card border p-4 ${
         ok ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"
       }`}
     >
-      <p className={`text-sm font-semibold ${ok ? "text-emerald-900" : "text-amber-900"}`}>
+      <p className={`text-small font-semibold ${ok ? "text-emerald-900" : "text-amber-900"}`}>
         {message}
       </p>
     </section>
@@ -109,15 +109,15 @@ function IntroPageMessage({ message, ok }: { message: string | null; ok: boolean
 
 function EmptyState({ t }: { t: DiscoveryT }) {
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#fff,#f8fafc)] px-5 py-8 text-slate-950 md:px-8">
-      <section className="mx-auto max-w-3xl rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-8">
-        <Link href="/discovery" className="text-sm font-medium text-slate-500 hover:text-slate-900">
+    <main className="min-h-screen bg-[linear-gradient(180deg,#fff,#f8fafc)] px-5 py-8 text-ink md:px-8">
+      <section className="mx-auto max-w-3xl rounded-card border border-line bg-white/90 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-8">
+        <Link href="/discovery" className="text-small font-medium text-muted hover:text-ink">
           {t("common.backToDiscovery")}
         </Link>
-        <h1 className="mt-6 text-3xl font-semibold tracking-[-0.04em] text-slate-950">
+        <h1 className="mt-6 text-title font-bold text-balance md:text-display">
           {t("detail.emptyTitle")}
         </h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600">
+        <p className="mt-3 text-body text-muted">
           {t("detail.emptyText")}
         </p>
         <div className="mt-6">
@@ -148,23 +148,23 @@ function IntroRequestCard({
   if (!introRequest) {
     return (
       <section className={CARD_CLASS}>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <p className="text-xs font-semibold text-muted">
           {t("detail.intro.eyebrow")}
         </p>
-        <h2 className="mt-2 text-2xl font-semibold text-slate-950">{t("detail.intro.requestTitle")}</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+        <h2 className="mt-2 text-2xl font-semibold text-ink">{t("detail.intro.requestTitle")}</h2>
+        <p className="mt-2 text-body text-muted">
           {t("detail.intro.requestText")}
         </p>
         <form action={requestIntro} className="mt-5 grid gap-4">
           <label>
-            <span className="text-sm font-semibold text-slate-900">{t("detail.intro.messageLabel")}</span>
+            <span className="text-small font-semibold text-ink">{t("detail.intro.messageLabel")}</span>
             <textarea
               name="message"
               maxLength={600}
               placeholder={t("detail.intro.messagePlaceholder")}
               className={TEXTAREA_CLASS}
             />
-            <span className="mt-2 block text-xs leading-5 text-slate-500">
+            <span className="mt-2 block text-xs leading-5 text-muted">
               {t("detail.intro.messageHelp")}
             </span>
           </label>
@@ -184,15 +184,15 @@ function IntroRequestCard({
   if (introRequest.status === "accepted") {
     return (
       <section className={CARD_CLASS}>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+        <p className="text-xs font-semibold text-emerald-700">
           {t("introStatus.accepted")}
         </p>
-        <h2 className="mt-2 text-2xl font-semibold text-slate-950">{t("detail.intro.acceptedTitle")}</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+        <h2 className="mt-2 text-2xl font-semibold text-ink">{t("detail.intro.acceptedTitle")}</h2>
+        <p className="mt-2 text-body text-muted">
           {t("detail.intro.acceptedText")}
         </p>
         {introRequest.responseMessage ? (
-          <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
+          <p className="mt-4 rounded-card bg-page px-4 py-3 text-body text-ink-soft">
             {t("detail.intro.responsePrefix")} {introRequest.responseMessage}
           </p>
         ) : null}
@@ -214,17 +214,17 @@ function IntroRequestCard({
   if (introRequest.status === "declined") {
     return (
       <section className={CARD_CLASS}>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <p className="text-xs font-semibold text-muted">
           {t("introStatus.declined")}
         </p>
-        <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+        <h2 className="mt-2 text-2xl font-semibold text-ink">
           {t("detail.intro.declinedTitle")}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+        <p className="mt-2 text-body text-muted">
           {t("detail.intro.declinedText")}
         </p>
         {introRequest.responseMessage ? (
-          <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
+          <p className="mt-4 rounded-card bg-page px-4 py-3 text-body text-ink-soft">
             {t("detail.intro.responsePrefix")} {introRequest.responseMessage}
           </p>
         ) : null}
@@ -240,11 +240,11 @@ function IntroRequestCard({
   if (introRequest.status === "canceled") {
     return (
       <section className={CARD_CLASS}>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <p className="text-xs font-semibold text-muted">
           {t("introStatus.canceled")}
         </p>
-        <h2 className="mt-2 text-2xl font-semibold text-slate-950">{t("detail.intro.canceledTitle")}</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+        <h2 className="mt-2 text-2xl font-semibold text-ink">{t("detail.intro.canceledTitle")}</h2>
+        <p className="mt-2 text-body text-muted">
           {t("detail.intro.canceledText")}
         </p>
         <div className="mt-5">
@@ -258,15 +258,15 @@ function IntroRequestCard({
 
   return (
     <section className={CARD_CLASS}>
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">
+      <p className="text-xs font-semibold text-amber-700">
         {t("introStatus.pending")}
       </p>
-      <h2 className="mt-2 text-2xl font-semibold text-slate-950">{t("detail.intro.pendingTitle")}</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-600">
+      <h2 className="mt-2 text-2xl font-semibold text-ink">{t("detail.intro.pendingTitle")}</h2>
+      <p className="mt-2 text-body text-muted">
         {t("detail.intro.pendingText")}
       </p>
       {introRequest.message ? (
-        <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
+        <p className="mt-4 rounded-card bg-page px-4 py-3 text-body text-ink-soft">
           {t("detail.intro.yourMessagePrefix")} {introRequest.message}
         </p>
       ) : null}
@@ -296,17 +296,17 @@ function IncomingIntroCard({ request, name, t }: { request: DiscoveryIntroReques
   const accepted = request.status === "accepted";
   return (
     <section className={CARD_CLASS}>
-      <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${accepted ? "text-emerald-700" : "text-amber-700"}`}>
+      <p className={`text-xs font-semibold ${accepted ? "text-emerald-700" : "text-amber-700"}`}>
         {t(accepted ? "introStatus.accepted" : "introStatus.pending")}
       </p>
-      <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+      <h2 className="mt-2 text-2xl font-semibold text-ink">
         {accepted ? t("detail.intro.acceptedTitle") : t("detail.intro.incomingTitle", { name })}
       </h2>
-      <p className="mt-2 text-sm leading-6 text-slate-600">
+      <p className="mt-2 text-body text-muted">
         {accepted ? t("detail.intro.acceptedText") : t("detail.intro.incomingText", { name })}
       </p>
       {request.message ? (
-        <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
+        <p className="mt-4 rounded-card bg-page px-4 py-3 text-body text-ink-soft">
           {t("detail.intro.theirMessagePrefix", { name })} {request.message}
         </p>
       ) : null}
@@ -399,18 +399,15 @@ export default async function DiscoveryProfileDetailPage({
   const ownRoles = discoveryRoleLabels(profile.ownRoles, profile.ownRoleOther, (role) => t(`roles.${role}`));
 
   return (
-    <main className="min-h-screen px-5 py-7 text-slate-950 md:px-8 md:py-8">
+    <main className="min-h-screen px-5 py-7 text-ink md:px-8 md:py-8">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
         {/* 1. PERSON - wer ist das? */}
-        <header className="brand-panel rounded-[28px] p-6 sm:p-8">
-          <Link href="/discovery" className="inline-flex min-h-11 items-center text-sm font-semibold text-white hover:underline">
+        <header className="brand-panel rounded-panel p-6 sm:p-8">
+          <Link href="/discovery" className="inline-flex min-h-11 items-center text-small font-semibold text-white hover:underline">
             {t("common.backToDiscovery")}
           </Link>
           <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white">
-                {t("detail.eyebrow")}
-              </p>
               {/* Das Bild, wenn diese Person es fuer Mitglieder freigegeben
                   hat - sonst die Initialen, wie ueberall sonst. */}
               <ProfileAvatar
@@ -420,22 +417,22 @@ export default async function DiscoveryProfileDetailPage({
                 className="mt-4 h-20 w-20 rounded-full object-cover ring-2 ring-white"
                 fallbackClassName="mt-4 flex h-20 w-20 items-center justify-center rounded-full bg-violet-700 text-lg font-semibold text-white ring-2 ring-white"
               />
-              <h1 className="mt-3 break-words text-3xl font-semibold tracking-[-0.04em] md:text-5xl">
+              <h1 className="mt-3 break-words text-title font-bold text-balance md:text-display">
                 {name}
               </h1>
               <p className="mt-3 max-w-3xl text-xl font-semibold leading-8 text-white">
                 {formatText(profile.headline, t)}
               </p>
               {profile.bio.trim() ? (
-                <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-7 text-white"><UserText text={profile.bio} /></p>
+                <p className="mt-4 max-w-3xl whitespace-pre-line text-body text-white"><UserText text={profile.bio} /></p>
               ) : null}
-              <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
+              <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-muted">
                 {profile.locationRegion ? (
-                  <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5">
+                  <span className="rounded-full border border-line bg-surface px-3 py-1.5">
                     {profile.locationRegion}
                   </span>
                 ) : null}
-                <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5">
+                <span className="rounded-full border border-line bg-surface px-3 py-1.5">
                   {t(`remoteModes.${profile.remoteMode}`)}
                 </span>
               </div>
@@ -473,10 +470,10 @@ export default async function DiscoveryProfileDetailPage({
 
         {/* 2. SUCHT / MOECHTE AUFBAUEN */}
         <section className={CARD_CLASS} aria-labelledby="find-detail-search">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <p className="text-xs font-semibold text-muted">
             {t("detail.sections.search.eyebrow")}
           </p>
-          <h2 id="find-detail-search" className="mt-2 text-2xl font-semibold text-slate-950">
+          <h2 id="find-detail-search" className="mt-2 text-2xl font-semibold text-ink">
             {t("detail.sections.search.title")}
           </h2>
           <dl className="mt-5 grid gap-3 md:grid-cols-2">
@@ -508,14 +505,14 @@ export default async function DiscoveryProfileDetailPage({
           {/* Die Bedingung steht nur hier, nicht auf der Karte: Sie ist ein
               Satz, ueber den man redet - kein Merkmal zum Ueberfliegen. */}
           {profile.availabilityCondition ? (
-            <p className="mt-3 text-sm leading-6 text-slate-600">{profile.availabilityCondition}</p>
+            <p className="mt-3 text-body text-muted">{profile.availabilityCondition}</p>
           ) : null}
           {profile.recentStep ? (
-            <div className="mt-4 rounded-2xl border-l-[3px] border-violet-400 bg-white px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <div className="mt-4 rounded-card border-l-[3px] border-violet-400 bg-surface px-4 py-3">
+              <p className="text-xs font-semibold text-muted">
                 {t("profile.venture.recentStepTitle")}
               </p>
-              <p className="mt-1 text-sm leading-6 text-slate-700">{profile.recentStep}</p>
+              <p className="mt-1 text-body text-ink-soft">{profile.recentStep}</p>
             </div>
           ) : null}
         </section>
@@ -524,10 +521,10 @@ export default async function DiscoveryProfileDetailPage({
             Verantwortungswunsch bleiben getrennt; eine Angabe ist keine
             vereinbarte Rolle. */}
         <section className={CARD_CLASS} aria-labelledby="find-detail-capability">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <p className="text-xs font-semibold text-muted">
             {t("detail.sections.capability.eyebrow")}
           </p>
-          <h2 id="find-detail-capability" className="mt-2 text-2xl font-semibold text-slate-950">
+          <h2 id="find-detail-capability" className="mt-2 text-2xl font-semibold text-ink">
             {t("detail.sections.capability.title")}
           </h2>
           <dl className="mt-5 grid gap-3 md:grid-cols-2">
@@ -547,7 +544,7 @@ export default async function DiscoveryProfileDetailPage({
             }}
           />
           {disclosedCapability.length > 0 ? (
-            <p className="mt-3 text-xs leading-5 text-slate-500">{t("detail.capability.note")}</p>
+            <p className="mt-3 text-xs leading-5 text-muted">{t("detail.capability.note")}</p>
           ) : null}
         </section>
 
@@ -577,8 +574,8 @@ export default async function DiscoveryProfileDetailPage({
           />
         )}
 
-        <section className="rounded-3xl border border-slate-200 bg-white/80 p-5">
-          <p className="text-sm leading-6 text-slate-600">
+        <section className="rounded-card border border-line bg-white/80 p-5">
+          <p className="text-body text-muted">
             {t("detail.privacy")}
           </p>
         </section>

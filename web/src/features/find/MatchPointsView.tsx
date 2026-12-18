@@ -58,11 +58,11 @@ export function MatchPointsView({
 }) {
   if (!hasPreferences) {
     return (
-      <section className="mt-5 border-t border-slate-100 pt-4">
-        <p className="text-sm leading-6 text-slate-600">{copy.noPreferences}</p>
+      <section className="mt-5 border-t border-line pt-4">
+        <p className="text-body text-muted">{copy.noPreferences}</p>
         <Link
           href="/discovery/suche"
-          className="mt-2 inline-flex text-sm font-medium text-slate-900 underline"
+          className="mt-2 inline-flex text-small font-medium text-ink underline"
         >
           {copy.noPreferencesCta}
         </Link>
@@ -73,20 +73,20 @@ export function MatchPointsView({
   if (points.length === 0) return null;
 
   return (
-    <section className="mt-5 border-t border-slate-100 pt-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+    <section className="mt-5 border-t border-line pt-4">
+      <p className="text-xs font-semibold text-muted">
         {copy.title}
       </p>
       <ul className="mt-3 space-y-2">
         {points.map((point) => (
           <li
             key={point.themeId}
-            className={`rounded-xl border px-4 py-3 ${TON[point.kind]}`}
+            className={`rounded-control border px-4 py-3 ${TON[point.kind]}`}
           >
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-small font-semibold text-ink">
               {copy.kindTitle(point.kind)}
             </p>
-            <p className="mt-1 text-sm leading-6 text-slate-700">
+            <p className="mt-1 text-body text-ink-soft">
               <span className="font-medium">{copy.themeTitle(point.themeId)}:</span>{" "}
               {copy.kindText(point.kind, candidateName)}
             </p>

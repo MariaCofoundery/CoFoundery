@@ -86,7 +86,7 @@ export default async function Page({
         {t("back")}
       </Link>
       <header>
-        <h1 className="break-words text-3xl font-semibold">{round.name}</h1>
+        <h1 className="break-words text-title font-bold text-balance md:text-display">{round.name}</h1>
         <p className="mt-2">
           {t(round.mode)} · {t(round.status)}
         </p>
@@ -98,19 +98,19 @@ export default async function Page({
         </p>
       </header>
       {(query.error || ownError) && (
-        <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">
+        <p role="alert" className="rounded-control bg-red-50 p-4 text-red-900">
           {t("error")}
         </p>
       )}
       {query.saved && <p role="status">{t("saved")}</p>}
-      <section className="rounded-2xl border p-4">
+      <section className="rounded-card border p-4">
         <h2 className="text-xl font-semibold">{t("roster")}</h2>
         <ul className="my-3 space-y-3">
           {round.participants.map((p) => (
             <li key={p.id} className="break-words">
               <p className="font-medium">{p.name}</p>
-              <p className="text-sm">{p.email}</p>
-              <p className="text-sm text-slate-600">
+              <p className="text-small">{p.email}</p>
+              <p className="text-small text-muted">
                 {t(p.claimed ? "claimed" : "notClaimed")} ·{" "}
                 {t(p.confirmed ? "confirmed" : "notConfirmed")} ·{" "}
                 {t(p.submitted ? "submitted" : "notSubmitted")}
@@ -128,8 +128,8 @@ export default async function Page({
           {round.org_name ? `${round.org_name}: ` : ""}
           {round.reviewers.map((r) => r.name).join(", ")}
         </p>
-        <p className="mt-3 text-sm leading-6">{t("scope")}</p>
-        <p className="mt-2 text-sm leading-6">{t("freeze")}</p>
+        <p className="mt-3 text-body">{t("scope")}</p>
+        <p className="mt-2 text-body">{t("freeze")}</p>
       </section>
       {round.status === "revoked" ? (
         <p>{t("withdrawn")}</p>
@@ -202,10 +202,10 @@ export default async function Page({
                   {previous.length > 0 && (
                     <form
                       action={copyIntakeHistoryAction.bind(null, roundId)}
-                      className="space-y-3 rounded-xl border p-4"
+                      className="space-y-3 rounded-control border p-4"
                     >
                       <h2 className="font-semibold">{t("copyTitle")}</h2>
-                      <p className="text-sm">{t("copyHelp")}</p>
+                      <p className="text-small">{t("copyHelp")}</p>
                       <label className="block">
                         {t("source")}
                         <select
@@ -231,11 +231,11 @@ export default async function Page({
               <>
                 <SharedIntakeReport round={round} report={report} />
                 {round.is_reviewer && (
-                  <section className="space-y-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+                  <section className="space-y-4 rounded-control border border-amber-300 bg-amber-50 p-4">
                     <h3 className="text-xl font-semibold">
                       {t("privateTitle")}
                     </h3>
-                    <p className="text-sm">{t("privateHelp")}</p>
+                    <p className="text-small">{t("privateHelp")}</p>
                     {notesError ? <p role="alert">{t("error")}</p> : notes.length ? (
                       notes.map((n) => (
                         <article key={n.author_user_id}>

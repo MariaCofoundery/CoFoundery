@@ -63,24 +63,24 @@ export default async function ConnectVenturePage({
     <main className="mx-auto max-w-3xl px-5 py-10">
       <Link
         href="/connect/ventures"
-        className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600 hover:text-slate-950"
+        className="inline-flex min-h-11 items-center text-small font-semibold text-muted hover:text-ink"
       >
         ← {t("tabs.ventures")}
       </Link>
 
-      <header className="mt-4 brand-panel flex flex-col gap-4 rounded-[28px] p-6 sm:flex-row sm:items-start sm:p-8">
+      <header className="mt-4 brand-panel flex flex-col gap-4 rounded-panel p-6 sm:flex-row sm:items-start sm:p-8">
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={logo}
             alt=""
-            className="h-16 w-16 shrink-0 rounded-2xl border border-white/40 bg-white object-contain"
+            className="h-16 w-16 shrink-0 rounded-card border border-white/40 bg-surface object-contain"
           />
         ) : null}
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{venture.name}</h1>
+          <h1 className="text-title font-bold text-balance md:text-display">{venture.name}</h1>
           {venture.role_label ? (
-            <p className="mt-2 text-sm text-white">
+            <p className="mt-2 text-small text-white">
               {t("ventures.roleLabel")}: {venture.role_label}
             </p>
           ) : null}
@@ -88,7 +88,7 @@ export default async function ConnectVenturePage({
         {isOwn ? (
           <Link
             href={`/connect/ventures/mine?edit=${venture.id}`}
-            className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-white px-4 text-sm font-semibold text-violet-800 sm:ml-auto"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-surface px-4 text-small font-semibold text-action-ink sm:ml-auto"
           >
             {t("actions.edit")}
           </Link>
@@ -98,31 +98,31 @@ export default async function ConnectVenturePage({
       </header>
 
       <section className={`${card} mt-6`}>
-        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+        <h2 className="text-xs font-semibold text-muted">
           {t("ventures.whatItDoes")}
         </h2>
-        <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700">
+        <p className="mt-2 whitespace-pre-line text-body text-ink-soft">
           <UserText text={venture.what_it_does} />
         </p>
       </section>
 
       {/* Abgesetzt, mit dem Rahmen, den das Formular schon benutzt: Das ist das
           Feld, an dem jemand erkennt, ob er jemanden kennt, fuer den das passt. */}
-      <section className="mt-4 rounded-3xl border border-l-4 border-slate-200 border-l-violet-400 bg-white p-5 sm:p-6">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-700">
+      <section className="mt-4 rounded-card border border-l-4 border-line border-l-violet-400 bg-surface p-5 sm:p-6">
+        <h2 className="text-xs font-semibold text-action-ink">
           {t("ventures.audience")}
         </h2>
-        <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-800">
+        <p className="mt-2 whitespace-pre-line text-body text-ink-soft">
           <UserText text={venture.audience} />
         </p>
       </section>
 
       {venture.motivation ? (
         <section className={`${card} mt-4`}>
-          <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+          <h2 className="text-xs font-semibold text-muted">
             {t("ventures.motivation")}
           </h2>
-          <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700">
+          <p className="mt-2 whitespace-pre-line text-body text-ink-soft">
             <UserText text={venture.motivation} />
           </p>
         </section>
@@ -134,7 +134,7 @@ export default async function ConnectVenturePage({
           target="_blank"
           rel="noreferrer noopener"
           title={t("ventures.openLinkHint")}
-          className="mt-4 inline-flex min-h-11 items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-violet-800 hover:bg-slate-50"
+          className="mt-4 inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-small font-semibold text-action-ink hover:bg-page"
         >
           {t("ventures.openWebsite")}
         </a>
@@ -145,8 +145,8 @@ export default async function ConnectVenturePage({
           Handelsregistereintrag; vor der Sache waere es das falsche Thema.
           ------------------------------------------------------------------ */}
       {owner ? (
-        <section className="mt-8 border-t border-slate-200 pt-6">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+        <section className="mt-8 border-t border-line pt-6">
+          <h2 className="text-xs font-semibold text-muted">
             {t("ventures.personBehind")}
           </h2>
           <ConnectPersonLink
@@ -154,14 +154,14 @@ export default async function ConnectVenturePage({
             name={owner.display_name}
             profile={owner}
             headline={owner.headline}
-            className="mt-3 rounded-2xl border border-slate-200 p-4 transition hover:border-violet-300"
+            className="mt-3 rounded-card border border-line p-4 transition hover:border-violet-300"
             nameClassName="font-semibold text-slate-900"
             headlineClassName="text-sm text-slate-600"
           />
 
           {others.length > 0 ? (
             <div className="mt-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+              <p className="text-xs font-semibold text-muted">
                 {t("ventures.alsoByPerson")}
               </p>
               <ul className="mt-2 grid gap-1">
@@ -169,7 +169,7 @@ export default async function ConnectVenturePage({
                   <li key={entry.id}>
                     <Link
                       href={`/connect/ventures/${entry.id}`}
-                      className="text-sm font-medium text-violet-800 hover:underline"
+                      className="text-small font-medium text-action-ink hover:underline"
                     >
                       {entry.name}
                     </Link>

@@ -42,25 +42,25 @@ export default async function ConnectVenturesPage({
     <main className="mx-auto max-w-3xl px-5 py-10">
       <Link
         href="/connect/profile"
-        className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600"
+        className="inline-flex min-h-11 items-center text-small font-semibold text-muted"
       >
         ← {t("ventures.back")}
       </Link>
-      <header className="mt-3 brand-panel rounded-[28px] p-6 sm:p-8">
-        <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t("ventures.title")}</h1>
+      <header className="mt-3 brand-panel rounded-panel p-6 sm:p-8">
+        <h1 className="text-title font-bold text-balance md:text-display">{t("ventures.title")}</h1>
         <p className="mt-3 max-w-2xl leading-7 text-white">{t("ventures.text")}</p>
       </header>
-      <p className="mt-3 text-sm text-slate-500">
+      <p className="mt-3 text-small text-muted">
         {t("ventures.count", { count: ventures.length, max: VENTURE_MAX })}
       </p>
 
       {saved ? (
-        <p role="status" className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">
+        <p role="status" className="mt-5 rounded-card bg-emerald-50 p-4 text-small text-emerald-900">
           {t(saved === "venture_deleted" ? "ventures.deleted" : "ventures.saved")}
         </p>
       ) : null}
       {errorKey ? (
-        <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+        <p role="alert" className="mt-5 rounded-card bg-amber-50 p-4 text-small text-amber-900">
           {t(`errors.${errorKey}`)}
         </p>
       ) : null}
@@ -78,42 +78,42 @@ export default async function ConnectVenturesPage({
                   <img
                     src={ventureLogoUrl(venture) as string}
                     alt=""
-                    className="h-14 w-14 shrink-0 rounded-2xl border border-slate-200 object-contain"
+                    className="h-14 w-14 shrink-0 rounded-card border border-line object-contain"
                   />
                 ) : null}
                 <div className="min-w-0 flex-1">
                   <h2 className="text-xl font-semibold">{venture.name}</h2>
                   {venture.role_label ? (
-                    <p className="mt-1 text-sm text-slate-500">{venture.role_label}</p>
+                    <p className="mt-1 text-small text-muted">{venture.role_label}</p>
                   ) : null}
                 </div>
               </div>
 
               {venture.status === "hidden" ? (
-                <p className="mt-4 rounded-2xl bg-slate-100 p-3 text-sm text-slate-700">
+                <p className="mt-4 rounded-card bg-page p-3 text-small text-ink-soft">
                   {t("ventures.hiddenNote")}
                 </p>
               ) : null}
 
-              <p className="mt-4 whitespace-pre-wrap leading-7 text-slate-700">
+              <p className="mt-4 whitespace-pre-wrap leading-7 text-ink-soft">
                 <UserText text={venture.what_it_does} />
               </p>
 
               {/* Die Zielgruppe steht abgesetzt, nicht im Fliesstext: Wer sie
                   ueberfliegen kann, kann jemanden weiterempfehlen. */}
-              <div className="mt-4 rounded-2xl border-l-[3px] border-violet-400 bg-white px-4 py-3">
-                <p className="text-xs font-semibold uppercase tracking-[.14em] text-slate-500">
+              <div className="mt-4 rounded-card border-l-[3px] border-violet-400 bg-surface px-4 py-3">
+                <p className="text-xs font-semibold text-muted">
                   {t("ventures.audienceHeading")}
                 </p>
-                <p className="mt-1 text-sm leading-6 text-slate-700">{venture.audience}</p>
+                <p className="mt-1 text-body text-ink-soft">{venture.audience}</p>
               </div>
 
               {venture.motivation ? (
                 <div className="mt-3">
-                  <p className="text-xs font-semibold uppercase tracking-[.14em] text-slate-500">
+                  <p className="text-xs font-semibold text-muted">
                     {t("ventures.motivationHeading")}
                   </p>
-                  <p className="mt-1 text-sm leading-6 text-slate-700">{venture.motivation}</p>
+                  <p className="mt-1 text-body text-ink-soft">{venture.motivation}</p>
                 </div>
               ) : null}
 
@@ -123,16 +123,16 @@ export default async function ConnectVenturesPage({
                   target="_blank"
                   rel="noreferrer noopener"
                   title={t("ventures.openLinkHint")}
-                  className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 hover:underline"
+                  className="mt-4 inline-flex min-h-11 items-center text-small font-semibold text-action-ink hover:underline"
                 >
                   {t("ventures.openLink")}
                 </a>
               ) : null}
 
-              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
                 <Link
                   href={`/connect/ventures/mine?edit=${venture.id}`}
-                  className="min-h-11 rounded-full border border-slate-200 px-4 text-sm font-semibold leading-[2.75rem]"
+                  className="min-h-11 rounded-full border border-line px-4 text-small font-semibold leading-[2.75rem]"
                 >
                   {t("actions.edit")}
                 </Link>
@@ -150,7 +150,7 @@ export default async function ConnectVenturesPage({
                     confirmClassName="min-h-11 rounded-full border px-4 text-sm"
                     label={t(venture.status === "hidden" ? "ventures.show" : "ventures.hide")}
                     pendingLabel={t("pending.save")}
-                    className="min-h-11 rounded-full border border-slate-200 px-4 text-sm font-semibold"
+                    className="min-h-11 rounded-full border border-line px-4 text-small font-semibold"
                   />
                 </form>
                 <form action={deleteConnectVentureAction}>
@@ -161,7 +161,7 @@ export default async function ConnectVenturesPage({
                     confirmLabel={t("ventures.deleteConfirm")}
                     cancelLabel={t("ventures.deleteCancel")}
                     pendingLabel={t("pending.save")}
-                    className="text-xs font-semibold text-slate-500 underline underline-offset-2"
+                    className="text-xs font-semibold text-muted underline underline-offset-2"
                     confirmClassName="min-h-11 rounded-full border border-rose-200 bg-rose-50 px-4 text-xs font-semibold text-rose-900"
                   />
                 </form>
@@ -172,14 +172,14 @@ export default async function ConnectVenturesPage({
       ) : (
         <section className={`${card} mt-6`}>
           <h2 className="text-xl font-semibold">{t("ventures.empty")}</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{t("ventures.emptyText")}</p>
+          <p className="mt-2 text-body text-muted">{t("ventures.emptyText")}</p>
         </section>
       )}
 
       {editing || !atLimit ? (
         <ConnectVentureForm venture={editing} className={`${card} mt-6`} />
       ) : (
-        <p className="mt-6 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+        <p className="mt-6 rounded-card bg-page p-4 text-small text-muted">
           {t("ventures.limitReached")}
         </p>
       )}

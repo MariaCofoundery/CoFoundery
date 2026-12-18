@@ -24,7 +24,7 @@ function Delivery({ result }: { result: InviteResult }) {
         </p>
       )}
       {result.deliveries?.map((d) => (
-        <div key={d.email} className="my-3 rounded-xl border p-4 break-words">
+        <div key={d.email} className="my-3 rounded-control border p-4 break-words">
           <p>
             {d.email}: {t(d.sent ? "sent" : "failed")}
           </p>
@@ -81,9 +81,9 @@ export function IntakeInviteForm({ options }: { options: IntakeOptions }) {
         </select>
       </label>
       {org && (
-        <fieldset key={org} className="rounded-xl border p-4">
+        <fieldset key={org} className="rounded-control border p-4">
           <legend>{t("reviewers")}</legend>
-          <p className="text-sm text-slate-600">{t("reviewerHelp")}</p>
+          <p className="text-small text-muted">{t("reviewerHelp")}</p>
           {options.orgs
             .find((o) => o.id === org)
             ?.members.map((m) => (
@@ -111,7 +111,7 @@ export function IntakeInviteForm({ options }: { options: IntakeOptions }) {
           ))}
         </select>
       </label>
-      <p className="text-sm text-slate-600">{t("existingHelp")}</p>
+      <p className="text-small text-muted">{t("existingHelp")}</p>
       <label className="block">
         {t("teamName")}
         <input name="name" required maxLength={120} className={input} />
@@ -128,7 +128,7 @@ export function IntakeInviteForm({ options }: { options: IntakeOptions }) {
       </label>
       <button
         disabled={pending}
-        className="min-h-11 rounded-xl bg-slate-900 px-5 py-3 text-white disabled:opacity-50"
+        className="min-h-11 rounded-control bg-action px-5 py-3 text-white disabled:opacity-50"
       >
         {t("create")}
       </button>
@@ -152,7 +152,7 @@ export function IntakeResend({
     <form action={action}>
       <button
         disabled={pending}
-        className="min-h-11 py-2 text-sm underline disabled:opacity-50"
+        className="min-h-11 py-2 text-small underline disabled:opacity-50"
       >
         {t("resend")}
       </button>

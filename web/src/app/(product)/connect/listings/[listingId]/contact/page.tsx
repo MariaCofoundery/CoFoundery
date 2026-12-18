@@ -20,12 +20,12 @@ export default async function ConnectContactCreatePage({ params, searchParams }:
   if (!listing) notFound();
   if (listing.owner_user_id === user.id || existing) redirect(`/connect/listings/${listingId}`);
   const profileValue = listing.network_profiles; const recipient = (Array.isArray(profileValue) ? profileValue[0] : profileValue) as ConnectProfile | null;
-  return <main className="min-h-screen bg-slate-50 px-5 py-9"><div className="mx-auto max-w-2xl">
-    <Link href={`/connect/listings/${listingId}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600">← {t("contact.backToListing")}</Link>
-    <header className="brand-panel mt-3 rounded-[28px] p-6 sm:p-8"><p className="text-xs font-semibold uppercase tracking-[.14em] text-white">{t("contact.eyebrow")}</p><h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{t("contact.createTitle")}</h1></header>
-    <section className="mt-4 rounded-3xl border border-violet-100 bg-white p-6 shadow-sm md:p-8">
-      <div className="mt-5 rounded-2xl bg-slate-50 p-4"><p className="text-sm font-semibold text-slate-950">{listing.title}</p>{recipient ? <p className="mt-1 text-sm text-slate-600">{recipient.display_name} · {recipient.headline}</p> : null}</div>
-      {knownKey(query.error, CONNECT_ERROR_KEYS) ? <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">{t(`errors.${knownKey(query.error, CONNECT_ERROR_KEYS)}`)}</p> : null}
+  return <main className="min-h-screen bg-page px-5 py-9"><div className="mx-auto max-w-2xl">
+    <Link href={`/connect/listings/${listingId}`} className="inline-flex min-h-11 items-center text-small font-semibold text-muted">← {t("contact.backToListing")}</Link>
+    <header className="brand-panel mt-3 rounded-panel p-6 sm:p-8"><h1 className="mt-2 text-title font-bold text-balance md:text-display">{t("contact.createTitle")}</h1></header>
+    <section className="mt-4 rounded-card border border-violet-100 bg-surface p-6 shadow-sm md:p-8">
+      <div className="mt-5 rounded-card bg-page p-4"><p className="text-small font-semibold text-ink">{listing.title}</p>{recipient ? <p className="mt-1 text-small text-muted">{recipient.display_name} · {recipient.headline}</p> : null}</div>
+      {knownKey(query.error, CONNECT_ERROR_KEYS) ? <p role="alert" className="mt-5 rounded-card bg-amber-50 p-4 text-small text-amber-900">{t(`errors.${knownKey(query.error, CONNECT_ERROR_KEYS)}`)}</p> : null}
       {!hasProfile ? (
         <ConnectProfileRequired
           returnTo={`/connect/listings/${listingId}/contact`}
@@ -38,11 +38,11 @@ export default async function ConnectContactCreatePage({ params, searchParams }:
       ) : (
       <form action={requestConnectContactAction} className="mt-6">
         <input type="hidden" name="listing_id" value={listing.id} />
-        <label className="block text-sm font-medium text-slate-900">{t("contact.messageLabel")}
-          <textarea name="message" required minLength={10} maxLength={500} rows={6} className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:ring-4 focus:ring-slate-100" />
-          <span className="mt-2 block text-xs leading-5 text-slate-500">{t("contact.messageHint")}</span>
+        <label className="block text-small font-medium text-ink">{t("contact.messageLabel")}
+          <textarea name="message" required minLength={10} maxLength={500} rows={6} className="mt-2 w-full rounded-card border border-line bg-surface px-4 py-3 text-small outline-none focus:ring-4 focus:ring-slate-100" />
+          <span className="mt-2 block text-xs leading-5 text-muted">{t("contact.messageHint")}</span>
         </label>
-        <ConnectSubmitButton label={t("contact.send")} pendingLabel={t("contact.sending")} className="mt-5 min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 py-3 text-sm font-semibold" />
+        <ConnectSubmitButton label={t("contact.send")} pendingLabel={t("contact.sending")} className="mt-5 min-h-11 rounded-full bg-action px-5 py-3 text-small font-semibold text-white" />
       </form>
       )}
     </section>

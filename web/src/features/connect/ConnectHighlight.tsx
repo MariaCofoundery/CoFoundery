@@ -37,19 +37,19 @@ export async function ConnectHighlight({ highlights }: { highlights: Highlight[]
   return (
     <section
       aria-label={t("title")}
-      className="connect-highlight rounded-[28px] border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-cyan-50 p-5 sm:p-7"
+      className="connect-highlight rounded-panel border border-line bg-surface p-5 sm:p-7"
     >
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-950">{t("title")}</h2>
-          <p className="mt-1 text-sm text-slate-600">{t("subtitle")}</p>
+          <h2 className="text-title font-bold text-ink">{t("title")}</h2>
+          <p className="mt-1 text-small text-muted">{t("subtitle")}</p>
         </div>
         {/* Wie es zustande kommt, steht hier und nicht auf einer eigenen
             Seite: Wer sich wundert, warum etwas oben steht, soll es sofort
             lesen koennen. */}
-        <details className="text-sm">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-violet-800 underline underline-offset-4">{t("howTitle")}</summary>
-          <div className="mt-2 max-w-md space-y-2 rounded-2xl border border-slate-200 bg-white p-4 text-xs leading-5 text-slate-600">
+        <details className="text-small">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-action-ink underline underline-offset-4">{t("howTitle")}</summary>
+          <div className="mt-2 max-w-md space-y-2 rounded-card border border-line bg-surface p-4 text-xs leading-5 text-muted">
             <p>{t("how")}</p>
             {/* Dass es Zufall ist, gehoert dazu: Sonst liest es sich als Auswahl
                 des Hauses - also als Empfehlung. */}
@@ -63,7 +63,7 @@ export async function ConnectHighlight({ highlights }: { highlights: Highlight[]
           <Link
             key={`${highlight.kind}:${highlight.id}`}
             href={highlight.href}
-            className="connect-highlight-card relative flex min-w-0 flex-col break-words rounded-3xl border border-violet-100 bg-white p-5 shadow-[0_10px_28px_rgba(109,73,224,0.10)] hover:border-violet-300"
+            className="connect-highlight-card relative flex min-w-0 flex-col break-words rounded-card border border-line bg-surface p-5 shadow-card hover:border-action/40"
           >
             {/* JEDE KARTE SAGT, WARUM SIE HIER STEHT: Zufall, Empfehlung oder
                 Anzeige. Auch der Zufall bekommt eine Marke - sonst waere nur
@@ -75,7 +75,7 @@ export async function ConnectHighlight({ highlights }: { highlights: Highlight[]
                 role="img"
                 aria-label={t("pinned")}
                 title={t("pinned")}
-                className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white shadow-[0_6px_14px_rgba(219,39,119,0.28)] ring-1 ring-pink-200"
+                className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-surface shadow-[0_6px_14px_rgba(219,39,119,0.28)] ring-1 ring-pink-200"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5 rotate-[35deg]" aria-hidden="true">
                   <path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z" fill="#ec4899" stroke="#9d174d" strokeWidth="0.9" strokeLinejoin="round" />
@@ -87,41 +87,41 @@ export async function ConnectHighlight({ highlights }: { highlights: Highlight[]
               <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${DISCLOSURE_STYLE[highlight.disclosure]}`}>
                 {t(`disclosures.${highlight.disclosure}`)}
               </span>
-              <span className="flex items-center gap-2 text-xs text-slate-500">
+              <span className="flex items-center gap-2 text-xs text-muted">
                 {t(`disclosureMeta.${highlight.disclosure}`)}
               </span>
             </div>
-            <p className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[.12em] text-violet-700">
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-action-ink">
               {t(`kinds.${highlight.kind}`)}
               {/* Damit niemand raetselt, warum da der eigene Name steht. */}
               {highlight.isOwn ? (
-                <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] text-violet-800">
+                <span className="rounded-full bg-violet-100 px-2 py-0.5 text-micro text-action-ink">
                   {t("yours")}
                 </span>
               ) : null}
             </p>
-            <h3 className="mt-2 font-semibold leading-6 text-slate-950">{highlight.title}</h3>
+            <h3 className="mt-2 font-semibold leading-6 text-ink">{highlight.title}</h3>
             {highlight.text ? (
-              <p className="mt-1 line-clamp-3 text-sm leading-6 text-slate-600">{highlight.text}</p>
+              <p className="mt-1 line-clamp-3 text-body text-muted">{highlight.text}</p>
             ) : null}
 
             {/* Der Satz kommt von uns, und das soll man sehen: abgesetzt, mit Absender. */}
             {highlight.note ? (
-              <figure className="mt-3 rounded-2xl border-l-4 border-pink-400 bg-pink-50/70 px-4 py-3">
-                <figcaption className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[.08em] text-pink-700">
+              <figure className="mt-3 rounded-card border-l-4 border-pink-400 bg-pink-50/70 px-4 py-3">
+                <figcaption className="flex items-center gap-1.5 text-micro font-extrabold text-pink-700">
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
                     <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c1.9 0 3.3 1 4.1 2.3L12 9.6l1.9-2.3C14.7 6 16.1 5 18 5c3.3 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z" fill="#ec4899" />
                   </svg>
                   {t("noteFrom")}
                 </figcaption>
-                <blockquote className="mt-1 text-sm font-medium leading-6 text-slate-800">{highlight.note}</blockquote>
+                <blockquote className="mt-1 text-small font-medium leading-6 text-ink-soft">{highlight.note}</blockquote>
               </figure>
             ) : null}
 
             {/* Bei einem Menschen: was er mitbringt. Eine Karte mit Name und
                 einer Zeile sagt nicht, warum man klicken sollte. */}
             {highlight.has ? (
-              <span className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              <span className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-3 text-xs text-muted">
                 {highlight.has.ventures > 0 ? (
                   <span>{t("has.ventures", { count: highlight.has.ventures })}</span>
                 ) : null}
@@ -137,13 +137,13 @@ export async function ConnectHighlight({ highlights }: { highlights: Highlight[]
             {/* Der Mensch dahinter. Bei einem Profil ist er der Eintrag
                 selbst - dann waere die Zeile eine Wiederholung. */}
             {highlight.person && highlight.kind !== "person" ? (
-              <span className="mt-3 flex min-w-0 items-center gap-2 border-t border-slate-100 pt-3">
+              <span className="mt-3 flex min-w-0 items-center gap-2 border-t border-line pt-3">
                 <ConnectAvatar
                   profile={highlight.person}
                   displayName={highlight.person.display_name}
                   className="h-7 w-7 shrink-0 rounded-full object-cover"
                 />
-                <span className="min-w-0 truncate text-xs text-slate-500">
+                <span className="min-w-0 truncate text-xs text-muted">
                   {highlight.person.display_name}
                 </span>
               </span>
@@ -153,7 +153,7 @@ export async function ConnectHighlight({ highlights }: { highlights: Highlight[]
         ))}
       </HighlightCarousel>
       {highlights.some((highlight) => highlight.disclosure === "sponsored") ? (
-        <p className="mt-3 text-xs text-slate-500">{t("adNote")}</p>
+        <p className="mt-3 text-xs text-muted">{t("adNote")}</p>
       ) : null}
     </section>
   );

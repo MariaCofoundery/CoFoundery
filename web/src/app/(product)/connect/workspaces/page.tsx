@@ -28,13 +28,13 @@ export default async function Page({
       <Link href="/connect" className="inline-block min-h-11 py-3 underline">
         {t("browse")}
       </Link>
-      <header className="brand-panel rounded-[28px] p-6 sm:p-8">
-        <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t("title")}</h1>
+      <header className="brand-panel rounded-panel p-6 sm:p-8">
+        <h1 className="text-title font-bold text-balance md:text-display">{t("title")}</h1>
         <p className="mt-3 text-white">{t("intro")}</p>
       </header>
       {/* Ohne eigenen Arbeitsraum steht die Erklaerung offen, sonst eingeklappt. */}
-      <details className="group rounded-[24px] border border-[#e4e2f0] bg-white p-5 sm:p-6" open={!list.error && !list.data?.length}>
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-lg font-semibold text-[#0b1f3a] [&::-webkit-details-marker]:hidden">
+      <details className="group rounded-card border border-line bg-surface p-5 sm:p-6" open={!list.error && !list.data?.length}>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
           {t("explain.title")}
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 transition group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
         </summary>
@@ -43,13 +43,13 @@ export default async function Page({
             <li key={item.key} className="flex items-start gap-3">
               <IconTile name={item.icon} tone={item.tone} size="sm" />
               <div className="min-w-0">
-                <p className="font-semibold text-[#0b1f3a]">{t(`explain.items.${item.key}.title`)}</p>
-                <p className="mt-0.5 text-sm leading-6 text-slate-600">{t(`explain.items.${item.key}.text`)}</p>
+                <p className="font-semibold text-ink">{t(`explain.items.${item.key}.title`)}</p>
+                <p className="mt-0.5 text-body text-muted">{t(`explain.items.${item.key}.text`)}</p>
               </div>
             </li>
           ))}
         </ul>
-        <p className="mt-4 rounded-2xl bg-[#f7f6fb] px-4 py-3 text-sm leading-6 text-slate-700">{t("explain.example")}</p>
+        <p className="mt-4 rounded-card bg-[#f7f6fb] px-4 py-3 text-body text-ink-soft">{t("explain.example")}</p>
       </details>
       {member.data === true && (
         <Link href="/connect/workspaces/new" className={button}>
@@ -72,7 +72,7 @@ export default async function Page({
               <p>
                 {t(w.role)} · {t(w.status)}
               </p>
-              <p className="text-sm text-slate-600">
+              <p className="text-small text-muted">
                 {t("updated")}: {w.updated_at.slice(0, 10)}
               </p>
             </li>

@@ -55,11 +55,11 @@ async function Fields({
         ].includes(key);
         if (key === "open_topics")
           return (
-            <fieldset key={key} className="rounded-xl border p-4">
+            <fieldset key={key} className="rounded-control border p-4">
               <legend className="font-medium">
                 {t(`fields.${key}`)} · {t("optional")}
               </legend>
-              <p className="text-sm text-slate-600">{t("topicsHelp")}</p>
+              <p className="text-small text-muted">{t("topicsHelp")}</p>
               {OPEN_TOPICS.map((v) => (
                 <label key={v} className="flex min-h-11 items-center gap-3">
                   <input
@@ -86,7 +86,7 @@ async function Fields({
         return (
           <label key={key} className="block">
             <span className="font-medium">{t(`fields.${key}`)}</span>{" "}
-            <span className="ml-2 text-xs text-slate-500">
+            <span className="ml-2 text-xs text-muted">
               {t(
                 required
                   ? "required"
@@ -133,10 +133,10 @@ export async function IntakeEditor({
   const t = await getTranslations("intake");
   return (
     <form action={saveIntakeAction.bind(null, round.id)} className="space-y-6">
-      <section className="rounded-2xl border bg-white p-4 sm:p-6">
+      <section className="rounded-card border bg-surface p-4 sm:p-6">
         <h2 className="text-xl font-semibold">{t("factsTitle")}</h2>
         <p className="mt-3 leading-7">{t("factsHelp")}</p>
-        <p className="my-4 text-sm text-slate-600">{t("requiredHelp")}</p>
+        <p className="my-4 text-small text-muted">{t("requiredHelp")}</p>
         <h3 className="mb-4 font-semibold">{t("common")}</h3>
         <Fields
           keys={commonKeys(round.mode)}
@@ -149,7 +149,7 @@ export async function IntakeEditor({
         .map((p) => (
           <section
             key={p.id}
-            className="rounded-2xl border bg-white p-4 sm:p-6"
+            className="rounded-card border bg-surface p-4 sm:p-6"
           >
             <h2 className="mb-4 text-xl font-semibold">
               {t("pair", { name: p.name })}
@@ -164,9 +164,9 @@ export async function IntakeEditor({
             />
           </section>
         ))}
-      <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:p-6">
+      <section className="rounded-card border border-amber-300 bg-amber-50 p-4 sm:p-6">
         <h2 className="text-xl font-semibold">{t("privateTitle")}</h2>
-        <p className="my-3 text-sm leading-6">{t("privateHelp")}</p>
+        <p className="my-3 text-body">{t("privateHelp")}</p>
         <label className="flex min-h-11 items-start gap-3 py-3">
           <input
             type="checkbox"
@@ -226,7 +226,7 @@ export async function AnswerList({
         else text = value;
         return (
           <div key={key}>
-            <dt className="text-sm font-semibold text-slate-700">
+            <dt className="text-small font-semibold text-ink-soft">
               {t(`fields.${key}`)}
             </dt>
             <dd className="mt-1 whitespace-pre-wrap break-words leading-7">
@@ -250,14 +250,14 @@ export async function OwnPreview({
   const t = await getTranslations("intake");
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border p-4">
+      <section className="rounded-card border p-4">
         <h2 className="mb-4 text-xl font-semibold">{t("common")}</h2>
         <AnswerList data={own.shared} keys={commonKeys(round.mode)} />
       </section>
       {round.participants
         .filter((p) => p.user_id && p.user_id !== userId)
         .map((p) => (
-          <section key={p.id} className="rounded-2xl border p-4">
+          <section key={p.id} className="rounded-card border p-4">
             <h2 className="mb-4 text-xl font-semibold">
               {t("pair", { name: p.name })}
             </h2>
@@ -270,7 +270,7 @@ export async function OwnPreview({
             />
           </section>
         ))}
-      <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
+      <section className="rounded-card border border-amber-300 bg-amber-50 p-4">
         <h2 className="font-semibold">{t("privateTitle")}</h2>
         <p>{own.private_requested ? t("privateRequest") : t("missing")}</p>
         <p className="whitespace-pre-wrap break-words"><UserText text={own.private_note} /></p>

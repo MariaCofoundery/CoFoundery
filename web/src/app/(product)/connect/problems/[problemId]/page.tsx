@@ -41,7 +41,7 @@ const card = "problem-card p-6";
 const field =
   "mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:ring-4 focus:ring-slate-100";
 const hint = "mt-1 block text-xs leading-5 text-slate-500";
-const primary = "min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 py-3 text-sm font-semibold";
+const primary = "min-h-11 rounded-full bg-action px-5 py-3 text-small font-semibold text-white";
 const secondary = "min-h-11 rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold";
 
 const SAVED_KEYS = ["interest", "approach", "approach_interest"];
@@ -133,17 +133,17 @@ export default async function ConnectProblemPage({
       </div>
 
       {saved === "approach" || saved === "interest" ? (
-        <section role="status" data-connect-answer-thanks className="mt-5 rounded-[20px] border-2 border-violet-500 bg-white p-5 shadow-sm">
+        <section role="status" data-connect-answer-thanks className="mt-5 rounded-card border-2 border-violet-500 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0a6b52" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-            <h2 className="text-xl font-bold text-[#0b1f3a]">{t("problems.answerThanks.title")}</h2>
+            <h2 className="text-xl font-bold text-ink">{t("problems.answerThanks.title")}</h2>
           </div>
-          <p className="mt-3 text-[17px] leading-7 text-slate-800">{t(saved === "approach" ? "problems.answerThanks.approach" : "problems.answerThanks.interest")}</p>
-          <p className="mt-2 text-[15px] leading-6 text-slate-600">{t("problems.answerThanks.note")}</p>
-          <Link href="/connect/problems" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-2xl bg-[linear-gradient(90deg,#5b3df5,#0a88c2)] px-5 text-base font-bold text-white">{t("problems.answerThanks.more")}</Link>
+          <p className="mt-3 text-lead leading-7 text-ink-soft">{t(saved === "approach" ? "problems.answerThanks.approach" : "problems.answerThanks.interest")}</p>
+          <p className="mt-2 text-body leading-6 text-muted">{t("problems.answerThanks.note")}</p>
+          <Link href="/connect/problems" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-card bg-[linear-gradient(90deg,#5b3df5,#0a88c2)] px-5 text-base font-bold text-white">{t("problems.answerThanks.more")}</Link>
         </section>
       ) : saved ? (
-        <p role="status" className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">
+        <p role="status" className="mt-5 rounded-card bg-emerald-50 p-4 text-small text-emerald-900">
           {t(
             query.saved === "approach"
               ? "problems.approachSaved"
@@ -154,7 +154,7 @@ export default async function ConnectProblemPage({
         </p>
       ) : null}
       {errorKey ? (
-        <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+        <p role="alert" className="mt-5 rounded-card bg-amber-50 p-4 text-small text-amber-900">
           {t(`errors.${errorKey}`)}
         </p>
       ) : null}
@@ -172,48 +172,48 @@ export default async function ConnectProblemPage({
             an den Anfang, nicht ans Ende - sonst schreibt jemand eine
             Meldung ins Leere. */}
         {problem.author_user_id === null && !fromSource ? (
-          <p className="mt-3 rounded-2xl bg-slate-100 p-3 text-sm leading-6 text-slate-700">
+          <p className="mt-3 rounded-card bg-page p-3 text-body text-ink-soft">
             {t("problems.orphanNotice")}
           </p>
         ) : null}
         {problem.status !== "active" ? (
-          <p className="mt-3 rounded-2xl bg-slate-50 p-3 text-sm text-slate-700">
+          <p className="mt-3 rounded-card bg-page p-3 text-small text-ink-soft">
             {t(`problems.statuses.${problem.status}`)}
           </p>
         ) : null}
-        <p className="mt-4 whitespace-pre-wrap text-lg leading-8 text-slate-800"><UserText text={described.main} /></p>
+        <p className="mt-4 whitespace-pre-wrap text-lg leading-8 text-ink-soft"><UserText text={described.main} /></p>
         {described.tried ? (
-          <div className="mt-5 rounded-2xl border-l-4 border-cyan-400 bg-slate-50 p-4">
-            <p className="text-xs font-bold uppercase tracking-[.14em] text-cyan-800">{t("problems.live.tried")}</p>
-            <p className="mt-1 whitespace-pre-wrap leading-7 text-slate-700"><UserText text={described.tried} /></p>
+          <div className="mt-5 rounded-card border-l-4 border-cyan-400 bg-page p-4">
+            <p className="text-xs font-bold text-cyan-800">{t("problems.live.tried")}</p>
+            <p className="mt-1 whitespace-pre-wrap leading-7 text-ink-soft"><UserText text={described.tried} /></p>
           </div>
         ) : null}
 
         {problem.locations.length || problem.topics.length || problem.industries.length ? (
-          <p className="mt-4 text-sm text-slate-500">
+          <p className="mt-4 text-small text-muted">
             {[...problem.locations, ...problem.topics, ...problem.industries].join(" · ")}
           </p>
         ) : null}
 
         {fromSource && problem.source_name && problem.source_url ? (
-          <div className="mt-5 rounded-2xl border border-dashed border-slate-300 p-4">
-            <p className="text-xs font-bold uppercase tracking-[.14em] text-slate-500">{t("problems.source.sourceTitle")}</p>
-            <p className="mt-1 font-medium text-slate-900">
+          <div className="mt-5 rounded-card border border-dashed border-line p-4">
+            <p className="text-xs font-bold text-muted">{t("problems.source.sourceTitle")}</p>
+            <p className="mt-1 font-medium text-ink">
               {[problem.source_name, problem.source_year].filter(Boolean).join(" · ")}
             </p>
-            {problem.source_note ? <p className="mt-1 text-sm leading-6 text-slate-600">{problem.source_note}</p> : null}
+            {problem.source_note ? <p className="mt-1 text-body text-muted">{problem.source_note}</p> : null}
             <a
               href={problem.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 underline underline-offset-4"
+              className="mt-2 inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline underline-offset-4"
             >
               {t("problems.source.sourceOpen")}
             </a>
           </div>
         ) : null}
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm text-slate-600">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-small text-muted">
           {!fromSource && problem.author_user_id && author ? (
             <ConnectPersonLink userId={problem.author_user_id} name={author.display_name} profile={author} avatarClassName="h-8 w-8 rounded-full object-cover" nameClassName="text-sm font-semibold text-slate-800" />
           ) : (
@@ -257,13 +257,13 @@ export default async function ConnectProblemPage({
       {isAuthor ? (
         <section className={`${card} mt-6`}>
           <h2 className="text-lg font-semibold">{t("problems.ownTitle")}</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{t("problems.ownText")}</p>
+          <p className="mt-2 text-body text-muted">{t("problems.ownText")}</p>
           {/* Wer freigegeben hat, soll sehen koennen, was draussen steht -
               sonst ist die Freigabe eine Behauptung. */}
           {problem.visibility === "public" && isPublished ? (
             <Link
               href={`/connect/pr/${problem.public_slug}`}
-              className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 hover:underline"
+              className="mt-3 inline-flex min-h-11 items-center text-small font-semibold text-action-ink hover:underline"
             >
               {t("problems.openPublicPage")}
             </Link>
@@ -281,11 +281,11 @@ export default async function ConnectProblemPage({
           {interests.length ? (
             <ul className="mt-4 space-y-4">
               {interests.map((interest) => (
-                <li key={interest.id} className="rounded-2xl bg-slate-50 p-4">
+                <li key={interest.id} className="rounded-card bg-page p-4">
                   <p className="font-medium">
                     {interestedProfiles.get(interest.user_id)?.display_name ?? t("problems.unknownAuthor")}
                   </p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700"><UserText text={interest.note} /></p>
+                  <p className="mt-2 whitespace-pre-wrap text-body text-ink-soft"><UserText text={interest.note} /></p>
                   <form action={acceptConnectProblemInterestAction} className="mt-3">
                     <input type="hidden" name="interest_id" value={interest.id} />
                     <input type="hidden" name="problem_id" value={problem.id} />
@@ -299,7 +299,7 @@ export default async function ConnectProblemPage({
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-slate-600">{t("problems.interestedEmpty")}</p>
+            <p className="mt-3 text-small text-muted">{t("problems.interestedEmpty")}</p>
           )}
         </section>
       ) : null}
@@ -309,7 +309,7 @@ export default async function ConnectProblemPage({
       {fromSource ? (
         <section className={`${card} mt-6`}>
           <h2 className="text-lg font-semibold">{t("problems.source.noReplyTitle")}</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{t("problems.source.noReplyText")}</p>
+          <p className="mt-2 text-body text-muted">{t("problems.source.noReplyText")}</p>
         </section>
       ) : null}
 
@@ -319,7 +319,7 @@ export default async function ConnectProblemPage({
           {ownInterest ? (
             <>
               <h2 className="text-lg font-semibold">{t("problems.yourInterestTitle")}</h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700"><UserText text={ownInterest.note} /></p>
+              <p className="mt-2 whitespace-pre-wrap text-body text-ink-soft"><UserText text={ownInterest.note} /></p>
               <p className={hint}>{t("problems.yourInterestText")}</p>
               <form action={withdrawConnectProblemInterestAction} className="mt-4">
                 <input type="hidden" name="problem_id" value={problem.id} />
@@ -331,7 +331,7 @@ export default async function ConnectProblemPage({
                   confirmLabel={t("problems.withdrawInterestConfirm")}
                   cancelLabel={t("problems.withdrawInterestCancel")}
                   pendingLabel={t("pending.save")}
-                  className="text-sm font-semibold text-slate-500 underline underline-offset-2"
+                  className="text-small font-semibold text-muted underline underline-offset-2"
                   confirmClassName="min-h-11 rounded-full border border-rose-200 bg-rose-50 px-4 text-xs font-semibold text-rose-900"
                 />
               </form>
@@ -349,8 +349,8 @@ export default async function ConnectProblemPage({
             <form action={expressConnectProblemInterestAction}>
               <input type="hidden" name="problem_id" value={problem.id} />
               <h2 className="text-lg font-semibold">{t("problems.interestTitle")}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{t("problems.interestText")}</p>
-              <label className="mt-4 block text-sm font-medium">
+              <p className="mt-2 text-body text-muted">{t("problems.interestText")}</p>
+              <label className="mt-4 block text-small font-medium">
                 {t("problems.interestNoteLabel")}
                 <textarea
                   name="note"

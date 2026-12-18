@@ -81,7 +81,7 @@ export default async function ConnectProblemsPage({
 
       <section id="probleme" aria-labelledby="problem-list-title" className="mt-12 scroll-mt-24">
         <h2 id="problem-list-title" className="text-2xl font-bold">{t("problemHub.discover")}</h2>
-        {errorKey ? <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">{t(`errors.${errorKey}`)}</p> : null}
+        {errorKey ? <p role="alert" className="mt-5 rounded-card bg-amber-50 p-4 text-small text-amber-900">{t(`errors.${errorKey}`)}</p> : null}
 
         <section aria-label={t("problemHub.filterTitle")} className="problem-glass mt-5">
           <form action="/connect/problems#probleme" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]">
@@ -191,16 +191,16 @@ export default async function ConnectProblemsPage({
             <h3 className="text-xl font-semibold">
               {t(isFiltered ? "problems.emptyFiltered" : "problems.emptyFirst")}
             </h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-small text-muted">
               {t(isFiltered ? "problems.emptyFilteredText" : "problems.emptyFirstText")}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               {isFiltered ? (
-                <Link href="/connect/problems#probleme" className="inline-flex min-h-11 items-center rounded-full border border-slate-200 px-5 text-sm font-semibold">
+                <Link href="/connect/problems#probleme" className="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-small font-semibold">
                   {t("empty.reset")}
                 </Link>
               ) : null}
-              <Link href="/connect/problems/new" className="inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold">
+              <Link href="/connect/problems/new" className="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white">
                 {t("problems.create")}
               </Link>
             </div>

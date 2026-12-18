@@ -4,8 +4,8 @@ import { PublicLanguageSwitcher } from "@/features/i18n/PublicLanguageSwitcher";
 import { PRODUCT_NAME } from "@/features/brand";
 
 export function PublicConnectShell({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen bg-slate-50 text-slate-950">
-    <header className="border-b border-slate-200 bg-white">
+  return <div className="min-h-screen bg-page text-ink">
+    <header className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4 md:px-8">
         <Link href="/" aria-label={PRODUCT_NAME}>
           <BrandLogo className="h-9" priority sizes="144px" />
@@ -22,7 +22,7 @@ export function PublicConnectAvatar({ src, displayName, className = "h-16 w-16" 
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={src} alt="" className={`${className} rounded-full object-cover`} />;
   }
-  return <span aria-hidden className={`${className} flex shrink-0 items-center justify-center rounded-full bg-slate-200 font-semibold text-slate-700`}>
+  return <span aria-hidden className={`${className} flex shrink-0 items-center justify-center rounded-full bg-slate-200 font-semibold text-ink-soft`}>
     {(displayName.trim()[0] || "N").toUpperCase()}
   </span>;
 }

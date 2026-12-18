@@ -49,7 +49,7 @@ export function DiscoveryChoiceField({
             />
             <label
               htmlFor={id}
-              className="flex min-h-11 cursor-pointer items-center rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-700 transition hover:border-slate-300 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:font-semibold peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-amber-200"
+              className="flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 text-small text-ink-soft transition hover:border-line peer-checked:border-slate-900 peer-checked:bg-action peer-checked:font-semibold peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-amber-200"
             >
               {option.label}
             </label>
@@ -59,7 +59,7 @@ export function DiscoveryChoiceField({
             <div
               id={`${id}-hint`}
               role="tooltip"
-              className="pointer-events-none invisible absolute left-0 top-full z-20 mt-2 w-64 rounded-2xl bg-slate-900 px-4 py-3 text-xs leading-5 text-white opacity-0 shadow-[0_12px_30px_rgba(15,23,42,0.28)] transition duration-150 group-hover:visible group-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
+              className="pointer-events-none invisible absolute left-0 top-full z-20 mt-2 w-64 rounded-card bg-action px-4 py-3 text-xs leading-5 text-white opacity-0 shadow-[0_12px_30px_rgba(15,23,42,0.28)] transition duration-150 group-hover:visible group-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
             >
               {option.hint}
             </div>

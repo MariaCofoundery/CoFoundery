@@ -83,26 +83,26 @@ export function ConnectCardFlow({
 
   const missingBox = (
         missingCount > 0 ? (
-          <div className="grid gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-4">
-            <p className="text-[11px] font-extrabold uppercase tracking-[.08em] text-amber-900">{copy.missingTitle}</p>
-            <ul className="grid gap-1.5 text-sm text-amber-950">
+          <div className="grid gap-2 rounded-card border border-amber-300 bg-amber-50 p-4">
+            <p className="text-micro font-extrabold text-amber-900">{copy.missingTitle}</p>
+            <ul className="grid gap-1.5 text-small text-amber-950">
               {identityGaps.map((gap) => (
                 <li key={gap} className="flex flex-wrap items-baseline justify-between gap-2">
                   <span>{copy.identityLabels[gap]}</span>
-                  <a href="#identity" className="font-bold text-violet-800 underline underline-offset-2">{copy.identityFix}</a>
+                  <a href="#identity" className="font-bold text-action-ink underline underline-offset-2">{copy.identityFix}</a>
                 </li>
               ))}
               {roleMissing ? (
                 <li className="flex flex-wrap items-baseline justify-between gap-2">
                   <span>{copy.roleMissing}</span>
-                  {page ? <a href="#abschnitt-role" className="font-bold text-violet-800 underline underline-offset-2">{copy.fix}</a> : <button type="button" onClick={() => go(0)} className="font-bold text-violet-800 underline underline-offset-2">{copy.fix}</button>}
+                  {page ? <a href="#abschnitt-role" className="font-bold text-action-ink underline underline-offset-2">{copy.fix}</a> : <button type="button" onClick={() => go(0)} className="font-bold text-action-ink underline underline-offset-2">{copy.fix}</button>}
                 </li>
               ) : null}
             </ul>
             <p className="text-xs leading-5 text-amber-900">{copy.missingNote}</p>
           </div>
         ) : (
-          <p role="status" className="rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">{copy.allSet}</p>
+          <p role="status" className="rounded-card bg-emerald-50 p-4 text-small text-emerald-900">{copy.allSet}</p>
         )
   );
 
@@ -115,16 +115,16 @@ export function ConnectCardFlow({
     return (
       <div ref={root} className="grid gap-5">
         {cards.map((card) => (
-          <section key={card.id} id={`abschnitt-${card.id}`} className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+          <section key={card.id} id={`abschnitt-${card.id}`} className="scroll-mt-24 rounded-card border border-line bg-surface p-5 sm:p-6">
             {card.node}
           </section>
         ))}
-        <section id="abschnitt-show" className="grid scroll-mt-24 gap-4 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
-          <h2 className="text-xl font-semibold text-slate-950">{copy.showTitle}</h2>
+        <section id="abschnitt-show" className="grid scroll-mt-24 gap-4 rounded-card border border-line bg-surface p-5 sm:p-6">
+          <h2 className="text-xl font-semibold text-ink">{copy.showTitle}</h2>
           {missingBox}
           {showNode}
         </section>
-        <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-sm backdrop-blur">
+        <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-card border border-line bg-white/95 p-4 shadow-sm backdrop-blur">
           {draftNode}
           <fieldset disabled={missingCount > 0} className="contents">
             {publishNode}
@@ -137,11 +137,11 @@ export function ConnectCardFlow({
   return (
     <div ref={root} className="grid gap-5 scroll-mt-24">
       <div className="grid gap-3">
-        <span className="text-[13px] font-bold text-slate-500">
+        <span className="text-small font-bold text-muted">
           {copy.stepOf.replace("{current}", String(index + 1)).replace("{total}", String(total))}
         </span>
         {/* Eine Leiste statt Prozente: Sie zeigt nur, wo man in der Reihe steht. */}
-        <div className="h-[5px] overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+        <div className="h-[5px] overflow-hidden rounded-full bg-page" aria-hidden="true">
           <div className="h-full rounded-full bg-gradient-to-r from-violet-600 to-sky-500 transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
         </div>
         <nav aria-label={copy.showTitle} className="flex flex-wrap gap-1.5">
@@ -151,8 +151,8 @@ export function ConnectCardFlow({
               type="button"
               aria-current={position === index ? "step" : undefined}
               onClick={() => go(position)}
-              className={`min-h-9 rounded-xl px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
-                position === index ? "bg-slate-950 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              className={`min-h-9 rounded-control px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+                position === index ? "bg-action text-white" : "bg-page text-muted hover:bg-slate-200"
               }`}
             >
               {copy.cardTitles[id]}
@@ -168,10 +168,10 @@ export function ConnectCardFlow({
       ))}
 
       <div hidden={!isShow} className="grid gap-4">
-        <h2 className="text-xl font-semibold text-slate-950">{copy.showTitle}</h2>
+        <h2 className="text-xl font-semibold text-ink">{copy.showTitle}</h2>
         {missingBox}
         {showNode}
-        <div className="flex flex-wrap gap-3 border-t border-slate-200 pt-5">
+        <div className="flex flex-wrap gap-3 border-t border-line pt-5">
           {/* Entwurf speichern steht zuerst und ist nie gesperrt - die Eingabetaste loest den ersten Knopf aus. */}
           {draftNode}
           <fieldset disabled={missingCount > 0} className="contents">
@@ -180,12 +180,12 @@ export function ConnectCardFlow({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
-        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="min-h-11 rounded-xl px-4 text-sm font-semibold text-slate-600 hover:text-slate-950 disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+      <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="min-h-11 rounded-control px-4 text-small font-semibold text-muted hover:text-ink disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
           {copy.back}
         </button>
         {!isShow ? (
-          <button type="button" onClick={() => go(index + 1)} className="brand-cta inline-flex min-h-11 items-center rounded-2xl px-6 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2">
+          <button type="button" onClick={() => go(index + 1)} className="brand-cta inline-flex min-h-11 items-center rounded-card px-6 text-small font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2">
             {copy.next}
           </button>
         ) : null}

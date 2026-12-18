@@ -30,7 +30,7 @@ export function ConnectProblemsNavigation() {
           key={href}
           href={href}
           aria-current={current(href) ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center rounded-2xl border px-4 text-sm ${current(href) ? "brand-here font-semibold" : "bg-white text-slate-600"}`}
+          className={`inline-flex min-h-11 items-center rounded-card border px-4 text-small ${current(href) ? "brand-here font-semibold" : "bg-surface text-muted"}`}
         >
           {label}
         </Link>

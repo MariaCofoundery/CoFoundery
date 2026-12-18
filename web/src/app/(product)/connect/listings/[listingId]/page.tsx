@@ -44,25 +44,24 @@ export default async function ListingDetail({ params, searchParams }: { params: 
   const framework = [locations.length ? locations.join(" & ") : null, listing.geographic_scope ? t(`scopes.${listing.geographic_scope}`) : null, listing.remote_mode ? t(`remote.${listing.remote_mode}`) : null, timeframe, listing.venture_stage ? t(`stages.${listing.venture_stage}`) : null].filter(Boolean);
   const TILE = "flex min-w-0 flex-col gap-3 rounded-[24px] border border-[#e4e2f0] bg-white p-6";
   const H3 = "text-xl font-semibold leading-tight text-[#0b1f3a]";
-  const LABEL = "text-[13px] font-semibold uppercase tracking-[0.08em] text-[#5f5e7a]";
-  const BTN_PRIMARY = "inline-flex min-h-11 items-center justify-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-[18px] text-[15px] font-semibold text-white hover:opacity-90";
+  const LABEL = "text-smallall font-semibold text-[#5f5e7a]";
+  const BTN_PRIMARY = "inline-flex min-h-11 items-center justify-center rounded-control bg-action px-[18px] text-body font-semibold text-white hover:bg-action-strong";
   const BTN_ON_BRAND = "inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-[18px] text-[15px] font-semibold text-[#4a2fb8]";
   const CHIP = "rounded-full bg-[#f1f0f7] px-2.5 py-0.5 text-[13px] font-semibold text-[#33325e]";
   const isPublicLive = listing.visibility === "public" && listing.status === "active" && Boolean(listing.expires_at && new Date(listing.expires_at) > new Date());
   const savedKey = knownKey(query.saved, CONNECT_PUBLICATION_KEYS);
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-9">
-      <Link href="/connect" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#5f5e7a] hover:text-[#0b1f3a]">← {t("navigation.overview")}</Link>
-      {savedKey ? <p role="status" className="mb-4 mt-3 rounded-2xl bg-[#e3f6ec] p-4 text-sm text-[#17794a]">{t(`success.listing.${savedKey}`)}</p> : null}
-      {query.contact === "sent" ? <p className="mb-4 mt-3 rounded-2xl bg-[#e3f6ec] p-4 text-sm text-[#17794a]">{t("contact.sent")}</p> : null}
-      {aiNotice ? <p role="status" className="mb-4 mt-3 rounded-2xl bg-[#f1f0f7] p-4 text-sm text-[#33325e]">{t(`resources.notice.${aiNotice}`)}</p> : null}
+      <Link href="/connect" className="inline-flex min-h-11 items-center text-small font-semibold text-muted hover:text-ink">← {t("navigation.overview")}</Link>
+      {savedKey ? <p role="status" className="mb-4 mt-3 rounded-card bg-[#e3f6ec] p-4 text-small text-[#17794a]">{t(`success.listing.${savedKey}`)}</p> : null}
+      {query.contact === "sent" ? <p className="mb-4 mt-3 rounded-card bg-[#e3f6ec] p-4 text-small text-[#17794a]">{t("contact.sent")}</p> : null}
+      {aiNotice ? <p role="status" className="mb-4 mt-3 rounded-card bg-page p-4 text-small text-ink-soft">{t(`resources.notice.${aiNotice}`)}</p> : null}
 
-      <header className="brand-panel relative mt-3 overflow-hidden rounded-[28px] px-6 py-8 sm:px-9">
-        <span aria-hidden="true" className="orb -top-16 right-16 hidden h-44 w-44 md:block" />
+      <header className="brand-panel relative mt-3 overflow-hidden rounded-panel px-6 py-8 sm:px-9">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-full bg-white px-2.5 py-0.5 text-[13px] font-semibold text-[#4a2fb8]">{t(`directions.${listing.direction}`)}</span>
-            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[13px] font-semibold text-white">{t(`categories.${listing.category}`)}</span>
+            <span className="rounded-full bg-surface px-2.5 py-0.5 text-small font-semibold text-action-ink">{t(`directions.${listing.direction}`)}</span>
+            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-small font-semibold text-white">{t(`categories.${listing.category}`)}</span>
           </div>
           {own ? (
             <div className="flex flex-wrap gap-2">
@@ -72,19 +71,19 @@ export default async function ListingDetail({ params, searchParams }: { params: 
           ) : <ThanksHeart userId={listing.owner_user_id} via="listing" viaId={listing.id} label={t("thanks.heartButton")} hint={t("thanks.heartHint")} />}
         </div>
         <h1 className="mt-3 max-w-3xl text-[30px] font-semibold leading-[1.2] sm:text-[34px]">{listing.title}</h1>
-        {framework.length ? <p className="mt-3 text-[15px] text-white opacity-95">{framework.join(" · ")}</p> : null}
+        {framework.length ? <p className="mt-3 text-body text-white opacity-95">{framework.join(" · ")}</p> : null}
       </header>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
           {ownActive && replyCount === 0 && daysOnBoard >= 1 ? (
-            <p role="status" className="rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+            <p role="status" className="rounded-card bg-page p-4 text-body text-ink-soft">
               {t(daysOnBoard >= 7 ? "detail.noReplyLong" : "detail.noReply", { days: daysOnBoard })}
             </p>
           ) : null}
           <section className={TILE}>
             <h2 className={H3}>{t("detail.what")}</h2>
-            <p className="whitespace-pre-wrap text-base leading-[1.65] text-[#0b1f3a]"><UserText text={listing.summary} /></p>
+            <p className="whitespace-pre-wrap text-base leading-[1.65] text-ink"><UserText text={listing.summary} /></p>
           </section>
           {listing.topics.length ? (
             <section className={TILE}>
@@ -95,7 +94,7 @@ export default async function ListingDetail({ params, searchParams }: { params: 
           {listing.industries.length ? (
             <section className={TILE}>
               <h2 className={H3}>{t("detail.industries")}</h2>
-              <p className="text-[#5f5e7a]">{listing.industries.join(" · ")}</p>
+              <p className="text-muted">{listing.industries.join(" · ")}</p>
             </section>
           ) : null}
           {ownActive ? <AllowInMailsToggle kind="listing" id={listing.id} allowed={listing.allow_in_mails === true} t={t} /> : null}
@@ -117,7 +116,7 @@ export default async function ListingDetail({ params, searchParams }: { params: 
             <section className={TILE}>
               <p className={LABEL}>{t("detail.person")}</p>
               <ConnectPersonLink userId={profile.user_id} name={profile.display_name} profile={profile} headline={profile.headline} avatarClassName="h-14 w-14 rounded-full object-cover" className="gap-3.5" nameClassName="text-[19px] font-semibold leading-tight text-[#0b1f3a]" headlineClassName="mt-0.5 text-sm text-[#5f5e7a]" />
-              {profile.bio ? <p className="text-[15px] leading-7 text-[#0b1f3a]">{profile.bio}</p> : null}
+              {profile.bio ? <p className="text-body leading-7 text-ink">{profile.bio}</p> : null}
               {/* Hier faellt die Entscheidung, ob man schreibt - also steht hier auch,
                   in welcher Form diese Person ansprechbar ist. Genau das nimmt der
                   ersten Nachricht die Huerde. */}
@@ -125,7 +124,7 @@ export default async function ListingDetail({ params, searchParams }: { params: 
                 <div>
                   <p className={LABEL}>{t("profile.openToHeading")}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {profile.open_to_formats.map((format) => <span key={format} className="rounded-full bg-[#efeafd] px-2.5 py-0.5 text-[13px] font-semibold text-[#4a2fb8]">{t(`profile.openTo.${format}`)}</span>)}
+                    {profile.open_to_formats.map((format) => <span key={format} className="rounded-full bg-[#efeafd] px-2.5 py-0.5 text-small font-semibold text-action-ink">{t(`profile.openTo.${format}`)}</span>)}
                   </div>
                 </div>
               ) : null}
@@ -133,14 +132,14 @@ export default async function ListingDetail({ params, searchParams }: { params: 
                 <div>
                   <p className={LABEL}>{tDoors("person.title")}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {ownerDoors.map((door) => <span key={door.id} className="rounded-full bg-[#efeafd] px-2.5 py-0.5 text-[13px] font-semibold text-[#4a2fb8]">{doorTitle((key, values) => tDoors(key, values), door)}</span>)}
+                    {ownerDoors.map((door) => <span key={door.id} className="rounded-full bg-[#efeafd] px-2.5 py-0.5 text-small font-semibold text-action-ink">{doorTitle((key, values) => tDoors(key, values), door)}</span>)}
                   </div>
                 </div>
               ) : null}
               {profile.contact_note ? (
                 <div>
                   <p className={LABEL}>{t("profile.contactNoteHeading")}</p>
-                  <p className="mt-1 text-[15px] leading-7 text-[#0b1f3a]">{profile.contact_note}</p>
+                  <p className="mt-1 text-body leading-7 text-ink">{profile.contact_note}</p>
                 </div>
               ) : null}
             </section>
@@ -148,19 +147,19 @@ export default async function ListingDetail({ params, searchParams }: { params: 
 
           {!own ? <section className={`${TILE} border-[#d9cff8] bg-[#f5f2fe]`}>
               {blockState?.interaction_blocked ? (
-                <p className="text-sm text-[#5f5e7a]">{t("safety.blockedState")}</p>
+                <p className="text-small text-muted">{t("safety.blockedState")}</p>
               ) : !contactRequest ? (
                 hasProfile ? <Link href={`/connect/listings/${listing.id}/contact`} className={BTN_PRIMARY}>{t("contact.cta")}</Link> : (
                   <div>
-                    <p className="text-sm leading-6 text-[#33325e]">{t("contact.profileRequiredText")}</p>
+                    <p className="text-body text-ink-soft">{t("contact.profileRequiredText")}</p>
                     <Link href={`/connect/profile?next=${encodeURIComponent(`/connect/listings/${listing.id}/contact`)}`} className={`${BTN_PRIMARY} mt-3`}>{t("contact.profileRequiredCta")}</Link>
                   </div>
                 )
               ) : (
                 <div>
-                  <p className="text-[17px] font-semibold text-[#0b1f3a]">{t(`contact.listingStatus.${contactRequest.status}`)}</p>
-                  <p className="mt-1 text-sm text-[#5f5e7a]">{t(`contact.statusText.${contactRequest.status}`)}</p>
-                  <Link href="/connect/contacts" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#6d49e0] hover:underline">{t("contact.openContacts")}</Link>
+                  <p className="text-lead font-semibold text-ink">{t(`contact.listingStatus.${contactRequest.status}`)}</p>
+                  <p className="mt-1 text-small text-muted">{t(`contact.statusText.${contactRequest.status}`)}</p>
+                  <Link href="/connect/contacts" className="mt-3 inline-flex min-h-11 items-center text-small font-semibold text-[#6d49e0] hover:underline">{t("contact.openContacts")}</Link>
                 </div>
               )}
             </section> : null}

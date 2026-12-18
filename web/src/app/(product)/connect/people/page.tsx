@@ -48,11 +48,11 @@ export default async function ConnectPeoplePage({
   const isFiltered = activeFilters.length > 0 || (filters.q ?? "").trim().length > 0;
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(103,232,249,.13),transparent_30%),linear-gradient(180deg,#fff,#f8fafc)] px-5 py-8 text-slate-950 md:px-8">
+    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(103,232,249,.13),transparent_30%),linear-gradient(180deg,#fff,#f8fafc)] px-5 py-8 text-ink md:px-8">
       <div className="mx-auto max-w-6xl space-y-5">
-        <header className="brand-panel rounded-[28px] p-6 sm:p-8 flex flex-wrap items-start justify-between gap-4">
+        <header className="brand-panel rounded-panel p-6 sm:p-8 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t("people.title")}</h1>
+            <h1 className="text-title font-bold text-balance md:text-display">{t("people.title")}</h1>
             <p className="mt-3 max-w-2xl leading-7 text-white">{t("people.text")}</p>
           </div>
         </header>
@@ -74,12 +74,12 @@ export default async function ConnectPeoplePage({
           {/* Eingeklappt: Wer nur suchen will, soll nicht an sechs Feldern
               vorbei. Wer schon gefiltert hat, sieht es offen. */}
           <details className="mt-3" open={activeFilters.length > 0}>
-            <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-700">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-ink-soft">
               {t("people.filters")}
               {activeFilters.length ? ` (${activeFilters.length})` : ""}
             </summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <label className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+              <label className="text-xs font-semibold text-muted">
                 {t("people.openTo")}
                 <select name="open_to" defaultValue={filters.open_to ?? ""} className={`${field} mt-1`}>
                   <option value="">{t("people.allOpenTo")}</option>
@@ -90,7 +90,7 @@ export default async function ConnectPeoplePage({
                   ))}
                 </select>
               </label>
-              <label className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+              <label className="text-xs font-semibold text-muted">
                 {t("people.role")}
                 <select name="role" defaultValue={filters.role ?? ""} className={`${field} mt-1`}>
                   <option value="">{t("people.allRoles")}</option>
@@ -101,7 +101,7 @@ export default async function ConnectPeoplePage({
                   ))}
                 </select>
               </label>
-              <label className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+              <label className="text-xs font-semibold text-muted">
                 {t("people.remote")}
                 <select
                   name="remote_mode"
@@ -116,7 +116,7 @@ export default async function ConnectPeoplePage({
                   ))}
                 </select>
               </label>
-              <label className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+              <label className="text-xs font-semibold text-muted">
                 {t("people.expertise")}
                 <input
                   name="expertise"
@@ -125,7 +125,7 @@ export default async function ConnectPeoplePage({
                   placeholder={t("people.expertisePlaceholder")}
                 />
               </label>
-              <label className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+              <label className="text-xs font-semibold text-muted">
                 {t("people.industry")}
                 <input
                   name="industry"
@@ -134,7 +134,7 @@ export default async function ConnectPeoplePage({
                   placeholder={t("people.industryPlaceholder")}
                 />
               </label>
-              <label className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">
+              <label className="text-xs font-semibold text-muted">
                 {t("people.region")}
                 <input
                   name="region"
@@ -147,18 +147,18 @@ export default async function ConnectPeoplePage({
           </details>
 
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button className="min-h-11 rounded-full bg-slate-900 px-5 text-sm font-semibold text-white">
+            <button className="min-h-11 rounded-full bg-action px-5 text-small font-semibold text-white">
               {t("people.apply")}
             </button>
             {isFiltered ? (
               <Link
                 href="/connect/people"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-500 underline underline-offset-2"
+                className="inline-flex min-h-11 items-center text-small font-semibold text-muted underline underline-offset-2"
               >
                 {t("people.reset")}
               </Link>
             ) : null}
-            <span className="ml-auto text-sm text-slate-500">
+            <span className="ml-auto text-small text-muted">
               {t("people.count", { count: people.length })}
             </span>
           </div>
@@ -198,17 +198,17 @@ export default async function ConnectPeoplePage({
                 ) : null}
 
                 {person.expertise.length || person.industries.length ? (
-                  <p className="mt-3 text-sm text-slate-500">
+                  <p className="mt-3 text-small text-muted">
                     {[...person.expertise, ...person.industries].slice(0, 6).join(" · ")}
                   </p>
                 ) : null}
 
-                <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4 text-sm">
+                <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-small">
                   {person.location_region ? (
-                    <span className="text-slate-500">{person.location_region}</span>
+                    <span className="text-muted">{person.location_region}</span>
                   ) : null}
                   {person.ventureCount > 0 ? (
-                    <span className="text-slate-500">
+                    <span className="text-muted">
                       {t("people.ventureCount", { count: person.ventureCount })}
                     </span>
                   ) : null}
@@ -220,14 +220,14 @@ export default async function ConnectPeoplePage({
                       das ist, was man teilen kann. */}
                   <Link
                     href={`/connect/people/${person.user_id}`}
-                    className="ml-auto inline-flex min-h-11 items-center font-semibold text-violet-800 hover:underline"
+                    className="ml-auto inline-flex min-h-11 items-center font-semibold text-action-ink hover:underline"
                   >
                     {t("people.openProfile")}
                   </Link>
                   {person.visibility === "public" ? (
                     <Link
                       href={`/connect/p/${person.public_slug}`}
-                      className="inline-flex min-h-11 items-center text-xs text-slate-500 hover:text-slate-800"
+                      className="inline-flex min-h-11 items-center text-xs text-muted hover:text-ink-soft"
                     >
                       {t("people.openPublicProfile")}
                     </Link>
@@ -241,20 +241,20 @@ export default async function ConnectPeoplePage({
             <h2 className="text-xl font-semibold">
               {t(isFiltered ? "people.emptyTitle" : "people.emptyFirstTitle")}
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-small text-muted">
               {t(isFiltered ? "people.emptyText" : "people.emptyFirstText")}
             </p>
             {isFiltered ? (
               <Link
                 href="/connect/people"
-                className="mt-5 inline-flex min-h-11 items-center rounded-full border border-slate-200 px-5 text-sm font-semibold"
+                className="mt-5 inline-flex min-h-11 items-center rounded-full border border-line px-5 text-small font-semibold"
               >
                 {t("people.reset")}
               </Link>
             ) : (
               <Link
                 href="/connect/profile"
-                className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold"
+                className="mt-5 inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white"
               >
                 {t("people.ownProfileCta")}
               </Link>

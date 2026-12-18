@@ -142,13 +142,10 @@ export default async function AccountPage({
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-10 md:px-8">
-      <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#5f5e7a]">
-        {t("account.eyebrow")}
-      </p>
-      <h1 className="mt-1.5 text-[34px] font-semibold leading-[1.2] tracking-tight text-[#0b1f3a]">{t("utilities.account")}</h1>
-      <p className="mt-1.5 max-w-xl text-base leading-7 text-[#5f5e7a]">{t("account.sharedText")}</p>
+      <h1 className="mt-1.5 text-[34px] font-semibold leading-[1.2] tracking-tight text-ink">{t("utilities.account")}</h1>
+      <p className="mt-1.5 max-w-xl text-base leading-7 text-muted">{t("account.sharedText")}</p>
       {/* Die Beta-Phase steht hier, wo man seine Einstellungen liest: Funktionen koennen sich aendern. */}
-      <p className="mt-4 inline-flex max-w-xl items-start gap-2 rounded-2xl bg-[#fdecc8] px-4 py-2.5 text-[13.5px] leading-6 text-[#7a4300]" role="note">{t("account.betaNote")}</p>
+      <p className="mt-4 inline-flex max-w-xl items-start gap-2 rounded-card bg-[#fdecc8] px-4 py-2.5 text-small leading-6 text-[#7a4300]" role="note">{t("account.betaNote")}</p>
 
       <div className="mt-7 grid items-start gap-7 lg:grid-cols-[230px_minmax(0,1fr)]">
         {/* Die Navigation springt zu den Abschnitten - sie ist eine Liste von Ankern, keine Statusanzeige. */}
@@ -157,7 +154,7 @@ export default async function AccountPage({
             <a
               key={item.id}
               href={`#${item.id}`}
-              className={`flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-[15px] font-semibold transition-colors hover:bg-[#f5f2fe] ${item.danger ? "text-[#a3195b]" : "text-[#33325e]"}`}
+              className={`flex min-h-11 items-center gap-2.5 rounded-control px-3.5 text-body font-semibold transition-colors hover:bg-[#f5f2fe] ${item.danger ? "text-[#a3195b]" : "text-ink-soft"}`}
             >
               <AppIcon name={item.icon} className="h-[18px] w-[18px]" />
               {item.label}
@@ -182,7 +179,7 @@ export default async function AccountPage({
 
           {/* Der Newsletter "Aus dem Netzwerk": eigene Zustimmung, nie vorangekreuzt, mit Bestaetigung per Mail. */}
           <div className={`${ACCOUNT_CARD} mt-5`} id="newsletter">
-            {["asked", "stopped", "error"].includes(params.newsletter ?? "") ? <p role="status" className={`mb-3 rounded-2xl p-3 text-sm ${params.newsletter === "error" ? "bg-amber-50 text-amber-900" : "bg-emerald-50 text-emerald-900"}`}>{newsletterT(`newsletter.${params.newsletter}`)}</p> : null}
+            {["asked", "stopped", "error"].includes(params.newsletter ?? "") ? <p role="status" className={`mb-3 rounded-card p-3 text-small ${params.newsletter === "error" ? "bg-amber-50 text-amber-900" : "bg-emerald-50 text-emerald-900"}`}>{newsletterT(`newsletter.${params.newsletter}`)}</p> : null}
             <NewsletterAsk state={await getNewsletterState(supabase, user.id)} source="settings" returnTo="/account" t={newsletterT} tone="plain" />
           </div>
 

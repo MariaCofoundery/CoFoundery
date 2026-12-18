@@ -69,7 +69,7 @@ export function ConnectVentureForm({
         ) : null}
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <label className="block text-sm font-medium">
+          <label className="block text-small font-medium">
             {t("ventures.name")}
             <input
               name="name"
@@ -90,7 +90,7 @@ export function ConnectVentureForm({
               die Schreibweise, die man kopiert, waere die einzige, die nicht
               ginge; das hat beim LinkedIn-Feld schon einmal alles blockiert.
               Die Serveraktion ergaenzt das Schema. */}
-          <label className="block text-sm font-medium">
+          <label className="block text-small font-medium">
             {t("ventures.website")}
             <input
               name="website"
@@ -108,7 +108,7 @@ export function ConnectVentureForm({
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <label className="block text-sm font-medium">
+          <label className="block text-small font-medium">
             {t("ventures.roleLabel")}
             <input
               name="role_label"
@@ -121,7 +121,7 @@ export function ConnectVentureForm({
           </label>
         </div>
 
-        <label className="block text-sm font-medium">
+        <label className="block text-small font-medium">
           {t("ventures.whatItDoes")}
           <textarea
             name="what_it_does"
@@ -137,7 +137,7 @@ export function ConnectVentureForm({
 
         {/* Abgesetzt hervorgehoben: Es ist das Feld, an dem sich entscheidet,
             ob jemand beim Lesen an eine dritte Person denkt. */}
-        <label className="block rounded-2xl border-l-[3px] border-violet-400 bg-violet-50/30 p-4 text-sm font-medium">
+        <label className="block rounded-card border-l-[3px] border-violet-400 bg-violet-50/30 p-4 text-small font-medium">
           {t("ventures.audience")}
           <textarea
             name="audience"
@@ -152,7 +152,7 @@ export function ConnectVentureForm({
           <span className={hint}>{t("ventures.audienceHint")}</span>
         </label>
 
-        <label className="block text-sm font-medium">
+        <label className="block text-small font-medium">
           {t("ventures.motivation")}
           <textarea
             name="motivation"
@@ -166,13 +166,13 @@ export function ConnectVentureForm({
         </label>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <label className="block text-sm font-medium">
+          <label className="block text-small font-medium">
             {t("ventures.logo")}
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={onLogo}
-              className="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:min-h-11 file:rounded-full file:border file:border-slate-200 file:bg-white file:px-4 file:text-sm file:font-semibold"
+              className="mt-2 block w-full text-small text-muted file:mr-3 file:min-h-11 file:rounded-full file:border file:border-line file:bg-surface file:px-4 file:text-small file:font-semibold"
             />
             <span className={hint}>
               {logo ? t("ventures.logoChange") : venture?.logo_path ? t("ventures.logoKeep") : t("ventures.logoHint")}
@@ -184,12 +184,12 @@ export function ConnectVentureForm({
           <SubmitButton
             label={t("ventures.save")}
             pendingLabel={t("ventures.saving")}
-            className="min-h-11 rounded-full bg-[color:var(--brand-primary)] px-5 text-sm font-semibold"
+            className="min-h-11 rounded-full bg-action px-5 text-small font-semibold text-white"
           />
           {venture ? (
             <Link
               href="/connect/ventures/mine"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-500 underline underline-offset-2"
+              className="inline-flex min-h-11 items-center text-small font-semibold text-muted underline underline-offset-2"
             >
               {t("ventures.cancel")}
             </Link>

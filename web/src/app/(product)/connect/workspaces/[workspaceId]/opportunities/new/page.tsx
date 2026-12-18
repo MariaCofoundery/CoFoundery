@@ -23,8 +23,8 @@ export default async function Page({
       >
         {t("backWorkspace")}
       </Link>
-      <header className="brand-panel rounded-[28px] p-6 sm:p-8">
-        <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t("newOpportunity")}</h1>
+      <header className="brand-panel rounded-panel p-6 sm:p-8">
+        <h1 className="text-title font-bold text-balance md:text-display">{t("newOpportunity")}</h1>
         <p className="mt-3 text-white">{t("opportunityHelp")}</p>
       </header>
       {(await searchParams).error && <p role="alert">{common("error")}</p>}

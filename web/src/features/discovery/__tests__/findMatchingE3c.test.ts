@@ -367,7 +367,7 @@ test("Suchseite reicht den echten rankingMode an die Karte - Stöbern immer lega
 // ---------------------------------------------------------------------------
 test("Gesamtzahl: v0.1 sagt „nach den Angaben beider Seiten“, Legacy-Satz unverändert", () => {
   const page = read("src/app/(product)/discovery/page.tsx");
-  assert.match(page, /\{mode === "search" && result\.rankingMode === "v01" \? \(\s*<p className="mt-2 text-sm text-slate-600">\{t\("v2\.results\.countV01", \{ count: result\.totalCount \}\)\}<\/p>\s*\) : \(\s*<p className="mt-2 text-sm text-slate-600">\{t\(mode === "explore" \? "v2\.explore\.count" : "v2\.results\.count", \{ count: result\.totalCount \}\)\}<\/p>\s*\)\}/);
+  assert.match(page, /\{mode === "search" && result\.rankingMode === "v01" \? \(\s*<p className="mt-2 text-small text-muted">\{t\("v2\.results\.countV01", \{ count: result\.totalCount \}\)\}<\/p>\s*\) : \(\s*<p className="mt-2 text-small text-muted">\{t\(mode === "explore" \? "v2\.explore\.count" : "v2\.results\.count", \{ count: result\.totalCount \}\)\}<\/p>\s*\)\}/);
   const de = json("messages/de/discovery.json").v2.results;
   const en = json("messages/en/discovery.json").v2.results;
   // Legacy-Satz bis auf den Singular unverändert (E3d: „Ein Profil entspricht“ statt „entsprechen“).

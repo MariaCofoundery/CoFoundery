@@ -57,57 +57,57 @@ export default async function TeamProgramCodePage({
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
       {branding ? (
-        <div className="mb-6 overflow-hidden rounded-[32px] border border-slate-200 shadow-[0_30px_80px_-30px_rgba(60,40,180,0.35)]">
+        <div className="mb-6 overflow-hidden rounded-[32px] border border-line shadow-[0_30px_80px_-30px_rgba(60,40,180,0.35)]">
           <ProgramBrandHeader orgName={branding.orgName} slug={branding.slug} hasLogo={branding.hasLogo} look={look} eyebrow={tPage("eyebrow")} />
         </div>
       ) : null}
-      <Heading className="text-2xl font-semibold tracking-tight text-slate-950">{notice ? t("inviteTitle", { org: notice.orgName }) : t("pageTitle")}</Heading>
-      {errorKey ? <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800">{t(`joinError.${errorKey}`)}</p> : null}
-      {!notice ? <p className="mt-4 text-sm leading-7 text-slate-700">{t("joinError.ungueltig")}</p> : <>
+      <Heading className="text-2xl font-semibold tracking-tight text-ink">{notice ? t("inviteTitle", { org: notice.orgName }) : t("pageTitle")}</Heading>
+      {errorKey ? <p role="alert" className="mt-4 rounded-control border border-rose-200 bg-rose-50 px-4 py-3 text-body text-rose-800">{t(`joinError.${errorKey}`)}</p> : null}
+      {!notice ? <p className="mt-4 text-body text-ink-soft">{t("joinError.ungueltig")}</p> : <>
         {/* Die genaue Liste VOR der Zustimmung - fuer beide Wege darunter (Accelerator-Programm, 01.12.2026). */}
         <ProgramViewsNotice className="mt-4" views={notice.views} orgName={notice.orgName} endsAt={notice.endsAt} locale={locale} steps={steps} />
 
         {/* Probelauf 05.12.2026: Wer mit einem Team schon in diesem Programm ist und den Code noch einmal eingibt, landete wieder bei
             „Euer Team anlegen“. Jetzt steht zuerst, dass man schon dabei ist; ein weiteres Team geht weiter, aber eingeklappt. */}
         {alreadyIn ? (
-          <div className="mt-5 grid gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-5" data-program-already-in>
-            <p className="text-sm font-semibold text-emerald-900">{t("codeAlreadyInTitle", { org: notice.orgName })}</p>
-            <p className="text-sm leading-6 text-emerald-900">{t("codeAlreadyInText")}</p>
-            <Link href="/programm" className="brand-cta mt-1 inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold">{t("codeAlreadyInLink")}</Link>
+          <div className="mt-5 grid gap-2 rounded-card border border-emerald-200 bg-emerald-50 p-5" data-program-already-in>
+            <p className="text-small font-semibold text-emerald-900">{t("codeAlreadyInTitle", { org: notice.orgName })}</p>
+            <p className="text-body text-emerald-900">{t("codeAlreadyInText")}</p>
+            <Link href="/programm" className="brand-cta mt-1 inline-flex min-h-11 w-fit items-center rounded-control px-5 text-small font-semibold">{t("codeAlreadyInLink")}</Link>
           </div>
         ) : null}
         {/* Programmcode = jedes Team legt sich selbst an (02.12.2026): immer zuerst, auch wer schon Teams hat. */}
         <details className="group mt-5" open={!alreadyIn}>
-        {alreadyIn ? <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-violet-800 underline-offset-4 hover:underline">{t("codeAlreadyInAnother")}</summary> : <summary className="hidden" />}
-        <form action={createTeamForProgramCodeAction} className="mt-2 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="text-lg font-semibold text-slate-950">{t("codeNewTitle")}</h2>
-          <p className="text-sm leading-6 text-slate-700">{t("newTeamIntro")}</p>
+        {alreadyIn ? <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline">{t("codeAlreadyInAnother")}</summary> : <summary className="hidden" />}
+        <form action={createTeamForProgramCodeAction} className="mt-2 grid gap-3 rounded-card border border-line bg-surface p-5">
+          <h2 className="text-lg font-semibold text-ink">{t("codeNewTitle")}</h2>
+          <p className="text-body text-ink-soft">{t("newTeamIntro")}</p>
           <input type="hidden" name="code" value={code} />
           <label>
-            <span className="block text-sm font-semibold text-slate-900">{t("newTeamName")}</span>
-            <input name="teamName" required maxLength={60} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm" />
-            <span className="mt-1 block text-xs leading-5 text-slate-600">{t("newTeamNameLater")}</span>
+            <span className="block text-small font-semibold text-ink">{t("newTeamName")}</span>
+            <input name="teamName" required maxLength={60} className="mt-1 min-h-11 w-full rounded-control border border-line px-3 text-small" />
+            <span className="mt-1 block text-xs leading-5 text-muted">{t("newTeamNameLater")}</span>
           </label>
-          <p className="text-xs leading-6 text-slate-600">{t("newTeamHint")}</p>
-          <SubmitButton label={t("newTeamCreate")} pendingLabel={t("newTeamCreating")} style={buttonStyle} className={`${branding ? "" : "brand-cta "}inline-flex min-h-11 w-fit items-center rounded-xl px-5 text-sm font-semibold`} />
+          <p className="text-xs leading-6 text-muted">{t("newTeamHint")}</p>
+          <SubmitButton label={t("newTeamCreate")} pendingLabel={t("newTeamCreating")} style={buttonStyle} className={`${branding ? "" : "brand-cta "}inline-flex min-h-11 w-fit items-center rounded-control px-5 text-small font-semibold`} />
         </form>
         </details>
 
         {options.length > 0 ? (
           <section className="mt-6">
-            <h2 className="text-base font-semibold text-slate-950">{t("codeExistingTitle")}</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">{t("codeExistingText")} {t("inviteText")}</p>
+            <h2 className="text-base font-semibold text-ink">{t("codeExistingTitle")}</h2>
+            <p className="mt-1 text-body text-muted">{t("codeExistingText")} {t("inviteText")}</p>
             <ul className="mt-3 grid gap-3">
               {options.map((option) => (
-                <li key={option.teamId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                  <span className="font-semibold text-slate-900">
+                <li key={option.teamId} className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3">
+                  <span className="font-semibold text-ink">
                     {option.teamName ?? t("unnamedTeam")}
-                    <span className="ml-2 text-sm font-normal text-slate-500">{t("members", { count: option.memberCount })}</span>
+                    <span className="ml-2 text-small font-normal text-muted">{t("members", { count: option.memberCount })}</span>
                   </span>
                   <form action={startTeamProgramByCodeAction}>
                     <input type="hidden" name="code" value={code} />
                     <input type="hidden" name="teamId" value={option.teamId} />
-                    <SubmitButton label={t("inviteJoin")} pendingLabel={t("joinPending")} className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50" />
+                    <SubmitButton label={t("inviteJoin")} pendingLabel={t("joinPending")} className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-5 text-small font-semibold text-ink-soft hover:bg-page" />
                   </form>
                 </li>
               ))}

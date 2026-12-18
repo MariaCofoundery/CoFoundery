@@ -46,9 +46,9 @@ export async function ConversationPoints({
   if (variant === "card") {
     if (!points.length) return null;
     return (
-      <section className="mt-5 border-t border-slate-100 pt-4" aria-label={t("whyTitle")}>
-        <p className="text-xs font-semibold text-slate-700">{t("cardWhyLead")}</p>
-        <ul className="mt-2 space-y-1 text-sm leading-6 text-slate-700">
+      <section className="mt-5 border-t border-line pt-4" aria-label={t("whyTitle")}>
+        <p className="text-xs font-semibold text-ink-soft">{t("cardWhyLead")}</p>
+        <ul className="mt-2 space-y-1 text-body text-ink-soft">
           {points.slice(0, 2).map((point) => (
             <li key={point.claim} data-claim={point.claim}>
               {text(point)}
@@ -63,12 +63,12 @@ export async function ConversationPoints({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-3xl border border-slate-200/80 bg-white/90 p-5 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-6"
+      className="rounded-card border border-line bg-white/90 p-5 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-6"
     >
-      <h2 id={headingId} className="text-2xl font-semibold text-slate-950">
+      <h2 id={headingId} className="text-2xl font-semibold text-ink">
         {t(kind === "why" ? "whyTitle" : "discussTitle")}
       </h2>
-      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+      <p className="mt-2 max-w-3xl text-body text-muted">
         {t(kind === "why" ? "whyIntro" : "discussIntro")}
       </p>
       {points.length ? (
@@ -77,14 +77,14 @@ export async function ConversationPoints({
             <li
               key={point.claim}
               data-claim={point.claim}
-              className="rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm leading-6 text-slate-800"
+              className="rounded-card border border-line bg-page px-4 py-3 text-body text-ink-soft"
             >
               {text(point)}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-sm leading-6 text-slate-600">{t(kind === "why" ? "whyEmpty" : "discussEmpty")}</p>
+        <p className="mt-4 text-body text-muted">{t(kind === "why" ? "whyEmpty" : "discussEmpty")}</p>
       )}
     </section>
   );

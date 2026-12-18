@@ -130,5 +130,7 @@ test("Discovery Slice 1 copy is parallel and removes the hardcoded Intros eyebro
   assert.equal(en.v2.cards.practicalMatches, "Meets your criteria");
   const intros = readFileSync("src/app/(product)/discovery/intros/page.tsx", "utf8");
   assert.doesNotMatch(intros, />\s*Discovery Intros\s*</);
-  assert.match(intros, /t\("intros\.eyebrow"\)/);
+  // Seit 18.12.2026 (Stilregeln v2) steht kein Label mehr ueber dem Titel; der Titel kommt aus den Texten.
+  assert.doesNotMatch(intros, /t\("intros\.eyebrow"\)/);
+  assert.match(intros, /t\("intros\.title"\)/);
 });

@@ -44,16 +44,16 @@ export default async function Page({
         {t("back")}
       </Link>
       <header className="space-y-3">
-        <div className="brand-panel rounded-[28px] p-6 sm:p-8">
-          <p className="text-sm font-semibold text-white">
+        <div className="brand-panel rounded-panel p-6 sm:p-8">
+          <p className="text-small font-semibold text-white">
             {t("private")} · {t(w.status)} · {t(w.role)}
           </p>
-          <h1 className="mt-2 break-words text-3xl font-semibold leading-tight sm:text-4xl">{w.title}</h1>
+          <h1 className="mt-2 break-words text-title font-bold text-balance md:text-display">{w.title}</h1>
           <p className="mt-3 whitespace-pre-wrap break-words leading-7 text-white">
             <UserText text={w.description} />
           </p>
         </div>
-        <p className="text-sm text-slate-600">{t("privacy")}</p>
+        <p className="text-small text-muted">{t("privacy")}</p>
         {w.source_problem_id && (
           <Link
             href={`/connect/problems/${w.source_problem_id}`}
@@ -64,7 +64,7 @@ export default async function Page({
         )}
       </header>
       {query.error && (
-        <p role="alert" className="rounded-xl bg-amber-50 p-4">
+        <p role="alert" className="rounded-control bg-amber-50 p-4">
           {t("error")}
         </p>
       )}
@@ -129,7 +129,7 @@ export default async function Page({
       )}
       <section className={card}>
         <h2 className="text-xl font-semibold">{t("members")}</h2>
-        <p className="text-sm text-slate-600">{t("memberHelp")}</p>
+        <p className="text-small text-muted">{t("memberHelp")}</p>
         <ul className="space-y-4">
           {w.members.map((m) => (
             <li key={m.user_id} className="space-y-2 border-t pt-3">
@@ -207,7 +207,7 @@ export default async function Page({
               <WorkspaceInviteForm workspaceId={w.id} />
             </>
           )}
-          <p className="text-sm text-slate-600">{t("inviteDisclosure")}</p>
+          <p className="text-small text-muted">{t("inviteDisclosure")}</p>
           <ul className="space-y-4">
             {w.invites.map((i) => (
               <li key={i.id} className="break-words border-t pt-3">
@@ -217,7 +217,7 @@ export default async function Page({
                 {active &&
                   (i.status === "pending" || i.status === "expired") && (
                     <>
-                      <p className="text-sm text-slate-600">
+                      <p className="text-small text-muted">
                         {t("rotateHelp")}
                       </p>
                       <WorkspaceRotateInvite
@@ -245,9 +245,9 @@ export default async function Page({
         </section>
       )}
       {!w.entries.length && (
-        <section className="space-y-3 rounded-2xl bg-violet-50 p-4">
+        <section className="space-y-3 rounded-card bg-violet-50 p-4">
           <p className="leading-7">{t("emptyEntries")}</p>
-          <p className="text-sm">{t("freeOrder")}</p>
+          <p className="text-small">{t("freeOrder")}</p>
         </section>
       )}
       {active && w.role !== "viewer" && (
@@ -261,33 +261,33 @@ export default async function Page({
         {ENTRY_TYPES.map((type) => (
           <section key={type} className="space-y-4">
             <h3 className="text-xl font-semibold">{t(`types.${type}`)}</h3>
-            <p className="text-sm text-slate-600">{t(`hints.${type}`)}</p>
+            <p className="text-small text-muted">{t(`hints.${type}`)}</p>
             {w.entries.filter((e) => e.type === type).length ? (
               w.entries
                 .filter((e) => e.type === type)
                 .map((e) => (
                   <article key={e.id} className={card}>
                     {e.radar_import && (
-                      <p className="text-sm text-slate-600">
+                      <p className="text-small text-muted">
                         {t("radarImport")}
                       </p>
                     )}
                     <p className="whitespace-pre-wrap break-words leading-7">
                       <UserText text={e.content} />
                     </p>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-small text-muted">
                       {t("by", { name: e.author_name })} · {t("updated")}:{" "}
                       {e.updated_at.slice(0, 10)}
                     </p>
                     {e.source_label && (
-                      <p className="break-words text-sm">{e.source_label}</p>
+                      <p className="break-words text-small">{e.source_label}</p>
                     )}
                     {safeSourceUrl(e.source_url) && (
                       <a
                         href={safeSourceUrl(e.source_url)!}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
-                        className="block break-all text-sm underline"
+                        className="block break-all text-small underline"
                       >
                         {e.source_url}
                       </a>
@@ -338,7 +338,7 @@ export default async function Page({
                   </article>
                 ))
             ) : (
-              <p className="text-sm text-slate-500">{t("noneType")}</p>
+              <p className="text-small text-muted">{t("noneType")}</p>
             )}
           </section>
         ))}

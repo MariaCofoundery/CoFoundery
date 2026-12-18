@@ -101,24 +101,24 @@ export default async function SearchPreferencesPage({
     <main className="mx-auto min-h-screen w-full max-w-3xl px-6 py-12">
       {/* Die Seite steht nicht mehr im Menue, sondern gehoert zu „Mein Find-Profil“
           ("Wen du suchst"). Der Weg zurueck fuehrt dorthin. */}
-      <Link href="/discovery/profile" className="mb-3 inline-flex min-h-11 items-center text-sm font-semibold text-slate-600 hover:text-slate-950">
+      <Link href="/discovery/profile" className="mb-3 inline-flex min-h-11 items-center text-small font-semibold text-muted hover:text-ink">
         ← {tDiscovery("common.backToFindProfile")}
       </Link>
-      <header className="brand-panel rounded-[28px] p-6 sm:p-8">
-        <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t("title")}</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-white">{t("subline")}</p>
+      <header className="brand-panel rounded-panel p-6 sm:p-8">
+        <h1 className="text-title font-bold text-balance md:text-display">{t("title")}</h1>
+        <p className="mt-3 max-w-2xl text-body text-white">{t("subline")}</p>
       </header>
 
       {/* WER DAS LIEST, GIBT ANDERE ANTWORTEN. Ohne den Satz beantwortet man
           die Fragen so, wie man gesehen werden will. */}
-      <p className="mt-4 max-w-2xl rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm leading-7 text-slate-600">
+      <p className="mt-4 max-w-2xl rounded-card border border-line bg-page px-4 py-3 text-body text-muted">
         {t("private")}
       </p>
 
       {gespeichert && (
         <p
           role="status"
-          className={`mt-6 rounded-2xl px-4 py-3 text-sm ${
+          className={`mt-6 rounded-card px-4 py-3 text-small ${
             gespeichert === "1"
               ? "bg-emerald-50 text-emerald-900"
               : "bg-rose-50 text-rose-900"
@@ -137,8 +137,8 @@ export default async function SearchPreferencesPage({
           genau das in Abschnitt 3 als Grund fuer den Umbau.
           ------------------------------------------------------------------ */}
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-slate-900">{t("practicalTitle")}</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-700">
+        <h2 className="text-xl font-semibold text-ink">{t("practicalTitle")}</h2>
+        <p className="mt-2 max-w-2xl text-body text-ink-soft">
           {t("practicalIntro")}
         </p>
         <div className="mt-6">
@@ -219,7 +219,7 @@ export default async function SearchPreferencesPage({
                       GEFUNDEN. Das steht hier, weil man es beim Suchen wissen
                       muss - und am Schalter selbst, weil man es beim
                       Einstellen wissen muss. */}
-                  <p className="mt-4 text-xs leading-5 text-slate-500">
+                  <p className="mt-4 text-xs leading-5 text-muted">
                     {t("skillsPrivacy")}
                   </p>
                 </>
@@ -231,8 +231,8 @@ export default async function SearchPreferencesPage({
 
       <DiscoveryWorkstyleConsent userId={auth.user.id} result={workstyle} />
 
-      <p className="mt-10 border-t border-slate-200 pt-6 text-sm">
-        <Link href="/discovery?mode=search" className="font-medium text-slate-900 underline">
+      <p className="mt-10 border-t border-line pt-6 text-small">
+        <Link href="/discovery?mode=search" className="font-medium text-ink underline">
           {t("resultsLink")}
         </Link>
       </p>

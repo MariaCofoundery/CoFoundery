@@ -117,13 +117,13 @@ function SearchBrief({
     return criterion.values;
   });
   return (
-    <section className="rounded-3xl border border-slate-200/80 bg-white/90 p-5 shadow-[0_18px_45px_rgba(15,23,42,0.04)] md:p-6">
+    <section className="rounded-card border border-line bg-white/90 p-5 shadow-[0_18px_45px_rgba(15,23,42,0.04)] md:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <p className="text-xs font-semibold text-muted">
             {t("v2.search.briefEyebrow")}
           </p>
-          <h2 className="mt-2 text-xl font-semibold text-slate-950">
+          <h2 className="mt-2 text-xl font-semibold text-ink">
             {labels.length > 0 ? t("v2.search.briefTitle") : t("v2.search.briefEmptyTitle")}
           </h2>
           {labels.length > 0 ? (
@@ -131,9 +131,9 @@ function SearchBrief({
               {labels.map((label) => <span key={label} className={CHIP_CLASS}>{label}</span>)}
             </div>
           ) : rankingMode === "v01" ? (
-            <p className="mt-2 text-sm leading-6 text-slate-600">{t("v2.search.briefEmptyTextV01")}</p>
+            <p className="mt-2 text-body text-muted">{t("v2.search.briefEmptyTextV01")}</p>
           ) : (
-            <p className="mt-2 text-sm leading-6 text-slate-600">{t("v2.search.briefEmptyText")}</p>
+            <p className="mt-2 text-body text-muted">{t("v2.search.briefEmptyText")}</p>
           )}
         </div>
         <a href="#search" className={SECONDARY_CTA_CLASS}>{t("v2.search.edit")}</a>
@@ -205,20 +205,17 @@ export default async function DiscoveryPage({ searchParams }: { searchParams?: P
   }
 
   return (
-    <main className="min-h-screen px-5 py-7 text-slate-950 md:px-8 md:py-8">
+    <main className="min-h-screen px-5 py-7 text-ink md:px-8 md:py-8">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-        <header className="brand-panel relative overflow-hidden rounded-[28px] px-6 py-8 sm:px-9">
-          <span aria-hidden="true" className="orb -top-16 right-56 hidden h-44 w-44 md:block" />
-          <span aria-hidden="true" className="orb -bottom-6 right-20 hidden h-[70px] w-[70px] md:block" style={{ animationDelay: "0.6s" }} />
-          <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-white opacity-90">{t("common.brandEyebrow")}</p>
-          <h1 className="mt-1 text-[32px] font-semibold leading-[1.15] sm:text-4xl">{t("v2.title")}</h1>
+        <header className="brand-panel relative overflow-hidden rounded-panel px-6 py-8 sm:px-9">
+          <h1 className="mt-1 text-title font-bold text-balance md:text-display">{t("v2.title")}</h1>
           <p className="mt-2 max-w-xl text-base leading-7 text-white opacity-95">{t("v2.subtitle")}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold ${isActive ? "bg-white/25 text-white" : "bg-white/20 text-white"}`}>
+            <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-small font-semibold ${isActive ? "bg-white/25 text-white" : "bg-white/20 text-white"}`}>
               <span aria-hidden="true" className={`h-2 w-2 rounded-full ${isActive ? "bg-[#7ee2a8]" : "bg-white/60"}`} />
               {isActive ? t("status.active") : t("v2.search.profileInactive")}
             </span>
-            <Link href="/discovery/intros" className="text-sm font-semibold text-white underline underline-offset-4">{t("index.openRequests")}</Link>
+            <Link href="/discovery/intros" className="text-small font-semibold text-white underline underline-offset-4">{t("index.openRequests")}</Link>
           </div>
         </header>
 
@@ -234,19 +231,19 @@ export default async function DiscoveryPage({ searchParams }: { searchParams?: P
         ) : null}
 
         {mode === "search" ? <section id="search" className={CARD_CLASS}>
-          <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{t("v2.search.eyebrow")}</p>
+              <p className="text-xs font-semibold text-muted">{t("v2.search.eyebrow")}</p>
               <h2 className="mt-2 text-2xl font-semibold">{t("v2.search.title")}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{t("v2.search.description")}</p>
+              <p className="mt-2 text-body text-muted">{t("v2.search.description")}</p>
             </div>
-            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${isActive ? "bg-emerald-100 text-emerald-800" : "bg-page text-muted"}`}>
               {isActive ? t("status.active") : t("v2.search.profileInactive")}
             </span>
           </div>
 
           {saved ? (
-            <p className={`mt-4 rounded-2xl px-4 py-3 text-sm ${WARNING_FEEDBACK.includes(saved ?? "") ? "bg-amber-50 text-amber-900" : "bg-emerald-50 text-emerald-900"}`}>
+            <p className={`mt-4 rounded-card px-4 py-3 text-small ${WARNING_FEEDBACK.includes(saved ?? "") ? "bg-amber-50 text-amber-900" : "bg-emerald-50 text-emerald-900"}`}>
               {t(`v2.search.feedback.${FEEDBACK_KEYS.includes(saved ?? "") ? saved : "saved"}`)}
             </p>
           ) : null}
@@ -263,7 +260,7 @@ export default async function DiscoveryPage({ searchParams }: { searchParams?: P
 
               Was gerade gilt, steht weiter oben im Ueberblick - man sieht
               also, wonach gefiltert wird, ohne die Felder vor sich zu haben. */}
-          <p className="mt-5 text-sm leading-6 text-slate-600">
+          <p className="mt-5 text-body text-muted">
             {t("v2.search.criteriaMoved")}
           </p>
           <Link href="/discovery/suche" className={`${PRIMARY_CTA_CLASS} mt-4`}>
@@ -284,23 +281,23 @@ export default async function DiscoveryPage({ searchParams }: { searchParams?: P
 
         <section className={CARD_CLASS}>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{t(mode === "explore" ? "v2.explore.eyebrow" : "v2.results.eyebrow")}</p>
+            <p className="text-xs font-semibold text-muted">{t(mode === "explore" ? "v2.explore.eyebrow" : "v2.results.eyebrow")}</p>
             <h2 className="mt-2 text-2xl font-semibold">{t(mode === "explore" ? "v2.explore.title" : "v2.results.title")}</h2>
             {/* E3d (Preview-QA): Im v0.1-Modus zählt die Gesamtzahl, wer nach den Bedingungen
                 BEIDER Seiten infrage kommt - nicht „deine praktischen Filter“. */}
             {mode === "search" && result.rankingMode === "v01" ? (
-              <p className="mt-2 text-sm text-slate-600">{t("v2.results.countV01", { count: result.totalCount })}</p>
+              <p className="mt-2 text-small text-muted">{t("v2.results.countV01", { count: result.totalCount })}</p>
             ) : (
-              <p className="mt-2 text-sm text-slate-600">{t(mode === "explore" ? "v2.explore.count" : "v2.results.count", { count: result.totalCount })}</p>
+              <p className="mt-2 text-small text-muted">{t(mode === "explore" ? "v2.explore.count" : "v2.results.count", { count: result.totalCount })}</p>
             )}
             {/* Phase 11: Die Reihenfolge offen sagen - es gibt keine Passung als Sortierung.
                 E3c: Hat der v0.1-Pfad diese Suchseite geliefert (rankingMode, nicht das Flag -
                 nach einem Rückfall gilt wieder die heutige Reihenfolge), steht hier, was sie
                 berücksichtigt. */}
             {mode === "search" && result.rankingMode === "v01" ? (
-              <p className="mt-1 text-xs leading-5 text-slate-500">{t("v2.rankingNote")}</p>
+              <p className="mt-1 text-xs leading-5 text-muted">{t("v2.rankingNote")}</p>
             ) : (
-              <p className="mt-1 text-xs leading-5 text-slate-500">{t("v2.sortNote")}</p>
+              <p className="mt-1 text-xs leading-5 text-muted">{t("v2.sortNote")}</p>
             )}
           </div>
         </section>
@@ -321,7 +318,7 @@ export default async function DiscoveryPage({ searchParams }: { searchParams?: P
         ) : (
           <section className={CARD_CLASS}>
             <h2 className="text-lg font-semibold">{mode === "explore" ? t("v2.explore.emptyTitle") : isActive ? t("v2.results.emptyTitle") : t("v2.results.inactiveTitle")}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">{mode === "explore" ? t("v2.explore.emptyText") : isActive ? t("v2.results.emptyText") : t("v2.results.inactiveText")}</p>
+            <p className="mt-2 text-body text-muted">{mode === "explore" ? t("v2.explore.emptyText") : isActive ? t("v2.results.emptyText") : t("v2.results.inactiveText")}</p>
             {mode === "search" && isActive ? (
               <form action={resetSearch} className="mt-5">
                 <button className={SECONDARY_CTA_CLASS}>{t("v2.results.reset")}</button>
@@ -339,7 +336,7 @@ export default async function DiscoveryPage({ searchParams }: { searchParams?: P
         {result.totalCount > result.pageSize ? (
           <nav aria-label={t("v2.pagination.label")} className="flex items-center justify-center gap-3">
             {result.page > 1 ? <Link href={`/discovery?mode=${mode}&page=${result.page - 1}`} className={SECONDARY_CTA_CLASS}>{t("v2.pagination.previous")}</Link> : null}
-            <span className="text-sm text-slate-600">{t("v2.pagination.page", { page: result.page })}</span>
+            <span className="text-small text-muted">{t("v2.pagination.page", { page: result.page })}</span>
             {result.page * result.pageSize < result.totalCount ? <Link href={`/discovery?mode=${mode}&page=${result.page + 1}`} className={SECONDARY_CTA_CLASS}>{t("v2.pagination.next")}</Link> : null}
           </nav>
         ) : null}

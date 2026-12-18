@@ -73,38 +73,37 @@ export default async function ConnectPersonPage({
   const visibleVentures = ventures.filter((venture) => venture.status === "active" || isOwn);
 
   const card = "rounded-[24px] border border-[#e4e2f0] bg-white p-6";
-  const BTN_PRIMARY = "inline-flex min-h-11 items-center justify-center rounded-xl bg-[linear-gradient(120deg,#6d49e0,#0a80b8)] px-[18px] text-[15px] font-semibold text-white hover:opacity-90";
+  const BTN_PRIMARY = "inline-flex min-h-11 items-center justify-center rounded-control bg-action px-[18px] text-body font-semibold text-white hover:bg-action-strong";
   const BTN_QUIET = "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#f1f0f7] px-[18px] text-[15px] font-semibold text-[#0b1f3a] hover:bg-[#e9e7f4]";
   const BTN_ON_BRAND = "inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-white px-[18px] text-[15px] font-semibold text-[#4a2fb8] sm:ml-auto";
-  const LABEL = "text-[13px] font-semibold uppercase tracking-[0.08em] text-[#5f5e7a]";
+  const LABEL = "text-smallall font-semibold text-[#5f5e7a]";
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-10">
       <Link
         href="/connect/people"
-        className="inline-flex min-h-11 items-center text-sm font-semibold text-[#5f5e7a] hover:text-[#0b1f3a]"
+        className="inline-flex min-h-11 items-center text-small font-semibold text-muted hover:text-ink"
       >
         ← {t("tabs.people")}
       </Link>
 
-      {thankedNow ? <p role="status" className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900">{t("thanks.thankedOk")}</p> : null}
+      {thankedNow ? <p role="status" className="mt-4 rounded-card bg-emerald-50 p-4 text-small text-emerald-900">{t("thanks.thankedOk")}</p> : null}
 
-      <header className="brand-panel relative mt-4 flex flex-col gap-4 overflow-hidden rounded-[28px] px-6 py-8 sm:flex-row sm:items-center sm:px-9">
-        <span aria-hidden="true" className="orb -top-16 right-60 hidden h-40 w-40 md:block" />
+      <header className="brand-panel relative mt-4 flex flex-col gap-4 overflow-hidden rounded-panel px-6 py-8 sm:flex-row sm:items-center sm:px-9">
         <ConnectAvatar
           profile={person}
           displayName={person.display_name}
           className="h-[88px] w-[88px] shrink-0 rounded-full border-2 border-white/60 object-cover"
         />
         <div className="min-w-0">
-          <h1 className="text-[32px] font-semibold leading-tight sm:text-[34px]">
+          <h1 className="sm:text-[34px] text-title font-bold text-balance md:text-display">
             {person.display_name}
           </h1>
           {heart ? <p className="mt-1.5"><HeartBadge label={t("thanks.heart")} /></p> : null}
           {person.headline ? (
             <p className="mt-1.5 text-base leading-7 text-white opacity-95">{person.headline}</p>
           ) : null}
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-white">
             {person.location_region ? <span>{person.location_region}</span> : null}
             {person.remote_mode ? <span>{t(`remote.${person.remote_mode}`)}</span> : null}
             {person.network_roles.map((role) => (
@@ -137,7 +136,7 @@ export default async function ConnectPersonPage({
 
       {person.bio ? (
         <section className={`${card} mt-6`}>
-          <p className="whitespace-pre-line text-base leading-[1.65] text-[#0b1f3a]"><UserText text={person.bio} /></p>
+          <p className="whitespace-pre-line text-base leading-[1.65] text-ink"><UserText text={person.bio} /></p>
         </section>
       ) : null}
 
@@ -153,7 +152,7 @@ export default async function ConnectPersonPage({
         <section className={`${card} mt-4`} aria-label={tValues("connectTitle")}>
           <h2 className={LABEL}>{tValues("connectTitle")}</h2>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {connectValues.map((value, index) => <li key={index} className="rounded-full bg-violet-50 px-3 py-1 text-[13.5px] font-semibold text-violet-900">{valueName(value, (key) => tValues(`names.${key}`))}</li>)}
+            {connectValues.map((value, index) => <li key={index} className="rounded-full bg-violet-50 px-3 py-1 text-small font-semibold text-violet-900">{valueName(value, (key) => tValues(`names.${key}`))}</li>)}
           </ul>
         </section>
       ) : null}
@@ -163,7 +162,7 @@ export default async function ConnectPersonPage({
           <h2 className={LABEL}>
             {t("people.expertiseTitle")}
           </h2>
-          <p className="mt-2 text-[15px] leading-7 text-[#0b1f3a]">
+          <p className="mt-2 text-body leading-7 text-ink">
             {[...person.expertise, ...person.industries].join(" · ")}
           </p>
         </section>
@@ -181,7 +180,7 @@ export default async function ConnectPersonPage({
               {person.open_to_formats.map((format) => (
                 <span
                   key={format}
-                  className="rounded-full bg-[#efeafd] px-2.5 py-0.5 text-[13px] font-semibold text-[#4a2fb8]"
+                  className="rounded-full bg-[#efeafd] px-2.5 py-0.5 text-small font-semibold text-action-ink"
                 >
                   {t(`profile.openTo.${format}`)}
                 </span>
@@ -189,7 +188,7 @@ export default async function ConnectPersonPage({
             </div>
           ) : null}
           {person.contact_note ? (
-            <p className="mt-3 text-sm leading-7 text-slate-700">{person.contact_note}</p>
+            <p className="mt-3 text-body text-ink-soft">{person.contact_note}</p>
           ) : null}
         </section>
       ) : null}
@@ -203,7 +202,7 @@ export default async function ConnectPersonPage({
           ------------------------------------------------------------------- */}
       {visibleVentures.length ? (
         <section className="mt-8">
-          <h2 className="text-2xl font-semibold tracking-tight text-[#0b1f3a]">{t("ventures.ofPersonTitle")}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-ink">{t("ventures.ofPersonTitle")}</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {visibleVentures.map((venture) => {
               const logo = ventureLogoUrl(venture);
@@ -215,28 +214,28 @@ export default async function ConnectPersonPage({
                       <img
                         src={logo}
                         alt=""
-                        className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                        className="h-10 w-10 shrink-0 rounded-control object-cover"
                       />
                     ) : null}
                     <div className="min-w-0">
-                      <h3 className="truncate text-lg font-semibold text-[#0b1f3a]">
+                      <h3 className="truncate text-lg font-semibold text-ink">
                         <Link href={`/connect/ventures/${venture.id}`} className="hover:underline">
                           {venture.name}
                         </Link>
                       </h3>
                       {venture.role_label ? (
-                        <p className="truncate text-xs text-slate-500">{venture.role_label}</p>
+                        <p className="truncate text-xs text-muted">{venture.role_label}</p>
                       ) : null}
                     </div>
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-slate-700">{venture.what_it_does}</p>
+                  <p className="mt-3 text-body text-ink-soft">{venture.what_it_does}</p>
                   {venture.website ? (
                     <a
                       href={venture.website}
                       target="_blank"
                       rel="noreferrer noopener"
                       title={t("ventures.openLinkHint")}
-                      className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[#6d49e0] hover:underline"
+                      className="mt-3 inline-flex min-h-11 items-center text-small font-semibold text-[#6d49e0] hover:underline"
                     >
                       {t("ventures.openWebsite")}
                     </a>
@@ -255,7 +254,7 @@ export default async function ConnectPersonPage({
           ------------------------------------------------------------------- */}
       {listings.length ? (
         <section className="mt-8">
-          <h2 className="text-2xl font-semibold tracking-tight text-[#0b1f3a]">{t("people.listingsTitle")}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-ink">{t("people.listingsTitle")}</h2>
           <div className="mt-3 grid gap-3">
             {listings.map((listing) => (
               <article key={listing.id} className={`${card} flex flex-wrap items-center gap-4`}>
@@ -263,7 +262,7 @@ export default async function ConnectPersonPage({
                   <p className={LABEL}>
                     {t(`directions.${listing.direction}`)} · {t(`categories.${listing.category}`)}
                   </p>
-                  <h3 className="mt-1 text-lg font-semibold text-[#0b1f3a]">{listing.title}</h3>
+                  <h3 className="mt-1 text-lg font-semibold text-ink">{listing.title}</h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Link
@@ -289,7 +288,7 @@ export default async function ConnectPersonPage({
 
       {problems.length ? (
         <section className="mt-8">
-          <h2 className="text-2xl font-semibold tracking-tight text-[#0b1f3a]">{t("people.problemsTitle")}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-ink">{t("people.problemsTitle")}</h2>
           <div className="mt-3 grid gap-3">
             {problems.map((problem) => (
               <article key={problem.id} className={`${card} flex flex-wrap items-center gap-4`}>
@@ -297,7 +296,7 @@ export default async function ConnectPersonPage({
                   <p className={LABEL}>
                     {t(`problems.intents.${problem.author_intent}`)}
                   </p>
-                  <h3 className="mt-1 text-lg font-semibold text-[#0b1f3a]">{problem.title}</h3>
+                  <h3 className="mt-1 text-lg font-semibold text-ink">{problem.title}</h3>
                 </div>
                 <Link
                   href={`/connect/problems/${problem.id}`}

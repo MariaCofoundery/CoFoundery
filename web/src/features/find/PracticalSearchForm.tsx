@@ -91,7 +91,7 @@ export function PracticalSearchForm({
   return (
     <form action={action} className="grid gap-5">
       <div>
-        <p className="text-sm font-semibold text-slate-900">{copy.role}</p>
+        <p className="text-small font-semibold text-ink">{copy.role}</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {DISCOVERY_ROLE_OPTIONS.map((option) => (
             <Checkbox
@@ -107,31 +107,31 @@ export function PracticalSearchForm({
 
       <div className="grid gap-4 md:grid-cols-3">
         <label>
-          <span className="text-sm font-semibold text-slate-900">{copy.expertise}</span>
+          <span className="text-small font-semibold text-ink">{copy.expertise}</span>
           <input
             name="requiredExpertiseAny"
             defaultValue={mustHaves.requiredExpertiseAny.join(", ")}
             className={FIELD_CLASS}
             placeholder={copy.expertisePlaceholder}
           />
-          <span className="mt-1 block text-xs leading-5 text-slate-500">
+          <span className="mt-1 block text-xs leading-5 text-muted">
             {copy.expertiseHelp}
           </span>
         </label>
         <label>
-          <span className="text-sm font-semibold text-slate-900">{copy.location}</span>
+          <span className="text-small font-semibold text-ink">{copy.location}</span>
           <input
             name="desiredLocationRegion"
             defaultValue={mustHaves.desiredLocationRegion ?? ""}
             className={FIELD_CLASS}
             placeholder={copy.locationPlaceholder}
           />
-          <span className="mt-1 block text-xs leading-5 text-slate-500">
+          <span className="mt-1 block text-xs leading-5 text-muted">
             {copy.locationHelp}
           </span>
         </label>
         <label>
-          <span className="text-sm font-semibold text-slate-900">
+          <span className="text-small font-semibold text-ink">
             {copy.minimumAvailability}
           </span>
           <input
@@ -147,7 +147,7 @@ export function PracticalSearchForm({
       </div>
 
       <div>
-        <p className="text-sm font-semibold text-slate-900">{copy.remote}</p>
+        <p className="text-small font-semibold text-ink">{copy.remote}</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {DISCOVERY_REMOTE_MODE_OPTIONS.map((option) => (
             <Checkbox
@@ -167,7 +167,7 @@ export function PracticalSearchForm({
           Einsatzes (full_time, all_in). Wer "Vollzeit" sucht, kreuzt die
           Stufen an, die er meint - mehrere sind ein ODER. */}
       <div>
-        <p className="text-sm font-semibold text-slate-900">{copy.commitment}</p>
+        <p className="text-small font-semibold text-ink">{copy.commitment}</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {DISCOVERY_COMMITMENT_LEVELS.map((level) => (
             <Checkbox
@@ -181,7 +181,7 @@ export function PracticalSearchForm({
             />
           ))}
         </div>
-        <p className="mt-2 text-xs leading-5 text-slate-500">{copy.commitmentHelp}</p>
+        <p className="mt-2 text-xs leading-5 text-muted">{copy.commitmentHelp}</p>
       </div>
 
       {/* ---------------------------------------------------------------
@@ -197,7 +197,7 @@ export function PracticalSearchForm({
           --------------------------------------------------------------- */}
       <div className="grid gap-5 md:grid-cols-2">
         <div>
-          <p className="text-sm font-semibold text-slate-900">{copy.searchIntent}</p>
+          <p className="text-small font-semibold text-ink">{copy.searchIntent}</p>
           <div className="mt-2 grid gap-2">
             {DISCOVERY_SEARCH_INTENTS.map((intent) => (
               <Checkbox
@@ -211,10 +211,10 @@ export function PracticalSearchForm({
               />
             ))}
           </div>
-          <p className="mt-2 text-xs leading-5 text-slate-500">{copy.searchIntentHelp}</p>
+          <p className="mt-2 text-xs leading-5 text-muted">{copy.searchIntentHelp}</p>
         </div>
         <div>
-          <p className="text-sm font-semibold text-slate-900">{copy.startHorizon}</p>
+          <p className="text-small font-semibold text-ink">{copy.startHorizon}</p>
           <div className="mt-2 grid gap-2">
             {DISCOVERY_START_HORIZONS.map((horizon) => (
               <Checkbox
@@ -228,14 +228,14 @@ export function PracticalSearchForm({
               />
             ))}
           </div>
-          <p className="mt-2 text-xs leading-5 text-slate-500">{copy.startHorizonHelp}</p>
+          <p className="mt-2 text-xs leading-5 text-muted">{copy.startHorizonHelp}</p>
         </div>
       </div>
 
       {skills && (
-        <section className="border-t border-slate-200 pt-6">
-          <h2 className="text-xl font-semibold text-slate-900">{skills.title}</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-700">{skills.intro}</p>
+        <section className="border-t border-line pt-6">
+          <h2 className="text-xl font-semibold text-ink">{skills.title}</h2>
+          <p className="mt-2 max-w-2xl text-body text-ink-soft">{skills.intro}</p>
           <div className="mt-4">{skills.node}</div>
         </section>
       )}
@@ -244,11 +244,11 @@ export function PracticalSearchForm({
         <SubmitButton
           label={copy.apply}
           pendingLabel={copy.applying}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white"
+          className="inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 py-2.5 text-small font-medium text-white"
         />
         <button
           formAction={resetAction}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm text-slate-700"
+          className="inline-flex min-h-11 items-center justify-center rounded-control border border-line bg-surface px-5 py-2.5 text-small text-ink-soft"
         >
           {copy.reset}
         </button>
@@ -269,13 +269,13 @@ function Checkbox({
   checked: boolean;
 }) {
   return (
-    <label className="flex min-h-11 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+    <label className="flex min-h-11 items-center gap-3 rounded-card border border-line bg-surface px-3 py-2 text-small text-ink-soft">
       <input
         type="checkbox"
         name={name}
         value={value}
         defaultChecked={checked}
-        className="h-4 w-4 rounded border-slate-300 text-slate-950 focus:ring-2 focus:ring-slate-300"
+        className="h-4 w-4 rounded border-line text-ink focus:ring-2 focus:ring-slate-300"
       />
       <span>{label}</span>
     </label>

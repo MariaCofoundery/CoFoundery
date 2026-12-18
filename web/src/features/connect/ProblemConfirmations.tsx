@@ -53,10 +53,10 @@ export async function ProblemConfirmations({
 
       {total > 0 ? (
         <>
-          <p className="mt-2 text-sm font-medium text-slate-900">
+          <p className="mt-2 text-small font-medium text-ink">
             {t("problems.confirmationsCount", { count: total })}
           </p>
-          <ul className="mt-3 space-y-1 text-sm text-slate-600">
+          <ul className="mt-3 space-y-1 text-small text-muted">
             {lines.map((perspective) => (
               <li key={perspective}>
                 ·{" "}
@@ -69,15 +69,15 @@ export async function ProblemConfirmations({
           </ul>
         </>
       ) : (
-        <p className="mt-2 text-sm leading-6 text-slate-600">{t("problems.confirmationsEmpty")}</p>
+        <p className="mt-2 text-body text-muted">{t("problems.confirmationsEmpty")}</p>
       )}
 
       {canConfirm ? (
-        <div className="mt-5 border-t border-slate-100 pt-5">
+        <div className="mt-5 border-t border-line pt-5">
           {ownConfirmation ? (
             <>
-              <p className="text-sm font-semibold">{t("problems.confirmedTitle")}</p>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="text-small font-semibold">{t("problems.confirmedTitle")}</p>
+              <p className="mt-1 text-small text-muted">
                 {t("problems.confirmedAs", {
                   perspective: t(`problems.perspectives.${ownConfirmation.perspective}`),
                 })}
@@ -86,7 +86,7 @@ export async function ProblemConfirmations({
                 {/* Wechseln statt erst zuruecknehmen: Wer sich vertan hat,
                     soll die Angabe direkt korrigieren koennen. */}
                 <details>
-                  <summary className="cursor-pointer text-sm font-semibold text-violet-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200">
+                  <summary className="cursor-pointer text-small font-semibold text-action-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200">
                     {t("problems.changePerspective")}
                   </summary>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -99,7 +99,7 @@ export async function ProblemConfirmations({
                         <SubmitButton
                           label={t(`problems.perspectives.${perspective}`)}
                           pendingLabel={t("pending.save")}
-                          className="min-h-11 rounded-full border border-slate-200 px-4 text-sm font-semibold"
+                          className="min-h-11 rounded-full border border-line px-4 text-small font-semibold"
                         />
                       </form>
                     ))}
@@ -110,15 +110,15 @@ export async function ProblemConfirmations({
                   <SubmitButton
                     label={t("problems.withdrawConfirmation")}
                     pendingLabel={t("pending.save")}
-                    className="text-sm font-semibold text-slate-500 underline underline-offset-2"
+                    className="text-small font-semibold text-muted underline underline-offset-2"
                   />
                 </form>
               </div>
             </>
           ) : (
             <>
-              <p className="text-sm font-semibold">{t("problems.confirmTitle")}</p>
-              <p className="mt-1 text-sm leading-6 text-slate-600">{t("problems.confirmText")}</p>
+              <p className="text-small font-semibold">{t("problems.confirmTitle")}</p>
+              <p className="mt-1 text-body text-muted">{t("problems.confirmText")}</p>
               <div className="mt-4 grid gap-2 sm:grid-cols-3">
                 {CONNECT_PROBLEM_PERSPECTIVES.map((perspective) => (
                   <form key={perspective} action={confirmConnectProblemAction}>
@@ -127,12 +127,12 @@ export async function ProblemConfirmations({
                     <SubmitButton
                       label={t(`problems.perspectives.${perspective}`)}
                       pendingLabel={t("pending.save")}
-                      className="min-h-11 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold"
+                      className="min-h-11 w-full rounded-card border border-line px-4 py-2 text-small font-semibold"
                     />
                   </form>
                 ))}
               </div>
-              <p className="mt-3 text-xs leading-5 text-slate-500">{t("problems.confirmPrivacy")}</p>
+              <p className="mt-3 text-xs leading-5 text-muted">{t("problems.confirmPrivacy")}</p>
             </>
           )}
         </div>

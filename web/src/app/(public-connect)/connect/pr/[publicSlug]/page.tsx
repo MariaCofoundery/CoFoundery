@@ -77,19 +77,19 @@ export default async function PublicConnectProblemPage({
   return (
     <PublicConnectShell>
       <main className="mx-auto max-w-3xl px-5 py-10 md:px-8 md:py-14">
-        <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-9">
-          <p className="text-xs font-semibold uppercase tracking-[.18em] text-violet-700">
+        <article className="rounded-card border border-line bg-surface p-6 shadow-sm md:p-9">
+          <p className="text-xs font-semibold text-action-ink">
             {t(`problems.intents.${problem.author_intent}`)}
           </p>
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">{problem.title}</h1>
-          <p className="mt-6 whitespace-pre-wrap leading-7 text-slate-700"><UserText text={problem.description} /></p>
+          <h1 className="mt-4 text-title font-bold text-balance md:text-display">{problem.title}</h1>
+          <p className="mt-6 whitespace-pre-wrap leading-7 text-ink-soft"><UserText text={problem.description} /></p>
 
           {problem.topics.length ? (
             <section className="mt-7">
               <h2 className="font-semibold">{t("detail.topics")}</h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {problem.topics.map((topic) => (
-                  <span key={topic} className="rounded-full bg-slate-100 px-3 py-1 text-sm">
+                  <span key={topic} className="rounded-full bg-page px-3 py-1 text-small">
                     {topic}
                   </span>
                 ))}
@@ -100,29 +100,29 @@ export default async function PublicConnectProblemPage({
           {problem.industries.length ? (
             <section className="mt-7">
               <h2 className="font-semibold">{t("detail.industries")}</h2>
-              <p className="mt-2 text-slate-600">{problem.industries.join(" · ")}</p>
+              <p className="mt-2 text-muted">{problem.industries.join(" · ")}</p>
             </section>
           ) : null}
 
           {facts.length ? (
             <section className="mt-7">
               <h2 className="font-semibold">{t("detail.framework")}</h2>
-              <p className="mt-2 text-slate-600">{facts.join(" · ")}</p>
+              <p className="mt-2 text-muted">{facts.join(" · ")}</p>
             </section>
           ) : null}
 
-          <section className="mt-8 rounded-2xl bg-slate-50 p-5">
-            <p className="text-xs font-semibold uppercase tracking-[.16em] text-slate-500">
+          <section className="mt-8 rounded-card bg-page p-5">
+            <p className="text-xs font-semibold text-muted">
               {t("detail.person")}
             </p>
             <h2 className="mt-3 text-xl font-semibold">{problem.author_display_name}</h2>
-            <p className="mt-1 text-sm text-slate-600">{problem.author_headline}</p>
+            <p className="mt-1 text-small text-muted">{problem.author_headline}</p>
             {/* Verlinkt nur, wenn diese Person ihr Profil selbst oeffentlich
                 gestellt hat - die Freigabe des Problems ist keine des Profils. */}
             {problem.author_profile_slug ? (
               <Link
                 href={`/connect/p/${problem.author_profile_slug}`}
-                className="mt-2 inline-flex font-semibold text-violet-800 hover:underline"
+                className="mt-2 inline-flex font-semibold text-action-ink hover:underline"
               >
                 {t("public.viewProfile")}
               </Link>
@@ -131,27 +131,27 @@ export default async function PublicConnectProblemPage({
 
           {/* Was drinnen passiert, steht hier nur als Hinweis. Wer mitreden
               will, braucht ein Konto - und wer eins hat, geht direkt hin. */}
-          <section className="mt-8 border-t border-slate-100 pt-6">
+          <section className="mt-8 border-t border-line pt-6">
             {member && internalId ? (
               <Link
                 href={`/connect/problems/${internalId}`}
-                className="inline-flex min-h-11 items-center rounded-full bg-[color:var(--brand-primary)] px-5 py-3 text-sm font-semibold"
+                className="inline-flex min-h-11 items-center rounded-full bg-action px-5 py-3 text-small font-semibold text-white"
               >
                 {t("problems.publicOpenInside")}
               </Link>
             ) : (
               <div>
-                <p className="text-sm leading-6 text-slate-600">{t("problems.publicJoinText")}</p>
+                <p className="text-body text-muted">{t("problems.publicJoinText")}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Link
                     href={`/login?next=${encodeURIComponent(returnPath)}`}
-                    className="inline-flex min-h-11 items-center rounded-full bg-slate-900 px-5 text-sm font-semibold text-white"
+                    className="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-small font-semibold text-white"
                   >
                     {t("public.login")}
                   </Link>
                   <Link
                     href={`/start?intent=connect&next=${encodeURIComponent(returnPath)}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-5 text-sm font-semibold"
+                    className="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-small font-semibold"
                   >
                     {t("public.requestAccess")}
                   </Link>

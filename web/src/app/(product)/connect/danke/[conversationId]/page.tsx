@@ -20,9 +20,9 @@ export default async function ThanksPage({ params, searchParams }: { params: Pro
   const name = conversation.counterpart_display_name ?? "";
   return (
     <main className="mx-auto max-w-xl px-5 py-10" data-connect-thanks-form>
-      <Link href="/connect/contacts" className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600">← {t("contact.title")}</Link>
-      <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#0b1f3a]">{t("thanks.title", { name })}</h1>
-      <p className="mt-2 text-base leading-7 text-slate-700">{t("thanks.lead")}</p>
+      <Link href="/connect/contacts" className="inline-flex min-h-11 items-center text-small font-semibold text-muted">← {t("contact.title")}</Link>
+      <h1 className="mt-2 text-title font-bold text-balance md:text-display">{t("thanks.title", { name })}</h1>
+      <p className="mt-2 text-base leading-7 text-ink-soft">{t("thanks.lead")}</p>
       <ThanksForm action={sendThanksAction} hidden={[{ name: "conversation_id", value: conversationId }]} name={name} t={t} backHref="/connect/contacts" errorKey={knownKey(query.error, ["invalid"] as const)} />
     </main>
   );

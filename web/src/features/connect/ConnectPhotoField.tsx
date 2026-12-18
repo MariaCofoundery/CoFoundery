@@ -47,22 +47,22 @@ export function ConnectPhotoField({
 
   // Zugeklappt sagt der Block nur kurz, was gilt (Rueckmeldung von Maria 16.11.2026: "immer noch zu viel"); die Auswahl steht dahinter.
   const state = pickingUpload || choice === "upload" ? copy.stateUpload : choice === "existing" ? copy.stateExisting : choice === "keep" ? copy.stateKeep : hasExisting ? `${copy.stateNone} ${copy.stateNoneOffer}` : copy.stateNone;
-  return <fieldset className="rounded-2xl border border-slate-200 p-4">
-    <legend className="px-1 text-sm font-semibold text-slate-900">{copy.title}</legend>
+  return <fieldset className="rounded-card border border-line p-4">
+    <legend className="px-1 text-small font-semibold text-ink">{copy.title}</legend>
     <div className="flex items-center gap-3">
       <ProfileAvatar displayName={displayName || copy.fallbackName} avatarId={preview.avatarId} imageUrl={preview.imageUrl} className="h-12 w-12 shrink-0 rounded-full object-cover" fallbackClassName="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-700" />
-      <p className="min-w-0 flex-1 text-sm leading-6 text-slate-700">{state}</p>
+      <p className="min-w-0 flex-1 text-body text-ink-soft">{state}</p>
     </div>
     <details className="mt-2">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-violet-800">{copy.change}</summary>
-      <div className="grid gap-1 pt-1 text-sm">
+      <summary className="inline-flex min-h-11 cursor-pointer items-center text-small font-semibold text-action-ink">{copy.change}</summary>
+      <div className="grid gap-1 pt-1 text-small">
         {hasExisting ? <label className="flex min-h-11 items-center gap-3"><input type="radio" name="photo_choice_ui" checked={choice === "existing" && !pickingUpload} onChange={() => { setPickingUpload(false); setChoice("existing"); }} />{copy.existing}</label> : null}
         {hasCurrent ? <label className="flex min-h-11 items-center gap-3"><input type="radio" name="photo_choice_ui" checked={choice === "keep" && !pickingUpload} onChange={() => { setPickingUpload(false); setChoice("keep"); }} />{copy.keep}</label> : null}
         <label className="flex min-h-11 items-center gap-3"><input type="radio" name="photo_choice_ui" checked={choice === "none" && !pickingUpload} onChange={() => { setPickingUpload(false); setChoice("none"); }} />{copy.none}</label>
         <label className="flex min-h-11 items-center gap-3"><input type="radio" name="photo_choice_ui" checked={pickingUpload || choice === "upload"} onChange={() => setPickingUpload(true)} />{copy.upload}</label>
         {pickingUpload || choice === "upload" ? (
-          <label className="block pl-7 text-sm font-medium text-slate-800">{copy.choose}
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onUpload} className="mt-2 block min-h-11 w-full rounded-xl border border-slate-200 p-2 text-sm" />
+          <label className="block pl-7 text-small font-medium text-ink-soft">{copy.choose}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onUpload} className="mt-2 block min-h-11 w-full rounded-control border border-line p-2 text-small" />
           </label>
         ) : null}
       </div>

@@ -59,23 +59,23 @@ export async function DiscoverySavedSearchForm({
 
   return (
     <section className={className}>
-      <p className="text-sm font-semibold text-slate-900">{t("v2.watch.title")}</p>
-      <p className="mt-1 text-sm leading-6 text-slate-600">{t("v2.watch.text")}</p>
+      <p className="text-small font-semibold text-ink">{t("v2.watch.title")}</p>
+      <p className="mt-1 text-body text-muted">{t("v2.watch.text")}</p>
 
       <form action={saveDiscoverySearchAction} className="mt-4 grid gap-4">
         {carried.length ? (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <p className="text-xs font-semibold text-muted">
               {t("v2.watch.carriedTitle")}
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-slate-600">
+            <ul className="mt-2 space-y-1 text-small text-muted">
               {carried.map((line) => (
                 <li key={line}>· {line}</li>
               ))}
             </ul>
           </div>
         ) : (
-          <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="rounded-card bg-amber-50 px-4 py-3 text-small text-amber-900">
             {t("v2.watch.noCriteria")}
           </p>
         )}
@@ -110,7 +110,7 @@ export async function DiscoverySavedSearchForm({
 
       <Link
         href="/discovery/searches"
-        className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-violet-800 hover:underline"
+        className="mt-3 inline-flex min-h-11 items-center text-small font-semibold text-action-ink hover:underline"
       >
         {t("v2.watch.open")}
       </Link>
