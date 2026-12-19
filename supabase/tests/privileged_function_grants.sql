@@ -57,6 +57,13 @@ select extensions.plan(7);
 -- LECK: Jede liefert NUR Beitraege mit status = 'published' und nur Spalten, die auf der Seite stehen; Entwuerfe, freigegebene
 -- und nicht veroeffentlichte Beitraege, Admin-Felder und Konten kommen nie heraus (blog_posts.sql prueft das).
 --
+-- DAZUGEKOMMEN AM 19.12.2026: check_invite_code_for_signup (20270626120000, Einladen und Herkunft). Die Startseite fragt damit,
+-- ob mit einem persoenlichen Einladungslink ohne Beta-Code angemeldet werden darf (Entscheidung von Maria, 18.12.2026).
+-- GEPRUEFT UND KEIN LECK: Code mit 8 Zeichen aus 31 (rund 8,5 * 10^11 Moeglichkeiten), Antwort nur ok / full / unavailable -
+-- kein Name, keine Person, kein Zaehler. Unbekannte, gesperrte und ruhende Codes antworten gleich. Hoechstens 20 Anmeldungen
+-- je Link in 30 Tagen (invite_links_signup_source.sql prueft das). Die Schwester open_invite_landing nutzt auth.uid() und
+-- faellt deshalb nicht unter diese Regel; sie nennt den Vornamen nur mit eingeschalteter Namensanzeige.
+--
 -- Der Wachhund hat also nicht gebellt, weil etwas offen war, sondern weil eine
 -- Ausnahme hinzukam, ueber die ein Mensch entscheiden muss. Das ist seine
 -- Aufgabe - und deshalb bleibt die Liste eine Liste und wird keine Regel
@@ -86,7 +93,8 @@ select extensions.is(
        'public_get_blog_post',
        'public_list_blog_categories',
        'public_blog_sitemap',
-       'public_blog_category_sitemap'
+       'public_blog_category_sitemap',
+       'check_invite_code_for_signup'
      )),
   '',
   'keine security-definer-Funktion ohne Aufruferpruefung ist fuer anon ausfuehrbar');

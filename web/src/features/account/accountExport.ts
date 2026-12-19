@@ -73,6 +73,8 @@ const EXPORTED_TABLES = [
   { table: "advisor_nav_prefs", column: "user_id" },
   { table: "advisor_nav_org_pins", column: "user_id" },
   { table: "founder_team_invite_links", column: "created_by_user_id" },
+  { table: "invite_links", column: "user_id" },
+  { table: "signup_sources", column: "user_id" },
   { table: "founder_nav_prefs", column: "user_id" },
   { table: "research_consent_prompt_seen", column: "user_id" },
   { table: "feedback_moments", column: "user_id" },
