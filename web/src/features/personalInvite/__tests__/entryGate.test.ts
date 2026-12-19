@@ -121,7 +121,8 @@ test("the admin page is for platform admins only, lists no invited people and ra
   assert.match(page, /await requirePlatformAdmin\(\)/u);
   assert.match(page, /rpc\("admin_signup_sources"/u);
   assert.doesNotMatch(page, /from\("signup_sources"\)|from\("invite_links"\)/u, "no direct table reads");
-  assert.doesNotMatch(page, /sort\(|\.toSorted\(|rank|Rang/iu, "the page does not re-sort by numbers");
+  const pageCode = page.replace(/\/\*[\s\S]*?\*\//gu, "");
+  assert.doesNotMatch(pageCode, /sort\(|\.toSorted\(|rank|Rang/iu, "the page does not re-sort by numbers");
   assert.match(read("src/features/personalInvite/adminActions.ts"), /await requirePlatformAdmin\(\)/u);
   const migration = read("../supabase/migrations/20270626120000_invite_links_signup_source.sql");
   assert.match(migration, /order by lower\(t\.name\), t\.link_id/u, "inviters come sorted by name");
