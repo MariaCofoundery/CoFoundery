@@ -5,6 +5,9 @@ import { ProfileJourney } from "@/features/profile/journey/ProfileJourney";
 import { ProgramEntryWelcome } from "@/features/profile/journey/ProgramEntryWelcome";
 import { getProgramEntryInfo } from "@/features/profile/journey/programEntry";
 import { getProfileBasicsRow } from "@/features/profile/profileData";
+import { getEntryGate } from "@/features/personalInvite/entryGate";
+import { KodexStep } from "@/features/personalInvite/KodexStep";
+import { SourceStep } from "@/features/personalInvite/SourceStep";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 /**
@@ -37,6 +40,9 @@ export default async function WelcomeJourneyPage({
   ]);
   if (core?.onboarding_completed_at) redirect(next);
   const programEntry = await getProgramEntryInfo(supabase, next);
+  // Vor der Reise (Etappe 1): erst der Kodex, dann - nur ohne feststehende Herkunft - die freiwillige Frage.
+  const gate = await getEntryGate(supabase);
+  const intent = params.intent === "advisor" ? "advisor" : null;
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(103,232,249,.14),transparent_38%),radial-gradient(circle_at_80%_10%,rgba(124,58,237,.09),transparent_34%),linear-gradient(180deg,#fff,#f8fafc)] px-4 py-8 md:px-8 md:py-12">
@@ -44,7 +50,11 @@ export default async function WelcomeJourneyPage({
         <div className="mb-4 flex justify-end">
           <PublicLanguageSwitcher />
         </div>
-        {programEntry ? (
+        {!gate.kodexAccepted ? (
+          <KodexStep next={next} intent={intent} error={params.error === "kodex"} />
+        ) : !gate.sourceKnown ? (
+          <SourceStep next={next} intent={intent} error={params.error === "source"} />
+        ) : programEntry ? (
           // Programm-Einstieg (02.12.2026): nur der Name, dann direkt zum Team.
           <ProgramEntryWelcome initialName={profile?.display_name ?? core?.display_name ?? ""} next={next} orgName={programEntry.orgName} error={params.error ?? null} />
         ) : (

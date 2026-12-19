@@ -1,0 +1,72 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { normalizeNextPath } from "@/features/auth/authRedirects";
+import { programEntryFromPath } from "@/features/auth/betaAccess";
+import { KODEX_TEXT_VERSION } from "@/features/kodex/kodex";
+import { normalizeInviteCode } from "@/features/personalInvite/inviteCode";
+import { createClient } from "@/lib/supabase/server";
+
+const BACK = "/welcome/reise";
+
+/** Zurueck auf die Reise - mit demselben Ziel und derselben Rollenangabe wie vorher. */
+function backToJourney(formData: FormData, error?: string) {
+  const params = new URLSearchParams();
+  const next = normalizeNextPath(String(formData.get("next") ?? ""));
+  if (next !== "/dashboard") params.set("next", next);
+  if (String(formData.get("intent") ?? "") === "advisor") params.set("intent", "advisor");
+  if (error) params.set("error", error);
+  const query = params.toString();
+  return `${BACK}${query ? `?${query}` : ""}`;
+}
+
+async function currentUser() {
+  const client = await createClient();
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  return { client, user };
+}
+
+/**
+ * Den Kodex bestaetigen. Wer ueber einen Programmcode oder Teamlink kommt, hat damit auch seine Herkunft (Programm)
+ * - die Datenbank ueberschreibt eine vorhandene Herkunft nie.
+ */
+export async function acceptKodexAction(formData: FormData) {
+  const { client, user } = await currentUser();
+  if (!user?.id) redirect(`/login?next=${encodeURIComponent(BACK)}`);
+
+  const { error } = await client.rpc("accept_community_code", { p_text_version: KODEX_TEXT_VERSION });
+  if (error) redirect(backToJourney(formData, "kodex"));
+
+  const entry = programEntryFromPath(normalizeNextPath(String(formData.get("next") ?? "")));
+  if (entry && entry.kind !== "advisor-org") {
+    // Scheitert das, bleibt die Frage nach der Herkunft eben stehen - kein Grund, die Person aufzuhalten.
+    await client.rpc("set_my_signup_source", { p_source: "program" });
+  }
+  redirect(backToJourney(formData));
+}
+
+const SOURCES = new Set(["invite", "podcast", "newsletter_blog", "program", "event", "search", "social", "other"]);
+
+/** Die freiwillige Antwort auf "Wie bist du zu Made2Found gekommen?". Bei "Eine Person hat mich eingeladen" ist ein Code erlaubt. */
+export async function saveSignupSourceAction(formData: FormData) {
+  const { client, user } = await currentUser();
+  if (!user?.id) redirect(`/login?next=${encodeURIComponent(BACK)}`);
+
+  const source = String(formData.get("source") ?? "");
+  if (!SOURCES.has(source)) redirect(backToJourney(formData, "source"));
+  const code = source === "invite" ? normalizeInviteCode(String(formData.get("inviteCode") ?? "")) : null;
+
+  // Scheitert das Speichern, ist das keine Sackgasse: Die Frage ist freiwillig, die Reise geht weiter.
+  await client.rpc("set_my_signup_source", { p_source: source, p_code: code });
+  redirect(backToJourney(formData));
+}
+
+/** "Ueberspringen": wird als Antwort gespeichert und nie wieder gefragt. */
+export async function skipSignupSourceAction(formData: FormData) {
+  const { client, user } = await currentUser();
+  if (!user?.id) redirect(`/login?next=${encodeURIComponent(BACK)}`);
+  await client.rpc("set_my_signup_source", { p_source: "skipped" });
+  redirect(backToJourney(formData));
+}

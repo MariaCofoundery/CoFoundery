@@ -942,6 +942,31 @@
       "pending": "One moment …",
       "privacy": "Your profile stays private. What your team and the programme see is your choice in the next step.",
       "error": "That did not work. Please try again."
+    },
+    "entry": {
+      "kodex": {
+        "error": "That didn't work. Please try again."
+      },
+      "source": {
+        "title": "How did you find Made2Found?",
+        "hint": "Optional. It helps us understand which routes work.",
+        "options": {
+          "invite": "Someone invited me",
+          "podcast": "Founder Friction podcast",
+          "newsletter_blog": "Newsletter or blog",
+          "program": "Programme, accelerator or university",
+          "event": "Event",
+          "search": "Web search",
+          "social": "Social media",
+          "other": "Something else"
+        },
+        "codeLabel": "Did you get a code? Then enter it here. If not, leave the field empty.",
+        "codePlaceholder": "for example K7QM4HXP",
+        "codeHint": "You'll find the code at the end of the link, for example made2found.de/e/K7QM4HXP.",
+        "next": "Continue",
+        "skip": "Skip",
+        "error": "That didn't work. Please try again."
+      }
     }
   },
   "values": {

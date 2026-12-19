@@ -942,6 +942,31 @@
       "pending": "Einen Moment …",
       "privacy": "Dein Profil bleibt privat. Was dein Team und das Programm sehen, entscheidest du im nächsten Schritt selbst.",
       "error": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+    },
+    "entry": {
+      "kodex": {
+        "error": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+      },
+      "source": {
+        "title": "Wie bist du zu Made2Found gekommen?",
+        "hint": "Freiwillig. Es hilft uns zu verstehen, welche Wege funktionieren.",
+        "options": {
+          "invite": "Eine Person hat mich eingeladen",
+          "podcast": "Podcast Founder Friction",
+          "newsletter_blog": "Newsletter oder Blog",
+          "program": "Programm, Accelerator oder Hochschule",
+          "event": "Veranstaltung",
+          "search": "Suche im Netz",
+          "social": "Social Media",
+          "other": "Anderes"
+        },
+        "codeLabel": "Hast du einen Code bekommen? Dann gib ihn hier ein. Wenn nicht, lass das Feld leer.",
+        "codePlaceholder": "zum Beispiel K7QM4HXP",
+        "codeHint": "Den Code findest du am Ende des Links, zum Beispiel made2found.de/e/K7QM4HXP.",
+        "next": "Weiter",
+        "skip": "Überspringen",
+        "error": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+      }
     }
   },
   "values": {
