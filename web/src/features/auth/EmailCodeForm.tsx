@@ -19,10 +19,13 @@ import { button, FIELD, FIELD_HINT, FIELD_LABEL, notice } from "@/features/ui/de
 export function EmailCodeForm({
   defaultEmail,
   nextPath,
+  inviteCode = null,
 }: {
   /** Bekannt, wenn gerade von hier aus gesendet wurde - sonst wird gefragt. */
   defaultEmail: string | null;
   nextPath: string;
+  /** Persoenlicher Einladungscode, wenn jemand ueber /e/<code> gekommen ist. */
+  inviteCode?: string | null;
 }) {
   const t = useTranslations("auth.emailCode");
   const [email, setEmail] = useState(defaultEmail ?? "");
@@ -47,7 +50,7 @@ export function EmailCodeForm({
     startTransition(async () => {
       // Bei Erfolg antwortet die Aktion mit einer Weiterleitung und kommt hier
       // nie an. Was zurueckkommt, ist immer ein Fehler.
-      const result = await verifyEmailCodeAction({ email, token, nextPath });
+      const result = await verifyEmailCodeAction({ email, token, nextPath, inviteCode });
       setError(result?.reason ?? "failed");
     });
   };

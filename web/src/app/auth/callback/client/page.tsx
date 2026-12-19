@@ -4,6 +4,7 @@ import { type EmailOtpType } from "@supabase/supabase-js";
 import { useLocale } from "next-intl";
 import { useEffect, useMemo } from "react";
 import { normalizeNextPath } from "@/features/auth/authRedirects";
+import { INVITE_CODE_PARAM, normalizeInviteCode } from "@/features/personalInvite/inviteCode";
 import { createClient } from "@/lib/supabase/client";
 
 // Nur die Anzeige folgt der Sprache; Token-Verarbeitung und Weiterleitung bleiben unberuehrt.
@@ -34,7 +35,8 @@ function buildLoginErrorHref(nextPath: string, error = "auth_callback_failed") {
 function buildAuthLandingHref(
   nextPath: string,
   connectSignupToken: string | null,
-  profileSignupIntent: string | null
+  profileSignupIntent: string | null,
+  inviteCode: string | null
 ) {
   const params = new URLSearchParams({
     next: normalizeNextPath(nextPath),
@@ -43,6 +45,8 @@ function buildAuthLandingHref(
   if (profileSignupIntent === "founder" || profileSignupIntent === "advisor") {
     params.set("profile_signup_intent", profileSignupIntent);
   }
+  // Persoenlicher Einladungscode: wird auf /auth/landing eingeloest.
+  if (inviteCode) params.set(INVITE_CODE_PARAM, inviteCode);
 
   return `/auth/landing?${params.toString()}`;
 }
@@ -104,6 +108,7 @@ export default function AuthCallbackClientPage() {
         getParam("error") ?? getParam("error_code") ?? getParam("error_description");
       const connectSignupToken = getParam("network_signup_token");
       const profileSignupIntent = getParam("profile_signup_intent");
+      const inviteCode = normalizeInviteCode(getParam(INVITE_CODE_PARAM));
 
       const fail = (error = "auth_callback_failed") => {
         if (!cancelled) {
@@ -164,7 +169,7 @@ export default function AuthCallbackClientPage() {
 
         if (!cancelled) {
           window.location.replace(
-            buildAuthLandingHref(nextPath, connectSignupToken, profileSignupIntent)
+            buildAuthLandingHref(nextPath, connectSignupToken, profileSignupIntent, inviteCode)
           );
         }
       } catch {

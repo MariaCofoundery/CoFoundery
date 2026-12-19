@@ -6,6 +6,8 @@ import { syncAuthLanguage } from "@/features/auth/authLanguage";
 import { normalizeNextPath } from "@/features/auth/authRedirects";
 import { PENDING_EMAIL_COOKIE } from "@/features/auth/pendingEmailCookie";
 import { resolvePostAuthRedirectPath } from "@/features/auth/postAuthRedirect";
+import { claimSignupInvite } from "@/features/personalInvite/claimInvite";
+import { normalizeInviteCode } from "@/features/personalInvite/inviteCode";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { createClient } from "@/lib/supabase/server";
 
@@ -50,6 +52,8 @@ export async function verifyEmailCodeAction(input: {
   email: string;
   token: string;
   nextPath: string;
+  /** Persoenlicher Einladungscode, wenn jemand ueber /e/<code> gekommen ist. */
+  inviteCode?: string | null;
 }): Promise<EmailCodeResult> {
   const email = input.email.trim().toLowerCase();
   const token = normalizeToken(input.token);
@@ -77,6 +81,9 @@ export async function verifyEmailCodeAction(input: {
     const expired = message.includes("expired") || error.status === 410;
     return { ok: false, reason: expired ? "expired" : "invalid" };
   }
+
+  // Persoenlicher Einladungslink: Herkunft festhalten. Blockiert nie die Anmeldung.
+  await claimSignupInvite(supabase, normalizeInviteCode(input.inviteCode));
 
   const store = await cookies();
   store.delete(PENDING_EMAIL_COOKIE);

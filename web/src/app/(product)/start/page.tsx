@@ -19,6 +19,8 @@ import {
 } from "@/features/auth/pendingEmailCookie";
 import { resolvePostAuthRedirectPath } from "@/features/auth/postAuthRedirect";
 import { LAST_PLACE_COOKIE, resumablePath } from "@/features/navigation/lastPlace";
+import { INVITE_CODE_PARAM, START_INVITE_PARAM, normalizeInviteCode } from "@/features/personalInvite/inviteCode";
+import { loadInviteForStart } from "@/features/personalInvite/inviteLanding";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
 import { signOutAction } from "@/app/(product)/dashboard/actions";
@@ -44,11 +46,13 @@ import { PublicLanguageSwitcher } from "@/features/i18n/PublicLanguageSwitcher";
  * Die Token-Mechanik bleibt LESEND bestehen: Magic Links, die gerade
  * unterwegs sind, tragen sie noch.
  */
-function buildStartHref(status: string, nextPath: string) {
+function buildStartHref(status: string, nextPath: string, inviteCode: string | null = null) {
   const params = new URLSearchParams({
     status,
     next: normalizeNextPath(nextPath),
   });
+  // Der persoenliche Einladungscode bleibt dabei, damit das Codefeld ihn nach dem Senden noch kennt.
+  if (inviteCode) params.set(START_INVITE_PARAM, inviteCode);
   return `/start?${params.toString()}`;
 }
 
@@ -101,15 +105,23 @@ function statusMessage(status: string | undefined, t: AuthT) {
     };
   }
 
+  if (status === "invite_unavailable") {
+    return {
+      tone: "error" as const,
+      text: t("start.status.inviteUnavailable"),
+    };
+  }
+
   return null;
 }
 
 export default async function StartPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; status?: string }>;
+  searchParams: Promise<{ next?: string; status?: string; invite?: string }>;
 }) {
   const params = await searchParams;
+  const requestedInviteCode = normalizeInviteCode(params.invite);
   const t = await getTranslations("auth");
   const supabase = await createClient();
   const {
@@ -140,28 +152,18 @@ export default async function StartPage({
     );
   }
 
+  // Persoenlicher Einladungslink (Etappe 1): Gilt der Code, faellt das Beta-Feld weg. Der Name kommt ohne zweite
+  // Klickzaehlung (open_invite_landing mit p_count_click = false) und nur, wenn die einladende Person ihn zeigen laesst.
+  const invite = requestedInviteCode ? await loadInviteForStart(supabase, requestedInviteCode) : null;
+  const inviteCode = invite ? requestedInviteCode : null;
+
   async function sendStartMagicLinkAction(formData: FormData) {
     "use server";
 
     const email = String(formData.get("email") ?? "").trim().toLowerCase();
     const code = String(formData.get("betaCode") ?? "");
     const redirectNextPath = normalizeNextPath(String(formData.get("nextPath") ?? "/dashboard"));
-
-    // Ohne konfigurierte Codes ist JEDER Code ungueltig - und die Meldung
-    // sagte dann "Bitte pruefe deine Angaben", obwohl an den Angaben nichts
-    // falsch war. Das ist die Art Fehler, bei der man sich selbst die Schuld
-    // gibt und weiterprobiert. Der Fall bekommt eine eigene Meldung.
-    if (getAllowedBetaCodes().length === 0) {
-      redirect(buildStartHref("not_configured", redirectNextPath));
-    }
-
-    if (!email || !email.includes("@") || !isValidBetaAccessCode(code)) {
-      redirect(buildStartHref("invalid", redirectNextPath));
-    }
-
-    const origin = getPublicAppOrigin();
-    const redirectTo = new URL("/auth/callback", `${origin}/`);
-    redirectTo.searchParams.set("next", redirectNextPath);
+    const submittedInviteCode = normalizeInviteCode(String(formData.get("inviteCode") ?? ""));
 
     const startClient = createSupabaseClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -175,6 +177,35 @@ export default async function StartPage({
         },
       }
     );
+
+    // Mit Einladungslink kein Beta-Code (Entscheidung von Maria, 18.12.2026). Die Datenbank entscheidet: gesperrt,
+    // ruhend (laufendes Programm) oder voll (20 Anmeldungen in 30 Tagen) gilt nicht. Der direkte Weg ohne
+    // Einladung braucht weiter den Beta-Code.
+    let invitedOk = false;
+    if (submittedInviteCode) {
+      const { data: inviteState } = await startClient.rpc("check_invite_code_for_signup", { p_code: submittedInviteCode });
+      invitedOk = inviteState === "ok";
+      if (!invitedOk && !code.trim()) {
+        redirect(buildStartHref("invite_unavailable", redirectNextPath));
+      }
+    }
+
+    // Ohne konfigurierte Codes ist JEDER Code ungueltig - und die Meldung
+    // sagte dann "Bitte pruefe deine Angaben", obwohl an den Angaben nichts
+    // falsch war. Das ist die Art Fehler, bei der man sich selbst die Schuld
+    // gibt und weiterprobiert. Der Fall bekommt eine eigene Meldung.
+    if (!invitedOk && getAllowedBetaCodes().length === 0) {
+      redirect(buildStartHref("not_configured", redirectNextPath));
+    }
+
+    if (!email || !email.includes("@") || !(invitedOk || isValidBetaAccessCode(code))) {
+      redirect(buildStartHref("invalid", redirectNextPath, invitedOk ? submittedInviteCode : null));
+    }
+
+    const origin = getPublicAppOrigin();
+    const redirectTo = new URL("/auth/callback", `${origin}/`);
+    redirectTo.searchParams.set("next", redirectNextPath);
+    if (invitedOk && submittedInviteCode) redirectTo.searchParams.set(INVITE_CODE_PARAM, submittedInviteCode);
 
     const { error } = await startClient.auth.signInWithOtp({
       email,
@@ -202,7 +233,7 @@ export default async function StartPage({
       path: "/",
     });
 
-    redirect(buildStartHref("sent", redirectNextPath));
+    redirect(buildStartHref("sent", redirectNextPath, invitedOk ? submittedInviteCode : null));
   }
 
   return (
@@ -216,25 +247,36 @@ export default async function StartPage({
           {message.text}
         </p>
       ) : null}
+      {invite ? (
+        <p className="mt-4 inline-flex w-fit items-center rounded-full bg-action-soft px-3.5 py-1.5 text-small font-semibold text-action-ink">
+          {invite.name ? t("start.invite.by", { name: invite.name }) : t("start.invite.someone")}
+        </p>
+      ) : null}
       <form action={sendStartMagicLinkAction} className="mt-7 grid gap-3">
         <input type="hidden" name="nextPath" value={nextPath} />
+        {inviteCode ? <input type="hidden" name="inviteCode" value={inviteCode} /> : null}
         <label htmlFor="start-email" className={FIELD_LABEL}>
           {t("start.emailLabel")}
         </label>
         <input id="start-email" name="email" type="email" required placeholder={t("start.emailPlaceholder")} className={FIELD} />
-        <label htmlFor="beta-code" className={`mt-2 ${FIELD_LABEL}`}>
-          {t("start.codeLabel")}
-        </label>
-        <input id="beta-code" name="betaCode" type="text" required placeholder={t("start.codePlaceholder")} className={FIELD} />
+        {inviteCode ? null : (
+          <>
+            <label htmlFor="beta-code" className={`mt-2 ${FIELD_LABEL}`}>
+              {t("start.codeLabel")}
+            </label>
+            <input id="beta-code" name="betaCode" type="text" required placeholder={t("start.codePlaceholder")} className={FIELD} />
+          </>
+        )}
         <button type="submit" className={button("primary", "md", "mt-2 w-full")}>
           {t("start.submit")}
         </button>
+        {inviteCode ? <p className="text-small text-muted">{t("start.invite.noBetaCode")}</p> : null}
       </form>
 
       {/* Der Code ist der zweite Weg und steht deshalb unter dem ersten. Er
           erscheint, sobald eine Mail unterwegs ist - vorher gibt es nichts
           einzutippen, und ein leeres Feld waere nur eine Frage mehr. */}
-      {pendingEmail ? <EmailCodeForm defaultEmail={pendingEmail} nextPath={nextPath} /> : null}
+      {pendingEmail ? <EmailCodeForm defaultEmail={pendingEmail} nextPath={nextPath} inviteCode={inviteCode} /> : null}
 
       <div className="mt-7 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
         <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className={button("secondary")}>

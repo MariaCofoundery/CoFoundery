@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { normalizeNextPath, readConnectSignupToken, readProfileSignupIntent, redirectToLoginError } from "@/features/auth/authRedirects";
+import { normalizeNextPath, readConnectSignupToken, readProfileSignupIntent, readSignupInviteCode, redirectToLoginError } from "@/features/auth/authRedirects";
+import { claimSignupInvite } from "@/features/personalInvite/claimInvite";
 import { cleanupOversizedAvatarMetadata } from "@/features/auth/authSessionHygiene";
 import { syncAuthLanguage } from "@/features/auth/authLanguage";
 import { claimConnectSignupIntent } from "@/features/auth/connectSignup";
@@ -24,6 +25,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/start?status=connect_failed", request.url));
   }
 
+  // Persoenlicher Einladungslink: Herkunft festhalten. Blockiert nie die Anmeldung.
+  await claimSignupInvite(supabase, readSignupInviteCode(new URL(request.url)));
   await cleanupOversizedAvatarMetadata(supabase, user);
   await syncAuthLanguage(supabase, await getRequestLocale());
   const destination = await resolvePostAuthRedirectPath(

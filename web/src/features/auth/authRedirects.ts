@@ -1,9 +1,10 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { normalizeSafeInternalPath } from "@/features/auth/safeInternalPath";
-import { readConnectSignupToken, readProfileSignupIntent } from "@/features/auth/signupIntent";
+import { readConnectSignupToken, readProfileSignupIntent, readSignupInviteCode } from "@/features/auth/signupIntent";
+import { INVITE_CODE_PARAM } from "@/features/personalInvite/inviteCode";
 
-export { readConnectSignupToken, readProfileSignupIntent } from "@/features/auth/signupIntent";
+export { readConnectSignupToken, readProfileSignupIntent, readSignupInviteCode } from "@/features/auth/signupIntent";
 
 /**
  * Warum die Anmeldung nicht durchging.
@@ -114,6 +115,9 @@ export function buildAuthCallbackClientBridgeResponse(
   const profileSignupIntent = readProfileSignupIntent(requestUrl);
   if (connectSignupToken) clientUrl.searchParams.set("network_signup_token", connectSignupToken);
   if (profileSignupIntent) clientUrl.searchParams.set("profile_signup_intent", profileSignupIntent);
+  // Der persoenliche Einladungscode muss diesen Umweg ueberstehen, sonst geht die Herkunft verloren.
+  const signupInviteCode = readSignupInviteCode(requestUrl);
+  if (signupInviteCode) clientUrl.searchParams.set(INVITE_CODE_PARAM, signupInviteCode);
 
   const loginUrl = new URL("/login", request.url);
   loginUrl.searchParams.set("error", errorCode);

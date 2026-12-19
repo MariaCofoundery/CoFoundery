@@ -1,3 +1,5 @@
+import { INVITE_CODE_PARAM, normalizeInviteCode } from "@/features/personalInvite/inviteCode";
+
 const CONNECT_SIGNUP_TOKEN_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
 
 function readNestedParam(rawUrl: string | null | undefined, name: string) {
@@ -17,6 +19,15 @@ export function readConnectSignupToken(requestUrl: URL) {
     readNestedParam(requestUrl.searchParams.get("redirectTo"), "network_signup_token");
   const token = value?.trim() ?? "";
   return CONNECT_SIGNUP_TOKEN_PATTERN.test(token) ? token : null;
+}
+
+/** Der persoenliche Einladungscode, mit dem jemand ueber /e/<code> und /start gekommen ist (Etappe 1). */
+export function readSignupInviteCode(requestUrl: URL) {
+  return normalizeInviteCode(
+    requestUrl.searchParams.get(INVITE_CODE_PARAM) ??
+      readNestedParam(requestUrl.searchParams.get("redirect_to"), INVITE_CODE_PARAM) ??
+      readNestedParam(requestUrl.searchParams.get("redirectTo"), INVITE_CODE_PARAM)
+  );
 }
 
 export function readProfileSignupIntent(requestUrl: URL) {

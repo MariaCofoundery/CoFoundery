@@ -107,5 +107,43 @@
     "confirm": "Apply",
     "failed": "The image could not be edited here. Please upload it again.",
     "adjust": "Adjust crop"
+  },
+  "kodex": {
+    "title": "Our code of conduct",
+    "intro": "This is how we want to treat each other here. Seven sentences that everyone confirms when joining.",
+    "version": "Version of 18 December 2026",
+    "items": {
+      "eyeLevel": {
+        "title": "Eye level, no ifs or buts",
+        "text": "What counts here is what you're planning – not your CV, your bank balance, your age, your gender, your background, your religion, your sexual orientation, a disability, a chronic illness or the path that brought you here. Nobody has to earn respect first."
+      },
+      "safeSpace": {
+        "title": "A safe space for everyone",
+        "text": "Belittling remarks, inappropriate behaviour or unwanted advances in messages have no place here."
+      },
+      "advice": {
+        "title": "Advice when it's wanted",
+        "text": "We share experience when someone asks for it – and leave it to that person to decide what to do with it."
+      },
+      "limits": {
+        "title": "Honest about our own limits",
+        "text": "We say openly where our knowledge ends. We only give legal, tax or health advice with the appropriate qualification, and we make no empty promises of success."
+      },
+      "confidential": {
+        "title": "What's confidential stays confidential",
+        "text": "What someone shares here belongs to them. We don't pass anything on without asking first."
+      },
+      "help": {
+        "title": "Help stays help",
+        "text": "Paid offers are clearly marked as such. Nobody uses a support conversation as a hidden sales pitch."
+      },
+      "speakUp": {
+        "title": "Speak up instead of looking away",
+        "text": "If you notice something that doesn't feel right, let us know. We take every report seriously and look into it."
+      }
+    },
+    "accept": "Yes, this is how we want to treat each other",
+    "readAgain": "You can read the code of conduct again at any time at made2found.de/kodex.",
+    "metaTitle": "Our code of conduct · Made2Found"
   }
 }

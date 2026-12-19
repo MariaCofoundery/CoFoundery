@@ -285,5 +285,27 @@
         "text": "Vielleicht ist er unvollständig kopiert. Bitte frag nach einem neuen Link."
       }
     }
+  },
+  "personal": {
+    "landing": {
+      "titleNamed": "{name} lädt dich zu Made2Found ein.",
+      "titleAnonymous": "Eine Person aus dem Netzwerk lädt dich zu Made2Found ein.",
+      "lead": "Hier sprechen Gründende über das, was im Businessplan oft fehlt: Wer entscheidet? Was machen wir bei Streit? Und wie kommen wir ins Handeln?",
+      "point1": "Du verstehst, wie du arbeitest, und vergleichst es mit deinem Team.",
+      "point2": "Du findest Menschen, die zu dir passen.",
+      "point3": "Du bekommst Hilfe von Fachleuten, wenn du sie brauchst.",
+      "create": "Konto anlegen",
+      "haveAccount": "Ich habe schon ein Konto",
+      "privacyNamed": "{name} sieht nicht, was du hier machst – nur, wie viele Menschen über den Link gekommen sind.",
+      "privacyAnonymous": "Die einladende Person sieht nicht, was du hier machst – nur, wie viele Menschen über den Link gekommen sind.",
+      "kodex": "Unser Kodex",
+      "ownTitle": "Das ist dein eigener Einladungslink",
+      "ownText": "So sieht ihn, wer ihn von dir bekommt. Wenn du ihn selbst öffnest, wird kein Klick gezählt.",
+      "signedInText": "Du hast schon ein Konto. Über einen fremden Link kannst du nichts mehr ändern.",
+      "toDashboard": "Zur Startseite",
+      "metaTitle": "Einladung zu Made2Found",
+      "privacy": "Datenschutz",
+      "imprint": "Impressum"
+    }
   }
 }

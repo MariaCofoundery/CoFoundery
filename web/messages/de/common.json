@@ -107,5 +107,43 @@
     "confirm": "Übernehmen",
     "failed": "Das Bild ließ sich hier nicht bearbeiten. Lade es bitte noch einmal hoch.",
     "adjust": "Ausschnitt ändern"
+  },
+  "kodex": {
+    "title": "Unser Kodex",
+    "intro": "So wollen wir hier miteinander umgehen. Sieben Sätze, die alle beim Eintritt bestätigen.",
+    "version": "Fassung vom 18. Dezember 2026",
+    "items": {
+      "eyeLevel": {
+        "title": "Augenhöhe ohne Wenn und Aber",
+        "text": "Bei uns zählt, was du vorhast – nicht dein Lebenslauf, dein Kontostand, dein Alter, dein Geschlecht, deine Herkunft, deine Religion, deine sexuelle Orientierung, eine Behinderung, eine chronische Erkrankung oder dein Weg hierher. Niemand muss sich Respekt erst verdienen."
+      },
+      "safeSpace": {
+        "title": "Ein sicherer Raum für alle",
+        "text": "Abwertende Sprüche, übergriffiges Verhalten oder Anmache in Nachrichten haben hier keinen Platz."
+      },
+      "advice": {
+        "title": "Rat gibt es, wenn er gewünscht ist",
+        "text": "Wir teilen Erfahrungen, wenn jemand danach fragt – und überlassen es der Person selbst, was sie damit macht."
+      },
+      "limits": {
+        "title": "Ehrlich über eigene Grenzen",
+        "text": "Wir sagen offen, wo unser Wissen aufhört. Rechts-, Steuer- oder Gesundheitsberatung geben wir nur mit entsprechender Zulassung, und wir machen keine leeren Erfolgsversprechen."
+      },
+      "confidential": {
+        "title": "Vertrauliches bleibt vertraulich",
+        "text": "Was jemand hier teilt, gehört dieser Person. Wir erzählen nichts weiter, ohne vorher zu fragen."
+      },
+      "help": {
+        "title": "Hilfe bleibt Hilfe",
+        "text": "Bezahlte Angebote sind klar als solche erkennbar. Niemand nutzt ein Hilfsgespräch als verstecktes Verkaufsgespräch."
+      },
+      "speakUp": {
+        "title": "Hinschauen statt wegsehen",
+        "text": "Wenn dir etwas auffällt, das sich nicht richtig anfühlt, sag uns Bescheid. Wir nehmen jede Meldung ernst und schauen sie uns an."
+      }
+    },
+    "accept": "Ja, so wollen wir miteinander umgehen",
+    "readAgain": "Du kannst den Kodex jederzeit unter made2found.de/kodex nachlesen.",
+    "metaTitle": "Unser Kodex · Made2Found"
   }
 }

@@ -285,5 +285,27 @@
         "text": "Maybe it was copied incompletely. Please ask for a new link."
       }
     }
+  },
+  "personal": {
+    "landing": {
+      "titleNamed": "{name} is inviting you to Made2Found.",
+      "titleAnonymous": "Someone from the network is inviting you to Made2Found.",
+      "lead": "Here founders talk about what a business plan usually leaves out: Who decides? What do we do when we disagree? And how do we get moving?",
+      "point1": "You understand how you work and compare it with your team.",
+      "point2": "You find people who are a good fit for you.",
+      "point3": "You get help from experts when you need it.",
+      "create": "Create account",
+      "haveAccount": "I already have an account",
+      "privacyNamed": "{name} can't see what you do here – only how many people came through the link.",
+      "privacyAnonymous": "The person who invited you can't see what you do here – only how many people came through the link.",
+      "kodex": "Our code of conduct",
+      "ownTitle": "This is your own invitation link",
+      "ownText": "This is how it looks to the people you send it to. Opening it yourself doesn't count as a click.",
+      "signedInText": "You already have an account. Someone else's link doesn't change anything for you.",
+      "toDashboard": "Go to start page",
+      "metaTitle": "Invitation to Made2Found",
+      "privacy": "Privacy",
+      "imprint": "Imprint"
+    }
   }
 }
