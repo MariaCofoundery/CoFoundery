@@ -119,7 +119,8 @@
       "newsletter": "Newsletter",
       "eventsQr": "Events and QR",
       "blog": "Blog",
-      "heart": "{count} waiting or new"
+      "heart": "{count} waiting or new",
+      "origin": "Origin and growth"
     },
     "migrationMissing": "This view needs a database update that has not been applied on this server yet. Apply the pending migrations and it will appear.",
     "teamChecks": {
@@ -602,5 +603,55 @@
       "deleteHint": "Deleting only works while no post uses the category.",
       "back": "Blog admin"
     }
+  },
+  "origin": {
+    "title": "Origin and growth",
+    "intro": "Which routes do people come through, and who brings them? This page shows no list of the people who were invited.",
+    "back": "Admin",
+    "loadFailed": "The numbers couldn't be loaded right now.",
+    "saved": "Saved.",
+    "saveFailed": "That didn't work. Please try again.",
+    "empty": "No data in this period yet.",
+    "period": {
+      "label": "Period",
+      "30": "Last 30 days",
+      "90": "Last 90 days",
+      "all": "All time"
+    },
+    "bySource": {
+      "title": "By source",
+      "activeNote": "Became active means: finished the work style questionnaire or joined a team.",
+      "source": "Source",
+      "signups": "Sign-ups",
+      "active": "of those became active",
+      "total": "Total"
+    },
+    "byInviter": {
+      "title": "By inviting person",
+      "note": "Sorted by name, not by numbers. There is no ranking here.",
+      "name": "Name",
+      "noName": "No name",
+      "clicks": "Clicks",
+      "signups": "Sign-ups",
+      "active": "became active",
+      "link": "Link",
+      "open": "active",
+      "blocked": "blocked",
+      "action": "Action",
+      "block": "Block link",
+      "unblock": "Unblock"
+    },
+    "sources": {
+      "invite": "Invitation",
+      "program": "Programme, accelerator or university",
+      "podcast": "Founder Friction podcast",
+      "newsletter_blog": "Newsletter or blog",
+      "event": "Event",
+      "search": "Web search",
+      "social": "Social media",
+      "other": "Something else",
+      "skipped": "Skipped"
+    },
+    "footnote": "Of these numbers, people who invite see only their own two: clicks and sign-ups. We only show them sign-ups from three sign-ups on. Whether invited people became active is visible to admins only, as are the names, and only here."
   }
 }

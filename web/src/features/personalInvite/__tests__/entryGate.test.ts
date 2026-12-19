@@ -115,3 +115,29 @@ test("German and English have the same texts for the link card, the reminder and
   const adviceEn = JSON.parse(read("messages/en/advisor.json")).area.invite.ways;
   assert.deepEqual(keys(adviceDe).sort(), keys(adviceEn).sort());
 });
+
+test("the admin page is for platform admins only, lists no invited people and ranks nobody", () => {
+  const page = read("src/app/(product)/admin/herkunft/page.tsx");
+  assert.match(page, /await requirePlatformAdmin\(\)/u);
+  assert.match(page, /rpc\("admin_signup_sources"/u);
+  assert.doesNotMatch(page, /from\("signup_sources"\)|from\("invite_links"\)/u, "no direct table reads");
+  assert.doesNotMatch(page, /sort\(|\.toSorted\(|rank|Rang/iu, "the page does not re-sort by numbers");
+  assert.match(read("src/features/personalInvite/adminActions.ts"), /await requirePlatformAdmin\(\)/u);
+  const migration = read("../supabase/migrations/20270626120000_invite_links_signup_source.sql");
+  assert.match(migration, /order by lower\(t\.name\), t\.link_id/u, "inviters come sorted by name");
+  assert.match(read("src/features/admin/AdminOverview.tsx"), /\["\/admin\/herkunft", "origin"\]/u);
+  assert.match(read("src/features/navigation/productChromePath.ts"), /pathname === "\/admin\/herkunft"/u);
+});
+
+test("the privacy statement describes the invitation link, the origin question and the Kodex truthfully", () => {
+  const page = read("src/app/datenschutz/page.tsx");
+  const start = page.indexOf('<BulletSection number="14b"');
+  const end = page.indexOf('<BulletSection number="15"');
+  assert.ok(start > 0 && end > start, "section 14b stands between 14 and 15");
+  const section = page.slice(start, end);
+  assert.match(section, /kein Cookie/u);
+  assert.match(section, /nie Namen und nie, ob Eingeladene aktiv geworden sind/u);
+  assert.match(section, /ab drei/u);
+  assert.match(section, /ohne IP-Adresse/u);
+  assert.match(section, /keine Liste von Mitgliedern/u);
+});

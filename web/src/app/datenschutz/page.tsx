@@ -99,7 +99,7 @@ export default function DatenschutzPage() {
               Datenschutz-Generator von eRecht24 (Stand 23.11.2026) und ist an Made2Found
               angepasst. Teil B ist eigener Text und beschreibt das Produkt im Einzelnen.
             </p>
-            <p className="mt-2 text-sm text-slate-500">Stand: 3. Dezember 2026</p>
+            <p className="mt-2 text-sm text-slate-500">Stand: 19. Dezember 2026</p>
           </div>
 
           <div className="flex flex-wrap gap-3">
@@ -819,6 +819,65 @@ export default function DatenschutzPage() {
               Die Daten der eingeladenen Person stammen von dir als einladender Person.
               Rechtsgrundlage ist unser berechtigtes Interesse, die von dir gewünschte Einladung
               zuzustellen (Art. 6 Abs. 1 lit. f DSGVO).
+            </p>
+          </BulletSection>
+
+          {/*
+            LEGAL REVIEW REQUIRED (Einladungslink, Herkunft, Kodex; Etappe 1, 19.12.2026):
+            Rechtsgrundlagen (lit. f für Zuordnung und Auswertung, lit. a für die freiwillige Antwort, lit. b für die
+            Bestätigung des Kodex als Nutzungsvoraussetzung), die Aussage "kein Cookie / keine Speicherung im Browser"
+            (§ 25 TDDDG: der Code steht nur in der Adresse und im Anmeldeformular) und die Zahl der Anmeldungen ab drei
+            gegen die tatsächliche Datenbank prüfen lassen: supabase/migrations/20270626120000_invite_links_signup_source.sql.
+          */}
+          <BulletSection number="14b" title="Persönlicher Einladungslink, Herkunft und Kodex">
+            <Sub>Dein Einladungslink</Sub>
+            <p>
+              Jedes Mitglied bekommt einen persönlichen Einladungslink (made2found.de/e/ und acht Zeichen). Wer ihn
+              öffnet, sieht eine Einladungsseite. Wir speichern dafür:
+            </p>
+            <List
+              items={[
+                "deinen Einladungscode (zufällig erzeugt) und deine Einstellung, ob dein Vorname auf der Einladungsseite stehen soll (Standard: ja; du kannst es jederzeit abschalten, dann steht dort „Eine Person aus dem Netzwerk“)",
+                "wie oft der Link je Tag geöffnet wurde – nur als Zahl, ohne IP-Adresse, ohne Gerät und ohne Zeitpunkt",
+                "bei einer Person, die über deinen Link ein Konto anlegt: dass sie über deinen Link gekommen ist",
+              ]}
+            />
+            <p>
+              Wer deinen Link öffnet, sieht nur dann deinen Vornamen, wenn die Namensanzeige an ist. Der Code steht in der
+              Adresse und im Anmeldeformular und wird nach der Anmeldung eingelöst. Wir setzen dafür kein Cookie und
+              speichern nichts in deinem Browser. Solange du in einem laufenden Programm bist, gibt es keinen Link.
+            </p>
+            <Sub>Wie bist du zu Made2Found gekommen?</Sub>
+            <p>
+              Beim Einstieg fragen wir freiwillig, wie du zu uns gekommen bist (Einladung, Podcast, Newsletter oder Blog,
+              Programm, Veranstaltung, Suche, Social Media, anderes). Du kannst überspringen; auch das speichern wir als
+              Antwort und fragen nicht noch einmal. Namen von anderen Personen frägt die Auswahl nicht ab, und sie zeigt
+              auch keine Liste von Mitgliedern.
+            </p>
+            <Sub>Wer was sieht</Sub>
+            <List
+              items={[
+                "Einladende sehen nur ihre eigenen Klicks und die Zahl der Anmeldungen, die Anmeldungen erst ab drei. Sie sehen nie Namen und nie, ob Eingeladene aktiv geworden sind.",
+                "Du siehst in deinem Konto, wer dich eingeladen hat – mit Namen nur, wenn diese Person die Namensanzeige nicht abgeschaltet hat.",
+                "Plattform-Admins sehen die Zuordnung mit Namen und ob Eingeladene aktiv geworden sind (Arbeitsweise abgeschlossen oder Mitglied eines Teams). Sie können Links sperren, etwa bei Missbrauch. Die Herkunft einer einzelnen Person sehen sie nur auf deren Personenseite, nicht als Liste.",
+              ]}
+            />
+            <Sub>Wozu, Rechtsgrundlage und Dauer</Sub>
+            <p>
+              Wir ordnen Einladungen zu und werten aus, über welche Wege Menschen zu uns kommen, und schützen die Einladungen
+              vor Missbrauch (höchstens 20 Anmeldungen je Link in 30 Tagen). Rechtsgrundlage ist unser berechtigtes Interesse
+              (Art. 6 Abs. 1 lit. f DSGVO). Deine Antwort auf die Frage nach dem Weg ist freiwillig (Art. 6 Abs. 1 lit. a
+              DSGVO). Wenn wir künftig Dank oder Boni für Einladungen einführen, nutzen wir die Zuordnung auch dafür und
+              informieren dich vorher. Link, Einstellung und Herkunft löschen wir mit deinem Konto; löscht die einladende
+              Person ihr Konto, bleibt bei der eingeladenen Person nur „Einladung“ ohne Bezug zu ihr. Den Tageszahlen der
+              Klicks fehlt jeder Personenbezug, sie bleiben bestehen. Du kannst der Zuordnung jederzeit widersprechen
+              (siehe „Deine Rechte“).
+            </p>
+            <Sub>Unser Kodex</Sub>
+            <p>
+              Beim Eintritt bestätigst du unseren Kodex, sieben Sätze dazu, wie wir miteinander umgehen. Wir speichern die
+              Bestätigung mit der Fassung des Textes und dem Zeitpunkt (Art. 6 Abs. 1 lit. b DSGVO: Die Bestätigung gehört
+              zu den Nutzungsregeln). Den Kodex kannst du unter made2found.de/kodex jederzeit nachlesen.
             </p>
           </BulletSection>
 

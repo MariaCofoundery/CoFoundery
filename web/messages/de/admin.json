@@ -119,7 +119,8 @@
       "newsletter": "Newsletter",
       "eventsQr": "Veranstaltungen und QR",
       "blog": "Blog",
-      "heart": "{count} warten oder sind neu"
+      "heart": "{count} warten oder sind neu",
+      "origin": "Herkunft und Wachstum"
     },
     "migrationMissing": "Diese Ansicht braucht ein Datenbank-Update, das auf diesem Server noch nicht eingespielt ist. Spiel die ausstehenden Migrationen ein, dann erscheint sie.",
     "teamChecks": {
@@ -602,5 +603,55 @@
       "deleteHint": "Löschen geht nur, solange kein Beitrag die Kategorie nutzt.",
       "back": "Blog im Admin"
     }
+  },
+  "origin": {
+    "title": "Herkunft und Wachstum",
+    "intro": "Über welche Wege kommen Menschen, und wer bringt sie? Diese Seite zeigt keine Liste der eingeladenen Personen.",
+    "back": "Admin",
+    "loadFailed": "Die Zahlen konnten gerade nicht geladen werden.",
+    "saved": "Gespeichert.",
+    "saveFailed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "empty": "Noch keine Daten in diesem Zeitraum.",
+    "period": {
+      "label": "Zeitraum",
+      "30": "Letzte 30 Tage",
+      "90": "Letzte 90 Tage",
+      "all": "Alles"
+    },
+    "bySource": {
+      "title": "Je Quelle",
+      "activeNote": "Aktiv geworden heißt: Arbeitsweise abgeschlossen oder Mitglied eines Teams.",
+      "source": "Quelle",
+      "signups": "Anmeldungen",
+      "active": "davon aktiv geworden",
+      "total": "Gesamt"
+    },
+    "byInviter": {
+      "title": "Je einladender Person",
+      "note": "Sortiert nach Namen, nicht nach Zahlen. Es gibt hier keine Rangliste.",
+      "name": "Name",
+      "noName": "Ohne Namen",
+      "clicks": "Klicks",
+      "signups": "Anmeldungen",
+      "active": "aktiv geworden",
+      "link": "Link",
+      "open": "aktiv",
+      "blocked": "gesperrt",
+      "action": "Aktion",
+      "block": "Link sperren",
+      "unblock": "Entsperren"
+    },
+    "sources": {
+      "invite": "Einladung",
+      "program": "Programm, Accelerator oder Hochschule",
+      "podcast": "Podcast Founder Friction",
+      "newsletter_blog": "Newsletter oder Blog",
+      "event": "Veranstaltung",
+      "search": "Suche im Netz",
+      "social": "Social Media",
+      "other": "Anderes",
+      "skipped": "Übersprungen"
+    },
+    "footnote": "Einladende sehen von diesen Zahlen nur ihre eigenen zwei: Klicks und Anmeldungen. Anmeldungen zeigen wir ihnen erst ab drei Anmeldungen. Ob Eingeladene aktiv geworden sind, sehen nur Admins, ebenso die Namen, und nur hier."
   }
 }
