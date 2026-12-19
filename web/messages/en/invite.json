@@ -306,6 +306,37 @@
       "metaTitle": "Invitation to Made2Found",
       "privacy": "Privacy",
       "imprint": "Imprint"
+    },
+    "link": {
+      "title": "Your invitation link",
+      "text": "Do you know someone who is founding or supports founders? Share your link. Anyone who joins through it doesn't need a beta code.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "share": "Share",
+      "shareTitle": "Invitation to Made2Found",
+      "shareText": "I'm inviting you to Made2Found:",
+      "copyFailed": "Copying didn't work. Select the link and copy it by hand.",
+      "nameSwitch": "Show my name on the invitation page",
+      "nameSwitchOff": "Off: it says \"Someone from the network is inviting you\".",
+      "nameSwitchFailed": "That didn't work. Please try again.",
+      "clicks": "Clicks",
+      "signups": "Sign-ups",
+      "signupsHidden": "We show sign-ups from three sign-ups on. You never see names.",
+      "paused": "While you are in a running programme there is no invitation link. It appears here again afterwards.",
+      "disabled": "Your invitation link is blocked. Write to us if you'd like to know why.",
+      "error": "Your invitation link couldn't be loaded right now. Please try again later.",
+      "invitedBy": "You came to Made2Found through {name}.",
+      "invitedBySomeone": "You came to Made2Found through an invitation."
+    },
+    "reminder": {
+      "title": "Our code of conduct: please confirm once",
+      "text": "We've written down seven sentences about how we treat each other here. Read them and confirm with one click.",
+      "cta": "Read the code of conduct"
+    },
+    "kodexPage": {
+      "signedInAccept": "You haven't confirmed the code of conduct yet.",
+      "accepted": "You have confirmed the code of conduct. Thank you.",
+      "error": "That didn't work. Please try again."
     }
   }
 }

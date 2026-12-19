@@ -35,6 +35,8 @@ import { getNewsletterState } from "@/features/newsletter/newsletterData";
 import { QuietHoursSection, getMyQuietHours } from "@/features/notifications/QuietHoursSection";
 import { DeliveryRhythmSection, getMyDeliveryRhythm } from "@/features/notifications/DeliveryRhythmSection";
 import { getPresentationLocale } from "@/i18n/presentationLocale";
+import { InviteLinkPanel } from "@/features/personalInvite/InviteLinkPanel";
+import { getMyInviteLink, getMySignupSource } from "@/features/personalInvite/inviteLinkData";
 
 export default async function AccountPage({
   searchParams,
@@ -128,11 +130,17 @@ export default async function AccountPage({
 
   if (!canAccessAccountSettings({ ...roleViews, hasConnect: hasConnectAccount })) redirect("/start");
 
+  // Einladungslink (Etappe 1): nur mit Link; im laufenden Programm gibt es weder Abschnitt noch Menuepunkt.
+  const [inviteLink, signupSource] = await Promise.all([getMyInviteLink(supabase), getMySignupSource(supabase)]);
+  const inviteT = await getTranslations("invite.personal.link");
+  const showInviteSection = inviteLink.state === "ok";
+
   const navItems: { id: string; label: string; icon: IconName; danger?: boolean }[] = [
     { id: "anmeldung", label: t("account.access.title"), icon: "person" },
     { id: "sprache", label: t("account.locale.title"), icon: "globe" },
     { id: "post", label: t("account.notifications.title"), icon: "bell" },
     { id: "feierabend", label: quietT("title"), icon: "clock" },
+    ...(showInviteSection ? [{ id: "einladen", label: inviteT("title"), icon: "link" as const }] : []),
     ...(hasConnectAccount ? [{ id: "connect", label: t("account.nav.connect"), icon: "link" as const }] : []),
     { id: "daten", label: t("account.data.title"), icon: "download" },
     { id: "handy", label: phoneT("navLabel"), icon: "phone" },
@@ -188,6 +196,20 @@ export default async function AccountPage({
 
           {/* Feierabend (20270317120000): direkt nach den Benachrichtigungen, dort sucht man ihn. */}
           <QuietHoursSection quiet={await getMyQuietHours(supabase)} status={params.quiet ?? null} locale={getPresentationLocale(accountLocale ?? "de")} />
+
+          {showInviteSection ? (
+            <section id="einladen" className={`${ACCOUNT_CARD} mt-5`}>
+              <AccountHead icon="link" tone="violet" title={inviteT("title")} text={inviteT("text")} />
+              <div className="mt-4">
+                <InviteLinkPanel link={inviteLink} />
+              </div>
+              {signupSource.source === "invite" ? (
+                <p className="mt-4 text-small text-muted">
+                  {signupSource.inviterName ? inviteT("invitedBy", { name: signupSource.inviterName }) : inviteT("invitedBySomeone")}
+                </p>
+              ) : null}
+            </section>
+          ) : null}
 
           <ConnectParticipationSection error={params.connectError === "1"} />
           <AccountDataSection>

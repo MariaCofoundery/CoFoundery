@@ -831,8 +831,8 @@
       "empty": "As soon as someone accepts your invitation and releases something to you, it appears here."
     },
     "invite": {
-      "title": "Invite",
-      "text": "Three ways, depending on what you want to do. An invitation is not access – access only exists once the invited people agree.",
+      "title": "Who do you want to invite?",
+      "text": "Five ways, depending on what you have in mind. An invitation is not access: whoever accepts it decides for themselves what becomes visible.",
       "roundTitle": "Team round",
       "roundCta": "Start a team round",
       "roundList": "Previous rounds",
@@ -840,10 +840,10 @@
       "programOwnerOnly": "Only the owner of an organization can invite teams to the program.",
       "ways": {
         "person": {
-          "title": "Support people",
-          "text": "You invite a person by email and ask for access to parts of their profile. If you want to support a whole team, invite the members one after another, each person for themselves.",
-          "sees": "Each person sees who is asking and what is meant, and decides for themselves.",
-          "cta": "Invite a person"
+          "title": "A team I support",
+          "text": "You send a request by email and ask for access to individual areas. For a team you invite the members one after another, each person separately.",
+          "sees": "Each person sees who is asking and what it is about, and decides for themselves.",
+          "cta": "Ask by email"
         },
         "team": {
           "title": "A team of two founders",
@@ -862,6 +862,16 @@
           "text": "For organizations: you bring a team that already uses Made2Found into your program, by link, email or code. The team enters the code under Align > Program.",
           "sees": "Everyone on the team agrees. You see the program profile, milestones and updates, nothing else.",
           "cta": "Go to program"
+        },
+        "network": {
+          "title": "Founders into the network",
+          "text": "Your personal link. Anyone who joins through it doesn't need a beta code and doesn't have to share anything with you.",
+          "sees": "You only see numbers, never names."
+        },
+        "colleague": {
+          "title": "Colleagues as advisors",
+          "text": "Share the same link. Before someone becomes visible as an advisor, Maria invites them to a short conversation.",
+          "sees": "Maria sees who the recommendation came from. The person is not accepted automatically."
         }
       }
     },

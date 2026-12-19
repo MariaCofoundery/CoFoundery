@@ -8,14 +8,21 @@ import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { PersonInviteSection, type PersonInvite } from "@/features/advisor/PersonInviteSection";
 import { getMyAdvisorOrgs } from "@/features/advisor/orgData";
 import { AdvisorTeamInviteForm } from "@/features/dashboard/AdvisorTeamInviteForm";
+import { InviteLinkPanel } from "@/features/personalInvite/InviteLinkPanel";
+import { getMyInviteLink } from "@/features/personalInvite/inviteLinkData";
 
 /**
- * Einladen - ein Ort fuer die drei Wege: Person, Team, Team-Runde.
- * Zu jedem steht, was die eingeladene Seite sieht (in den Bloecken selbst).
+ * Einladen - "Wen willst du einladen?" (Etappe 1, 18.12.2026). Ein Ort fuer die Wege:
+ *   person    ein Team begleiten: Anfrage per E-Mail (Datenfreigabe, wie bisher)
+ *   network   Gruendende ins Netzwerk: der persoenliche Link, ohne jede Datenanfrage
+ *   colleague Kolleg:innen als Advisor: derselbe Link; vor der Sichtbarkeit laedt Maria zum Gespraech ein
+ *   round     Team befragen (Team-Runde, wie bisher)
+ *   program   Teams ins Programm (Organisationen, wie bisher)
+ * Zu jedem steht, was die eingeladene Seite sieht. Der Link zeigt Einladenden nur Klicks und Anmeldungen (ab drei).
  */
-// Drei Wege stehen zur Wahl. "team" (zwei Gruendende als Paar) bleibt als alte Ansicht ueber ?art=team
-// erreichbar, steht aber nicht mehr in der Auswahl: Wer ein Team begleitet, laedt dessen Mitglieder einzeln ein.
-const WAYS = ["person", "round", "program"] as const;
+// "team" (zwei Gruendende als Paar) bleibt als alte Ansicht ueber ?art=team erreichbar, steht aber nicht mehr in der Auswahl:
+// Wer ein Team begleitet, laedt dessen Mitglieder einzeln ein.
+const WAYS = ["person", "network", "colleague", "round", "program"] as const;
 type Way = (typeof WAYS)[number] | "team";
 const ART: Record<string, Way> = { person: "person", team: "team", runde: "round" };
 
@@ -36,7 +43,7 @@ export default async function AdvisorInvitePage({
   if (!user) redirect(buildLoginRedirectPath("/advisor/einladen"));
 
   const client = await createClient();
-  const [roleViews, orgs, inviteRows] = await Promise.all([
+  const [roleViews, orgs, inviteRows, inviteLink] = await Promise.all([
     getDashboardRoleViews(user.id),
     getMyAdvisorOrgs(client),
     client
@@ -44,6 +51,7 @@ export default async function AdvisorInvitePage({
       .select("id, invitee_email, status, scopes")
       .order("created_at", { ascending: false })
       .limit(50),
+    getMyInviteLink(client),
   ]);
   if (!roleViews.hasAdvisor) redirect("/dashboard");
 
@@ -68,6 +76,22 @@ export default async function AdvisorInvitePage({
         <path d="M16.5 14.2c2.4.2 4 1.7 4.5 4.3" />
       </>
     ),
+    network: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <circle cx="5.5" cy="6.5" r="2" />
+        <circle cx="18.5" cy="6.5" r="2" />
+        <circle cx="12" cy="19.5" r="2" />
+        <path d="M10 10.2L6.8 8M14 10.2l3.2-2.2M12 15v2.5" />
+      </>
+    ),
+    colleague: (
+      <>
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" />
+        <path d="M18 8v6M15 11h6" />
+      </>
+    ),
     round: (
       <>
         <rect x="4" y="5.5" width="16" height="14" rx="3" />
@@ -79,6 +103,8 @@ export default async function AdvisorInvitePage({
   const wayHref: Record<Way, string> = {
     person: "/advisor/einladen?art=person",
     team: "/advisor/einladen?art=team",
+    network: "/advisor/einladen",
+    colleague: "/advisor/einladen",
     round: "/advisor/einladen?art=runde",
     // Mit der Organisation, die man fuehrt - sonst landete man bei mehreren in der ersten nach Namen.
     program: ownedOrg ? `/advisor/organisation?org=${ownedOrg.id}&tab=enroll` : "/advisor/organisation?tab=enroll",
@@ -103,7 +129,13 @@ export default async function AdvisorInvitePage({
                 <p className="mt-1 text-body text-muted">{t(`invite.ways.${way}.text`)}</p>
                 <p className="mt-2 text-xs leading-5 text-muted">{t(`invite.ways.${way}.sees`)}</p>
                 <div className="mt-auto pt-4">
-                  {blocked ? (
+                  {way === "network" ? (
+                    // Der persoenliche Link mit Kopieren, Teilen, Namensschalter und den zwei Zahlen (nie Namen, nie "aktiv").
+                    <InviteLinkPanel link={inviteLink} />
+                  ) : way === "colleague" ? (
+                    // Derselbe Link; vor der Sichtbarkeit als Advisor laedt Maria zum Gespraech ein.
+                    <InviteLinkPanel link={inviteLink} copyOnly withStats={false} />
+                  ) : blocked ? (
                     <p className="text-xs leading-5 text-muted">{t("invite.programOwnerOnly")}</p>
                   ) : (
                     <Link href={wayHref[way]} className="brand-cta inline-flex min-h-11 items-center rounded-control px-5 text-small font-semibold">

@@ -306,6 +306,37 @@
       "metaTitle": "Einladung zu Made2Found",
       "privacy": "Datenschutz",
       "imprint": "Impressum"
+    },
+    "link": {
+      "title": "Dein Einladungslink",
+      "text": "Kennst du jemanden, der gründet oder Gründende begleitet? Teile deinen Link. Wer darüber kommt, braucht keinen Beta-Code.",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "share": "Teilen",
+      "shareTitle": "Einladung zu Made2Found",
+      "shareText": "Ich lade dich zu Made2Found ein:",
+      "copyFailed": "Das Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn von Hand.",
+      "nameSwitch": "Meinen Namen auf der Einladungsseite zeigen",
+      "nameSwitchOff": "Aus: Dort steht „Eine Person aus dem Netzwerk lädt dich ein“.",
+      "nameSwitchFailed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+      "clicks": "Klicks",
+      "signups": "Anmeldungen",
+      "signupsHidden": "Anmeldungen zeigen wir ab drei Anmeldungen. Namen siehst du nie.",
+      "paused": "Solange du in einem laufenden Programm bist, gibt es keinen Einladungslink. Danach erscheint er hier von selbst.",
+      "disabled": "Dein Einladungslink ist gesperrt. Schreib uns, wenn du wissen möchtest, warum.",
+      "error": "Dein Einladungslink konnte gerade nicht geladen werden. Bitte versuche es später noch einmal.",
+      "invitedBy": "Du bist über {name} zu Made2Found gekommen.",
+      "invitedBySomeone": "Du bist über eine Einladung zu Made2Found gekommen."
+    },
+    "reminder": {
+      "title": "Unser Kodex: bitte einmal bestätigen",
+      "text": "Wir haben sieben Sätze aufgeschrieben, wie wir hier miteinander umgehen. Lies sie und bestätige mit einem Klick.",
+      "cta": "Kodex lesen"
+    },
+    "kodexPage": {
+      "signedInAccept": "Du hast den Kodex noch nicht bestätigt.",
+      "accepted": "Du hast den Kodex bestätigt. Danke.",
+      "error": "Das hat nicht geklappt. Bitte versuche es noch einmal."
     }
   }
 }

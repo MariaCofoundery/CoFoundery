@@ -48,6 +48,7 @@ import { DashboardValuesHint } from "@/features/values/DashboardValuesHint";
 import { getOwnValues } from "@/features/values/valuesData";
 import { ProgramConsentPending } from "@/features/advisor/ProgramConsentPending";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { InviteLinkCard, KodexReminderCard } from "@/features/personalInvite/StartInviteCards";
 import { getFounderTeamDashboardSummaries } from "@/features/teams/founderTeamHomebaseData";
 import { alignWorkProfileState } from "@/features/instruments/align/AlignCard";
 import { getAlignDashboardState } from "@/features/instruments/align/dashboardData";
@@ -342,6 +343,8 @@ export default async function DashboardPage({
             today={berlinToday()}
           />
           {showValuesHint ? <DashboardValuesHint /> : null}
+          {/* Kodex fuer bestehende Konten: ein Hinweis, bis bestaetigt (Etappe 1). */}
+          <KodexReminderCard client={supabase} />
           <DashboardNextStep
             start={start}
             teamName={selectedTeam ? teamName(selectedTeam) : null}
@@ -389,6 +392,8 @@ export default async function DashboardPage({
             </section>
           ) : null}
 
+          {/* Der eigene Einladungslink (Etappe 1). Keine Karte in einem laufenden Programm. */}
+          {needsOnboarding ? null : <InviteLinkCard client={supabase} />}
         </div>
 
         <AreaTiles

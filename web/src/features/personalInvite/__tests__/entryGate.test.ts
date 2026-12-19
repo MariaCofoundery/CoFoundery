@@ -65,3 +65,53 @@ test("German and English have the same texts for the entry steps", () => {
   assert.deepEqual(keys(kodexDe).sort(), keys(kodexEn).sort());
   assert.equal(Object.keys(kodexDe.items).length, 7, "seven sentences");
 });
+
+test("the link card shows inviters only clicks and sign-ups, never names, never activity, and no card during a running programme", () => {
+  const panel = read("src/features/personalInvite/InviteLinkPanel.tsx");
+  assert.match(panel, /link\.clicks/u);
+  assert.match(panel, /link\.signups/u);
+  const panelCode = panel.replace(/\/\*[\s\S]*?\*\//gu, "");
+  assert.doesNotMatch(panelCode, /active|aktiv|inviter|invitee/iu, "no activity, no names of invited people");
+  const messages = JSON.parse(read("messages/de/invite.json")).personal.link as Record<string, string>;
+  assert.deepEqual(
+    Object.keys(messages).filter((key) => /^(clicks|signups|signupsHidden)$/u.test(key)),
+    ["clicks", "signups", "signupsHidden"],
+    "the numbers shown are clicks and sign-ups"
+  );
+  const data = read("src/features/personalInvite/inviteLinkData.ts");
+  assert.match(data, /rpc\("get_my_invite_stats"\)/u);
+  const cards = read("src/features/personalInvite/StartInviteCards.tsx");
+  assert.match(cards, /if \(link\.state !== "ok"\) return null/u, "paused, blocked or failed: no card");
+  assert.match(cards, /if \(await hasAcceptedKodex\(client, KODEX_TEXT_VERSION\)\) return null/u);
+});
+
+test("the link appears on the start page, in the account and on the advisor page, and the start page hint is not mandatory yet", () => {
+  assert.match(read("src/app/(product)/dashboard/page.tsx"), /<InviteLinkCard client=\{supabase\} \/>/u);
+  assert.match(read("src/app/(product)/dashboard/page.tsx"), /<KodexReminderCard client=\{supabase\} \/>/u);
+  const account = read("src/app/(product)/account/page.tsx");
+  assert.match(account, /id="einladen"/u);
+  assert.match(account, /showInviteSection \? \[\{ id: "einladen"/u, "no menu entry without a link");
+  const advisor = read("src/app/(product)/advisor/einladen/page.tsx");
+  assert.match(advisor, /way === "network" \?[\s\S]*<InviteLinkPanel link=\{inviteLink\} \/>/u);
+  assert.match(advisor, /way === "colleague" \?[\s\S]*copyOnly withStats=\{false\}/u);
+  assert.match(advisor, /WAYS = \["person", "network", "colleague", "round", "program"\]/u, "the team survey stays as a way");
+});
+
+test("the name switch only changes the switch and nothing else", () => {
+  const action = read("src/features/personalInvite/inviteLinkActions.ts");
+  assert.match(action, /rpc\("set_my_invite_name_visibility", \{ p_show: show === true \}\)/u);
+  assert.match(read("src/features/personalInvite/NameVisibilityToggle.tsx"), /setChecked\(!next\)/u, "a failed save puts the switch back");
+});
+
+test("German and English have the same texts for the link card, the reminder and the Kodex page", () => {
+  const keys = (value: unknown, prefix = ""): string[] =>
+    value && typeof value === "object"
+      ? Object.entries(value as Record<string, unknown>).flatMap(([key, child]) => keys(child, `${prefix}${key}.`))
+      : [prefix];
+  const de = JSON.parse(read("messages/de/invite.json")).personal;
+  const en = JSON.parse(read("messages/en/invite.json")).personal;
+  assert.deepEqual(keys(de).sort(), keys(en).sort());
+  const adviceDe = JSON.parse(read("messages/de/advisor.json")).area.invite.ways;
+  const adviceEn = JSON.parse(read("messages/en/advisor.json")).area.invite.ways;
+  assert.deepEqual(keys(adviceDe).sort(), keys(adviceEn).sort());
+});

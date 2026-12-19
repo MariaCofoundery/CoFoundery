@@ -47,6 +47,14 @@ export async function acceptKodexAction(formData: FormData) {
   redirect(backToJourney(formData));
 }
 
+/** Den Kodex auf der Seite /kodex bestaetigen (bestehende Konten, Hinweiskarte auf der Startseite). */
+export async function acceptKodexOnPageAction() {
+  const { client, user } = await currentUser();
+  if (!user?.id) redirect(`/login?next=${encodeURIComponent("/kodex")}`);
+  const { error } = await client.rpc("accept_community_code", { p_text_version: KODEX_TEXT_VERSION });
+  redirect(error ? "/kodex?status=error" : "/kodex?status=accepted");
+}
+
 const SOURCES = new Set(["invite", "podcast", "newsletter_blog", "program", "event", "search", "social", "other"]);
 
 /** Die freiwillige Antwort auf "Wie bist du zu Made2Found gekommen?". Bei "Eine Person hat mich eingeladen" ist ein Code erlaubt. */
