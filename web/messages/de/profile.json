@@ -941,11 +941,19 @@
       "button": "Weiter zu meinem Team",
       "pending": "Einen Moment …",
       "privacy": "Dein Profil bleibt privat. Was dein Team und das Programm sehen, entscheidest du im nächsten Schritt selbst.",
-      "error": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+      "error": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+      "kodexTitle": "So gehen wir hier miteinander um",
+      "kodexText": "Das gilt überall bei Made2Found – in deinem Team, im Programm und im Netzwerk. Tipp einen Satz an, wenn du mehr lesen willst.",
+      "kodexFull": "Den Kodex in voller Länge lesen",
+      "buttonWithKodex": "Einverstanden – weiter zu meinem Team",
+      "kodexError": "Das hat nicht geklappt. Bitte versuche es noch einmal."
     },
     "entry": {
       "kodex": {
-        "error": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+        "error": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+        "title": "Bevor es losgeht: So gehen wir hier miteinander um",
+        "intro": "Sieben Sätze, die für alle gelten – ob du gründest, begleitest oder über ein Programm kommst. Tipp einen Satz an, wenn du mehr lesen willst.",
+        "fullLink": "Den Kodex in voller Länge lesen"
       },
       "source": {
         "title": "Wie bist du zu Made2Found gekommen?",

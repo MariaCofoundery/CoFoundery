@@ -8,12 +8,36 @@ const read = (file: string) => readFileSync(path.join(root, file), "utf8");
 
 test("the entry asks for the code of conduct first, then (only if unknown) where someone came from, then the journey", () => {
   const page = read("src/app/welcome/reise/page.tsx");
+  const program = page.indexOf("<ProgramEntryWelcome");
   const kodex = page.indexOf("<KodexStep");
   const source = page.indexOf("<SourceStep");
-  const journey = page.indexOf("<ProgramEntryWelcome");
-  assert.ok(kodex > 0 && source > kodex && journey > source, "order: Kodex, Herkunft, Reise");
-  assert.match(page, /!gate\.kodexAccepted/u);
-  assert.match(page, /!gate\.sourceKnown/u);
+  const journey = page.indexOf("<ProfileJourney");
+  assert.ok(program > 0 && kodex > program && source > kodex && journey > source, "order: programme welcome, Kodex, source, journey");
+  assert.match(page, /!gate\.kodexAccepted \? \(\s*<KodexStep/u);
+  assert.match(page, /!gate\.sourceKnown && !orgInvite/u, "no source question after an organisation invitation");
+});
+
+test("a programme entry shows the code of conduct on the welcome page, not as a step before it", () => {
+  const page = read("src/app/welcome/reise/page.tsx");
+  assert.match(page, /kodex=\{gate\.kodexAccepted \? null : <KodexList compact \/>\}/u);
+  const view = read("src/features/profile/journey/ProgramEntryWelcome.tsx");
+  assert.match(view, /\{kodex \? <input type="hidden" name="kodex" value="1" \/> : null\}/u);
+  assert.match(view, /kodex \? t\("buttonWithKodex"\) : t\("button"\)/u);
+  const actions = read("src/features/personalInvite/entryActions.ts");
+  const combined = actions.slice(actions.indexOf("export async function completeProgramEntryAction"));
+  assert.match(combined, /formData\.get\("kodex"\)[\s\S]*rpc\("accept_community_code"[\s\S]*rpc\("set_my_signup_source", \{ p_source: "program" \}\)[\s\S]*return completeJourneyAction\(formData\)/u,
+    "Kodex recorded on its own, source 'program', then the usual completion");
+  assert.doesNotMatch(combined.slice(0, combined.indexOf("\n}\n")), /program_code|team_share|consent_events/u, "the Kodex is no programme consent");
+});
+
+test("the entry shows the code of conduct compact: seven headings, each sentence to open, the full version linked", () => {
+  const list = read("src/features/kodex/KodexList.tsx");
+  assert.match(list, /<details/u);
+  assert.match(list, /<summary/u);
+  const step = read("src/features/personalInvite/KodexStep.tsx");
+  assert.match(step, /<KodexList compact \/>/u);
+  assert.match(step, /href="\/kodex"/u);
+  assert.match(read("src/app/kodex/page.tsx"), /<KodexList \/>/u, "the Kodex page keeps the full text");
 });
 
 test("reading the gate never blocks someone because of a read error", () => {
@@ -22,10 +46,10 @@ test("reading the gate never blocks someone because of a read error", () => {
   assert.match(gate, /source === null \|\| source\.error \? true/u);
 });
 
-test("accepting the code of conduct stores the current version; a program entry also fixes the source", () => {
+test("accepting the code of conduct stores the current version; an organisation invitation also fixes the source", () => {
   const actions = read("src/features/personalInvite/entryActions.ts");
   assert.match(actions, /rpc\("accept_community_code", \{ p_text_version: KODEX_TEXT_VERSION \}\)/u);
-  assert.match(actions, /entry\.kind !== "advisor-org"/u, "an organisation invitation is not a programme entry");
+  assert.doesNotMatch(actions, /entry\.kind !== "advisor-org"/u, "an organisation invitation also fixes the source (programme, accelerator or university)");
   assert.match(actions, /rpc\("set_my_signup_source", \{ p_source: "program" \}\)/u);
 });
 

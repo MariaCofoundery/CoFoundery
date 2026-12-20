@@ -21,7 +21,8 @@ test("Nur Code- und Teamlink-Pfade gelten als Programm-Einstieg, nicht die Einla
 
 test("Die Abschluss-Aktion macht zur Gruenderin, ohne die Wahl der Bereiche, und fuehrt zum Link", () => {
   const view = code("src/features/profile/journey/ProgramEntryWelcome.tsx");
-  assert.match(view, /action=\{completeJourneyAction\}/);
+  assert.match(view, /action=\{completeProgramEntryAction\}/);
+  assert.match(code("src/features/personalInvite/entryActions.ts"), /return completeJourneyAction\(formData\)/, "derselbe Abschluss wie die Kartenreise");
   assert.doesNotMatch(view, /completeJourneyLaterAction|Erinnere|remind/i);
   assert.match(view, /<input type="hidden" name="next" value=\{next\} \/>/);
   const payload = parseJourneyPayload(JSON.stringify({ areas: ["align"], name: " Lena ", foci: [], expertise: [], where: "", alignPlan: "later", start: "align" }));

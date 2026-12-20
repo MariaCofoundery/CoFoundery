@@ -941,11 +941,19 @@
       "button": "Continue to my team",
       "pending": "One moment …",
       "privacy": "Your profile stays private. What your team and the programme see is your choice in the next step.",
-      "error": "That did not work. Please try again."
+      "error": "That did not work. Please try again.",
+      "kodexTitle": "This is how we treat each other here",
+      "kodexText": "It applies everywhere on Made2Found – in your team, in the programme and in the network. Tap a sentence to read more.",
+      "kodexFull": "Read the full code of conduct",
+      "buttonWithKodex": "Agreed – continue to my team",
+      "kodexError": "That did not work. Please try again."
     },
     "entry": {
       "kodex": {
-        "error": "That didn't work. Please try again."
+        "error": "That didn't work. Please try again.",
+        "title": "Before we start: this is how we treat each other here",
+        "intro": "Seven sentences that apply to everyone – whether you are founding, advising or joining through a programme. Tap a sentence to read more.",
+        "fullLink": "Read the full code of conduct"
       },
       "source": {
         "title": "How did you find Made2Found?",

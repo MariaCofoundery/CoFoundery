@@ -7,6 +7,8 @@ import { getProgramEntryInfo } from "@/features/profile/journey/programEntry";
 import { getProfileBasicsRow } from "@/features/profile/profileData";
 import { getEntryGate } from "@/features/personalInvite/entryGate";
 import { KodexStep } from "@/features/personalInvite/KodexStep";
+import { KodexList } from "@/features/kodex/KodexList";
+import { programEntryFromPath } from "@/features/auth/betaAccess";
 import { SourceStep } from "@/features/personalInvite/SourceStep";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
@@ -40,9 +42,11 @@ export default async function WelcomeJourneyPage({
   ]);
   if (core?.onboarding_completed_at) redirect(next);
   const programEntry = await getProgramEntryInfo(supabase, next);
-  // Vor der Reise (Etappe 1): erst der Kodex, dann - nur ohne feststehende Herkunft - die freiwillige Frage.
+  // Vor der Reise (Etappe 1): erst der Kodex, dann - nur ohne feststehende Herkunft - die freiwillige Frage. Beim
+  // Programm-Einstieg steht der Kodex auf der Begruessungsseite mit drauf (20.12.2026).
   const gate = await getEntryGate(supabase);
   const intent = params.intent === "advisor" ? "advisor" : null;
+  const orgInvite = programEntryFromPath(next)?.kind === "advisor-org";
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(103,232,249,.14),transparent_38%),radial-gradient(circle_at_80%_10%,rgba(124,58,237,.09),transparent_34%),linear-gradient(180deg,#fff,#f8fafc)] px-4 py-8 md:px-8 md:py-12">
@@ -50,13 +54,21 @@ export default async function WelcomeJourneyPage({
         <div className="mb-4 flex justify-end">
           <PublicLanguageSwitcher />
         </div>
-        {!gate.kodexAccepted ? (
+        {programEntry ? (
+          // Programm-Einstieg (02.12.2026): nur der Name, dann direkt zum Team. Seit 20.12.2026 steht der Kodex hier mit
+          // drauf (Begruessung zuerst, kein eigener Schritt davor), und die Herkunft ist "Programm" - keine Frage.
+          <ProgramEntryWelcome
+            initialName={profile?.display_name ?? core?.display_name ?? ""}
+            next={next}
+            orgName={programEntry.orgName}
+            error={params.error ?? null}
+            kodex={gate.kodexAccepted ? null : <KodexList compact />}
+          />
+        ) : !gate.kodexAccepted ? (
           <KodexStep next={next} intent={intent} error={params.error === "kodex"} />
-        ) : !gate.sourceKnown ? (
+        ) : !gate.sourceKnown && !orgInvite ? (
+          // Wer von einer Organisation eingeladen wurde, hat seine Herkunft mit dem Kodex bekommen - keine Frage.
           <SourceStep next={next} intent={intent} error={params.error === "source"} />
-        ) : programEntry ? (
-          // Programm-Einstieg (02.12.2026): nur der Name, dann direkt zum Team.
-          <ProgramEntryWelcome initialName={profile?.display_name ?? core?.display_name ?? ""} next={next} orgName={programEntry.orgName} error={params.error ?? null} />
         ) : (
           <ProfileJourney
             initialName={profile?.display_name ?? core?.display_name ?? ""}
