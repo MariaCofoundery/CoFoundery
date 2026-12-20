@@ -26,3 +26,12 @@ export async function getEntryGate(client: SupabaseClient): Promise<EntryGate> {
     sourceKnown: source === null || source.error ? true : typeof sourceValue === "string",
   };
 }
+
+/**
+ * Fehlt vor der Reise noch etwas? Der Kodex immer; die Herkunftsfrage nur, wenn keine feststehende Herkunft da ist und
+ * die Person nicht ueber die Einladung einer Organisation kommt (die gilt als Herkunft "Programm").
+ * Dieselbe Regel gilt fuer /welcome/reise und fuer den klassischen Einstieg /welcome, damit dieser nichts umgeht.
+ */
+export function entryGateOpen(gate: EntryGate, orgInvite: boolean): boolean {
+  return !gate.kodexAccepted || (!gate.sourceKnown && !orgInvite);
+}

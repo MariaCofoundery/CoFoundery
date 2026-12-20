@@ -10,13 +10,14 @@ import { button, notice } from "@/features/ui/design";
  * Kompakt (20.12.2026 mit Maria): ein freundlicher Einstieg fuer alle - die sieben Ueberschriften, jeder Satz zum
  * Aufklappen, die volle Fassung auf /kodex. Programm-Teilnehmende sehen den Kodex auf ihrer Begruessungsseite.
  */
-export async function KodexStep({ next, intent, error }: { next: string; intent: string | null; error: boolean }) {
+export async function KodexStep({ next, intent, classic = false, error }: { next: string; intent: string | null; classic?: boolean; error: boolean }) {
   const t = await getTranslations("common.kodex");
   const tEntry = await getTranslations("profile.journey.entry.kodex");
   return (
     <form action={acceptKodexAction} className="rounded-panel border border-line bg-surface p-6 shadow-card sm:p-8" data-kodex-step>
       <input type="hidden" name="next" value={next} />
       {intent ? <input type="hidden" name="intent" value={intent} /> : null}
+      {classic ? <input type="hidden" name="classic" value="1" /> : null}
       <h1 className="text-title font-bold text-balance text-ink">{tEntry("title")}</h1>
       <p className="mt-2 text-body text-muted">{tEntry("intro")}</p>
       {error ? (

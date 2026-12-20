@@ -98,7 +98,8 @@ test("die Reise ist der Einstieg: nur ein ausdrückliches false stellt den lange
   assert.equal(isProfileJourneyEnabled({ PROFILE_JOURNEY: "true" }), true);
   assert.equal(isProfileJourneyEnabled({ PROFILE_JOURNEY: " FALSE " }), false);
   const welcome = code("src/app/welcome/page.tsx");
-  assert.match(welcome, /isProfileJourneyEnabled\(\) && params\.classic !== "1"/);
+  assert.match(welcome, /params\.classic === "1" \|\| !isProfileJourneyEnabled\(\)/);
+  assert.match(welcome, /if \(!wantsClassic\) \{/);
   // Ein Advisor-Link geht mit und belegt in der Reise "Advisor" vor.
   assert.match(welcome, /params\.intent === "advisor"\) query\.set\("intent", "advisor"\)/);
 });

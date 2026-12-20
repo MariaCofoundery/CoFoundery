@@ -5,7 +5,8 @@ import { ProfileJourney } from "@/features/profile/journey/ProfileJourney";
 import { ProgramEntryWelcome } from "@/features/profile/journey/ProgramEntryWelcome";
 import { getProgramEntryInfo } from "@/features/profile/journey/programEntry";
 import { getProfileBasicsRow } from "@/features/profile/profileData";
-import { getEntryGate } from "@/features/personalInvite/entryGate";
+import { entryGateOpen, getEntryGate } from "@/features/personalInvite/entryGate";
+import { isProfileJourneyEnabled } from "@/features/profile/journey/journeyFlag";
 import { KodexStep } from "@/features/personalInvite/KodexStep";
 import { KodexList } from "@/features/kodex/KodexList";
 import { programEntryFromPath } from "@/features/auth/betaAccess";
@@ -22,7 +23,7 @@ import { createClient, getRequestUser } from "@/lib/supabase/server";
 export default async function WelcomeJourneyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string; intent?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; intent?: string; classic?: string }>;
 }) {
   const params = await searchParams;
   const next = normalizeNextPath(params.next);
@@ -48,6 +49,14 @@ export default async function WelcomeJourneyPage({
   const intent = params.intent === "advisor" ? "advisor" : null;
   const orgInvite = programEntryFromPath(next)?.kind === "advisor-org";
 
+  // Wer den klassischen Einstieg will (classic=1 oder PROFILE_JOURNEY=false), geht nach Kodex und Herkunft dorthin zurueck.
+  if (!programEntry && !entryGateOpen(gate, orgInvite) && (params.classic === "1" || !isProfileJourneyEnabled())) {
+    const query = new URLSearchParams({ classic: "1" });
+    if (next !== "/dashboard") query.set("next", next);
+    if (intent) query.set("intent", intent);
+    redirect(`/welcome?${query.toString()}`);
+  }
+
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(103,232,249,.14),transparent_38%),radial-gradient(circle_at_80%_10%,rgba(124,58,237,.09),transparent_34%),linear-gradient(180deg,#fff,#f8fafc)] px-4 py-8 md:px-8 md:py-12">
       <div className="mx-auto w-full max-w-xl">
@@ -65,10 +74,10 @@ export default async function WelcomeJourneyPage({
             kodex={gate.kodexAccepted ? null : <KodexList compact />}
           />
         ) : !gate.kodexAccepted ? (
-          <KodexStep next={next} intent={intent} error={params.error === "kodex"} />
+          <KodexStep next={next} intent={intent} classic={params.classic === "1"} error={params.error === "kodex"} />
         ) : !gate.sourceKnown && !orgInvite ? (
           // Wer von einer Organisation eingeladen wurde, hat seine Herkunft mit dem Kodex bekommen - keine Frage.
-          <SourceStep next={next} intent={intent} error={params.error === "source"} />
+          <SourceStep next={next} intent={intent} classic={params.classic === "1"} error={params.error === "source"} />
         ) : (
           <ProfileJourney
             initialName={profile?.display_name ?? core?.display_name ?? ""}

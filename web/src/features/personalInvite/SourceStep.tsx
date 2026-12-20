@@ -17,13 +17,14 @@ export const SOURCE_OPTIONS = ["invite", "podcast", "newsletter_blog", "program"
  * schon dabei ist, und es entstehen keine Daten ueber Dritte. Bei "Eine Person hat mich eingeladen" darf ein Code
  * dabei sein - als Notnagel, freiwillig.
  */
-export function SourceStep({ next, intent, error }: { next: string; intent: string | null; error: boolean }) {
+export function SourceStep({ next, intent, classic = false, error }: { next: string; intent: string | null; classic?: boolean; error: boolean }) {
   const t = useTranslations("profile.journey.entry.source");
   const [source, setSource] = useState<string>("");
   return (
     <form action={saveSignupSourceAction} className="rounded-panel border border-line bg-surface p-6 shadow-card sm:p-8" data-source-step>
       <input type="hidden" name="next" value={next} />
       {intent ? <input type="hidden" name="intent" value={intent} /> : null}
+      {classic ? <input type="hidden" name="classic" value="1" /> : null}
       <h1 className="text-title font-bold text-balance text-ink">{t("title")}</h1>
       <p className="mt-2 text-body text-muted">{t("hint")}</p>
       {error ? (

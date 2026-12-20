@@ -7,6 +7,8 @@ import { PublicLanguageSwitcher } from "@/features/i18n/PublicLanguageSwitcher";
 import { WelcomeLetter } from "@/features/profile/WelcomeLetter";
 import { WelcomeAlignmentVisual } from "@/features/profile/WelcomeAlignmentVisual";
 import { isProfileJourneyEnabled } from "@/features/profile/journey/journeyFlag";
+import { programEntryFromPath } from "@/features/auth/betaAccess";
+import { entryGateOpen, getEntryGate } from "@/features/personalInvite/entryGate";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 function buildWelcomeNextParam(nextPath: string) {
@@ -65,7 +67,19 @@ export default async function WelcomePage({
   // Wer ausdruecklich den bisherigen Einstieg will (`classic=1`, etwa als Advisor),
   // bekommt ihn auch dann. Ein Advisor-Link aus dem Magic Link (`intent=advisor`)
   // geht mit und belegt in der Reise "Advisor" vor.
-  if (isProfileJourneyEnabled() && params.classic !== "1") {
+  // Kodex und Herkunftsfrage stehen vor jedem Einstieg, auch vor dem klassischen: fehlt etwas, geht es zuerst dorthin
+  // (/welcome/reise) und von dort mit classic=1 wieder hierher zurueck.
+  const wantsClassic = params.classic === "1" || !isProfileJourneyEnabled();
+  const orgInvite = programEntryFromPath(nextPath)?.kind === "advisor-org";
+  if (wantsClassic && entryGateOpen(await getEntryGate(supabase), orgInvite)) {
+    const query = new URLSearchParams();
+    if (nextPath !== "/dashboard") query.set("next", nextPath);
+    if (params.intent === "advisor") query.set("intent", "advisor");
+    query.set("classic", "1");
+    redirect(`/welcome/reise?${query.toString()}`);
+  }
+
+  if (!wantsClassic) {
     const query = new URLSearchParams();
     if (nextPath !== "/dashboard") query.set("next", nextPath);
     if (params.intent === "advisor") query.set("intent", "advisor");

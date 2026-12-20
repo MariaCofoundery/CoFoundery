@@ -166,3 +166,18 @@ test("the privacy statement describes the invitation link, the origin question a
   assert.match(section, /ohne IP-Adresse/u);
   assert.match(section, /keine Liste von Mitgliedern/u);
 });
+
+test("the classic entry cannot be used to get around the code of conduct and the source question", () => {
+  const welcome = read("src/app/welcome/page.tsx");
+  assert.match(welcome, /wantsClassic && entryGateOpen\(await getEntryGate\(supabase\), orgInvite\)/u);
+  assert.match(welcome, /redirect\(`\/welcome\/reise\?\$\{query\.toString\(\)\}`\)/u);
+  assert.ok(welcome.indexOf("entryGateOpen(") < welcome.indexOf("<ProfileBasicsForm"), "the gate comes before the form");
+  const reise = read("src/app/welcome/reise/page.tsx");
+  assert.match(reise, /params\.classic === "1" \|\| !isProfileJourneyEnabled\(\)/u, "after the gate the classic entry gets its person back");
+  assert.match(reise, /redirect\(`\/welcome\?\$\{query\.toString\(\)\}`\)/u);
+  assert.match(read("src/features/personalInvite/entryActions.ts"), /formData\.get\("classic"\)/u, "the flag survives both steps");
+  assert.match(read("src/features/personalInvite/KodexStep.tsx"), /name="classic"/u);
+  assert.match(read("src/features/personalInvite/SourceStep.tsx"), /name="classic"/u);
+  const gate = read("src/features/personalInvite/entryGate.ts");
+  assert.match(gate, /export function entryGateOpen\(gate: EntryGate, orgInvite: boolean\)/u);
+});

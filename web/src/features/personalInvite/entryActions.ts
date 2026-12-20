@@ -16,6 +16,7 @@ function backToJourney(formData: FormData, error?: string) {
   const next = normalizeNextPath(String(formData.get("next") ?? ""));
   if (next !== "/dashboard") params.set("next", next);
   if (String(formData.get("intent") ?? "") === "advisor") params.set("intent", "advisor");
+  if (String(formData.get("classic") ?? "") === "1") params.set("classic", "1");
   if (error) params.set("error", error);
   const query = params.toString();
   return `${BACK}${query ? `?${query}` : ""}`;
