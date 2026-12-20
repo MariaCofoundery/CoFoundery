@@ -41,10 +41,16 @@ select extensions.is((select invitee_email from public.invitations where id = (s
 select extensions.is((select target_founder_team_id from public.invitations where invitee_email = 'link-b@example.com'), 'fa200001-0000-4000-8000-000000000000'::uuid, 'for this team, from the creator');
 select extensions.is((select count(*)::int from public.founder_team_members where team_id = 'fa200001-0000-4000-8000-000000000000'), 1, 'claiming alone joins nobody');
 
+-- Die erwartete Einladung vorher als Besitzer lesen: Als angemeldete Person sieht die Tabelle nur, wer den Link angelegt hat,
+-- die Unterabfrage lieferte sonst NULL und der Test haengte an der Zeilensichtbarkeit statt an der Zusage.
+create temp table t_expected_invitation as
+  select invitation_id from public.founder_team_invite_links where claimed_by_user_id = 'fa000002-0000-4000-8000-000000000000';
+grant select on t_expected_invitation to authenticated;
+
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"fa000002-0000-4000-8000-000000000000","role":"authenticated","email":"link-b@example.com"}';
 select extensions.is(public.claim_founder_team_invite_link('token-one-aaaaaaaaaaaaaaaaaaaaaaaa'),
-  (select invitation_id from public.founder_team_invite_links where claimed_by_user_id = 'fa000002-0000-4000-8000-000000000000'), 'claiming twice returns the same invitation');
+  (select invitation_id from t_expected_invitation), 'claiming twice returns the same invitation');
 
 -- C kommt zu spaet: ein Link = ein Platz.
 set local request.jwt.claims = '{"sub":"fa000003-0000-4000-8000-000000000000","role":"authenticated","email":"link-c@example.com"}';

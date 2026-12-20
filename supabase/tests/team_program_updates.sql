@@ -30,12 +30,13 @@ insert into public.team_program_contacts(program_id, advisor_user_id) values
 insert into public.notification_opt_outs(user_id, kind) values ('e4000000-0000-4000-8000-000000000004', 'program_update');
 insert into public.notification_opt_ins(user_id, kind) values ('e4000000-0000-4000-8000-000000000003', 'program_update_email');
 
-create temp table due_rows as select * from public.prepare_program_update_reminders(10);
+-- Nur das eigene Programm zaehlen: die Funktion laeuft ueber ALLE Programme, mit Dev-Daten kommen fremde dazu.
+create temp table due_rows as select * from public.prepare_program_update_reminders(10) where program_id = 'e4000000-0000-4000-8000-0000000000c0';
 select extensions.is((select count(*)::int from due_rows), 1, 'only the person who did not opt out gets a device notification');
 select extensions.ok((select wants_email from due_rows limit 1), 'the email goes only to the person who agreed to it');
 select extensions.is(
-  (select count(*)::int from public.in_app_notices where kind = 'program_update_due'), 2, 'every team member still gets the inbox notice');
-select extensions.is((select count(*)::int from public.prepare_program_update_reminders(10)), 0, 'the same due date is never reminded twice');
+  (select count(*)::int from public.in_app_notices where kind = 'program_update_due' and recipient_user_id in ('e4000000-0000-4000-8000-000000000003','e4000000-0000-4000-8000-000000000004')), 2, 'every team member still gets the inbox notice');
+select extensions.is((select count(*)::int from public.prepare_program_update_reminders(10) where program_id = 'e4000000-0000-4000-8000-0000000000c0'), 0, 'the same due date is never reminded twice');
 
 set local role authenticated;
 

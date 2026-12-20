@@ -14,7 +14,7 @@ from (values ('f8000001-0000-4000-8000-000000000000'::uuid, 'notes-o@example.com
 insert into public.advisor_orgs (id, name) values ('f8100001-0000-4000-8000-000000000000', 'Notes Org');
 insert into public.advisor_org_members (org_id, user_id, role, status) values
  ('f8100001-0000-4000-8000-000000000000', 'f8000001-0000-4000-8000-000000000000', 'owner', 'active'),
- ('f8100001-0000-4000-8000-000000000000', 'f8000002-0000-4000-8000-000000000000', 'member', 'active');
+ ('f8100001-0000-4000-8000-000000000000', 'f8000002-0000-4000-8000-000000000000', 'advisor', 'active');
 insert into public.founder_teams (id, name, team_context) values ('f8200001-0000-4000-8000-000000000000', 'Notes Team', 'pre_founder');
 insert into public.founder_team_members (team_id, user_id) values ('f8200001-0000-4000-8000-000000000000', 'f8000004-0000-4000-8000-000000000000'), ('f8200001-0000-4000-8000-000000000000', 'f8000005-0000-4000-8000-000000000000');
 insert into public.team_programs (id, org_id, team_id, status, activated_at, solo_confirmed_at) values ('f8300001-0000-4000-8000-000000000000', 'f8100001-0000-4000-8000-000000000000', 'f8200001-0000-4000-8000-000000000000', 'active', now(), now());
