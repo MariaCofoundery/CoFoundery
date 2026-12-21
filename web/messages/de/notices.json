@@ -48,7 +48,8 @@
     "program_note_shared": "Eure Begleitung hat eine Notiz aus eurem Gespräch mit euch geteilt.",
     "expert_admission_decided": "Es gibt eine Entscheidung zu deiner Aufnahme bei Made2Found. Schau nach, wie es weitergeht.",
     "moderation_message": "Es gibt eine Nachricht der Moderation an dich. Schau sie dir bitte an.",
-    "report_handled": "Danke für deine Meldung. Wir haben sie uns angesehen und uns darum gekümmert."
+    "report_handled": "Danke für deine Meldung. Wir haben sie uns angesehen und uns darum gekümmert.",
+    "expert_package_reviewed": "Dein Paket wurde geprüft. Schau nach, ob es freigegeben ist oder einen Hinweis hat."
   },
   "announcements": {
     "eyebrow": "Mitteilung",

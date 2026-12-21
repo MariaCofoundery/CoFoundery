@@ -84,6 +84,10 @@ const EXPORTED_TABLES = [
   { table: "safety_reports", column: "reporter_user_id" },
   { table: "moderation_statements", column: "user_id" },
   { table: "moderation_appeals", column: "user_id" },
+  // Profil und Pakete der Fachleute (20270630120000), mit allen Fassungen und den Hinweisen aus der Pruefung.
+  { table: "advisor_public_profiles", column: "user_id" },
+  { table: "expert_packages", column: "user_id" },
+  { table: "expert_package_versions", column: "user_id" },
   { table: "founder_nav_prefs", column: "user_id" },
   { table: "research_consent_prompt_seen", column: "user_id" },
   { table: "feedback_moments", column: "user_id" },

@@ -99,6 +99,8 @@ export const IN_APP_NOTICE_KINDS = [
   // Sperre, Einspruch) und die Rueckmeldung an Meldende, dass sich jemand gekuemmert hat. Beide ohne Inhalt.
   "moderation_message",
   "report_handled",
+  // Ein Paket wurde geprueft (20270630120000): freigegeben oder mit Hinweis zurueck. Der Hinweis steht im Tool.
+  "expert_package_reviewed",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

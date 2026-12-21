@@ -48,7 +48,8 @@
     "program_note_shared": "Your support team shared a note from your conversation with you.",
     "expert_admission_decided": "There is a decision about your admission to Made2Found. Take a look at what happens next.",
     "moderation_message": "There is a message from moderation for you. Please take a look.",
-    "report_handled": "Thank you for your report. We have looked at it and taken care of it."
+    "report_handled": "Thank you for your report. We have looked at it and taken care of it.",
+    "expert_package_reviewed": "Your package has been reviewed. Take a look to see whether it is approved or has a note."
   },
   "announcements": {
     "eyebrow": "Announcement",
