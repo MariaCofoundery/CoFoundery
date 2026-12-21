@@ -771,7 +771,7 @@
       "off": "Noch nicht sichtbar",
       "textOff": "Gerade sehen nur die Fachleute selbst und Admins die Profile und Pakete. Schalte erst um, wenn Anwältin, Vertrauensperson, Moderatorin, Fachpersonen, Finanzperson und Probelauf abgehakt sind.",
       "textOn": "Mitglieder sehen jetzt Profile ab Stufe 2 und freigegebene Pakete ab Stufe 3, außer bei Pause oder Sperre.",
-      "confirm": "Ich habe die Bedingungen im Bauplan geprüft.",
+      "confirm": "Die Punkte oben sind abgehakt.",
       "switchOn": "Sichtbar schalten",
       "switchOff": "Wieder verbergen",
       "changed": "zuletzt geändert am {date}"

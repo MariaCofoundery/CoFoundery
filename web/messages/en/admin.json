@@ -771,7 +771,7 @@
       "off": "Not visible yet",
       "textOff": "Right now only the experts themselves and admins see profiles and packages. Only switch this on once the lawyer, trusted person, moderator, experts, finance person and trial run are ticked off.",
       "textOn": "Members now see profiles from tier 2 and approved packages from tier 3, except during a break or suspension.",
-      "confirm": "I have checked the conditions in the build plan.",
+      "confirm": "Everything above is checked off.",
       "switchOn": "Make visible",
       "switchOff": "Hide again",
       "changed": "last changed on {date}"

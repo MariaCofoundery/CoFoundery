@@ -94,7 +94,7 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
         <fieldset className="grid gap-4 border-t border-line pt-6">
           <legend className="sr-only">{t("profile.officeTitle")}</legend>
           <div>
-            <p className="text-heading font-semibold text-ink">{t("profile.officeTitle")}</p>
+            <p aria-hidden="true" className="text-heading font-semibold text-ink">{t("profile.officeTitle")}</p>
             <p className="mt-1 text-body text-muted">{t("profile.officeIntro")}</p>
           </div>
           <label className="flex cursor-pointer items-center gap-3 text-body font-semibold text-ink">
