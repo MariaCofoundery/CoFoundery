@@ -79,6 +79,8 @@ type Props = {
   isPlatformAdmin?: boolean;
   /** Neues Feedback plus offene Meldungen - die Zahl am Menuepunkt "Admin". */
   adminAttentionCount?: number;
+  /** Nur Darstellung: Moderator:in ohne Admin-Rolle - Menuepunkt "Moderation". Der Zugang wird auf der Seite geprueft. */
+  isModerator?: boolean;
   /** Zuletzt genutzter Arbeitskontext aus dem Cookie - nur Darstellung, siehe workContext.ts. */
   storedWorkContext?: WorkContext | null;
 };
@@ -273,6 +275,7 @@ export function ProductShell({
   researchPromptSeen = true,
   isPlatformAdmin = false,
   adminAttentionCount = 0,
+  isModerator = false,
   storedWorkContext: initialStoredWorkContext = null,
 }: Props) {
   const pathname = usePathname();
@@ -697,6 +700,7 @@ export function ProductShell({
                 accountOnly={isSuspendedConnectOnly}
                 isPlatformAdmin={isPlatformAdmin}
                 adminAttentionCount={adminAttentionCount}
+                isModerator={isModerator}
                 showName={false}
               />
             ),
@@ -742,6 +746,11 @@ export function ProductShell({
                 {isPlatformAdmin ? (
                   <MobileMenuLink href="/admin" active={pathname === "/admin" || pathname.startsWith("/admin/")} onNavigate={closeMenu}>
                     {t("admin")}{adminAttentionCount > 0 ? ` (${Math.min(adminAttentionCount, 99)})` : ""}
+                  </MobileMenuLink>
+                ) : null}
+                {isModerator && !isPlatformAdmin ? (
+                  <MobileMenuLink href="/admin/moderation" active={pathname === "/admin/moderation"} onNavigate={closeMenu}>
+                    {t("moderation")}
                   </MobileMenuLink>
                 ) : null}
                 <ProductFeedbackEntry source="nav" invitationId={resolvedFeedbackInvitationId} variant="nav" triggerClassName={MOBILE_MENU_ROW_CLASS} />
@@ -913,6 +922,7 @@ function ProfileMenu({
   accountOnly,
   isPlatformAdmin = false,
   adminAttentionCount = 0,
+  isModerator = false,
   showName = true,
 }: {
   displayName: string | null;
@@ -921,6 +931,7 @@ function ProfileMenu({
   accountOnly: boolean;
   isPlatformAdmin?: boolean;
   adminAttentionCount?: number;
+  isModerator?: boolean;
   showName?: boolean;
 }) {
   const t = useTranslations("navigation");
@@ -1032,6 +1043,16 @@ function ProfileMenu({
                 {t("admin")}
                 {adminAttentionCount > 0 ? <span aria-label={t("adminAttention", { count: adminAttentionCount })} className="rounded-full bg-[#6d49e0] px-2 py-0.5 text-center text-[12px] font-bold text-white">{Math.min(adminAttentionCount, 99)}</span> : null}
               </span>
+            </Link>
+          ) : null}
+          {isModerator && !isPlatformAdmin ? (
+            <Link
+              href="/admin/moderation"
+              onClick={() => setIsOpen(false)}
+              className="block rounded-xl px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+              role="menuitem"
+            >
+              {t("moderation")}
             </Link>
           ) : null}
           <form action={signOutAction} onSubmit={() => clearAllInterviewDrafts()}>

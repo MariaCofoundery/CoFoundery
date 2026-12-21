@@ -18,7 +18,7 @@ type CheckCounts = { started_total: number; started_30d: number; completed_total
 type TeamCheckStats = { read_my_mind: CheckCounts; founder_in_the_wild: CheckCounts; commitment_lab: CheckCounts };
 
 /** Welcher Teil des Herzens zu welchem Bereich gehoert. Bereiche ohne Eintrag haben kein Herz (dort passiert nichts, was auf dich wartet). */
-const AREA_HEART_PART: Record<string, string> = { moderation: "reports", highlights: "highlights", radar: "radar", events: "events", recommendations: "recommendations", newsletter: "newsletter" };
+const AREA_HEART_PART: Record<string, string> = { moderation: "reports", admission: "admissions", highlights: "highlights", radar: "radar", events: "events", recommendations: "recommendations", newsletter: "newsletter" };
 
 const card = "flex min-w-0 flex-col gap-2.5 rounded-[22px] border border-[#e4e2f0] bg-white p-[22px]";
 const label = "text-[13px] font-semibold uppercase tracking-[.08em] text-[#5f5e7a]";

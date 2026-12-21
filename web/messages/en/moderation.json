@@ -174,5 +174,159 @@
         "error": "That didn't work. Please try again."
       }
     }
+  },
+  "desk": {
+    "title": "Moderation",
+    "intro": "We look at every report within two working days. Acute cases are at the top.",
+    "back": "Back to the admin area",
+    "views": {
+      "offen": "Open",
+      "erledigt": "Done",
+      "massnahmen": "Measures",
+      "team": "Moderation team"
+    },
+    "loadError": "The data could not be loaded. Please reload the page.",
+    "emptyOpen": "No open reports.",
+    "emptyClosed": "No completed reports yet.",
+    "emptyActions": "No measures in the last 90 days.",
+    "acute": "Acute",
+    "legacy": "Connect report (old)",
+    "reportedAt": "Reported on {date}",
+    "closedAt": "Done on {date}",
+    "targets": {
+      "profile": "Profile",
+      "network_message": "Message",
+      "org_chat_message": "Team room message",
+      "conversation": "Conversation or contact request"
+    },
+    "content": "The reported content",
+    "contentHidden": "Hidden",
+    "contentGone": "The content is no longer there (retracted or deleted).",
+    "comment": "Sentence from the reporting person",
+    "noComment": "No sentence added.",
+    "reporter": "Reported by",
+    "reported": "Reported",
+    "personGone": "Account deleted",
+    "noName": "no name",
+    "since": "member since {date}",
+    "tier": "Tier {tier}",
+    "reportsAgainst": "{count, plural, =0 {never reported} one {reported once} other {reported # times}}",
+    "actionsCount": "{count, plural, =0 {no measures} one {one measure} other {# measures}}",
+    "restricted": "suspended",
+    "roles": {
+      "founder": "Founder",
+      "advisor": "Advisor"
+    },
+    "outcomes": {
+      "no_action": "no action",
+      "action": "action taken"
+    },
+    "closeNoAction": "Done, no action",
+    "closeAction": "Done, action taken",
+    "act": "Measure",
+    "kindLabel": "What should happen?",
+    "kinds": {
+      "notice": "Level 1 · Friendly note",
+      "hide": "Level 2 · Hide message",
+      "warning": "Level 3 · Warning",
+      "suspension": "Level 4 · Temporary suspension",
+      "demotion": "Level 4 · Demotion",
+      "exclusion": "Level 5 · Exclusion"
+    },
+    "kindsShort": {
+      "notice": "Note",
+      "hide": "Hidden",
+      "warning": "Warning",
+      "suspension": "Suspension",
+      "demotion": "Demotion",
+      "exclusion": "Exclusion"
+    },
+    "kindsHint": "Levels 1 and 2 take effect immediately. From level 3 a proposal is created: the person has five working days to give their side, and a second person confirms suspension and exclusion.",
+    "messageLabel": "Message to the person",
+    "messageHint": "The person reads this. Friendly and clear, at least 20 characters. Optional when hiding.",
+    "reasonLabel": "Reason (internal)",
+    "reasonHint": "For moderation only, at least 10 characters. The person does not see this.",
+    "endsLabel": "Suspended until (for suspension)",
+    "demoteLabel": "Demote to (for demotion)",
+    "demoteOptions": {
+      "1": "Tier 1 · signed up",
+      "2": "Tier 2 · admitted"
+    },
+    "acuteLabel": "Acute: no hearing (threat, assault, sexualized harassment)",
+    "closeReportLabel": "Close the report as done afterwards",
+    "submit": "Apply measure",
+    "hideOnlyMessages": "Hiding only works for messages.",
+    "sections": {
+      "proposed": "Waiting for a decision",
+      "appeals": "Open appeals",
+      "active": "In effect",
+      "recent": "Recent"
+    },
+    "status": {
+      "proposed": "proposal",
+      "active": "in effect",
+      "rejected": "rejected",
+      "lifted": "lifted"
+    },
+    "byLine": "Proposed by {name} on {date}",
+    "byMe": "you",
+    "confirmedBy": "Confirmed by {name}",
+    "hearingUntil": "Hearing until {date}",
+    "hearingOver": "Hearing over",
+    "noHearing": "Acute, no hearing",
+    "endsAt": "until {date}",
+    "statement": "The person's side",
+    "noStatement": "No reply yet.",
+    "appeal": "Appeal",
+    "appealDecided": "Decided: {outcome}",
+    "appealOutcomes": {
+      "upheld": "stays in place",
+      "lifted": "lifted"
+    },
+    "reason": "Reason (internal)",
+    "message": "Message to the person",
+    "confirm": "Confirm",
+    "confirmSecondPerson": "A second person confirms this, not you.",
+    "reject": "Reject",
+    "liftLabel": "Lift, because …",
+    "lift": "Lift",
+    "decideLabel": "Reply to the person",
+    "decideHint": "You only decide if you were not involved before.",
+    "upheld": "Stays in place",
+    "liftedByAppeal": "Lift",
+    "team": {
+      "intro": "Moderators see reports and a short view of the people involved, and apply levels 1 and 2. You choose them, they pledge confidentiality, and you can revoke the role at any time.",
+      "empty": "Nobody in moderation yet.",
+      "since": "since {date}",
+      "remove": "Revoke role",
+      "addTitle": "Add someone",
+      "email": "Email address of the account",
+      "confidentiality": "The person has signed the confidentiality pledge.",
+      "add": "Add to moderation"
+    },
+    "results": {
+      "closed": "The report is done. The reporting person gets a short note.",
+      "created": "The measure is in effect. The person gets a message.",
+      "proposed": "The proposal is in place. The person is invited to a hearing unless it's an acute case.",
+      "confirmed": "Confirmed. The measure is now in effect.",
+      "rejected": "The proposal has been rejected.",
+      "lifted": "The measure has been lifted.",
+      "appeal": "The appeal has been decided. The person gets a message.",
+      "moderator": "Saved.",
+      "invalid": "Something is missing. Please check the fields.",
+      "error": "That didn't work. Please try again.",
+      "hearing_running": "The hearing is still running. You can confirm once it's over, or as soon as the person has replied.",
+      "second_person": "A second person confirms suspension and exclusion, not the one who proposed it.",
+      "admin_only": "Only an admin can do that.",
+      "message_required": "Please write a message to the person, at least 20 characters.",
+      "reason_required": "Please give a reason, at least 10 characters.",
+      "ends_invalid": "Please choose an end date for the suspension, at most one year from today.",
+      "demote_invalid": "You can only demote to a tier lower than the current one.",
+      "target_missing": "The message no longer exists.",
+      "appeal_involved": "Someone who was not involved before decides on the appeal.",
+      "not_found_email": "There is no account with this email address."
+    },
+    "navEntry": "Moderation",
+    "decideSubmit": "Decide"
   }
 }

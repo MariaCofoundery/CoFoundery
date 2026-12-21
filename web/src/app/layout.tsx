@@ -112,7 +112,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Admins gefragt. BEIDE LAUFEN NEBEN DEN UEBRIGEN ABFRAGEN UNTEN: Bis zum
   // 29.10.2026 standen sie davor und liessen jede Seite eines Admins auf zwei
   // Datenbankgaenge nacheinander warten, bevor irgendetwas anderes begann.
-  const adminState: Promise<{ isPlatformAdmin: boolean; adminAttentionCount: number }> = user?.id
+  // Moderator:innen ohne Admin-Rolle (20270628120000) bekommen einen eigenen Menuepunkt "Moderation"; gefragt wird nur,
+  // wer kein Admin ist, und erst danach.
+  const adminState: Promise<{ isPlatformAdmin: boolean; adminAttentionCount: number; isModerator: boolean }> = user?.id
     ? Promise.resolve(supabase.rpc("is_platform_admin"))
         .then(({ data }) => data === true)
         .catch(() => false)
@@ -123,8 +125,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 .then(({ data }) => (typeof data === "number" ? data : 0))
                 .catch(() => 0)
             : 0,
+          isModerator: isPlatformAdmin
+            ? false
+            : await Promise.resolve(supabase.rpc("is_platform_moderator"))
+                .then(({ data }) => data === true)
+                .catch(() => false),
         }))
-    : Promise.resolve({ isPlatformAdmin: false, adminAttentionCount: 0 });
+    : Promise.resolve({ isPlatformAdmin: false, adminAttentionCount: 0, isModerator: false });
 
   // Kodex-Pflicht und Sperre (20270628120000): Auf den Seiten der App fragt der Aufbau einmal, ob das Konto gesperrt ist und
   // ob es den Kodex in der geltenden Fassung bestaetigt hat. Laeuft neben allem anderen; ausgewertet wird unten, bevor
@@ -303,7 +310,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       ];
   const gateTarget = gateRedirect(requestPath, await accessGatePromise);
   if (gateTarget) redirect(gateTarget);
-  const { isPlatformAdmin, adminAttentionCount } = await adminState;
+  const { isPlatformAdmin, adminAttentionCount, isModerator } = await adminState;
   const [founderTeams, programTeamIds, advisorOrgTeams] = await Promise.all([founderTeamsPromise, programTeamIdsPromise, advisorOrgTeamsPromise]);
   // Der Kern ist die einzige Datenquelle fuer den Namen; vorher konkurrierten
   // hier profiles und network_profiles. Die beiden Auth-Metadaten-Stufen und
@@ -348,6 +355,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             researchConsentState={researchConsentState}
             researchPromptSeen={researchPromptSeen}
             isPlatformAdmin={isPlatformAdmin}
+            isModerator={isModerator}
             adminAttentionCount={adminAttentionCount}
             storedWorkContext={storedWorkContext}
           >

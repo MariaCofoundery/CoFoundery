@@ -1,83 +1,172 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { requirePlatformAdmin } from "@/features/moderation/access";
-import { moderateReportAction } from "@/features/moderation/actions";
-import { moderationFilter, moderationPage, moderationPageSize, moderationStatuses, moderationUrl, type ModerationReport } from "@/features/moderation/model";
-import { SubmitButton } from "@/features/ui/SubmitButton";
-import { UserText } from "@/features/ui/UserText";
+import { requireModerator } from "@/features/moderation/access";
+import { setModeratorAction } from "@/features/moderation/deskActions";
+import { loadDeskActions, loadDeskReports, loadModerators, type DeskAction } from "@/features/moderation/deskData";
+import { deskUrl, deskView, isDeskResult, type DeskView } from "@/features/moderation/deskModel";
+import { ActionCard, berlinDay, ReportCard } from "@/features/moderation/ModerationDesk";
+import { button, CARD, FIELD, FIELD_LABEL, notice } from "@/features/ui/design";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
 
-export default async function ModerationPage({ searchParams }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const client = await requirePlatformAdmin();
+const PROBLEM_RESULTS = new Set(["invalid", "error", "hearing_running", "second_person", "admin_only", "message_required", "reason_required", "ends_invalid", "demote_invalid", "target_missing", "appeal_involved", "not_found_email"]);
+
+/**
+ * Moderation (Etappe 2, Schritt 2): fuer Admins und Moderator:innen.
+ *
+ * Offen und Erledigt zeigen neue Meldungen (safety_reports) und alte Connect-Meldungen (network_reports) zusammen,
+ * akute zuerst. Massnahmen zeigt Vorschlaege (Anhoerung, zweite Person), offene Einsprueche, Wirksames und die letzten
+ * 90 Tage. "Moderation im Team" (Moderator:innen benennen und entziehen) sehen nur Admins.
+ */
+export default async function ModerationPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { client, isAdmin } = await requireModerator();
   const params = await searchParams;
-  const status = moderationFilter(params.status);
-  const page = moderationPage(params.page);
-  const [t, locale, { data, error }] = await Promise.all([
-    getTranslations("moderation"), getLocale(),
-    client.rpc("list_network_reports_for_moderation", { p_status: status, p_limit: moderationPageSize + 1, p_offset: page * moderationPageSize }),
-  ]);
-  const rows = (data ?? []) as ModerationReport[];
-  const reports = rows.slice(0, moderationPageSize);
-  const date = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(value)) + " UTC";
-  const labelClass = "text-xs font-semibold text-slate-500";
-  const buttonClass = "min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 disabled:opacity-50";
-  return <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-    <Link href="/admin" className="text-sm text-slate-600 underline">{"← "}{t("back")}</Link>
-    <h1 className="mt-4 text-2xl font-semibold text-slate-950">{t("title")}</h1>
-    <p className="mt-2 text-sm leading-6 text-slate-600">{t("contextLimit")}</p>
-    <form method="get" className="my-6 flex flex-wrap items-end gap-3">
-      <label className="text-sm font-medium">{t("filter")}<select name="status" defaultValue={status ?? ""} className="mt-1 block min-h-11 rounded-xl border border-slate-300 bg-white px-3">
-        <option value="">{t("all")}</option>
-        {moderationStatuses.map((value) => <option key={value} value={value}>{t(`statuses.${value}`)}</option>)}
-      </select></label>
-      <button className={buttonClass}>{t("apply")}</button>
-    </form>
-    {params.result === "saved" ? <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{t("saved")}</p> : null}
-    {error || params.result === "error" || params.result === "invalid" ? <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">{t("error")}</p> : null}
-    {!error && !reports.length ? <p className="py-8 text-slate-600">{t("empty")}</p> : null}
-    <div className="space-y-5">
-      {!error && reports.map((report) => <article key={report.id} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 [overflow-wrap:anywhere] sm:p-6">
-        <header className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold text-slate-950">{t(`categories.${report.category}`)}</h2>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-sm">{t(`statuses.${report.status}`)}</span>
-        </header>
-        <time dateTime={report.created_at} className="mt-1 block text-sm text-slate-500">{date(report.created_at)}</time>
-        <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-          <div><dt className={labelClass}>{t("reporter")}</dt><dd>{report.reporter_name ?? t("noName")}<span className="block font-mono text-xs text-slate-500">{report.reporter_user_id}</span></dd></div>
-          <div><dt className={labelClass}>{t("reported")}</dt><dd>{report.reported_name ?? t("noName")}<span className="block font-mono text-xs text-slate-500">{report.reported_user_id}</span></dd></div>
-          <div className="sm:col-span-2"><dt className={labelClass}>{t("origin")}</dt><dd>{t(`origins.${report.origin}`)}{report.context_title ? ` · ${report.context_title}` : ""}</dd></div>
-          <div className="sm:col-span-2"><dt className={labelClass}>{t("description")}</dt><dd className="mt-1 whitespace-pre-wrap"><UserText text={report.comment ?? t("noComment")} /></dd></div>
-        </dl>
-        <details className="mt-4 text-xs text-slate-500">
-          <summary className="flex min-h-11 cursor-pointer items-center font-medium">{t("references")}</summary>
-          <dl className="space-y-2 font-mono">
-            {([["reportId", report.id], ["conversation", report.conversation_id], ["contactRequest", report.contact_request_id],
-              ["participantA", report.participant_a_user_id], ["participantB", report.participant_b_user_id],
-              ["problem", report.problem_id], ["approach", report.approach_id], ["findIntro", report.discovery_intro_request_id]] as const)
-              .map(([key, value]) => value ? <div key={key}><dt>{t(key)}</dt><dd>{value}</dd></div> : null)}
-          </dl>
-        </details>
-        <form action={moderateReportAction} className="mt-4 border-t border-slate-100 pt-4">
-          <input type="hidden" name="report_id" value={report.id} />
-          <input type="hidden" name="filter" value={status ?? ""} />
-          <input type="hidden" name="page" value={page} />
-          <label className="block text-sm font-medium">{t("note")}<textarea name="admin_note" maxLength={2000} rows={3} defaultValue={report.admin_note ?? ""} className="mt-2 block w-full rounded-xl border border-slate-300 p-3" /></label>
-          <p className="mt-1 text-xs text-slate-500">{t("noteHint")}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <SubmitButton fieldName="status" intent={report.status} label={t("saveNote")} pendingLabel={t("saving")} className={buttonClass} />
-            {moderationStatuses.filter((value) => value !== report.status).map((value) => <SubmitButton key={value} fieldName="status" intent={value} label={t(`actions.${value}`)} pendingLabel={t("saving")} className={buttonClass} />)}
-          </div>
-        </form>
-        {report.moderated_at ? <p className="mt-3 text-xs text-slate-500">{t("lastAction", { at: date(report.moderated_at), by: report.moderated_by ?? t("deletedAdmin") })}</p> : null}
-      </article>)}
+  const view = deskView(params.ansicht, isAdmin);
+  const result = isDeskResult(params.ergebnis) ? params.ergebnis : null;
+  const [t, locale] = await Promise.all([getTranslations("moderation.desk"), getLocale()]);
+
+  const views: DeskView[] = isAdmin ? ["offen", "erledigt", "massnahmen", "team"] : ["offen", "erledigt", "massnahmen"];
+
+  return (
+    <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+      {isAdmin ? (
+        <Link href="/admin" className="inline-flex min-h-11 items-center text-small font-semibold text-muted underline-offset-4 hover:underline">
+          {"← "}
+          {t("back")}
+        </Link>
+      ) : null}
+      <h1 className="mt-2 text-display font-bold text-ink">{t("title")}</h1>
+      <p className="mt-2 max-w-2xl text-lead text-ink-soft">{t("intro")}</p>
+
+      <nav aria-label={t("title")} className="mt-6 flex flex-wrap gap-2 border-b border-line">
+        {views.map((item) => (
+          <Link
+            key={item}
+            href={deskUrl(item)}
+            aria-current={item === view ? "page" : undefined}
+            className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-small font-semibold ${item === view ? "border-action text-ink" : "border-transparent text-muted hover:text-ink"}`}
+          >
+            {t(`views.${item}`)}
+          </Link>
+        ))}
+      </nav>
+
+      {result ? (
+        <p role={PROBLEM_RESULTS.has(result) ? "alert" : "status"} className={`mt-5 ${notice(PROBLEM_RESULTS.has(result) ? "alert" : "ok")}`}>
+          {t(`results.${result}`)}
+        </p>
+      ) : null}
+
+      <div className="mt-6">
+        {view === "offen" || view === "erledigt" ? (
+          <ReportList view={view} isAdmin={isAdmin} locale={locale} client={client} />
+        ) : view === "massnahmen" ? (
+          <ActionList isAdmin={isAdmin} locale={locale} client={client} />
+        ) : (
+          <TeamList locale={locale} client={client} />
+        )}
+      </div>
+    </main>
+  );
+}
+
+type Client = Awaited<ReturnType<typeof requireModerator>>["client"];
+
+async function ReportList({ view, isAdmin, locale, client }: { view: "offen" | "erledigt"; isAdmin: boolean; locale: string; client: Client }) {
+  const t = await getTranslations("moderation.desk");
+  const reports = await loadDeskReports(client, view === "offen" ? "open" : "closed");
+  if (!reports) return <p role="alert" className={notice("alert")}>{t("loadError")}</p>;
+  if (!reports.length) return <p className="py-6 text-body text-muted">{view === "offen" ? t("emptyOpen") : t("emptyClosed")}</p>;
+  return (
+    <div className="grid gap-5">
+      {reports.map((report) => (
+        <ReportCard key={`${report.source}-${report.id}`} report={report} view={view} isAdmin={isAdmin} locale={locale} />
+      ))}
     </div>
-    <nav aria-label={t("pages")} className="mt-6 flex flex-wrap gap-4 text-sm">
-      {page > 0 ? <Link className="inline-flex min-h-11 items-center underline" href={moderationUrl(status, page - 1)}>{t("previous")}</Link> : null}
-      {!error && rows.length > moderationPageSize ? <Link className="inline-flex min-h-11 items-center underline" href={moderationUrl(status, page + 1)}>{t("next")}</Link> : null}
-    </nav>
-  </main>;
+  );
+}
+
+async function ActionList({ isAdmin, locale, client }: { isAdmin: boolean; locale: string; client: Client }) {
+  const t = await getTranslations("moderation.desk");
+  const actions = await loadDeskActions(client);
+  if (!actions) return <p role="alert" className={notice("alert")}>{t("loadError")}</p>;
+  if (!actions.length) return <p className="py-6 text-body text-muted">{t("emptyActions")}</p>;
+  const openAppeal = (action: DeskAction) => action.appeal !== null && action.appeal.outcome === null;
+  const sections: Array<[string, DeskAction[]]> = [
+    ["proposed", actions.filter((action) => action.status === "proposed")],
+    ["appeals", actions.filter(openAppeal)],
+    ["active", actions.filter((action) => action.status === "active" && !openAppeal(action))],
+    ["recent", actions.filter((action) => action.status === "rejected" || action.status === "lifted")],
+  ];
+  return (
+    <div className="grid gap-8">
+      {sections
+        .filter(([, list]) => list.length > 0)
+        .map(([key, list]) => (
+          <section key={key} aria-labelledby={`desk-${key}`}>
+            <h2 id={`desk-${key}`} className="text-heading font-semibold text-ink">
+              {t(`sections.${key}`)}
+            </h2>
+            <div className="mt-3 grid gap-4">
+              {list.map((action) => (
+                <ActionCard key={action.id} action={action} isAdmin={isAdmin} locale={locale} />
+              ))}
+            </div>
+          </section>
+        ))}
+    </div>
+  );
+}
+
+async function TeamList({ locale, client }: { locale: string; client: Client }) {
+  const t = await getTranslations("moderation.desk");
+  const moderators = await loadModerators(client);
+  return (
+    <div className="grid gap-6">
+      <p className="max-w-2xl text-body text-ink-soft">{t("team.intro")}</p>
+      {!moderators ? (
+        <p role="alert" className={notice("alert")}>{t("loadError")}</p>
+      ) : moderators.length === 0 ? (
+        <p className="text-body text-muted">{t("team.empty")}</p>
+      ) : (
+        <ul className={`${CARD} divide-y divide-line`}>
+          {moderators.map((moderator) => (
+            <li key={moderator.userId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div>
+                <p className="text-body font-semibold text-ink">{moderator.name || moderator.email || t("noName")}</p>
+                <p className="text-small text-muted">
+                  {moderator.email ? `${moderator.email} · ` : ""}
+                  {t("team.since", { date: berlinDay(moderator.since, locale) })}
+                </p>
+              </div>
+              <form action={setModeratorAction}>
+                <input type="hidden" name="on" value="0" />
+                <input type="hidden" name="userId" value={moderator.userId} />
+                <button type="submit" className={button("secondary", "sm")}>
+                  {t("team.remove")}
+                </button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form action={setModeratorAction} className={`${CARD} grid gap-4`}>
+        <h2 className="text-heading font-semibold text-ink">{t("team.addTitle")}</h2>
+        <input type="hidden" name="on" value="1" />
+        <label className="grid gap-1.5">
+          <span className={FIELD_LABEL}>{t("team.email")}</span>
+          <input type="email" name="email" required maxLength={320} autoComplete="off" className={FIELD} />
+        </label>
+        <label className="flex items-start gap-2">
+          <input type="checkbox" name="confidentiality" required className="mt-1" />
+          <span className="text-small text-ink-soft">{t("team.confidentiality")}</span>
+        </label>
+        <button type="submit" className={button("primary", "md", "w-fit")}>
+          {t("team.add")}
+        </button>
+      </form>
+    </div>
+  );
 }

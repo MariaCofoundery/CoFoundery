@@ -174,5 +174,159 @@
         "error": "Das hat nicht geklappt. Versuch es bitte noch einmal."
       }
     }
+  },
+  "desk": {
+    "title": "Moderation",
+    "intro": "Jede Meldung schauen wir uns innerhalb von zwei Werktagen an. Akute Fälle stehen oben.",
+    "back": "Zurück zum Admin-Bereich",
+    "views": {
+      "offen": "Offen",
+      "erledigt": "Erledigt",
+      "massnahmen": "Maßnahmen",
+      "team": "Moderation im Team"
+    },
+    "loadError": "Die Daten konnten nicht geladen werden. Bitte die Seite neu laden.",
+    "emptyOpen": "Keine offenen Meldungen.",
+    "emptyClosed": "Noch keine erledigten Meldungen.",
+    "emptyActions": "Keine Maßnahmen in den letzten 90 Tagen.",
+    "acute": "Akut",
+    "legacy": "Connect-Meldung (alt)",
+    "reportedAt": "Gemeldet am {date}",
+    "closedAt": "Erledigt am {date}",
+    "targets": {
+      "profile": "Profil",
+      "network_message": "Nachricht",
+      "org_chat_message": "Teamraum-Nachricht",
+      "conversation": "Gespräch oder Kontaktanfrage"
+    },
+    "content": "Der gemeldete Inhalt",
+    "contentHidden": "Ausgeblendet",
+    "contentGone": "Der Inhalt ist nicht mehr da (zurückgenommen oder gelöscht).",
+    "comment": "Satz der meldenden Person",
+    "noComment": "Kein Satz dazu.",
+    "reporter": "Meldet",
+    "reported": "Gemeldet",
+    "personGone": "Konto gelöscht",
+    "noName": "ohne Namen",
+    "since": "dabei seit {date}",
+    "tier": "Stufe {tier}",
+    "reportsAgainst": "{count, plural, =0 {nie gemeldet} one {einmal gemeldet} other {# Mal gemeldet}}",
+    "actionsCount": "{count, plural, =0 {keine Maßnahme} one {eine Maßnahme} other {# Maßnahmen}}",
+    "restricted": "gesperrt",
+    "roles": {
+      "founder": "Founder",
+      "advisor": "Advisor"
+    },
+    "outcomes": {
+      "no_action": "ohne Maßnahme",
+      "action": "gehandelt"
+    },
+    "closeNoAction": "Erledigt, ohne Maßnahme",
+    "closeAction": "Erledigt, gehandelt",
+    "act": "Maßnahme",
+    "kindLabel": "Was soll passieren?",
+    "kinds": {
+      "notice": "Stufe 1 · Freundlicher Hinweis",
+      "hide": "Stufe 2 · Nachricht ausblenden",
+      "warning": "Stufe 3 · Verwarnung",
+      "suspension": "Stufe 4 · Zeitweise sperren",
+      "demotion": "Stufe 4 · Herabstufen",
+      "exclusion": "Stufe 5 · Ausschließen"
+    },
+    "kindsShort": {
+      "notice": "Hinweis",
+      "hide": "Ausgeblendet",
+      "warning": "Verwarnung",
+      "suspension": "Sperre",
+      "demotion": "Herabstufung",
+      "exclusion": "Ausschluss"
+    },
+    "kindsHint": "Stufe 1 und 2 wirken sofort. Ab Stufe 3 entsteht ein Vorschlag: Die Person hat fünf Werktage für ihre Sicht, Sperre und Ausschluss bestätigt eine zweite Person.",
+    "messageLabel": "Nachricht an die Person",
+    "messageHint": "Das liest die Person. Freundlich und klar, mindestens 20 Zeichen. Bei „ausblenden“ freiwillig.",
+    "reasonLabel": "Grund (intern)",
+    "reasonHint": "Nur für die Moderation, mindestens 10 Zeichen. Die Person sieht das nicht.",
+    "endsLabel": "Gesperrt bis (bei Sperre)",
+    "demoteLabel": "Herabstufen auf (bei Herabstufung)",
+    "demoteOptions": {
+      "1": "Stufe 1 · angemeldet",
+      "2": "Stufe 2 · aufgenommen"
+    },
+    "acuteLabel": "Akut: ohne Anhörung (Bedrohung, Übergriff, sexualisierte Belästigung)",
+    "closeReportLabel": "Meldung danach als erledigt schließen",
+    "submit": "Maßnahme auslösen",
+    "hideOnlyMessages": "Ausblenden geht nur bei Nachrichten.",
+    "sections": {
+      "proposed": "Warten auf Entscheidung",
+      "appeals": "Offene Einsprüche",
+      "active": "Wirksam",
+      "recent": "Zuletzt"
+    },
+    "status": {
+      "proposed": "Vorschlag",
+      "active": "wirksam",
+      "rejected": "verworfen",
+      "lifted": "aufgehoben"
+    },
+    "byLine": "Vorgeschlagen von {name} am {date}",
+    "byMe": "dir",
+    "confirmedBy": "Bestätigt von {name}",
+    "hearingUntil": "Anhörung bis {date}",
+    "hearingOver": "Anhörung vorbei",
+    "noHearing": "Akut, ohne Anhörung",
+    "endsAt": "bis {date}",
+    "statement": "Sicht der Person",
+    "noStatement": "Noch keine Antwort.",
+    "appeal": "Einspruch",
+    "appealDecided": "Entschieden: {outcome}",
+    "appealOutcomes": {
+      "upheld": "bleibt bestehen",
+      "lifted": "aufgehoben"
+    },
+    "reason": "Grund (intern)",
+    "message": "Nachricht an die Person",
+    "confirm": "Bestätigen",
+    "confirmSecondPerson": "Das bestätigt eine zweite Person, nicht du.",
+    "reject": "Verwerfen",
+    "liftLabel": "Aufheben, weil …",
+    "lift": "Aufheben",
+    "decideLabel": "Antwort an die Person",
+    "decideHint": "Du entscheidest nur, wenn du vorher nicht beteiligt warst.",
+    "upheld": "Bleibt bestehen",
+    "liftedByAppeal": "Aufheben",
+    "team": {
+      "intro": "Moderator:innen sehen Meldungen und eine Kurzsicht der Beteiligten und lösen Stufe 1 und 2 aus. Du wählst sie aus, sie sagen Vertraulichkeit zu, und du kannst die Rolle jederzeit wieder entziehen.",
+      "empty": "Noch niemand in der Moderation.",
+      "since": "seit {date}",
+      "remove": "Rolle entziehen",
+      "addTitle": "Jemanden aufnehmen",
+      "email": "E-Mail-Adresse des Kontos",
+      "confidentiality": "Die Person hat die Vertraulichkeitszusage unterschrieben.",
+      "add": "In die Moderation aufnehmen"
+    },
+    "results": {
+      "closed": "Die Meldung ist erledigt. Die meldende Person bekommt einen kurzen Hinweis.",
+      "created": "Die Maßnahme wirkt. Die Person bekommt eine Nachricht.",
+      "proposed": "Der Vorschlag steht. Die Person ist zur Anhörung eingeladen, falls es keine akute Sache ist.",
+      "confirmed": "Bestätigt. Die Maßnahme wirkt jetzt.",
+      "rejected": "Der Vorschlag ist verworfen.",
+      "lifted": "Die Maßnahme ist aufgehoben.",
+      "appeal": "Über den Einspruch ist entschieden. Die Person bekommt eine Nachricht.",
+      "moderator": "Gespeichert.",
+      "invalid": "Da fehlt etwas. Bitte die Felder prüfen.",
+      "error": "Das hat nicht geklappt. Bitte noch einmal versuchen.",
+      "hearing_running": "Die Anhörung läuft noch. Bestätigen geht erst danach, oder sobald die Person geantwortet hat.",
+      "second_person": "Sperre und Ausschluss bestätigt eine zweite Person, nicht wer vorgeschlagen hat.",
+      "admin_only": "Das darf nur ein Admin.",
+      "message_required": "Bitte eine Nachricht an die Person schreiben, mindestens 20 Zeichen.",
+      "reason_required": "Bitte einen Grund angeben, mindestens 10 Zeichen.",
+      "ends_invalid": "Bitte ein Enddatum für die Sperre wählen, höchstens ein Jahr ab heute.",
+      "demote_invalid": "Herabstufen geht nur auf eine niedrigere Stufe als die jetzige.",
+      "target_missing": "Die Nachricht gibt es nicht mehr.",
+      "appeal_involved": "Über den Einspruch entscheidet jemand, der vorher nicht beteiligt war.",
+      "not_found_email": "Zu dieser E-Mail-Adresse gibt es kein Konto."
+    },
+    "navEntry": "Moderation",
+    "decideSubmit": "Entscheiden"
   }
 }

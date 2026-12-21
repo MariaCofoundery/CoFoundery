@@ -315,5 +315,6 @@
     "team": "Team",
     "openAll": "Open all",
     "closeAll": "Close all"
-  }
+  },
+  "moderation": "Moderation"
 }
