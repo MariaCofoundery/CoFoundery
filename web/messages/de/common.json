@@ -110,8 +110,8 @@
   },
   "kodex": {
     "title": "Unser Kodex",
-    "intro": "So wollen wir hier miteinander umgehen. Sieben Sätze, die alle beim Eintritt bestätigen.",
-    "version": "Fassung vom 18. Dezember 2026",
+    "intro": "So wollen wir hier miteinander umgehen. Acht Sätze, die alle beim Eintritt bestätigen.",
+    "version": "Fassung vom 21. Dezember 2026",
     "items": {
       "eyeLevel": {
         "title": "Augenhöhe ohne Wenn und Aber",
@@ -136,6 +136,10 @@
       "help": {
         "title": "Hilfe bleibt Hilfe",
         "text": "Bezahlte Angebote sind klar als solche erkennbar. Niemand nutzt ein Hilfsgespräch als verstecktes Verkaufsgespräch."
+      },
+      "reply": {
+        "title": "Niemand läuft ins Leere",
+        "text": "Wer angefragt wird, antwortet – auch mit einem Nein. Und wer etwas nicht mehr braucht, sagt kurz ab."
       },
       "speakUp": {
         "title": "Hinschauen statt wegsehen",

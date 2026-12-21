@@ -110,8 +110,8 @@
   },
   "kodex": {
     "title": "Our code of conduct",
-    "intro": "This is how we want to treat each other here. Seven sentences that everyone confirms when joining.",
-    "version": "Version of 18 December 2026",
+    "intro": "This is how we want to treat each other here. Eight sentences that everyone confirms when joining.",
+    "version": "Version of 21 December 2026",
     "items": {
       "eyeLevel": {
         "title": "Eye level, no ifs or buts",
@@ -136,6 +136,10 @@
       "help": {
         "title": "Help stays help",
         "text": "Paid offers are clearly marked as such. Nobody uses a support conversation as a hidden sales pitch."
+      },
+      "reply": {
+        "title": "No one is left hanging",
+        "text": "If someone reaches out to you, you answer – even if it's a no. And if you no longer need something, you say so."
       },
       "speakUp": {
         "title": "Speak up instead of looking away",

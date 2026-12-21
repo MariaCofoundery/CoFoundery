@@ -330,8 +330,10 @@
     },
     "reminder": {
       "title": "Unser Kodex: bitte einmal bestätigen",
-      "text": "Wir haben sieben Sätze aufgeschrieben, wie wir hier miteinander umgehen. Lies sie und bestätige mit einem Klick.",
-      "cta": "Kodex lesen"
+      "text": "Wir haben acht Sätze aufgeschrieben, wie wir hier miteinander umgehen. Lies sie und bestätige mit einem Klick.",
+      "cta": "Kodex lesen",
+      "updatedTitle": "Unser Kodex hat einen neuen Satz",
+      "updatedText": "„Niemand läuft ins Leere“: Wer angefragt wird, antwortet, auch mit einem Nein. Lies ihn und bestätige den Kodex noch einmal."
     },
     "kodexPage": {
       "signedInAccept": "Du hast den Kodex noch nicht bestätigt.",

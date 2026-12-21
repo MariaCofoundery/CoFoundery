@@ -10,10 +10,10 @@ function KodexNumber({ value }: { value: number }) {
 }
 
 /**
- * Die sieben Saetze des Kodex, nummeriert.
+ * Die acht Saetze des Kodex, nummeriert.
  *
  * Voll (Seite /kodex): Ueberschrift und Satz untereinander.
- * Kompakt (Einstieg, 20.12.2026 mit Maria): nur die sieben Ueberschriften, der Satz klappt beim Antippen auf. Wer genau
+ * Kompakt (Einstieg, 20.12.2026 mit Maria): nur die Ueberschriften, der Satz klappt beim Antippen auf. Wer genau
  * lesen will, kann; wer weiter will, sieht trotzdem, worum es geht. Ohne JavaScript (details/summary).
  */
 export async function KodexList({ compact = false }: { compact?: boolean }) {

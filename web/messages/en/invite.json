@@ -330,8 +330,10 @@
     },
     "reminder": {
       "title": "Our code of conduct: please confirm once",
-      "text": "We've written down seven sentences about how we treat each other here. Read them and confirm with one click.",
-      "cta": "Read the code of conduct"
+      "text": "We've written down eight sentences about how we treat each other here. Read them and confirm with one click.",
+      "cta": "Read the code of conduct",
+      "updatedTitle": "Our code of conduct has a new sentence",
+      "updatedText": "“No one is left hanging”: if someone reaches out to you, you answer, even if it's a no. Read it and confirm the code once more."
     },
     "kodexPage": {
       "signedInAccept": "You haven't confirmed the code of conduct yet.",

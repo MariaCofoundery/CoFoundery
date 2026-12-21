@@ -875,7 +875,7 @@ export default function DatenschutzPage() {
             </p>
             <Sub>Unser Kodex</Sub>
             <p>
-              Beim Eintritt bestätigst du unseren Kodex, sieben Sätze dazu, wie wir miteinander umgehen. Wir speichern die
+              Beim Eintritt bestätigst du unseren Kodex, acht Sätze dazu, wie wir miteinander umgehen. Wir speichern die
               Bestätigung mit der Fassung des Textes und dem Zeitpunkt (Art. 6 Abs. 1 lit. b DSGVO: Die Bestätigung gehört
               zu den Nutzungsregeln). Den Kodex kannst du unter made2found.de/kodex jederzeit nachlesen.
             </p>

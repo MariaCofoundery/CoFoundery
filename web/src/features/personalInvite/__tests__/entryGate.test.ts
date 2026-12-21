@@ -30,7 +30,7 @@ test("a programme entry shows the code of conduct on the welcome page, not as a 
   assert.doesNotMatch(combined.slice(0, combined.indexOf("\n}\n")), /program_code|team_share|consent_events/u, "the Kodex is no programme consent");
 });
 
-test("the entry shows the code of conduct compact: seven headings, each sentence to open, the full version linked", () => {
+test("the entry shows the code of conduct compact: eight headings, each sentence to open, the full version linked", () => {
   const list = read("src/features/kodex/KodexList.tsx");
   assert.match(list, /<details/u);
   assert.match(list, /<summary/u);
@@ -87,7 +87,7 @@ test("German and English have the same texts for the entry steps", () => {
   const kodexDe = JSON.parse(read("messages/de/common.json")).kodex;
   const kodexEn = JSON.parse(read("messages/en/common.json")).kodex;
   assert.deepEqual(keys(kodexDe).sort(), keys(kodexEn).sort());
-  assert.equal(Object.keys(kodexDe.items).length, 7, "seven sentences");
+  assert.equal(Object.keys(kodexDe.items).length, 8, "eight sentences");
 });
 
 test("the link card shows inviters only clicks and sign-ups, never names, never activity, and no card during a running programme", () => {
