@@ -86,8 +86,9 @@ export async function createModerationActionAction(formData: FormData) {
   });
   if (error) back(view, deskErrorResult(error.message));
   const created = data as { user_id?: string; status?: string; hearing?: boolean } | null;
-  // Pflichtmail ohne Inhalt, sobald die Person etwas lesen soll: wirksam (Stufe 1/2) oder zur Anhoerung eingeladen.
-  if (created?.user_id && (created.status === "active" || created.hearing)) await sendModerationMail(created.user_id);
+  // Pflichtmail ohne Inhalt, sobald die Person etwas lesen soll: wirksam (Stufe 1) oder zur Anhoerung eingeladen.
+  // Ausblenden (Stufe 2) bekommt wie in der Datenbank (moderation_apply_internal) keinen eigenen Hinweis und keine Mail.
+  if (created?.user_id && kind !== "hide" && (created.status === "active" || created.hearing)) await sendModerationMail(created.user_id);
 
   // Die Meldung gleich mit schliessen ("gehandelt"), wenn gewuenscht. Die meldende Person bekommt dann ihren Hinweis.
   if (reportId && (source === "safety" || source === "legacy") && formData.get("closeReport") === "on") {

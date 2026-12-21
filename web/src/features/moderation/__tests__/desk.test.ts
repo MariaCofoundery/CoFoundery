@@ -60,6 +60,8 @@ test("Kurzsicht: keine Bewertung, kein Profil-Link; Pflichtmail nur ohne Inhalt"
   const notify = source("src/features/moderation/moderationNotify.ts");
   assert.match(notify, /const PATH = "\/moderation"/);
   assert.doesNotMatch(notify, /reason|message:/);
+  // Ausblenden: kein Hinweis in der Datenbank, also auch keine Mail.
+  assert.match(source("src/features/moderation/deskActions.ts"), /kind !== "hide" && \(created\.status === "active" \|\| created\.hearing\)\) await sendModerationMail/);
 });
 
 test("Moderator:innen ohne Admin-Rolle sehen den Menuepunkt Moderation", () => {
