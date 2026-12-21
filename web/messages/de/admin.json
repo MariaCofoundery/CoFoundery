@@ -121,7 +121,8 @@
       "blog": "Blog",
       "heart": "{count} warten oder sind neu",
       "origin": "Herkunft und Wachstum",
-      "admission": "Aufnahme und Stufen"
+      "admission": "Aufnahme und Stufen",
+      "packages": "Pakete prüfen"
     },
     "migrationMissing": "Diese Ansicht braucht ein Datenbank-Update, das auf diesem Server noch nicht eingespielt ist. Spiel die ausstehenden Migrationen ein, dann erscheint sie.",
     "teamChecks": {
@@ -735,6 +736,55 @@
       "reason": "Bei einer Absage fehlt der Grund.",
       "message": "Bei einer Absage braucht es mindestens 40 Zeichen Begründung.",
       "tierReason": "Der Grund braucht mindestens zehn Zeichen."
+    }
+  },
+  "packages": {
+    "title": "Pakete prüfen",
+    "intro": "Jedes Paket prüfst du vor der Freigabe nach der Prüfliste. Eine neue Fassung ersetzt die alte erst, wenn du sie freigibst.",
+    "back": "Zurück zum Admin-Bereich",
+    "views": {
+      "review": "In Prüfung",
+      "live": "Freigegeben"
+    },
+    "checklist": "Prüfliste: Ergebnis in einem Satz, Dauer, Preis, Grenzen, keine Erfolgs- oder Heilversprechen, keine Rechts- oder Steuerberatung ohne Zulassung, Bezug zum Kodex.",
+    "emptyReview": "Gerade wartet kein Paket auf Prüfung.",
+    "emptyLive": "Noch keine freigegebenen Pakete.",
+    "loadError": "Die Pakete konnten nicht geladen werden.",
+    "by": "von {name}",
+    "tier": "Stufe {tier}",
+    "tierHint": "Sichtbar erst ab Stufe 3.",
+    "version": "Fassung {n}",
+    "submittedOn": "eingereicht am {date}",
+    "approvedOn": "freigegeben am {date}",
+    "offline": "offline",
+    "current": "Bisher freigegeben",
+    "noteLabel": "Hinweis an die Person",
+    "noteHint": "Bei „zurückgeben“ Pflicht, mindestens 10 Zeichen. Die Person liest ihn bei ihrem Paket.",
+    "approve": "Freigeben",
+    "returnIt": "Mit Hinweis zurückgeben",
+    "decision": "Entscheidung",
+    "decide": "Speichern",
+    "profile": "Profil ansehen",
+    "gate": {
+      "title": "Fachleute für Mitglieder sichtbar",
+      "on": "Sichtbar",
+      "off": "Noch nicht sichtbar",
+      "textOff": "Gerade sehen nur die Fachleute selbst und Admins die Profile und Pakete. Schalte erst um, wenn Anwältin, Vertrauensperson, Moderatorin, Fachpersonen, Finanzperson und Probelauf abgehakt sind.",
+      "textOn": "Mitglieder sehen jetzt Profile ab Stufe 2 und freigegebene Pakete ab Stufe 3, außer bei Pause oder Sperre.",
+      "confirm": "Ich habe die Bedingungen im Bauplan geprüft.",
+      "switchOn": "Sichtbar schalten",
+      "switchOff": "Wieder verbergen",
+      "changed": "zuletzt geändert am {date}"
+    },
+    "results": {
+      "approved": "Freigegeben. Die Person bekommt einen Hinweis.",
+      "returned": "Zurückgegeben. Die Person bekommt einen Hinweis.",
+      "note": "Bitte einen Hinweis schreiben, mindestens 10 Zeichen.",
+      "own": "Eigene Pakete prüft jemand anderes.",
+      "stale": "Das Paket ist nicht mehr in Prüfung.",
+      "gate": "Gespeichert.",
+      "confirm": "Bitte bestätige zuerst, dass du die Bedingungen geprüft hast.",
+      "error": "Das hat nicht geklappt. Bitte noch einmal versuchen."
     }
   }
 }

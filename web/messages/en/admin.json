@@ -121,7 +121,8 @@
       "blog": "Blog",
       "heart": "{count} waiting or new",
       "origin": "Origin and growth",
-      "admission": "Admission and tiers"
+      "admission": "Admission and tiers",
+      "packages": "Review packages"
     },
     "migrationMissing": "This view needs a database update that has not been applied on this server yet. Apply the pending migrations and it will appear.",
     "teamChecks": {
@@ -735,6 +736,55 @@
       "reason": "The reason for declining is missing.",
       "message": "Declining needs at least 40 characters of explanation.",
       "tierReason": "The reason needs at least ten characters."
+    }
+  },
+  "packages": {
+    "title": "Review packages",
+    "intro": "You review every package against the checklist before approving it. A new version only replaces the old one once you approve it.",
+    "back": "Back to the admin area",
+    "views": {
+      "review": "In review",
+      "live": "Approved"
+    },
+    "checklist": "Checklist: outcome in one sentence, duration, price, limits, no promises of success or healing, no legal or tax advice without a license, connection to the code.",
+    "emptyReview": "No package is waiting for review right now.",
+    "emptyLive": "No approved packages yet.",
+    "loadError": "The packages could not be loaded.",
+    "by": "by {name}",
+    "tier": "Tier {tier}",
+    "tierHint": "Only visible from tier 3.",
+    "version": "Version {n}",
+    "submittedOn": "submitted on {date}",
+    "approvedOn": "approved on {date}",
+    "offline": "offline",
+    "current": "Previously approved",
+    "noteLabel": "Note to the person",
+    "noteHint": "Required when returning, at least 10 characters. The person reads it next to their package.",
+    "approve": "Approve",
+    "returnIt": "Return with a note",
+    "decision": "Decision",
+    "decide": "Save",
+    "profile": "View profile",
+    "gate": {
+      "title": "Experts visible to members",
+      "on": "Visible",
+      "off": "Not visible yet",
+      "textOff": "Right now only the experts themselves and admins see profiles and packages. Only switch this on once the lawyer, trusted person, moderator, experts, finance person and trial run are ticked off.",
+      "textOn": "Members now see profiles from tier 2 and approved packages from tier 3, except during a break or suspension.",
+      "confirm": "I have checked the conditions in the build plan.",
+      "switchOn": "Make visible",
+      "switchOff": "Hide again",
+      "changed": "last changed on {date}"
+    },
+    "results": {
+      "approved": "Approved. The person gets a note.",
+      "returned": "Returned. The person gets a note.",
+      "note": "Please write a note, at least 10 characters.",
+      "own": "Someone else reviews your own packages.",
+      "stale": "The package is no longer in review.",
+      "gate": "Saved.",
+      "confirm": "Please confirm first that you have checked the conditions.",
+      "error": "That didn't work. Please try again."
     }
   }
 }

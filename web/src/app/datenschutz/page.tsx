@@ -912,6 +912,33 @@ export default function DatenschutzPage() {
               berechtigtes Interesse an einer fairen und nachvollziehbaren Aufnahme (Art. 6 Abs. 1 lit. f DSGVO). Die Notiz
               löschen wir zwölf Monate nach der Entscheidung, alles andere mit deinem Konto.
             </p>
+            {/*
+              LEGAL REVIEW REQUIRED (Profil, Pakete, Bedingungen fuer Fachleute; Etappe 2, Schritt 3, 21.12.2026):
+              Rechtsgrundlage lit. b fuer Profil, Pakete und Bedingungen; Sichtbarkeit nur fuer Angemeldete; die
+              Bedingungen selbst (Provision, Storno) sind ein Entwurf und gehoeren in die Nutzungsbedingungen.
+              supabase/migrations/20270630120000_expert_profiles_packages.sql.
+            */}
+            <Sub>Profil und Pakete</Sub>
+            <p>
+              Ab der Aufnahme kannst du ein Profil anlegen und Pakete anbieten. Wir speichern dafür:
+            </p>
+            <List
+              items={[
+                "dein Profil: Themenfelder, ein paar Sätze, wobei du hilfst, Sprachen und, wenn du magst, eine kostenlose Sprechstunde mit Dauer, Rhythmus und einem Link zu deinem Kalender",
+                "ob und bis wann du Pause machst",
+                "deine Pakete mit allen Fassungen: Titel, Ergebnis, für wen, Ablauf, Dauer, Preis, Umsatzsteuer-Hinweis, Grenzen und Themenfeld, dazu ob und wann Maria eine Fassung freigegeben oder mit Hinweis zurückgegeben hat",
+                "deine Bestätigung der Bedingungen für Fachleute, mit der Fassung des Textes und dem Zeitpunkt",
+                "für eine faire Reihenfolge bei Vorschlägen später nur das Datum, an dem du zuletzt vorgeschlagen wurdest, keine Klicks",
+              ]}
+            />
+            <p>
+              Dein Profil sehen nur angemeldete Mitglieder, und erst, wenn wir Fachleute insgesamt sichtbar schalten. Nie
+              während einer Pause oder Sperre. Pakete sind nur in der freigegebenen Fassung und erst ab Stufe 3
+              sichtbar. Dein Foto erscheint nur, wenn du es in deinem Profil für Mitglieder freigegeben hast. Angaben zu
+              Geschlecht, Herkunft oder Alter fragen wir nicht ab. Profil und Pakete erscheinen nicht in Suchmaschinen.
+              Du bekommst alles mit dem Datenexport. Rechtsgrundlage ist deine Teilnahme als Fachperson (Art. 6 Abs. 1
+              lit. b DSGVO). Wir löschen alles mit deinem Konto; ein Paket kannst du jederzeit selbst löschen.
+            </p>
           </BulletSection>
 
           {/*

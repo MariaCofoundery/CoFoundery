@@ -68,3 +68,34 @@ export async function adminSetAdvisorTierAction(formData: FormData) {
   if (error) back("tiers", error.message?.includes("admission_not_advisor") ? "notAdvisor" : "error");
   back("tiers", "saved");
 }
+
+const PACKAGES_PAGE = "/admin/pakete";
+
+function backToPackages(view: string, result: string): never {
+  revalidatePath(PACKAGES_PAGE);
+  redirect(`${PACKAGES_PAGE}?ansicht=${view === "live" ? "live" : "review"}&ergebnis=${result}`);
+}
+
+/** Paket freigeben oder mit Hinweis zurueckgeben (Schritt 3). Die Wahl kommt aus einer Auswahlgruppe, nicht vom Knopf. */
+export async function adminReviewPackageAction(formData: FormData) {
+  const client = await requirePlatformAdmin();
+  const id = String(formData.get("versionId") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  const note = String(formData.get("note") ?? "").trim();
+  if (!UUID.test(id) || (decision !== "approve" && decision !== "return")) backToPackages("review", "error");
+  if (decision === "return" && note.length < 10) backToPackages("review", "note");
+  const { error } = await client.rpc("admin_review_package", { p_version: id, p_decision: decision, p_note: note || null });
+  if (error) {
+    const code = error.message ?? "";
+    backToPackages("review", code.includes("expert_review_own") ? "own" : code.includes("expert_package_not_in_review") ? "stale" : code.includes("expert_review_note_required") ? "note" : "error");
+  }
+  backToPackages("review", decision === "approve" ? "approved" : "returned");
+}
+
+/** Das Tor: Fachleute fuer Mitglieder sichtbar schalten oder wieder verbergen. Einschalten nur mit Bestaetigung. */
+export async function adminSetExpertsVisibleAction(enabled: boolean, formData: FormData) {
+  const client = await requirePlatformAdmin();
+  if (enabled && formData.get("confirm") !== "yes") backToPackages("review", "confirm");
+  const { error } = await client.rpc("admin_set_platform_switch", { p_key: "experts_visible", p_enabled: enabled });
+  backToPackages("review", error ? "error" : "gate");
+}

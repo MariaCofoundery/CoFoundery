@@ -7,7 +7,7 @@
  */
 export const EXPERT_TERMS_VERSION = "bedingungen-2026-12-21";
 
-export const EXPERT_TERMS_ITEMS = ["broker", "commission", "report", "cancel", "direct", "review"] as const;
+export const EXPERT_TERMS_ITEMS = ["broker", "commission", "report", "cancel", "packages", "complaints"] as const;
 export type ExpertTermsItem = (typeof EXPERT_TERMS_ITEMS)[number];
 
 /** Vorlaeufige Provision in Prozent vom Nettobetrag (Bauplan, 21.12.2026; Finanzperson klaert Hoehe und Dauer). */

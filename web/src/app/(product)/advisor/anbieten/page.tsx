@@ -5,6 +5,8 @@ import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { getDashboardRoleViews } from "@/features/dashboard/dashboardRoleData";
 import { acceptPledgeAction, requestAdmissionAction, withdrawAdmissionAction } from "@/features/experts/actions";
+import { setExpertPauseAction } from "@/features/experts/profileActions";
+import { getMyExpertProfile, type MyExpertProfile } from "@/features/experts/profileData";
 import { EXPERT_PLEDGE_ITEMS } from "@/features/experts/pledge";
 import { getMyAdvisorStanding, type AdvisorStanding } from "@/features/experts/standing";
 import { TierPath } from "@/features/experts/TierPath";
@@ -21,7 +23,8 @@ export const dynamic = "force-dynamic";
  * Der eigene Stand 1 angemeldet -> 2 aufgenommen -> 3 Fachperson, und was als Naechstes dran ist:
  *   Stufe 1: Kodex bestaetigen, Steckbrief schicken, warten (Gespraech), oder die Begruendung einer Absage lesen.
  *   Stufe 2/3: zuerst die Zusage zur Erreichbarkeit und das Handy (Willkommen), danach der Block Erreichbarkeit.
- * Pakete, Anfragen und die Pause kommen mit Schritt 3.
+ * Ab Stufe 2 (Schritt 3): Profil und Pakete als zwei Karten mit eigenen Seiten, die Pause im Block Erreichbarkeit.
+ * Anfragen, Erinnerung und automatische Pause kommen mit Schritt 4.
  *
  * Moment dieser Seite ist der Weg im Kopf: Der Balken im Logo-Verlauf fuellt sich einmal. Das ist der EIGENE Stand,
  * kein Vergleich mit anderen. Keine zweite Markenflaeche (der Kopf ist schon eine).
@@ -39,6 +42,12 @@ const RESULT_TONE: Record<string, "ok" | "alert"> = {
   link: "alert",
   agree: "alert",
   blocked: "alert",
+  profileSaved: "ok",
+  paused: "ok",
+  resumed: "ok",
+  pauseInvalid: "alert",
+  restricted: "alert",
+  notAdmitted: "alert",
 };
 
 function berlinDate(value: string | null, locale: string) {
@@ -77,9 +86,10 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
   if (!user) redirect(buildLoginRedirectPath("/advisor/anbieten"));
 
   const client = await createClient();
-  const [roleViews, standing, t, locale, query] = await Promise.all([
+  const [roleViews, standing, expert, t, locale, query] = await Promise.all([
     getDashboardRoleViews(user.id),
     getMyAdvisorStanding(client),
+    getMyExpertProfile(client),
     getTranslations("advisor.offer"),
     getLocale(),
     searchParams,
@@ -243,8 +253,10 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
         </div>
       ) : null}
 
+      {(phase === "admitted" || phase === "expert") && expert ? <OfferOverview expert={expert} userId={user.id} /> : null}
+
       {phase === "admitted" || phase === "expert" ? (
-        <section aria-labelledby="reach-title" className={`mt-6 ${CARD}`}>
+        <section id="erreichbarkeit" aria-labelledby="reach-title" className={`mt-6 scroll-mt-24 ${CARD}`}>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 id="reach-title" className="text-heading font-semibold text-ink">
               {t("reach.title")}
@@ -266,11 +278,12 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
               </div>
               {phoneSetup}
             </li>
-            <li className="flex flex-wrap items-center gap-3 py-4">
-              <div className="min-w-0 grow">
+            <li className="grid gap-3 py-4">
+              <div>
                 <p className="text-body font-semibold text-ink">{t("reach.pauseTitle")}</p>
                 <p className="text-small text-muted">{t("reach.pauseText")}</p>
               </div>
+              <PauseControl expert={expert} locale={locale} />
             </li>
           </ul>
           <details className="mt-2 border-t border-line pt-4">
@@ -286,5 +299,103 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
         </section>
       ) : null}
     </main>
+  );
+}
+
+/** Profil und Pakete auf einen Blick (Schritt 3). Zustaende als Chips, keine Zahlen ueber andere. */
+async function OfferOverview({ expert, userId }: { expert: MyExpertProfile; userId: string }) {
+  const t = await getTranslations("advisor.offer");
+  const live = expert.packages.filter((pkg) => pkg.live && !pkg.offline).length;
+  const review = expert.packages.filter((pkg) => pkg.open?.state === "review").length;
+  const returned = expert.packages.filter((pkg) => pkg.open?.state === "returned").length;
+  // Das Tor allein ist kein Grund, den die Person beheben kann; es steht trotzdem da, damit niemand raetselt.
+  const reasons = expert.hiddenReasons;
+  return (
+    <div className="mt-6 grid gap-5 lg:grid-cols-2">
+      <section aria-labelledby="profile-card" className={CARD}>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="profile-card" className="text-heading font-semibold text-ink">
+            {t("overview.profileTitle")}
+          </h2>
+          {expert.profile && reasons.length === 0 ? <span className={chip("ok")}>{t("overview.visible")}</span> : null}
+        </div>
+        {!expert.profile ? <p className="mt-2 text-body text-muted">{t("overview.profileMissing")}</p> : null}
+        {expert.profile && reasons.length > 0 ? (
+          <div className="mt-3">
+            <p className="text-small font-semibold text-ink">{t("overview.hiddenTitle")}</p>
+            <ul className="mt-1 list-disc pl-5 text-small text-ink-soft">
+              {reasons.map((reason) => (
+                <li key={reason}>{t(`reasons.${reason}`)}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link href="/advisor/anbieten/profil" className={button(expert.profile ? "secondary" : "primary", "sm")}>
+            {expert.profile ? t("overview.profileEdit") : t("overview.profileCreate")}
+          </Link>
+          {expert.profile ? (
+            <Link href={`/fachleute/${userId}`} className={button("quiet", "sm")}>
+              {t("overview.preview")}
+            </Link>
+          ) : null}
+        </div>
+      </section>
+      <section id="pakete" aria-labelledby="packages-card" className={`${CARD} scroll-mt-24`}>
+        <h2 id="packages-card" className="text-heading font-semibold text-ink">
+          {t("overview.packagesTitle")}
+        </h2>
+        <p className="mt-2 text-body text-muted">
+          {expert.packages.length === 0 ? t("overview.packagesNone") : t("overview.packagesCount", { live, review, returned })}
+        </p>
+        {expert.tier < 3 ? <p className="mt-2 text-small text-muted">{t("overview.tier2Packages")}</p> : null}
+        <div className="mt-5">
+          <Link href="/advisor/anbieten/pakete" className={button("secondary", "sm")}>
+            {t("overview.packagesManage")}
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** Pause selbst setzen, optional bis zu einem Tag. Automatische Pause (Schritt 4) mit eigenem Satz. */
+async function PauseControl({ expert, locale }: { expert: MyExpertProfile | null; locale: string }) {
+  const t = await getTranslations("advisor.offer");
+  if (!expert?.profile) return <p className="text-small text-muted">{t("pause.noProfile")}</p>;
+  const profile = expert.profile;
+  if (expert.paused) {
+    return (
+      <form action={setExpertPauseAction} className="flex flex-wrap items-center gap-3">
+        <input type="hidden" name="paused" value="0" />
+        <span className={chip("neutral")}>
+          {profile.pauseKind === "auto"
+            ? t("pause.pausedAuto")
+            : profile.pauseUntil
+              ? t("pause.pausedUntil", { date: berlinDate(profile.pauseUntil, locale) })
+              : t("pause.pausedSelf", { date: berlinDate(profile.pausedAt, locale) })}
+        </span>
+        <button type="submit" className={button("primary", "sm")}>
+          {t("pause.end")}
+        </button>
+      </form>
+    );
+  }
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+  return (
+    <form action={setExpertPauseAction} className="flex flex-wrap items-end gap-3">
+      <input type="hidden" name="paused" value="1" />
+      <span className={`${chip("ok")} self-center`}>{t("pause.active")}</span>
+      <label className="grid gap-1">
+        <span className={FIELD_LABEL}>{t("pause.untilLabel")}</span>
+        <input type="date" name="until" min={today} className={FIELD} aria-describedby="pause-until-hint" />
+      </label>
+      <button type="submit" className={button("secondary", "sm")}>
+        {t("pause.start")}
+      </button>
+      <span id="pause-until-hint" className={`basis-full ${FIELD_HINT}`}>
+        {t("pause.untilHint")}
+      </span>
+    </form>
   );
 }
