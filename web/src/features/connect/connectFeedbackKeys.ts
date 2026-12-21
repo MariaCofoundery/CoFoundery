@@ -23,6 +23,7 @@ export const CONNECT_ERROR_KEYS = [
   "contact",
   "contact_profile",
   "contact_self",
+  "contact_daily_limit",
   "contact_unavailable",
   "intro_limit",
   "intro_paused",

@@ -79,6 +79,11 @@ const EXPORTED_TABLES = [
   { table: "advisor_admissions", column: "user_id" },
   { table: "advisor_tiers", column: "user_id" },
   { table: "advisor_tier_events", column: "user_id" },
+  // Melden und Moderation (20270628120000): eigene Meldungen, eigene Anhoerungen und Einsprueche. Die Massnahmen gegen
+  // einen selbst kommen unten ueber get_my_moderation (mit der Nachricht an die Person, ohne den internen Grund).
+  { table: "safety_reports", column: "reporter_user_id" },
+  { table: "moderation_statements", column: "user_id" },
+  { table: "moderation_appeals", column: "user_id" },
   { table: "founder_nav_prefs", column: "user_id" },
   { table: "research_consent_prompt_seen", column: "user_id" },
   { table: "feedback_moments", column: "user_id" },
@@ -285,6 +290,16 @@ export async function buildAccountExport(
     for (const table of ACCOUNT_EXPORT_RESTRICTED_TABLES) {
       daten[table] = Array.isArray(rows[table]) ? (rows[table] as unknown[]) : [];
     }
+  }
+
+  // Massnahmen der Moderation und eine geltende Sperre: so, wie die Person sie auf /moderation sieht.
+  const moderation = await client.rpc("get_my_moderation");
+  if (moderation.error || !moderation.data || typeof moderation.data !== "object") {
+    nichtEnthalten.push({ tabelle: "moderation_actions", grund: moderation.error?.message ?? "no_data" });
+  } else {
+    const view = moderation.data as { actions?: unknown[]; restriction?: unknown };
+    daten.moderation_actions = Array.isArray(view.actions) ? view.actions : [];
+    daten.account_restrictions = view.restriction ? [view.restriction] : [];
   }
 
   return {

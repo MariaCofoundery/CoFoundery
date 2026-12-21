@@ -241,7 +241,9 @@ export async function requestConnectContactAction(formData: FormData) {
   if (error) {
     const reason = error.message.includes("sender_profile_required") ? "contact_profile"
       : error.message.includes("listing_unavailable") || error.message.includes("recipient_unavailable") ? "contact_unavailable"
-      : error.message.includes("self_request") ? "contact_self" : "contact";
+      : error.message.includes("self_request") ? "contact_self"
+      // Neue Konten: hoechstens fuenf am Tag in den ersten sieben Tagen (20270628120000).
+      : error.message.includes("contact_request_daily_limit") ? "contact_daily_limit" : "contact";
     redirect(`/connect/listings/${listingId}/contact?error=${reason}`);
   }
   // Bestenfalls und nach dem Schreiben: Die Anfrage steht, auch wenn die Mail
@@ -281,7 +283,9 @@ export async function requestConnectPersonContactAction(formData: FormData) {
     const reason = error.message.includes("sender_profile_required") ? "contact_profile"
       : error.message.includes("recipient_unavailable") ? "contact_unavailable"
       : error.message.includes("interaction_blocked") ? "contact_unavailable"
-      : error.message.includes("self_request") ? "contact_self" : "contact";
+      : error.message.includes("self_request") ? "contact_self"
+      // Neue Konten: hoechstens fuenf am Tag in den ersten sieben Tagen (20270628120000).
+      : error.message.includes("contact_request_daily_limit") ? "contact_daily_limit" : "contact";
     redirect(`${back}/contact?error=${reason}`);
   }
 

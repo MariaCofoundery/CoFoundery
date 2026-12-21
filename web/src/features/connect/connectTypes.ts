@@ -179,6 +179,8 @@ export type ConnectConversation = {
 export type ConnectMessage = {
   id: string; conversation_id: string; sender_user_id: string | null;
   body: string; created_at: string;
+  /** Von der Moderation ausgeblendet (Stufe 2, seit 20270628120000). Fuer andere ist body dann leer. */
+  hidden?: boolean;
 };
 
 export type ConnectBlockState = {

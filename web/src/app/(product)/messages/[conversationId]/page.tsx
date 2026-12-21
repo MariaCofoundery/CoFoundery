@@ -82,12 +82,15 @@ export default async function ConversationPage({
         {messages.length ? <ol className="space-y-4">
           {messages.map((message) => {
             const own = message.sender_user_id === user.id;
+            // Ausgeblendet (Moderation, Stufe 2): Fuer die andere Seite steht kein Text darin, bis geprueft ist. Wer sie
+            // geschrieben hat, sieht sie weiter.
+            const hidden = message.hidden === true && !own;
             // Zurueckgenommen heisst: Der Text ist in der Datenbank geloescht, die Huelle bleibt, damit der Verlauf nicht springt.
-            const retracted = message.body === "";
+            const retracted = !hidden && message.body === "";
             return <li key={message.id} className={`flex ${own ? "justify-end" : "justify-start"}`}>
-              <article className={`max-w-[88%] rounded-card px-4 py-3 sm:max-w-[75%] ${retracted ? "border border-dashed border-line bg-transparent text-muted" : own ? "bg-action text-white" : "bg-page text-ink"}`}>
+              <article className={`max-w-[88%] rounded-card px-4 py-3 sm:max-w-[75%] ${retracted || hidden ? "border border-dashed border-line bg-transparent text-muted" : own ? "bg-action text-white" : "bg-page text-ink"}`}>
                 <p className={`text-xs font-semibold ${own && !retracted ? "text-slate-300" : "text-muted"}`}>{own ? t("messages.you") : counterpartName}</p>
-                {retracted ? <p className="mt-1 text-small italic leading-6">{t("messages.retracted")}</p> : <p className="mt-1 whitespace-pre-wrap break-words text-body"><UserText text={message.body} /></p>}
+                {hidden ? <p className="mt-1 text-small italic leading-6">{t("messages.hiddenByModeration")}</p> : retracted ? <p className="mt-1 text-small italic leading-6">{t("messages.retracted")}</p> : <p className="mt-1 whitespace-pre-wrap break-words text-body"><UserText text={message.body} /></p>}
                 {own && !retracted ? <details className="mt-2 text-xs"><summary className="inline-flex min-h-9 cursor-pointer items-center text-slate-300 underline underline-offset-2">{t("messages.retract")}</summary><form action={retractConnectMessageAction} className="mt-2 rounded-control bg-slate-800 p-3"><input type="hidden" name="conversation_id" value={conversationId} /><input type="hidden" name="message_id" value={message.id} /><p className="leading-5 text-slate-200">{t("messages.retractConfirm")}</p><button type="submit" className="mt-2 inline-flex min-h-9 items-center rounded-control bg-surface px-3 text-xs font-semibold text-ink">{t("messages.retractAction")}</button></form></details> : null}
                 <time dateTime={message.created_at} className={`mt-2 block text-micro ${own ? "text-muted" : "text-muted"}`}>{dateTime.format(new Date(message.created_at))}</time>
               </article>

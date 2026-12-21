@@ -95,6 +95,10 @@ export const IN_APP_NOTICE_KINDS = [
   "program_note_shared",
   // Maria hat ueber die Aufnahme als Advisor entschieden (20270627120000). Der Satz sagt nur, DASS entschieden ist.
   "expert_admission_decided",
+  // Melden und Moderation (20270628120000): eine Nachricht der Moderation an die Person (Hinweis, Anhoerung, Verwarnung,
+  // Sperre, Einspruch) und die Rueckmeldung an Meldende, dass sich jemand gekuemmert hat. Beide ohne Inhalt.
+  "moderation_message",
+  "report_handled",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

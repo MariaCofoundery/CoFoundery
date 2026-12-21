@@ -336,7 +336,8 @@
     "retracted": "Nachricht zurückgenommen",
     "retract": "Zurücknehmen",
     "retractConfirm": "Der Text wird gelöscht und verschwindet für euch beide. Was schon gelesen wurde, lässt sich nicht zurückholen.",
-    "retractAction": "Nachricht zurücknehmen"
+    "retractAction": "Nachricht zurücknehmen",
+    "hiddenByModeration": "Diese Nachricht ist ausgeblendet, bis die Moderation sie geprüft hat."
   },
   "my": {
     "title": "Meine Beiträge",
@@ -577,7 +578,8 @@
     "problem_too_long": "Beschreibung und „Schon versucht\" sind zusammen zu lang. Kürze eines von beiden.",
     "listing_summary_too_long": "Kontext und Leitfragen sind zusammen zu lang. Kürze eines der Felder.",
     "intro_limit": "Du hast schon zwei Vorstellungen offen. Warte auf eine Antwort oder ziehe eine zurück.",
-    "intro_paused": "Diese Person nimmt gerade keine Vorstellungen an."
+    "intro_paused": "Diese Person nimmt gerade keine Vorstellungen an.",
+    "contact_daily_limit": "In den ersten sieben Tagen kannst du höchstens fünf Kontaktanfragen am Tag schicken. Morgen geht es weiter."
   },
   "problems": {
     "title": "Ungelöstes, das jemand sieht",

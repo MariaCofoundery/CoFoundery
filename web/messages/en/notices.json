@@ -46,7 +46,9 @@
     "venture_time_option_added": "The question “Would it be fine for you to put in more time than the others?” has a new answer: “Equal time for equal shares”. If it fits better, go through the questions once more: your previous answers are pre-filled, and your last submission stays valid until you submit and share again. Otherwise there is nothing to do.",
     "venture_hours_question_added": "The questions about your venture have a new, optional question: how many hours the others should put in later, once the venture is their main occupation. If you want to answer it, go through the questions once more: your previous answers are pre-filled, and your last submission stays valid until you submit and share again. Otherwise there is nothing to do.",
     "program_note_shared": "Your support team shared a note from your conversation with you.",
-    "expert_admission_decided": "There is a decision about your admission to Made2Found. Take a look at what happens next."
+    "expert_admission_decided": "There is a decision about your admission to Made2Found. Take a look at what happens next.",
+    "moderation_message": "There is a message from moderation for you. Please take a look.",
+    "report_handled": "Thank you for your report. We have looked at it and taken care of it."
   },
   "announcements": {
     "eyebrow": "Announcement",

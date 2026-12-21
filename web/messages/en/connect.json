@@ -336,7 +336,8 @@
     "retracted": "Message retracted",
     "retract": "Retract",
     "retractConfirm": "The text is deleted and disappears for both of you. What has already been read cannot be taken back.",
-    "retractAction": "Retract message"
+    "retractAction": "Retract message",
+    "hiddenByModeration": "This message is hidden until moderation has reviewed it."
   },
   "my": {
     "title": "My contributions",
@@ -577,7 +578,8 @@
     "problem_too_long": "The description and “Already tried” are too long together. Shorten one of them.",
     "listing_summary_too_long": "Context and guiding questions are too long together. Shorten one of the fields.",
     "intro_limit": "You already have two introductions open. Wait for an answer or withdraw one.",
-    "intro_paused": "This person is not taking introductions right now."
+    "intro_paused": "This person is not taking introductions right now.",
+    "contact_daily_limit": "During your first seven days you can send up to five contact requests a day. You can send more tomorrow."
   },
   "problems": {
     "title": "What people see unsolved",
