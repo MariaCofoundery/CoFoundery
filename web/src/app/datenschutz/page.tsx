@@ -881,6 +881,39 @@ export default function DatenschutzPage() {
             </p>
           </BulletSection>
 
+          {/*
+            LEGAL REVIEW REQUIRED (Aufnahme als Advisor, Stufen, Zusage; Etappe 2, 21.12.2026):
+            Rechtsgrundlagen (lit. b fuer Steckbrief, Entscheidung, Stufe und Zusage als Teil der Teilnahme als Fachperson;
+            lit. f fuer die interne Notiz), die Loeschfrist der Notiz (zwoelf Monate nach der Entscheidung) und die
+            Pflicht-Mail ohne Abbestellmoeglichkeit pruefen lassen: supabase/migrations/20270627120000_advisor_tiers_admissions.sql.
+          */}
+          <BulletSection number="14c" title="Aufnahme als Advisor, Stufen und Zusage der Fachleute">
+            <p>
+              Wer als Advisor bei Made2Found Pakete anbieten möchte, stellt sich mit einem kurzen Steckbrief vor. Danach
+              führt Maria ein Gespräch und entscheidet über die Aufnahme. Wir speichern dafür:
+            </p>
+            <List
+              items={[
+                "deinen Steckbrief: bis zu drei Themenfelder, deine Erfahrung, wie du arbeitest und auf Wunsch einen Link",
+                "die Entscheidung mit Datum und, wenn es sie gibt, die Zeilen dazu an dich; bei „passt noch nicht“ das Datum, ab dem du dich wieder vorstellen kannst",
+                "deine Stufe (angemeldet, aufgenommen, Fachperson) mit einem Verlauf: wann, warum und von wem sie gesetzt wurde",
+                "als Fachperson deine Zusage zur Erreichbarkeit, mit der Fassung des Textes und dem Zeitpunkt",
+                "eine interne Notiz zum Gespräch, die nur Plattform-Admins sehen",
+              ]}
+            />
+            <p>
+              Steckbrief, Stufe und Verlauf siehst du selbst und bekommst sie mit dem Datenexport, die interne Notiz nicht.
+              Andere Mitglieder sehen davon nichts; sichtbar wirst du erst, wenn du Pakete anbietest. Über die Entscheidung
+              informieren wir dich per E-Mail, auch wenn du andere Benachrichtigungen abbestellt hast. Die Mail sagt nur,
+              dass entschieden wurde, nicht was.
+            </p>
+            <p>
+              Rechtsgrundlage ist deine Teilnahme als Fachperson (Art. 6 Abs. 1 lit. b DSGVO), für die interne Notiz unser
+              berechtigtes Interesse an einer fairen und nachvollziehbaren Aufnahme (Art. 6 Abs. 1 lit. f DSGVO). Die Notiz
+              löschen wir zwölf Monate nach der Entscheidung, alles andere mit deinem Konto.
+            </p>
+          </BulletSection>
+
           <BulletSection number="15" title="E-Mails und Mitteilungen">
             <Sub>E-Mails</Sub>
             <p>

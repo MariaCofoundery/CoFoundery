@@ -1,0 +1,290 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
+import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
+import { getDashboardRoleViews } from "@/features/dashboard/dashboardRoleData";
+import { acceptPledgeAction, requestAdmissionAction, withdrawAdmissionAction } from "@/features/experts/actions";
+import { EXPERT_PLEDGE_ITEMS } from "@/features/experts/pledge";
+import { getMyAdvisorStanding, type AdvisorStanding } from "@/features/experts/standing";
+import { TierPath } from "@/features/experts/TierPath";
+import { EXPERT_TOPICS } from "@/features/experts/topics";
+import { PushNotificationSection } from "@/features/notifications/PushNotificationSection";
+import { button, CARD, chip, FIELD, FIELD_HINT, FIELD_LABEL, notice } from "@/features/ui/design";
+import { createClient, getRequestUser } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Anbieten - "Dein Weg als Fachperson" (Etappe 2, Schritt 1; Bauplan vom 20.12.2026, Vorschau vom 21.12.2026).
+ *
+ * Der eigene Stand 1 angemeldet -> 2 aufgenommen -> 3 Fachperson, und was als Naechstes dran ist:
+ *   Stufe 1: Kodex bestaetigen, Steckbrief schicken, warten (Gespraech), oder die Begruendung einer Absage lesen.
+ *   Stufe 2/3: zuerst die Zusage zur Erreichbarkeit und das Handy (Willkommen), danach der Block Erreichbarkeit.
+ * Pakete, Anfragen und die Pause kommen mit Schritt 3.
+ *
+ * Moment dieser Seite ist der Weg im Kopf: Der Balken im Logo-Verlauf fuellt sich einmal. Das ist der EIGENE Stand,
+ * kein Vergleich mit anderen. Keine zweite Markenflaeche (der Kopf ist schon eine).
+ *
+ * Die Begruendung einer Entscheidung steht nur hier, nie in der Mail.
+ */
+
+const RESULT_TONE: Record<string, "ok" | "alert"> = {
+  sent: "ok",
+  withdrawn: "ok",
+  pledged: "ok",
+  error: "alert",
+  topics: "alert",
+  length: "alert",
+  link: "alert",
+  agree: "alert",
+  blocked: "alert",
+};
+
+function berlinDate(value: string | null, locale: string) {
+  if (!value) return "";
+  // Ein reines Datum (Wartezeit) gilt als Kalendertag; Mittag verhindert, dass es beim Umrechnen auf den Vortag rutscht.
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00Z`) : new Date(value);
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" }).format(date);
+}
+
+type Phase = "unavailable" | "founderOnly" | "kodex" | "form" | "open" | "later" | "wait" | "closed" | "welcome" | "admitted" | "expert";
+
+function phaseOf(standing: AdvisorStanding | null): Phase {
+  if (!standing) return "unavailable";
+  if (standing.tier >= 2) return !standing.pledgeOk ? "welcome" : standing.tier === 3 ? "expert" : "admitted";
+  switch (standing.blocker) {
+    case "founder_only":
+    case "not_advisor":
+      return "founderOnly";
+    case "kodex":
+      return "kodex";
+    case "open":
+      return standing.admission?.status === "later" ? "later" : "open";
+    case "wait":
+      return "wait";
+    case "closed":
+      return "closed";
+    default:
+      return "form";
+  }
+}
+
+export default async function AdvisorOfferPage({ searchParams }: { searchParams: Promise<{ ergebnis?: string }> }) {
+  const {
+    data: { user },
+  } = await getRequestUser();
+  if (!user) redirect(buildLoginRedirectPath("/advisor/anbieten"));
+
+  const client = await createClient();
+  const [roleViews, standing, t, locale, query] = await Promise.all([
+    getDashboardRoleViews(user.id),
+    getMyAdvisorStanding(client),
+    getTranslations("advisor.offer"),
+    getLocale(),
+    searchParams,
+  ]);
+  if (!roleViews.hasAdvisor) redirect("/dashboard");
+
+  const phase = phaseOf(standing);
+  const admission = standing?.admission ?? null;
+  const result = query.ergebnis && RESULT_TONE[query.ergebnis] ? query.ergebnis : null;
+  const lead =
+    phase === "wait"
+      ? t("lead.wait", { date: berlinDate(admission?.retryAfter ?? null, locale) })
+      : t(`lead.${phase}`);
+  const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() || null;
+  // Die Zeilen von Maria: bei einer Aufnahme ein freundlicher Satz (freiwillig), bei einer Absage die Begruendung (Pflicht).
+  const decisionMessage = admission?.message && admission.status !== "open" && admission.status !== "later" ? admission.message : null;
+
+  const phoneSetup = (
+    <div className="grid gap-3">
+      <p className="text-small text-ink-soft">{t("reach.iphone")}</p>
+      <p className="text-small text-ink-soft">{t("reach.android")}</p>
+      <p className="text-small text-muted">{t("reach.then")}</p>
+      <PushNotificationSection vapidPublicKey={vapidPublicKey} />
+    </div>
+  );
+
+  return (
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <AdvisorPageHeader title={t("title")} text={lead}>
+        {standing ? <TierPath standing={standing} locale={locale} /> : null}
+      </AdvisorPageHeader>
+
+      {result ? (
+        <p role={RESULT_TONE[result] === "alert" ? "alert" : "status"} className={`mt-5 ${notice(RESULT_TONE[result])}`}>
+          {t(`result.${result}`)}
+        </p>
+      ) : null}
+
+      {phase === "kodex" ? (
+        <div className="mt-6">
+          <Link href="/kodex" className={button("primary")}>
+            {t("kodexCta")}
+          </Link>
+        </div>
+      ) : null}
+
+      {phase === "form" ? (
+        <section aria-labelledby="steckbrief-title" className={`mt-6 ${CARD}`}>
+          <h2 id="steckbrief-title" className="text-heading font-semibold text-ink">
+            {t("form.title")}
+          </h2>
+          <form action={requestAdmissionAction} className="mt-5 grid gap-6">
+            <fieldset>
+              <legend className={FIELD_LABEL}>{t("form.topicsLabel")}</legend>
+              <p className={`mt-1 ${FIELD_HINT}`}>{t("form.topicsHint")}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {EXPERT_TOPICS.map((topic) => (
+                  <label key={topic} className="cursor-pointer">
+                    <input type="checkbox" name="topics" value={topic} className="peer sr-only" />
+                    <span className="inline-flex min-h-10 items-center rounded-full border border-line-strong bg-surface px-3.5 text-small font-medium text-ink-soft transition peer-checked:border-action peer-checked:bg-action-soft peer-checked:text-action-ink peer-focus-visible:ring-2 peer-focus-visible:ring-action">
+                      {t(`topics.${topic}`)}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <label className="grid gap-1.5">
+              <span className={FIELD_LABEL}>{t("form.experienceLabel")}</span>
+              <span className={FIELD_HINT}>{t("form.experienceHint")}</span>
+              <textarea name="experience" required minLength={20} maxLength={1200} rows={4} className={FIELD} />
+              <span className="text-micro text-muted">{t("form.length")}</span>
+            </label>
+            <label className="grid gap-1.5">
+              <span className={FIELD_LABEL}>{t("form.howLabel")}</span>
+              <span className={FIELD_HINT}>{t("form.howHint")}</span>
+              <textarea name="howIWork" required minLength={20} maxLength={1200} rows={4} className={FIELD} />
+              <span className="text-micro text-muted">{t("form.length")}</span>
+            </label>
+            <label className="grid gap-1.5">
+              <span className={FIELD_LABEL}>{t("form.linkLabel")}</span>
+              <span className={FIELD_HINT}>{t("form.linkHint")}</span>
+              <input type="url" name="link" maxLength={300} placeholder="https://" className={FIELD} />
+            </label>
+            <div className="flex flex-wrap items-center gap-4 border-t border-line pt-5">
+              <button type="submit" className={button("primary")}>
+                {t("form.submit")}
+              </button>
+              <p className="max-w-md text-small text-muted">{t("form.privacy")}</p>
+            </div>
+          </form>
+        </section>
+      ) : null}
+
+      {(phase === "open" || phase === "later") && admission ? (
+        <section aria-labelledby="steckbrief-title" className={`mt-6 ${CARD}`}>
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="steckbrief-title" className="text-heading font-semibold text-ink">
+              {t("open.title")}
+            </h2>
+            <span className="text-small text-muted">{t("open.sentOn", { date: berlinDate(admission.createdAt, locale) })}</span>
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {admission.topics.map((topic) => (
+              <li key={topic} className={chip("action")}>
+                {t(`topics.${topic}`)}
+              </li>
+            ))}
+          </ul>
+          <form action={withdrawAdmissionAction} className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+            <button type="submit" className={button("secondary", "sm")}>
+              {t("open.withdraw")}
+            </button>
+            <span className="text-small text-muted">{t("open.withdrawHint")}</span>
+          </form>
+        </section>
+      ) : null}
+
+      {decisionMessage && admission ? (
+        <section aria-labelledby="decision-title" className={`mt-6 ${CARD}`}>
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="decision-title" className="text-heading font-semibold text-ink">
+              {admission.status === "declined" ? t("decision.reasonTitle") : t("decision.fromMaria")}
+            </h2>
+            <span className="text-small text-muted">{t("decision.decidedOn", { date: berlinDate(admission.decidedAt, locale) })}</span>
+          </div>
+          <p className="mt-3 max-w-2xl whitespace-pre-line text-body text-ink-soft">{decisionMessage}</p>
+        </section>
+      ) : null}
+
+      {phase === "welcome" ? (
+        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <section aria-labelledby="pledge-title" className={CARD}>
+            <span className={chip("action")}>{t("pledge.step", { n: 1 })}</span>
+            <h2 id="pledge-title" className="mt-3 text-heading font-semibold text-ink">
+              {t("pledge.title")}
+            </h2>
+            <p className="mt-1 text-body text-muted">{t("pledge.intro")}</p>
+            <ol className="mt-4 grid list-decimal gap-2.5 pl-5 text-body text-ink-soft">
+              {EXPERT_PLEDGE_ITEMS.map((item) => (
+                <li key={item}>{t(`pledge.items.${item}`)}</li>
+              ))}
+            </ol>
+            <form action={acceptPledgeAction} className="mt-5 grid gap-4 border-t border-line pt-5">
+              <label className="flex cursor-pointer items-center gap-3 text-body font-semibold text-ink">
+                <input type="checkbox" name="agree" value="yes" required className="h-5 w-5 rounded border-line-strong accent-[#6D49E0]" />
+                {t("pledge.agree")}
+              </label>
+              <button type="submit" className={button("primary", "md", "w-fit")}>
+                {t("pledge.submit")}
+              </button>
+            </form>
+          </section>
+          <section aria-labelledby="phone-title" className={CARD}>
+            <span className={chip("neutral")}>{t("pledge.step", { n: 2 })}</span>
+            <h2 id="phone-title" className="mt-3 text-heading font-semibold text-ink">
+              {t("reach.phoneTitle")}
+            </h2>
+            <p className="mt-1 mb-4 text-body text-muted">{t("reach.phoneText")}</p>
+            {phoneSetup}
+          </section>
+        </div>
+      ) : null}
+
+      {phase === "admitted" || phase === "expert" ? (
+        <section aria-labelledby="reach-title" className={`mt-6 ${CARD}`}>
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="reach-title" className="text-heading font-semibold text-ink">
+              {t("reach.title")}
+            </h2>
+            <span className="text-small text-muted">{t("reach.hint")}</span>
+          </div>
+          <ul className="mt-4 divide-y divide-line">
+            <li className="flex flex-wrap items-center gap-3 py-4">
+              <div className="min-w-0 grow">
+                <p className="text-body font-semibold text-ink">{t("reach.mailTitle")}</p>
+                <p className="text-small text-muted">{t("reach.mailText")}</p>
+              </div>
+              <span className={chip("ok")}>{t("reach.mailOn")}</span>
+            </li>
+            <li className="grid gap-3 py-4">
+              <div>
+                <p className="text-body font-semibold text-ink">{t("reach.phoneTitle")}</p>
+                <p className="text-small text-muted">{t("reach.phoneText")}</p>
+              </div>
+              {phoneSetup}
+            </li>
+            <li className="flex flex-wrap items-center gap-3 py-4">
+              <div className="min-w-0 grow">
+                <p className="text-body font-semibold text-ink">{t("reach.pauseTitle")}</p>
+                <p className="text-small text-muted">{t("reach.pauseText")}</p>
+              </div>
+            </li>
+          </ul>
+          <details className="mt-2 border-t border-line pt-4">
+            <summary className="cursor-pointer text-small font-semibold text-action-ink">
+              {t("pledge.done")}: {t("pledge.title")}
+            </summary>
+            <ol className="mt-3 grid list-decimal gap-2 pl-5 text-small text-ink-soft">
+              {EXPERT_PLEDGE_ITEMS.map((item) => (
+                <li key={item}>{t(`pledge.items.${item}`)}</li>
+              ))}
+            </ol>
+          </details>
+        </section>
+      ) : null}
+    </main>
+  );
+}

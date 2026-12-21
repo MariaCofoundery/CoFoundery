@@ -75,6 +75,10 @@ const EXPORTED_TABLES = [
   { table: "founder_team_invite_links", column: "created_by_user_id" },
   { table: "invite_links", column: "user_id" },
   { table: "signup_sources", column: "user_id" },
+  // Advisor-Stufen und Aufnahme (20270627120000). Die Notizen zur Aufnahme gehoeren NICHT dazu: Sie sind Marias Arbeitsnotiz.
+  { table: "advisor_admissions", column: "user_id" },
+  { table: "advisor_tiers", column: "user_id" },
+  { table: "advisor_tier_events", column: "user_id" },
   { table: "founder_nav_prefs", column: "user_id" },
   { table: "research_consent_prompt_seen", column: "user_id" },
   { table: "feedback_moments", column: "user_id" },

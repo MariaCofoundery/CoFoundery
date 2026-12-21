@@ -3,6 +3,11 @@ import type { WorkspaceIcon as IconName } from "@/features/navigation/workspace/
 /** Strichsymbole der Seitenleiste (24er Raster, wie im Entwurf). Reine Zierde: der Name steht daneben. */
 const PATHS: Record<IconName, React.ReactNode> = {
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
+  offer: (
+    <>
+      <path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
+    </>
+  ),
   connect: (
     <>
       <circle cx="6" cy="6" r="2.5" />

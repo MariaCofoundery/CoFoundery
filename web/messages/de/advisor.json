@@ -3655,5 +3655,116 @@
       "program_setup_hint_reply": "Antwort auf deinen Hinweis"
     },
     "more": "und {count} weitere im Postfach"
+  },
+  "offer": {
+    "title": "Dein Weg als Fachperson",
+    "steps": {
+      "registered": {
+        "title": "Angemeldet",
+        "hint": "als Advisor dabei"
+      },
+      "admitted": {
+        "title": "Aufgenommen",
+        "hint": "Kodex und Gespräch mit Maria"
+      },
+      "expert": {
+        "title": "Fachperson",
+        "hint": "sichtbar mit Paketen"
+      }
+    },
+    "since": "seit {date}",
+    "progressLabel": "Dein Stand: Stufe {tier} von 3",
+    "lead": {
+      "kodex": "Bevor du dich vorstellst, bestätige einmal unseren Kodex. Er gilt für alle hier.",
+      "form": "Erzähl kurz, wobei man dich fragen kann. Maria liest es und meldet sich für ein Gespräch.",
+      "open": "Dein Steckbrief liegt bei Maria. Sie meldet sich für ein Gespräch bei dir.",
+      "later": "Maria hat deinen Steckbrief gelesen und meldet sich für ein Gespräch bei dir.",
+      "wait": "Gerade passt es noch nicht. Ab dem {date} kannst du dich wieder vorstellen.",
+      "closed": "Maria hat sich gegen eine Aufnahme entschieden. Warum, steht unten.",
+      "welcome": "Schön, dass du dabei bist. Zwei kurze Schritte noch.",
+      "admitted": "Du bist aufgenommen. Als Nächstes kommen deine Pakete, die legst du hier bald selbst an.",
+      "expert": "Du bist Fachperson bei Made2Found. Deine Pakete legst du hier bald selbst an.",
+      "founderOnly": "Mit diesem Konto geht das leider nicht. Schreib Maria, wenn du dich als Advisor vorstellen möchtest.",
+      "unavailable": "Dein Stand lässt sich gerade nicht laden. Versuch es gleich noch einmal."
+    },
+    "kodexCta": "Kodex lesen und bestätigen",
+    "form": {
+      "title": "Dein Steckbrief",
+      "topicsLabel": "Wobei kann man dich fragen?",
+      "topicsHint": "Bis zu drei Themenfelder.",
+      "experienceLabel": "Deine Erfahrung",
+      "experienceHint": "Zwei, drei Sätze: Was hast du gemacht, und mit wem?",
+      "howLabel": "So arbeite ich",
+      "howHint": "Wie läuft es ab, wenn ein Team dich fragt?",
+      "linkLabel": "Link (freiwillig)",
+      "linkHint": "Deine Website oder LinkedIn, wenn du magst.",
+      "length": "20 bis 1200 Zeichen",
+      "privacy": "Nur Maria sieht deinen Steckbrief. Für andere sichtbar wirst du erst, wenn du Pakete anbietest.",
+      "submit": "Steckbrief schicken"
+    },
+    "open": {
+      "title": "Dein Steckbrief",
+      "sentOn": "Geschickt am {date}",
+      "withdraw": "Steckbrief zurückziehen",
+      "withdrawHint": "Du kannst dich danach jederzeit neu vorstellen."
+    },
+    "decision": {
+      "fromMaria": "Von Maria",
+      "reasonTitle": "Marias Begründung",
+      "decidedOn": "Entschieden am {date}"
+    },
+    "pledge": {
+      "step": "Schritt {n} von 2",
+      "title": "Unsere Zusage als Fachleute",
+      "intro": "Niemand soll bei uns ins Leere fragen. Deshalb sagen wir das hier zu:",
+      "items": {
+        "answer": "Wer bei uns anfragt, wartet auf uns. Wir antworten innerhalb von drei Werktagen, auch wenn es ein Nein ist.",
+        "reach": "Wir sorgen dafür, dass uns Anfragen erreichen. Die Mail dazu bleibt an, und am besten liegt Made2Found auf unserem Handy.",
+        "pause": "Wenn wir gerade nicht können, stellen wir unser Profil auf Pause.",
+        "no": "Ein Nein bekommt einen Satz Begründung. Wenn wir jemanden kennen, der besser passt, sagen wir es.",
+        "appointments": "Zugesagte Termine halten wir. Kommt etwas dazwischen, sagen wir früh ab."
+      },
+      "agree": "Ja, das sage ich zu",
+      "submit": "Zusage bestätigen",
+      "done": "Zugesagt",
+      "doneOn": "Du hast die Zusage bestätigt."
+    },
+    "reach": {
+      "title": "Erreichbarkeit",
+      "hint": "So läuft niemand bei dir ins Leere",
+      "mailTitle": "Mail bei Anfragen und Buchungen",
+      "mailText": "Immer an, solange dein Profil aktiv ist. Das lässt sich nicht ausschalten.",
+      "mailOn": "immer an",
+      "phoneTitle": "Made2Found auf deinem Handy",
+      "phoneText": "Damit Anfragen auch unterwegs ankommen.",
+      "iphone": "iPhone: In Safari unten auf Teilen tippen, dann „Zum Home-Bildschirm“.",
+      "android": "Android: Im Chrome-Menü auf „App installieren“.",
+      "then": "Öffne Made2Found dann vom Home-Bildschirm aus und erlaube Mitteilungen.",
+      "pauseTitle": "Pause",
+      "pauseText": "Kommt mit den Paketen: Dann stellst du dich für Urlaub oder volle Wochen selbst auf Pause."
+    },
+    "result": {
+      "sent": "Danke! Dein Steckbrief ist bei Maria.",
+      "withdrawn": "Dein Steckbrief ist zurückgezogen.",
+      "pledged": "Danke für deine Zusage.",
+      "error": "Das hat nicht geklappt. Versuch es bitte noch einmal.",
+      "topics": "Wähl ein bis drei Themenfelder.",
+      "length": "Erfahrung und Arbeitsweise brauchen je 20 bis 1200 Zeichen.",
+      "link": "Der Link muss mit http:// oder https:// beginnen.",
+      "agree": "Setz bitte den Haken, um zuzusagen.",
+      "blocked": "Gerade kannst du keinen Steckbrief schicken. Lade die Seite neu, dann siehst du, warum."
+    },
+    "topics": {
+      "strategy": "Strategie und Geschäftsmodell",
+      "finance": "Finanzen und Förderung",
+      "legal": "Recht und Verträge",
+      "sales": "Vertrieb und erste Kunden",
+      "product": "Produkt und Technik",
+      "data_ai": "Daten und KI",
+      "team": "Team und Zusammenarbeit",
+      "leadership": "Führung und Präsenz",
+      "brand": "Marke und Kommunikation",
+      "founding": "Gründung und Organisation"
+    }
   }
 }

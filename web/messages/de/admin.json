@@ -120,7 +120,8 @@
       "eventsQr": "Veranstaltungen und QR",
       "blog": "Blog",
       "heart": "{count} warten oder sind neu",
-      "origin": "Herkunft und Wachstum"
+      "origin": "Herkunft und Wachstum",
+      "admission": "Aufnahme und Stufen"
     },
     "migrationMissing": "Diese Ansicht braucht ein Datenbank-Update, das auf diesem Server noch nicht eingespielt ist. Spiel die ausstehenden Migrationen ein, dann erscheint sie.",
     "teamChecks": {
@@ -653,5 +654,87 @@
       "skipped": "Übersprungen"
     },
     "footnote": "Einladende sehen von diesen Zahlen nur ihre eigenen zwei: Klicks und Anmeldungen. Anmeldungen zeigen wir ihnen erst ab drei Anmeldungen. Ob Eingeladene aktiv geworden sind, sehen nur Admins, ebenso die Namen, und nur hier."
+  },
+  "admission": {
+    "title": "Aufnahme und Stufen",
+    "intro": "Wer sich als Advisor vorgestellt hat, und wer schon aufgenommen ist. Die Notizen siehst nur du; sie werden zwölf Monate nach der Entscheidung gelöscht.",
+    "back": "Zur Admin-Übersicht",
+    "loadFailed": "Das ließ sich gerade nicht laden.",
+    "tabs": {
+      "open": "Offen",
+      "decided": "Entschieden",
+      "tiers": "Stufen"
+    },
+    "empty": {
+      "open": "Gerade wartet niemand.",
+      "decided": "Noch keine Entscheidungen.",
+      "tiers": "Noch niemand auf Stufe 2 oder 3."
+    },
+    "status": {
+      "open": "neu",
+      "later": "Gespräch geplant",
+      "admitted": "aufgenommen",
+      "direct_expert": "direkt Fachperson",
+      "declined": "abgesagt"
+    },
+    "declineReason": {
+      "not_yet": "passt noch nicht",
+      "stance": "Haltung"
+    },
+    "sentOn": "Steckbrief vom {date}",
+    "decidedOn": "entschieden am {date}",
+    "retryAfter": "neue Anfrage ab {date}",
+    "experience": "Erfahrung",
+    "howIWork": "So arbeite ich",
+    "link": "Link",
+    "email": "E-Mail",
+    "source": "Herkunft",
+    "sourceInvite": "über den Link von {name}",
+    "sourceNone": "keine Angabe",
+    "earlierDeclines": "{count, plural, one {eine frühere Absage} other {# frühere Absagen}}",
+    "tierNow": "jetzt Stufe {tier}",
+    "note": {
+      "label": "Deine Notiz zum Gespräch",
+      "hint": "Nur für dich. Leer speichern löscht sie.",
+      "save": "Notiz speichern",
+      "updated": "zuletzt am {date}"
+    },
+    "decide": {
+      "title": "Entscheiden",
+      "later": "Gespräch geplant (noch offen)",
+      "admitted": "Aufnehmen (Stufe 2)",
+      "direct_expert": "Direkt Fachperson (Stufe 3)",
+      "declined": "Absagen",
+      "reasonLabel": "Wenn du absagst: Warum?",
+      "not_yet": "Passt noch nicht (neue Anfrage nach sechs Monaten)",
+      "stance": "Haltung (keine automatische neue Anfrage)",
+      "messageLabel": "Ein paar Sätze für die Person",
+      "messageHint": "Bei einer Absage Pflicht, mindestens zwei, drei Sätze. Die Person liest sie in ihrem Bereich, nicht in der Mail.",
+      "submit": "Entscheidung speichern",
+      "mailNote": "Bei allem außer „Gespräch geplant“ bekommt die Person eine Mail und einen Hinweis, dass entschieden ist, ohne Inhalt."
+    },
+    "tiers": {
+      "since": "seit {date}",
+      "pledgeOk": "Zusage bestätigt",
+      "pledgeMissing": "Zusage fehlt noch",
+      "changeTitle": "Stufe ändern",
+      "tierLabel": "Neue Stufe",
+      "tier1": "1 angemeldet",
+      "tier2": "2 aufgenommen",
+      "tier3": "3 Fachperson",
+      "reasonLabel": "Grund (steht im Verlauf)",
+      "submit": "Stufe ändern"
+    },
+    "result": {
+      "saved": "Gespeichert.",
+      "decided": "Entscheidung gespeichert. Die Person ist benachrichtigt.",
+      "later": "Als „Gespräch geplant“ vermerkt.",
+      "error": "Das hat nicht geklappt.",
+      "already": "Darüber ist schon entschieden.",
+      "notAdvisor": "Die Person hat gerade keine Advisor-Rolle oder ist ein Programm-Konto.",
+      "reason": "Bei einer Absage fehlt der Grund.",
+      "message": "Bei einer Absage braucht es mindestens 40 Zeichen Begründung.",
+      "tierReason": "Der Grund braucht mindestens zehn Zeichen."
+    }
   }
 }

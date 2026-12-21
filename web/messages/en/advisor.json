@@ -3655,5 +3655,116 @@
       "program_setup_hint_reply": "Reply to your hint"
     },
     "more": "and {count} more in your inbox"
+  },
+  "offer": {
+    "title": "Your path as an expert",
+    "steps": {
+      "registered": {
+        "title": "Signed up",
+        "hint": "on board as an advisor"
+      },
+      "admitted": {
+        "title": "Admitted",
+        "hint": "code of conduct and a talk with Maria"
+      },
+      "expert": {
+        "title": "Expert",
+        "hint": "visible with packages"
+      }
+    },
+    "since": "since {date}",
+    "progressLabel": "Where you are: step {tier} of 3",
+    "lead": {
+      "kodex": "Before you introduce yourself, please confirm our code of conduct once. It applies to everyone here.",
+      "form": "Tell us briefly what people can ask you about. Maria will read it and get in touch for a conversation.",
+      "open": "Maria has your profile. She will get in touch with you for a conversation.",
+      "later": "Maria has read your profile and will get in touch with you for a conversation.",
+      "wait": "It's not the right time yet. You can introduce yourself again from {date}.",
+      "closed": "Maria has decided against admission. You can read why below.",
+      "welcome": "Lovely to have you here. Just two short steps left.",
+      "admitted": "You're admitted. Next up are your packages, which you'll soon be able to create here yourself.",
+      "expert": "You're an expert at Made2Found. You'll soon be able to create your packages here yourself.",
+      "founderOnly": "Unfortunately this isn't possible with this account. Write to Maria if you'd like to introduce yourself as an advisor.",
+      "unavailable": "We can't load where you are right now. Please try again in a moment."
+    },
+    "kodexCta": "Read and confirm the code of conduct",
+    "form": {
+      "title": "Your profile",
+      "topicsLabel": "What can people ask you about?",
+      "topicsHint": "Up to three topic areas.",
+      "experienceLabel": "Your experience",
+      "experienceHint": "Two or three sentences: what have you done, and with whom?",
+      "howLabel": "How I work",
+      "howHint": "What happens when a team asks you?",
+      "linkLabel": "Link (optional)",
+      "linkHint": "Your website or LinkedIn, if you like.",
+      "length": "20 to 1200 characters",
+      "privacy": "Only Maria sees your profile. Others can only see you once you offer packages.",
+      "submit": "Send profile"
+    },
+    "open": {
+      "title": "Your profile",
+      "sentOn": "Sent on {date}",
+      "withdraw": "Withdraw profile",
+      "withdrawHint": "You can introduce yourself again at any time."
+    },
+    "decision": {
+      "fromMaria": "From Maria",
+      "reasonTitle": "Maria's reasons",
+      "decidedOn": "Decided on {date}"
+    },
+    "pledge": {
+      "step": "Step {n} of 2",
+      "title": "Our promise as experts",
+      "intro": "No one who asks us for help should be left hanging. That's why we promise this:",
+      "items": {
+        "answer": "Anyone who reaches out to us is waiting on us. We answer within three working days, even if it's a no.",
+        "reach": "We make sure requests reach us. The email for them stays on, and ideally Made2Found is on our phone.",
+        "pause": "When we can't take anything on right now, we pause our profile.",
+        "no": "A no comes with a sentence of explanation. If we know someone who's a better fit, we say so.",
+        "appointments": "We keep the appointments we agree to. If something comes up, we cancel early."
+      },
+      "agree": "Yes, I promise this",
+      "submit": "Confirm promise",
+      "done": "Promised",
+      "doneOn": "You've confirmed the promise."
+    },
+    "reach": {
+      "title": "Reachability",
+      "hint": "So no one is left hanging with you",
+      "mailTitle": "Email for requests and bookings",
+      "mailText": "Always on while your profile is active. It can't be switched off.",
+      "mailOn": "always on",
+      "phoneTitle": "Made2Found on your phone",
+      "phoneText": "So requests reach you on the go too.",
+      "iphone": "iPhone: In Safari, tap Share at the bottom, then “Add to Home Screen”.",
+      "android": "Android: In the Chrome menu, tap “Install app”.",
+      "then": "Then open Made2Found from your home screen and allow notifications.",
+      "pauseTitle": "Pause",
+      "pauseText": "Coming with packages: you'll be able to pause yourself for holidays or busy weeks."
+    },
+    "result": {
+      "sent": "Thank you! Maria has your profile.",
+      "withdrawn": "Your profile has been withdrawn.",
+      "pledged": "Thank you for your promise.",
+      "error": "That didn't work. Please try again.",
+      "topics": "Choose one to three topic areas.",
+      "length": "Experience and way of working each need 20 to 1200 characters.",
+      "link": "The link has to start with http:// or https://.",
+      "agree": "Please tick the box to make the promise.",
+      "blocked": "You can't send a profile right now. Reload the page to see why."
+    },
+    "topics": {
+      "strategy": "Strategy and business model",
+      "finance": "Finance and funding",
+      "legal": "Law and contracts",
+      "sales": "Sales and first customers",
+      "product": "Product and technology",
+      "data_ai": "Data and AI",
+      "team": "Team and collaboration",
+      "leadership": "Leadership and presence",
+      "brand": "Brand and communication",
+      "founding": "Founding and organization"
+    }
   }
 }

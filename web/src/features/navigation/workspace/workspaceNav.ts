@@ -12,6 +12,7 @@ import { programTeamHref, programTeamTabKeys } from "@/features/advisor/programT
 
 export type WorkspaceIcon =
   | "home"
+  | "offer"
   | "tasks"
   | "chat"
   | "calendar"
@@ -31,6 +32,7 @@ export type WorkspaceIcon =
 
 export type WorkspaceItemKey =
   | "home"
+  | "offer"
   | "tasks"
   | "chat"
   | "calendar"
@@ -217,6 +219,13 @@ export function buildWorkspaceNav({
           ],
         }),
   };
+  // Anbieten (Etappe 2, 21.12.2026): der eigene Weg 1 angemeldet -> 2 aufgenommen -> 3 Fachperson. Nur fuer die Person selbst.
+  const offer: WorkspaceNavItem = {
+    key: "offer",
+    href: "/advisor/anbieten",
+    icon: "offer",
+    match: (pathname) => pathname === "/advisor/anbieten",
+  };
   const events: WorkspaceNavItem = {
     key: "events",
     href: "/events",
@@ -235,7 +244,7 @@ export function buildWorkspaceNav({
       icon: "teams",
       match: (pathname) => onOrg(pathname) || pathname.startsWith("/advisor/programm/") || pathname === "/advisor/beispiel",
     };
-    return { home, groups: [{ key: "network", items: [follow, myProgram, events, ...connectItems] }], personal: [], extras: [], pins: [], pinPages: [], setup: null };
+    return { home, groups: [{ key: "network", items: [follow, offer, myProgram, events, ...connectItems] }], personal: [], extras: [], pins: [], pinPages: [], setup: null };
   }
 
   const inTeamraum = (pathname: string, sections: string[]) => {
@@ -343,10 +352,13 @@ export function buildWorkspaceNav({
       { key: "more", items: [events, ...connectItems] },
     ],
     // "Nur fuer dich": Meine Begleitung mit Liste und Einladen (seit 17.12.2026 auch mit Organisation aufklappbar).
-    personal: [{ ...follow, children: [
-      { key: "followList", labelKey: "followList", href: "/advisor/begleitung", match: isFollowPath },
-      { key: "invite", labelKey: "invite", href: "/advisor/einladen", match: isInvitePath },
-    ] }],
+    personal: [
+      { ...follow, children: [
+        { key: "followList", labelKey: "followList", href: "/advisor/begleitung", match: isFollowPath },
+        { key: "invite", labelKey: "invite", href: "/advisor/einladen", match: isInvitePath },
+      ] },
+      offer,
+    ],
     extras,
     pins: [],
     pinPages: [],
@@ -395,7 +407,7 @@ export function limitNavByRights(nav: WorkspaceNav, role: OrgRole | undefined, r
   }
   const drop = new Set<WorkspaceItemKey>();
   if (role === "guest") {
-    for (const key of ["tasks", "chat", "pages", "teams", "invite", "people", "social", "funding", "members", "flow", "follow", "content", "events", "myProgram"] as WorkspaceItemKey[]) drop.add(key);
+    for (const key of ["tasks", "chat", "pages", "teams", "invite", "people", "social", "funding", "members", "flow", "follow", "offer", "content", "events", "myProgram"] as WorkspaceItemKey[]) drop.add(key);
   } else {
     if (!rights.room) for (const key of ["tasks", "chat", "pages", "social"] as WorkspaceItemKey[]) drop.add(key);
   }

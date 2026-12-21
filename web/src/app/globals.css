@@ -1584,3 +1584,24 @@ body {
 @media print {
   .m2f-grow-x, .m2f-grow-y { animation: none; }
 }
+
+/* Der eigene Weg auf der Seite Anbieten (21.12.2026): Der Balken fuellt sich beim Oeffnen einmal. Der Moment der Seite. */
+.tier-fill {
+  transform-origin: left center;
+  animation: tier-fill 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes tier-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tier-fill {
+    animation: none;
+  }
+}

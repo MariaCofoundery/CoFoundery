@@ -93,6 +93,8 @@ export const IN_APP_NOTICE_KINDS = [
   "venture_hours_question_added",
   // Eine Notiz der Begleitung ist fuers Team sichtbar geworden (20270622120000).
   "program_note_shared",
+  // Maria hat ueber die Aufnahme als Advisor entschieden (20270627120000). Der Satz sagt nur, DASS entschieden ist.
+  "expert_admission_decided",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

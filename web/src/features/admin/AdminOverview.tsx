@@ -145,7 +145,7 @@ export async function AdminOverview({ client }: { client: SupabaseClient }) {
         <article className={card}>
           <h2 className="text-[21px] font-semibold text-slate-950">{t("areas.title")}</h2>
           <div className="flex flex-wrap gap-2.5">
-            {([["/admin/moderation", "moderation"], ["/admin/herkunft", "origin"], ["/admin/highlights", "highlights"], ["/admin/announcements", "announcements"], ["/admin/problem-radar", "radar"], ["/admin/problem-radar/board", "board"], ["/admin/research/workstyle-pretest", "research"], ["/admin/events", "events"], ["/admin/empfehlungen", "recommendations"], ["/admin/newsletter", "newsletter"], ["/admin/blog", "blog"], ["/admin/veranstaltungen", "eventsQr"]] as const).map(([href, key]) => (
+            {([["/admin/moderation", "moderation"], ["/admin/herkunft", "origin"], ["/admin/aufnahme", "admission"], ["/admin/highlights", "highlights"], ["/admin/announcements", "announcements"], ["/admin/problem-radar", "radar"], ["/admin/problem-radar/board", "board"], ["/admin/research/workstyle-pretest", "research"], ["/admin/events", "events"], ["/admin/empfehlungen", "recommendations"], ["/admin/newsletter", "newsletter"], ["/admin/blog", "blog"], ["/admin/veranstaltungen", "eventsQr"]] as const).map(([href, key]) => (
               <Link key={key} href={href} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#f1f0f7] px-[18px] text-[15px] font-semibold text-slate-900 hover:bg-[#e9e7f4]">
                 {t(`areas.${key}`)}
                 <AdminAreaHeart count={heartCounts[AREA_HEART_PART[key] ?? ""] ?? 0} label={t("areas.heart", { count: heartCounts[AREA_HEART_PART[key] ?? ""] ?? 0 })} />

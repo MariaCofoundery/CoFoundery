@@ -36,7 +36,7 @@ test("Entwurf B (03.12.2026): Teams, Programm, Intern, Mehr - dazu Nur fuer dich
   assert.deepEqual(withOrg.groups[2].items.map((item) => item.key), ["tasks", "chat", "pages"]);
   assert.deepEqual(withOrg.groups[3].items.map((item) => item.key), ["events"]);
   // Die Begleitung gehoert zum Konto, nicht zum Programm: eigener Kasten, nicht in den Gruppen.
-  assert.deepEqual(withOrg.personal.map((item) => item.key), ["follow"]);
+  assert.deepEqual(withOrg.personal.map((item) => item.key), ["follow", "offer"]);
   assert.equal(withOrg.groups.flatMap((group) => group.items).some((item) => item.key === "follow"), false);
   // Plan, Vorlagen, Foerderauflagen, Personenliste, Mitglieder: Reiter anderer Seiten, nur angeheftet oder per Suche in der Leiste.
   assert.deepEqual(withOrg.extras.map((item) => item.key), ["people", "plan", "social", "funding", "members", "flow"]);
@@ -69,7 +69,7 @@ test("Teams: ein Eintrag fuehrt in die eine Teamliste (Teams | Personen), das Ve
 
 test("ohne Organisation gibt es keinen Teamraum und kein Programm - nur Begleitung, das Anlegen und Events", () => {
   const solo = buildWorkspaceNav({ hasOrg: false });
-  assert.deepEqual(flattenWorkspaceNav(solo).map((item) => item.key), ["home", "follow", "myProgram", "events"]);
+  assert.deepEqual(flattenWorkspaceNav(solo).map((item) => item.key), ["home", "follow", "offer", "myProgram", "events"]);
   assert.equal(solo.setup, null);
 });
 

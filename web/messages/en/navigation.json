@@ -164,7 +164,8 @@
       "people": "People",
       "flow": "Program flow",
       "members": "Members & roles",
-      "connect": "Connect"
+      "connect": "Connect",
+      "offer": "Offer"
     },
     "children": {
       "followList": "Who you accompany",

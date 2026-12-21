@@ -120,7 +120,8 @@
       "eventsQr": "Events and QR",
       "blog": "Blog",
       "heart": "{count} waiting or new",
-      "origin": "Origin and growth"
+      "origin": "Origin and growth",
+      "admission": "Admission and tiers"
     },
     "migrationMissing": "This view needs a database update that has not been applied on this server yet. Apply the pending migrations and it will appear.",
     "teamChecks": {
@@ -653,5 +654,87 @@
       "skipped": "Skipped"
     },
     "footnote": "Of these numbers, people who invite see only their own two: clicks and sign-ups. We only show them sign-ups from three sign-ups on. Whether invited people became active is visible to admins only, as are the names, and only here."
+  },
+  "admission": {
+    "title": "Admission and tiers",
+    "intro": "Who has introduced themselves as an advisor, and who is already admitted. Only you can see the notes; they are deleted twelve months after the decision.",
+    "back": "Back to the admin overview",
+    "loadFailed": "This couldn't be loaded right now.",
+    "tabs": {
+      "open": "Open",
+      "decided": "Decided",
+      "tiers": "Tiers"
+    },
+    "empty": {
+      "open": "No one is waiting right now.",
+      "decided": "No decisions yet.",
+      "tiers": "No one on tier 2 or 3 yet."
+    },
+    "status": {
+      "open": "new",
+      "later": "conversation planned",
+      "admitted": "admitted",
+      "direct_expert": "directly expert",
+      "declined": "declined"
+    },
+    "declineReason": {
+      "not_yet": "not yet",
+      "stance": "stance"
+    },
+    "sentOn": "Profile from {date}",
+    "decidedOn": "decided on {date}",
+    "retryAfter": "may ask again from {date}",
+    "experience": "Experience",
+    "howIWork": "How I work",
+    "link": "Link",
+    "email": "Email",
+    "source": "Origin",
+    "sourceInvite": "via {name}'s link",
+    "sourceNone": "not given",
+    "earlierDeclines": "{count, plural, one {one earlier decline} other {# earlier declines}}",
+    "tierNow": "now tier {tier}",
+    "note": {
+      "label": "Your note on the conversation",
+      "hint": "Only for you. Saving it empty deletes it.",
+      "save": "Save note",
+      "updated": "last on {date}"
+    },
+    "decide": {
+      "title": "Decide",
+      "later": "Conversation planned (still open)",
+      "admitted": "Admit (tier 2)",
+      "direct_expert": "Directly expert (tier 3)",
+      "declined": "Decline",
+      "reasonLabel": "If you decline: why?",
+      "not_yet": "Not yet (may ask again after six months)",
+      "stance": "Stance (no automatic new request)",
+      "messageLabel": "A few sentences for the person",
+      "messageHint": "Required when declining, at least two or three sentences. The person reads them in their area, not in the email.",
+      "submit": "Save decision",
+      "mailNote": "For everything except “conversation planned”, the person gets an email and a notice that a decision was made, without any content."
+    },
+    "tiers": {
+      "since": "since {date}",
+      "pledgeOk": "promise confirmed",
+      "pledgeMissing": "promise still missing",
+      "changeTitle": "Change tier",
+      "tierLabel": "New tier",
+      "tier1": "1 signed up",
+      "tier2": "2 admitted",
+      "tier3": "3 expert",
+      "reasonLabel": "Reason (goes into the history)",
+      "submit": "Change tier"
+    },
+    "result": {
+      "saved": "Saved.",
+      "decided": "Decision saved. The person has been notified.",
+      "later": "Marked as “conversation planned”.",
+      "error": "That didn't work.",
+      "already": "This has already been decided.",
+      "notAdvisor": "The person currently has no advisor role or is a programme account.",
+      "reason": "The reason for declining is missing.",
+      "message": "Declining needs at least 40 characters of explanation.",
+      "tierReason": "The reason needs at least ten characters."
+    }
   }
 }
