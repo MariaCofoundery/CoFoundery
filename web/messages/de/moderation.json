@@ -72,5 +72,66 @@
     "saving": "Speichert …",
     "doneText": "Erledigt am {date}. Ab Montag erinnert dich das Feld wieder.",
     "lastTime": "Zuletzt erledigt am {date}."
+  },
+  "safety": {
+    "restricted": {
+      "suspendedTitle": "Dein Konto ist bis zum {date} gesperrt",
+      "excludedTitle": "Dein Konto ist ausgeschlossen",
+      "intro": "Dein Profil und deine Inhalte sind in dieser Zeit für andere nicht sichtbar, und du kannst keine Nachrichten schreiben.",
+      "excludedIntro": "Dein Profil und deine Inhalte sind für andere nicht mehr sichtbar, und du kannst keine Nachrichten schreiben.",
+      "frameText": "Wir achten aufeinander. Dazu gehört, dass Regeln für alle gelten, und dass jede Person gehört wird.",
+      "stillPossible": "Du kannst dich weiter anmelden, deine Daten exportieren und dein Konto löschen.",
+      "notRestrictedTitle": "Dein Konto ist nicht gesperrt",
+      "notRestrictedText": "Alles in Ordnung, du kannst wie gewohnt weitermachen.",
+      "toStart": "Zur Startseite",
+      "export": "Daten exportieren",
+      "account": "Zu meinem Konto",
+      "logout": "Abmelden"
+    },
+    "trust": "Du kannst dich auch vertraulich an uns wenden, außerhalb der Plattform: {email}.",
+    "page": {
+      "title": "Nachrichten der Moderation",
+      "intro": "Hier steht, was die Moderation dir mitgeteilt hat, und was aus deinen Meldungen geworden ist.",
+      "empty": "Keine Nachrichten der Moderation.",
+      "messageTitle": "Die Nachricht der Moderation",
+      "kinds": {
+        "notice": "Ein freundlicher Hinweis",
+        "hide": "Eine Nachricht von dir ist ausgeblendet",
+        "warning": "Eine Verwarnung",
+        "suspension": "Eine zeitweise Sperre",
+        "demotion": "Eine Herabstufung",
+        "exclusion": "Ein Ausschluss"
+      },
+      "hideText": "Die Moderation hat eine Nachricht von dir ausgeblendet, bis sie geprüft ist. Andere sehen sie in dieser Zeit nicht.",
+      "status": {
+        "proposed": "noch nicht wirksam",
+        "active": "wirksam",
+        "lifted": "aufgehoben"
+      },
+      "on": "am {date}",
+      "until": "bis {date}",
+      "hearingTitle": "Deine Sicht dazu",
+      "hearingText": "Bevor wir entscheiden, kannst du bis zum {date} kurz schildern, wie du es siehst.",
+      "hearingLabel": "Deine Sicht",
+      "hearingSubmit": "Schicken",
+      "yourStatement": "Deine Sicht",
+      "appealTitle": "Einspruch einlegen",
+      "appealText": "Du kannst einmal Einspruch einlegen. Darüber entscheidet eine Person, die vorher nicht beteiligt war.",
+      "appealLabel": "Warum sollten wir es noch einmal prüfen?",
+      "appealSubmit": "Einspruch schicken",
+      "appealSent": "Dein Einspruch ist angekommen. Wir melden uns, sobald entschieden ist.",
+      "appealUpheld": "Dein Einspruch wurde geprüft. Die Maßnahme bleibt bestehen.",
+      "appealLifted": "Dein Einspruch wurde geprüft. Die Maßnahme ist aufgehoben.",
+      "reportsTitle": "Deine Meldungen",
+      "reportedOn": "Gemeldet am {date}",
+      "reportOpen": "Wir schauen sie uns an, innerhalb von zwei Werktagen.",
+      "reportClosed": "Erledigt: Wir haben uns darum gekümmert."
+    },
+    "result": {
+      "statement": "Danke. Deine Sicht ist angekommen.",
+      "appeal": "Dein Einspruch ist angekommen.",
+      "error": "Das hat nicht geklappt. Versuch es bitte noch einmal.",
+      "closed": "Die Frist ist vorbei oder du hast schon geantwortet."
+    }
   }
 }

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { safeReturnPath } from "@/features/moderation/accessGate";
 import { normalizeNextPath } from "@/features/auth/authRedirects";
 import { programEntryFromPath } from "@/features/auth/betaAccess";
 import { KODEX_TEXT_VERSION } from "@/features/kodex/kodex";
@@ -69,11 +70,14 @@ export async function completeProgramEntryAction(formData: FormData) {
 }
 
 /** Den Kodex auf der Seite /kodex bestaetigen (bestehende Konten, Hinweiskarte auf der Startseite). */
-export async function acceptKodexOnPageAction() {
+export async function acceptKodexOnPageAction(formData?: FormData) {
   const { client, user } = await currentUser();
   if (!user?.id) redirect(`/login?next=${encodeURIComponent("/kodex")}`);
+  // Kam die Person ueber die Kodex-Pflicht (?weiter=), geht es nach der Bestaetigung dorthin zurueck.
+  const back = safeReturnPath(formData?.get("weiter"));
   const { error } = await client.rpc("accept_community_code", { p_text_version: KODEX_TEXT_VERSION });
-  redirect(error ? "/kodex?status=error" : "/kodex?status=accepted");
+  if (error) redirect(`/kodex?status=error${back ? `&weiter=${encodeURIComponent(back)}` : ""}`);
+  redirect(back ?? "/kodex?status=accepted");
 }
 
 const SOURCES = new Set(["invite", "podcast", "newsletter_blog", "program", "event", "search", "social", "other"]);

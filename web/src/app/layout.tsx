@@ -28,6 +28,8 @@ import { getMessages } from "@/i18n/messages";
 import { DEFAULT_PUBLIC_APP_ORIGIN, getPublicAppOrigin } from "@/lib/publicAppOrigin";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { PRODUCT_FULL_NAME, PRODUCT_NAME } from "@/features/brand";
+import { redirect } from "next/navigation";
+import { gateRedirect, isGatedPath, parseAccessGate, REQUEST_PATH_HEADER } from "@/features/moderation/accessGate";
 
 // Eine Schrift fuer das ganze Tool (Designbefund 18.12.2026, Variante A): Schibsted Grotesk
 // (SIL Open Font License 1.1, aus @fontsource-variable/schibsted-grotesk 5.3.1). Variabel 400-900,
@@ -123,6 +125,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             : 0,
         }))
     : Promise.resolve({ isPlatformAdmin: false, adminAttentionCount: 0 });
+
+  // Kodex-Pflicht und Sperre (20270628120000): Auf den Seiten der App fragt der Aufbau einmal, ob das Konto gesperrt ist und
+  // ob es den Kodex in der geltenden Fassung bestaetigt hat. Laeuft neben allem anderen; ausgewertet wird unten, bevor
+  // etwas gezeichnet wird.
+  const requestPath = (await headers()).get(REQUEST_PATH_HEADER) ?? "";
+  const accessGatePromise = user && isGatedPath(requestPath)
+    ? Promise.resolve(supabase.rpc("get_my_access_gate")).then(({ data, error }) => (error ? null : parseAccessGate(data))).catch(() => null)
+    : Promise.resolve(null);
 
   // Zahl am App-Symbol (20270510120000): ob die Person sie will. Keine Zeile heisst ja. Startet vor dem grossen
   // Warten, damit es nebenher laeuft.
@@ -291,6 +301,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         null,
         0,
       ];
+  const gateTarget = gateRedirect(requestPath, await accessGatePromise);
+  if (gateTarget) redirect(gateTarget);
   const { isPlatformAdmin, adminAttentionCount } = await adminState;
   const [founderTeams, programTeamIds, advisorOrgTeams] = await Promise.all([founderTeamsPromise, programTeamIdsPromise, advisorOrgTeamsPromise]);
   // Der Kern ist die einzige Datenquelle fuer den Namen; vorher konkurrierten

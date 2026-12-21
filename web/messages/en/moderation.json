@@ -72,5 +72,66 @@
     "saving": "Saving …",
     "doneText": "Done on {date}. From Monday the reminder returns.",
     "lastTime": "Last done on {date}."
+  },
+  "safety": {
+    "restricted": {
+      "suspendedTitle": "Your account is suspended until {date}",
+      "excludedTitle": "Your account has been excluded",
+      "intro": "During this time your profile and your content are not visible to others, and you cannot write messages.",
+      "excludedIntro": "Your profile and your content are no longer visible to others, and you cannot write messages.",
+      "frameText": "We look out for each other. That includes rules applying to everyone, and every person being heard.",
+      "stillPossible": "You can still sign in, export your data and delete your account.",
+      "notRestrictedTitle": "Your account is not suspended",
+      "notRestrictedText": "All good, you can carry on as usual.",
+      "toStart": "Go to the start page",
+      "export": "Export data",
+      "account": "Go to my account",
+      "logout": "Sign out"
+    },
+    "trust": "You can also contact us confidentially, outside the platform: {email}.",
+    "page": {
+      "title": "Messages from moderation",
+      "intro": "What moderation has told you, and what happened with your reports.",
+      "empty": "No messages from moderation.",
+      "messageTitle": "The message from moderation",
+      "kinds": {
+        "notice": "A friendly note",
+        "hide": "A message of yours is hidden",
+        "warning": "A warning",
+        "suspension": "A temporary suspension",
+        "demotion": "A demotion",
+        "exclusion": "An exclusion"
+      },
+      "hideText": "Moderation has hidden a message of yours until it has been reviewed. Others cannot see it in the meantime.",
+      "status": {
+        "proposed": "not in effect yet",
+        "active": "in effect",
+        "lifted": "lifted"
+      },
+      "on": "on {date}",
+      "until": "until {date}",
+      "hearingTitle": "Your side of it",
+      "hearingText": "Before we decide, you can briefly describe how you see it, until {date}.",
+      "hearingLabel": "Your side",
+      "hearingSubmit": "Send",
+      "yourStatement": "Your side",
+      "appealTitle": "Appeal",
+      "appealText": "You can appeal once. Someone who was not involved before will decide.",
+      "appealLabel": "Why should we look at it again?",
+      "appealSubmit": "Send appeal",
+      "appealSent": "Your appeal has arrived. We'll get back to you as soon as it's decided.",
+      "appealUpheld": "Your appeal has been reviewed. The measure stays in place.",
+      "appealLifted": "Your appeal has been reviewed. The measure has been lifted.",
+      "reportsTitle": "Your reports",
+      "reportedOn": "Reported on {date}",
+      "reportOpen": "We're looking at it, within two working days.",
+      "reportClosed": "Done: we've taken care of it."
+    },
+    "result": {
+      "statement": "Thank you. Your side has arrived.",
+      "appeal": "Your appeal has arrived.",
+      "error": "That didn't work. Please try again.",
+      "closed": "The deadline has passed or you have already answered."
+    }
   }
 }

@@ -338,7 +338,8 @@
     "kodexPage": {
       "signedInAccept": "You haven't confirmed the code of conduct yet.",
       "accepted": "You have confirmed the code of conduct. Thank you.",
-      "error": "That didn't work. Please try again."
+      "error": "That didn't work. Please try again.",
+      "gateIntro": "Before you continue: our code of conduct applies to everyone here. Please read it once and confirm it. Your account, your data export and signing out work without it, too."
     }
   }
 }

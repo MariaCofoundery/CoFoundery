@@ -12,6 +12,9 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isBlog = pathname === "/blog" || pathname.startsWith("/blog/");
   request.headers.set(BLOG_REQUEST_HEADER, isBlog ? "1" : "0");
+  // Der Pfad fuer die Weiche im Wurzel-Layout (Kodex-Pflicht, Sperre). Ebenfalls bei JEDER Anfrage gesetzt, damit ihn niemand
+  // von aussen vorgeben kann.
+  request.headers.set("x-request-path", pathname);
   // Keine Sitzung zu erneuern, keine Abfrage beim Anmelde-Dienst: ein oeffentlicher Besuch kostet so nur die Seite selbst.
   if (isBlog) return NextResponse.next({ request: { headers: request.headers } });
   return updateSession(request);

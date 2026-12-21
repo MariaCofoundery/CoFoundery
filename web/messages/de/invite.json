@@ -338,7 +338,8 @@
     "kodexPage": {
       "signedInAccept": "Du hast den Kodex noch nicht bestätigt.",
       "accepted": "Du hast den Kodex bestätigt. Danke.",
-      "error": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+      "error": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+      "gateIntro": "Bevor es weitergeht: Unser Kodex gilt für alle hier. Lies ihn einmal und bestätige ihn. Dein Konto, dein Datenexport und das Abmelden gehen auch ohne."
     }
   }
 }
