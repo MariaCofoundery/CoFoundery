@@ -4,12 +4,13 @@ import { FIXED_FOUNDER_KEYS, FOUNDER_AREA_KEYS, orderedFounderKeys, type Founder
 import { moveFounderNavItemAction, resetFounderNavPrefsAction, toggleFounderNavItemAction } from "@/features/navigation/founder/founderNavPrefsActions";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
-const LABEL: Record<FounderAreaKey, "areaStart" | "areaAlign" | "areaFind" | "areaConnect" | "areaEvents"> = {
+const LABEL: Record<FounderAreaKey, "areaStart" | "areaAlign" | "areaFind" | "areaConnect" | "areaEvents" | "areaSupport"> = {
   home: "areaStart",
   align: "areaAlign",
   find: "areaFind",
   connect: "areaConnect",
   events: "areaEvents",
+  support: "areaSupport",
 };
 
 /**
@@ -17,10 +18,10 @@ const LABEL: Record<FounderAreaKey, "areaStart" | "areaAlign" | "areaFind" | "ar
  * schieben. "Start" bleibt immer. Reine Darstellung: ein ausgeblendeter Bereich bleibt ueber die Suche (⌘K) und
  * Links erreichbar.
  */
-export async function FounderNavSettings({ hasConnect, prefs, error = false }: { hasConnect: boolean; prefs: FounderNavPrefs | null; error?: boolean }) {
+export async function FounderNavSettings({ hasConnect, prefs, error = false, doorOpen = false }: { hasConnect: boolean; prefs: FounderNavPrefs | null; error?: boolean; doorOpen?: boolean }) {
   const t = await getTranslations("navigation");
   const ts = await getTranslations("navigation.settings");
-  const available = FOUNDER_AREA_KEYS.filter((key) => key !== "connect" || hasConnect);
+  const available = FOUNDER_AREA_KEYS.filter((key) => (key !== "connect" || hasConnect) && (key !== "support" || doorOpen));
   const keys = orderedFounderKeys(prefs, available).filter((key) => !FIXED_FOUNDER_KEYS.includes(key));
   const hidden = new Set(prefs?.hidden ?? []);
   const arrow = "grid h-10 w-10 place-items-center rounded-[10px] border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:opacity-35";

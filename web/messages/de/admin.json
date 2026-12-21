@@ -122,7 +122,8 @@
       "heart": "{count} warten oder sind neu",
       "origin": "Herkunft und Wachstum",
       "admission": "Aufnahme und Stufen",
-      "packages": "Pakete prüfen"
+      "packages": "Pakete prüfen",
+      "bookings": "Buchungen und Provision"
     },
     "migrationMissing": "Diese Ansicht braucht ein Datenbank-Update, das auf diesem Server noch nicht eingespielt ist. Spiel die ausstehenden Migrationen ein, dann erscheint sie.",
     "teamChecks": {
@@ -786,5 +787,43 @@
       "confirm": "Bitte bestätige zuerst, dass du die Bedingungen geprüft hast.",
       "error": "Das hat nicht geklappt. Bitte noch einmal versuchen."
     }
+  },
+  "bookings": {
+    "back": "Zurück zum Admin-Bereich",
+    "title": "Buchungen und Provision",
+    "intro": "Es fließt kein Geld durchs Tool. Hier siehst du, was gebucht ist, was an Provision fällig ist und was über der Frist liegt.",
+    "results": {
+      "commissionSaved": "Gespeichert.",
+      "error": "Das hat nicht geklappt."
+    },
+    "loadError": "Die Übersicht ließ sich nicht laden.",
+    "overdueTitle": "Anfragen über der Frist",
+    "overdueNone": "Nichts über drei Werktagen.",
+    "former": "Ehemaliges Mitglied",
+    "since": "seit {date}",
+    "reminded": "erinnert",
+    "pausedTitle": "Automatisch pausiert",
+    "pausedNone": "Niemand.",
+    "bookingsTitle": "Buchungen",
+    "due": "Fällig, noch nicht gestellt: {amount}",
+    "bookingsNone": "Noch keine Buchungen.",
+    "status": {
+      "booked": "gebucht",
+      "paid": "bezahlt",
+      "cancelled": "abgesagt",
+      "refunded": "erstattet"
+    },
+    "disputed": "Team: stimmt nicht",
+    "confirmed": "Team: stimmt so",
+    "line": "{expert} für {team} · {amount} netto · {date}",
+    "reason": "Grund: {reason}",
+    "commission": "Provision {percent} %: {amount}",
+    "commissionLegend": "Stand der Provision",
+    "commissionState": {
+      "none": "offen",
+      "invoiced": "gestellt",
+      "paid": "bezahlt"
+    },
+    "save": "Speichern"
   }
 }

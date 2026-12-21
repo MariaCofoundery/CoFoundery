@@ -322,7 +322,8 @@
       "connect_contact": "Aus einer Kontaktanfrage",
       "connect_problem": "Aus einem ungelösten Problem",
       "discovery_intro": "Aus einem Intro in Find",
-      "history": "Frühere Unterhaltung"
+      "history": "Frühere Unterhaltung",
+      "expert_request": "Aus einer Anfrage an eine Fachperson"
     },
     "inboxEmptyFind": "Menschen finden",
     "welcome": {

@@ -939,6 +939,33 @@ export default function DatenschutzPage() {
               Du bekommst alles mit dem Datenexport. Rechtsgrundlage ist deine Teilnahme als Fachperson (Art. 6 Abs. 1
               lit. b DSGVO). Wir löschen alles mit deinem Konto; ein Paket kannst du jederzeit selbst löschen.
             </p>
+            {/*
+              LEGAL REVIEW REQUIRED (Anfragen, Buchungen, Rueckmeldungen; Etappe 2, Schritt 4, 21.12.2026):
+              Aufbewahrung der Buchungen ohne Namen als Provisionsnachweis (Dauer mit Steuerberatung klaeren),
+              Pflicht-Mails ohne Abbestellmoeglichkeit, Rueckmeldungen mit oder ohne Namen.
+              supabase/migrations/20270701120000_expert_requests_bookings.sql.
+            */}
+            <Sub>Anfragen, Buchungen und Rückmeldungen</Sub>
+            <p>
+              Wenn du eine Fachperson anfragst, speichern wir die Anfrage: an wen, Paket oder Sprechstunde, deinen Text,
+              falls gewählt dein Team und ein Wunschdatum, dazu den Stand (offen, angenommen, abgesagt mit einem Satz,
+              zurückgezogen oder ohne Antwort). Die Fachperson sieht deinen Namen, den Teamnamen und deinen Text, sonst
+              nichts, auch nichts aus Align. Nimmt sie an, öffnet sich ein Gespräch in den Nachrichten.
+            </p>
+            <List
+              items={[
+                "Buchungen: Paket, Nettobetrag, Termin und Stand (gebucht, bezahlt, abgesagt, erstattet), dazu ob das Team „stimmt so“ gesagt hat und bei Fachleuten die vereinbarte Provision. Es fließt kein Geld durch Made2Found.",
+                "Rückmeldungen: dein Text zu einem bezahlten Paket, mit deinem Namen oder ohne, wie du es wählst. Am Paket stehen nur die drei neuesten, ohne Note.",
+                "Für Vorschläge merken wir uns bei Fachleuten nur das Datum, an dem sie zuletzt vorgeschlagen wurden. Antwortzeiten werten wir nicht aus und zeigen sie nirgends.",
+                "Damit niemand ins Leere läuft, bekommen beide Seiten zu einer laufenden Anfrage oder Buchung eine kurze Mail ohne Inhalt, auch wenn andere Benachrichtigungen aus sind. Fachleute werden nach zwei Werktagen ohne Antwort erinnert; nach fünf Werktagen pausiert ihr Profil von selbst.",
+              ]}
+            />
+            <p>
+              Rechtsgrundlage ist die Vermittlung, um die du gebeten hast (Art. 6 Abs. 1 lit. b DSGVO). Nicht angenommene
+              Anfragen löschen wir zwölf Monate nach Abschluss. Angenommene Anfragen und Buchungen bleiben, solange es die
+              Konten gibt. Löschst du dein Konto, bleiben Buchungen ohne Namen und ohne Text als Nachweis für die
+              Provision; Rückmeldungen löschen wir mit deinem Konto. Du bekommst alles mit dem Datenexport.
+            </p>
           </BulletSection>
 
           {/*

@@ -18,10 +18,14 @@ async function context() {
     data: { user },
   } = await client.auth.getUser();
   if (!user?.id) redirect(`/login?next=${encodeURIComponent(BACK)}`);
-  const [{ data }, { data: isMember }] = await Promise.all([client.from("founder_nav_prefs").select("hidden, item_order").maybeSingle(), client.rpc("is_network_member")]);
+  const [{ data }, { data: isMember }, { data: doorOpen }] = await Promise.all([
+    client.from("founder_nav_prefs").select("hidden, item_order").maybeSingle(),
+    client.rpc("is_network_member"),
+    client.rpc("get_experts_door_open"),
+  ]);
   const prefs: FounderNavPrefs = { hidden: (data?.hidden as string[] | undefined) ?? [], order: (data?.item_order as string[] | undefined) ?? [] };
-  // Was es in der Leiste dieser Person gibt - Connect nur mit Connect.
-  const available = FOUNDER_AREA_KEYS.filter((key) => key !== "connect" || isMember === true);
+  // Was es in der Leiste dieser Person gibt - Connect nur mit Connect, Unterstuetzung erst mit offener Tuer.
+  const available = FOUNDER_AREA_KEYS.filter((key) => (key !== "connect" || isMember === true) && (key !== "support" || doorOpen === true));
   return { client, prefs, available: available as FounderAreaKey[] };
 }
 

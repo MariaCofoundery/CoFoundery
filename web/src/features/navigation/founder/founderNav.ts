@@ -8,7 +8,8 @@
  */
 
 /** Die Bereiche der Leiste. "home" (Start) bleibt immer. */
-export const FOUNDER_AREA_KEYS = ["home", "align", "find", "connect", "events"] as const;
+// "support" (Tuer Fachleute, 20270701120000) gibt es erst, wenn das Tor offen ist.
+export const FOUNDER_AREA_KEYS = ["home", "align", "find", "connect", "events", "support"] as const;
 export type FounderAreaKey = (typeof FOUNDER_AREA_KEYS)[number];
 
 /** Start laesst sich nicht ausblenden - sonst sperrt man sich aus der eigenen Leiste aus. */

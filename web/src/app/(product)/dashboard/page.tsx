@@ -48,6 +48,7 @@ import { DashboardValuesHint } from "@/features/values/DashboardValuesHint";
 import { getOwnValues } from "@/features/values/valuesData";
 import { ProgramConsentPending } from "@/features/advisor/ProgramConsentPending";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { SupportQuestionCard } from "@/features/experts/SupportQuestionCard";
 import { InviteLinkCard, KodexReminderCard } from "@/features/personalInvite/StartInviteCards";
 import { getFounderTeamDashboardSummaries } from "@/features/teams/founderTeamHomebaseData";
 import { alignWorkProfileState } from "@/features/instruments/align/AlignCard";
@@ -394,6 +395,9 @@ export default async function DashboardPage({
 
           {/* Der eigene Einladungslink (Etappe 1). Keine Karte in einem laufenden Programm. */}
           {needsOnboarding ? null : <InviteLinkCard client={supabase} />}
+
+          {/* Die Frage der Tuer Fachleute (Etappe 2, Schritt 4): erst wenn das Tor offen ist. */}
+          {needsOnboarding ? null : <SupportQuestionCard client={supabase} />}
         </div>
 
         <AreaTiles

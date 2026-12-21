@@ -68,7 +68,7 @@ export default async function ConversationPage({
       <header className="rounded-card border border-line bg-surface p-5 sm:p-7">
         <p className="text-xs font-semibold text-muted">{t("messages.eyebrow")}</p>
         <div className="mt-3"><ConnectPersonLink userId={conversation.counterpart_user_id} name={counterpartName} profile={counterpartProfile} avatarClassName="h-14 w-14 rounded-full object-cover" nameClassName="text-2xl font-semibold text-slate-950" /></div>
-        {conversation.origin === "connect_contact" && conversation.listing_id ? <Link href={`/connect/listings/${conversation.listing_id}`} className="mt-2 inline-block text-small font-semibold text-action-ink underline-offset-4 hover:underline">{conversation.listing_title}</Link> : conversation.origin === "connect_problem" && conversation.listing_title ? <p className="mt-2 text-small font-semibold text-action-ink">{conversation.listing_title}</p> : null}
+        {conversation.origin === "connect_contact" && conversation.listing_id ? <Link href={`/connect/listings/${conversation.listing_id}`} className="mt-2 inline-block text-small font-semibold text-action-ink underline-offset-4 hover:underline">{conversation.listing_title}</Link> : (conversation.origin === "connect_problem" || conversation.origin === "expert_request") && conversation.listing_title ? <p className="mt-2 text-small font-semibold text-action-ink">{conversation.listing_title}</p> : null}
         {/* Bei drei Urspruengen in einem Postfach muss dastehen, woher das
             Gespraech kommt - sonst raet man beim Lesen. */}
         <p className="mt-2 text-xs font-medium text-muted">{t(`messages.origins.${conversation.origin}`)}</p>

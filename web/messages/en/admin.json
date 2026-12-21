@@ -122,7 +122,8 @@
       "heart": "{count} waiting or new",
       "origin": "Origin and growth",
       "admission": "Admission and tiers",
-      "packages": "Review packages"
+      "packages": "Review packages",
+      "bookings": "Bookings and commission"
     },
     "migrationMissing": "This view needs a database update that has not been applied on this server yet. Apply the pending migrations and it will appear.",
     "teamChecks": {
@@ -786,5 +787,43 @@
       "confirm": "Please confirm first that you have checked the conditions.",
       "error": "That didn't work. Please try again."
     }
+  },
+  "bookings": {
+    "back": "Back to admin",
+    "title": "Bookings and commission",
+    "intro": "No money flows through the tool. Here you see what is booked, what commission is due and what is past the deadline.",
+    "results": {
+      "commissionSaved": "Saved.",
+      "error": "That did not work."
+    },
+    "loadError": "The overview could not be loaded.",
+    "overdueTitle": "Requests past the deadline",
+    "overdueNone": "Nothing over three working days.",
+    "former": "Former member",
+    "since": "since {date}",
+    "reminded": "reminded",
+    "pausedTitle": "Paused automatically",
+    "pausedNone": "Nobody.",
+    "bookingsTitle": "Bookings",
+    "due": "Due, not yet invoiced: {amount}",
+    "bookingsNone": "No bookings yet.",
+    "status": {
+      "booked": "booked",
+      "paid": "paid",
+      "cancelled": "cancelled",
+      "refunded": "refunded"
+    },
+    "disputed": "Team: not correct",
+    "confirmed": "Team: correct",
+    "line": "{expert} for {team} · {amount} net · {date}",
+    "reason": "Reason: {reason}",
+    "commission": "Commission {percent} %: {amount}",
+    "commissionLegend": "Commission status",
+    "commissionState": {
+      "none": "open",
+      "invoiced": "invoiced",
+      "paid": "paid"
+    },
+    "save": "Save"
   }
 }

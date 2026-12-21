@@ -19,18 +19,21 @@ const item = (key: FounderNavItem["key"], extra: Partial<FounderNavItem> = {}): 
 const items = FOUNDER_AREA_KEYS.map((key) => item(key));
 
 test("die eigene Leiste: ausgeblendete fallen weg, Start bleibt immer vorn", () => {
-  assert.deepEqual(applyFounderPrefs(items, null).map((entry) => entry.key), ["home", "align", "find", "connect", "events"]);
-  assert.deepEqual(applyFounderPrefs(items, { hidden: ["find", "events"], order: [] }).map((entry) => entry.key), ["home", "align", "connect"]);
+  assert.deepEqual(applyFounderPrefs(items, null).map((entry) => entry.key), ["home", "align", "find", "connect", "events", "support"]);
+  assert.deepEqual(applyFounderPrefs(items, { hidden: ["find", "events"], order: [] }).map((entry) => entry.key), ["home", "align", "connect", "support"]);
   // Start lässt sich nicht ausblenden - auch nicht, wenn es drinsteht.
   assert.ok(applyFounderPrefs(items, { hidden: ["home"], order: [] }).some((entry) => entry.key === "home"));
   assert.deepEqual(FIXED_FOUNDER_KEYS, ["home"]);
   // Reihenfolge: gewählte zuerst, der Rest in der Voreinstellung; Start bleibt trotzdem vorn.
-  assert.deepEqual(applyFounderPrefs(items, { hidden: [], order: ["events", "connect"] }).map((entry) => entry.key), ["home", "events", "connect", "align", "find"]);
+  assert.deepEqual(applyFounderPrefs(items, { hidden: [], order: ["events", "connect"] }).map((entry) => entry.key), ["home", "events", "connect", "align", "find", "support"]);
   assert.deepEqual(applyFounderPrefs(items, { hidden: [], order: ["home", "connect"] }).map((entry) => entry.key)[0], "home");
 });
 
 test("die Einstellungsseite sieht auch ausgeblendete Bereiche, in der gewählten Reihenfolge", () => {
-  assert.deepEqual(orderedFounderKeys({ hidden: ["find"], order: ["events", "find"] }), ["home", "events", "find", "align", "connect"]);
+  assert.deepEqual(orderedFounderKeys({ hidden: ["find"], order: ["events", "find"] }), ["home", "events", "find", "align", "connect", "support"]);
+  // Unterstuetzung (Tuer Fachleute) gibt es nur mit offener Tuer - die Seiten filtern sie sonst heraus.
+  assert.match(code("src/features/navigation/founder/FounderNavSettings.tsx"), /key !== "support" \|\| doorOpen/);
+  assert.match(code("src/features/navigation/founder/founderNavPrefsActions.ts"), /key !== "support" \|\| doorOpen === true/);
   // Ohne Connect-Mitgliedschaft gibt es den Bereich in der Liste nicht.
   assert.ok(!orderedFounderKeys(null, ["home", "align", "find", "events"]).includes("connect"));
 });

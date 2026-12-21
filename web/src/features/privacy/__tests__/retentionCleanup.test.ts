@@ -39,6 +39,7 @@ function fakeClient(responses: Record<string, { data?: unknown; error?: { code?:
 const OK_RESPONSES = {
   purge_expired_admission_notes: { data: { deletedAdmissionNotes: 1 } },
   purge_closed_moderation_records: { data: { deletedModerationActions: 2, deletedSafetyReports: 3 } },
+  purge_closed_expert_requests: { data: { deletedExpertRequests: 4 } },
   purge_stale_newsletter_public: { data: { pendingDays: 14, deletedPendingSignups: 3 } },
   purge_stale_financing_alignments: { data: { deletedClosedAlignments: 1, deletedOpenAlignments: 2 } },
   purge_stale_financing_notes: { data: { financingNoteDays: 365, deletedFinancingNotes: 2 } },
@@ -106,7 +107,7 @@ test("korrektes Geheimnis: 200 und beide Schritte ok", async () => {
   const { outcome, calls } = await run(`Bearer ${SECRET}`, SECRET);
   assert.equal(outcome.status, 200);
   assert.equal(outcome.body.ok, true);
-  assert.equal(calls.length, 10);
+  assert.equal(calls.length, 11);
 });
 
 test("ohne Service-Role-Schlüssel: 503, nichts wird aufgerufen", async () => {
@@ -131,6 +132,7 @@ test("jede Funktion genau einmal, Forschung mit 30 Tagen", async () => {
     { fn: "purge_stale_newsletter_public", args: { p_pending_days: 14 } },
     { fn: "purge_expired_admission_notes", args: undefined },
     { fn: "purge_closed_moderation_records", args: undefined },
+    { fn: "purge_closed_expert_requests", args: undefined },
   ]);
   assert.equal(RESEARCH_RETENTION_DAYS, 30);
 });
@@ -149,6 +151,7 @@ test("die Zählwerte der Funktionen gehen in die Antwort, sonst nichts", async (
     newsletterCleanup: "ok",
     admissionNotesCleanup: "ok",
     moderationCleanup: "ok",
+    expertRequestsCleanup: "ok",
     counts: {
       research: { retentionDays: 30, deletedResearchEvents: 4, deletedProductAnalyticsEvents: 2 },
       events: { closedEvents: 1, deletedAnswers: 12, deletedParticipants: 3 },
@@ -163,6 +166,7 @@ test("die Zählwerte der Funktionen gehen in die Antwort, sonst nichts", async (
       newsletter: { deletedPendingSignups: 3 },
       admissionNotes: { deletedAdmissionNotes: 1 },
       moderation: { deletedModerationActions: 2, deletedSafetyReports: 3 },
+      expertRequests: { deletedExpertRequests: 4 },
     },
   });
 });
@@ -181,7 +185,7 @@ test("Forschungs-Löschung scheitert: 500, Event-Löschung läuft trotzdem", asy
     assert.equal(outcome.body.ok, false);
     assert.equal("researchCleanup" in outcome.body && outcome.body.researchCleanup, "failed");
     assert.equal("eventCleanup" in outcome.body && outcome.body.eventCleanup, "ok");
-    assert.equal(calls.length, 10, "die weiteren Schritte hängen nicht am ersten");
+    assert.equal(calls.length, 11, "die weiteren Schritte hängen nicht am ersten");
   } finally {
     log.restore();
   }
@@ -218,6 +222,7 @@ test("alle scheitern, auch per Ausnahme: 500, alle failed, keine Zählwerte", as
       purge_stale_newsletter_public: { throws: true },
       purge_expired_admission_notes: { throws: true },
       purge_closed_moderation_records: { throws: true },
+      purge_closed_expert_requests: { throws: true },
     });
     assert.equal(outcome.status, 500);
     assert.deepEqual(outcome.body, {
@@ -232,6 +237,7 @@ test("alle scheitern, auch per Ausnahme: 500, alle failed, keine Zählwerte", as
       newsletterCleanup: "failed",
       admissionNotesCleanup: "failed",
       moderationCleanup: "failed",
+      expertRequestsCleanup: "failed",
       counts: {
         research: null,
         events: null,
@@ -243,6 +249,7 @@ test("alle scheitern, auch per Ausnahme: 500, alle failed, keine Zählwerte", as
         newsletter: null,
         admissionNotes: null,
         moderation: null,
+        expertRequests: null,
       },
     });
   } finally {

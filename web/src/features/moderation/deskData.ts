@@ -17,7 +17,7 @@ export type PersonBrief = {
 export type DeskReport = {
   source: "safety" | "legacy";
   id: string;
-  targetKind: "profile" | "network_message" | "org_chat_message" | "conversation";
+  targetKind: "profile" | "network_message" | "org_chat_message" | "package_feedback" | "conversation";
   targetId: string | null;
   category: string;
   comment: string | null;
@@ -82,7 +82,7 @@ export function parseDeskReports(value: unknown): DeskReport[] {
     const id = str(raw.id);
     const source = raw.source === "safety" || raw.source === "legacy" ? raw.source : null;
     if (!id || !source) return [];
-    const targetKind = ["profile", "network_message", "org_chat_message", "conversation"].includes(String(raw.target_kind))
+    const targetKind = ["profile", "network_message", "org_chat_message", "package_feedback", "conversation"].includes(String(raw.target_kind))
       ? (raw.target_kind as DeskReport["targetKind"])
       : "conversation";
     return [{

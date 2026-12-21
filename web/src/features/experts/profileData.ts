@@ -12,6 +12,7 @@ export const HIDDEN_REASONS: HiddenReason[] = ["no_profile", "tier", "pledge", "
 
 export type PackageVersion = {
   id: string;
+  packageId: string | null;
   versionNo: number;
   state: "draft" | "review" | "approved" | "returned" | "superseded";
   title: string | null;
@@ -83,6 +84,7 @@ export function parsePackageVersion(value: unknown): PackageVersion | null {
     : "approved";
   return {
     id,
+    packageId: str(raw.package_id),
     versionNo: num(raw.version_no) ?? 1,
     state,
     title: str(raw.title),

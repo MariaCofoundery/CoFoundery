@@ -61,7 +61,7 @@ async function PersonLine({ label, person, locale }: { label: string; person: Pe
 export async function ReportCard({ report, view, isAdmin, locale }: { report: DeskReport; view: DeskView; isAdmin: boolean; locale: string }) {
   const [t, tReasons] = await Promise.all([getTranslations("moderation.desk"), getTranslations("moderation.safety.report.reasons")]);
   const category = ["demeaning", "harassment", "threat", "misleading", "spam", "other"].includes(report.category) ? tReasons(report.category) : report.category;
-  const isMessage = report.targetKind === "network_message" || report.targetKind === "org_chat_message";
+  const isMessage = report.targetKind === "network_message" || report.targetKind === "org_chat_message" || report.targetKind === "package_feedback";
   const kinds = (isAdmin ? (Object.keys(ACTION_LEVELS) as ActionKind[]) : MODERATOR_KINDS).filter((kind) => kind !== "hide" || (isMessage && report.content !== null && !report.contentHidden));
   return (
     <article className={`${CARD} min-w-0 [overflow-wrap:anywhere]`}>

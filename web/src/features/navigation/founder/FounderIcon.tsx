@@ -27,6 +27,12 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M3.5 10h17M8 3v4M16 3v4" />
     </>
   ),
+  // Unterstuetzung (Tuer Fachleute): eine Hand mit Herz, schlicht.
+  support: (
+    <>
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+    </>
+  ),
   messages: <path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />,
   customize: (
     <>

@@ -140,7 +140,8 @@
       "what": {
         "profile": "You're reporting a profile.",
         "network_message": "You're reporting a message.",
-        "org_chat_message": "You're reporting a message in the team room."
+        "org_chat_message": "You're reporting a message in the team room.",
+        "package_feedback": "You are reporting feedback on a package."
       },
       "reasonLabel": "What's going on?",
       "reasons": {
@@ -197,6 +198,7 @@
       "profile": "Profile",
       "network_message": "Message",
       "org_chat_message": "Team room message",
+      "package_feedback": "Feedback on a package",
       "conversation": "Conversation or contact request"
     },
     "content": "The reported content",

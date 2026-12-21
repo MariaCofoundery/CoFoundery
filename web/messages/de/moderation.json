@@ -140,7 +140,8 @@
       "what": {
         "profile": "Du meldest ein Profil.",
         "network_message": "Du meldest eine Nachricht.",
-        "org_chat_message": "Du meldest eine Nachricht im Teamraum."
+        "org_chat_message": "Du meldest eine Nachricht im Teamraum.",
+        "package_feedback": "Du meldest eine Rückmeldung an einem Paket."
       },
       "reasonLabel": "Was ist los?",
       "reasons": {
@@ -197,6 +198,7 @@
       "profile": "Profil",
       "network_message": "Nachricht",
       "org_chat_message": "Teamraum-Nachricht",
+      "package_feedback": "Rückmeldung an einem Paket",
       "conversation": "Gespräch oder Kontaktanfrage"
     },
     "content": "Der gemeldete Inhalt",

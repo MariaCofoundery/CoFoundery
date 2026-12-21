@@ -6,6 +6,7 @@ import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { getDashboardRoleViews } from "@/features/dashboard/dashboardRoleData";
 import { acceptPledgeAction, requestAdmissionAction, withdrawAdmissionAction } from "@/features/experts/actions";
 import { setExpertPauseAction } from "@/features/experts/profileActions";
+import { getMyExpertRequests } from "@/features/experts/requestData";
 import { getMyExpertProfile, type MyExpertProfile } from "@/features/experts/profileData";
 import { EXPERT_PLEDGE_ITEMS } from "@/features/experts/pledge";
 import { getMyAdvisorStanding, type AdvisorStanding } from "@/features/experts/standing";
@@ -86,10 +87,11 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
   if (!user) redirect(buildLoginRedirectPath("/advisor/anbieten"));
 
   const client = await createClient();
-  const [roleViews, standing, expert, t, locale, query] = await Promise.all([
+  const [roleViews, standing, expert, requests, t, locale, query] = await Promise.all([
     getDashboardRoleViews(user.id),
     getMyAdvisorStanding(client),
     getMyExpertProfile(client),
+    getMyExpertRequests(client),
     getTranslations("advisor.offer"),
     getLocale(),
     searchParams,
@@ -254,6 +256,24 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
       ) : null}
 
       {(phase === "admitted" || phase === "expert") && expert ? <OfferOverview expert={expert} userId={user.id} /> : null}
+
+      {phase === "admitted" || phase === "expert" ? (
+        <section id="anfragen" aria-labelledby="requests-card" className={`mt-5 scroll-mt-24 ${CARD} flex flex-wrap items-center justify-between gap-4`}>
+          <div>
+            <h2 id="requests-card" className="text-heading font-semibold text-ink">
+              {t("overview.requestsTitle")}
+            </h2>
+            <p className="mt-1 text-body text-muted">
+              {requests.received.length === 0
+                ? t("overview.requestsNone")
+                : t("overview.requestsOpen", { count: requests.received.filter((request) => request.status === "open").length })}
+            </p>
+          </div>
+          <Link href="/advisor/anbieten/anfragen" className={button(requests.received.some((request) => request.status === "open") ? "primary" : "secondary", "sm")}>
+            {t("overview.requestsManage")}
+          </Link>
+        </section>
+      ) : null}
 
       {phase === "admitted" || phase === "expert" ? (
         <section id="erreichbarkeit" aria-labelledby="reach-title" className={`mt-6 scroll-mt-24 ${CARD}`}>

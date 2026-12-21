@@ -7,6 +7,7 @@ import { reportHref } from "@/features/moderation/reportTarget";
 import { languageName } from "@/features/experts/packageFormat";
 import { PackageDetails } from "@/features/experts/PackageDetails";
 import { getExpertProfileView } from "@/features/experts/profileData";
+import { getExpertFeedback } from "@/features/experts/requestData";
 import { getMemberPhotos } from "@/features/profile/memberPhotoData";
 import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
 import { button, CARD, chip, notice } from "@/features/ui/design";
@@ -22,7 +23,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
  * Das Profil einer Fachperson (Etappe 2, Schritt 3). Nur fuer Angemeldete, nicht in Suchmaschinen.
  * Mitglieder sehen es erst, wenn das Tor offen ist und Stufe, Zusage, Pause und Sperre passen - sonst 404, ohne zu
  * verraten, warum. Die Person selbst und Plattform-Admins sehen vorher eine Vorschau mit den Gruenden.
- * Die Marke "aufgenommen"/"Fachperson" ist keine Note. Anfragen kommen mit Schritt 4.
+ * Die Marke "aufgenommen"/"Fachperson" ist keine Note. Seit Schritt 4: Sprechstunde und Pakete lassen sich anfragen,
+ * und unter jedem Paket stehen die drei neuesten Rueckmeldungen - ohne Durchschnitt, ohne Note.
  */
 export default async function ExpertProfilePage({ params }: { params: Promise<{ userId: string }> }) {
   const { userId } = await params;
@@ -32,16 +34,21 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   } = await getRequestUser();
   if (!user) redirect(buildLoginRedirectPath(`/fachleute/${userId}`));
   const client = await createClient();
-  const [profile, photos, t, tTopics, locale] = await Promise.all([
+  const [profile, photos, feedback, t, tSupport, tTopics, tReport, locale] = await Promise.all([
     getExpertProfileView(client, userId),
     getMemberPhotos(client, [userId]),
+    getExpertFeedback(client, userId),
     getTranslations("advisor.offer"),
+    getTranslations("advisor.support"),
     getTranslations("advisor.offer.topics"),
+    getTranslations("moderation.safety.report"),
     getLocale(),
   ]);
   if (!profile) notFound();
   const photo = photos.get(userId);
   const own = user.id === userId;
+  // Anfragen: nie an sich selbst, nicht in der Pause; Admins duerfen hinter dem Tor (Probelauf), sonst nur ohne Gruende.
+  const canRequest = !own && !profile.paused && profile.hiddenReasons.every((reason) => reason === "gate");
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
@@ -108,15 +115,22 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             </p>
           </div>
           {!profile.paused ? (
-            <a href={profile.officeHours.calendarUrl} target="_blank" rel="noopener noreferrer nofollow" className={button("secondary")}>
-              {t("expertProfile.officeCta")}
-            </a>
+            <div className="flex flex-wrap gap-2">
+              {canRequest ? (
+                <Link href={`/fachleute/${userId}/anfragen?art=sprechstunde`} className={button("primary")}>
+                  {tSupport("requestOffice")}
+                </Link>
+              ) : null}
+              <a href={profile.officeHours.calendarUrl} target="_blank" rel="noopener noreferrer nofollow" className={button("secondary")}>
+                {t("expertProfile.officeCta")}
+              </a>
+            </div>
           ) : null}
         </section>
       ) : null}
 
       {profile.tier >= 3 ? (
-        <section aria-labelledby="packages-title" className="mt-8">
+        <section id="pakete" aria-labelledby="packages-title" className="mt-8 scroll-mt-24">
           <h2 id="packages-title" className="text-heading font-semibold text-ink">
             {t("expertProfile.packagesTitle")}
           </h2>
@@ -128,6 +142,33 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
                 <article key={version.id} className={`${CARD} [overflow-wrap:anywhere]`}>
                   <h3 className="mb-3 text-heading font-semibold text-ink">{version.title}</h3>
                   <PackageDetails version={version} locale={locale} showBroker />
+                  {canRequest && version.packageId ? (
+                    <Link href={`/fachleute/${userId}/anfragen?art=paket&paket=${version.packageId}`} className={`mt-4 ${button("primary", "sm")}`}>
+                      {tSupport("requestPackage")}
+                    </Link>
+                  ) : null}
+                  {feedback.some((item) => item.packageId === version.packageId) ? (
+                    <div className="mt-5 border-t border-line pt-4">
+                      <h4 className="text-small font-semibold text-ink">{tSupport("feedback.onPackage")}</h4>
+                      <ul className="mt-2 grid gap-3">
+                        {feedback
+                          .filter((item) => item.packageId === version.packageId)
+                          .map((item) => (
+                            <li key={item.id} className="text-body text-ink-soft">
+                              <p className="whitespace-pre-line">
+                                <UserText text={item.body} />
+                              </p>
+                              <p className="mt-1 text-small text-muted">
+                                {item.authorName ?? tSupport("feedback.anonymousAuthor")} ·{" "}
+                                <Link href={reportHref("rueckmeldung", item.id, `/fachleute/${userId}#pakete`)} className="underline-offset-4 hover:underline">
+                                  {tReport("link")}
+                                </Link>
+                              </p>
+                            </li>
+                          ))}
+                      </ul>
+                    </div>
+                  ) : null}
                 </article>
               ))}
             </div>
@@ -138,7 +179,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
       {!own ? (
         <p className="mt-10 text-right">
           <Link href={reportHref("profil", userId, `/fachleute/${userId}`)} className="inline-flex min-h-11 items-center text-small font-semibold text-muted underline-offset-4 hover:underline">
-            {(await getTranslations("moderation.safety.report"))("link")}
+            {tReport("link")}
           </Link>
         </p>
       ) : null}

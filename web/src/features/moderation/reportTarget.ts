@@ -6,6 +6,8 @@ export const REPORT_KINDS = {
   profil: "profile",
   nachricht: "network_message",
   teamraum: "org_chat_message",
+  // Rueckmeldung an einem Paket (20270701120000): die Fachperson kann sie nicht loeschen, nur melden.
+  rueckmeldung: "package_feedback",
 } as const;
 
 export type ReportArt = keyof typeof REPORT_KINDS;

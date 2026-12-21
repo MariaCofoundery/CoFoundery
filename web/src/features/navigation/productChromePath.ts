@@ -16,6 +16,7 @@ export function isProductChromePath(pathname: string) {
     pathname === "/admin/herkunft" ||
     pathname === "/admin/aufnahme" ||
     pathname === "/admin/pakete" ||
+    pathname === "/admin/buchungen" ||
     pathname === "/admin/events" ||
     pathname === "/admin/empfehlungen" ||
     // Event-Kalender (20270323120000): Liste und "Event vorschlagen".
@@ -43,6 +44,8 @@ export function isProductChromePath(pathname: string) {
     pathname === "/melden" ||
     // Profile der Fachleute (Etappe 2, Schritt 3), nur fuer Angemeldete.
     pathname.startsWith("/fachleute/") ||
+    pathname === "/unterstuetzung" ||
+    pathname.startsWith("/unterstuetzung/") ||
     // Align: die Uebersicht ueber Ich, Wir und Unser Vorhaben.
     pathname === "/align" ||
     // Die Beispielberichte (erfundene Personen) liegen unter /align/beispiel.

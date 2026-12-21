@@ -71,6 +71,7 @@ export type PrivacyRetentionResult = {
   newsletterCleanup: StepStatus;
   admissionNotesCleanup: StepStatus;
   moderationCleanup: StepStatus;
+  expertRequestsCleanup: StepStatus;
   /** Nur Zählwerte, die die SQL-Funktionen selbst zurückgeben. */
   counts: {
     research: { retentionDays: number; deletedResearchEvents: number; deletedProductAnalyticsEvents: number } | null;
@@ -91,6 +92,7 @@ export type PrivacyRetentionResult = {
     newsletter: { deletedPendingSignups: number } | null;
     admissionNotes: { deletedAdmissionNotes: number } | null;
     moderation: { deletedModerationActions: number; deletedSafetyReports: number } | null;
+    expertRequests: { deletedExpertRequests: number } | null;
   };
 };
 
@@ -152,6 +154,8 @@ export async function runPrivacyRetention(client: RetentionRpcClient): Promise<P
   const admissionNotes = await runStep(client, "purge_expired_admission_notes");
   // Moderationsprotokoll: drei Jahre nach Abschluss (Frist steht in der SQL-Funktion).
   const moderation = await runStep(client, "purge_closed_moderation_records");
+  // Anfragen an Fachleute, die nicht angenommen wurden: 12 Monate nach Abschluss (20270701120000).
+  const expertRequests = await runStep(client, "purge_closed_expert_requests");
   return {
     ok:
       research.ok &&
@@ -163,7 +167,8 @@ export async function runPrivacyRetention(client: RetentionRpcClient): Promise<P
       financingAlignment.ok &&
       newsletter.ok &&
       admissionNotes.ok &&
-      moderation.ok,
+      moderation.ok &&
+      expertRequests.ok,
     researchCleanup: research.ok ? "ok" : "failed",
     eventCleanup: events.ok ? "ok" : "failed",
     operationalCleanup: operational.ok ? "ok" : "failed",
@@ -174,6 +179,7 @@ export async function runPrivacyRetention(client: RetentionRpcClient): Promise<P
     newsletterCleanup: newsletter.ok ? "ok" : "failed",
     admissionNotesCleanup: admissionNotes.ok ? "ok" : "failed",
     moderationCleanup: moderation.ok ? "ok" : "failed",
+    expertRequestsCleanup: expertRequests.ok ? "ok" : "failed",
     counts: {
       research: research.ok
         ? pickCounts(research.data, ["retentionDays", "deletedResearchEvents", "deletedProductAnalyticsEvents"] as const)
@@ -197,6 +203,7 @@ export async function runPrivacyRetention(client: RetentionRpcClient): Promise<P
       newsletter: newsletter.ok ? pickCounts(newsletter.data, ["deletedPendingSignups"] as const) : null,
       admissionNotes: admissionNotes.ok ? pickCounts(admissionNotes.data, ["deletedAdmissionNotes"] as const) : null,
       moderation: moderation.ok ? pickCounts(moderation.data, ["deletedModerationActions", "deletedSafetyReports"] as const) : null,
+      expertRequests: expertRequests.ok ? pickCounts(expertRequests.data, ["deletedExpertRequests"] as const) : null,
     },
   };
 }

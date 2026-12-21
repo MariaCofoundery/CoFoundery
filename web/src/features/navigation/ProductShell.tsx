@@ -81,6 +81,8 @@ type Props = {
   adminAttentionCount?: number;
   /** Nur Darstellung: Moderator:in ohne Admin-Rolle - Menuepunkt "Moderation". Der Zugang wird auf der Seite geprueft. */
   isModerator?: boolean;
+  /** Nur Darstellung: Tuer Fachleute offen (Tor offen oder Admin) - Menuepunkt "Unterstuetzung". Seiten pruefen selbst. */
+  expertsDoorOpen?: boolean;
   /** Zuletzt genutzter Arbeitskontext aus dem Cookie - nur Darstellung, siehe workContext.ts. */
   storedWorkContext?: WorkContext | null;
 };
@@ -276,6 +278,7 @@ export function ProductShell({
   isPlatformAdmin = false,
   adminAttentionCount = 0,
   isModerator = false,
+  expertsDoorOpen = false,
   storedWorkContext: initialStoredWorkContext = null,
 }: Props) {
   const pathname = usePathname();
@@ -679,11 +682,25 @@ export function ProductShell({
     label: t("areaEvents"),
     isActive: (currentPathname) => currentPathname === "/events" || currentPathname.startsWith("/events/"),
   };
+  // Tuer Fachleute (Etappe 2, Schritt 4): "Unterstuetzung" mit der Frage, allen Fachleuten, den eigenen Anfragen und dem
+  // Netzwerk. Erst sichtbar, wenn das Tor offen ist (Admins frueher). Nur in der Founder-Sicht.
+  const supportItem: NavigationItem = {
+    key: "support",
+    href: "/unterstuetzung",
+    label: t("areaSupport"),
+    isActive: (currentPathname) => currentPathname === "/unterstuetzung" || currentPathname.startsWith("/unterstuetzung/") || currentPathname.startsWith("/fachleute/"),
+    subItems: [
+      { href: "/unterstuetzung", label: t("supportAsk"), isActive: (path: string) => path === "/unterstuetzung" },
+      { href: "/unterstuetzung/fachleute", label: t("supportExperts"), isActive: (path: string) => path.startsWith("/unterstuetzung/fachleute") || path.startsWith("/fachleute/") },
+      { href: "/unterstuetzung/anfragen", label: t("supportRequests"), isActive: (path: string) => path.startsWith("/unterstuetzung/anfragen") },
+    ],
+  };
   const navigationItems: NavigationItem[] = [
     ...founderItems,
     ...advisorItems,
     ...(isFounderView && hasFounder ? [findItem] : []),
     ...(hasConnect ? [connectItem] : []),
+    ...(isFounderView && !isConnectOnly && expertsDoorOpen ? [supportItem] : []),
     ...((hasFounder || hasAdvisor) && !isConnectOnly ? [eventsItem] : []),
   ];
   if (!isProductChromePath(pathname)) {

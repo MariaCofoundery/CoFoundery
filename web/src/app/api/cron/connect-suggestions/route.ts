@@ -14,6 +14,7 @@ import { runOnboardingReminders } from "@/features/onboarding/onboardingReminder
 import { runSuggestionNotifications } from "@/features/connect/suggestionNotifications";
 import { runEcosystemEventImport } from "@/features/events/eventsImport";
 import { closeStaleIntroductions } from "@/features/connect/introductions/closeStaleIntroductions";
+import { runExpertRequestMaintenance } from "@/features/experts/requestMaintenance";
 import { recordCronHeartbeat } from "@/features/admin/cronHeartbeat";
 import { sendCronFailureAlert } from "@/features/privacy/sendCronFailureAlert";
 
@@ -94,18 +95,20 @@ export async function GET(request: NextRequest) {
   const newsletter = await runNewsletterSend().catch(() => ({ ok: false as const, reason: "send_failed" }));
   // Danks, deren Mail beim Danke nicht rausging (Mail-Dienst kurz weg): hier nachgeholt, hoechstens 7 Tage zurueck.
   await runThanksNotifications(50).catch(() => null);
+  // Tuer Fachleute (20270701120000): Erinnerung nach 2, Ablauf und Auto-Pause nach 5 Werktagen, mit Pflicht-Mails.
+  const experts = await runExpertRequestMaintenance().catch(() => ({ ok: false as const, reason: "prepare_failed" as const }));
   // Morgenuebersicht (20270510120000): eine Mail statt vieler fuer alle mit "gebuendelt" oder "ruhig". Zuletzt,
   // damit die Hinweise dieses Laufs (Aufgaben, Erinnerungen) schon drin stehen.
   const digests = await runNotificationDigests().catch(() => ({ ok: false as const, reason: "prepare_failed" as const }));
   const newsletterOk = newsletter.ok || ("reason" in newsletter && newsletter.reason === "not_configured");
   const result = await runSuggestionNotifications(BATCH);
-  await recordCronHeartbeat("connect-suggestions", result.ok && reminders.ok && programUpdates.ok && programEnding.ok && programSteps.ok && programNews.ok && invitePurge.ok && orgTasks.ok && events.ok && onboarding.ok && newsletterOk && digests.ok);
-  if (!result.ok || !reminders.ok || !programUpdates.ok || !programEnding.ok || !programSteps.ok || !programNews.ok || !invitePurge.ok || !orgTasks.ok || !events.ok || !onboarding.ok || !newsletterOk || !digests.ok) {
+  await recordCronHeartbeat("connect-suggestions", result.ok && reminders.ok && programUpdates.ok && programEnding.ok && programSteps.ok && programNews.ok && invitePurge.ok && orgTasks.ok && events.ok && onboarding.ok && newsletterOk && digests.ok && experts.ok);
+  if (!result.ok || !reminders.ok || !programUpdates.ok || !programEnding.ok || !programSteps.ok || !programNews.ok || !invitePurge.ok || !orgTasks.ok || !events.ok || !onboarding.ok || !newsletterOk || !digests.ok || !experts.ok) {
     const status = !result.ok && result.reason === "missing_service_role" ? 503 : 500;
-    const body = { ...result, ok: false, checkInReminders: reminders, programUpdates, programEnding, programSteps, programNews, invitePurge, orgTasks, events, onboarding, newsletter, digests };
+    const body = { ...result, ok: false, checkInReminders: reminders, programUpdates, programEnding, programSteps, programNews, invitePurge, orgTasks, events, onboarding, newsletter, digests, experts };
     await sendCronFailureAlert("connect-suggestions", status, body);
     return NextResponse.json(body, { status });
   }
 
-  return NextResponse.json({ ...result, checkInReminders: reminders, programUpdates, programEnding, programSteps, programNews, invitePurge, orgTasks, events, introductions, onboarding, newsletter, digests }, { status: 200 });
+  return NextResponse.json({ ...result, checkInReminders: reminders, programUpdates, programEnding, programSteps, programNews, invitePurge, orgTasks, events, introductions, onboarding, newsletter, digests, experts }, { status: 200 });
 }

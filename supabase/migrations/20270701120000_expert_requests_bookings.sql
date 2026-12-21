@@ -1527,4 +1527,66 @@ begin
 end;
 $function$;
 
+-- ---------------------------------------------------------------------------
+-- 11. Tuer offen? Menuepunkt "Unterstuetzung" und Frage auf der Startseite
+-- ---------------------------------------------------------------------------
+
+-- Bis zum Tor sehen Gruendende nichts von der Tuer (Bauplan "Reihenfolge und Tor"). Admins sehen sie fuer den Probelauf.
+create function public.get_experts_door_open()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select auth.uid() is not null and (public.experts_visible() or public.is_platform_admin());
+$$;
+revoke all on function public.get_experts_door_open() from public, anon;
+grant execute on function public.get_experts_door_open() to authenticated;
+
+-- Seitenleiste: der neue Bereich "Unterstuetzung" (support) laesst sich ausblenden und sortieren wie die anderen.
+create or replace function public.save_founder_nav_prefs(p_hidden text[], p_order text[])
+ returns void
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare
+  v_keys constant text[] := array['home', 'align', 'find', 'connect', 'events', 'support'];
+  v_hidden text[] := coalesce(p_hidden, '{}');
+  v_order text[] := coalesce(p_order, '{}');
+begin
+  if auth.uid() is null then
+    raise exception 'authentication_required' using errcode = '42501';
+  end if;
+  -- Nur bekannte Bereiche; "Start" nie ausgeblendet; jeder Bereich hoechstens einmal.
+  if not (v_hidden <@ v_keys) or not (v_order <@ v_keys) or 'home' = any (v_hidden)
+     or cardinality(v_hidden) <> (select count(distinct x) from unnest(v_hidden) as x)
+     or cardinality(v_order) <> (select count(distinct x) from unnest(v_order) as x) then
+    raise exception 'nav_prefs_invalid' using errcode = '22023';
+  end if;
+  insert into public.founder_nav_prefs (user_id, hidden, item_order, updated_at)
+  values (auth.uid(), v_hidden, v_order, pg_catalog.now())
+  on conflict (user_id) do update set hidden = excluded.hidden, item_order = excluded.item_order, updated_at = excluded.updated_at;
+end;
+$function$;
+
+-- ---------------------------------------------------------------------------
+-- 12. Pakete tragen ihre Paket-ID mit (fuer "Dieses Paket anfragen")
+-- ---------------------------------------------------------------------------
+
+create or replace function public.expert_package_version_json(v public.expert_package_versions)
+ returns jsonb
+ language sql
+ stable
+ set search_path to ''
+as $function$
+  select case when v.id is null then null else jsonb_build_object(
+    'id', v.id, 'package_id', v.package_id, 'version_no', v.version_no, 'state', v.state, 'title', v.title, 'outcome', v.outcome,
+    'audience', v.audience, 'process', v.process, 'duration', v.duration, 'price_net_cents', v.price_net_cents,
+    'vat_mode', v.vat_mode, 'limits', v.limits, 'topics', to_jsonb(v.topics), 'review_note', v.review_note,
+    'submitted_at', v.submitted_at, 'reviewed_at', v.reviewed_at, 'updated_at', v.updated_at
+  ) end;
+$function$;
+
 commit;

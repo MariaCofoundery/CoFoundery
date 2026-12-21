@@ -133,6 +133,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         }))
     : Promise.resolve({ isPlatformAdmin: false, adminAttentionCount: 0, isModerator: false });
 
+  // Tuer Fachleute (20270701120000): Der Menuepunkt "Unterstuetzung" erscheint erst, wenn das Tor offen ist (Admins frueher,
+  // fuer den Probelauf). Laeuft neben den anderen Abfragen.
+  const expertsDoorPromise: Promise<boolean> = user?.id
+    ? Promise.resolve(supabase.rpc("get_experts_door_open")).then(({ data }) => data === true).catch(() => false)
+    : Promise.resolve(false);
+
   // Kodex-Pflicht und Sperre (20270628120000): Auf den Seiten der App fragt der Aufbau einmal, ob das Konto gesperrt ist und
   // ob es den Kodex in der geltenden Fassung bestaetigt hat. Laeuft neben allem anderen; ausgewertet wird unten, bevor
   // etwas gezeichnet wird.
@@ -311,6 +317,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const gateTarget = gateRedirect(requestPath, await accessGatePromise);
   if (gateTarget) redirect(gateTarget);
   const { isPlatformAdmin, adminAttentionCount, isModerator } = await adminState;
+  const expertsDoorOpen = await expertsDoorPromise;
   const [founderTeams, programTeamIds, advisorOrgTeams] = await Promise.all([founderTeamsPromise, programTeamIdsPromise, advisorOrgTeamsPromise]);
   // Der Kern ist die einzige Datenquelle fuer den Namen; vorher konkurrierten
   // hier profiles und network_profiles. Die beiden Auth-Metadaten-Stufen und
@@ -356,6 +363,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             researchPromptSeen={researchPromptSeen}
             isPlatformAdmin={isPlatformAdmin}
             isModerator={isModerator}
+            expertsDoorOpen={expertsDoorOpen}
             adminAttentionCount={adminAttentionCount}
             storedWorkContext={storedWorkContext}
           >

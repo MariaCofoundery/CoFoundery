@@ -316,5 +316,9 @@
     "openAll": "Open all",
     "closeAll": "Close all"
   },
-  "moderation": "Moderation"
+  "moderation": "Moderation",
+  "areaSupport": "Support",
+  "supportAsk": "Find experts",
+  "supportExperts": "All experts",
+  "supportRequests": "My requests"
 }

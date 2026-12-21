@@ -1,7 +1,7 @@
 \set ON_ERROR_STOP on
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(62);
+select extensions.plan(65);
 
 -- Tuer Fachleute: Vorschlaege, Anfragen, Buchungen, Rueckmeldungen, Erinnerung und Auto-Pause (20270701120000).
 --   F: Fachperson Stufe 3 mit Paket, A: Advisor Stufe 2 mit Sprechstunde, M und N: Mitglieder, G: Plattform-Admin.
@@ -55,10 +55,12 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"fd00000c-0000-4000-8000-000000000000","role":"authenticated"}';
 select is(public.get_expert_directory(), '[]'::jsonb, 'Tor zu: leere Uebersicht');
 select is(public.suggest_experts('finance') - 'topic', '{"office":null,"package":null}'::jsonb, 'Tor zu: keine Vorschlaege');
+select is(public.get_experts_door_open(), false, 'Tor zu: Tuer fuer Mitglieder zu');
 select throws_ok($$ select public.send_expert_request('fd00000a-0000-4000-8000-000000000000', 'office_hours', null, null, 'Wir brauchen Hilfe bei unserer ersten Finanzierungsrunde.', null) $$,
   '42501', 'expert_unavailable', 'Tor zu: keine Anfrage');
 set local request.jwt.claims = '{"sub":"fd00000d-0000-4000-8000-000000000000","role":"authenticated"}';
 select is(jsonb_array_length(public.get_expert_directory()), 2, 'Admin sieht hinter das Tor (Probelauf)');
+select is(public.get_experts_door_open(), true, 'Admin: Tuer offen fuer den Probelauf');
 
 set local role postgres;
 update public.platform_switches set enabled = true where key = 'experts_visible';
@@ -214,6 +216,10 @@ select throws_ok($$ select public.admin_expert_activity() $$, '42501', 'not_admi
 set local request.jwt.claims = '{"sub":"fd00000d-0000-4000-8000-000000000000","role":"authenticated"}';
 select is((public.admin_expert_activity()->'bookings'->0->>'commission_cents')::int, 22500, 'faellige Provision: 15 % vom Nettobetrag');
 select lives_ok(format($$ select public.admin_set_booking_commission(%L, 'invoiced') $$, (select id from t_ids where who = 'b1')), 'Admin haelt "gestellt" fest');
+
+-- Seitenleiste kennt den neuen Bereich
+set local request.jwt.claims = '{"sub":"fd00000c-0000-4000-8000-000000000000","role":"authenticated"}';
+select lives_ok($$ select public.save_founder_nav_prefs(array['support'], array['support', 'events']) $$, 'Unterstuetzung laesst sich ausblenden und sortieren');
 
 -- Kontoloeschung: Nachweis bleibt, Text geht
 set local role postgres;

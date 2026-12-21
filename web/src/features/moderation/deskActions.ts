@@ -64,7 +64,7 @@ export async function createModerationActionAction(formData: FormData) {
   const reportId = uuid(formData, "reportId");
   const targetKind = text(formData, "targetKind");
   const targetId = uuid(formData, "targetId");
-  if (kind === "hide" && (!targetId || (targetKind !== "network_message" && targetKind !== "org_chat_message"))) back(view, "target_missing");
+  if (kind === "hide" && (!targetId || (targetKind !== "network_message" && targetKind !== "org_chat_message" && targetKind !== "package_feedback"))) back(view, "target_missing");
   const endsAt = kind === "suspension" ? suspensionEnd(text(formData, "endsOn")) : null;
   if (kind === "suspension" && !endsAt) back(view, "ends_invalid");
   const demoteTo = kind === "demotion" ? Number(text(formData, "demoteTo")) : null;
