@@ -132,6 +132,47 @@
       "appeal": "Dein Einspruch ist angekommen.",
       "error": "Das hat nicht geklappt. Versuch es bitte noch einmal.",
       "closed": "Die Frist ist vorbei oder du hast schon geantwortet."
+    },
+    "report": {
+      "link": "Melden",
+      "title": "Melden",
+      "intro": "Danke, dass du hinschaust. Sag uns kurz, was los ist. Die Person erfährt nicht, wer gemeldet hat.",
+      "what": {
+        "profile": "Du meldest ein Profil.",
+        "network_message": "Du meldest eine Nachricht.",
+        "org_chat_message": "Du meldest eine Nachricht im Teamraum."
+      },
+      "reasonLabel": "Was ist los?",
+      "reasons": {
+        "demeaning": "Abwertend oder diskriminierend",
+        "harassment": "Übergriffig oder belästigend",
+        "threat": "Bedrohung oder sexualisierte Belästigung",
+        "misleading": "Irreführend oder unseriös",
+        "spam": "Werbung oder Spam",
+        "other": "Etwas anderes"
+      },
+      "threatHint": "Darum kümmern wir uns zuerst.",
+      "commentLabel": "Magst du noch einen Satz dazu schreiben?",
+      "commentHint": "Freiwillig, höchstens 1.000 Zeichen.",
+      "submit": "Melden",
+      "cancel": "Abbrechen",
+      "after": "Wir schauen uns jede Meldung innerhalb von zwei Werktagen an. Was daraus wird, siehst du unter „Nachrichten der Moderation“, ohne Einzelheiten über die andere Person.",
+      "emergencyTitle": "Wenn du in Gefahr bist",
+      "emergencyText": "Made2Found ist kein Notdienst. In einer akuten Notlage ruf bitte gleich an:",
+      "emergency110": "Polizei: 110",
+      "emergencyHilfetelefon": "Hilfetelefon Gewalt gegen Frauen: 116 016 (rund um die Uhr, kostenlos, auch anonym)",
+      "emergencySeelsorge": "Telefonseelsorge: 0800 111 0 111",
+      "doneTitle": "Danke, deine Meldung ist angekommen",
+      "doneText": "Wir schauen sie uns innerhalb von zwei Werktagen an und sagen dir Bescheid, wenn wir uns darum gekümmert haben.",
+      "back": "Zurück",
+      "toMine": "Meine Meldungen ansehen",
+      "missing": "Hier fehlt, was du melden möchtest. Nutze bitte den Link „Melden“ direkt an der Nachricht oder am Profil.",
+      "errors": {
+        "unavailable": "Das können wir nicht annehmen: Entweder gibt es den Inhalt nicht mehr, oder es ist dein eigener.",
+        "limit": "Du hast heute schon sehr viele Meldungen geschickt. Wenn es dringend ist, schreib uns direkt.",
+        "invalid": "Bitte wähl aus, was los ist.",
+        "error": "Das hat nicht geklappt. Versuch es bitte noch einmal."
+      }
     }
   }
 }

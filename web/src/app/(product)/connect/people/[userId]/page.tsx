@@ -16,6 +16,7 @@ import { getConnectVentures, ventureLogoUrl } from "@/features/connect/connectVe
 import { HeartBadge, ProfileThanksList, ThanksHeart } from "@/features/connect/thanks/ThanksBits";
 import { hasHeart, listProfileThanks } from "@/features/connect/thanks/thanksData";
 import { UserText } from "@/features/ui/UserText";
+import { reportHref } from "@/features/moderation/reportTarget";
 import { ShortProfileCard } from "@/features/strengths/ShortProfileCard";
 import { getShortProfile } from "@/features/strengths/shortProfileData";
 
@@ -51,6 +52,7 @@ export default async function ConnectPersonPage({
   const { userId } = await params;
   const { client, user } = await requireConnectMember(`/connect/people/${userId}`);
   const t = await getTranslations("connect");
+  const tReport = await getTranslations("moderation.safety.report");
   const tValues = await getTranslations("profile.values");
 
   const person = await getConnectPerson(client, userId);
@@ -313,6 +315,15 @@ export default async function ConnectPersonPage({
       {/* Der Satz "noch nicht erreichbar" stand hier bis zum 21.09.2026 und
           ist mit dem direkten Kontakt weggefallen - wer nichts eingestellt
           hat, ist jetzt trotzdem ansprechbar. */}
+
+      {/* Melden (Etappe 2, Schritt 2): leise am Ende, nicht neben Kontakt und Herz. */}
+      {!isOwn ? (
+        <p className="mt-10 text-right">
+          <Link href={reportHref("profil", person.user_id, `/connect/people/${person.user_id}`)} className="inline-flex min-h-11 items-center text-small font-semibold text-muted underline-offset-4 hover:underline">
+            {tReport("link")}
+          </Link>
+        </p>
+      ) : null}
     </main>
   );
 }

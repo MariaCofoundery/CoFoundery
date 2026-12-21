@@ -11,6 +11,7 @@ import { ConnectSafetyActions } from "@/features/connect/ConnectSafetyActions";
 import { knownKey } from "@/i18n/knownKey";
 import { CONNECT_SAFETY_KEYS } from "@/features/connect/connectFeedbackKeys";
 import { UserText } from "@/features/ui/UserText";
+import { reportHref } from "@/features/moderation/reportTarget";
 
 /**
  * Ein Gespraech - egal, woraus es entstanden ist.
@@ -32,8 +33,9 @@ export default async function ConversationPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { conversationId } = await params;
-  const [t, locale, query] = await Promise.all([
+  const [t, tReport, locale, query] = await Promise.all([
     getTranslations("connect"),
+    getTranslations("moderation.safety.report"),
     getLocale(),
     searchParams,
   ]);
@@ -92,7 +94,11 @@ export default async function ConversationPage({
                 <p className={`text-xs font-semibold ${own && !retracted ? "text-slate-300" : "text-muted"}`}>{own ? t("messages.you") : counterpartName}</p>
                 {hidden ? <p className="mt-1 text-small italic leading-6">{t("messages.hiddenByModeration")}</p> : retracted ? <p className="mt-1 text-small italic leading-6">{t("messages.retracted")}</p> : <p className="mt-1 whitespace-pre-wrap break-words text-body"><UserText text={message.body} /></p>}
                 {own && !retracted ? <details className="mt-2 text-xs"><summary className="inline-flex min-h-9 cursor-pointer items-center text-slate-300 underline underline-offset-2">{t("messages.retract")}</summary><form action={retractConnectMessageAction} className="mt-2 rounded-control bg-slate-800 p-3"><input type="hidden" name="conversation_id" value={conversationId} /><input type="hidden" name="message_id" value={message.id} /><p className="leading-5 text-slate-200">{t("messages.retractConfirm")}</p><button type="submit" className="mt-2 inline-flex min-h-9 items-center rounded-control bg-surface px-3 text-xs font-semibold text-ink">{t("messages.retractAction")}</button></form></details> : null}
-                <time dateTime={message.created_at} className={`mt-2 block text-micro ${own ? "text-muted" : "text-muted"}`}>{dateTime.format(new Date(message.created_at))}</time>
+                <div className="mt-2 flex items-center justify-between gap-3">
+                  <time dateTime={message.created_at} className="block text-micro text-muted">{dateTime.format(new Date(message.created_at))}</time>
+                  {/* Melden (Etappe 2, Schritt 2): an jeder Nachricht der anderen Seite. */}
+                  {!own && !retracted && !hidden ? <Link href={reportHref("nachricht", message.id, `/messages/${conversationId}`)} className="inline-flex min-h-9 items-center text-micro font-semibold text-muted underline-offset-4 hover:underline">{tReport("link")}</Link> : null}
+                </div>
               </article>
             </li>;
           })}

@@ -38,6 +38,8 @@ export function isProductChromePath(pathname: string) {
     // Nachrichten der Moderation an die Person (Etappe 2, Schritt 2). Gesperrte Konten leitet der Seitenaufbau
     // von hier nach /gesperrt, wo dieselben Nachrichten stehen.
     pathname === "/moderation" ||
+    // Melden: von jeder Nachricht, jeder Teamraum-Nachricht und jedem Profil aus.
+    pathname === "/melden" ||
     // Align: die Uebersicht ueber Ich, Wir und Unser Vorhaben.
     pathname === "/align" ||
     // Die Beispielberichte (erfundene Personen) liegen unter /align/beispiel.

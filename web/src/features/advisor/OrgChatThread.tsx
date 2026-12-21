@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { DictationButton, DictationMessage, useDictationCopy } from "@/features/dictation/DictationControls";
 import { useDictation } from "@/features/dictation/useDictation";
 import { UserText } from "@/features/ui/UserText";
+import { reportHref } from "@/features/moderation/reportTarget";
 import { markOrgChatRead, prepareOrgChatUpload, retractOrgChatMessage, sendOrgChatMessage, toggleOrgChatReaction } from "@/features/advisor/orgChatActions";
 import {
   ATTACHMENT_MAX_BYTES,
@@ -55,6 +56,7 @@ export function OrgChatThread({
   isDirect: boolean;
 }) {
   const t = useTranslations("advisor.chat");
+  const tReport = useTranslations("moderation.safety.report");
   const locale = useLocale();
   const copy = useDictationCopy();
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
@@ -223,9 +225,9 @@ export function OrgChatThread({
                       role="button"
                       tabIndex={0}
                       aria-expanded={selected === message.id}
-                      onClick={() => setSelected(!message.retracted && canWrite ? (selected === message.id ? null : message.id) : null)}
+                      onClick={() => setSelected(!message.retracted && (canWrite || !mine) ? (selected === message.id ? null : message.id) : null)}
                       onKeyDown={(event) => {
-                        if ((event.key === "Enter" || event.key === " ") && !message.retracted && canWrite) {
+                        if ((event.key === "Enter" || event.key === " ") && !message.retracted && (canWrite || !mine)) {
                           event.preventDefault();
                           setSelected(selected === message.id ? null : message.id);
                         }
@@ -282,13 +284,19 @@ export function OrgChatThread({
                     ) : null}
                     {selected === message.id ? (
                       <div className="flex flex-wrap items-center gap-1 rounded-full border border-line bg-surface px-1.5 py-1 shadow-md">
-                        {REACTIONS.map((emoji) => (
+                        {canWrite ? REACTIONS.map((emoji) => (
                           <button key={emoji} type="button" onClick={() => void react(message.id, emoji)} aria-label={t("react", { emoji })} className="grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-page">
                             {emoji}
                           </button>
-                        ))}
-                        {mine ? (
+                        )) : null}
+                        {mine && canWrite ? (
                           <button type="button" onClick={() => void retract(message.id)} className="ml-1 min-h-9 rounded-full px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50">{t("retract")}</button>
+                        ) : null}
+                        {/* Melden (Etappe 2, Schritt 2): an jeder fremden Nachricht, auch ohne Schreibrecht. */}
+                        {!mine ? (
+                          <a href={reportHref("teamraum", message.id, `/advisor/teamraum/chat/${chatId}`)} className="ml-1 inline-flex min-h-9 items-center rounded-full px-3 text-xs font-semibold text-muted hover:bg-page">
+                            {tReport("link")}
+                          </a>
                         ) : null}
                       </div>
                     ) : null}

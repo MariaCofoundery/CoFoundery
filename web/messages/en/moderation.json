@@ -132,6 +132,47 @@
       "appeal": "Your appeal has arrived.",
       "error": "That didn't work. Please try again.",
       "closed": "The deadline has passed or you have already answered."
+    },
+    "report": {
+      "link": "Report",
+      "title": "Report",
+      "intro": "Thank you for speaking up. Tell us briefly what's going on. The person won't find out who reported them.",
+      "what": {
+        "profile": "You're reporting a profile.",
+        "network_message": "You're reporting a message.",
+        "org_chat_message": "You're reporting a message in the team room."
+      },
+      "reasonLabel": "What's going on?",
+      "reasons": {
+        "demeaning": "Demeaning or discriminatory",
+        "harassment": "Intrusive or harassing",
+        "threat": "Threat or sexualized harassment",
+        "misleading": "Misleading or dubious",
+        "spam": "Advertising or spam",
+        "other": "Something else"
+      },
+      "threatHint": "We deal with this first.",
+      "commentLabel": "Would you like to add a sentence?",
+      "commentHint": "Optional, up to 1,000 characters.",
+      "submit": "Report",
+      "cancel": "Cancel",
+      "after": "We look at every report within two working days. You'll see what came of it under “Messages from moderation”, without details about the other person.",
+      "emergencyTitle": "If you are in danger",
+      "emergencyText": "Made2Found is not an emergency service. In an acute emergency, please call right away:",
+      "emergency110": "Police: 110",
+      "emergencyHilfetelefon": "Violence against women helpline: 116 016 (around the clock, free, anonymous if you like)",
+      "emergencySeelsorge": "Telefonseelsorge (crisis line): 0800 111 0 111",
+      "doneTitle": "Thank you, your report has arrived",
+      "doneText": "We'll look at it within two working days and let you know once we've taken care of it.",
+      "back": "Back",
+      "toMine": "See my reports",
+      "missing": "Something's missing here: what you want to report. Please use the “Report” link right next to the message or on the profile.",
+      "errors": {
+        "unavailable": "We can't accept this: either the content no longer exists, or it's your own.",
+        "limit": "You've already sent a lot of reports today. If it's urgent, write to us directly.",
+        "invalid": "Please choose what's going on.",
+        "error": "That didn't work. Please try again."
+      }
     }
   }
 }
