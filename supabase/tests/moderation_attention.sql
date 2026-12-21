@@ -1,6 +1,6 @@
 -- Etappe 2, Schritt 2 (Nachtrag): Was in der Moderation wartet, zaehlt am Admin-Herz und in "Zu tun".
 begin;
-select plan(7);
+select plan(8);
 
 insert into auth.users (id, email, created_at) values
   ('fd10000a-0000-4000-8000-00000000000a', 'att-a@example.test', now() - interval '30 days'),
@@ -26,6 +26,16 @@ select is(public.moderation_waiting_count(), (select n + 2 from t_base), 'nach d
 
 -- Nur intern: Angemeldete koennen die Zaehlung nicht direkt aufrufen.
 select ok(not has_function_privilege('authenticated', 'public.moderation_waiting_count()', 'execute'), 'Zaehlung ist nicht direkt aufrufbar');
+
+-- Aufbewahrung: Ausschluss ohne Konto faellt nach drei Jahren weg, mit Konto bleibt er.
+insert into public.moderation_actions (id, user_id, level, kind, reason, message, status, created_by, created_at, decided_at)
+values ('fd1000c2-0000-4000-8000-000000000002', null, 5, 'exclusion', 'Grund intern, lang genug',
+        'Nachricht an die Person, lang genug fuer die Pruefung.', 'active', null, now() - interval '4 years', now() - interval '4 years'),
+       ('fd1000c3-0000-4000-8000-000000000003', 'fd10000b-0000-4000-8000-00000000000b', 5, 'exclusion', 'Grund intern, lang genug',
+        'Nachricht an die Person, lang genug fuer die Pruefung.', 'active', null, now() - interval '4 years', now() - interval '4 years');
+select public.purge_closed_moderation_records() into temp t_purge;
+select is((select array_agg(id::text order by id) from public.moderation_actions where id in ('fd1000c2-0000-4000-8000-000000000002', 'fd1000c3-0000-4000-8000-000000000003')),
+          array['fd1000c3-0000-4000-8000-000000000003'], 'Ausschluss ohne Konto wird nach drei Jahren geloescht, mit Konto bleibt er');
 
 set local role authenticated;
 set local request.jwt.claim.sub = 'fd10000d-0000-4000-8000-00000000000d';

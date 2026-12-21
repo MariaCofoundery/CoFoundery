@@ -914,6 +914,73 @@ export default function DatenschutzPage() {
             </p>
           </BulletSection>
 
+          {/*
+            LEGAL REVIEW REQUIRED (Melden, Moderation, Sperren; Etappe 2, 21.12.2026):
+            Rechtsgrundlagen (lit. f fuer Meldungen, Kurzsicht und Massnahmen; lit. b fuer Kodex-Pflicht und Sperre als
+            Teil der Nutzungsregeln), die Aufbewahrung von drei Jahren nach Abschluss (auch nach Kontoloeschung, ohne
+            Personenbezug), die Kurzsicht fuer Moderator:innen, die Pflicht-Mail ohne Abbestellmoeglichkeit und die Frage,
+            ob Hinweise an Behoerden geregelt werden muessen, pruefen lassen:
+            supabase/migrations/20270628120000_safety_moderation.sql, 20270629120000_moderation_attention.sql.
+          */}
+          <BulletSection number="14d" title="Melden, Moderation und Sperren">
+            <p>
+              Du kannst Profile, Nachrichten und Nachrichten im Teamraum melden, wenn sie gegen unseren Kodex verstoßen.
+              Jede Meldung schauen wir uns innerhalb von zwei Werktagen an. Bei einer Meldung speichern wir:
+            </p>
+            <List
+              items={[
+                "wer gemeldet hat und wer gemeldet wurde",
+                "was gemeldet wurde (ein Verweis auf das Profil oder die einzelne Nachricht, nicht das ganze Gespräch), den Grund aus der Auswahl und, wenn du magst, einen Satz dazu",
+                "wann gemeldet wurde, ob die Meldung erledigt ist und ob wir gehandelt haben",
+              ]}
+            />
+            <Sub>Wer was sieht</Sub>
+            <List
+              items={[
+                "Die gemeldete Person erfährt nie, wer gemeldet hat.",
+                "Wer meldet, sieht unter „Nachrichten der Moderation“, ob die Meldung erledigt ist, ohne Einzelheiten über die andere Person.",
+                "Plattform-Admins und Moderator:innen sehen die Meldung, bei Nachrichten den Text der gemeldeten Nachricht und eine Kurzsicht der beiden Beteiligten: Name, Rolle, Advisor-Stufe, seit wann dabei, wie oft gemeldet, wie viele Maßnahmen, ob gesperrt. Moderator:innen wählt Maria aus; sie sagen schriftlich Vertraulichkeit zu, und die Rolle lässt sich jederzeit entziehen.",
+              ]}
+            />
+            <Sub>Maßnahmen</Sub>
+            <p>
+              Es gibt fünf Stufen: ein freundlicher Hinweis, eine Nachricht ausblenden, eine Verwarnung, eine zeitweise
+              Sperre oder Herabstufung und ein Ausschluss. Ab der Verwarnung kannst du vorher fünf Werktage lang deine
+              Sicht schildern, außer bei Bedrohung, Übergriffen oder sexualisierter Belästigung. Sperre und Ausschluss
+              bestätigt eine zweite Person. Gegen eine Sperre oder einen Ausschluss kannst du einmal Einspruch einlegen;
+              darüber entscheidet jemand, der vorher nicht beteiligt war. Wir speichern dazu:
+            </p>
+            <List
+              items={[
+                "die Maßnahme mit Stufe, Datum und, bei einer Sperre, ihrem Ende",
+                "die Nachricht an dich, deine Sicht dazu und deinen Einspruch mit der Entscheidung",
+                "einen internen Grund und wer vorgeschlagen, bestätigt oder aufgehoben hat – das sieht nur die Moderation",
+              ]}
+            />
+            <p>
+              Ist dein Konto gesperrt oder ausgeschlossen, sehen andere dein Profil und deine Inhalte nicht, und du kannst
+              keine Nachrichten und Kontaktanfragen schreiben. Anmelden, deine Daten exportieren und dein Konto löschen
+              gehen weiter. Über eine Nachricht der Moderation informieren wir dich per E-Mail, auch wenn du andere
+              Benachrichtigungen abbestellt hast. Die Mail sagt nur, dass es eine Nachricht gibt, nicht was drinsteht.
+            </p>
+            <p>
+              Zum Schutz vor Missbrauch können neue Konten in den ersten sieben Tagen höchstens fünf Kontaktanfragen am
+              Tag schicken, und niemand kann mehr als 20 Meldungen am Tag abgeben. Den Kodex bestätigt jedes Mitglied
+              einmal, bevor es die App nutzt; auch das speichern wir mit Fassung und Zeitpunkt (siehe 14b).
+            </p>
+            <Sub>Wozu, Rechtsgrundlage und Dauer</Sub>
+            <p>
+              Wir wollen, dass sich alle hier sicher fühlen, und schützen Mitglieder vor Abwertung, Belästigung und
+              Missbrauch. Rechtsgrundlage ist dieses berechtigte Interesse (Art. 6 Abs. 1 lit. f DSGVO); Kodex und Sperre
+              gehören außerdem zu den Nutzungsregeln (Art. 6 Abs. 1 lit. b DSGVO). Deine eigenen Meldungen, die
+              Maßnahmen gegen dich (ohne den internen Grund), deine Sicht und deinen Einspruch bekommst du mit dem
+              Datenexport. Erledigte Meldungen und abgeschlossene Maßnahmen löschen wir drei Jahre nach dem Abschluss.
+              Löschst du dein Konto, bleiben sie bis dahin ohne Bezug zu deinem Konto stehen, damit die Entscheidungen
+              nachvollziehbar bleiben. Ein Ausschluss bleibt bestehen, solange es das ausgeschlossene Konto gibt. Alte
+              Meldungen aus Connect bleiben, wie sie sind, und werden in der Moderation mit angezeigt.
+            </p>
+          </BulletSection>
+
           <BulletSection number="15" title="E-Mails und Mitteilungen">
             <Sub>E-Mails</Sub>
             <p>

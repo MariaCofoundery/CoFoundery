@@ -81,3 +81,33 @@ begin
     'highlights_ending', (select count(*) from public.connect_highlight_placements where starts_at <= now() and ends_at > now() and ends_at <= now() + interval '3 days'),
     'cron', coalesce((select jsonb_object_agg(job, jsonb_build_object('last_run_at', last_run_at, 'ok', last_ok)) from public.cron_heartbeats), '{}'::jsonb));
 end $function$;
+
+-- Aufbewahrung: Ein wirksamer Ausschluss wurde nie geloescht - richtig, solange es das Konto gibt. Nach einer
+-- Kontoloeschung (user_id null) blieb er aber fuer immer liegen. Jetzt gilt auch dann die Frist von drei Jahren.
+-- Aus dem laufenden Stand uebernommen, nur die eine Bedingung ergaenzt.
+CREATE OR REPLACE FUNCTION public.purge_closed_moderation_records()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_reports integer;
+  v_actions integer;
+begin
+  delete from public.moderation_actions a
+  where (a.status in ('lifted', 'rejected') and coalesce(a.lifted_at, a.decided_at, a.created_at) < pg_catalog.now() - interval '3 years')
+     or (a.status = 'active' and a.kind in ('notice', 'hide', 'warning', 'demotion')
+         and coalesce(a.decided_at, a.created_at) < pg_catalog.now() - interval '3 years')
+     or (a.status = 'active' and a.kind = 'suspension' and a.ends_at < pg_catalog.now() - interval '3 years')
+     -- Ein Ausschluss bleibt, solange es das Konto gibt. Ist das Konto geloescht, gilt auch fuer ihn die Frist.
+     or (a.user_id is null and coalesce(a.lifted_at, a.decided_at, a.created_at) < pg_catalog.now() - interval '3 years');
+  get diagnostics v_actions = row_count;
+  delete from public.safety_reports r
+  where r.status = 'closed' and r.closed_at < pg_catalog.now() - interval '3 years';
+  get diagnostics v_reports = row_count;
+  -- Abgelaufene Sperren raeumen (sie gelten ohnehin nicht mehr).
+  delete from public.account_restrictions where until is not null and until < pg_catalog.now();
+  return jsonb_build_object('deletedModerationActions', v_actions, 'deletedSafetyReports', v_reports);
+end;
+$function$;
