@@ -173,7 +173,7 @@ export type ConnectConversation = {
    * und ohne aus einem fehlenden `listing_id` zu schliessen, das auch bei
    * einer ausgetretenen Person leer ist.
    */
-  origin: "connect_contact" | "connect_problem" | "discovery_intro" | "history";
+  origin: "connect_contact" | "connect_problem" | "discovery_intro" | "expert_request" | "history";
 };
 
 export type ConnectMessage = {

@@ -49,7 +49,17 @@
     "expert_admission_decided": "Es gibt eine Entscheidung zu deiner Aufnahme bei Made2Found. Schau nach, wie es weitergeht.",
     "moderation_message": "Es gibt eine Nachricht der Moderation an dich. Schau sie dir bitte an.",
     "report_handled": "Danke für deine Meldung. Wir haben sie uns angesehen und uns darum gekümmert.",
-    "expert_package_reviewed": "Dein Paket wurde geprüft. Schau nach, ob es freigegeben ist oder einen Hinweis hat."
+    "expert_package_reviewed": "Dein Paket wurde geprüft. Schau nach, ob es freigegeben ist oder einen Hinweis hat.",
+    "expert_request_new": "Du hast eine neue Anfrage. Schau sie dir an und antworte, auch wenn es ein Nein ist.",
+    "expert_request_withdrawn": "Eine Anfrage an dich wurde zurückgezogen. Das Team braucht die Hilfe gerade nicht mehr.",
+    "expert_request_answered": "Auf deine Anfrage gibt es eine Antwort.",
+    "expert_request_reminder": "Eine Anfrage wartet seit zwei Werktagen auf deine Antwort.",
+    "expert_request_expired": "Auf deine Anfrage kam keine Antwort. Das tut uns leid. Schau dir andere Vorschläge an.",
+    "expert_auto_paused": "Wir haben dein Profil pausiert, weil eine Anfrage fünf Werktage offen war. Ein Klick holt es zurück.",
+    "expert_booking_new": "Eine Buchung wurde eingetragen. Schau nach, ob alles stimmt.",
+    "expert_booking_changed": "An einer Buchung hat sich etwas geändert.",
+    "expert_feedback_asked": "Was hat dir das Paket konkret gebracht? Deine Rückmeldung hilft anderen Teams.",
+    "expert_feedback_new": "Zu einem deiner Pakete gibt es eine neue Rückmeldung."
   },
   "announcements": {
     "eyebrow": "Mitteilung",

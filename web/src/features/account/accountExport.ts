@@ -88,6 +88,8 @@ const EXPORTED_TABLES = [
   { table: "advisor_public_profiles", column: "user_id" },
   { table: "expert_packages", column: "user_id" },
   { table: "expert_package_versions", column: "user_id" },
+  // Eigene Rueckmeldungen an Paketen (20270701120000).
+  { table: "package_feedback", column: "author_user_id" },
   { table: "founder_nav_prefs", column: "user_id" },
   { table: "research_consent_prompt_seen", column: "user_id" },
   { table: "feedback_moments", column: "user_id" },
@@ -163,6 +165,9 @@ const PAIR_TABLES = [
   { table: "relationships", columns: ["user_a_id", "user_b_id"] },
   // Dank in Connect: was ich ausgesprochen habe und was mir gesagt wurde (beide Seiten sehen ihren Dank).
   { table: "network_thanks", columns: ["thanker_user_id", "helper_user_id"] },
+  // Anfragen an Fachleute und Buchungen (20270701120000): beide Seiten lesen ihre Zeilen.
+  { table: "expert_requests", columns: ["requester_user_id", "expert_user_id"] },
+  { table: "expert_bookings", columns: ["requester_user_id", "expert_user_id"] },
 ] as const;
 
 /**

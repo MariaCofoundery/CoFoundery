@@ -101,6 +101,18 @@ export const IN_APP_NOTICE_KINDS = [
   "report_handled",
   // Ein Paket wurde geprueft (20270630120000): freigegeben oder mit Hinweis zurueck. Der Hinweis steht im Tool.
   "expert_package_reviewed",
+  // Tuer Fachleute (20270701120000): Anfrage, Antwort, Erinnerung, Ablauf, Auto-Pause, Buchung, Rueckmeldung.
+  // Alle ohne Inhalt; was passiert ist, steht im Tool.
+  "expert_request_new",
+  "expert_request_withdrawn",
+  "expert_request_answered",
+  "expert_request_reminder",
+  "expert_request_expired",
+  "expert_auto_paused",
+  "expert_booking_new",
+  "expert_booking_changed",
+  "expert_feedback_asked",
+  "expert_feedback_new",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];
