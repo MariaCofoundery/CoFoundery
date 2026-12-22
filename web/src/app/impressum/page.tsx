@@ -1,6 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { getPublicLegalText } from "@/features/legal/legalData";
+import { LegalTextBody } from "@/features/legal/LegalTextBody";
 
-export default function ImpressumPage() {
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Impressum" };
+
+/**
+ * Impressum aus dem Admin (Rechtstexte, 20270704120000): die neueste veroeffentlichte Fassung. Antwortet die Datenbank
+ * nicht, steht unten der bisherige Text als Rueckfall - ein Impressum muss immer erreichbar sein.
+ */
+export default async function ImpressumPage() {
+  const text = await getPublicLegalText("imprint");
   return (
     <main className="mx-auto min-h-screen w-full max-w-4xl px-6 py-12">
       <header className="mb-8 flex items-center justify-between">
@@ -13,6 +24,11 @@ export default function ImpressumPage() {
         </Link>
       </header>
 
+      {text?.state === "published" ? (
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-8" data-legal-source="admin">
+          <LegalTextBody body={text.body} />
+        </section>
+      ) : (
       <section className="space-y-6 rounded-2xl border border-slate-200/80 bg-white p-8 text-sm leading-7 text-slate-700">
         <p>
           Angaben gemäß § 5 DDG
@@ -41,6 +57,7 @@ export default function ImpressumPage() {
           <p>Made2Found wird als Einzelunternehmen betrieben. Das Angebot ist bisher nicht kommerziell: Es gibt derzeit weder Einnahmen noch Werbung noch andere Angebote, die Geld einbringen.</p>
         </div>
       </section>
+      )}
     </main>
   );
 }

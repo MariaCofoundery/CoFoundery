@@ -124,7 +124,8 @@
       "admission": "Aufnahme und Stufen",
       "packages": "Pakete prüfen",
       "bookings": "Buchungen und Provision",
-      "agreements": "Vereinbarungen mit Fachleuten"
+      "agreements": "Vereinbarungen mit Fachleuten",
+      "legalTexts": "Rechtstexte"
     },
     "migrationMissing": "Diese Ansicht braucht ein Datenbank-Update, das auf diesem Server noch nicht eingespielt ist. Spiel die ausstehenden Migrationen ein, dann erscheint sie.",
     "teamChecks": {
@@ -871,6 +872,46 @@
       "overlap": "Für diesen Zeitraum gibt es schon eine Vereinbarung. Beende sie zuerst.",
       "invalid": "Bitte prüf die Angaben: Satz von 0 bis 15 %, Beginn vor dem Ende, nichts, was schon vorbei ist.",
       "person": "Vereinbarungen gibt es erst ab Stufe 2.",
+      "error": "Das hat nicht geklappt. Versuch es bitte noch einmal."
+    }
+  },
+  "legalTexts": {
+    "back": "Zurück zum Admin-Bereich",
+    "title": "Rechtstexte",
+    "intro": "Nutzungsbedingungen und Impressum pflegst du hier selbst. Du arbeitest in einem Entwurf, siehst eine Vorschau und veröffentlichst, wenn alles stimmt. Jede Veröffentlichung wird eine neue, nummerierte Fassung; ältere bleiben im Verlauf.",
+    "loadError": "Die Rechtstexte ließen sich gerade nicht laden.",
+    "names": {
+      "terms": "Nutzungsbedingungen",
+      "imprint": "Impressum",
+      "privacy": "Datenschutzerklärung"
+    },
+    "openPublic": "Öffentliche Seite ansehen",
+    "publishedChip": "Fassung {number} vom {date}",
+    "noVersion": "noch keine Fassung",
+    "draftChip": "Entwurf vom {date}",
+    "draftPublic": "Solange es keine Fassung gibt, ist der Entwurf unter {path} zu sehen, mit dem Hinweis „Entwurf, noch nicht verbindlich“. Die Seite ist nirgends verlinkt und nicht in Suchmaschinen.",
+    "draftPrivate": "Ein Entwurf bleibt privat. Öffentlich steht die neueste Fassung, bis du den Entwurf veröffentlichst.",
+    "editDraft": "Entwurf bearbeiten",
+    "startDraft": "Neuen Entwurf anfangen (die aktuelle Fassung steht schon drin)",
+    "syntax": "Auszeichnung: # Überschrift, ## Unterüberschrift, - Aufzählung, 1. nummerierte Liste, **fett**, *kursiv*, [Text](/pfad) oder [Text](https://…). Eine Leerzeile beginnt einen neuen Absatz.",
+    "save": "Entwurf speichern",
+    "preview": "Vorschau des Entwurfs",
+    "publishTitle": "Als Fassung {number} veröffentlichen",
+    "publishHint": "Danach steht diese Fassung öffentlich auf der Seite. Sie lässt sich nicht mehr ändern, nur durch eine neue Fassung ersetzen.",
+    "publishHintTerms": "Danach gilt diese Fassung und steht öffentlich auf der Seite, ohne den Entwurfshinweis. Zustimmen muss noch niemand; das kommt beim Tor. Veröffentliche erst, wenn die Anwältin den Text geprüft hat.",
+    "changeNote": "Was hat sich geändert? (freiwillig, für den Verlauf)",
+    "confirm": "Ich habe den Entwurf gelesen und will ihn so veröffentlichen.",
+    "publish": "Veröffentlichen",
+    "discard": "Entwurf verwerfen",
+    "history": "Verlauf",
+    "historyLine": "Fassung {number} vom {date}",
+    "privacyLater": "Die Datenschutzerklärung ist noch fest im Code und zieht in einem eigenen Schritt hierher um. Bis dahin ändere ich sie für dich.",
+    "results": {
+      "saved": "Entwurf gespeichert.",
+      "published": "Veröffentlicht.",
+      "discarded": "Entwurf verworfen.",
+      "confirmMissing": "Bitte bestätige, dass du den Entwurf so veröffentlichen willst.",
+      "empty": "Ein leerer Text lässt sich nicht speichern.",
       "error": "Das hat nicht geklappt. Versuch es bitte noch einmal."
     }
   }

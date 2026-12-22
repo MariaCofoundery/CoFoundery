@@ -150,5 +150,12 @@
     "readAgain": "Du kannst den Kodex jederzeit unter made2found.de/kodex nachlesen.",
     "metaTitle": "Unser Kodex · Made2Found",
     "toStart": "Zur Startseite"
+  },
+  "legalTexts": {
+    "termsTitle": "Nutzungsbedingungen",
+    "termsMetaTitle": "Nutzungsbedingungen · Made2Found",
+    "draftNotice": "Entwurf, noch nicht verbindlich. Eine Anwältin prüft diesen Text, bevor er gilt.",
+    "version": "Fassung {number} vom {date}",
+    "germanOnly": "Diesen Text gibt es nur auf Deutsch."
   }
 }

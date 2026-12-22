@@ -64,6 +64,12 @@ select extensions.plan(7);
 -- je Link in 30 Tagen (invite_links_signup_source.sql prueft das). Die Schwester open_invite_landing nutzt auth.uid() und
 -- faellt deshalb nicht unter diese Regel; sie nennt den Vornamen nur mit eingeschalteter Namensanzeige.
 --
+-- DAZUGEKOMMEN AM 22.12.2026: get_legal_text (20270704120000, Rechtstexte im Admin). Impressum und Nutzungsbedingungen
+-- muessen ohne Konto lesbar sein. GEPRUEFT UND KEIN LECK: Sie liefert nur Text, Fassungsnummer und Datum des Texts mit
+-- dem gefragten Schluessel - nie Namen, nie Konten. Einen Entwurf liefert sie nur, solange es fuer diesen Text keine
+-- veroeffentlichte Fassung gibt (bewusst: die Nutzungsbedingungen liegen so als "Entwurf, noch nicht verbindlich" fuer
+-- die Anwaeltin bereit); danach bleiben neue Entwuerfe privat (legal_texts.sql prueft das).
+--
 -- Der Wachhund hat also nicht gebellt, weil etwas offen war, sondern weil eine
 -- Ausnahme hinzukam, ueber die ein Mensch entscheiden muss. Das ist seine
 -- Aufgabe - und deshalb bleibt die Liste eine Liste und wird keine Regel
@@ -94,7 +100,8 @@ select extensions.is(
        'public_list_blog_categories',
        'public_blog_sitemap',
        'public_blog_category_sitemap',
-       'check_invite_code_for_signup'
+       'check_invite_code_for_signup',
+       'get_legal_text'
      )),
   '',
   'keine security-definer-Funktion ohne Aufruferpruefung ist fuer anon ausfuehrbar');
