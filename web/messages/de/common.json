@@ -157,5 +157,21 @@
     "draftNotice": "Entwurf, noch nicht verbindlich. Eine Anwältin prüft diesen Text, bevor er gilt.",
     "version": "Fassung {number} vom {date}",
     "germanOnly": "Diesen Text gibt es nur auf Deutsch."
+  },
+  "termsConsent": {
+    "entryLine": "Mit dem Klick stimmst du auch unseren <link>Nutzungsbedingungen</link> zu. Der Kodex ist ein Teil davon.",
+    "cardTitle": "Unsere Nutzungsbedingungen",
+    "cardText": "Made2Found hat jetzt Nutzungsbedingungen. Lies sie in Ruhe und stimm zu, wann es dir passt. Nötig ist das erst, wenn du eine Fachperson anfragst.",
+    "cardUpdatedTitle": "Unsere Nutzungsbedingungen haben sich geändert",
+    "cardUpdatedText": "Was sich geändert hat: {note} Lies es in Ruhe und stimm zu, wann es dir passt. Nötig ist das erst bei deiner nächsten Anfrage an eine Fachperson.",
+    "cardCta": "Lesen und zustimmen",
+    "acceptTitle": "Zustimmen",
+    "acceptText": "Du stimmst Fassung {number} zu. Wir speichern das mit Datum, sonst nichts.",
+    "acceptUpdated": "Was sich geändert hat: {note}",
+    "acceptButton": "Ich stimme den Nutzungsbedingungen zu",
+    "accepted": "Du hast Fassung {number} zugestimmt. Danke!",
+    "acceptError": "Das hat nicht geklappt. Vielleicht gibt es gerade eine neue Fassung – lies sie bitte noch einmal und stimm dann zu.",
+    "requestCheckbox": "Ich stimme den <link>Nutzungsbedingungen</link> zu.",
+    "requestHint": "Einmal nötig, bevor du zum ersten Mal eine Fachperson anfragst."
   }
 }

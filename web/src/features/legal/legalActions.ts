@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isLegalTextKey, LEGAL_TEXT_PATHS } from "@/features/legal/legalModel";
+import { isLegalTextKey, LEGAL_TEXT_PATHS, publishErrorResult, readConsentChoice } from "@/features/legal/legalModel";
 import { requirePlatformAdmin } from "@/features/moderation/access";
 import { createClient } from "@/lib/supabase/server";
 
@@ -47,6 +47,12 @@ export async function publishLegalTextAction(formData: FormData) {
   if (!isLegalTextKey(key)) back("error", key);
   if (formData.get("confirm") !== "yes") back("confirmMissing", key);
   const client = await createClient();
-  const { error } = await client.rpc("admin_publish_legal_text", { p_key: key, p_change_note: text(formData, "note").trim().slice(0, 300) || null });
-  back(error ? "error" : "published", key);
+  const { error } = await client.rpc("admin_publish_legal_text", {
+    p_key: key,
+    p_change_note: text(formData, "note").trim().slice(0, 300) || null,
+    // Nur Nutzungsbedingungen ab Fassung 2: kleine Korrektur oder neue Zustimmung (die Datenbank verlangt die Wahl).
+    p_requires_consent: key === "terms" ? readConsentChoice(formData.get("consent")) : null,
+  });
+  if (!error && key === "terms") revalidatePath("/dashboard");
+  back(error ? publishErrorResult(error.message) : "published", key);
 }

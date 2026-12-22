@@ -108,7 +108,11 @@ test("Seiten: Tuer erst mit offenem Tor, Anfrage zeigt der Fachperson nur Name, 
   assert.match(de.form.privacy, /Namen, den Teamnamen und diesen Text, sonst nichts/);
   assert.match(de.form.cancelHint, /sag kurz ab/);
   const form = code("src/app/(product)/fachleute/[userId]/anfragen/page.tsx");
-  assert.deepEqual([...new Set([...form.matchAll(/name="([a-zA-Z]+)"/g)].map((match) => match[1]))].sort(), ["expertId", "kind", "message", "packageId", "teamId", "topic", "wantedBy"]);
+  // terms/termsVersion gehen nur an accept_terms (Nutzungsbedingungen, 20270706120000), nie an die Fachperson.
+  assert.deepEqual([...new Set([...form.matchAll(/name="([a-zA-Z]+)"/g)].map((match) => match[1]))].sort(), ["expertId", "kind", "message", "packageId", "teamId", "terms", "termsVersion", "topic", "wantedBy"]);
+  const termsSql = code("../supabase/migrations/20270706120000_terms_consent.sql");
+  const storedRequest = termsSql.slice(termsSql.indexOf("insert into public.expert_requests")).split("returning id")[0];
+  assert.doesNotMatch(storedRequest, /terms/);
   for (const page of ["src/app/(product)/unterstuetzung/page.tsx", "src/app/(product)/unterstuetzung/fachleute/page.tsx", "src/app/(product)/fachleute/[userId]/page.tsx"]) {
     assert.doesNotMatch(code(page), /score|rating|stars|average|percent/i, page);
   }

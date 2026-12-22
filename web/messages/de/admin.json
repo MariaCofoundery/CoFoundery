@@ -899,21 +899,29 @@
     "noteLabel": "Notiz, nur hier sichtbar",
     "publishTitle": "Als Fassung {number} veröffentlichen",
     "publishHint": "Danach steht diese Fassung öffentlich auf der Seite. Sie lässt sich nicht mehr ändern, nur durch eine neue Fassung ersetzen.",
-    "publishHintTerms": "Danach gilt diese Fassung und steht öffentlich auf der Seite, ohne den Entwurfshinweis. Zustimmen muss noch niemand; das kommt beim Tor. Veröffentliche erst, wenn die Anwältin den Text geprüft hat.",
+    "publishHintTerms": "Danach gilt diese Fassung und steht öffentlich auf der Seite, ohne den Entwurfshinweis. Ab dann stimmen alle zu: neue Mitglieder im Einstieg, bestehende sehen eine Karte und stimmen spätestens bei ihrer ersten Anfrage an eine Fachperson zu. Veröffentliche erst, wenn die Anwältin den Text geprüft hat.",
     "publishHintPrivacy": "Danach steht diese Fassung öffentlich auf der Seite. Sie lässt sich nicht mehr ändern, nur durch eine neue Fassung ersetzen. Pass vorher die Zeile „Stand:“ oben im Text an.",
     "changeNote": "Was hat sich geändert? (freiwillig, für den Verlauf)",
+    "consentLabel": "Müssen alle neu zustimmen?",
+    "consentMinor": "Nein, eine kleine Korrektur (Tippfehler, Formulierung)",
+    "consentMajor": "Ja, eine inhaltliche Änderung – alle stimmen neu zu",
+    "consentMajorHint": "Bei einer inhaltlichen Änderung ist „Was hat sich geändert?“ Pflicht. Den Satz sehen alle Mitglieder auf ihrer Karte.",
     "confirm": "Ich habe den Entwurf gelesen und will ihn so veröffentlichen.",
     "publish": "Veröffentlichen",
     "discard": "Entwurf verwerfen",
     "history": "Verlauf",
     "historyLine": "Fassung {number} vom {date}",
+    "historyConsent": "mit neuer Zustimmung",
+    "acceptedCount": "{count, plural, =0 {Noch niemand hat} one {# Mitglied hat} other {# Mitglieder haben}} Fassung {number} zugestimmt.",
     "results": {
       "saved": "Entwurf gespeichert.",
       "published": "Veröffentlicht.",
       "discarded": "Entwurf verworfen.",
       "confirmMissing": "Bitte bestätige, dass du den Entwurf so veröffentlichen willst.",
       "empty": "Ein leerer Text lässt sich nicht speichern.",
-      "error": "Das hat nicht geklappt. Versuch es bitte noch einmal."
+      "error": "Das hat nicht geklappt. Versuch es bitte noch einmal.",
+      "consentChoice": "Bitte wähle, ob alle neu zustimmen müssen.",
+      "noteRequired": "Bei einer inhaltlichen Änderung schreib bitte kurz, was neu ist. Das sehen alle Mitglieder."
     }
   }
 }

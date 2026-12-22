@@ -5,6 +5,7 @@ import { safeReturnPath } from "@/features/moderation/accessGate";
 import { normalizeNextPath } from "@/features/auth/authRedirects";
 import { programEntryFromPath } from "@/features/auth/betaAccess";
 import { KODEX_TEXT_VERSION } from "@/features/kodex/kodex";
+import { readTermsVersion } from "@/features/legal/termsConsent";
 import { normalizeInviteCode } from "@/features/personalInvite/inviteCode";
 import { completeJourneyAction } from "@/features/profile/journey/journeyActions";
 import { createClient } from "@/lib/supabase/server";
@@ -21,6 +22,16 @@ function backToJourney(formData: FormData, error?: string) {
   if (error) params.set("error", error);
   const query = params.toString();
   return `${BACK}${query ? `?${query}` : ""}`;
+}
+
+/**
+ * Nutzungsbedingungen mit demselben Klick (20270706120000) - nur, wenn das Formular eine Fassung mitgeschickt hat, also
+ * der Hinweis darauf zu sehen war. Scheitert das (etwa weil gerade eine neue Fassung erschienen ist), haelt es niemanden
+ * auf: Die Karte auf der Startseite fragt spaeter noch einmal, Pflicht ist es erst bei einer Anfrage an eine Fachperson.
+ */
+async function acceptTermsFromForm(client: Awaited<ReturnType<typeof createClient>>, formData: FormData) {
+  const version = readTermsVersion(formData.get("termsVersion"));
+  if (version) await client.rpc("accept_terms", { p_version: version });
 }
 
 async function currentUser() {
@@ -42,6 +53,7 @@ export async function acceptKodexAction(formData: FormData) {
 
   const { error } = await client.rpc("accept_community_code", { p_text_version: KODEX_TEXT_VERSION });
   if (error) redirect(backToJourney(formData, "kodex"));
+  await acceptTermsFromForm(client, formData);
 
   if (programEntryFromPath(normalizeNextPath(String(formData.get("next") ?? "")))) {
     // Scheitert das, bleibt die Frage nach der Herkunft eben stehen - kein Grund, die Person aufzuhalten.
@@ -64,6 +76,7 @@ export async function completeProgramEntryAction(formData: FormData) {
     const { error } = await client.rpc("accept_community_code", { p_text_version: KODEX_TEXT_VERSION });
     if (error) redirect(backToJourney(formData, "kodex"));
   }
+  await acceptTermsFromForm(client, formData);
   // Scheitert das, ist es kein Grund, die Person aufzuhalten.
   await client.rpc("set_my_signup_source", { p_source: "program" });
   return completeJourneyAction(formData);

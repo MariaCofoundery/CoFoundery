@@ -14,7 +14,10 @@ export type PublicLegalText =
 export type AdminLegalText = {
   draft: { body: string; updatedAt: string } | null;
   published: { versionNo: number; publishedAt: string; body: string } | null;
-  history: { versionNo: number; publishedAt: string; changeNote: string | null }[];
+  history: { versionNo: number; publishedAt: string; changeNote: string | null; requiresConsent: boolean }[];
+  /** Nur Nutzungsbedingungen (20270706120000): die Fassung, der alle zustimmen, und wie viele das getan haben (nur eine Zahl). */
+  consentVersion: number | null;
+  acceptedCount: number | null;
 };
 
 const obj = (value: unknown) => (value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null);
@@ -49,12 +52,31 @@ export function parseAdminLegalTexts(value: unknown): Record<LegalTextKey, Admin
       history: (Array.isArray(item.history) ? item.history : []).flatMap((row) => {
         const h = obj(row);
         return h && Number.isInteger(h.version_no)
-          ? [{ versionNo: h.version_no as number, publishedAt: str(h.published_at), changeNote: typeof h.change_note === "string" ? h.change_note : null }]
+          ? [{
+              versionNo: h.version_no as number,
+              publishedAt: str(h.published_at),
+              changeNote: typeof h.change_note === "string" ? h.change_note : null,
+              requiresConsent: h.requires_consent === true,
+            }]
           : [];
       }),
+      consentVersion: Number.isInteger(item.consent_version) ? (item.consent_version as number) : null,
+      acceptedCount: Number.isInteger(item.accepted_count) ? (item.accepted_count as number) : null,
     };
   };
   return { terms: one(raw.terms), imprint: one(raw.imprint), privacy: one(raw.privacy) };
 }
 
-export const LEGAL_RESULT_KEYS = ["saved", "published", "discarded", "confirmMissing", "empty", "error"] as const;
+export const LEGAL_RESULT_KEYS = ["saved", "published", "discarded", "confirmMissing", "empty", "consentChoice", "noteRequired", "error"] as const;
+
+/** Spaetere Fassungen der Nutzungsbedingungen: kleine Korrektur (false) oder inhaltliche Aenderung (true); sonst null. */
+export function readConsentChoice(value: unknown): boolean | null {
+  return value === "major" ? true : value === "minor" ? false : null;
+}
+
+/** Fehler der Datenbank beim Veroeffentlichen -> Rueckmeldung. */
+export function publishErrorResult(message: string | undefined): (typeof LEGAL_RESULT_KEYS)[number] {
+  if (message?.includes("legal_text_consent_choice")) return "consentChoice";
+  if (message?.includes("legal_text_note_required")) return "noteRequired";
+  return "error";
+}

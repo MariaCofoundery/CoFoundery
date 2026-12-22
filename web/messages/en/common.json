@@ -157,5 +157,21 @@
     "draftNotice": "Draft, not yet binding. A lawyer reviews this text before it applies.",
     "version": "Version {number} of {date}",
     "germanOnly": "This text is only available in German."
+  },
+  "termsConsent": {
+    "entryLine": "With this click you also agree to our <link>terms of use</link>. The code is part of them.",
+    "cardTitle": "Our terms of use",
+    "cardText": "Made2Found now has terms of use. Read them at your own pace and agree whenever it suits you. You only need to before you send a request to an expert.",
+    "cardUpdatedTitle": "Our terms of use have changed",
+    "cardUpdatedText": "What changed: {note} Read it at your own pace and agree whenever it suits you. You only need to before your next request to an expert.",
+    "cardCta": "Read and agree",
+    "acceptTitle": "Agree",
+    "acceptText": "You agree to version {number}. We store that with the date, nothing else.",
+    "acceptUpdated": "What changed: {note}",
+    "acceptButton": "I agree to the terms of use",
+    "accepted": "You agreed to version {number}. Thank you!",
+    "acceptError": "That did not work. Maybe there is a new version right now – please read it again and then agree.",
+    "requestCheckbox": "I agree to the <link>terms of use</link>.",
+    "requestHint": "Needed once, before you send your first request to an expert."
   }
 }

@@ -22,8 +22,24 @@ function Submit({ label, pending }: { label: string; pending: string }) {
   );
 }
 
-export function ProgramEntryWelcome({ initialName, next, orgName, error, kodex }: { initialName: string; next: string; orgName: string | null; error: string | null; kodex: ReactNode | null }) {
+export function ProgramEntryWelcome({
+  initialName,
+  next,
+  orgName,
+  error,
+  kodex,
+  termsVersion = null,
+}: {
+  initialName: string;
+  next: string;
+  orgName: string | null;
+  error: string | null;
+  kodex: ReactNode | null;
+  /** Geltende Fassung der Nutzungsbedingungen, wenn noch nicht zugestimmt (20270706120000) - der Knopf gilt dann auch dafuer. */
+  termsVersion?: number | null;
+}) {
   const t = useTranslations("profile.journey.programEntry");
+  const tTerms = useTranslations("common.termsConsent");
   const [name, setName] = useState(initialName);
   // Align macht zur Founderin; "later" ist bewusst nicht dabei.
   const payload = JSON.stringify({ areas: ["align"], name: name.trim(), foci: [], expertise: [], where: "", alignPlan: "later", start: "align" });
@@ -32,6 +48,7 @@ export function ProgramEntryWelcome({ initialName, next, orgName, error, kodex }
       <input type="hidden" name="payload" value={payload} />
       <input type="hidden" name="next" value={next} />
       {kodex ? <input type="hidden" name="kodex" value="1" /> : null}
+      {termsVersion ? <input type="hidden" name="termsVersion" value={termsVersion} /> : null}
       <h1 className="text-3xl font-semibold leading-tight text-slate-950">{t("title")}</h1>
       <p className="mt-3 text-base leading-7 text-slate-700">{orgName ? t("withOrg", { org: orgName }) : t("withoutOrg")}</p>
       <p className="mt-2 text-base leading-7 text-slate-700">{t("text")}</p>
@@ -49,7 +66,18 @@ export function ProgramEntryWelcome({ initialName, next, orgName, error, kodex }
           <a href="/kodex" target="_blank" rel="noopener" className="mt-2 inline-block text-sm font-medium text-violet-700 underline underline-offset-2">{t("kodexFull")}</a>
         </section>
       ) : null}
-      <div className="mt-6"><Submit label={kodex ? t("buttonWithKodex") : t("button")} pending={t("pending")} /></div>
+      {termsVersion ? (
+        <p className="mt-5 text-sm leading-6 text-slate-600" data-program-entry-terms>
+          {tTerms.rich("entryLine", {
+            link: (chunks) => (
+              <a href="/nutzungsbedingungen" target="_blank" rel="noopener" className="font-medium text-violet-700 underline underline-offset-2">
+                {chunks}
+              </a>
+            ),
+          })}
+        </p>
+      ) : null}
+      <div className={termsVersion ? "mt-3" : "mt-6"}><Submit label={kodex ? t("buttonWithKodex") : t("button")} pending={t("pending")} /></div>
       <p className="mt-4 text-center text-xs leading-5 text-slate-600">{t("privacy")}</p>
     </form>
   );

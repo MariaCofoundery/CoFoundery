@@ -69,6 +69,11 @@ export default async function AdminLegalTextsPage({ searchParams }: { searchPara
                 )}
                 {item.draft ? <span className={chip("action")}>{t("draftChip", { date: formatDay(item.draft.updatedAt, locale) })}</span> : null}
               </div>
+              {item.consentVersion !== null && item.acceptedCount !== null ? (
+                <p className="mt-2 text-small text-ink-soft" data-terms-accepted-count>
+                  {t("acceptedCount", { count: item.acceptedCount, number: item.consentVersion })}
+                </p>
+              ) : null}
               <p className="mt-2 text-small text-muted">{item.published ? t("draftPrivate") : t("draftPublic", { path: LEGAL_TEXT_PATHS[key] })}</p>
 
               <form action={saveLegalDraftAction} className="mt-4 grid gap-2">
@@ -97,6 +102,21 @@ export default async function AdminLegalTextsPage({ searchParams }: { searchPara
                     <input type="hidden" name="key" value={key} />
                     <p className="text-body font-semibold text-ink">{t("publishTitle", { number: (item.published?.versionNo ?? 0) + 1 })}</p>
                     <p className="text-small text-ink-soft">{t(PUBLISH_HINT[key])}</p>
+                    {key === "terms" && item.published ? (
+                      // Ab Fassung 2: muessen alle neu zustimmen? Zwei Radios statt zweier Knoepfe (Knoepfe verlieren name/value).
+                      <fieldset className="grid gap-2" data-consent-choice>
+                        <legend className={FIELD_LABEL}>{t("consentLabel")}</legend>
+                        <label className="flex cursor-pointer items-start gap-3 text-small text-ink">
+                          <input type="radio" name="consent" value="minor" required className="mt-0.5 h-5 w-5 accent-[#6D49E0]" />
+                          {t("consentMinor")}
+                        </label>
+                        <label className="flex cursor-pointer items-start gap-3 text-small text-ink">
+                          <input type="radio" name="consent" value="major" required className="mt-0.5 h-5 w-5 accent-[#6D49E0]" />
+                          {t("consentMajor")}
+                        </label>
+                        <p className={FIELD_HINT}>{t("consentMajorHint")}</p>
+                      </fieldset>
+                    ) : null}
                     <label className="grid gap-1.5">
                       <span className={FIELD_LABEL}>{t("changeNote")}</span>
                       <input type="text" name="note" maxLength={300} className={FIELD} />
@@ -127,6 +147,7 @@ export default async function AdminLegalTextsPage({ searchParams }: { searchPara
                     {item.history.map((row) => (
                       <li key={row.versionNo}>
                         {t("historyLine", { number: row.versionNo, date: formatDay(row.publishedAt, locale) })}
+                        {key === "terms" && row.requiresConsent ? ` · ${t("historyConsent")}` : ""}
                         {row.changeNote ? ` · ${row.changeNote}` : ""}
                       </li>
                     ))}

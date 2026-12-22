@@ -52,7 +52,9 @@ test("Seiten: Entwurf mit Hinweis und noindex, Impressum mit Rueckfall, Admin nu
   assert.match(terms, /getPublicLegalText\("terms"\)/);
   assert.match(terms, /text\?\.state === "published" \? undefined : \{ index: false, follow: false \}/);
   assert.match(terms, /t\("draftNotice"\)/);
-  assert.doesNotMatch(terms, /<form|accept|consent/i);
+  // Zustimmen nur unter einer geltenden Fassung und nur angemeldet (20270706120000) - nie beim Entwurf.
+  assert.doesNotMatch(terms, /<form/);
+  assert.match(terms, /text\.state === "published" && auth\.user \? await getMyTermsStatus/);
   const imprint = source("src/app/impressum/page.tsx");
   assert.match(imprint, /text\?\.state === "published" \?/);
   const admin = source("src/app/(product)/admin/rechtstexte/page.tsx");

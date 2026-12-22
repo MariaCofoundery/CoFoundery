@@ -8,6 +8,8 @@ import { getProfileBasicsRow } from "@/features/profile/profileData";
 import { entryGateOpen, getEntryGate } from "@/features/personalInvite/entryGate";
 import { isProfileJourneyEnabled } from "@/features/profile/journey/journeyFlag";
 import { KodexStep } from "@/features/personalInvite/KodexStep";
+import { termsPending } from "@/features/legal/termsConsent";
+import { getMyTermsStatus } from "@/features/legal/termsData";
 import { KodexList } from "@/features/kodex/KodexList";
 import { programEntryFromPath } from "@/features/auth/betaAccess";
 import { SourceStep } from "@/features/personalInvite/SourceStep";
@@ -46,6 +48,9 @@ export default async function WelcomeJourneyPage({
   // Vor der Reise (Etappe 1): erst der Kodex, dann - nur ohne feststehende Herkunft - die freiwillige Frage. Beim
   // Programm-Einstieg steht der Kodex auf der Begruessungsseite mit drauf (20.12.2026).
   const gate = await getEntryGate(supabase);
+  // Nutzungsbedingungen (20270706120000): nur mit geltender Fassung und nur, wenn noch nicht zugestimmt.
+  const terms = await getMyTermsStatus(supabase);
+  const termsVersion = termsPending(terms) ? terms.requiredVersion : null;
   const intent = params.intent === "advisor" ? "advisor" : null;
   const orgInvite = programEntryFromPath(next)?.kind === "advisor-org";
 
@@ -72,9 +77,10 @@ export default async function WelcomeJourneyPage({
             orgName={programEntry.orgName}
             error={params.error ?? null}
             kodex={gate.kodexAccepted ? null : <KodexList compact />}
+            termsVersion={termsVersion}
           />
         ) : !gate.kodexAccepted ? (
-          <KodexStep next={next} intent={intent} classic={params.classic === "1"} error={params.error === "kodex"} />
+          <KodexStep next={next} intent={intent} classic={params.classic === "1"} error={params.error === "kodex"} termsVersion={termsVersion} />
         ) : !gate.sourceKnown && !orgInvite ? (
           // Wer von einer Organisation eingeladen wurde, hat seine Herkunft mit dem Kodex bekommen - keine Frage.
           <SourceStep next={next} intent={intent} classic={params.classic === "1"} error={params.error === "source"} />

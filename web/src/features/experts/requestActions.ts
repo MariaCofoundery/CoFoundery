@@ -14,6 +14,7 @@ import {
   requestErrorResult,
   suggestionSearch,
 } from "@/features/experts/requestModel";
+import { readTermsVersion } from "@/features/legal/termsConsent";
 import { requirePlatformAdmin } from "@/features/moderation/access";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
@@ -71,15 +72,21 @@ export async function sendExpertRequestAction(formData: FormData) {
   const packageId = text(formData, "packageId");
   const teamId = text(formData, "teamId");
   const topic = text(formData, "topic");
-  const { data, error } = await client.rpc("send_expert_request", {
-    p_expert: expertId,
-    p_kind: kind,
-    p_package: kind === "package" && isUuid(packageId) ? packageId : null,
-    p_team: isUuid(teamId) ? teamId : null,
-    p_message: text(formData, "message"),
-    p_wanted_by: readDate(formData.get("wantedBy")),
-    p_topic: isExpertTopic(topic) ? topic : null,
-  });
+  // Nutzungsbedingungen (20270706120000): Das Haekchen im Formular stimmt genau der Fassung zu, die dort stand. Ohne
+  // Haekchen entscheidet die Datenbank (terms_required, falls noch nicht zugestimmt).
+  const termsVersion = readTermsVersion(formData.get("termsVersion"));
+  const termsError = termsVersion && formData.get("terms") === "yes" ? (await client.rpc("accept_terms", { p_version: termsVersion })).error : null;
+  const { data, error } = termsError
+    ? { data: null, error: termsError }
+    : await client.rpc("send_expert_request", {
+        p_expert: expertId,
+        p_kind: kind,
+        p_package: kind === "package" && isUuid(packageId) ? packageId : null,
+        p_team: isUuid(teamId) ? teamId : null,
+        p_message: text(formData, "message"),
+        p_wanted_by: readDate(formData.get("wantedBy")),
+        p_topic: isExpertTopic(topic) ? topic : null,
+      });
   if (error || typeof data !== "string") {
     const search = new URLSearchParams({ ergebnis: requestErrorResult(error?.message), art: kind === "package" ? "paket" : "sprechstunde" });
     if (kind === "package" && isUuid(packageId)) search.set("paket", packageId);

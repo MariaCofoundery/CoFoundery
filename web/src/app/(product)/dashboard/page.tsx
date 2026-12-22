@@ -50,6 +50,7 @@ import { ProgramConsentPending } from "@/features/advisor/ProgramConsentPending"
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { SupportQuestionCard } from "@/features/experts/SupportQuestionCard";
 import { InviteLinkCard, KodexReminderCard } from "@/features/personalInvite/StartInviteCards";
+import { TermsReminderCard } from "@/features/legal/TermsReminderCard";
 import { getFounderTeamDashboardSummaries } from "@/features/teams/founderTeamHomebaseData";
 import { alignWorkProfileState } from "@/features/instruments/align/AlignCard";
 import { getAlignDashboardState } from "@/features/instruments/align/dashboardData";
@@ -346,6 +347,8 @@ export default async function DashboardPage({
           {showValuesHint ? <DashboardValuesHint /> : null}
           {/* Kodex fuer bestehende Konten: ein Hinweis, bis bestaetigt (Etappe 1). */}
           <KodexReminderCard client={supabase} />
+          {/* Nutzungsbedingungen: ein Hinweis, der nichts sperrt - Pflicht erst bei der Anfrage an eine Fachperson. */}
+          <TermsReminderCard client={supabase} />
           <DashboardNextStep
             start={start}
             teamName={selectedTeam ? teamName(selectedTeam) : null}

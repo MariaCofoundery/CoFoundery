@@ -8,6 +8,8 @@ import { getExpertProfileView } from "@/features/experts/profileData";
 import { sendExpertRequestAction } from "@/features/experts/requestActions";
 import { getMyActiveTeams } from "@/features/experts/requestData";
 import { cleanSentence, isExpertTopic, isUuid, REQUEST_RESULT_KEYS } from "@/features/experts/requestModel";
+import { termsPending } from "@/features/legal/termsConsent";
+import { getMyTermsStatus } from "@/features/legal/termsData";
 import { getMemberPhotos } from "@/features/profile/memberPhotoData";
 import { button, CARD, FIELD, FIELD_HINT, FIELD_LABEL, notice } from "@/features/ui/design";
 import { PageHeader } from "@/features/ui/PageHeader";
@@ -36,12 +38,14 @@ export default async function ExpertRequestPage({
   if (!user) redirect(buildLoginRedirectPath(`/fachleute/${userId}/anfragen`));
   if (user.id === userId) redirect(`/fachleute/${userId}`);
   const client = await createClient();
-  const [profile, teams, photos, t, tTopics, locale] = await Promise.all([
+  const [profile, teams, photos, terms, t, tTopics, tTerms, locale] = await Promise.all([
     getExpertProfileView(client, userId),
     getMyActiveTeams(client, user.id),
     getMemberPhotos(client, [userId]),
+    getMyTermsStatus(client),
     getTranslations("advisor.support"),
     getTranslations("advisor.offer.topics"),
+    getTranslations("common.termsConsent"),
     getLocale(),
   ]);
   if (!profile || profile.paused || (profile.preview && profile.hiddenReasons.some((reason) => reason !== "gate"))) notFound();
@@ -124,6 +128,26 @@ export default async function ExpertRequestPage({
         </div>
 
         {topic ? <p className="text-small text-muted">{t("form.topic", { topic: tTopics(topic) })}</p> : null}
+
+        {/* Nutzungsbedingungen (20270706120000): einmal noetig vor der ersten Anfrage - als Haekchen hier, kein Umweg. */}
+        {termsPending(terms) ? (
+          <div className="grid gap-1" data-request-terms>
+            <input type="hidden" name="termsVersion" value={terms.requiredVersion} />
+            <label className="flex cursor-pointer items-start gap-3 text-body text-ink">
+              <input type="checkbox" name="terms" value="yes" required className="mt-1 h-5 w-5 accent-[#6D49E0]" />
+              <span>
+                {tTerms.rich("requestCheckbox", {
+                  link: (chunks) => (
+                    <a href="/nutzungsbedingungen" target="_blank" rel="noopener" className="font-medium text-action-ink underline underline-offset-2">
+                      {chunks}
+                    </a>
+                  ),
+                })}
+              </span>
+            </label>
+            <p className={`${FIELD_HINT} pl-8`}>{tTerms("requestHint")}</p>
+          </div>
+        ) : null}
 
         <div>
           <button type="submit" className={button("primary")}>

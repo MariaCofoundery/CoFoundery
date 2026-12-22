@@ -257,6 +257,8 @@ const REQUEST_ERRORS: [string, string][] = [
   ["expert_feedback_not_possible", "feedbackInvalid"],
   ["expert_topic_invalid", "invalid"],
   ["account_restricted", "restricted"],
+  ["terms_required", "termsRequired"],
+  ["terms_version_mismatch", "termsRequired"],
 ];
 
 export const REQUEST_RESULT_KEYS = [...new Set(REQUEST_ERRORS.map(([, key]) => key)), "error"];

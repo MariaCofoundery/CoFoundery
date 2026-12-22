@@ -4139,7 +4139,8 @@
       "declined": "Abgesagt. Das Team bekommt deinen Satz.",
       "bookingSaved": "Buchung eingetragen. Das Team bekommt Bescheid.",
       "bookingPaid": "Als bezahlt eingetragen.",
-      "bookingChanged": "Geändert. Das Team bekommt Bescheid."
+      "bookingChanged": "Geändert. Das Team bekommt Bescheid.",
+      "termsRequired": "Bitte stimm vorher den Nutzungsbedingungen zu. Das ist einmal nötig, bevor du eine Fachperson anfragst."
     }
   }
 }

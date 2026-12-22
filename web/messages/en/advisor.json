@@ -4139,7 +4139,8 @@
       "declined": "Declined. The team gets your sentence.",
       "bookingSaved": "Booking entered. The team will be notified.",
       "bookingPaid": "Marked as paid.",
-      "bookingChanged": "Changed. The team will be notified."
+      "bookingChanged": "Changed. The team will be notified.",
+      "termsRequired": "Please agree to the terms of use first. That is needed once before you send a request to an expert."
     }
   }
 }
