@@ -487,7 +487,7 @@
     "data": {
       "title": "Deine Daten",
       "text": "Du kannst jederzeit alles herunterladen, was unter deinem Konto gespeichert ist – als eine Datei, die sich mit jedem Texteditor öffnen lässt.",
-      "scope": "Nicht dabei: Nachrichten, die andere Menschen geschrieben haben – die gehören ihnen. Deine Belege aus der Fähigkeitsaufstellung sind dabei – außer dir bekommt sie niemand zu sehen. Gemeinsame Dokumente aus früheren Fassungen (Workbooks, Paarberichte, Matching-Räume) enthalten auch Angaben einer anderen Person und sind deshalb nicht dabei; du kannst sie in der App weiter ansehen.",
+      "scope": "Nicht dabei: Nachrichten und Anfragen, die andere Menschen geschrieben haben – die gehören ihnen. Ebenso Meldungen über dich (wer meldet, bleibt geschützt), Arbeitsnotizen anderer über dich und technische Schlüssel. Deine Zustimmungen sind dabei, mit Textfassung und Zeitpunkt, und deine Belege aus der Fähigkeitsaufstellung auch – außer dir bekommt sie niemand zu sehen. Gemeinsame Dokumente aus früheren Fassungen (Workbooks, Paarberichte, Matching-Räume) enthalten auch Angaben einer anderen Person und sind deshalb nicht dabei; du kannst sie in der App weiter ansehen. Die Datei sagt am Anfang, was sonst bewusst fehlt.",
       "download": "Daten herunterladen"
     },
     "push": {

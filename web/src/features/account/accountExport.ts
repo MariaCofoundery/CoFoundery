@@ -24,6 +24,11 @@ const EXPORTED_TABLES = [
   { table: "program_notes", column: "author_user_id" },
   { table: "profiles", column: "user_id" },
   { table: "research_consent_preferences", column: "user_id" },
+  // Das Zustimmungsprotokoll (seit 20270707120000 im Export): Kodex, Nutzungsbedingungen, Programm, Block 8 und mehr -
+  // jede Zustimmung und jeder Widerruf mit Textfassung und Zeitpunkt. Dazu das Protokoll der Forschungs-Einwilligung.
+  // Zustimmungen, die eine andere Person betreffen (actor_user_id), stehen in deren Export.
+  { table: "consent_events", column: "user_id" },
+  { table: "research_consent_audit_log", column: "user_id" },
   { table: "notification_opt_outs", column: "user_id" },
   // Zustimmungen fuer Mails (Vorschlaege, Check-in, Programm-Updates), Newsletter mit Nachweis (Anfrage, Bestaetigung, Abmeldung) und die Erinnerung nach dem Einstieg (seit 20270430).
   { table: "notification_opt_ins", column: "user_id" },
@@ -44,6 +49,29 @@ const EXPORTED_TABLES = [
   { table: "person_resources", column: "user_id" },
   { table: "person_alignment_snapshots", column: "user_id" },
   { table: "person_section_marks", column: "user_id" },
+  // Seit 20270707120000 (Datenexport lueckenlos): Werte, Kurzprofil, Wuensche fuer die Suche, Tueren ins Netzwerk,
+  // Netzwerk-Mitgliedschaft, eigene Freigaben fuers Teamprofil und Hinweise zur Kontoloeschung.
+  { table: "person_values", column: "user_id" },
+  { table: "person_value_settings", column: "user_id" },
+  { table: "person_value_team_shares", column: "user_id" },
+  { table: "person_short_profiles", column: "user_id" },
+  { table: "discovery_alignment_topics", column: "user_id" },
+  { table: "discovery_preference_sets", column: "user_id" },
+  { table: "network_doors", column: "user_id" },
+  { table: "network_memberships", column: "user_id" },
+  { table: "network_introduction_outcomes", column: "user_id" },
+  { table: "founder_only_accounts", column: "user_id" },
+  { table: "team_profile_shares", column: "owner_user_id" },
+  { table: "account_deletion_notices", column: "recipient_user_id" },
+  // KI-Auftraege zur eigenen Person: nur Art, Stand und Zeitpunkte, kein Inhalt.
+  { table: "ai_jobs", column: "subject_user_id" },
+  // Freigaben, die andere einem selbst gegeben haben (wer sieht wessen Ergebnis, ist Teil der Auskunft).
+  { table: "alignment_shares", column: "recipient_user_id" },
+  // Als Advisor: eigene Notizen und Wiedervorlagen, eigene Einrichtung, eigener Gaststatus.
+  { table: "advisor_follow_ups", column: "advisor_user_id" },
+  { table: "advisor_private_notes", column: "advisor_user_id" },
+  { table: "advisor_setup_state", column: "user_id" },
+  { table: "advisor_org_guests", column: "user_id" },
   { table: "commitment_lab_founder_entries", column: "user_id" },
   // Testprojekt: eigene Zeilen. Antworten der anderen Person gehoeren ihr und sind nicht dabei.
   { table: "relationship_test_projects", column: "created_by_user_id" },
@@ -170,6 +198,8 @@ const PAIR_TABLES = [
   // Anfragen an Fachleute und Buchungen (20270701120000): beide Seiten lesen ihre Zeilen.
   { table: "expert_requests", columns: ["requester_user_id", "expert_user_id"] },
   { table: "expert_bookings", columns: ["requester_user_id", "expert_user_id"] },
+  // Empfehlungen im Netzwerk: selbst geschrieben oder ueber einen selbst (mit Zustimmung). Seit 20270707120000.
+  { table: "network_recommendations", columns: ["author_user_id", "subject_user_id"] },
 ] as const;
 
 /**
@@ -185,6 +215,8 @@ const CHILD_TABLES = [
   // Die Antworten des frueheren v1-Fragebogens und der Antwortverlauf je Frage.
   { table: "assessment_answers", column: "assessment_id", parent: "assessments" },
   { table: "alignment_item_views", column: "assessment_id", parent: "assessments" },
+  // Wem man das eigene Ergebnis freigegeben hat (seit 20270707120000).
+  { table: "alignment_shares", column: "assessment_id", parent: "assessments" },
   // Wer zu den eigenen Beziehungen als Advisor eingetragen ist ("wer es sieht").
   { table: "relationship_advisors", column: "relationship_id", parent: "relationships" },
   { table: "person_capability_evidence", column: "entry_id", parent: "person_capability_entries" },
@@ -226,15 +258,50 @@ export const ACCOUNT_EXPORT_RESTRICTED_TABLES = [
   "program_setup_hint_replies",
 ] as const;
 
+/**
+ * Der Rest (seit 20270707120000, "Datenexport lueckenlos"): alle uebrigen Tabellen mit einer Kontospalte, gelesen ueber
+ * `export_my_linked_rows` nach einer festen Liste in der Datenbank (account_export_linked_spec). Dort stehen auch die
+ * ausgeblendeten Spalten (Einladungsschluessel, Schluessel fuer Mitteilungen aufs Handy, interne Notiz der Moderation).
+ *
+ * Was bewusst NICHT in den Export gehoert und warum, steht je Spalte im Waechter supabase/tests/account_export_coverage.sql.
+ * Eine neue Tabelle mit Kontospalte laesst ihn fehlschlagen, bis sie hier, in einer der Funktionen oder dort mit Grund
+ * eingeordnet ist.
+ */
+export const ACCOUNT_EXPORT_LINKED_RPC = "export_my_linked_rows";
+
 export type AccountExport = {
   exportiertAm: string;
   hinweis: string;
+  bewusstNichtDabei: string[];
   daten: Record<string, unknown[]>;
   nichtEnthalten: { tabelle: string; grund: string }[];
 };
 
 const HINWEIS =
-  "Dieser Export enthaelt, was unter deinem Konto gespeichert ist. Nachrichten anderer Menschen sind nicht dabei - auch nicht in Gespraechen, an denen du beteiligt warst: Sie gehoeren der Person, die sie geschrieben hat. Deine Belege aus der Faehigkeitsaufstellung sind dabei - ausser dir bekommt sie niemand zu sehen. Gemeinsame Dokumente aus frueheren Fassungen (Workbooks, Paarberichte, Matching-Raeume) enthalten auch Angaben einer anderen Person und sind deshalb nicht dabei; du kannst sie in der App weiter ansehen.";
+  "Dieser Export enthaelt, was unter deinem Konto gespeichert ist: deine Angaben und Antworten, deine Freigaben und Zustimmungen (mit Textfassung und Zeitpunkt), was du geschrieben oder angelegt hast, auch als Advisor in einem Programm, und wo dein Konto in den Daten anderer vermerkt ist. Nachrichten anderer Menschen sind nicht dabei - auch nicht in Gespraechen, an denen du beteiligt warst: Sie gehoeren der Person, die sie geschrieben hat. Deine Belege aus der Faehigkeitsaufstellung sind dabei - ausser dir bekommt sie niemand zu sehen. Was sonst bewusst fehlt, steht unter bewusstNichtDabei. Wenn du wissen willst, was darueber hinaus ueber dich gespeichert ist, schreib uns.";
+
+/**
+ * Was bewusst fehlt, in Worten fuer die Person (Art. 15: verstaendlich). Die Spalten dazu stehen im Waechter
+ * (account_export_coverage.sql); aendert sich dort ein Grund, gehoert er auch hierher.
+ */
+const BEWUSST_NICHT_DABEI = [
+  "Nachrichten, Kontaktanfragen und Rueckmeldungen, die andere Menschen geschrieben haben - auch an dich. Sie gehoeren der Person, die sie geschrieben hat.",
+  "Meldungen und Blockierungen, die dich betreffen. Wer etwas meldet oder blockiert, bleibt geschuetzt. Massnahmen der Moderation gegen dich sind dabei, mit der Nachricht an dich.",
+  "Persoenliche Arbeitsnotizen von Advisors ueber dich und Vermerke des Plattform-Teams, etwa aus der Aufnahme oder der Pruefung von Paketen.",
+  "Gemeinsame Dokumente aus frueheren Fassungen (Workbooks, Paarberichte, Matching-Raeume). Sie enthalten auch Angaben einer anderen Person; du kannst sie in der App weiter ansehen.",
+  "Kontaktlisten einer Organisation mit Angaben Dritter, auch wenn du sie angelegt hast.",
+  "Technische Schluessel: Zugangscodes von Einladungen und die Schluessel fuer Mitteilungen aufs Handy. In einer Datei waeren sie nur ein Risiko.",
+  "Zwischenspeicher, die aus deinen Antworten neu berechnet werden, und technische Zaehler ohne Inhalt. Deine Antworten selbst sind dabei.",
+] as const;
+
+
+/** Spalten, die nie in den Export kommen, gleich aus welcher Tabelle: Zugangsschluessel als Hash. */
+export const ACCOUNT_EXPORT_SECRET_COLUMN = /token_hash$/;
+
+export function withoutSecrets(row: unknown): unknown {
+  if (!row || typeof row !== "object" || Array.isArray(row)) return row;
+  return Object.fromEntries(Object.entries(row as Record<string, unknown>).filter(([key]) => !ACCOUNT_EXPORT_SECRET_COLUMN.test(key)));
+}
 
 /**
  * Sammelt die Daten einer Person.
@@ -303,6 +370,23 @@ export async function buildAccountExport(
     }
   }
 
+  // Alle uebrigen eigenen Zeilen (seit 20270707120000). Steht eine Tabelle schon aus einer anderen Richtung im Export,
+  // kommen die Zeilen dazu, ohne doppelt.
+  const linked = await client.rpc(ACCOUNT_EXPORT_LINKED_RPC);
+  const linkedData = linked.data as { tables?: Record<string, unknown>; errors?: { tabelle?: string; grund?: string }[] } | null;
+  if (linked.error || !linkedData || typeof linkedData.tables !== "object" || linkedData.tables === null) {
+    nichtEnthalten.push({ tabelle: ACCOUNT_EXPORT_LINKED_RPC, grund: linked.error?.message ?? "no_data" });
+  } else {
+    for (const [table, rows] of Object.entries(linkedData.tables)) {
+      if (!Array.isArray(rows)) continue;
+      const seen = new Set((daten[table] ?? []).map((row) => JSON.stringify(row)));
+      daten[table] = [...(daten[table] ?? []), ...rows.filter((row) => !seen.has(JSON.stringify(row)))];
+    }
+    for (const failed of linkedData.errors ?? []) {
+      nichtEnthalten.push({ tabelle: String(failed.tabelle ?? "?"), grund: String(failed.grund ?? "error") });
+    }
+  }
+
   // Massnahmen der Moderation und eine geltende Sperre: so, wie die Person sie auf /moderation sieht.
   const moderation = await client.rpc("get_my_moderation");
   if (moderation.error || !moderation.data || typeof moderation.data !== "object") {
@@ -313,9 +397,16 @@ export async function buildAccountExport(
     daten.account_restrictions = view.restriction ? [view.restriction] : [];
   }
 
+  // Zugangsschluessel von Einladungen gehoeren in keine Datei - auch nicht als Hash und auch nicht aus Tabellen, die
+  // seit jeher mit dem Konto der Person gelesen werden (invitations, founder_team_invite_links, relationship_advisors ...).
+  for (const table of Object.keys(daten)) {
+    daten[table] = daten[table].map(withoutSecrets);
+  }
+
   return {
     exportiertAm: new Date().toISOString(),
     hinweis: HINWEIS,
+    bewusstNichtDabei: [...BEWUSST_NICHT_DABEI],
     daten,
     nichtEnthalten,
   };
