@@ -6,6 +6,7 @@ import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { getDashboardRoleViews } from "@/features/dashboard/dashboardRoleData";
 import { acceptPledgeAction, requestAdmissionAction, withdrawAdmissionAction } from "@/features/experts/actions";
 import { setExpertPauseAction } from "@/features/experts/profileActions";
+import { ExpertAgreementCard } from "@/features/experts/ExpertAgreementCard";
 import { getMyExpertRequests } from "@/features/experts/requestData";
 import { getMyExpertProfile, type MyExpertProfile } from "@/features/experts/profileData";
 import { EXPERT_PLEDGE_ITEMS } from "@/features/experts/pledge";
@@ -51,6 +52,8 @@ const RESULT_TONE: Record<string, "ok" | "alert"> = {
   resumed: "ok",
   pauseInvalid: "alert",
   restricted: "alert",
+  agreementConfirmed: "ok",
+  agreementError: "alert",
   notAdmitted: "alert",
 };
 
@@ -288,6 +291,8 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
           </details>
         </section>
       ) : null}
+
+      {phase === "admitted" || phase === "expert" ? <ExpertAgreementCard client={client} /> : null}
 
       {phase === "admitted" || phase === "expert" ? (
         <section id="erreichbarkeit" aria-labelledby="reach-title" className={`mt-6 scroll-mt-24 ${CARD}`}>

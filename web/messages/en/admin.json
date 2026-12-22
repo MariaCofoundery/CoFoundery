@@ -123,7 +123,8 @@
       "origin": "Origin and growth",
       "admission": "Admission and tiers",
       "packages": "Review packages",
-      "bookings": "Bookings and commission"
+      "bookings": "Bookings and commission",
+      "agreements": "Agreements with experts"
     },
     "migrationMissing": "This view needs a database update that has not been applied on this server yet. Apply the pending migrations and it will appear.",
     "teamChecks": {
@@ -825,5 +826,52 @@
       "paid": "paid"
     },
     "save": "Save"
+  },
+  "agreements": {
+    "back": "Back to admin",
+    "title": "Agreements with experts",
+    "intro": "Enter what you agreed individually with an expert: commission rate and duration, at most {max} %. Everything else is covered by the terms for experts. The rate has no effect on the order of suggestions.",
+    "loadError": "The agreements could not be loaded right now.",
+    "none": "Nobody at level 2 or above yet.",
+    "noName": "No name",
+    "tier": "Level {tier}",
+    "today": "Rate today: {percent} %",
+    "noAgreements": "No individual agreement; the rate from the terms applies.",
+    "percent": "{percent} %",
+    "state": {
+      "current": "running",
+      "upcoming": "upcoming",
+      "past": "ended"
+    },
+    "period": "{from} to {until}",
+    "periodOpen": "from {from}, until further notice",
+    "confirmed": "confirmed",
+    "unconfirmed": "not confirmed yet",
+    "agreedOn": "Agreed on {date}",
+    "lastDay": "Last day",
+    "end": "End",
+    "withdraw": "Withdraw",
+    "add": "Enter a new agreement",
+    "form": {
+      "percent": "Commission in %",
+      "percentHint": "Whole number from 0 to {max}.",
+      "agreedOn": "Agreed on",
+      "validFrom": "Valid from",
+      "validUntil": "Valid until (optional)",
+      "validUntilHint": "Leave empty if it applies until further notice.",
+      "note": "Note (only for you)",
+      "noteHint": "For example “Starter bonus, first 6 months”. The expert does not see the note.",
+      "changeHint": "To change it, end the running agreement and enter a new one starting the day after. The expert gets an email without content and confirms the new agreement in the tool. Bookings keep the rate from the day they were entered.",
+      "save": "Enter agreement"
+    },
+    "results": {
+      "saved": "Entered. The expert will be notified.",
+      "ended": "The agreement ends on the chosen day.",
+      "withdrawn": "Withdrawn.",
+      "overlap": "There is already an agreement for this period. End it first.",
+      "invalid": "Please check the details: rate from 0 to 15 %, start before end, nothing that is already over.",
+      "person": "Agreements are only possible from level 2.",
+      "error": "That did not work. Please try again."
+    }
   }
 }

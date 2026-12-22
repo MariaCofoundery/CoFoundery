@@ -955,6 +955,7 @@ export default function DatenschutzPage() {
             <List
               items={[
                 "Buchungen: Paket, Nettobetrag, Termin und Stand (gebucht, bezahlt, abgesagt, erstattet), dazu ob das Team „stimmt so“ gesagt hat und bei Fachleuten die vereinbarte Provision. Es fließt kein Geld durch Made2Found.",
+                "Vereinbarungen zur Provision (nur Fachleute): Satz, Zeitraum, Tag der Absprache und wann du sie bestätigt hast. Marias Notiz dazu sieht nur sie; sie gehört nicht in den Datenexport. Vereinbarungen löschen wir mit deinem Konto, die Buchungen behalten ihren Satz.",
                 "Rückmeldungen: dein Text zu einem bezahlten Paket, mit deinem Namen oder ohne, wie du es wählst. Am Paket stehen nur die drei neuesten, ohne Note.",
                 "Für Vorschläge merken wir uns bei Fachleuten nur das Datum, an dem sie zuletzt vorgeschlagen wurden. Antwortzeiten werten wir nicht aus und zeigen sie nirgends.",
                 "Damit niemand ins Leere läuft, bekommen beide Seiten zu einer laufenden Anfrage oder Buchung eine kurze Mail ohne Inhalt, auch wenn andere Benachrichtigungen aus sind. Fachleute werden nach zwei Werktagen ohne Antwort erinnert; nach fünf Werktagen pausiert ihr Profil von selbst.",

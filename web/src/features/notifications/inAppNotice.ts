@@ -113,6 +113,7 @@ export const IN_APP_NOTICE_KINDS = [
   "expert_booking_changed",
   "expert_feedback_asked",
   "expert_feedback_new",
+  "expert_agreement_new",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

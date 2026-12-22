@@ -90,6 +90,8 @@ const EXPORTED_TABLES = [
   { table: "expert_package_versions", column: "user_id" },
   // Eigene Rueckmeldungen an Paketen (20270701120000).
   { table: "package_feedback", column: "author_user_id" },
+  // Eigene Vereinbarungen zur Provision (20270703120000). Marias Notiz dazu gehoert NICHT dazu (expert_agreement_notes).
+  { table: "expert_commission_agreements", column: "user_id" },
   { table: "founder_nav_prefs", column: "user_id" },
   { table: "research_consent_prompt_seen", column: "user_id" },
   { table: "feedback_moments", column: "user_id" },

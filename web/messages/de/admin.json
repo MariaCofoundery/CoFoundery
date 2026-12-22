@@ -123,7 +123,8 @@
       "origin": "Herkunft und Wachstum",
       "admission": "Aufnahme und Stufen",
       "packages": "Pakete prüfen",
-      "bookings": "Buchungen und Provision"
+      "bookings": "Buchungen und Provision",
+      "agreements": "Vereinbarungen mit Fachleuten"
     },
     "migrationMissing": "Diese Ansicht braucht ein Datenbank-Update, das auf diesem Server noch nicht eingespielt ist. Spiel die ausstehenden Migrationen ein, dann erscheint sie.",
     "teamChecks": {
@@ -825,5 +826,52 @@
       "paid": "bezahlt"
     },
     "save": "Speichern"
+  },
+  "agreements": {
+    "back": "Zurück zum Admin-Bereich",
+    "title": "Vereinbarungen mit Fachleuten",
+    "intro": "Hier trägst du ein, was du mit einer Fachperson einzeln ausgemacht hast: Provisionssatz und Dauer, höchstens {max} %. Alles andere regeln die Bedingungen für Fachleute. Auf die Reihenfolge der Vorschläge hat der Satz keinen Einfluss.",
+    "loadError": "Die Vereinbarungen ließen sich gerade nicht laden.",
+    "none": "Noch niemand ab Stufe 2.",
+    "noName": "Ohne Namen",
+    "tier": "Stufe {tier}",
+    "today": "Heute gilt: {percent} %",
+    "noAgreements": "Keine eigene Vereinbarung, es gilt der Satz aus den Bedingungen.",
+    "percent": "{percent} %",
+    "state": {
+      "current": "läuft",
+      "upcoming": "kommt noch",
+      "past": "vorbei"
+    },
+    "period": "{from} bis {until}",
+    "periodOpen": "ab {from}, bis auf Weiteres",
+    "confirmed": "bestätigt",
+    "unconfirmed": "noch nicht bestätigt",
+    "agreedOn": "Ausgemacht am {date}",
+    "lastDay": "Letzter Tag",
+    "end": "Beenden",
+    "withdraw": "Zurückziehen",
+    "add": "Neue Vereinbarung eintragen",
+    "form": {
+      "percent": "Provision in %",
+      "percentHint": "Ganze Zahl von 0 bis {max}.",
+      "agreedOn": "Ausgemacht am",
+      "validFrom": "Gilt ab",
+      "validUntil": "Gilt bis (freiwillig)",
+      "validUntilHint": "Leer lassen, wenn sie bis auf Weiteres gilt.",
+      "note": "Notiz (nur für dich)",
+      "noteHint": "Zum Beispiel „Startbonus, erste 6 Monate“. Die Fachperson sieht die Notiz nicht.",
+      "changeHint": "Ändern heißt: die laufende Vereinbarung beenden und eine neue eintragen, die am Tag danach beginnt. Die Fachperson bekommt eine Mail ohne Inhalt und bestätigt die neue Vereinbarung im Tool. Buchungen behalten den Satz vom Tag ihrer Eintragung.",
+      "save": "Vereinbarung eintragen"
+    },
+    "results": {
+      "saved": "Eingetragen. Die Fachperson bekommt Bescheid.",
+      "ended": "Die Vereinbarung endet am gewählten Tag.",
+      "withdrawn": "Zurückgezogen.",
+      "overlap": "Für diesen Zeitraum gibt es schon eine Vereinbarung. Beende sie zuerst.",
+      "invalid": "Bitte prüf die Angaben: Satz von 0 bis 15 %, Beginn vor dem Ende, nichts, was schon vorbei ist.",
+      "person": "Vereinbarungen gibt es erst ab Stufe 2.",
+      "error": "Das hat nicht geklappt. Versuch es bitte noch einmal."
+    }
   }
 }

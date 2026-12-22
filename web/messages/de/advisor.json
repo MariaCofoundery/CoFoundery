@@ -3771,7 +3771,9 @@
       "packageOnline": "Das Paket ist wieder sichtbar.",
       "packageDeleted": "Das Paket ist gelöscht.",
       "restricted": "Dein Konto ist gerade gesperrt.",
-      "notAdmitted": "Das geht erst ab Stufe 2."
+      "notAdmitted": "Das geht erst ab Stufe 2.",
+      "agreementConfirmed": "Danke, die Vereinbarung ist bestätigt.",
+      "agreementError": "Das hat nicht geklappt. Versuch es bitte noch einmal."
     },
     "topics": {
       "strategy": "Strategie und Geschäftsmodell",
@@ -3949,6 +3951,23 @@
         "office": "Für die Sprechstunde schlagen wir möglichst eine andere Person vor als für das Paket.",
         "nothing": "Einen besseren Platz kann niemand kaufen. Bewertungen, Antwortzeiten oder Buchungszahlen spielen keine Rolle."
       }
+    },
+    "agreement": {
+      "title": "Deine Provision",
+      "today": "Heute gilt für neue Buchungen: {percent} % vom Nettobetrag.",
+      "none": "Du hast keine eigene Vereinbarung. Es gilt der Satz aus den Bedingungen für Fachleute: {base} %.",
+      "state": {
+        "current": "läuft",
+        "upcoming": "kommt noch",
+        "past": "vorbei"
+      },
+      "agreedOn": "Ausgemacht am {date}",
+      "lineUntil": "Für Buchungen vom {from} bis zum {until} zahlst du {percent} % Provision vom Nettobetrag.",
+      "afterBase": "Danach gilt wieder der Satz aus den Bedingungen ({base} %).",
+      "lineOpen": "Für Buchungen ab dem {from} zahlst du {percent} % Provision vom Nettobetrag, bis auf Weiteres.",
+      "confirm": "Vereinbarung bestätigen",
+      "confirmedOn": "Bestätigt am {date}",
+      "rest": "Alles andere regeln die Bedingungen für Fachleute. Jede Buchung behält den Satz vom Tag, an dem du sie einträgst."
     }
   },
   "support": {

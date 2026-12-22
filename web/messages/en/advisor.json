@@ -3771,7 +3771,9 @@
       "packageOnline": "The package is visible again.",
       "packageDeleted": "The package has been deleted.",
       "restricted": "Your account is suspended right now.",
-      "notAdmitted": "That's only possible from tier 2."
+      "notAdmitted": "That's only possible from tier 2.",
+      "agreementConfirmed": "Thanks, the agreement is confirmed.",
+      "agreementError": "That did not work. Please try again."
     },
     "topics": {
       "strategy": "Strategy and business model",
@@ -3949,6 +3951,23 @@
         "office": "For office hours we try to suggest a different person than for the package.",
         "nothing": "Nobody can buy a better position. Ratings, response times and booking numbers play no part."
       }
+    },
+    "agreement": {
+      "title": "Your commission",
+      "today": "For new bookings today: {percent} % of the net amount.",
+      "none": "You have no individual agreement. The rate from the terms for experts applies: {base} %.",
+      "state": {
+        "current": "running",
+        "upcoming": "upcoming",
+        "past": "ended"
+      },
+      "agreedOn": "Agreed on {date}",
+      "lineUntil": "For bookings from {from} to {until} you pay {percent} % commission on the net amount.",
+      "afterBase": "After that, the rate from the terms applies again ({base} %).",
+      "lineOpen": "For bookings from {from} you pay {percent} % commission on the net amount, until further notice.",
+      "confirm": "Confirm agreement",
+      "confirmedOn": "Confirmed on {date}",
+      "rest": "Everything else is covered by the terms for experts. Each booking keeps the rate from the day you enter it."
     }
   },
   "support": {

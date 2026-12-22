@@ -27,6 +27,7 @@ export const EXPERT_MAIL_KINDS = [
   "expert_booking_new",
   "expert_booking_changed",
   "expert_feedback_asked",
+  "expert_agreement_new",
 ] as const;
 export type ExpertMailKind = (typeof EXPERT_MAIL_KINDS)[number];
 
@@ -36,10 +37,11 @@ const TEAM_PATH = "/unterstuetzung/anfragen";
 /** Wohin die Mail fuehrt. "changed" geht an beide Seiten, deshalb entscheidet die Rolle. */
 export function expertMailPath(kind: ExpertMailKind, role: "expert" | "team"): string {
   if (kind === "expert_auto_paused") return "/advisor/anbieten#erreichbarkeit";
+  if (kind === "expert_agreement_new") return "/advisor/anbieten#vereinbarung";
   return role === "expert" ? EXPERT_PATH : TEAM_PATH;
 }
 
-type Copy = { subject: string; intro: string; cta: string; push: string };
+type Copy = { subject: string; intro: string; cta: string; push: string; why?: string };
 
 const COPY: Record<AppLocale, Record<ExpertMailKind, Copy> & { why: string; privacy: string }> = {
   de: {
@@ -54,6 +56,7 @@ const COPY: Record<AppLocale, Record<ExpertMailKind, Copy> & { why: string; priv
     expert_booking_new: { subject: "Eine Buchung wurde eingetragen", intro: "Die Fachperson hat eine Buchung für euch eingetragen. Schau nach, ob alles stimmt.", cta: "Buchung ansehen", push: "Eine Buchung wurde eingetragen." },
     expert_booking_changed: { subject: "An einer Buchung hat sich etwas geändert", intro: "Eine Buchung wurde abgesagt, verschoben oder erstattet. Was genau, steht bei Made2Found.", cta: "Buchung ansehen", push: "An einer Buchung hat sich etwas geändert." },
     expert_feedback_asked: { subject: "Was hat euch das Paket gebracht?", intro: "Eure Buchung ist als bezahlt eingetragen. Wenn ihr mögt, schreibt in ein, zwei Sätzen, was euch das Paket konkret gebracht hat. Das hilft anderen Teams.", cta: "Rückmeldung schreiben", push: "Was hat euch das Paket gebracht?" },
+    expert_agreement_new: { subject: "Es gibt eine Vereinbarung für dich", intro: "Maria hat bei Made2Found eure Vereinbarung zur Provision eingetragen. Schau sie dir an und bestätige sie mit einem Klick.", cta: "Vereinbarung ansehen", push: "Es gibt eine Vereinbarung für dich.", why: "Diese Mail bekommst du unabhängig von deinen Benachrichtigungen, weil sie deine Provision betrifft." },
   },
   en: {
     why: "You receive this email whatever your notification settings, because it belongs to an ongoing request. So that nobody is left waiting.",
@@ -67,12 +70,13 @@ const COPY: Record<AppLocale, Record<ExpertMailKind, Copy> & { why: string; priv
     expert_booking_new: { subject: "A booking was entered", intro: "The expert entered a booking for you. Check that everything is right.", cta: "View booking", push: "A booking was entered." },
     expert_booking_changed: { subject: "Something changed in a booking", intro: "A booking was cancelled, moved or refunded. You can see the details on Made2Found.", cta: "View booking", push: "Something changed in a booking." },
     expert_feedback_asked: { subject: "What did the package give you?", intro: "Your booking is marked as paid. If you like, write a sentence or two about what the package actually gave you. It helps other teams.", cta: "Write feedback", push: "What did the package give you?" },
+    expert_agreement_new: { subject: "There is an agreement for you", intro: "Maria has entered your commission agreement on Made2Found. Take a look and confirm it with one click.", cta: "View agreement", push: "There is an agreement for you.", why: "You receive this email whatever your notification settings, because it concerns your commission." },
   },
 };
 
 export function expertMailCopy(locale: AppLocale, kind: ExpertMailKind) {
   const texts = COPY[locale] ?? COPY.de;
-  return { ...texts[kind], why: texts.why, privacy: texts.privacy };
+  return { ...texts[kind], why: texts[kind].why ?? texts.why, privacy: texts.privacy };
 }
 
 function escapeHtml(value: string) {
