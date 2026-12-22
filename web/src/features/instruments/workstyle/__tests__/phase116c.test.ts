@@ -186,6 +186,7 @@ test("Migrationsreihenfolge: Workbook-Migration bereits remote, drei DB-first-Mi
   "20270701120000_expert_requests_bookings.sql",
   "20270702120000_team_unavailable_members.sql",
   "20270703120000_expert_commission_agreements.sql",
-  "20270704120000_legal_texts.sql"];
+  "20270704120000_legal_texts.sql",
+  "20270705120000_legal_texts_privacy.sql"];
   assert.deepEqual(files.slice(files.indexOf("20261117120000_retire_active_workbook_writes.sql") + 1), pending);
 });

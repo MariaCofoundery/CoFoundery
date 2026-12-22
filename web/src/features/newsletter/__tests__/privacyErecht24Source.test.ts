@@ -4,7 +4,7 @@ import test from "node:test";
 
 /** Die Datenschutzerklärung besteht aus Teil A (Bausteine von eRecht24, angepasst) und Teil B (eigener Text). */
 const page = readFileSync(new URL("../../../app/datenschutz/page.tsx", import.meta.url), "utf8");
-const body = page.slice(page.indexOf("export default function DatenschutzPage"));
+const body = page.slice(page.indexOf("export default async function DatenschutzPage"));
 
 test("Teil A nennt die Herkunft und behält die Quellenzeile von eRecht24", () => {
   assert.match(body, /Teil A · Allgemeine Hinweise und Pflichtangaben/);

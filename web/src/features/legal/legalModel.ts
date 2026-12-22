@@ -1,7 +1,11 @@
-/** Rechtstexte im Admin (20270704120000). Datenschutz folgt in einem eigenen Schritt. */
-export const LEGAL_TEXT_KEYS = ["terms", "imprint"] as const;
+/** Rechtstexte im Admin (20270704120000, Datenschutz seit 20270705120000). */
+export const LEGAL_TEXT_KEYS = ["terms", "imprint", "privacy"] as const;
 export type LegalTextKey = (typeof LEGAL_TEXT_KEYS)[number];
-export const LEGAL_TEXT_PATHS: Record<LegalTextKey, string> = { terms: "/nutzungsbedingungen", imprint: "/impressum" };
+export const LEGAL_TEXT_PATHS: Record<LegalTextKey, string> = {
+  terms: "/nutzungsbedingungen",
+  imprint: "/impressum",
+  privacy: "/datenschutz",
+};
 
 export type PublicLegalText =
   | { state: "published"; versionNo: number; publishedAt: string; body: string }
@@ -50,7 +54,7 @@ export function parseAdminLegalTexts(value: unknown): Record<LegalTextKey, Admin
       }),
     };
   };
-  return { terms: one(raw.terms), imprint: one(raw.imprint) };
+  return { terms: one(raw.terms), imprint: one(raw.imprint), privacy: one(raw.privacy) };
 }
 
 export const LEGAL_RESULT_KEYS = ["saved", "published", "discarded", "confirmMissing", "empty", "error"] as const;

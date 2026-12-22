@@ -1,6 +1,17 @@
 import Link from "next/link";
+import { getPublicLegalText } from "@/features/legal/legalData";
+import { LegalTextBody } from "@/features/legal/LegalTextBody";
+
+export const dynamic = "force-dynamic";
 
 /*
+ * SEIT 22.12.2026 KOMMT DER TEXT AUS DEM ADMIN (Rechtstexte, Migration 20270705120000): Maria pflegt ihn unter
+ * /admin/rechtstexte, die Seite zeigt die neueste veroeffentlichte Fassung. Fassung 1 ist der Text unten, Wort fuer
+ * Wort, die Pruefhinweise stehen dort als interne Notizen ("%%"-Zeilen, nie oeffentlich).
+ * Der JSX-Text unten ist nur noch Rueckfall, falls die Datenbank nicht antwortet - eine Datenschutzerklaerung muss
+ * immer erreichbar sein. Er wird NICHT mehr gepflegt: Neue Absaetze fuer eine neue Funktion gehen als Entwurf in den
+ * Admin (Maria fuegt sie ein, prueft die Vorschau und veroeffentlicht), nicht hierher.
+ *
  * AUFBAU SEIT 23.11.2026: Teil A (A1 bis A5) sind Bausteine aus dem kostenlosen Datenschutz-Generator
  * von eRecht24 (PDF vom 23.11.2026), Teil B (1 bis 26) ist eigener Text. Die Quellenzeile
  * „Quelle: https://www.e-recht24.de“ am Ende von A5 muss stehen bleiben. Änderungen am
@@ -79,7 +90,9 @@ function Sub({ children }: { children: React.ReactNode }) {
   return <h3 className="pt-2 text-base font-semibold text-slate-900">{children}</h3>;
 }
 
-export default function DatenschutzPage() {
+export default async function DatenschutzPage() {
+  const text = await getPublicLegalText("privacy");
+  const fromAdmin = text?.state === "published";
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#f8fafc_0%,#ffffff_28%,#f8fafc_100%)] px-6 py-12">
       <div className="mx-auto w-full max-w-5xl">
@@ -89,6 +102,8 @@ export default function DatenschutzPage() {
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl">
               Datenschutzerklärung
             </h1>
+            {fromAdmin ? null : (
+            <>
             <p className="mt-4 text-sm leading-7 text-slate-700">
               Diese Datenschutzerklärung beschreibt, welche personenbezogenen Daten Made2Found
               verarbeitet, wofür, auf welcher Grundlage, wie lange – und welche Rechte du hast. Sie
@@ -100,6 +115,8 @@ export default function DatenschutzPage() {
               angepasst. Teil B ist eigener Text und beschreibt das Produkt im Einzelnen.
             </p>
             <p className="mt-2 text-sm text-slate-500">Stand: 19. Dezember 2026</p>
+            </>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-3">
@@ -118,6 +135,11 @@ export default function DatenschutzPage() {
           </div>
         </header>
 
+        {fromAdmin ? (
+          <section className="rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)] md:p-10" data-legal-source="admin">
+            <LegalTextBody body={text.body} />
+          </section>
+        ) : (
         <div className="grid gap-6">
           <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">
             Teil A · Allgemeine Hinweise und Pflichtangaben
@@ -1597,6 +1619,7 @@ export default function DatenschutzPage() {
             </div>
           </BulletSection>
         </div>
+        )}
       </div>
     </main>
   );

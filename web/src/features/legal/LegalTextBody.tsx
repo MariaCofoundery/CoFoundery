@@ -23,11 +23,22 @@ function Inline({ items }: { items: LegalInline[] }) {
 
 const HEADING = { 2: "mt-10 text-title font-bold text-ink", 3: "mt-7 text-heading font-semibold text-ink", 4: "mt-5 text-body font-semibold text-ink" } as const;
 
-/** Ein Rechtstext aus der Datenbank, gebaut aus Daten (React-Elemente), nie aus HTML-Text. */
-export function LegalTextBody({ body }: { body: string }) {
+/**
+ * Ein Rechtstext aus der Datenbank, gebaut aus Daten (React-Elemente), nie aus HTML-Text. Interne Notizen ("%% ")
+ * erscheinen nur mit noteLabel - das gibt allein die Admin-Vorschau mit.
+ */
+export function LegalTextBody({ body, noteLabel }: { body: string; noteLabel?: string }) {
   return (
     <div className="text-body leading-7 text-ink-soft">
-      {parseLegal(body).map((block, index) => {
+      {parseLegal(body, { notes: Boolean(noteLabel) }).map((block, index) => {
+        if (block.kind === "note") {
+          return (
+            <div key={index} data-legal-note className="my-3 rounded-control border border-dashed border-line bg-page px-3 py-2 text-small leading-6 text-muted">
+              <p className="font-semibold text-ink-soft">{noteLabel}</p>
+              {block.lines.map((line, i) => <p key={i}>{line}</p>)}
+            </div>
+          );
+        }
         if (block.kind === "heading") {
           const Tag = `h${block.level}` as "h2" | "h3" | "h4";
           return <Tag key={index} className={`${HEADING[block.level]} first:mt-0`}><Inline items={block.inline} /></Tag>;

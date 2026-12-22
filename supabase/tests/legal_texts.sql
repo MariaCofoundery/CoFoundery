@@ -23,7 +23,7 @@ select is(public.get_legal_text('terms') ->> 'state', 'draft', 'Nutzungsbedingun
 select ok(public.get_legal_text('terms') ->> 'body' like '# Teil A%Made2Found ist nicht Vertragspartei%', 'Teil A und B aus dem Entwurf');
 select is(public.get_legal_text('imprint') ->> 'state', 'published', 'Impressum: Fassung 1');
 select ok(public.get_legal_text('imprint') ->> 'body' like '%Am Juliusturm 89%', 'mit Anschrift');
-select is(public.get_legal_text('privacy'), null, 'Datenschutz noch nicht hier');
+select is(public.get_legal_text('unbekannt'), null, 'unbekannter Text: nichts');
 reset role;
 
 -- Mitglied: nichts
@@ -46,7 +46,7 @@ set local request.jwt.claims = '{"sub":"fb00000d-0000-4000-8000-000000000000","r
 select is(public.admin_publish_legal_text('imprint', 'Neue Anschrift'), 2, 'veroeffentlicht als Fassung 2');
 select is(public.admin_legal_texts() -> 'imprint' -> 'draft', 'null'::jsonb, 'Entwurf ist jetzt die Fassung');
 select throws_ok($$ select public.admin_publish_legal_text('imprint', null) $$, '22023', 'legal_text_no_draft', 'ohne Entwurf nichts zu veroeffentlichen');
-select throws_ok($$ select public.admin_save_legal_draft('privacy', 'Noch nicht hier') $$, '22023', 'legal_text_invalid', 'Datenschutz noch nicht bearbeitbar');
+select throws_ok($$ select public.admin_save_legal_draft('unbekannt', 'Gibt es nicht') $$, '22023', 'legal_text_invalid', 'unbekannter Text nicht bearbeitbar');
 reset role;
 select is(public.get_legal_text('imprint') -> 'version_no', '2'::jsonb, 'oeffentlich Fassung 2');
 

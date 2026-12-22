@@ -14,9 +14,12 @@ export const dynamic = "force-dynamic";
 const OK_RESULTS = new Set(["saved", "published", "discarded"]);
 
 /**
- * Rechtstexte an einem Ort (Maria, 22.12.2026): Nutzungsbedingungen und Impressum selbst pflegen, mit Entwurf, Vorschau,
- * nummerierten Fassungen und Verlauf. Die Datenschutzerklaerung zieht in einem eigenen Schritt hierher.
+ * Rechtstexte an einem Ort (Maria, 22.12.2026): Nutzungsbedingungen, Impressum und Datenschutzerklaerung selbst pflegen,
+ * mit Entwurf, Vorschau, nummerierten Fassungen und Verlauf. Interne Notizen ("%%") zeigt nur die Vorschau hier.
  */
+
+const ROWS = { terms: 24, imprint: 12, privacy: 30 } as const;
+const PUBLISH_HINT = { terms: "publishHintTerms", imprint: "publishHint", privacy: "publishHintPrivacy" } as const;
 export default async function AdminLegalTextsPage({ searchParams }: { searchParams: Promise<{ ergebnis?: string }> }) {
   const client = await requirePlatformAdmin();
   const [{ data, error }, t, locale, query] = await Promise.all([
@@ -72,7 +75,7 @@ export default async function AdminLegalTextsPage({ searchParams }: { searchPara
                 <input type="hidden" name="key" value={key} />
                 <label className="grid gap-1.5">
                   <span className={FIELD_LABEL}>{item.draft ? t("editDraft") : t("startDraft")}</span>
-                  <textarea name="body" required rows={key === "terms" ? 24 : 12} defaultValue={startBody} className={`${FIELD} font-mono text-small`} />
+                  <textarea name="body" required rows={ROWS[key]} defaultValue={startBody} className={`${FIELD} font-mono text-small`} />
                 </label>
                 <p className={FIELD_HINT}>{t("syntax")}</p>
                 <div>
@@ -87,13 +90,13 @@ export default async function AdminLegalTextsPage({ searchParams }: { searchPara
                   <details>
                     <summary className="cursor-pointer text-small font-semibold text-action-ink">{t("preview")}</summary>
                     <div className="mt-3 rounded-control border border-line bg-page p-4">
-                      <LegalTextBody body={item.draft.body} />
+                      <LegalTextBody body={item.draft.body} noteLabel={t("noteLabel")} />
                     </div>
                   </details>
                   <form action={publishLegalTextAction} className="grid gap-3 rounded-control bg-page p-4">
                     <input type="hidden" name="key" value={key} />
                     <p className="text-body font-semibold text-ink">{t("publishTitle", { number: (item.published?.versionNo ?? 0) + 1 })}</p>
-                    <p className="text-small text-ink-soft">{t(key === "terms" ? "publishHintTerms" : "publishHint")}</p>
+                    <p className="text-small text-ink-soft">{t(PUBLISH_HINT[key])}</p>
                     <label className="grid gap-1.5">
                       <span className={FIELD_LABEL}>{t("changeNote")}</span>
                       <input type="text" name="note" maxLength={300} className={FIELD} />
@@ -133,16 +136,6 @@ export default async function AdminLegalTextsPage({ searchParams }: { searchPara
             </section>
           );
         })}
-
-        <section aria-labelledby="title-privacy" className={CARD}>
-          <h2 id="title-privacy" className="text-heading font-semibold text-ink">
-            {t("names.privacy")}
-          </h2>
-          <p className="mt-2 text-small text-muted">{t("privacyLater")}</p>
-          <Link href="/datenschutz" className="mt-2 inline-flex text-small font-semibold text-action-ink underline-offset-4 hover:underline">
-            {t("openPublic")}
-          </Link>
-        </section>
       </div>
     </main>
   );
