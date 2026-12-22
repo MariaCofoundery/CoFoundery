@@ -33,6 +33,9 @@ export const dynamic = "force-dynamic";
  * Die Begruendung einer Entscheidung steht nur hier, nie in der Mail.
  */
 
+/** Wie Vorschlaege zustande kommen (P2B Art. 5), in der Reihenfolge der Regel in suggest_experts. */
+const RANKING_ITEMS = ["topic", "order", "skip", "office", "nothing"] as const;
+
 const RESULT_TONE: Record<string, "ok" | "alert"> = {
   sent: "ok",
   withdrawn: "ok",
@@ -258,20 +261,31 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
       {(phase === "admitted" || phase === "expert") && expert ? <OfferOverview expert={expert} userId={user.id} /> : null}
 
       {phase === "admitted" || phase === "expert" ? (
-        <section id="anfragen" aria-labelledby="requests-card" className={`mt-5 scroll-mt-24 ${CARD} flex flex-wrap items-center justify-between gap-4`}>
-          <div>
-            <h2 id="requests-card" className="text-heading font-semibold text-ink">
-              {t("overview.requestsTitle")}
-            </h2>
-            <p className="mt-1 text-body text-muted">
-              {requests.received.length === 0
-                ? t("overview.requestsNone")
-                : t("overview.requestsOpen", { count: requests.received.filter((request) => request.status === "open").length })}
-            </p>
+        <section id="anfragen" aria-labelledby="requests-card" className={`mt-5 scroll-mt-24 ${CARD}`}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 id="requests-card" className="text-heading font-semibold text-ink">
+                {t("overview.requestsTitle")}
+              </h2>
+              <p className="mt-1 text-body text-muted">
+                {requests.received.length === 0
+                  ? t("overview.requestsNone")
+                  : t("overview.requestsOpen", { count: requests.received.filter((request) => request.status === "open").length })}
+              </p>
+            </div>
+            <Link href="/advisor/anbieten/anfragen" className={button(requests.received.some((request) => request.status === "open") ? "primary" : "secondary", "sm")}>
+              {t("overview.requestsManage")}
+            </Link>
           </div>
-          <Link href="/advisor/anbieten/anfragen" className={button(requests.received.some((request) => request.status === "open") ? "primary" : "secondary", "sm")}>
-            {t("overview.requestsManage")}
-          </Link>
+          {/* Offenlegung der Reihenfolge gegenueber Fachleuten (P2B-Verordnung Art. 5); gleiche Regel wie suggest_experts. */}
+          <details className="mt-4 border-t border-line pt-4" data-ranking-rule>
+            <summary className="cursor-pointer text-small font-semibold text-action-ink">{t("ranking.title")}</summary>
+            <ul className="mt-3 grid list-disc gap-2 pl-5 text-small text-ink-soft">
+              {RANKING_ITEMS.map((item) => (
+                <li key={item}>{t(`ranking.items.${item}`)}</li>
+              ))}
+            </ul>
+          </details>
         </section>
       ) : null}
 

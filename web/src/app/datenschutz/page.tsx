@@ -1013,7 +1013,8 @@ export default function DatenschutzPage() {
             />
             <p>
               Ist dein Konto gesperrt oder ausgeschlossen, sehen andere dein Profil und deine Inhalte nicht, und du kannst
-              keine Nachrichten und Kontaktanfragen schreiben. Anmelden, deine Daten exportieren und dein Konto löschen
+              keine Nachrichten und Kontaktanfragen schreiben. Die anderen Mitglieder deiner Teams sehen bei deinem Namen
+              nur „gerade nicht verfügbar“, ohne Grund und ohne Dauer. Anmelden, deine Daten exportieren und dein Konto löschen
               gehen weiter. Über eine Nachricht der Moderation informieren wir dich per E-Mail, auch wenn du andere
               Benachrichtigungen abbestellt hast. Die Mail sagt nur, dass es eine Nachricht gibt, nicht was drinsteht.
             </p>

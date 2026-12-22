@@ -113,6 +113,10 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
   const conversationNotesPromise = getTeamProgramNotes(supabase, teamId).catch(() => []);
   // Einladungslinks des Teams (20270624120000): offen, eingeloest, zurueckziehen.
   const inviteLinksPromise = listTeamInviteLinks(supabase as unknown as SupabaseClient, teamId).catch(() => []);
+  // Gesperrte oder ausgeschlossene Mitglieder (20270702120000): nur "gerade nicht verfuegbar", ohne Grund oder Dauer.
+  const unavailablePromise = Promise.resolve(supabase.rpc("get_team_unavailable_members", { p_team_id: teamId }))
+    .then(({ data, error }) => new Set(!error && Array.isArray(data) ? data.filter((id): id is string => typeof id === "string") : []))
+    .catch(() => new Set<string>());
   const [
     myTeamPrograms,
     setup,
@@ -261,12 +265,15 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
         teamName={team.name}
         teamDescription={team.description ?? null}
         nameChange={team.nameChange ?? null}
-        members={team.members.map((member, index) => ({
-          userId: member.userId,
-          displayName: founderNames[index],
-          avatarId: member.avatarId,
-          avatarUrl: member.avatarUrl,
-        }))}
+        members={await unavailablePromise.then((unavailable) =>
+          team.members.map((member, index) => ({
+            userId: member.userId,
+            displayName: founderNames[index],
+            avatarId: member.avatarId,
+            avatarUrl: member.avatarUrl,
+            unavailable: unavailable.has(member.userId),
+          })),
+        )}
         journey={journey}
         canInvite={team.members.length < 4}
       />

@@ -2,6 +2,7 @@
   "homebase": {
     "membersInvite": "Weitere Person in dieses Team einladen",
     "membersFull": "Dieses Team hat vier Mitglieder. Weitere Einladungen sind nicht möglich.",
+    "memberUnavailable": "{name} (gerade nicht verfügbar)",
     "eyebrow": "Founder-Team",
     "back": "Zurück zu Teams",
     "context": {

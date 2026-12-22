@@ -5,7 +5,7 @@ import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
 import { ventureHref, type TeamJourneyState } from "@/features/teams/TeamJourneyStatus";
 import { button } from "@/features/ui/design";
 
-type Member = { userId: string; displayName: string; avatarId?: string | null; avatarUrl?: string | null };
+type Member = { userId: string; displayName: string; avatarId?: string | null; avatarUrl?: string | null; unavailable?: boolean };
 type StepKey = "work" | "venture" | "report" | "setup";
 type Tone = "done" | "doing" | "open";
 
@@ -58,6 +58,8 @@ export async function TeamOverview({
     nameChange && recent
       ? t(teamName ? "nameChanged" : "nameRemoved", { who: changedBy ?? t("nameChangedSomeone"), from: nameChange.previous, to: teamName ?? "", date: changeDate })
       : null;
+  // Gesperrt oder ausgeschlossen: nur dieser Zusatz, kein Grund, keine Dauer (Bauplan Etappe 2, Sperren).
+  const label = (member: Member) => (member.unavailable ? t("memberUnavailable", { name: member.displayName }) : member.displayName);
   const href: Record<StepKey, string> = {
     work: "/me/profile/workstyle",
     venture: ventureHref(teamId, journey.venture),
@@ -102,19 +104,19 @@ export async function TeamOverview({
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
             <ul className="flex -space-x-2">
               {members.map((member) => (
-                <li key={member.userId} title={member.displayName}>
+                <li key={member.userId} title={label(member)}>
                   <ProfileAvatar
                     displayName={member.displayName}
                     avatarId={member.avatarId}
                     imageUrl={member.avatarUrl}
                     alt={member.displayName}
-                    className="h-11 w-11 rounded-full border-2 border-white object-cover"
-                    fallbackClassName="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-white/90 text-small font-semibold text-action-ink"
+                    className={`h-11 w-11 rounded-full border-2 border-white object-cover${member.unavailable ? " opacity-50" : ""}`}
+                    fallbackClassName={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-white/90 text-small font-semibold text-action-ink${member.unavailable ? " opacity-50" : ""}`}
                   />
                 </li>
               ))}
             </ul>
-            <p className="text-body text-white">{members.map((member) => member.displayName).join(" · ")}</p>
+            <p className="text-body text-white" data-team-members>{members.map(label).join(" · ")}</p>
             {canInvite ? (
               <Link href={`/invite/new?team=${team}`} className="text-small font-semibold text-white underline underline-offset-4">
                 {t("membersInvite")}

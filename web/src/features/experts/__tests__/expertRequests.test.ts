@@ -136,3 +136,17 @@ test("Menue: Unterstuetzung nur mit offener Tuer und in der Founder-Sicht", () =
     for (const key of ["areaSupport", "supportAsk", "supportExperts", "supportRequests"]) assert.ok(nav[key], `${locale}: ${key}`);
   }
 });
+
+test("Offenlegung: Fachleute lesen die Vorschlagsregel, so wie sie in der Datenbank steht; ohne Namen ist ehrlich erklaert", () => {
+  const page = code("src/app/(product)/advisor/anbieten/page.tsx");
+  assert.match(page, /data-ranking-rule/);
+  const items = page.match(/const RANKING_ITEMS = \[([^\]]+)\]/)?.[1].match(/"([a-z]+)"/g)?.map((item) => item.slice(1, -1)) ?? [];
+  const offer = { de: JSON.parse(source("messages/de/advisor.json")).offer.ranking, en: JSON.parse(source("messages/en/advisor.json")).offer.ranking };
+  for (const locale of ["de", "en"] as const) assert.deepEqual(Object.keys(offer[locale].items), items, locale);
+  assert.match(MIGRATION, /order by p\.last_suggested_at asc nulls first, pg_catalog\.random\(\)/);
+  assert.match(MIGRATION, /interval '90 days'/);
+  assert.match(offer.de.items.skip, /90 Tagen/);
+  assert.match(offer.de.items.nothing, /kaufen/);
+  assert.match(de.feedback.anonymousHint, /Fachperson weiß aus eurer Buchung trotzdem/);
+  assert.match(code("src/app/(product)/unterstuetzung/anfragen/page.tsx"), /t\("feedback\.anonymousHint"\)/);
+});

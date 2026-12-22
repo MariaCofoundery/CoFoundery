@@ -2,6 +2,7 @@
   "homebase": {
     "membersInvite": "Invite another person to this team",
     "membersFull": "This team has four members. No further invitations are available.",
+    "memberUnavailable": "{name} (currently unavailable)",
     "eyebrow": "Founder team",
     "back": "Back to teams",
     "context": {

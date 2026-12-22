@@ -3939,6 +3939,16 @@
       "duration": "Duration",
       "limits": "Limits",
       "price": "Price"
+    },
+    "ranking": {
+      "title": "How suggestions come about",
+      "items": {
+        "topic": "We only suggest people who help in the requested topic: with an approved package (from level 3) or with free office hours.",
+        "order": "Among everyone who fits, whoever has gone longest without being suggested comes first. Ties are decided at random. For this we only store the date of the last suggestion.",
+        "skip": "We do not suggest anyone who is paused, who already has an open request from this person, or who declined or did not answer them in the last 90 days.",
+        "office": "For office hours we try to suggest a different person than for the package.",
+        "nothing": "Nobody can buy a better position. Ratings, response times and booking numbers play no part."
+      }
     }
   },
   "support": {
@@ -4051,7 +4061,8 @@
       "send": "Send feedback",
       "given": "Thank you, your feedback is in.",
       "onPackage": "What teams say",
-      "anonymousAuthor": "no name"
+      "anonymousAuthor": "no name",
+      "anonymousHint": "“Without my name” means no name appears on the package. The expert still knows from your booking who wrote it, and moderation can see it if it is reported."
     },
     "inbox": {
       "back": "Back to your path",

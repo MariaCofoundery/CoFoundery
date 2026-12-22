@@ -156,7 +156,10 @@ select extensions.is((select count(*) from jsonb_array_elements(public.get_my_mo
   0::bigint, 'an acute proposal waiting for the second person is not shown yet');
 set local request.jwt.claims = '{"sub":"fd00000c-0000-4000-8000-000000000000","role":"authenticated"}';
 insert into t_out select (public.moderation_confirm_action((select id from t_ids where who = 'suspension')) ->> 'kind');
+-- is_account_restricted ist seit 20270702120000 nur noch fuer Funktionen und den Lauf aufrufbar.
+reset role;
 select extensions.ok(public.is_account_restricted('fd00000b-0000-4000-8000-000000000000'), 'the moderator as second person makes it effective');
+set local role authenticated;
 
 set local request.jwt.claims = '{"sub":"fd00000b-0000-4000-8000-000000000000","role":"authenticated"}';
 select extensions.is(public.get_my_access_gate() ->> 'restricted', 'true', 'the gate knows');
@@ -180,7 +183,10 @@ select extensions.throws_ok($$select public.moderation_decide_appeal((select id 
   '42501', 'moderation_appeal_involved', 'whoever confirmed it cannot decide either');
 set local request.jwt.claims = '{"sub":"fd00000e-0000-4000-8000-000000000000","role":"authenticated"}';
 insert into t_out select (public.moderation_decide_appeal((select id from t_ids where who = 'suspension'), 'lifted', 'Wir heben die Sperre auf; die Verwarnung bleibt bestehen.') ->> 'outcome');
+-- is_account_restricted ist seit 20270702120000 nur noch fuer Funktionen und den Lauf aufrufbar.
+reset role;
 select extensions.ok(not public.is_account_restricted('fd00000b-0000-4000-8000-000000000000'), 'an uninvolved admin can lift it on appeal');
+set local role authenticated;
 
 -- 7. Meldung schliessen, Rueckmeldung an die meldende Person -----------------------------------------------------------
 set local request.jwt.claims = '{"sub":"fd00000c-0000-4000-8000-000000000000","role":"authenticated"}';

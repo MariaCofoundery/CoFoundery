@@ -3939,6 +3939,16 @@
       "duration": "Dauer",
       "limits": "Grenzen",
       "price": "Preis"
+    },
+    "ranking": {
+      "title": "Wie Vorschläge zustande kommen",
+      "items": {
+        "topic": "Vorgeschlagen wird nur, wer im gefragten Themenfeld hilft: mit einem freigegebenen Paket (ab Stufe 3) oder mit kostenloser Sprechstunde.",
+        "order": "Unter allen, die passen, kommt zuerst, wer am längsten nicht vorgeschlagen wurde. Bei Gleichstand entscheidet der Zufall. Dafür speichern wir nur das Datum des letzten Vorschlags.",
+        "skip": "Nicht vorgeschlagen wird, wer pausiert ist, wem die Person schon eine offene Anfrage geschickt hat oder wer ihr in den letzten 90 Tagen abgesagt hat oder nicht geantwortet hat.",
+        "office": "Für die Sprechstunde schlagen wir möglichst eine andere Person vor als für das Paket.",
+        "nothing": "Einen besseren Platz kann niemand kaufen. Bewertungen, Antwortzeiten oder Buchungszahlen spielen keine Rolle."
+      }
     }
   },
   "support": {
@@ -4051,7 +4061,8 @@
       "send": "Rückmeldung senden",
       "given": "Danke, deine Rückmeldung ist da.",
       "onPackage": "Was Teams sagen",
-      "anonymousAuthor": "ohne Namen"
+      "anonymousAuthor": "ohne Namen",
+      "anonymousHint": "„Ohne Namen“ heißt: Am Paket steht kein Name. Die Fachperson weiß aus eurer Buchung trotzdem, von wem die Rückmeldung kommt, und die Moderation sieht es, falls sie gemeldet wird."
     },
     "inbox": {
       "back": "Zurück zu deinem Weg",

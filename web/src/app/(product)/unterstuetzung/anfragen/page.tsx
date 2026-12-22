@@ -181,6 +181,7 @@ async function SentRequest({ request, locale, reportLabel }: { request: ExpertRe
                       <input type="radio" name="showName" value="yes" className="h-5 w-5 accent-[#6D49E0]" />
                       {t("feedback.withName")}
                     </label>
+                    <p className={FIELD_HINT}>{t("feedback.anonymousHint")}</p>
                   </fieldset>
                   <button type="submit" className={button("primary", "sm", "w-fit")}>
                     {t("feedback.send")}
