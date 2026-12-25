@@ -125,7 +125,8 @@
       "packages": "Pakete prüfen",
       "bookings": "Buchungen und Provision",
       "agreements": "Vereinbarungen mit Fachleuten",
-      "legalTexts": "Rechtstexte"
+      "legalTexts": "Rechtstexte",
+      "offers": "Angebote"
     },
     "migrationMissing": "Diese Ansicht braucht ein Datenbank-Update, das auf diesem Server noch nicht eingespielt ist. Spiel die ausstehenden Migrationen ein, dann erscheint sie.",
     "teamChecks": {
@@ -922,6 +923,104 @@
       "error": "Das hat nicht geklappt. Versuch es bitte noch einmal.",
       "consentChoice": "Bitte wähle, ob alle neu zustimmen müssen.",
       "noteRequired": "Bei einer inhaltlichen Änderung schreib bitte kurz, was neu ist. Das sehen alle Mitglieder."
+    }
+  },
+  "offers": {
+    "back": "Admin",
+    "title": "Angebote von Made2Found",
+    "intro": "Workshops und weitere eigene Angebote. Entwürfe sieht nur das Team. Veröffentlichtes erscheint im Katalog, sobald das Tor offen ist.",
+    "gate": {
+      "title": "Tor für Mitglieder",
+      "on": "offen",
+      "off": "zu",
+      "textOn": "Mitglieder sehen veröffentlichte Angebote und können anfragen.",
+      "textOff": "Nur das Team sieht den Katalog. Zum Probelauf kannst du alles ansehen und anfragen.",
+      "open": "Tor öffnen",
+      "close": "Tor schließen"
+    },
+    "new": "Neues Angebot",
+    "requests": "Anfragen",
+    "requestsOpen": "{count} offen",
+    "empty": "Noch keine Angebote.",
+    "leadsCount": "{count, plural, =0 {ohne Leitung} one {# Leitung} other {# Leitungen}}",
+    "openCount": "{count, plural, one {# offene Anfrage} other {# offene Anfragen}}",
+    "noteChip": "Notiz",
+    "status": {
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "archived": "Archiviert"
+    },
+    "edit": {
+      "title": "Angebot bearbeiten",
+      "newTitle": "Neues Angebot",
+      "back": "Alle Angebote",
+      "kind": "Art",
+      "number": "Nummer",
+      "numberHint": "Reihenfolge in der Sammlung. Freiwillig.",
+      "area": "Bereich",
+      "noArea": "Ohne Bereich",
+      "titleLabel": "Titel",
+      "slug": "Kurzname für die Adresse",
+      "slugHint": "Klein, ohne Umlaute, mit Bindestrichen. Leer lassen, dann entsteht er aus dem Titel.",
+      "focus": "Schwerpunkt",
+      "focusHint": "Ein paar Worte, zum Beispiel „Macht und Mitsprache“.",
+      "summary": "Kurzbeschreibung",
+      "summaryHint": "Steht auf der Karte im Katalog. 10 bis 600 Zeichen.",
+      "body": "Ausführlich",
+      "bodyHint": "Ablauf, Ziel, was man mitnimmt. Freiwillig.",
+      "audience": "Für wen",
+      "formats": "Format",
+      "duration": "Dauer",
+      "durationHint": "Zum Beispiel: 3 Stunden oder ein halber Tag.",
+      "priceNote": "Preis-Hinweis",
+      "priceNoteHint": "Als Text, zum Beispiel „ab 199 € je Team, Programme auf Anfrage“. Leer heißt „Auf Anfrage“.",
+      "internalNote": "Interne Notiz",
+      "internalNoteHint": "Nur für das Team. Erscheint nie im Katalog.",
+      "save": "Speichern",
+      "statusTitle": "Zustand",
+      "publish": "Veröffentlichen",
+      "unpublish": "Zurück zum Entwurf",
+      "archive": "Archivieren",
+      "restore": "Wieder als Entwurf",
+      "preview": "Vorschau ansehen",
+      "leadsTitle": "Leitung",
+      "leadsHint": "Wer das Angebot leitet. Möglich sind das Team von Made2Found und aufgenommene Advisor.",
+      "leadsSave": "Leitung speichern",
+      "noCandidates": "Noch niemand, der leiten kann.",
+      "saveFirst": "Erst speichern, dann Zustand und Leitung."
+    },
+    "results": {
+      "saved": "Gespeichert.",
+      "status": "Zustand geändert.",
+      "leads": "Leitung gespeichert.",
+      "answered": "Gespeichert, die Person bekommt Bescheid.",
+      "noted": "Notiz gespeichert.",
+      "gate": "Tor umgestellt.",
+      "invalid": "Da passt etwas nicht. Bitte Pflichtfelder und Längen prüfen.",
+      "slugTaken": "Diesen Kurznamen gibt es schon.",
+      "leadInvalid": "Diese Person kann nicht als Leitung eingetragen werden.",
+      "error": "Das hat nicht geklappt."
+    },
+    "inbox": {
+      "title": "Anfragen an Angebote",
+      "intro": "Offene und laufende zuerst, die älteste oben. Die Notiz sieht nur das Team.",
+      "open": "Offen und laufend",
+      "all": "Alle",
+      "empty": "Keine Anfragen.",
+      "for": {
+        "self": "für sich",
+        "team": "für das Team {name}",
+        "program": "für das Programm {name}"
+      },
+      "formatLabel": "Format",
+      "size": "{count} Personen",
+      "statusLabel": "Zustand",
+      "reply": "Antwort an die Person",
+      "replyHint": "Sieht die Person unter „Meine Anfragen“. Freiwillig.",
+      "answer": "Speichern und Bescheid geben",
+      "note": "Notiz (nur Team)",
+      "noteSave": "Notiz speichern",
+      "mail": "Mail schreiben"
     }
   }
 }

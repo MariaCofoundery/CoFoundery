@@ -18,7 +18,7 @@ type CheckCounts = { started_total: number; started_30d: number; completed_total
 type TeamCheckStats = { read_my_mind: CheckCounts; founder_in_the_wild: CheckCounts; commitment_lab: CheckCounts };
 
 /** Welcher Teil des Herzens zu welchem Bereich gehoert. Bereiche ohne Eintrag haben kein Herz (dort passiert nichts, was auf dich wartet). */
-const AREA_HEART_PART: Record<string, string> = { moderation: "reports", admission: "admissions", packages: "packages", bookings: "bookings", highlights: "highlights", radar: "radar", events: "events", recommendations: "recommendations", newsletter: "newsletter" };
+const AREA_HEART_PART: Record<string, string> = { moderation: "reports", admission: "admissions", packages: "packages", bookings: "bookings", highlights: "highlights", radar: "radar", events: "events", recommendations: "recommendations", newsletter: "newsletter", offers: "offers" };
 
 const card = "flex min-w-0 flex-col gap-2.5 rounded-[22px] border border-[#e4e2f0] bg-white p-[22px]";
 const label = "text-[13px] font-semibold uppercase tracking-[.08em] text-[#5f5e7a]";
@@ -145,7 +145,7 @@ export async function AdminOverview({ client }: { client: SupabaseClient }) {
         <article className={card}>
           <h2 className="text-[21px] font-semibold text-slate-950">{t("areas.title")}</h2>
           <div className="flex flex-wrap gap-2.5">
-            {([["/admin/moderation", "moderation"], ["/admin/herkunft", "origin"], ["/admin/aufnahme", "admission"], ["/admin/pakete", "packages"], ["/admin/buchungen", "bookings"], ["/admin/vereinbarungen", "agreements"], ["/admin/rechtstexte", "legalTexts"], ["/admin/highlights", "highlights"], ["/admin/announcements", "announcements"], ["/admin/problem-radar", "radar"], ["/admin/problem-radar/board", "board"], ["/admin/research/workstyle-pretest", "research"], ["/admin/events", "events"], ["/admin/empfehlungen", "recommendations"], ["/admin/newsletter", "newsletter"], ["/admin/blog", "blog"], ["/admin/veranstaltungen", "eventsQr"]] as const).map(([href, key]) => (
+            {([["/admin/moderation", "moderation"], ["/admin/herkunft", "origin"], ["/admin/aufnahme", "admission"], ["/admin/pakete", "packages"], ["/admin/angebote", "offers"], ["/admin/buchungen", "bookings"], ["/admin/vereinbarungen", "agreements"], ["/admin/rechtstexte", "legalTexts"], ["/admin/highlights", "highlights"], ["/admin/announcements", "announcements"], ["/admin/problem-radar", "radar"], ["/admin/problem-radar/board", "board"], ["/admin/research/workstyle-pretest", "research"], ["/admin/events", "events"], ["/admin/empfehlungen", "recommendations"], ["/admin/newsletter", "newsletter"], ["/admin/blog", "blog"], ["/admin/veranstaltungen", "eventsQr"]] as const).map(([href, key]) => (
               <Link key={key} href={href} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#f1f0f7] px-[18px] text-[15px] font-semibold text-slate-900 hover:bg-[#e9e7f4]">
                 {t(`areas.${key}`)}
                 <AdminAreaHeart count={heartCounts[AREA_HEART_PART[key] ?? ""] ?? 0} label={t("areas.heart", { count: heartCounts[AREA_HEART_PART[key] ?? ""] ?? 0 })} />

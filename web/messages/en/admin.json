@@ -125,7 +125,8 @@
       "packages": "Review packages",
       "bookings": "Bookings and commission",
       "agreements": "Agreements with experts",
-      "legalTexts": "Legal texts"
+      "legalTexts": "Legal texts",
+      "offers": "Offers"
     },
     "migrationMissing": "This view needs a database update that has not been applied on this server yet. Apply the pending migrations and it will appear.",
     "teamChecks": {
@@ -922,6 +923,104 @@
       "error": "That did not work. Please try again.",
       "consentChoice": "Please choose whether everyone has to agree again.",
       "noteRequired": "For a change in content, please write briefly what is new. All members see it."
+    }
+  },
+  "offers": {
+    "back": "Admin",
+    "title": "Made2Found offers",
+    "intro": "Workshops and other offers of our own. Only the team sees drafts. Published offers appear in the catalogue once the gate is open.",
+    "gate": {
+      "title": "Gate for members",
+      "on": "open",
+      "off": "closed",
+      "textOn": "Members see published offers and can send requests.",
+      "textOff": "Only the team sees the catalogue. For a trial run you can view everything and send requests.",
+      "open": "Open gate",
+      "close": "Close gate"
+    },
+    "new": "New offer",
+    "requests": "Requests",
+    "requestsOpen": "{count} open",
+    "empty": "No offers yet.",
+    "leadsCount": "{count, plural, =0 {no lead} one {# lead} other {# leads}}",
+    "openCount": "{count, plural, one {# open request} other {# open requests}}",
+    "noteChip": "Note",
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "edit": {
+      "title": "Edit offer",
+      "newTitle": "New offer",
+      "back": "All offers",
+      "kind": "Type",
+      "number": "Number",
+      "numberHint": "Order in the collection. Optional.",
+      "area": "Area",
+      "noArea": "No area",
+      "titleLabel": "Title",
+      "slug": "Short name for the address",
+      "slugHint": "Lower case, no umlauts, with hyphens. Leave empty to build it from the title.",
+      "focus": "Focus",
+      "focusHint": "A few words, for example “Power and voice”.",
+      "summary": "Short description",
+      "summaryHint": "Shown on the catalogue card. 10 to 600 characters.",
+      "body": "In detail",
+      "bodyHint": "Flow, goal, what people take away. Optional.",
+      "audience": "For whom",
+      "formats": "Format",
+      "duration": "Duration",
+      "durationHint": "For example: 3 hours or half a day.",
+      "priceNote": "Price note",
+      "priceNoteHint": "As text, for example “from €199 per team, programs on request”. Empty means “On request”.",
+      "internalNote": "Internal note",
+      "internalNoteHint": "For the team only. Never shown in the catalogue.",
+      "save": "Save",
+      "statusTitle": "Status",
+      "publish": "Publish",
+      "unpublish": "Back to draft",
+      "archive": "Archive",
+      "restore": "Back to draft",
+      "preview": "View preview",
+      "leadsTitle": "Led by",
+      "leadsHint": "Who leads the offer. Possible: the Made2Found team and admitted advisors.",
+      "leadsSave": "Save leads",
+      "noCandidates": "Nobody who can lead yet.",
+      "saveFirst": "Save first, then status and leads."
+    },
+    "results": {
+      "saved": "Saved.",
+      "status": "Status changed.",
+      "leads": "Leads saved.",
+      "answered": "Saved, the person will be notified.",
+      "noted": "Note saved.",
+      "gate": "Gate switched.",
+      "invalid": "Something doesn't fit. Please check required fields and lengths.",
+      "slugTaken": "This short name already exists.",
+      "leadInvalid": "This person can't be set as a lead.",
+      "error": "That didn't work."
+    },
+    "inbox": {
+      "title": "Requests for offers",
+      "intro": "Open and ongoing first, oldest at the top. Only the team sees the note.",
+      "open": "Open and ongoing",
+      "all": "All",
+      "empty": "No requests.",
+      "for": {
+        "self": "for themselves",
+        "team": "for the team {name}",
+        "program": "for the program {name}"
+      },
+      "formatLabel": "Format",
+      "size": "{count} people",
+      "statusLabel": "Status",
+      "reply": "Reply to the person",
+      "replyHint": "The person sees it under “My requests”. Optional.",
+      "answer": "Save and notify",
+      "note": "Note (team only)",
+      "noteSave": "Save note",
+      "mail": "Write email"
     }
   }
 }

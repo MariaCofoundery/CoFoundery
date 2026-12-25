@@ -9,6 +9,7 @@ import { getExpertProfileView } from "@/features/experts/profileData";
 import { askForSupportAction } from "@/features/experts/requestActions";
 import { getExpertDirectory, getExpertsDoorOpen } from "@/features/experts/requestData";
 import { activeTopics, cleanSentence, isExpertTopic, readSuggestionSearch, REQUEST_RESULT_KEYS } from "@/features/experts/requestModel";
+import { getOffersDoorOpen } from "@/features/offers/offerData";
 import { getMemberPhotos } from "@/features/profile/memberPhotoData";
 import { button, CARD, chip, FIELD, FIELD_HINT, FIELD_LABEL, notice } from "@/features/ui/design";
 import { PageHeader } from "@/features/ui/PageHeader";
@@ -26,6 +27,7 @@ const CHOICE =
  * entscheidet nur, wer am laengsten nicht vorgeschlagen wurde (suggest_experts). Keine Zahlen, keine Rangliste.
  * Bis zum Tor ist die Seite fuer Mitglieder nicht da (404); Admins sehen sie fuer den Probelauf.
  * Zwei Tueren (25.12.2026): Oben steht in einem Satz, was Fachleute sind und wofuer es das Netzwerk gibt.
+ * Etappe C: Unten ein Hinweis auf die Workshops von Made2Found, wenn deren Tuer offen ist.
  */
 export default async function SupportPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const {
@@ -33,12 +35,15 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
   } = await getRequestUser();
   if (!user) redirect(buildLoginRedirectPath("/unterstuetzung"));
   const client = await createClient();
-  const [open, query] = await Promise.all([getExpertsDoorOpen(client), searchParams]);
+  const [open, offersOpen, query] = await Promise.all([getExpertsDoorOpen(client), getOffersDoorOpen(client), searchParams]);
+  // Etappe C: Ist nur die Tuer zu den Workshops offen, fuehrt "Unterstuetzung" direkt dorthin.
+  if (!open && offersOpen) redirect("/unterstuetzung/angebote");
   if (!open) notFound();
 
-  const [directory, t, tTopics, locale] = await Promise.all([
+  const [directory, t, tOffers, tTopics, locale] = await Promise.all([
     getExpertDirectory(client),
     getTranslations("advisor.support"),
+    getTranslations("advisor.offers"),
     getTranslations("advisor.offer.topics"),
     getLocale(),
   ]);
@@ -176,6 +181,18 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
             </article>
           </div>
           <p className="mt-4 text-small text-muted">{t("fairness")}</p>
+        </section>
+      ) : null}
+
+      {offersOpen ? (
+        <section aria-labelledby="offers-card-title" className={`mt-10 ${CARD}`} data-support-offers-card>
+          <h2 id="offers-card-title" className="text-heading font-semibold text-ink">
+            {tOffers("supportCard.title")}
+          </h2>
+          <p className="mt-1 text-body text-ink-soft">{tOffers("supportCard.text")}</p>
+          <Link href="/unterstuetzung/angebote" className={`mt-4 ${button("secondary", "sm")}`}>
+            {tOffers("supportCard.cta")}
+          </Link>
         </section>
       ) : null}
 

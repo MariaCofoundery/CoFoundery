@@ -138,6 +138,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const expertsDoorPromise: Promise<boolean> = user?.id
     ? Promise.resolve(supabase.rpc("get_experts_door_open")).then(({ data }) => data === true).catch(() => false)
     : Promise.resolve(false);
+  // Angebote von Made2Found (20270709120000): eigene Tuer, laeuft ebenfalls daneben.
+  const offersDoorPromise: Promise<boolean> = user?.id
+    ? Promise.resolve(supabase.rpc("get_offers_door_open")).then(({ data }) => data === true).catch(() => false)
+    : Promise.resolve(false);
 
   // Kodex-Pflicht und Sperre (20270628120000): Auf den Seiten der App fragt der Aufbau einmal, ob das Konto gesperrt ist und
   // ob es den Kodex in der geltenden Fassung bestaetigt hat. Laeuft neben allem anderen; ausgewertet wird unten, bevor
@@ -318,6 +322,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   if (gateTarget) redirect(gateTarget);
   const { isPlatformAdmin, adminAttentionCount, isModerator } = await adminState;
   const expertsDoorOpen = await expertsDoorPromise;
+  const offersDoorOpen = await offersDoorPromise;
   const [founderTeams, programTeamIds, advisorOrgTeams] = await Promise.all([founderTeamsPromise, programTeamIdsPromise, advisorOrgTeamsPromise]);
   // Der Kern ist die einzige Datenquelle fuer den Namen; vorher konkurrierten
   // hier profiles und network_profiles. Die beiden Auth-Metadaten-Stufen und
@@ -364,6 +369,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             isPlatformAdmin={isPlatformAdmin}
             isModerator={isModerator}
             expertsDoorOpen={expertsDoorOpen}
+            offersDoorOpen={offersDoorOpen}
             adminAttentionCount={adminAttentionCount}
             storedWorkContext={storedWorkContext}
           >

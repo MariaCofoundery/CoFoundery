@@ -114,6 +114,9 @@ export const IN_APP_NOTICE_KINDS = [
   "expert_feedback_asked",
   "expert_feedback_new",
   "expert_agreement_new",
+  // Angebote von Made2Found (20270709120000): neue Anfrage ans Team, Antwort an die Person. Beide ohne Inhalt.
+  "offer_request_new",
+  "offer_request_answered",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

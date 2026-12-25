@@ -4193,7 +4193,131 @@
       "bookingSaved": "Booking entered. The team will be notified.",
       "bookingPaid": "Marked as paid.",
       "bookingChanged": "Changed. The team will be notified.",
-      "termsRequired": "Please agree to the terms of use first. That is needed once before you send a request to an expert."
+      "termsRequired": "Please agree to the terms of use first. That is needed once before you send a request to an expert.",
+      "offerSent": "Your request has reached us. We'll get back to you personally.",
+      "offerWithdrawn": "Withdrawn."
+    }
+  },
+  "offers": {
+    "title": "Workshops by Made2Found",
+    "intro": "Workshops on the human side of founding: how you find each other, argue, decide and become visible. For founders, teams and programs.",
+    "areas": {
+      "cofounder": {
+        "name": "Co-Founder Psychology",
+        "focus": "Choosing partners, projection, fit and mutual expectations",
+        "question": "Who do I want to found with?"
+      },
+      "team": {
+        "name": "Team Dynamics",
+        "focus": "Power, conflict, communication, fairness and leadership",
+        "question": "Who has a voice here?"
+      },
+      "identity": {
+        "name": "Founder Identity",
+        "focus": "Self-worth, identity, stress and emotional patterns",
+        "question": "What happens under pressure?"
+      },
+      "visibility": {
+        "name": "Visibility & Courage",
+        "focus": "Presence, rejection, visibility and the psychology of selling",
+        "question": "How do I show what I can do?"
+      },
+      "decision": {
+        "name": "Decision Psychology",
+        "focus": "Cognitive biases, risk behavior and group dynamics",
+        "question": "What distorts our judgement?"
+      }
+    },
+    "otherArea": "More offers",
+    "kinds": {
+      "workshop": "Workshop",
+      "event_format": "Event format",
+      "circle": "Circle",
+      "course": "Course"
+    },
+    "audience": {
+      "founders": "For founders",
+      "teams": "For teams",
+      "programs": "For programs"
+    },
+    "formats": {
+      "online": "Online",
+      "onsite": "In person"
+    },
+    "empty": "Nothing has been published here yet. Check back soon.",
+    "jump": "Areas",
+    "practiceNote": "The exercises are meant for practice. They are not personality tests and not therapy.",
+    "view": "View",
+    "ledByLine": "Leads workshops by Made2Found",
+    "supportCard": {
+      "title": "Workshops by Made2Found",
+      "text": "Workshops on collaboration, conflict, decisions and visibility. For teams, founders and programs.",
+      "cta": "See workshops"
+    },
+    "detail": {
+      "back": "All workshops",
+      "ledBy": "Led by",
+      "leadExpert": "Expert profile",
+      "duration": "Duration",
+      "price": "Price",
+      "priceOnRequest": "On request",
+      "format": "Format",
+      "audience": "For whom",
+      "about": "What it's about",
+      "previewTitle": "Preview",
+      "previewText": "This offer is not published. Only the Made2Found team can see it.",
+      "requestTitle": "Send a request",
+      "requestIntro": "Tell us briefly what you have in mind. We'll get back to you personally. A request is not a booking yet.",
+      "forLabel": "Who is this for?",
+      "forSelf": "For me",
+      "forTeam": "For a team",
+      "forProgram": "For a program",
+      "teamLabel": "Which team?",
+      "programLabel": "Which program?",
+      "messageLabel": "Your message",
+      "messageHint": "For example: when, how many people, and what's on your mind right now. 20 to 1,500 characters.",
+      "formatLabel": "Preferred format",
+      "formats": {
+        "either": "Either",
+        "online": "Online",
+        "onsite": "In person"
+      },
+      "sizeLabel": "Roughly how many people?",
+      "sizeHint": "Optional.",
+      "privacy": "The Made2Found team sees your name, your email address, the team or program name if you choose one, and this text. Nothing else.",
+      "send": "Send request",
+      "alreadyOpen": "You've already sent a request for this offer. You can follow it under “My requests”.",
+      "alreadyOpenCta": "Go to my requests"
+    },
+    "results": {
+      "invalid": "Something didn't fit. Please check your message (at least 20 characters) and your choices.",
+      "duplicate": "You've already sent a request for this offer.",
+      "limit": "You have a lot of open requests right now. Please wait for a reply first.",
+      "unavailable": "This offer isn't available right now.",
+      "termsRequired": "Please accept the terms of use before sending a request.",
+      "restricted": "Your account is currently restricted.",
+      "error": "That didn't work. Please try again."
+    },
+    "mine": {
+      "title": "Workshops and offers",
+      "empty": "No requests to Made2Found offers yet.",
+      "for": {
+        "self": "For you",
+        "team": "For {name}",
+        "program": "For {name}"
+      },
+      "sentOn": "Sent on {date}",
+      "replyTitle": "Reply from Made2Found",
+      "withdraw": "Withdraw",
+      "view": "View offer",
+      "status": {
+        "open": "Sent",
+        "in_contact": "In conversation",
+        "agreed": "Agreed",
+        "declined": "Declined",
+        "withdrawn": "Withdrawn",
+        "closed": "Closed"
+      }
     }
   }
 }

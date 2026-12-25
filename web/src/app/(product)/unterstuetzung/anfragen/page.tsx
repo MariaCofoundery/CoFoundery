@@ -8,6 +8,8 @@ import { getMyExpertRequests } from "@/features/experts/requestData";
 import { REQUEST_RESULT_KEYS, type ExpertRequest } from "@/features/experts/requestModel";
 import { BookingSummary, RequestStatusChip, RequestSummary } from "@/features/experts/RequestParts";
 import { reportHref } from "@/features/moderation/reportTarget";
+import { getMyOfferRequests } from "@/features/offers/offerData";
+import { OfferRequestCard } from "@/features/offers/OfferRequestCard";
 import { button, CARD, FIELD, FIELD_HINT, FIELD_LABEL, notice } from "@/features/ui/design";
 import { PageHeader } from "@/features/ui/PageHeader";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
@@ -15,13 +17,14 @@ import { createClient, getRequestUser } from "@/lib/supabase/server";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-const OK_RESULTS = ["sent", "withdrawn", "confirmed", "bookingCancelled", "feedbackSaved"];
+const OK_RESULTS = ["sent", "withdrawn", "confirmed", "bookingCancelled", "feedbackSaved", "offerSent", "offerWithdrawn"];
 
 /**
  * Meine Anfragen an Fachleute (Etappe 2, Schritt 4). Wer abgesagt wurde oder keine Antwort bekam, kommt mit einem
  * Klick zurueck zu den Vorschlaegen. Buchungen bestaetigt das Team ("stimmt so"/"stimmt nicht") oder sagt sie mit
  * Grund ab. Nach "bezahlt" eine Frage zur Rueckmeldung, ohne Sterne. Beschwerden gehen in die Moderation.
  * Die Seite bleibt auch nach dem Tor erreichbar: Wer angefragt hat, soll seine Anfragen immer finden.
+ * Seit Etappe C: darunter die Anfragen an Angebote von Made2Found (#angebote), mit der Antwort des Teams.
  */
 export default async function MyExpertRequestsPage({ searchParams }: { searchParams: Promise<{ ergebnis?: string }> }) {
   const {
@@ -29,9 +32,11 @@ export default async function MyExpertRequestsPage({ searchParams }: { searchPar
   } = await getRequestUser();
   if (!user) redirect(buildLoginRedirectPath("/unterstuetzung/anfragen"));
   const client = await createClient();
-  const [{ sent }, t, locale, query, tReport] = await Promise.all([
+  const [{ sent }, offerRequests, t, tOffers, locale, query, tReport] = await Promise.all([
     getMyExpertRequests(client),
+    getMyOfferRequests(client),
     getTranslations("advisor.support"),
+    getTranslations("advisor.offers"),
     getLocale(),
     searchParams,
     getTranslations("moderation.safety.report"),
@@ -48,7 +53,7 @@ export default async function MyExpertRequestsPage({ searchParams }: { searchPar
         </p>
       ) : null}
 
-      {sent.length === 0 ? (
+      {sent.length === 0 && offerRequests.length > 0 ? null : sent.length === 0 ? (
         <p className="mt-6 text-body text-muted">{t("mine.empty")}</p>
       ) : (
         <div className="mt-6 grid gap-4">
@@ -57,6 +62,19 @@ export default async function MyExpertRequestsPage({ searchParams }: { searchPar
           ))}
         </div>
       )}
+
+      {offerRequests.length ? (
+        <section id="angebote" aria-labelledby="offers-title" className="mt-12 scroll-mt-24" data-my-offer-requests>
+          <h2 id="offers-title" className="text-heading font-semibold text-ink">
+            {tOffers("mine.title")}
+          </h2>
+          <div className="mt-4 grid gap-4">
+            {offerRequests.map((request) => (
+              <OfferRequestCard key={request.id} request={request} locale={locale} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </main>
   );
 }

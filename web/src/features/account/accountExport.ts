@@ -120,6 +120,10 @@ const EXPORTED_TABLES = [
   { table: "package_feedback", column: "author_user_id" },
   // Eigene Vereinbarungen zur Provision (20270703120000). Marias Notiz dazu gehoert NICHT dazu (expert_agreement_notes).
   { table: "expert_commission_agreements", column: "user_id" },
+  // Angebote von Made2Found (20270709120000): eigene Anfragen (mit der Antwort des Teams, ohne dessen Notiz) und wo man
+  // als Leitung eines Angebots eingetragen ist. Die Notiz zu einer Anfrage gehoert NICHT dazu (m2f_offer_request_notes).
+  { table: "m2f_offer_requests", column: "user_id" },
+  { table: "m2f_offer_leads", column: "user_id" },
   { table: "founder_nav_prefs", column: "user_id" },
   { table: "research_consent_prompt_seen", column: "user_id" },
   { table: "feedback_moments", column: "user_id" },

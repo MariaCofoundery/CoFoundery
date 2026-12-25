@@ -60,7 +60,9 @@
     "expert_booking_changed": "Something changed in a booking.",
     "expert_feedback_asked": "What did the package actually give you? Your feedback helps other teams.",
     "expert_feedback_new": "There is new feedback on one of your packages.",
-    "expert_agreement_new": "Maria has entered an agreement about your commission. Take a look and confirm it."
+    "expert_agreement_new": "Maria has entered an agreement about your commission. Take a look and confirm it.",
+    "offer_request_new": "There is a new request for a Made2Found offer.",
+    "offer_request_answered": "There's news about your request to Made2Found."
   },
   "announcements": {
     "eyebrow": "Announcement",

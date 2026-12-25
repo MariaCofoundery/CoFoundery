@@ -4193,7 +4193,131 @@
       "bookingSaved": "Buchung eingetragen. Das Team bekommt Bescheid.",
       "bookingPaid": "Als bezahlt eingetragen.",
       "bookingChanged": "Geändert. Das Team bekommt Bescheid.",
-      "termsRequired": "Bitte stimm vorher den Nutzungsbedingungen zu. Das ist einmal nötig, bevor du eine Fachperson anfragst."
+      "termsRequired": "Bitte stimm vorher den Nutzungsbedingungen zu. Das ist einmal nötig, bevor du eine Fachperson anfragst.",
+      "offerSent": "Deine Anfrage ist bei uns. Wir melden uns persönlich.",
+      "offerWithdrawn": "Zurückgezogen."
+    }
+  },
+  "offers": {
+    "title": "Workshops von Made2Found",
+    "intro": "Workshops zur menschlichen Seite des Gründens: wie ihr zusammenfindet, streitet, entscheidet und sichtbar werdet. Für Gründende, Teams und Programme.",
+    "areas": {
+      "cofounder": {
+        "name": "Co-Founder Psychology",
+        "focus": "Partnerwahl, Projektion, Passung und gegenseitige Erwartungen",
+        "question": "Mit wem will ich gründen?"
+      },
+      "team": {
+        "name": "Team Dynamics",
+        "focus": "Macht, Konflikte, Kommunikation, Gerechtigkeit und Führung",
+        "question": "Wer hat hier eine Stimme?"
+      },
+      "identity": {
+        "name": "Founder Identity",
+        "focus": "Selbstwert, Identität, Stress und emotionale Muster",
+        "question": "Was passiert unter Druck?"
+      },
+      "visibility": {
+        "name": "Visibility & Courage",
+        "focus": "Auftreten, Ablehnung, Sichtbarkeit und Verkaufspsychologie",
+        "question": "Wie zeige ich, was ich kann?"
+      },
+      "decision": {
+        "name": "Decision Psychology",
+        "focus": "Kognitive Verzerrungen, Risikoverhalten und Gruppendynamik",
+        "question": "Was verzerrt unser Urteil?"
+      }
+    },
+    "otherArea": "Weitere Angebote",
+    "kinds": {
+      "workshop": "Workshop",
+      "event_format": "Event-Format",
+      "circle": "Zirkel",
+      "course": "Kurs"
+    },
+    "audience": {
+      "founders": "Für Gründende",
+      "teams": "Für Teams",
+      "programs": "Für Programme"
+    },
+    "formats": {
+      "online": "Online",
+      "onsite": "Vor Ort"
+    },
+    "empty": "Hier ist gerade noch nichts veröffentlicht. Schau bald wieder vorbei.",
+    "jump": "Bereiche",
+    "practiceNote": "Die Übungen sind für die Praxis gedacht. Sie sind keine Persönlichkeitstests und keine Therapie.",
+    "view": "Ansehen",
+    "ledByLine": "Leitet Workshops von Made2Found",
+    "supportCard": {
+      "title": "Workshops von Made2Found",
+      "text": "Workshops zu Zusammenarbeit, Konflikten, Entscheidungen und Sichtbarkeit. Für Teams, Gründende und Programme.",
+      "cta": "Workshops ansehen"
+    },
+    "detail": {
+      "back": "Alle Workshops",
+      "ledBy": "Leitung",
+      "leadExpert": "Fachleute-Profil",
+      "duration": "Dauer",
+      "price": "Preis",
+      "priceOnRequest": "Auf Anfrage",
+      "format": "Format",
+      "audience": "Für wen",
+      "about": "Worum es geht",
+      "previewTitle": "Vorschau",
+      "previewText": "Dieses Angebot ist nicht veröffentlicht. Nur das Team von Made2Found sieht es.",
+      "requestTitle": "Anfragen",
+      "requestIntro": "Erzähl kurz, was ihr euch wünscht. Wir melden uns persönlich. Eine Anfrage ist noch keine Buchung.",
+      "forLabel": "Für wen fragst du an?",
+      "forSelf": "Für mich",
+      "forTeam": "Für ein Team",
+      "forProgram": "Für ein Programm",
+      "teamLabel": "Welches Team?",
+      "programLabel": "Welches Programm?",
+      "messageLabel": "Deine Nachricht",
+      "messageHint": "Zum Beispiel: wann, wie viele und was euch gerade beschäftigt. 20 bis 1.500 Zeichen.",
+      "formatLabel": "Wie am liebsten?",
+      "formats": {
+        "either": "Egal",
+        "online": "Online",
+        "onsite": "Vor Ort"
+      },
+      "sizeLabel": "Wie viele Personen ungefähr?",
+      "sizeHint": "Freiwillig.",
+      "privacy": "Das Team von Made2Found sieht deinen Namen, deine E-Mail-Adresse, auf Wunsch den Team- oder Programmnamen und diesen Text. Sonst nichts.",
+      "send": "Anfrage senden",
+      "alreadyOpen": "Du hast dieses Angebot schon angefragt. Den Stand siehst du unter „Meine Anfragen“.",
+      "alreadyOpenCta": "Zu meinen Anfragen"
+    },
+    "results": {
+      "invalid": "Da hat etwas nicht gepasst. Bitte prüf die Nachricht (mindestens 20 Zeichen) und die Auswahl.",
+      "duplicate": "Du hast dieses Angebot schon angefragt.",
+      "limit": "Du hast gerade viele offene Anfragen. Warte bitte erst auf eine Antwort.",
+      "unavailable": "Dieses Angebot ist gerade nicht verfügbar.",
+      "termsRequired": "Bitte stimm den Nutzungsbedingungen zu, bevor du anfragst.",
+      "restricted": "Dein Konto ist gerade eingeschränkt.",
+      "error": "Das hat nicht geklappt. Versuch es bitte noch einmal."
+    },
+    "mine": {
+      "title": "Workshops und Angebote",
+      "empty": "Noch keine Anfragen an Angebote von Made2Found.",
+      "for": {
+        "self": "Für dich",
+        "team": "Für {name}",
+        "program": "Für {name}"
+      },
+      "sentOn": "Gesendet am {date}",
+      "replyTitle": "Antwort von Made2Found",
+      "withdraw": "Zurückziehen",
+      "view": "Zum Angebot",
+      "status": {
+        "open": "Gesendet",
+        "in_contact": "Im Gespräch",
+        "agreed": "Vereinbart",
+        "declined": "Abgesagt",
+        "withdrawn": "Zurückgezogen",
+        "closed": "Abgeschlossen"
+      }
     }
   }
 }

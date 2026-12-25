@@ -10,6 +10,7 @@ import { getExpertProfileView } from "@/features/experts/profileData";
 import { BACKGROUND_KEYS } from "@/features/experts/story";
 import { getExpertFeedback } from "@/features/experts/requestData";
 import { getConnectPerson } from "@/features/connect/connectPeopleData";
+import { getOffersLedBy } from "@/features/offers/offerData";
 import { getMemberPhotos } from "@/features/profile/memberPhotoData";
 import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
 import { button, CARD, chip, NIGHT_PANEL, notice } from "@/features/ui/design";
@@ -32,6 +33,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
  * Etappe B (25.12.2026): Kopf auf der Markenflaeche (Foto, Titelzeile, Satz, Themen, ein Haupt-Knopf), dann Ueber mich,
  * Womit ich helfe, eigener Satz und Pakete als kompakte Karten zum Aufklappen; daneben Was ich mitbringe und Sprechstunde.
  * Gehoert die Person zum Team von Made2Found, steht das offen dabei. Am Telefon bleibt der Haupt-Knopf unten sichtbar.
+ * Etappe C: Leitet die Person Workshops von Made2Found, fuehrt eine Zeile dorthin (nur bei offener Tuer).
  */
 export default async function ExpertProfilePage({ params }: { params: Promise<{ userId: string }> }) {
   const { userId } = await params;
@@ -41,13 +43,15 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   } = await getRequestUser();
   if (!user) redirect(buildLoginRedirectPath(`/fachleute/${userId}`));
   const client = await createClient();
-  const [profile, photos, feedback, networkProfile, t, tSupport, tTopics, tReport, locale] = await Promise.all([
+  const [profile, photos, feedback, networkProfile, ledOffers, t, tSupport, tOffers, tTopics, tReport, locale] = await Promise.all([
     getExpertProfileView(client, userId),
     getMemberPhotos(client, [userId]),
     getExpertFeedback(client, userId),
     getConnectPerson(client, userId).catch(() => null),
+    getOffersLedBy(client, userId).catch(() => []),
     getTranslations("advisor.offer"),
     getTranslations("advisor.support"),
+    getTranslations("advisor.offers"),
     getTranslations("advisor.offer.topics"),
     getTranslations("moderation.safety.report"),
     getLocale(),
@@ -136,6 +140,15 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
           {/* Fuer das Team von Made2Found (auch Maria selbst) waere "Maria hat mit dieser Person gesprochen" schief. */}
           {profile.platformTeam ? t("expertProfile.teamHint") : t("expertProfile.badgeHint")}
         </p>
+        {ledOffers.length ? (
+          <Link
+            href={ledOffers.length === 1 ? `/unterstuetzung/angebote/${ledOffers[0].slug}` : "/unterstuetzung/angebote"}
+            className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline"
+            data-expert-leads-offers
+          >
+            {tOffers("ledByLine")} →
+          </Link>
+        ) : null}
         {networkProfile ? (
           <Link href={`/connect/people/${userId}`} className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline" data-expert-network-link>
             {t("expertProfile.networkLink")} →

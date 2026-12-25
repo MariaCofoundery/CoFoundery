@@ -133,7 +133,9 @@ test("Schritte per bind, Absage mit Grund, Rueckmeldung nur melden, Beschwerde i
 
 test("Menue: Unterstuetzung nur mit offener Tuer und in der Founder-Sicht", () => {
   const shell = code("src/features/navigation/ProductShell.tsx");
-  assert.match(shell, /isFounderView && !isConnectOnly && expertsDoorOpen \? \[supportItem\] : \[\]/);
+  // Seit Etappe C (Angebote von Made2Found) reicht eine der beiden Tueren; die Unterpunkte zeigen nur, was offen ist.
+  assert.match(shell, /isFounderView && !isConnectOnly && \(expertsDoorOpen \|\| offersDoorOpen\) \? \[supportItem\] : \[\]/);
+  assert.match(shell, /\.\.\.\(expertsDoorOpen\s*\?\s*\[\s*\{ href: "\/unterstuetzung", label: t\("supportAsk"\)/);
   assert.match(code("src/app/layout.tsx"), /get_experts_door_open/);
   for (const locale of ["de", "en"]) {
     const nav = JSON.parse(source(`messages/${locale}/navigation.json`));

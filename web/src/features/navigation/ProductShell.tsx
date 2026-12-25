@@ -83,6 +83,8 @@ type Props = {
   isModerator?: boolean;
   /** Nur Darstellung: Tuer Fachleute offen (Tor offen oder Admin) - Menuepunkt "Unterstuetzung". Seiten pruefen selbst. */
   expertsDoorOpen?: boolean;
+  /** Angebote von Made2Found (20270709120000): eigene Tuer, unabhaengig von den Fachleuten. */
+  offersDoorOpen?: boolean;
   /** Zuletzt genutzter Arbeitskontext aus dem Cookie - nur Darstellung, siehe workContext.ts. */
   storedWorkContext?: WorkContext | null;
 };
@@ -279,6 +281,7 @@ export function ProductShell({
   adminAttentionCount = 0,
   isModerator = false,
   expertsDoorOpen = false,
+  offersDoorOpen = false,
   storedWorkContext: initialStoredWorkContext = null,
 }: Props) {
   const pathname = usePathname();
@@ -684,14 +687,21 @@ export function ProductShell({
   };
   // Tuer Fachleute (Etappe 2, Schritt 4): "Unterstuetzung" mit der Frage, allen Fachleuten, den eigenen Anfragen und dem
   // Netzwerk. Erst sichtbar, wenn das Tor offen ist (Admins frueher). Nur in der Founder-Sicht.
+  // Etappe C: Die Workshops von Made2Found haben eine eigene Tuer. Der Bereich erscheint, wenn eine der beiden offen ist,
+  // und zeigt nur, was offen ist.
   const supportItem: NavigationItem = {
     key: "support",
-    href: "/unterstuetzung",
+    href: expertsDoorOpen ? "/unterstuetzung" : "/unterstuetzung/angebote",
     label: t("areaSupport"),
     isActive: (currentPathname) => currentPathname === "/unterstuetzung" || currentPathname.startsWith("/unterstuetzung/") || currentPathname.startsWith("/fachleute/"),
     subItems: [
-      { href: "/unterstuetzung", label: t("supportAsk"), isActive: (path: string) => path === "/unterstuetzung" },
-      { href: "/unterstuetzung/fachleute", label: t("supportExperts"), isActive: (path: string) => path.startsWith("/unterstuetzung/fachleute") || path.startsWith("/fachleute/") },
+      ...(expertsDoorOpen
+        ? [
+            { href: "/unterstuetzung", label: t("supportAsk"), isActive: (path: string) => path === "/unterstuetzung" },
+            { href: "/unterstuetzung/fachleute", label: t("supportExperts"), isActive: (path: string) => path.startsWith("/unterstuetzung/fachleute") || path.startsWith("/fachleute/") },
+          ]
+        : []),
+      ...(offersDoorOpen ? [{ href: "/unterstuetzung/angebote", label: t("supportOffers"), isActive: (path: string) => path.startsWith("/unterstuetzung/angebote") }] : []),
       { href: "/unterstuetzung/anfragen", label: t("supportRequests"), isActive: (path: string) => path.startsWith("/unterstuetzung/anfragen") },
     ],
   };
@@ -700,7 +710,7 @@ export function ProductShell({
     ...advisorItems,
     ...(isFounderView && hasFounder ? [findItem] : []),
     ...(hasConnect ? [connectItem] : []),
-    ...(isFounderView && !isConnectOnly && expertsDoorOpen ? [supportItem] : []),
+    ...(isFounderView && !isConnectOnly && (expertsDoorOpen || offersDoorOpen) ? [supportItem] : []),
     ...((hasFounder || hasAdvisor) && !isConnectOnly ? [eventsItem] : []),
   ];
   if (!isProductChromePath(pathname)) {
