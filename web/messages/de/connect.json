@@ -1,7 +1,7 @@
 {
   "eyebrow": "Bedarf trifft Beitrag",
   "title": "Connect",
-  "subtitle": "Finde Menschen, Expertise und Möglichkeiten für das, was du gerade aufbaust.",
+  "subtitle": "Das Netzwerk von Made2Found: Menschen auf Augenhöhe, die sich gegenseitig helfen. Kostenlos.",
   "browseTitle": "Aktive Connect-Einträge",
   "investmentNotice": "Das Connect dient der Kontaktanbahnung. Es vermittelt keine Investments und gibt keine Anlageempfehlungen.",
   "directions": {
@@ -19,8 +19,8 @@
   "roles": {
     "founder": "Founder",
     "aspiring_founder": "Aspiring Founder",
-    "expert": "Expert:in",
-    "advisor_mentor": "Advisor / Mentor:in",
+    "expert": "Teilt Fachwissen (ehrenamtlich)",
+    "advisor_mentor": "Mentor:in (ehrenamtlich)",
     "business_angel": "Business Angel",
     "company_representative": "Unternehmensvertreter:in"
   },
@@ -1656,5 +1656,12 @@
     "viewCta": "Ansehen",
     "note": "Antworten geben keine Punkte und keine Rangliste. Wenn es geholfen hat, kommt ein Danke zurück."
   },
-  "linkPerson": "Profil von {name} öffnen"
+  "linkPerson": "Profil von {name} öffnen",
+  "experts": {
+    "badge": "Bei den Fachleuten von Made2Found",
+    "badgeText": "Persönlich von Maria aufgenommen, dem Kodex verpflichtet. Sprechstunde und Pakete stehen im Fachleute-Profil.",
+    "badgeCta": "Fachleute-Profil ansehen",
+    "strip": "Du suchst jemanden mit Erfahrung, den Maria kennt? In der Unterstützung findest du Fachleute mit kostenloser Sprechstunde und klaren Paketen.",
+    "stripCta": "Zu den Fachleuten"
+  }
 }

@@ -3940,7 +3940,8 @@
       "process": "Ablauf",
       "duration": "Dauer",
       "limits": "Grenzen",
-      "price": "Preis"
+      "price": "Preis",
+      "networkLink": "Auch im Netzwerk: Profil ansehen"
     },
     "ranking": {
       "title": "Wie Vorschläge zustande kommen",
@@ -3973,6 +3974,8 @@
   "support": {
     "title": "Unterstützung",
     "intro": "Sag kurz, wobei du gerade Hilfe brauchst. Du bekommst höchstens drei Wege, ohne Rangliste.",
+    "twoDoors": "Fachleute sind Menschen, mit denen Maria gesprochen hat und die unseren Kodex teilen. Viele bieten eine kostenlose Sprechstunde an, manche feste Pakete. Für Austausch auf Augenhöhe gibt es das Netzwerk.",
+    "twoDoorsCta": "Zu Connect",
     "myRequests": "Meine Anfragen",
     "question": "Wobei brauchst du gerade Unterstützung?",
     "topicHint": "Ein Themenfeld reicht.",

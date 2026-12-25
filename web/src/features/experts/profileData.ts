@@ -165,6 +165,15 @@ export async function getMyExpertProfile(client: SupabaseClient) {
   return error ? null : parseMyExpertProfile(data);
 }
 
+/**
+ * Ist die Person fuer die betrachtende Person als Fachperson sichtbar? Dieselbe Regel wie beim Anfragen: keine Gruende
+ * ausser dem Tor (das sehen nur Admins im Probelauf). Fuer das Abzeichen in Connect (25.12.2026) - das Profil selbst
+ * entscheidet weiter get_expert_profile.
+ */
+export function isVisibleExpert(view: ExpertProfileView | null): view is ExpertProfileView {
+  return view !== null && view.hiddenReasons.every((reason) => reason === "gate");
+}
+
 export async function getExpertProfileView(client: SupabaseClient, userId: string) {
   const { data, error } = await client.rpc("get_expert_profile", { p_user: userId });
   return error ? null : parseExpertProfileView(data);

@@ -8,6 +8,7 @@ import { languageName } from "@/features/experts/packageFormat";
 import { PackageDetails } from "@/features/experts/PackageDetails";
 import { getExpertProfileView } from "@/features/experts/profileData";
 import { getExpertFeedback } from "@/features/experts/requestData";
+import { getConnectPerson } from "@/features/connect/connectPeopleData";
 import { getMemberPhotos } from "@/features/profile/memberPhotoData";
 import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
 import { button, CARD, chip, notice } from "@/features/ui/design";
@@ -25,6 +26,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
  * verraten, warum. Die Person selbst und Plattform-Admins sehen vorher eine Vorschau mit den Gruenden.
  * Die Marke "aufgenommen"/"Fachperson" ist keine Note. Seit Schritt 4: Sprechstunde und Pakete lassen sich anfragen,
  * und unter jedem Paket stehen die drei neuesten Rueckmeldungen - ohne Durchschnitt, ohne Note.
+ * Seit 25.12.2026: Hat die Person ein aktives Netzwerkprofil, das die betrachtende Person sehen darf (RLS), fuehrt ein
+ * Link dorthin - umgekehrt zeigt das Connect-Profil auf diese Seite.
  */
 export default async function ExpertProfilePage({ params }: { params: Promise<{ userId: string }> }) {
   const { userId } = await params;
@@ -34,10 +37,11 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   } = await getRequestUser();
   if (!user) redirect(buildLoginRedirectPath(`/fachleute/${userId}`));
   const client = await createClient();
-  const [profile, photos, feedback, t, tSupport, tTopics, tReport, locale] = await Promise.all([
+  const [profile, photos, feedback, networkProfile, t, tSupport, tTopics, tReport, locale] = await Promise.all([
     getExpertProfileView(client, userId),
     getMemberPhotos(client, [userId]),
     getExpertFeedback(client, userId),
+    getConnectPerson(client, userId).catch(() => null),
     getTranslations("advisor.offer"),
     getTranslations("advisor.support"),
     getTranslations("advisor.offer.topics"),
@@ -84,6 +88,13 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
         </div>
       </header>
       <p className="mt-3 text-small text-muted">{t("expertProfile.badgeHint")}</p>
+      {networkProfile ? (
+        <p className="mt-1">
+          <Link href={`/connect/people/${userId}`} className="inline-flex min-h-11 items-center text-small font-semibold text-action-ink underline-offset-4 hover:underline" data-expert-network-link>
+            {t("expertProfile.networkLink")} →
+          </Link>
+        </p>
+      ) : null}
 
       <section aria-labelledby="helps-title" className={`mt-6 ${CARD}`}>
         <h2 id="helps-title" className="text-heading font-semibold text-ink">

@@ -25,6 +25,7 @@ const CHOICE =
  * Wegen - eine Person mit kostenloser Sprechstunde, ein passendes Paket, ein Gesuch im Netzwerk. Wer zuerst erscheint,
  * entscheidet nur, wer am laengsten nicht vorgeschlagen wurde (suggest_experts). Keine Zahlen, keine Rangliste.
  * Bis zum Tor ist die Seite fuer Mitglieder nicht da (404); Admins sehen sie fuer den Probelauf.
+ * Zwei Tueren (25.12.2026): Oben steht in einem Satz, was Fachleute sind und wofuer es das Netzwerk gibt.
  */
 export default async function SupportPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const {
@@ -62,11 +63,18 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         title={t("title")}
         intro={t("intro")}
         actions={
-          <Link href="/unterstuetzung/anfragen" className={button("secondary", "sm")}>
+          <Link href="/unterstuetzung/anfragen" className={`whitespace-nowrap ${button("secondary", "sm")}`}>
             {t("myRequests")}
           </Link>
         }
       />
+
+      <p className="mt-5 text-small text-ink-soft" data-support-two-doors>
+        {t("twoDoors")}{" "}
+        <Link href="/connect" className="font-semibold text-action-ink underline underline-offset-2">
+          {t("twoDoorsCta")}
+        </Link>
+      </p>
 
       {result ? (
         <p role="alert" className={`mt-5 ${notice("alert")}`}>
@@ -161,7 +169,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
               </div>
               <p className="mt-1 text-body text-ink-soft">{office?.officeHours || pkg ? t("networkText") : t("noneText")}</p>
               <div className="mt-4">
-                <Link href="/connect/listings/new" className={button("secondary", "sm")}>
+                <Link href="/connect/listings/new?direction=seeking&category=expertise" className={button("secondary", "sm")}>
                   {t("networkCta")}
                 </Link>
               </div>

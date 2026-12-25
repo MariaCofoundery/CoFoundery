@@ -1,7 +1,7 @@
 {
   "eyebrow": "Needs meet contributions",
   "title": "Connect",
-  "subtitle": "Find people, expertise, and opportunities for what you are building right now.",
+  "subtitle": "The Made2Found network: people on equal footing who help each other. Free.",
   "browseTitle": "Active connect listings",
   "investmentNotice": "The Connect supports introductions. It does not broker investments or provide investment advice.",
   "directions": {
@@ -19,8 +19,8 @@
   "roles": {
     "founder": "Founder",
     "aspiring_founder": "Aspiring founder",
-    "expert": "Expert",
-    "advisor_mentor": "Advisor / mentor",
+    "expert": "Shares expertise (volunteer)",
+    "advisor_mentor": "Mentor (volunteer)",
     "business_angel": "Business angel",
     "company_representative": "Company representative"
   },
@@ -1656,5 +1656,12 @@
     "viewCta": "Take a look",
     "note": "Answering earns no points and no ranking. If it helped, a thank-you comes back."
   },
-  "linkPerson": "Open profile of {name}"
+  "linkPerson": "Open profile of {name}",
+  "experts": {
+    "badge": "Part of the Made2Found experts",
+    "badgeText": "Personally admitted by Maria and committed to our code of conduct. Office hours and packages are on the expert profile.",
+    "badgeCta": "View expert profile",
+    "strip": "Looking for someone experienced whom Maria knows? Under Support you’ll find experts with free office hours and clear packages.",
+    "stripCta": "Go to the experts"
+  }
 }

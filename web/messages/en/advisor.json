@@ -3940,7 +3940,8 @@
       "process": "Process",
       "duration": "Duration",
       "limits": "Limits",
-      "price": "Price"
+      "price": "Price",
+      "networkLink": "Also in the network: view profile"
     },
     "ranking": {
       "title": "How suggestions come about",
@@ -3973,6 +3974,8 @@
   "support": {
     "title": "Support",
     "intro": "Tell us briefly what you need help with right now. You get at most three ways forward, with no ranking.",
+    "twoDoors": "Experts are people Maria has talked to and who share our code of conduct. Many offer free office hours, some offer fixed packages. For exchange on equal footing, there is the network.",
+    "twoDoorsCta": "Go to Connect",
     "myRequests": "My requests",
     "question": "What do you need support with right now?",
     "topicHint": "One topic is enough.",

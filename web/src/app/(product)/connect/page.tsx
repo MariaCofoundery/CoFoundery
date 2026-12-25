@@ -1,3 +1,4 @@
+import { getExpertsDoorOpen } from "@/features/experts/requestData";
 import { ConnectPagination } from "@/features/connect/ConnectPagination";
 import { CONNECT_PAGE_SIZE } from "@/features/connect/connectBrowsePage";
 import Link from "next/link";
@@ -27,6 +28,10 @@ const card = "rounded-3xl border border-slate-200/80 bg-white/90 p-5 shadow-[0_1
 const action = "inline-flex min-h-11 items-center justify-center rounded-full px-5 py-3 text-sm font-semibold focus-visible:ring-4 focus-visible:ring-amber-200";
 const selectField = "min-h-11 w-full rounded-xl border border-[#d8d5ea] bg-white px-3 text-sm font-normal normal-case tracking-normal text-[#33325e]";
 const field = "min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm";
+/**
+ * Zwei Tueren (25.12.2026 mit Maria): Connect ist das Netzwerk auf Augenhoehe, kostenlos. Ist die Tuer zu den Fachleuten
+ * offen, steht unter dem Kopf eine schmale Zeile dorthin - sonst gab es aus Connect keinen Weg zu ihnen.
+ */
 export default async function ConnectPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [t, locale, rawFilters] = await Promise.all([getTranslations("connect"), getLocale(), searchParams]);
   // Mehrfach gesetzte Felder (die Haekchen) kommen als Liste; ab hier ist alles ein Text,
@@ -63,6 +68,7 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
     (filters.location ?? "").trim().length > 0, selectedWork.length > 0,
   ].filter(Boolean).length;
   const savedSearchCount = (await getOwnSavedSearches(client, "connect").catch(() => [])).length;
+  const expertsOpen = await getExpertsDoorOpen(client).catch(() => false);
   const connectAttentionCount = getConnectAttentionCount(incomingContacts, unreadMessages);
   const cofounderHref = coFounderBridgeHref(hasProfileRole(baseProfile?.roles, "founder"));
   return <main className="min-h-screen px-5 py-8 text-ink md:px-8">
@@ -83,6 +89,12 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
           gleich und sagen, warum sie dastehen; "Fuer dich" ist persoenlich und lebt auf
           der Vorschlagsseite. Beides in einem Kasten, und man hielte einen bezahlten
           Platz fuer eine persoenliche Empfehlung. */}
+      {expertsOpen ? (
+        <section aria-label={t("experts.stripCta")} className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-5 py-3" data-connect-experts-strip>
+          <p className="min-w-0 flex-1 basis-72 text-small text-ink-soft">{t("experts.strip")}</p>
+          <Link href="/unterstuetzung" className="inline-flex min-h-11 items-center rounded-control bg-page px-4 text-small font-semibold text-ink hover:bg-line">{t("experts.stripCta")}</Link>
+        </section>
+      ) : null}
       <HighlightConsentPrompt client={client} userId={user.id} />
       <ConnectHighlight highlights={highlights} />
       {suggestionStrip.length > 0 ? (

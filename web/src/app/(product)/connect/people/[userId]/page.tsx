@@ -19,6 +19,8 @@ import { UserText } from "@/features/ui/UserText";
 import { reportHref } from "@/features/moderation/reportTarget";
 import { ShortProfileCard } from "@/features/strengths/ShortProfileCard";
 import { getShortProfile } from "@/features/strengths/shortProfileData";
+import { getExpertProfileView, isVisibleExpert } from "@/features/experts/profileData";
+import { button, CARD } from "@/features/ui/design";
 
 /**
  * Die Profilseite eines Mitglieds.
@@ -41,6 +43,10 @@ import { getShortProfile } from "@/features/strengths/shortProfileData";
  * Gibt es das Profil nicht, ist es nicht aktiv oder darf man es nicht sehen,
  * kommt dieselbe Antwort: nicht gefunden. Drei Faelle zu unterscheiden waere
  * eine Auskunft darueber, wer hier Mitglied ist.
+ *
+ * Fachleute (25.12.2026): Ist die Person bei den Fachleuten aufgenommen und fuer die betrachtende Person sichtbar
+ * (get_expert_profile), steht unter dem Kopf ein Hinweis mit Link zum Fachleute-Profil. Ein Profil, zwei Teile -
+ * selbst erklaerte Rollen wie "Teilt Fachwissen" sind etwas anderes als die Aufnahme durch Maria.
  */
 export default async function ConnectPersonPage({
   params,
@@ -63,12 +69,14 @@ export default async function ConnectPersonPage({
   const [heart, profileThanks] = await Promise.all([hasHeart(client, userId), listProfileThanks(client, userId)]);
   // Das Kurzprofil gibt die Zeilensicherheit nur heraus, wenn die Person das Teilen im Netzwerk eingeschaltet hat (oder es die eigene Karte ist).
   const shortProfile = await getShortProfile(client, userId);
-  const [ventures, listings, problems, connectValues] = await Promise.all([
+  const [ventures, listings, problems, connectValues, expertView] = await Promise.all([
     getConnectVentures(client, userId),
     getActiveConnectListingsByOwner(client, userId),
     getActiveConnectProblemsByAuthor(client, userId),
     getConnectValues(client, userId),
+    getExpertProfileView(client, userId).catch(() => null),
   ]);
+  const expert = isVisibleExpert(expertView) ? expertView : null;
 
   // Verborgene Unternehmen sieht nur die eigene Person - das entscheidet die
   // Policy. Hier wird nur nicht gezeigt, was sie nicht herausgibt.
@@ -135,6 +143,18 @@ export default async function ConnectPersonPage({
           </div>
         )}
       </header>
+
+      {expert ? (
+        <section className={`mt-4 flex flex-wrap items-center justify-between gap-4 ${CARD}`} data-connect-expert-badge>
+          <div className="min-w-0">
+            <p className="text-body font-semibold text-ink">{t("experts.badge")}</p>
+            <p className="mt-1 text-small text-ink-soft">{t("experts.badgeText")}</p>
+          </div>
+          <Link href={`/fachleute/${person.user_id}`} className={button("secondary", "sm")}>
+            {t("experts.badgeCta")}
+          </Link>
+        </section>
+      ) : null}
 
       {person.bio ? (
         <section className={`${card} mt-6`}>
