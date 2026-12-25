@@ -24,7 +24,7 @@ test("der Briefanfang zeigt zwei Absaetze, der Rest samt Gruss klappt auf - der 
   assert.match(letter, /const OPENING_VISIBLE = 2;/);
   assert.match(opening, /STORY\.slice\(0, OPENING_VISIBLE\)/);
   assert.match(opening, /<details[\s\S]*STORY\.slice\(OPENING_VISIBLE\)[\s\S]*t\("signoff"\)[\s\S]*<\/details>/);
-  assert.match(opening, /<h1/);
+  assert.match(opening, /heading = "h1"/, "im Kodex-Schritt ist der Gruss die Seitenueberschrift");
   assert.match(letter, /const STORY = \["story1", "story2", "story3", "story4", "story5", "story6", "story7"\] as const;/);
 });
 
@@ -39,4 +39,20 @@ test("im ganzen Brief (Postfach, einmalige Einblendung) steht der Kodex statt ei
     assert.equal(copy.values, undefined, locale);
     for (const key of ["readMore", "readLess", "kodexIntro", "kodexLink", "valuesTitle"]) assert.ok(copy[key], `${locale}.${key}`);
   }
+});
+
+test("Fassung 3: alle Bestandskonten sehen den Brief mit dem Kodex einmal neu", () => {
+  assert.match(source("src/features/profile/welcomeLetterVersion.ts"), /export const WELCOME_LETTER_VERSION = 3;/);
+});
+
+test("der Programm-Einstieg zeigt den Briefanfang unter der Begruessung des Programms, vor dem Kodex", () => {
+  const page = source("src/app/welcome/reise/page.tsx");
+  assert.match(page, /letter=\{<WelcomeLetterOpening heading="h2" \/>\}/);
+  const view = source("src/features/profile/journey/ProgramEntryWelcome.tsx");
+  const title = view.indexOf('{t("title")}');
+  const name = view.indexOf('t("name")');
+  const letter = view.indexOf("data-program-entry-letter");
+  const kodex = view.indexOf('aria-labelledby="program-entry-kodex"');
+  assert.ok(title > 0 && name > title && letter > name && kodex > letter, "Programm-Begruessung, Name, Brief, Kodex");
+  assert.equal((view.match(/type="submit"/g) ?? []).length, 1, "weiter ein Klick");
 });

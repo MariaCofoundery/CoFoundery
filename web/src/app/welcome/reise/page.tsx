@@ -11,6 +11,7 @@ import { KodexStep } from "@/features/personalInvite/KodexStep";
 import { termsPending } from "@/features/legal/termsConsent";
 import { getMyTermsStatus } from "@/features/legal/termsData";
 import { KodexList } from "@/features/kodex/KodexList";
+import { WelcomeLetterOpening } from "@/features/profile/WelcomeLetter";
 import { programEntryFromPath } from "@/features/auth/betaAccess";
 import { SourceStep } from "@/features/personalInvite/SourceStep";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
@@ -77,6 +78,7 @@ export default async function WelcomeJourneyPage({
             orgName={programEntry.orgName}
             error={params.error ?? null}
             kodex={gate.kodexAccepted ? null : <KodexList compact />}
+            letter={<WelcomeLetterOpening heading="h2" />}
             termsVersion={termsVersion}
           />
         ) : !gate.kodexAccepted ? (

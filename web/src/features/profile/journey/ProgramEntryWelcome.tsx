@@ -12,6 +12,9 @@ import { completeProgramEntryAction } from "@/features/personalInvite/entryActio
  *
  * Kodex (20.12.2026 mit Maria): Wer ihn noch nicht bestaetigt hat, sieht ihn hier kompakt unter dem Namen - Begruessung
  * zuerst, kein eigener Schritt davor. "kodex" ist die fertige Liste von der Seite (Server), sonst null.
+ *
+ * Marias Brief (25.12.2026 mit Maria): Auch hier steht der Briefanfang, zwischen Name und Kodex - die Begruessung des
+ * Programms bleibt oben. "letter" kommt fertig von der Seite (Server-Baustein), wie der Kodex.
  */
 function Submit({ label, pending }: { label: string; pending: string }) {
   const status = useFormStatus();
@@ -28,6 +31,7 @@ export function ProgramEntryWelcome({
   orgName,
   error,
   kodex,
+  letter = null,
   termsVersion = null,
 }: {
   initialName: string;
@@ -35,6 +39,8 @@ export function ProgramEntryWelcome({
   orgName: string | null;
   error: string | null;
   kodex: ReactNode | null;
+  /** Marias Briefanfang (WelcomeLetterOpening), von der Seite gerendert. */
+  letter?: ReactNode | null;
   /** Geltende Fassung der Nutzungsbedingungen, wenn noch nicht zugestimmt (20270706120000) - der Knopf gilt dann auch dafuer. */
   termsVersion?: number | null;
 }) {
@@ -58,6 +64,7 @@ export function ProgramEntryWelcome({
         <input value={name} onChange={(event) => setName(event.target.value)} required maxLength={80} autoComplete="name" autoFocus className="mt-1 min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 text-base text-slate-950 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-100" />
         <span className="mt-1 block text-xs text-slate-500">{t("nameHint")}</span>
       </label>
+      {letter ? <div className="mt-7 border-t border-slate-200 pt-6" data-program-entry-letter>{letter}</div> : null}
       {kodex ? (
         <section className="mt-7 border-t border-slate-200 pt-6" aria-labelledby="program-entry-kodex">
           <h2 id="program-entry-kodex" className="text-lg font-semibold text-slate-950">{t("kodexTitle")}</h2>

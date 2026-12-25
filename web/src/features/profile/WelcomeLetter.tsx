@@ -42,8 +42,10 @@ function MariaPhoto({ alt, size }: { alt: string; size: "md" | "lg" }) {
 /**
  * Der Briefanfang im Kodex-Schritt des Einstiegs: Foto, "Hi, ich bin Maria.", die ersten beiden Absaetze. Der Rest
  * (und der Gruss) klappt auf - ohne JavaScript (details/summary), damit der Knopf darunter nicht weit weg rutscht.
+ * Im Programm-Einstieg (h2) steht er unter der Begruessung des Programms, die dort die Seitenueberschrift ist.
  */
-export async function WelcomeLetterOpening() {
+export async function WelcomeLetterOpening({ heading = "h1" }: { heading?: "h1" | "h2" } = {}) {
+  const Heading = heading;
   const t = await getTranslations("profile.welcomeLetter");
   const story = (key: (typeof STORY)[number]) => (
     <p key={key} className="text-body text-ink-soft">
@@ -56,7 +58,7 @@ export async function WelcomeLetterOpening() {
         <MariaPhoto alt={t("photoAlt")} size="md" />
         <div className="min-w-0">
           <p className="text-micro font-semibold text-muted">{t("fromLabel")}</p>
-          <h1 className="mt-1 text-title font-bold text-ink">{t("greeting")}</h1>
+          <Heading className="mt-1 text-title font-bold text-ink">{t("greeting")}</Heading>
         </div>
       </div>
       <div className="mt-4 grid gap-3">
