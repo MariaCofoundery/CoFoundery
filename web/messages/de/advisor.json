@@ -3892,6 +3892,11 @@
         "background": "Mindestens eine Zeile bei „Was ich mitbringe“",
         "officeHours": "Kostenlose Sprechstunde",
         "packages": "Ein freigegebenes Paket"
+      },
+      "prefilled": {
+        "profile": "Titelzeile und „Über mich“ haben wir aus deinem Profil übernommen. Schau drüber und pass an, was hier anders klingen soll. Gespeichert wird erst mit „Profil speichern“, und später ändert sich hier nichts von selbst.",
+        "admission": "Themen, Erfahrung und Arbeitsweise haben wir aus deinem Steckbrief für die Aufnahme übernommen. Schau drüber und pass an, was hier anders klingen soll. Gespeichert wird erst mit „Profil speichern“, und später ändert sich hier nichts von selbst.",
+        "both": "Einiges steht schon drin: Titelzeile und „Über mich“ aus deinem Profil, Themen, Erfahrung und Arbeitsweise aus deinem Steckbrief für die Aufnahme. Schau drüber und pass an, was hier anders klingen soll. Gespeichert wird erst mit „Profil speichern“, und später ändert sich hier nichts von selbst."
       }
     },
     "packages": {
@@ -4019,6 +4024,11 @@
       "confirm": "Vereinbarung bestätigen",
       "confirmedOn": "Bestätigt am {date}",
       "rest": "Alles andere regeln die Bedingungen für Fachleute. Jede Buchung behält den Satz vom Tag, an dem du sie einträgst."
+    },
+    "elsewhere": {
+      "shortProfile": "Was du als Fachperson anbietest, mit Paketen und Sprechstunde, steht in deinem Fachleute-Profil. Hier reicht ein kurzer Satz fürs Netzwerk.",
+      "listing": "Pakete und Sprechstunde stehen in deinem Fachleute-Profil. Ein Angebot hier im Netzwerk ist etwas anderes: unverbindlich, ohne Vermittlung über Made2Found.",
+      "cta": "Fachleute-Profil öffnen"
     }
   },
   "support": {

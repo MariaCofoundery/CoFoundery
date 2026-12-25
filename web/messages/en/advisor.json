@@ -3892,6 +3892,11 @@
         "background": "At least one line under “What I bring”",
         "officeHours": "Free office hours",
         "packages": "An approved package"
+      },
+      "prefilled": {
+        "profile": "We copied your headline and \"About me\" from your profile. Look it over and change whatever should sound different here. Nothing is stored until you hit \"Save profile\", and nothing here changes on its own later.",
+        "admission": "We copied topics, experience and how you work from the profile you sent for admission. Look it over and change whatever should sound different here. Nothing is stored until you hit \"Save profile\", and nothing here changes on its own later.",
+        "both": "Some of this is already filled in: headline and \"About me\" from your profile, topics, experience and how you work from the profile you sent for admission. Look it over and change whatever should sound different here. Nothing is stored until you hit \"Save profile\", and nothing here changes on its own later."
       }
     },
     "packages": {
@@ -4019,6 +4024,11 @@
       "confirm": "Confirm agreement",
       "confirmedOn": "Confirmed on {date}",
       "rest": "Everything else is covered by the terms for experts. Each booking keeps the rate from the day you enter it."
+    },
+    "elsewhere": {
+      "shortProfile": "What you offer as an expert, with packages and office hours, lives in your expert profile. A short line for the network is enough here.",
+      "listing": "Packages and office hours live in your expert profile. An offer here in the network is something else: informal, without Made2Found in between.",
+      "cta": "Open expert profile"
     }
   },
   "support": {

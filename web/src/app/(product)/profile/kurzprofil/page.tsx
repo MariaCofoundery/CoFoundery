@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { getPersonStrengths } from "@/features/capability/strengthData";
 import { getOwnConnectProfile } from "@/features/connect/connectData";
 import { ConsentSwitch } from "@/features/connect/ConsentSwitch";
+import { ExpertProfileElsewhere } from "@/features/experts/ExpertProfileElsewhere";
 import { ShortProfileCard } from "@/features/strengths/ShortProfileCard";
 import { saveShortProfileAction } from "@/features/strengths/shortProfileActions";
 import { getShortProfile } from "@/features/strengths/shortProfileData";
@@ -90,6 +91,7 @@ export default async function ShortProfilePage({ searchParams }: { searchParams:
             <div>
               <label htmlFor="offers" className="text-[15px] font-semibold">{t("offersLabel")}</label>
               <input id="offers" name="offers" type="text" maxLength={200} defaultValue={profile?.offers ?? ""} className={field} />
+              <ExpertProfileElsewhere client={client} place="shortProfile" />
             </div>
           </div>
 

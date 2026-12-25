@@ -1662,6 +1662,9 @@
     "badgeText": "Personally admitted by Maria and committed to our code of conduct. Office hours and packages are on the expert profile.",
     "badgeCta": "View expert profile",
     "strip": "Looking for someone experienced whom Maria knows? Under Support you’ll find experts with free office hours and clear packages.",
-    "stripCta": "Go to the experts"
+    "stripCta": "Go to the experts",
+    "bridge": "For \"{topic}\" there are also experts Maria admitted personally, with a free office hour.",
+    "bridgeCta": "See experts",
+    "listingHint": "For expertise there are also the Made2Found experts: vetted, with a free office hour and clear packages. You can still post your request here in the network."
   }
 }

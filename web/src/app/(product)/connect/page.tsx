@@ -1,4 +1,5 @@
-import { getExpertsDoorOpen } from "@/features/experts/requestData";
+import { getExpertDirectory, getExpertsDoorOpen } from "@/features/experts/requestData";
+import { expertTopicForSearch } from "@/features/experts/topicBridge";
 import { ConnectPagination } from "@/features/connect/ConnectPagination";
 import { CONNECT_PAGE_SIZE } from "@/features/connect/connectBrowsePage";
 import Link from "next/link";
@@ -69,6 +70,12 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
   ].filter(Boolean).length;
   const savedSearchCount = (await getOwnSavedSearches(client, "connect").catch(() => [])).length;
   const expertsOpen = await getExpertsDoorOpen(client).catch(() => false);
+  // Themen-Bruecke (Etappe D): Passt die Suche zu einem Feld der Fachleute und gibt es dort jemanden, zeigt Connect den Weg.
+  const bridgeTopic = expertsOpen ? expertTopicForSearch(filters.topic) ?? expertTopicForSearch(filters.q) : null;
+  const bridgeHasExperts = bridgeTopic
+    ? (await getExpertDirectory(client).catch(() => [])).some((entry) => entry.topics.includes(bridgeTopic) && entry.userId !== user.id)
+    : false;
+  const tTopics = bridgeHasExperts ? await getTranslations("advisor.offer.topics") : null;
   const connectAttentionCount = getConnectAttentionCount(incomingContacts, unreadMessages);
   const cofounderHref = coFounderBridgeHref(hasProfileRole(baseProfile?.roles, "founder"));
   return <main className="min-h-screen px-5 py-8 text-ink md:px-8">
@@ -89,7 +96,8 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
           gleich und sagen, warum sie dastehen; "Fuer dich" ist persoenlich und lebt auf
           der Vorschlagsseite. Beides in einem Kasten, und man hielte einen bezahlten
           Platz fuer eine persoenliche Empfehlung. */}
-      {expertsOpen ? (
+      {/* Passt die Suche zu einem Thema der Fachleute, steht der genauere Hinweis ueber den Ergebnissen - dann nicht doppelt. */}
+      {expertsOpen && !bridgeHasExperts ? (
         <section aria-label={t("experts.stripCta")} className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-5 py-3" data-connect-experts-strip>
           <p className="min-w-0 flex-1 basis-72 text-small text-ink-soft">{t("experts.strip")}</p>
           <Link href="/unterstuetzung" className="inline-flex min-h-11 items-center rounded-control bg-page px-4 text-small font-semibold text-ink hover:bg-line">{t("experts.stripCta")}</Link>
@@ -216,6 +224,12 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
 
         <div className="space-y-3">
           <p className="text-small text-muted">{feed.hasMore ? t("feed.resultMore", { count: listings.length }) : t("feed.result", { count: listings.length })}</p>
+          {bridgeTopic && bridgeHasExperts && tTopics ? (
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-5 py-3" data-connect-topic-bridge>
+              <p className="min-w-0 flex-1 basis-72 text-small text-ink-soft">{t("experts.bridge", { topic: tTopics(bridgeTopic) })}</p>
+              <Link href={`/unterstuetzung?thema=${bridgeTopic}`} className="inline-flex min-h-11 items-center rounded-control bg-page px-4 text-small font-semibold text-ink hover:bg-line">{t("experts.bridgeCta")}</Link>
+            </section>
+          ) : null}
       {listings.length ? <section aria-label={t("browseTitle")} className="divide-y divide-[#e4e2f0] overflow-hidden rounded-card border border-line bg-surface">{listings.map((entry) => <ConnectFeedRow key={entry.key} entry={entry} t={t} locale={locale} />)}</section> : <section className={`${card} text-center`}>
         {/* Zwei verschiedene Leerzustaende, die vorher gleich aussahen.
             Wer ohne Filter auf eine leere Flaeche kommt, ist der erste

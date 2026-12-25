@@ -38,7 +38,7 @@ test("das Fachleute-Profil zeigt ins Netzwerk nur bei einem aktiven, sichtbaren 
 test("Connect zeigt auf die Fachleute nur bei offener Tuer, die Unterstuetzung erklaert beide Tueren", () => {
   const connect = source("src/app/(product)/connect/page.tsx");
   assert.match(connect, /const expertsOpen = await getExpertsDoorOpen\(client\)\.catch\(\(\) => false\);/);
-  assert.match(connect, /\{expertsOpen \? \([\s\S]*href="\/unterstuetzung"/);
+  assert.match(connect, /\{expertsOpen && !bridgeHasExperts \? \([\s\S]*href="\/unterstuetzung"/);
   const support = source("src/app/(product)/unterstuetzung/page.tsx");
   assert.match(support, /t\("twoDoors"\)[\s\S]*href="\/connect"/);
   assert.match(support, /href="\/connect\/listings\/new\?direction=seeking&category=expertise"/);

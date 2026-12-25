@@ -7,6 +7,7 @@ import { EXPERT_LANGUAGES, languageName } from "@/features/experts/packageFormat
 import { saveExpertProfileAction } from "@/features/experts/profileActions";
 import { ExpertStoryPreview } from "@/features/experts/ExpertStoryPreview";
 import { getMyExpertProfile } from "@/features/experts/profileData";
+import { expertProfileDraft } from "@/features/experts/profileDraft";
 import { BACKGROUND_KEYS, STORY_LIMITS, storyChecklist } from "@/features/experts/story";
 import { EXPERT_TOPICS } from "@/features/experts/topics";
 import { getMemberPhotos } from "@/features/profile/memberPhotoData";
@@ -39,7 +40,7 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
   const [mine, photos, core, t, tTopics, locale, query] = await Promise.all([
     getMyExpertProfile(client),
     getMemberPhotos(client, [user.id]),
-    client.from("person_core").select("display_name").eq("user_id", user.id).maybeSingle(),
+    client.from("person_core").select("display_name,headline,bio").eq("user_id", user.id).maybeSingle(),
     getTranslations("advisor.offer"),
     getTranslations("advisor.offer.topics"),
     getLocale(),
@@ -47,6 +48,22 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
   ]);
   if (!mine || mine.tier < 2) redirect("/advisor/anbieten");
   const profile = mine.profile;
+  // Beim allerersten Oeffnen: vorausgefuellt aus dem eigenen Profil und dem Steckbrief der Aufnahme (Etappe D). Eine
+  // Kopie zum Pruefen, erst Speichern legt sie ab; danach gilt nur noch, was im Fachleute-Profil steht.
+  const admission = profile
+    ? null
+    : (
+        await client
+          .from("advisor_admissions")
+          .select("topics,experience,how_i_work")
+          .eq("user_id", user.id)
+          .in("status", ["admitted", "direct_expert"])
+          .order("decided_at", { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      ).data;
+  const draft = profile ? null : expertProfileDraft({ core: core.data, admission });
+  const prefilled = draft && draft.from.length ? draft : null;
   const error = query.ergebnis && ERRORS.has(query.ergebnis) ? query.ergebnis : null;
   const photo = photos.get(user.id);
   const name = typeof core.data?.display_name === "string" ? core.data.display_name.trim() : "";
@@ -76,6 +93,11 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <form id={FORM_ID} action={saveExpertProfileAction} className={`grid gap-7 ${CARD}`}>
+        {prefilled ? (
+          <p role="status" className={notice("neutral")} data-expert-profile-prefilled>
+            {t(`profile.prefilled.${prefilled.from.length === 2 ? "both" : prefilled.from[0]}`)}
+          </p>
+        ) : null}
         <section aria-labelledby="story-title" className="grid gap-5" data-expert-story-fields>
           <div>
             <h2 id="story-title" className={SECTION_TITLE}>{t("profile.storyTitle")}</h2>
@@ -84,7 +106,7 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
           <label className="grid gap-1.5">
             <span className={FIELD_LABEL}>{t("profile.headlineLabel")}</span>
             <span className={FIELD_HINT}>{t("profile.headlineHint")}</span>
-            <input type="text" name="headline" maxLength={STORY_LIMITS.headline} defaultValue={profile?.headline ?? ""} className={FIELD} />
+            <input type="text" name="headline" maxLength={STORY_LIMITS.headline} defaultValue={profile?.headline ?? prefilled?.headline ?? ""} className={FIELD} />
           </label>
           <label className="grid gap-1.5">
             <span className={FIELD_LABEL}>{t("profile.introLabel")}</span>
@@ -94,7 +116,7 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
           <label className="grid gap-1.5">
             <span className={FIELD_LABEL}>{t("profile.aboutLabel")}</span>
             <span className={FIELD_HINT}>{t("profile.aboutHint")}</span>
-            <textarea name="about" maxLength={STORY_LIMITS.about} rows={7} defaultValue={profile?.about ?? ""} className={FIELD} />
+            <textarea name="about" maxLength={STORY_LIMITS.about} rows={7} defaultValue={profile?.about ?? prefilled?.about ?? ""} className={FIELD} />
           </label>
           <fieldset className="grid gap-4 rounded-card bg-page p-4 sm:p-5">
             <legend className="sr-only">{t("profile.backgroundTitle")}</legend>
@@ -110,7 +132,7 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
                   maxLength={STORY_LIMITS[key]}
                   rows={2}
                   placeholder={t(`profile.backgroundHints.${key}`)}
-                  defaultValue={profile?.[key] ?? ""}
+                  defaultValue={profile?.[key] ?? (key === "experience" || key === "approach" ? prefilled?.[key] : undefined) ?? ""}
                   className={FIELD}
                 />
               </label>
@@ -130,7 +152,7 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
           <div className="mt-3 flex flex-wrap gap-2">
             {EXPERT_TOPICS.map((topic) => (
               <label key={topic} className="cursor-pointer">
-                <input type="checkbox" name="topics" value={topic} defaultChecked={profile?.topics.includes(topic)} className="peer sr-only" />
+                <input type="checkbox" name="topics" value={topic} defaultChecked={profile ? profile.topics.includes(topic) : prefilled?.topics.includes(topic)} className="peer sr-only" />
                 <span className={CHOICE}>{tTopics(topic)}</span>
               </label>
             ))}
@@ -233,7 +255,7 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
               fallbackClassName="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-action text-body font-bold text-white ring-2 ring-white/20"
             />
           }
-          initial={{ headline: profile?.headline ?? "", intro: profile?.intro ?? "", topics: profile?.topics ?? [] }}
+          initial={{ headline: profile?.headline ?? prefilled?.headline ?? "", intro: profile?.intro ?? "", topics: profile?.topics ?? prefilled?.topics ?? [] }}
           topicLabels={topicLabels}
           labels={{ emptyHeadline: t("profile.previewEmptyHeadline"), emptyIntro: t("profile.previewEmptyIntro") }}
         />
