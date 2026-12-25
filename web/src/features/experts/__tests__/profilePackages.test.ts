@@ -42,7 +42,7 @@ test("Bedingungen, Gruende und Pausentexte stehen in beiden Sprachen", () => {
 test("Profil-Formular: keine Merkmale wie Geschlecht, Herkunft oder Alter, Foto aus der bestehenden Freigabe", () => {
   const page = source("src/app/(product)/advisor/anbieten/profil/page.tsx");
   const names = [...page.matchAll(/name="([a-zA-Z]+)"/g)].map((match) => match[1]);
-  assert.deepEqual([...new Set(names)].sort(), ["calendarUrl", "helpsWith", "languages", "officeHours", "officeMinutes", "officeRhythm", "topics"]);
+  assert.deepEqual([...new Set(names)].sort(), ["about", "calendarUrl", "headline", "helpsWith", "intro", "languages", "officeHours", "officeMinutes", "officeRhythm", "quote", "topics"]);
 });
 
 test("Profilansicht: nur Angemeldete, kein Suchindex, 404 wenn nicht sichtbar, Melden, keine Zahlen", () => {

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ExpertStory } from "@/features/experts/story";
 
 /**
  * Profil und Pakete der Fachleute (20270630120000): Lesen ueber get_my_expert_profile (eigener Stand) und
@@ -42,7 +43,7 @@ export type ExpertProfileFields = {
   pausedAt: string | null;
   pauseUntil: string | null;
   pauseKind: "self" | "auto" | null;
-};
+} & ExpertStory;
 
 export type MyExpertProfile = {
   tier: number;
@@ -65,7 +66,9 @@ export type ExpertProfileView = {
   preview: boolean;
   hiddenReasons: HiddenReason[];
   packages: PackageVersion[];
-};
+  /** Gehoert zum Team von Made2Found (platform_admins) - steht offen am Profil. */
+  platformTeam: boolean;
+} & ExpertStory;
 
 type Json = Record<string, unknown>;
 const str = (value: unknown) => (typeof value === "string" ? value : null);
@@ -123,6 +126,14 @@ export function parseMyExpertProfile(value: unknown): MyExpertProfile | null {
           pausedAt: str(profile.paused_at),
           pauseUntil: str(profile.pause_until),
           pauseKind: profile.pause_kind === "self" || profile.pause_kind === "auto" ? profile.pause_kind : null,
+          headline: str(profile.headline),
+          intro: str(profile.intro),
+          about: str(profile.about),
+          education: str(profile.background_education),
+          training: str(profile.background_training),
+          experience: str(profile.background_experience),
+          approach: str(profile.background_approach),
+          quote: str(profile.quote),
         }
       : null,
     packages: (Array.isArray(raw.packages) ? raw.packages : []).flatMap((item) => {
@@ -142,6 +153,7 @@ export function parseExpertProfileView(value: unknown): ExpertProfileView | null
   const officeRhythm = office ? rhythm(office.rhythm) : null;
   const officeMinutes = office ? num(office.minutes) : null;
   const officeUrl = office ? str(office.calendar_url) : null;
+  const background = raw.background && typeof raw.background === "object" ? (raw.background as Json) : {};
   return {
     userId,
     name: str(raw.name) ?? "",
@@ -150,6 +162,15 @@ export function parseExpertProfileView(value: unknown): ExpertProfileView | null
     helpsWith: str(raw.helps_with) ?? "",
     languages: strings(raw.languages),
     officeHours: officeRhythm && officeMinutes && officeUrl?.startsWith("https://") ? { minutes: officeMinutes, rhythm: officeRhythm, calendarUrl: officeUrl } : null,
+    headline: str(raw.headline),
+    intro: str(raw.intro),
+    about: str(raw.about),
+    education: str(background.education),
+    training: str(background.training),
+    experience: str(background.experience),
+    approach: str(background.approach),
+    quote: str(raw.quote),
+    platformTeam: raw.platform_team === true,
     paused: raw.paused === true,
     preview: raw.preview === true,
     hiddenReasons: reasons(raw.hidden_reasons),

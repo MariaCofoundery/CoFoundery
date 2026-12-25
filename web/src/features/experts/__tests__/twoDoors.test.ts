@@ -11,6 +11,7 @@ const json = (path: string) => JSON.parse(source(path));
 
 const view = (hiddenReasons: ExpertProfileView["hiddenReasons"]): ExpertProfileView => ({
   userId: "u", name: "N", tier: 3, topics: [], helpsWith: "", languages: [], officeHours: null, paused: false, preview: false, hiddenReasons, packages: [],
+  platformTeam: false, headline: null, intro: null, about: null, education: null, training: null, experience: null, approach: null, quote: null,
 });
 
 test("das Abzeichen folgt derselben Regel wie das Anfragen: sichtbar nur ohne Gruende ausser dem Tor", () => {

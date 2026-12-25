@@ -12,12 +12,15 @@ export async function ExpertHead({
   name,
   tier,
   photo,
+  headline,
   size = "md",
 }: {
   userId: string;
   name: string;
   tier: number;
   photo?: { avatarId?: string | null; avatarUrl?: string | null };
+  /** Titelzeile aus dem Steckbrief (Etappe B), freiwillig. */
+  headline?: string | null;
   size?: "md" | "sm";
 }) {
   const t = await getTranslations("advisor.offer.expertProfile");
@@ -36,6 +39,7 @@ export async function ExpertHead({
         <Link href={`/fachleute/${userId}`} className="block truncate text-body font-semibold text-ink underline-offset-4 hover:underline">
           {name}
         </Link>
+        {headline ? <p className="truncate text-small text-muted">{headline}</p> : null}
         <span className={`mt-1 inline-flex ${chip("action")}`}>{tier >= 3 ? t("badgeExpert") : t("badgeAdmitted")}</span>
       </div>
     </div>

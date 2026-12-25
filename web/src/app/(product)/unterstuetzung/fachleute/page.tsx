@@ -18,6 +18,7 @@ export const dynamic = "force-dynamic";
 /**
  * Alle Fachleute (Bauplan, Frage 2): nach Themenfeld gruppiert, innerhalb alphabetisch, ohne Zahlen. Wer in mehreren
  * Feldern hilft, steht in jedem. Leere Felder erscheinen nicht. Bis zum Tor fuer Mitglieder nicht da.
+ * Seit Etappe B: Titelzeile unter dem Namen und der eigene Satz statt "Womit ich helfe", wenn es ihn gibt.
  */
 export default async function ExpertDirectoryPage() {
   const {
@@ -50,9 +51,9 @@ export default async function ExpertDirectoryPage() {
               <ul className="mt-3 grid gap-3">
                 {people.map((person) => (
                   <li key={person.userId} className={CARD}>
-                    <ExpertHead userId={person.userId} name={person.name} tier={person.tier} photo={photos.get(person.userId)} size="sm" />
+                    <ExpertHead userId={person.userId} name={person.name} tier={person.tier} photo={photos.get(person.userId)} headline={person.headline} size="sm" />
                     <p className="mt-3 line-clamp-3 text-body text-ink-soft">
-                      <UserText text={person.helpsWith} />
+                      <UserText text={person.intro ?? person.helpsWith} />
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {person.officeHours ? <span className={chip("ok")}>{t("chipOffice")}</span> : null}

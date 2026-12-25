@@ -3826,7 +3826,7 @@
     },
     "profile": {
       "title": "Dein Profil",
-      "intro": "Das sehen Gründende, wenn Fachleute freigeschaltet sind. Keine Angaben zu Geschlecht, Herkunft oder Alter, nur wobei du hilfst.",
+      "intro": "Das sehen Gründende, wenn Fachleute freigeschaltet sind. Keine Angaben zu Geschlecht, Herkunft oder Alter.",
       "back": "Zurück zu deinem Weg",
       "topicsLabel": "Themenfelder",
       "topicsHint": "Ein bis drei, aus derselben Liste wie bei den Paketen.",
@@ -3848,7 +3848,51 @@
       "calendarHint": "Zum Beispiel Calendly oder dein eigener Buchungslink, mit https://.",
       "photoHint": "Dein Foto erscheint, wenn du es in deinem Profil für Mitglieder freigegeben hast.",
       "photoLink": "Foto-Einstellung öffnen",
-      "save": "Profil speichern"
+      "save": "Profil speichern",
+      "storyTitle": "Dein Steckbrief",
+      "storyIntro": "Damit Gründende ein Gefühl dafür bekommen, wer du bist. Alles ist freiwillig, und was leer bleibt, taucht im Profil gar nicht auf.",
+      "headlineLabel": "Titelzeile",
+      "headlineHint": "Was du machst, in einer Zeile. Zum Beispiel: Wirtschaftspsychologin und Coachin für Gründungsteams.",
+      "introLabel": "Ein Satz zu deiner Arbeit",
+      "introHint": "Steht oben im Profil und in der Übersicht. Bei welchem Anliegen sollen Teams an dich denken?",
+      "aboutLabel": "Über mich",
+      "aboutHint": "Wie bist du zu dem gekommen, was du heute machst? Ruhig persönlich, ein paar Absätze reichen völlig.",
+      "backgroundTitle": "Was ich mitbringe",
+      "backgroundIntro": "Stichworte reichen. Was du leer lässt, steht nicht im Profil.",
+      "background": {
+        "education": "Ausbildung und Studium",
+        "training": "Weiterbildungen",
+        "experience": "Erfahrung",
+        "approach": "Arbeitsweise"
+      },
+      "backgroundHints": {
+        "education": "Zum Beispiel: M.Sc. Wirtschaftspsychologie",
+        "training": "Zum Beispiel: systemisches Coaching, Moderation",
+        "experience": "Zum Beispiel: zehn Jahre Produktentwicklung, zwei eigene Gründungen",
+        "approach": "Zum Beispiel: strukturiert, mit Übungen aus der Praxis"
+      },
+      "quoteLabel": "Dein Satz",
+      "quoteHint": "Ein Gedanke, der zu dir passt. Er steht als Zitat im Profil.",
+      "basicsTitle": "Wobei du hilfst",
+      "previewTitle": "So sieht es aus",
+      "previewHint": "Die Vorschau ändert sich, während du schreibst.",
+      "previewEmptyHeadline": "Hier steht deine Titelzeile",
+      "previewEmptyIntro": "Und hier dein Satz zu deiner Arbeit.",
+      "previewOpen": "Ganzes Profil ansehen",
+      "checklistTitle": "Was noch fehlt",
+      "checklistHint": "Stand nach dem letzten Speichern.",
+      "checklistDone": "Alles da. Dein Profil ist rund.",
+      "checklistOpen": "offen",
+      "checklistDoneMark": "erledigt",
+      "checklist": {
+        "photo": "Foto für Mitglieder freigeben",
+        "headline": "Titelzeile",
+        "intro": "Ein Satz zu deiner Arbeit",
+        "about": "Über mich",
+        "background": "Mindestens eine Zeile bei „Was ich mitbringe“",
+        "officeHours": "Kostenlose Sprechstunde",
+        "packages": "Ein freigegebenes Paket"
+      }
     },
     "packages": {
       "title": "Deine Pakete",
@@ -3941,7 +3985,13 @@
       "duration": "Dauer",
       "limits": "Grenzen",
       "price": "Preis",
-      "networkLink": "Auch im Netzwerk: Profil ansehen"
+      "networkLink": "Auch im Netzwerk: Profil ansehen",
+      "about": "Über mich",
+      "background": "Was ich mitbringe",
+      "teamBadge": "Team von Made2Found",
+      "teamHint": "Gehört zum Team von Made2Found. Das steht hier offen, damit du weißt, mit wem du sprichst.",
+      "seePackages": "Pakete ansehen",
+      "packageMore": "Alles zum Paket"
     },
     "ranking": {
       "title": "Wie Vorschläge zustande kommen",

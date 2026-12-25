@@ -29,6 +29,9 @@ export type DirectoryEntry = {
   tier: number;
   topics: ExpertTopic[];
   helpsWith: string;
+  /** Titelzeile und Satz aus dem Steckbrief (20270708120000), beide freiwillig. */
+  headline: string | null;
+  intro: string | null;
   officeHours: boolean;
   hasPackages: boolean;
 };
@@ -44,6 +47,8 @@ export function parseDirectory(value: unknown): DirectoryEntry[] {
       tier: num(raw.tier) ?? 2,
       topics: strings(raw.topics).filter(isExpertTopic),
       helpsWith: str(raw.helps_with) ?? "",
+      headline: str(raw.headline),
+      intro: str(raw.intro),
       officeHours: raw.office_hours === true,
       hasPackages: raw.has_packages === true,
     }];

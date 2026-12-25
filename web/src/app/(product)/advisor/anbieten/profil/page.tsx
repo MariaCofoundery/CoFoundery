@@ -5,8 +5,12 @@ import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { EXPERT_LANGUAGES, languageName } from "@/features/experts/packageFormat";
 import { saveExpertProfileAction } from "@/features/experts/profileActions";
+import { ExpertStoryPreview } from "@/features/experts/ExpertStoryPreview";
 import { getMyExpertProfile } from "@/features/experts/profileData";
+import { BACKGROUND_KEYS, STORY_LIMITS, storyChecklist } from "@/features/experts/story";
 import { EXPERT_TOPICS } from "@/features/experts/topics";
+import { getMemberPhotos } from "@/features/profile/memberPhotoData";
+import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
 import { button, CARD, FIELD, FIELD_HINT, FIELD_LABEL, notice } from "@/features/ui/design";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
@@ -16,10 +20,15 @@ const ERRORS = new Set(["profileInvalid", "restricted", "notAdmitted", "error"])
 const CHOICE =
   "inline-flex min-h-10 items-center rounded-full border border-line-strong bg-surface px-3.5 text-small font-medium text-ink-soft transition peer-checked:border-action peer-checked:bg-action-soft peer-checked:text-action-ink peer-focus-visible:ring-2 peer-focus-visible:ring-action";
 
+const FORM_ID = "expert-profile-form";
+const SECTION_TITLE = "text-heading font-semibold text-ink";
+
 /**
  * Das eigene Profil der Fachleute bearbeiten (Etappe 2, Schritt 3): Themenfelder, "Womit ich helfe", Sprachen,
  * kostenlose Sprechstunde. Keine Felder zu Geschlecht, Herkunft oder Alter. Das Foto kommt aus der bestehenden
  * Freigabe fuer Mitglieder (person_core), hier gibt es kein zweites.
+ * Seit Etappe B (25.12.2026): zuerst der Steckbrief (Titelzeile, Satz, Ueber mich, Was ich mitbringe, eigener Satz),
+ * daneben eine Live-Vorschau und "Was noch fehlt" - eine Liste offener Punkte, ohne Prozent oder Balken.
  */
 export default async function ExpertProfileEditPage({ searchParams }: { searchParams: Promise<{ ergebnis?: string }> }) {
   const {
@@ -27,8 +36,10 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
   } = await getRequestUser();
   if (!user) redirect(buildLoginRedirectPath("/advisor/anbieten/profil"));
   const client = await createClient();
-  const [mine, t, tTopics, locale, query] = await Promise.all([
+  const [mine, photos, core, t, tTopics, locale, query] = await Promise.all([
     getMyExpertProfile(client),
+    getMemberPhotos(client, [user.id]),
+    client.from("person_core").select("display_name").eq("user_id", user.id).maybeSingle(),
     getTranslations("advisor.offer"),
     getTranslations("advisor.offer.topics"),
     getLocale(),
@@ -37,9 +48,20 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
   if (!mine || mine.tier < 2) redirect("/advisor/anbieten");
   const profile = mine.profile;
   const error = query.ergebnis && ERRORS.has(query.ergebnis) ? query.ergebnis : null;
+  const photo = photos.get(user.id);
+  const name = typeof core.data?.display_name === "string" ? core.data.display_name.trim() : "";
+  const checklist = storyChecklist({
+    story: profile,
+    photo: Boolean(photo?.avatarId || photo?.avatarUrl),
+    officeHours: Boolean(profile?.officeHours),
+    tier: mine.tier,
+    hasLivePackage: mine.packages.some((pkg) => pkg.live && !pkg.offline),
+  });
+  const openItems = checklist.filter((entry) => !entry.done);
+  const topicLabels = Object.fromEntries(EXPERT_TOPICS.map((topic) => [topic, tTopics(topic)]));
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <Link href="/advisor/anbieten" className="inline-flex min-h-11 items-center text-small font-semibold text-muted underline-offset-4 hover:underline">
         {"← "}
         {t("profile.back")}
@@ -52,7 +74,56 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
         </p>
       ) : null}
 
-      <form action={saveExpertProfileAction} className={`mt-6 grid gap-7 ${CARD}`}>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <form id={FORM_ID} action={saveExpertProfileAction} className={`grid gap-7 ${CARD}`}>
+        <section aria-labelledby="story-title" className="grid gap-5" data-expert-story-fields>
+          <div>
+            <h2 id="story-title" className={SECTION_TITLE}>{t("profile.storyTitle")}</h2>
+            <p className="mt-1 text-body text-muted">{t("profile.storyIntro")}</p>
+          </div>
+          <label className="grid gap-1.5">
+            <span className={FIELD_LABEL}>{t("profile.headlineLabel")}</span>
+            <span className={FIELD_HINT}>{t("profile.headlineHint")}</span>
+            <input type="text" name="headline" maxLength={STORY_LIMITS.headline} defaultValue={profile?.headline ?? ""} className={FIELD} />
+          </label>
+          <label className="grid gap-1.5">
+            <span className={FIELD_LABEL}>{t("profile.introLabel")}</span>
+            <span className={FIELD_HINT}>{t("profile.introHint")}</span>
+            <textarea name="intro" maxLength={STORY_LIMITS.intro} rows={2} defaultValue={profile?.intro ?? ""} className={FIELD} />
+          </label>
+          <label className="grid gap-1.5">
+            <span className={FIELD_LABEL}>{t("profile.aboutLabel")}</span>
+            <span className={FIELD_HINT}>{t("profile.aboutHint")}</span>
+            <textarea name="about" maxLength={STORY_LIMITS.about} rows={7} defaultValue={profile?.about ?? ""} className={FIELD} />
+          </label>
+          <fieldset className="grid gap-4 rounded-card bg-page p-4 sm:p-5">
+            <legend className="sr-only">{t("profile.backgroundTitle")}</legend>
+            <div>
+              <p aria-hidden="true" className={FIELD_LABEL}>{t("profile.backgroundTitle")}</p>
+              <p className={`mt-1 ${FIELD_HINT}`}>{t("profile.backgroundIntro")}</p>
+            </div>
+            {BACKGROUND_KEYS.map((key) => (
+              <label key={key} className="grid gap-1.5">
+                <span className={FIELD_LABEL}>{t(`profile.background.${key}`)}</span>
+                <textarea
+                  name={key}
+                  maxLength={STORY_LIMITS[key]}
+                  rows={2}
+                  placeholder={t(`profile.backgroundHints.${key}`)}
+                  defaultValue={profile?.[key] ?? ""}
+                  className={FIELD}
+                />
+              </label>
+            ))}
+          </fieldset>
+          <label className="grid gap-1.5">
+            <span className={FIELD_LABEL}>{t("profile.quoteLabel")}</span>
+            <span className={FIELD_HINT}>{t("profile.quoteHint")}</span>
+            <textarea name="quote" maxLength={STORY_LIMITS.quote} rows={2} defaultValue={profile?.quote ?? ""} className={FIELD} />
+          </label>
+        </section>
+
+        <h2 className={`border-t border-line pt-6 ${SECTION_TITLE}`}>{t("profile.basicsTitle")}</h2>
         <fieldset>
           <legend className={FIELD_LABEL}>{t("profile.topicsLabel")}</legend>
           <p className={`mt-1 ${FIELD_HINT}`}>{t("profile.topicsHint")}</p>
@@ -143,6 +214,61 @@ export default async function ExpertProfileEditPage({ searchParams }: { searchPa
           </button>
         </div>
       </form>
+
+      <aside className="grid gap-4 lg:sticky lg:top-24" aria-labelledby="preview-title">
+        <div>
+          <h2 id="preview-title" className={SECTION_TITLE}>{t("profile.previewTitle")}</h2>
+          <p className="mt-1 text-small text-muted">{t("profile.previewHint")}</p>
+        </div>
+        <ExpertStoryPreview
+          formId={FORM_ID}
+          name={name}
+          avatar={
+            <ProfileAvatar
+              displayName={name || "?"}
+              avatarId={photo?.avatarId ?? undefined}
+              imageUrl={photo?.avatarUrl ?? undefined}
+              alt=""
+              className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-white/20"
+              fallbackClassName="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-action text-body font-bold text-white ring-2 ring-white/20"
+            />
+          }
+          initial={{ headline: profile?.headline ?? "", intro: profile?.intro ?? "", topics: profile?.topics ?? [] }}
+          topicLabels={topicLabels}
+          labels={{ emptyHeadline: t("profile.previewEmptyHeadline"), emptyIntro: t("profile.previewEmptyIntro") }}
+        />
+        {profile ? (
+          <Link href={`/fachleute/${user.id}`} className="text-small font-semibold text-action-ink underline-offset-4 hover:underline">
+            {t("profile.previewOpen")} →
+          </Link>
+        ) : null}
+
+        <section aria-labelledby="checklist-title" className={CARD} data-expert-checklist>
+          <h2 id="checklist-title" className="text-body font-semibold text-ink">{t("profile.checklistTitle")}</h2>
+          {openItems.length === 0 ? (
+            <p className="mt-2 text-small text-ok">{t("profile.checklistDone")}</p>
+          ) : (
+            <ul className="mt-3 grid gap-2">
+              {checklist.map(({ item, done }) => (
+                <li key={item} className="flex items-start gap-2.5 text-small">
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${done ? "bg-ok-soft text-ok" : "border border-line-strong bg-surface"}`}
+                  >
+                    {done ? "✓" : ""}
+                  </span>
+                  <span className={done ? "text-muted line-through decoration-line-strong" : "text-ink"}>
+                    {t(`profile.checklist.${item}`)}
+                    <span className="sr-only"> ({done ? t("profile.checklistDoneMark") : t("profile.checklistOpen")})</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-3 text-micro text-muted">{t("profile.checklistHint")}</p>
+        </section>
+      </aside>
+      </div>
     </main>
   );
 }

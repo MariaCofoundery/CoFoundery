@@ -53,6 +53,19 @@ export async function saveExpertProfileAction(formData: FormData) {
     p_calendar_url: officeHours ? text(formData, "calendarUrl") : null,
   });
   if (error) done(PROFILE, expertErrorResult(error.message));
+  // Der Steckbrief (20270708120000) haengt an der Profilzeile, darum erst danach. Leere Felder werden null.
+  const { error: storyError } = await client.rpc("save_my_expert_story", {
+    p_headline: text(formData, "headline"),
+    p_intro: text(formData, "intro"),
+    p_about: text(formData, "about"),
+    p_education: text(formData, "education"),
+    p_training: text(formData, "training"),
+    p_experience: text(formData, "experience"),
+    p_approach: text(formData, "approach"),
+    p_quote: text(formData, "quote"),
+  });
+  if (storyError) done(PROFILE, expertErrorResult(storyError.message));
+  revalidatePath("/unterstuetzung/fachleute");
   done(OVERVIEW, "profileSaved");
 }
 

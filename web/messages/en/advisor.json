@@ -3826,7 +3826,7 @@
     },
     "profile": {
       "title": "Your profile",
-      "intro": "Founders see this once experts are switched on. No details about gender, origin or age, only what you help with.",
+      "intro": "Founders see this once experts are switched on. No details about gender, origin or age.",
       "back": "Back to your path",
       "topicsLabel": "Topics",
       "topicsHint": "One to three, from the same list as for packages.",
@@ -3848,7 +3848,51 @@
       "calendarHint": "For example Calendly or your own booking link, starting with https://.",
       "photoHint": "Your photo appears if you've made it visible to members in your profile.",
       "photoLink": "Open photo setting",
-      "save": "Save profile"
+      "save": "Save profile",
+      "storyTitle": "Your profile story",
+      "storyIntro": "So founders get a feel for who you are. Everything is optional, and anything you leave empty won't appear on your profile at all.",
+      "headlineLabel": "Headline",
+      "headlineHint": "What you do, in one line. For example: Business psychologist and coach for founding teams.",
+      "introLabel": "One sentence about your work",
+      "introHint": "Shown at the top of your profile and in the directory. When should teams think of you?",
+      "aboutLabel": "About me",
+      "aboutHint": "How did you get to what you do today? Feel free to be personal, a few paragraphs are plenty.",
+      "backgroundTitle": "What I bring",
+      "backgroundIntro": "Keywords are fine. Anything left empty won't show on your profile.",
+      "background": {
+        "education": "Education",
+        "training": "Further training",
+        "experience": "Experience",
+        "approach": "How I work"
+      },
+      "backgroundHints": {
+        "education": "For example: M.Sc. Business Psychology",
+        "training": "For example: systemic coaching, facilitation",
+        "experience": "For example: ten years in product development, two startups of my own",
+        "approach": "For example: structured, with hands-on exercises"
+      },
+      "quoteLabel": "Your quote",
+      "quoteHint": "A thought that suits you. It appears as a quote on your profile.",
+      "basicsTitle": "Where you help",
+      "previewTitle": "How it looks",
+      "previewHint": "The preview updates as you type.",
+      "previewEmptyHeadline": "Your headline goes here",
+      "previewEmptyIntro": "And your sentence about your work goes here.",
+      "previewOpen": "View full profile",
+      "checklistTitle": "Still missing",
+      "checklistHint": "As of your last save.",
+      "checklistDone": "All there. Your profile is complete.",
+      "checklistOpen": "open",
+      "checklistDoneMark": "done",
+      "checklist": {
+        "photo": "Share your photo with members",
+        "headline": "Headline",
+        "intro": "One sentence about your work",
+        "about": "About me",
+        "background": "At least one line under “What I bring”",
+        "officeHours": "Free office hours",
+        "packages": "An approved package"
+      }
     },
     "packages": {
       "title": "Your packages",
@@ -3941,7 +3985,13 @@
       "duration": "Duration",
       "limits": "Limits",
       "price": "Price",
-      "networkLink": "Also in the network: view profile"
+      "networkLink": "Also in the network: view profile",
+      "about": "About me",
+      "background": "What I bring",
+      "teamBadge": "Made2Found team",
+      "teamHint": "Part of the Made2Found team. We say so openly, so you know who you're talking to.",
+      "seePackages": "See packages",
+      "packageMore": "Everything about this package"
     },
     "ranking": {
       "title": "How suggestions come about",
