@@ -652,24 +652,10 @@
     "greeting": "Hi, ich bin Maria.",
     "signoff": "Viel Spaß, Maria",
     "valuesTitle": "So gehen wir hier miteinander um",
-    "values": {
-      "kind": {
-        "title": "Freundlich und wertschätzend.",
-        "text": "Wir gehen davon aus, dass alle hier etwas Gutes wollen."
-      },
-      "respect": {
-        "title": "Kein Platz für Rassismus, Beleidigungen und Diskriminierung.",
-        "text": "Auch nicht als Scherz."
-      },
-      "honest": {
-        "title": "Ehrlich und offen.",
-        "text": "Sag, was du brauchst und was nicht. Das gilt für alle."
-      },
-      "yours": {
-        "title": "Du entscheidest, was andere sehen.",
-        "text": "Jede Freigabe ist getrennt und jederzeit zurücknehmbar."
-      }
-    },
+    "readMore": "Weiterlesen",
+    "readLess": "Weniger anzeigen",
+    "kodexIntro": "Acht Sätze, die alle beim Eintritt bestätigen. Tipp einen an, wenn du mehr lesen willst.",
+    "kodexLink": "Den Kodex in voller Länge lesen",
     "goodToKnowTitle": "Gut zu wissen",
     "phone": {
       "title": "Hol dir Made2Found aufs Handy.",

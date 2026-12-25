@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { KodexList } from "@/features/kodex/KodexList";
 import { acceptKodexAction } from "@/features/personalInvite/entryActions";
+import { WelcomeLetterOpening } from "@/features/profile/WelcomeLetter";
 import { button, notice } from "@/features/ui/design";
 
 /**
@@ -12,6 +13,10 @@ import { button, notice } from "@/features/ui/design";
  *
  * Kompakt (20.12.2026 mit Maria): ein freundlicher Einstieg fuer alle - die sieben Ueberschriften, jeder Satz zum
  * Aufklappen, die volle Fassung auf /kodex. Programm-Teilnehmende sehen den Kodex auf ihrer Begruessungsseite.
+ *
+ * Brief und Kodex auf einer Seite (25.12.2026 mit Maria): oben Marias Briefanfang (Foto, Gruss, zwei Absaetze, der
+ * Rest zum Aufklappen), darunter der Kodex, dann ein Klick. Der Brief hatte eigene Umgangsregeln - die sind raus, der
+ * Kodex ist die eine Fassung. Seit der Kartenreise (14.11.2026) bekamen neue Konten den Brief sonst gar nicht zu sehen.
  */
 export async function KodexStep({
   next,
@@ -36,7 +41,8 @@ export async function KodexStep({
       {intent ? <input type="hidden" name="intent" value={intent} /> : null}
       {classic ? <input type="hidden" name="classic" value="1" /> : null}
       {termsVersion ? <input type="hidden" name="termsVersion" value={termsVersion} /> : null}
-      <h1 className="text-title font-bold text-balance text-ink">{tEntry("title")}</h1>
+      <WelcomeLetterOpening />
+      <h2 className="mt-8 border-t border-line pt-6 text-heading font-bold text-balance text-ink">{tEntry("title")}</h2>
       <p className="mt-2 text-body text-muted">{tEntry("intro")}</p>
       {error ? (
         <p role="alert" className={`mt-4 ${notice("alert")}`}>

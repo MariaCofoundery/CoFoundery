@@ -4,7 +4,6 @@ import { ProfileBasicsForm } from "@/features/profile/ProfileBasicsForm";
 import { normalizeNextPath } from "@/features/auth/authRedirects";
 import { getProfileBasicsRow } from "@/features/profile/profileData";
 import { PublicLanguageSwitcher } from "@/features/i18n/PublicLanguageSwitcher";
-import { WelcomeLetter } from "@/features/profile/WelcomeLetter";
 import { WelcomeAlignmentVisual } from "@/features/profile/WelcomeAlignmentVisual";
 import { isProfileJourneyEnabled } from "@/features/profile/journey/journeyFlag";
 import { programEntryFromPath } from "@/features/auth/betaAccess";
@@ -121,7 +120,8 @@ export default async function WelcomePage({
           variant="accent"
           fallbackAvatarUrl={fallbackAvatarUrl}
           welcomeVisual={<WelcomeAlignmentVisual className="mx-auto w-full max-w-2xl" />}
-          welcomeLetter={<WelcomeLetter />}
+          // Kein Brief hier (25.12.2026): Jeder klassische Einstieg geht vorher durch den Kodex-Schritt, und dort steht
+          // Marias Briefanfang mit dem Kodex. Der ganze Brief liegt im Postfach.
         />
       </div>
     </main>

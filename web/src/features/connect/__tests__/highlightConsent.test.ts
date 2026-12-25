@@ -64,8 +64,9 @@ test("Ohne Haekchen im Formular wird die Zustimmung nicht erteilt", () => {
   assert.equal(parseConnectProfile(form, null).highlightable, true);
 });
 
-test("Die Begruessung ist nur auf /welcome eingebunden, nicht im Einladungs-Einstieg", () => {
-  assert.match(source("src/app/welcome/page.tsx"), /welcomeLetter=\{<WelcomeLetter \/>\}/);
+test("Die Begruessung steht im Einstieg am Kodex-Schritt, nicht doppelt im klassischen und nicht im Einladungs-Einstieg", () => {
+  assert.match(source("src/features/personalInvite/KodexStep.tsx"), /<WelcomeLetterOpening \/>/);
+  assert.doesNotMatch(source("src/app/welcome/page.tsx"), /welcomeLetter=|<WelcomeLetter/);
   assert.doesNotMatch(source("src/app/join/welcome/page.tsx"), /welcomeLetter/);
 });
 
@@ -73,7 +74,9 @@ test("Der Brief verspricht keine Bewertung und kein Match-Wort", () => {
   const messages = JSON.parse(source("messages/de/profile.json")).welcomeLetter;
   const text = JSON.stringify(messages);
   assert.doesNotMatch(text, /Score|Kompatibilit|Match-Prozent/);
-  assert.ok(messages.values.respect.title.includes("Rassismus"));
+  // Die Umgangsregeln sind der Kodex selbst (25.12.2026), keine eigene zweite Fassung im Brief.
+  assert.equal(messages.values, undefined);
+  assert.match(source("src/features/profile/WelcomeLetter.tsx"), /<KodexList compact \/>/);
 });
 
 test("Der Begruessungsbrief wird bestehenden Konten einmal gezeigt, ohne Backfill", () => {

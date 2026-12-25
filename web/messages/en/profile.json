@@ -652,24 +652,10 @@
     "greeting": "Hi, I'm Maria.",
     "signoff": "Have fun, Maria",
     "valuesTitle": "How we treat each other here",
-    "values": {
-      "kind": {
-        "title": "Friendly and appreciative.",
-        "text": "We assume that everyone here means well."
-      },
-      "respect": {
-        "title": "No room for racism, insults or discrimination.",
-        "text": "Not even as a joke."
-      },
-      "honest": {
-        "title": "Honest and open.",
-        "text": "Say what you need and what you don't. That goes for everyone."
-      },
-      "yours": {
-        "title": "You decide what others see.",
-        "text": "Every sharing choice is separate and can be taken back at any time."
-      }
-    },
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "kodexIntro": "Eight sentences everyone confirms when they join. Tap one to read more.",
+    "kodexLink": "Read the full code of conduct",
     "goodToKnowTitle": "Good to know",
     "phone": {
       "title": "Put Made2Found on your phone.",

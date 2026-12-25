@@ -8,10 +8,10 @@ import { SubmitButton } from "@/features/ui/SubmitButton";
 /**
  * Der Begruessungsbrief, einmal fuer alle, die ihn noch nicht kennen.
  *
- * Neue Konten sehen ihn im Einstieg (/welcome) und werden dort mit
- * eingetragen. Hier geht es um alle anderen: wer schon laenger dabei ist,
- * liest ihn beim naechsten Besuch genau einmal - vor allem wegen der
- * Umgangsregeln. Gezeigt wird nur nach abgeschlossenem Einstieg, sonst kaeme
+ * Neue Konten sehen seinen Anfang im Kodex-Schritt des Einstiegs und werden
+ * beim Abschluss mit eingetragen. Hier geht es um alle anderen: wer schon
+ * laenger dabei ist, liest ihn beim naechsten Besuch genau einmal - vor allem
+ * wegen des Kodex, der seit 25.12.2026 im Brief steht. Gezeigt wird nur nach abgeschlossenem Einstieg, sonst kaeme
  * der Brief doppelt.
  *
  * Ein Lesefehler heisst: nicht zeigen. Ein Brief, der bei jedem Fehler
