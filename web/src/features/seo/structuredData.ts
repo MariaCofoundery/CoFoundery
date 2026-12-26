@@ -9,6 +9,8 @@ import { BRAND_NAME } from "@/features/brand";
  * Rein (kein Server-Code), damit Seiten und Tests dasselbe benutzen.
  */
 export const FOUNDER_NAME = "Maria Schulz";
+/** Die Autorinnen-Seite: Ziel fuer die Person in den strukturierten Daten und fuer Autorenlinks im Blog. */
+export const AUTHOR_PATH = "/maria-schulz";
 
 export type FaqItem = { q: string; a: string };
 type Json = Record<string, unknown>;
@@ -39,13 +41,14 @@ export function founderLd(origin: string, language: "de" | "en" = "de"): Json {
     "@type": "Person",
     "@id": founderId(origin),
     name: FOUNDER_NAME,
+    url: `${origin}${AUTHOR_PATH}`,
     jobTitle: language === "en" ? "Business psychologist, coach and founder" : "Wirtschaftspsychologin, Coachin und Gründerin",
     image: `${origin}/brand/maria.jpg`,
     worksFor: { "@id": orgId(origin) },
     knowsAbout:
       language === "en"
-        ? ["Founding teams", "Co-founder conflicts", "Business psychology", "Coaching"]
-        : ["Gründungsteams", "Konflikte im Gründungsteam", "Wirtschaftspsychologie", "Coaching"],
+        ? ["Founding teams", "Co-founder conflicts", "Business psychology", "Coaching", "Mediation"]
+        : ["Gründungsteams", "Konflikte im Gründungsteam", "Wirtschaftspsychologie", "Coaching", "Mediation"],
   };
 }
 

@@ -6,7 +6,7 @@ import { BlogFooter } from "@/features/blog/BlogFooter";
 import { blogImageUrl, getPublishedBlogPost, listPublishedBlogPosts } from "@/features/blog/blogData";
 import { blogCopy, LANGUAGE_NAMES, readingMinutes, searchDescription, searchTitle } from "@/features/blog/blogModel";
 import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
-import { FOUNDER_NAME, founderId, orgId } from "@/features/seo/structuredData";
+import { AUTHOR_PATH, FOUNDER_NAME, founderId, orgId } from "@/features/seo/structuredData";
 import { BRAND_NAME } from "@/features/brand";
 
 export const dynamic = "force-dynamic";
@@ -40,11 +40,13 @@ export default async function BlogPostPage({ params, searchParams }: { params: P
   const date = new Intl.DateTimeFormat(copy.locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${post.postDate}T00:00:00Z`));
   const suffix = post.language === "en" ? "?lang=en" : "";
   const more = post.categorySlug ? (await listPublishedBlogPosts(post.language, post.categorySlug)).filter((p) => p.slug !== post.slug).slice(0, 2) : [];
+  // Schreibt Maria, fuehrt ihr Name zur Autorinnen-Seite (und die strukturierten Daten zu derselben Person).
+  const isFounder = post.authorName.trim() === FOUNDER_NAME || post.authorName.trim() === "Maria";
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.excerpt, inLanguage: post.language,
     datePublished: post.publishedAt, dateModified: post.updatedAt,
     // Schreibt Maria, verweist der Beitrag auf dieselbe Person wie Startseite und Impressum (SEO/GEO: erkennbare Autorin).
-    author: post.authorName.trim() === FOUNDER_NAME || post.authorName.trim() === "Maria" ? { "@id": founderId(origin), "@type": "Person", name: FOUNDER_NAME } : { "@type": "Person", name: post.authorName },
+    author: isFounder ? { "@id": founderId(origin), "@type": "Person", name: FOUNDER_NAME } : { "@type": "Person", name: post.authorName },
     publisher: { "@id": orgId(origin), "@type": "Organization", name: BRAND_NAME, logo: { "@type": "ImageObject", url: `${origin}/brand/made2found-logo-on-light.png` } },
     mainEntityOfPage: `${origin}/blog/${post.slug}`, ...(post.coverPath ? { image: blogImageUrl(post.coverPath) } : {}),
   };
@@ -59,7 +61,7 @@ export default async function BlogPostPage({ params, searchParams }: { params: P
           <header>
             {post.categorySlug ? <Link href={`/blog/kategorie/${post.categorySlug}${suffix}`} className="font-sans text-[13px] font-bold uppercase tracking-[.06em] text-[#4a2fb8] hover:underline">{post.categoryName}</Link> : null}
             <h1 className="mt-2 font-sans text-4xl font-bold leading-tight tracking-tight text-slate-950">{post.title}</h1>
-            <p className="mt-3 font-sans text-sm text-slate-600">{copy.by} {post.authorName} · <time dateTime={post.postDate}>{date}</time> · {readingMinutes(post.blocks)} {copy.minutes}</p>
+            <p className="mt-3 font-sans text-sm text-slate-600">{copy.by} {isFounder ? <Link href={AUTHOR_PATH} className="underline-offset-4 hover:underline">{post.authorName}</Link> : post.authorName} · <time dateTime={post.postDate}>{date}</time> · {readingMinutes(post.blocks)} {copy.minutes}</p>
             {post.coverPath ? (
               <figure className="mt-6">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

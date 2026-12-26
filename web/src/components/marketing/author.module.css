@@ -1,0 +1,26 @@
+/* Autorinnen-Seite /maria-schulz: nur was landing.module.css noch nicht hat. Farben aus den Variablen dort. */
+.hero { padding-top: clamp(48px, 7vw, 96px); }
+.hero h1 { font-size: clamp(44px, 7vw, 84px); line-height: 1.02; letter-spacing: -.03em; }
+.lead { margin: 0; font-size: clamp(19px, 2vw, 22px); line-height: 1.55; color: var(--body); max-width: 30em; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.facts li { font-family: var(--display); font-size: 12px; letter-spacing: .02em; padding: 8px 14px; border-radius: 999px; background: #f1eeff; color: var(--purple-deep); }
+.storyGrid { display: grid; gap: 40px; }
+.storyText { display: grid; gap: 20px; }
+.storyText p { margin: 0; font-size: 19px; line-height: 1.65; color: var(--body); max-width: 34em; }
+.quote { margin: 0; align-self: start; padding: 36px 32px; border-radius: 28px; background: var(--night); color: var(--night-ink); font-family: var(--serif); font-size: clamp(26px, 3vw, 34px); line-height: 1.25; letter-spacing: -.01em; }
+.quote cite { display: block; margin-top: 20px; font-family: var(--display); font-style: normal; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--night-soft); }
+.boundary { margin: 8px 0 0; padding: 16px 20px; border-radius: 16px; border: 1px solid var(--line); background: #fff; font-size: 16px; color: var(--soft); max-width: 40em; }
+.cards { display: grid; gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
+.cards li { padding: 24px; border-radius: 22px; background: #fff; border: 1px solid var(--line); font-size: 18px; line-height: 1.5; color: var(--body); }
+.podcast { display: grid; gap: 24px; align-items: center; padding: 24px; border-radius: 28px; background: #fff; border: 1px solid var(--line); }
+.podcast img { width: 160px; height: 160px; border-radius: 20px; object-fit: cover; }
+.podcast h2 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -.02em; }
+.podcastText { margin: 6px 0 0; font-size: 18px; color: var(--body); }
+.soon { margin: 10px 0 0; font-family: var(--display); font-size: 12px; letter-spacing: .06em; color: var(--purple-deep); }
+.closeText { margin: 0; font-size: 19px; color: var(--night-soft); max-width: 32em; }
+.closeSig { margin: 0; font-family: var(--serif); font-style: italic; font-size: 26px; }
+@media (min-width: 900px) {
+  .storyGrid { grid-template-columns: 1.25fr .75fr; gap: 64px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .podcast { grid-template-columns: auto 1fr; gap: 32px; padding: 28px 32px; }
+}

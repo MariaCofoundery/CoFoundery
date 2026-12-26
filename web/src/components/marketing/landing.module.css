@@ -224,6 +224,7 @@
 .founderText h2 { font-size: clamp(32px, 5vw, 54px); line-height: 1.06; letter-spacing: -.025em; }
 .founderText p { margin: 0; font-size: 20px; line-height: 1.55; color: var(--body); max-width: 30em; }
 .founderText .sig { font-family: var(--serif); font-style: italic; font-size: 28px; color: var(--ink); }
+.founderText .more { color: var(--purple-deep); margin-top: 0; }
 @media (min-width: 900px) { .founderBox { grid-template-columns: .8fr 1.2fr; gap: 72px; } }
 
 /* ---------- Netzwerk ---------- */

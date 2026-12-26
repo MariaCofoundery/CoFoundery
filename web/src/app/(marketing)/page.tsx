@@ -142,6 +142,7 @@ export default async function Page() {
                 <h2 id="founder-title" data-rv>{c.founder.title}</h2>
                 {c.founder.paragraphs.map((text) => <p key={text} data-rv>{text}</p>)}
                 <p className={land.sig} data-rv>{c.founder.sig}</p>
+                <Link href="/maria-schulz" className={land.more} data-rv>{c.founder.more}</Link>
               </div>
             </div>
           </section>

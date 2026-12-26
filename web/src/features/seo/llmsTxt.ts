@@ -41,6 +41,7 @@ export function buildLlmsTxt({ origin, posts }: { origin: string; posts: readonl
     `- [Für Advisor und Accelerator](${origin}/fuer-advisor): Gründungsteams begleiten, mit klarem Rahmen für Freigaben.`,
     `- [Connect](${origin}/netzwerk): das Netzwerk, in dem Bedarf auf Beitrag trifft.`,
     `- [Unsere Haltung](${origin}/informierte-entscheidungen): warum informierte Entscheidungen statt perfekter Matches.`,
+    `- [Maria Schulz](${origin}/maria-schulz): die Gründerin - Wirtschaftspsychologin, Coachin, selbst gegründet und gestolpert.`,
     `- [Kodex](${origin}/kodex): wie wir miteinander umgehen.`,
     `- [Blog](${origin}/blog): Beiträge rund ums Gründen im Team. [RSS](${origin}/blog/feed.xml)`,
     `- [Impressum](${origin}/impressum)`,

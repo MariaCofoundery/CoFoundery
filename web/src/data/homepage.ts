@@ -148,6 +148,7 @@ const de = {
     ],
     sig: "Maria",
     photoAlt: "Maria, Made2Found",
+    more: "Mehr über Maria →",
   },
 
   // Netzwerk
@@ -334,6 +335,7 @@ const en: typeof de = {
     ],
     sig: "Maria",
     photoAlt: "Maria, Made2Found",
+    more: "More about Maria →",
   },
 
   net: {
