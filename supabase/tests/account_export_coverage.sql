@@ -222,6 +222,8 @@ insert into export_classification values
   ('m2f_offers', 'updated_by', 'nicht betrieb: Werkzeug oder Vermerk des Plattform-Teams'),
   ('m2f_offer_requests', 'answered_by', 'nicht betrieb: Werkzeug oder Vermerk des Plattform-Teams'),
   ('m2f_offer_request_notes', 'updated_by', 'nicht betrieb: Werkzeug oder Vermerk des Plattform-Teams'),
+  ('m2f_offer_formats', 'updated_by', 'nicht betrieb: Werkzeug oder Vermerk des Plattform-Teams'),
+  ('m2f_public_requests', 'handled_by', 'nicht betrieb: Werkzeug oder Vermerk des Plattform-Teams'),
   ('push_bundle_windows', 'user_id', 'nicht fluechtig: technischer Zaehler ohne Inhalt'),
   ('founder_alignment_workbooks', 'created_by', 'nicht gemeinsam: gemeinsames Dokument frueherer Fassungen mit Angaben einer anderen Person'),
   ('founder_alignment_workbooks', 'updated_by', 'nicht gemeinsam: gemeinsames Dokument frueherer Fassungen mit Angaben einer anderen Person'),

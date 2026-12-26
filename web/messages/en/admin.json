@@ -999,7 +999,11 @@
       "invalid": "Something doesn't fit. Please check required fields and lengths.",
       "slugTaken": "This short name already exists.",
       "leadInvalid": "This person can't be set as a lead.",
-      "error": "That didn't work."
+      "error": "That didn't work.",
+      "publicGate": "Public page switched.",
+      "featured": "Starter changed.",
+      "format": "Format saved.",
+      "publicRequest": "Request saved."
     },
     "inbox": {
       "title": "Requests for offers",
@@ -1020,7 +1024,65 @@
       "answer": "Save and notify",
       "note": "Note (team only)",
       "noteSave": "Save note",
-      "mail": "Write email"
+      "mail": "Write email",
+      "membersTitle": "Requests from members"
+    },
+    "publicGate": {
+      "title": "Public page “Die Psychologie des Gründens”",
+      "on": "public",
+      "off": "not public",
+      "textOn": "Anyone can see the page, even without an account, and request workshops. It is listed in the sitemap and in llms.txt.",
+      "textOff": "Visitors can't see the page yet (404). Publish workshops and enter starting prices first, then open it.",
+      "open": "Make page public",
+      "close": "Close page again",
+      "view": "View public page"
+    },
+    "formats": {
+      "title": "Formats and starting prices",
+      "intro": "These apply to every workshop and appear on the public page as shown. Without a price it says “price on request”.",
+      "titleLabel": "Name",
+      "duration": "Duration",
+      "details": "Bullet points (up to four)",
+      "price": "Starting price in euros (net)",
+      "priceHint": "Leave empty = price on request.",
+      "highlighted": "Show as “our suggestion to start with”",
+      "highlightedChip": "Suggestion",
+      "save": "Save format",
+      "error": "The formats could not be loaded."
+    },
+    "featured": {
+      "title": "On the public page",
+      "chip": "Starter",
+      "on": "Shown as a starter for its topic area (up to two per area).",
+      "off": "Listed under “all topics”. The page shows up to two workshops per area as starters.",
+      "set": "Show as starter",
+      "unset": "No longer a starter",
+      "onlyPublished": "Only published workshops appear publicly.",
+      "view": "View publicly"
+    },
+    "publicInbox": {
+      "title": "Requests without an account",
+      "intro": "These come in through the public workshop page. The people have no account: reply by email. They are deleted after twelve months.",
+      "open": "Open",
+      "done": "Done",
+      "empty": "No requests without an account.",
+      "general": "No specific topic",
+      "for": {
+        "team": "for their team",
+        "program": "for a program",
+        "self": "for themselves"
+      },
+      "status": {
+        "open": "open",
+        "in_contact": "in contact",
+        "closed": "done",
+        "declined": "declined"
+      },
+      "statusLabel": "Status",
+      "note": "Note (team only)",
+      "save": "Save",
+      "mail": "Reply by email",
+      "subject": "Your request to Made2Found"
     }
   }
 }

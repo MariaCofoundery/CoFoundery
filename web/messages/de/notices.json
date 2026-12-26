@@ -62,7 +62,8 @@
     "expert_feedback_new": "Zu einem deiner Pakete gibt es eine neue Rückmeldung.",
     "expert_agreement_new": "Maria hat eine Vereinbarung zu deiner Provision eingetragen. Schau sie dir an und bestätige sie.",
     "offer_request_new": "Es gibt eine neue Anfrage an ein Angebot von Made2Found.",
-    "offer_request_answered": "Zu deiner Anfrage an Made2Found gibt es Neuigkeiten."
+    "offer_request_answered": "Zu deiner Anfrage an Made2Found gibt es Neuigkeiten.",
+    "offer_public_request_new": "Über die öffentliche Workshop-Seite ist eine Anfrage ohne Konto gekommen."
   },
   "announcements": {
     "eyebrow": "Mitteilung",

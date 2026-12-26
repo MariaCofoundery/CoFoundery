@@ -53,7 +53,7 @@ export type Offer = {
 
 export type OfferDetail = Offer & { body: string | null; preview: boolean; myOpenRequest: string | null };
 
-export type AdminOffer = Offer & { body: string | null; internalNote: string | null; openRequests: number; updatedAt: string | null };
+export type AdminOffer = Offer & { body: string | null; internalNote: string | null; openRequests: number; updatedAt: string | null; featured: boolean };
 
 export type MyOfferRequest = {
   id: string;
@@ -136,7 +136,7 @@ export function parseAdminOffers(value: unknown): AdminOffer[] {
     const offer = parseOffer(item);
     const raw = obj(item);
     return offer && raw
-      ? [{ ...offer, body: str(raw.body), internalNote: str(raw.internal_note), openRequests: num(raw.open_requests) ?? 0, updatedAt: str(raw.updated_at) }]
+      ? [{ ...offer, body: str(raw.body), internalNote: str(raw.internal_note), openRequests: num(raw.open_requests) ?? 0, updatedAt: str(raw.updated_at), featured: raw.featured === true }]
       : [];
   });
 }
@@ -211,7 +211,7 @@ export function offerErrorResult(message: string | undefined): (typeof OFFER_RES
   return map.find(([code]) => value.includes(code))?.[1] ?? "error";
 }
 
-export const ADMIN_OFFER_RESULT_KEYS = ["saved", "status", "leads", "answered", "noted", "gate", "invalid", "slugTaken", "leadInvalid", "error"] as const;
+export const ADMIN_OFFER_RESULT_KEYS = ["saved", "status", "leads", "answered", "noted", "gate", "publicGate", "featured", "format", "publicRequest", "invalid", "slugTaken", "leadInvalid", "error"] as const;
 
 export function adminOfferErrorResult(message: string | undefined): (typeof ADMIN_OFFER_RESULT_KEYS)[number] {
   const value = message ?? "";

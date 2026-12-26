@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { listBlogCategorySitemap, listBlogSitemap } from "@/features/blog/blogData";
+import { getPublicCatalog } from "@/features/offers/publicOfferData";
+import { offerPath, PUBLIC_BASE } from "@/features/offers/publicOfferModel";
 import { createClient } from "@/lib/supabase/server";
 import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
 
@@ -29,6 +31,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
   staticPages.push(...blogPages);
+  // Workshops: nur, wenn das Team die Seite geoeffnet hat - vorher kennt die Suche sie nicht.
+  const catalog = await getPublicCatalog().catch(() => ({ open: false as const }));
+  if (catalog.open) {
+    staticPages.push(
+      { url: `${origin}${PUBLIC_BASE}`, changeFrequency: "weekly", priority: 0.8 },
+      { url: `${origin}${PUBLIC_BASE}/themen`, changeFrequency: "weekly", priority: 0.6 },
+      ...catalog.offers.map((offer) => ({
+        url: `${origin}${offerPath(offer.slug)}`,
+        ...(offer.updatedAt ? { lastModified: new Date(offer.updatedAt) } : {}),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      })),
+    );
+  }
   if (error) return staticPages;
   return [...staticPages, ...(data ?? []).map((entry: { path: string; updated_at: string }) => ({
     url: `${origin}${entry.path}`,

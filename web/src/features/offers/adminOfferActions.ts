@@ -13,6 +13,7 @@ import {
   isOfferArea,
   slugFromTitle,
 } from "@/features/offers/offerModel";
+import { FORMAT_KEYS, priceInputToCents, PUBLIC_REQUEST_STATUSES } from "@/features/offers/publicOfferModel";
 
 /**
  * Angebote von Made2Found pflegen (20270709120000). Nur fuer das Plattform-Team; jede Aktion ruft eine admin_-Funktion,
@@ -104,4 +105,60 @@ export async function adminSetOfferRequestNoteAction(formData: FormData) {
   const { error } = UUID.test(id) ? await client.rpc("admin_set_m2f_offer_request_note", { p_id: id, p_note: text(formData, "note") }) : { error: { message: "offer_request_invalid" } };
   revalidatePath(REQUESTS);
   redirect(`${REQUESTS}?ergebnis=${error ? adminOfferErrorResult(error.message) : "noted"}#anfrage-${id}`);
+}
+
+// --- Oeffentliche Workshop-Seite (20270710120000) --------------------------------------------------------------------
+
+function refreshPublic() {
+  revalidatePath("/psychologie-des-gruendens", "layout");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
+}
+
+export async function adminSetOffersPublicAction(enabled: boolean) {
+  const client = await requirePlatformAdmin();
+  const { error } = await client.rpc("admin_set_platform_switch", { p_key: "offers_public", p_enabled: enabled });
+  refresh();
+  refreshPublic();
+  redirect(`${LIST}?ergebnis=${error ? "error" : "publicGate"}#oeffentlich`);
+}
+
+export async function adminSetOfferFeaturedAction(id: string, featured: boolean) {
+  const client = await requirePlatformAdmin();
+  const { error } = UUID.test(id) ? await client.rpc("admin_set_m2f_offer_featured", { p_offer: id, p_featured: featured }) : { error: { message: "offer_invalid" } };
+  refresh();
+  refreshPublic();
+  redirect(`${LIST}/${UUID.test(id) ? id : ""}?ergebnis=${error ? adminOfferErrorResult(error.message) : "featured"}#oeffentlich`);
+}
+
+export async function adminSaveOfferFormatAction(formData: FormData) {
+  const client = await requirePlatformAdmin();
+  const key = FORMAT_KEYS.find((value) => value === text(formData, "key"));
+  const price = priceInputToCents(text(formData, "price"));
+  const details = formData.getAll("details").filter((value): value is string => typeof value === "string").map((value) => value.trim()).filter(Boolean);
+  const { error } =
+    key && price !== undefined
+      ? await client.rpc("admin_save_m2f_format", {
+          p_key: key,
+          p_title: text(formData, "title"),
+          p_duration: text(formData, "duration"),
+          p_details: details,
+          p_price_cents: price,
+          p_highlighted: formData.get("highlighted") === "on",
+        })
+      : { error: { message: "offer_invalid" } };
+  refreshPublic();
+  redirect(`${LIST}?ergebnis=${error ? adminOfferErrorResult(error.message) : "format"}#formate`);
+}
+
+export async function adminSetPublicRequestAction(formData: FormData) {
+  const client = await requirePlatformAdmin();
+  const id = text(formData, "requestId");
+  const status = PUBLIC_REQUEST_STATUSES.find((value) => value === text(formData, "status"));
+  const { error } =
+    UUID.test(id) && status
+      ? await client.rpc("admin_set_m2f_public_request", { p_request: id, p_status: status, p_note: text(formData, "note") })
+      : { error: { message: "offer_invalid" } };
+  revalidatePath(REQUESTS);
+  redirect(`${REQUESTS}?ergebnis=${error ? adminOfferErrorResult(error.message) : "publicRequest"}#ohne-konto-${id}`);
 }

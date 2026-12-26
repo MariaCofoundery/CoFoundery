@@ -6,10 +6,15 @@ import { FOUNDER_NAME } from "@/features/seo/structuredData";
  * Inhalte: keine Mitglieder, keine Teams, keine geschlossenen Bereiche, nichts, was erst noch veroeffentlicht wird.
  */
 export type LlmsPost = { slug: string; title: string; excerpt: string; language: string };
+/** Veroeffentlichte Workshops - null, solange die Workshop-Seite nicht oeffentlich ist. */
+export type LlmsWorkshop = { slug: string; title: string; focus: string | null };
 
 const line = (value: string) => value.replace(/\s+/g, " ").trim();
 
-export function buildLlmsTxt({ origin, posts }: { origin: string; posts: readonly LlmsPost[] }): string {
+export function buildLlmsTxt({ origin, posts, workshops = null }: { origin: string; posts: readonly LlmsPost[]; workshops?: readonly LlmsWorkshop[] | null }): string {
+  const workshopLines = (workshops ?? [])
+    .slice(0, 60)
+    .map((w) => `- [${line(w.title)}](${origin}/psychologie-des-gruendens/${w.slug})${w.focus ? `: ${line(w.focus)}` : ""}`);
   const blog = posts
     .slice(0, 30)
     .map((post) => `- [${line(post.title)}](${origin}/blog/${post.slug})${post.excerpt ? `: ${line(post.excerpt)}` : ""}${post.language === "en" ? " (English)" : ""}`);
@@ -41,10 +46,12 @@ export function buildLlmsTxt({ origin, posts }: { origin: string; posts: readonl
     `- [Für Advisor und Accelerator](${origin}/fuer-advisor): Gründungsteams begleiten, mit klarem Rahmen für Freigaben.`,
     `- [Connect](${origin}/netzwerk): das Netzwerk, in dem Bedarf auf Beitrag trifft.`,
     `- [Unsere Haltung](${origin}/informierte-entscheidungen): warum informierte Entscheidungen statt perfekter Matches.`,
+    ...(workshops ? [`- [Die Psychologie des Gründens](${origin}/psychologie-des-gruendens): Workshops für Gründungsteams und Programme, mit Maria Schulz. Online oder vor Ort, auf Deutsch, Vorgespräch kostenlos.`] : []),
     `- [Maria Schulz](${origin}/maria-schulz): die Gründerin - Wirtschaftspsychologin, Coachin, selbst gegründet und gestolpert.`,
     `- [Kodex](${origin}/kodex): wie wir miteinander umgehen.`,
     `- [Blog](${origin}/blog): Beiträge rund ums Gründen im Team. [RSS](${origin}/blog/feed.xml)`,
     `- [Impressum](${origin}/impressum)`,
+    ...(workshopLines.length ? ["", "## Workshops", "", ...workshopLines] : []),
     ...(blog.length ? ["", "## Blog", "", ...blog] : []),
     "",
     "## English",

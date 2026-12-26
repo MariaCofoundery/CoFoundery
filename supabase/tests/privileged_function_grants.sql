@@ -70,6 +70,15 @@ select extensions.plan(7);
 -- veroeffentlichte Fassung gibt (bewusst: die Nutzungsbedingungen liegen so als "Entwurf, noch nicht verbindlich" fuer
 -- die Anwaeltin bereit); danach bleiben neue Entwuerfe privat (legal_texts.sql prueft das).
 --
+-- DAZUGEKOMMEN AM 26.12.2026: offers_public, public_m2f_catalog, public_m2f_offer, submit_m2f_public_request
+-- (20270710120000, oeffentliche Workshop-Seite "Die Psychologie des Gruendens"). Entscheidung von Maria: Workshops sind
+-- oeffentlich, Anfragen auch ohne Konto. GEPRUEFT UND KEIN LECK: offers_public sagt nur ja/nein zum Schalter. Katalog
+-- und Workshop antworten bei geschlossenem Schalter mit {open:false} bzw. null und liefern sonst NUR veroeffentlichte
+-- Workshops mit den Feldern, die auf der Seite stehen - keine Leitung, keine interne Notiz, keine Anfragen. Die Anfrage
+-- schreibt nur (Rueckgabe void), prueft Schalter, Laengen, E-Mail-Form und Datenschutz-Haken, begrenzt auf 3 je
+-- Adresse und Tag und 30 je Stunde insgesamt und loescht Anfragen nach 12 Monaten; lesen kann sie nur das Team
+-- (m2f_offers_public.sql prueft das).
+--
 -- Der Wachhund hat also nicht gebellt, weil etwas offen war, sondern weil eine
 -- Ausnahme hinzukam, ueber die ein Mensch entscheiden muss. Das ist seine
 -- Aufgabe - und deshalb bleibt die Liste eine Liste und wird keine Regel
@@ -101,7 +110,11 @@ select extensions.is(
        'public_blog_sitemap',
        'public_blog_category_sitemap',
        'check_invite_code_for_signup',
-       'get_legal_text'
+       'get_legal_text',
+       'offers_public',
+       'public_m2f_catalog',
+       'public_m2f_offer',
+       'submit_m2f_public_request'
      )),
   '',
   'keine security-definer-Funktion ohne Aufruferpruefung ist fuer anon ausfuehrbar');

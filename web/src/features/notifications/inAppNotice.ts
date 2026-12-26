@@ -117,6 +117,8 @@ export const IN_APP_NOTICE_KINDS = [
   // Angebote von Made2Found (20270709120000): neue Anfrage ans Team, Antwort an die Person. Beide ohne Inhalt.
   "offer_request_new",
   "offer_request_answered",
+  // Anfrage von der oeffentlichen Seite, ohne Konto (20270710120000): nur ans Team, ohne Inhalt.
+  "offer_public_request_new",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

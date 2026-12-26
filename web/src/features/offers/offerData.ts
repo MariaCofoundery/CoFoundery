@@ -9,6 +9,7 @@ import {
   parseOfferDetail,
   parseOffers,
 } from "@/features/offers/offerModel";
+import { parseAdminFormats, parseAdminPublicRequests } from "@/features/offers/publicOfferModel";
 
 /** Lesen fuer die Angebote von Made2Found (20270709120000). Fehler fuehren zu leeren Listen, nie zu fremden Daten. */
 
@@ -76,4 +77,16 @@ export async function adminGetLeadCandidates(client: SupabaseClient): Promise<{ 
 export async function adminGetOfferRequests(client: SupabaseClient, view: "open" | "all") {
   const { data, error } = await client.rpc("admin_m2f_offer_requests", { p_view: view });
   return error ? null : parseAdminOfferRequests(data);
+}
+
+/** Formate mit Ab-Preisen fuer die oeffentliche Seite (20270710120000). */
+export async function adminGetFormats(client: SupabaseClient) {
+  const { data, error } = await client.rpc("admin_m2f_formats");
+  return error ? null : parseAdminFormats(data);
+}
+
+/** Anfragen ohne Konto: offen (offen, im Gespraech) oder erledigt (erledigt, abgesagt). */
+export async function adminGetPublicRequests(client: SupabaseClient, view: "open" | "done") {
+  const { data, error } = await client.rpc("admin_m2f_public_requests", { p_view: view });
+  return error ? null : parseAdminPublicRequests(data);
 }

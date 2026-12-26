@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requirePlatformAdmin } from "@/features/moderation/access";
-import { adminSaveOfferAction, adminSetOfferLeadsAction, adminSetOfferStatusAction } from "@/features/offers/adminOfferActions";
+import { adminSaveOfferAction, adminSetOfferFeaturedAction, adminSetOfferLeadsAction, adminSetOfferStatusAction } from "@/features/offers/adminOfferActions";
+import { offerPath } from "@/features/offers/publicOfferModel";
 import { adminGetLeadCandidates, adminGetOffer } from "@/features/offers/offerData";
 import { ADMIN_OFFER_RESULT_KEYS, OFFER_AREAS, OFFER_AUDIENCES, OFFER_FORMATS, OFFER_KINDS, OFFER_LIMITS } from "@/features/offers/offerModel";
 import { button, CARD, chip, FIELD, FIELD_HINT, FIELD_LABEL, notice } from "@/features/ui/design";
@@ -93,6 +94,31 @@ export default async function AdminOfferEditPage({ params, searchParams }: { par
       ) : (
         <p className="mt-4 text-small text-muted">{t("edit.saveFirst")}</p>
       )}
+
+      {offer && offer.kind === "workshop" ? (
+        <section id="oeffentlich" aria-labelledby="featured-title" className={`mt-4 scroll-mt-24 ${CARD}`} data-admin-offer-featured>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 id="featured-title" className="text-heading font-semibold text-ink">
+              {t("featured.title")}
+            </h2>
+            {offer.featured ? <span className={chip("action")}>{t("featured.chip")}</span> : null}
+          </div>
+          <p className="mt-2 max-w-2xl text-body text-ink-soft">{offer.featured ? t("featured.on") : t("featured.off")}</p>
+          {offer.status !== "published" ? <p className="mt-1 text-small text-muted">{t("featured.onlyPublished")}</p> : null}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <form action={adminSetOfferFeaturedAction.bind(null, offer.id, !offer.featured)}>
+              <button type="submit" className={button("secondary", "sm")}>
+                {offer.featured ? t("featured.unset") : t("featured.set")}
+              </button>
+            </form>
+            {offer.status === "published" ? (
+              <Link href={offerPath(offer.slug)} className={button("quiet", "sm")}>
+                {t("featured.view")} →
+              </Link>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
       <form action={adminSaveOfferAction} className={`mt-6 grid gap-5 ${CARD}`} data-admin-offer-form>
         {offer ? <input type="hidden" name="id" value={offer.id} /> : null}

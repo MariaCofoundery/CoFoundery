@@ -999,7 +999,11 @@
       "invalid": "Da passt etwas nicht. Bitte Pflichtfelder und Längen prüfen.",
       "slugTaken": "Diesen Kurznamen gibt es schon.",
       "leadInvalid": "Diese Person kann nicht als Leitung eingetragen werden.",
-      "error": "Das hat nicht geklappt."
+      "error": "Das hat nicht geklappt.",
+      "publicGate": "Öffentliche Seite umgestellt.",
+      "featured": "Einstieg geändert.",
+      "format": "Format gespeichert.",
+      "publicRequest": "Anfrage gespeichert."
     },
     "inbox": {
       "title": "Anfragen an Angebote",
@@ -1020,7 +1024,65 @@
       "answer": "Speichern und Bescheid geben",
       "note": "Notiz (nur Team)",
       "noteSave": "Notiz speichern",
-      "mail": "Mail schreiben"
+      "mail": "Mail schreiben",
+      "membersTitle": "Anfragen von Mitgliedern"
+    },
+    "publicGate": {
+      "title": "Öffentliche Seite „Die Psychologie des Gründens“",
+      "on": "öffentlich",
+      "off": "nicht öffentlich",
+      "textOn": "Alle können die Seite sehen, auch ohne Konto, und Workshops anfragen. Sie steht in der Sitemap und in llms.txt.",
+      "textOff": "Die Seite gibt es noch nicht für Besucher (404). Erst Workshops veröffentlichen, Ab-Preise eintragen, dann öffnen.",
+      "open": "Seite öffentlich machen",
+      "close": "Seite wieder schließen",
+      "view": "Öffentliche Seite ansehen"
+    },
+    "formats": {
+      "title": "Formate und Ab-Preise",
+      "intro": "Gelten für alle Workshops und stehen so auf der öffentlichen Seite. Ohne Preis steht dort „Preis auf Anfrage“.",
+      "titleLabel": "Name",
+      "duration": "Dauer",
+      "details": "Stichpunkte (bis zu vier)",
+      "price": "Ab-Preis in Euro (netto)",
+      "priceHint": "Leer lassen = Preis auf Anfrage.",
+      "highlighted": "Als „Unser Vorschlag für den Einstieg“ zeigen",
+      "highlightedChip": "Vorschlag",
+      "save": "Format speichern",
+      "error": "Die Formate konnten nicht geladen werden."
+    },
+    "featured": {
+      "title": "Auf der öffentlichen Seite",
+      "chip": "Einstieg",
+      "on": "Wird als Einstieg seiner Themenwelt gezeigt (bis zu zwei je Welt).",
+      "off": "Steht unter „Alle Themen“. Als Einstieg zeigt die Seite je Welt bis zu zwei Workshops.",
+      "set": "Als Einstieg zeigen",
+      "unset": "Nicht mehr als Einstieg",
+      "onlyPublished": "Öffentlich erscheinen nur veröffentlichte Workshops.",
+      "view": "Öffentlich ansehen"
+    },
+    "publicInbox": {
+      "title": "Anfragen ohne Konto",
+      "intro": "Kommen über die öffentliche Workshop-Seite. Die Personen haben kein Konto: Antwort per E-Mail. Nach zwölf Monaten werden sie gelöscht.",
+      "open": "Offen",
+      "done": "Erledigt",
+      "empty": "Keine Anfragen ohne Konto.",
+      "general": "Ohne bestimmtes Thema",
+      "for": {
+        "team": "für ihr Team",
+        "program": "für ein Programm",
+        "self": "für sich"
+      },
+      "status": {
+        "open": "offen",
+        "in_contact": "im Gespräch",
+        "closed": "erledigt",
+        "declined": "abgesagt"
+      },
+      "statusLabel": "Stand",
+      "note": "Notiz (nur fürs Team)",
+      "save": "Speichern",
+      "mail": "Antworten per E-Mail",
+      "subject": "Deine Anfrage bei Made2Found"
     }
   }
 }
