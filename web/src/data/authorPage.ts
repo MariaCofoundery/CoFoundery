@@ -6,7 +6,7 @@
 //   - ihre Ueber-mich-Seite auf shedoescoaching.de - Arbeitsweise, Qualifikationen und das Persoenliche
 //     (Kaffee, Kamera, Flieder, schlechte Wortwitze), auf Gruendungsteams uebertragen.
 // Bewusst NICHT uebernommen: die Partnerschafts-Geschichte (gehoert zu ihrem Coaching fuer Frauen, nicht hierher),
-// Hypnose und TRE (wirken im Gruenderkontext eher fremd; Maria entscheidet). Kodex: "Coaching, keine Therapie".
+// Kodex: "Coaching, keine Therapie". TRE und Hypnose nach Milton Erickson stehen seit 26.12.2026 auf Marias Wunsch drin.
 // Aenderungen an diesen Texten nur mit Marias Okay - es ist ihre Stimme.
 
 export type AuthorPageContent = {
@@ -60,6 +60,8 @@ const de: AuthorPageContent = {
       "Coaching- und Mediationsausbildung",
       "Nervensystemarbeit und traumainformierte Begleitung",
       "EMDR und EMDR Advanced für Coaches",
+      "TRE (Tension & Trauma Releasing Exercises)",
+      "Hypnose nach Milton Erickson",
       "Jahre als Einzelunternehmerin und im klassischen Job",
       "Ein Startup von innen, inklusive Bauchlandung",
     ],
@@ -129,6 +131,8 @@ const en: AuthorPageContent = {
       "Coaching and mediation training",
       "Nervous system work and trauma-informed support",
       "EMDR and EMDR Advanced for coaches",
+      "TRE (Tension & Trauma Releasing Exercises)",
+      "Ericksonian hypnosis (after Milton Erickson)",
       "Years as a solo business owner and in regular jobs",
       "A startup from the inside, belly flop included",
     ],

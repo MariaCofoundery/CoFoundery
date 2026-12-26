@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { readTermsVersion } from "@/features/legal/termsConsent";
+import { getOffer } from "@/features/offers/offerData";
 import { offerErrorResult, PREFERRED_FORMATS, REQUEST_FOR, SLUG_PATTERN } from "@/features/offers/offerModel";
+import { getNotificationRecipient } from "@/lib/email/notificationRecipient";
+import { sendOfferRequestConfirmEmail, sendOfferRequestTeamNotice } from "@/lib/email/sendOfferRequestEmails";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 /**
@@ -51,6 +54,18 @@ export async function sendOfferRequestAction(formData: FormData) {
         p_group_size: Number.isInteger(size) && size > 0 ? size : null,
       });
   if (error) redirect(`${back}?ergebnis=${offerErrorResult(error.message)}#anfrage`);
+
+  // Mail ans Team und Eingangsbestaetigung an die eigene Konto-Adresse, in der eigenen Sprache. Beigabe: Ein
+  // Fehler beim Versand aendert nichts an der gespeicherten Anfrage.
+  const [offer, recipient] = await Promise.all([
+    SLUG_PATTERN.test(slug) ? getOffer(client, slug).catch(() => null) : Promise.resolve(null),
+    getNotificationRecipient(user.id).catch(() => null),
+  ]);
+  const offerTitle = offer?.title ?? null;
+  await Promise.allSettled([
+    sendOfferRequestTeamNotice({ channel: "member", offerTitle }),
+    ...(recipient ? [sendOfferRequestConfirmEmail({ recipientEmail: recipient.email, channel: "member", offerTitle, language: recipient.locale === "en" ? "en" : "de" })] : []),
+  ]);
   revalidatePath(MINE);
   redirect(`${MINE}?ergebnis=offerSent#angebote`);
 }

@@ -19,6 +19,7 @@ Ein „Schalter“ ist hier also: Variable ändern, Redeploy.
 | `CRON_SECRET` | Schutz der beiden Cron-Routen | Beide antworten 503 und **löschen nichts** |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (+ `RESEND_FROM_NAME`, `RESEND_REPLY_TO_EMAIL`) | Einladungs- und Benachrichtigungsmails | Mail wird nicht gesendet, Aktion meldet `missing_resend_api_key` / `missing_resend_from_email` |
 | `FEEDBACK_NOTIFICATION_EMAIL` | Empfänger für Feedback-Hinweise | Keine Benachrichtigung |
+| `OFFER_NOTIFICATION_EMAIL` | Empfänger der Mail „Neue Workshop-Anfrage“ (nur dass und welcher Workshop, keine Angaben zur Person); ersatzweise `FEEDBACK_NOTIFICATION_EMAIL` | Keine Team-Mail, nur der Hinweis im Admin |
 | `CRON_ALERT_EMAIL` | Empfänger der Fehler-Mail eines Zeitplanlaufs; ersatzweise `FEEDBACK_NOTIFICATION_EMAIL` | Kein Alarm, nur Protokoll |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (+ `VAPID_SUBJECT`) | Web-Push | Push still aus (nur Production konfiguriert, siehe Memory) |
 | `RESEARCH_HASH_SALT` | Pseudonymisierung bekannter Kennungen (Forschung, Konto-Löschung) | Kein Hash, `null` |

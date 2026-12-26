@@ -1,7 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getPublicCatalog } from "@/features/offers/publicOfferData";
 import { PUBLIC_FOR, publicRequestErrorKey, safePublicReturn } from "@/features/offers/publicOfferModel";
+import { sendOfferRequestConfirmEmail, sendOfferRequestTeamNotice } from "@/lib/email/sendOfferRequestEmails";
 import { createClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
@@ -42,5 +44,14 @@ export async function submitPublicOfferRequestAction(formData: FormData) {
     p_message: text(formData, "message"),
   });
   if (error) fail(publicRequestErrorKey(error.message));
+
+  // Erst nach dem Speichern: Mail ans Team und Eingangsbestaetigung (nur der Titel aus der Datenbank, sonst nichts
+  // aus dem Formular). Ein Fehler beim Versand aendert nichts an der gespeicherten Anfrage.
+  const catalog = offer ? await getPublicCatalog() : null;
+  const offerTitle = catalog?.open ? (catalog.offers.find((o) => o.id === offer)?.title ?? null) : null;
+  await Promise.allSettled([
+    sendOfferRequestTeamNotice({ channel: "public", offerTitle }),
+    sendOfferRequestConfirmEmail({ recipientEmail: text(formData, "email").toLowerCase(), channel: "public", offerTitle, language: "de" }),
+  ]);
   redirect(done);
 }
