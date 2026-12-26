@@ -16,6 +16,9 @@ import { BETA_ACCESS_REQUEST_EMAIL, getBetaAccessRequestHref } from "@/features/
 import { BRAND_NAME } from "@/features/brand";
 import { InstalledAppEntry } from "@/features/navigation/InstalledAppEntry";
 import { getRequestLocale } from "@/i18n/getLocale";
+import { JsonLd } from "@/features/seo/JsonLd";
+import { DEFAULT_OG_IMAGE, faqLd, pageGraph } from "@/features/seo/structuredData";
+import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -24,8 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: content.seoTitle, description: content.seoDescription,
     applicationName: BRAND_NAME,
     alternates: { canonical: "/" },
-    openGraph: { title: content.seoTitle, description: content.seoDescription, type: "website", url: "/", siteName: BRAND_NAME, locale: locale === "en" ? "en_US" : "de_DE" },
-    twitter: { card: "summary", title: content.seoTitle, description: content.seoDescription },
+    openGraph: { title: content.seoTitle, description: content.seoDescription, type: "website", url: "/", siteName: BRAND_NAME, locale: locale === "en" ? "en_US" : "de_DE", images: [DEFAULT_OG_IMAGE] },
+    twitter: { card: "summary_large_image", title: content.seoTitle, description: content.seoDescription, images: [DEFAULT_OG_IMAGE.url] },
   };
 }
 
@@ -36,7 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * Beta"; jeder Abschnitt, der etwas will, hat denselben Knopf mit demselben Text.
  */
 export default async function Page() {
-  const c = getHomepageContent(await getRequestLocale());
+  const locale = await getRequestLocale();
+  const c = getHomepageContent(locale);
   const o = c.overview;
   const primary = `${land.btn} ${land.btnLg} ${land.btnPrimary}`;
   return (
@@ -206,6 +210,8 @@ export default async function Page() {
             </div>
           </section>
         </div>
+        {/* Strukturierte Daten (SEO/GEO): wer dahinter steht und die FAQ genau wie oben sichtbar. */}
+        <JsonLd data={pageGraph(getPublicAppOrigin(), locale, [faqLd(c.faq.items)])} />
       </main>
       <footer className={`${styles.container} ${styles.footer}`}>
         <div><Link href="/" className={styles.footerBrand}><BrandLogo className={styles.footerLogo} claim claimClassName={styles.footerClaimText} sizes="208px" /></Link><p>{c.footer}</p><span>© 2026 {BRAND_NAME}</span></div>

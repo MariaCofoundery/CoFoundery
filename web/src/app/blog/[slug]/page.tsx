@@ -6,6 +6,8 @@ import { BlogFooter } from "@/features/blog/BlogFooter";
 import { blogImageUrl, getPublishedBlogPost, listPublishedBlogPosts } from "@/features/blog/blogData";
 import { blogCopy, LANGUAGE_NAMES, readingMinutes, searchDescription, searchTitle } from "@/features/blog/blogModel";
 import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
+import { FOUNDER_NAME, founderId, orgId } from "@/features/seo/structuredData";
+import { BRAND_NAME } from "@/features/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +42,10 @@ export default async function BlogPostPage({ params, searchParams }: { params: P
   const more = post.categorySlug ? (await listPublishedBlogPosts(post.language, post.categorySlug)).filter((p) => p.slug !== post.slug).slice(0, 2) : [];
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.excerpt, inLanguage: post.language,
-    datePublished: post.publishedAt, dateModified: post.updatedAt, author: { "@type": "Person", name: post.authorName },
+    datePublished: post.publishedAt, dateModified: post.updatedAt,
+    // Schreibt Maria, verweist der Beitrag auf dieselbe Person wie Startseite und Impressum (SEO/GEO: erkennbare Autorin).
+    author: post.authorName.trim() === FOUNDER_NAME || post.authorName.trim() === "Maria" ? { "@id": founderId(origin), "@type": "Person", name: FOUNDER_NAME } : { "@type": "Person", name: post.authorName },
+    publisher: { "@id": orgId(origin), "@type": "Organization", name: BRAND_NAME, logo: { "@type": "ImageObject", url: `${origin}/brand/made2found-logo-on-light.png` } },
     mainEntityOfPage: `${origin}/blog/${post.slug}`, ...(post.coverPath ? { image: blogImageUrl(post.coverPath) } : {}),
   };
   return (

@@ -14,6 +14,9 @@ import { getHomepageContent } from "@/data/homepage";
 import { BETA_ACCESS_REQUEST_EMAIL, getBetaAccessRequestHref } from "@/features/auth/betaAccess";
 import { BRAND_NAME } from "@/features/brand";
 import { getRequestLocale } from "@/i18n/getLocale";
+import { JsonLd } from "@/features/seo/JsonLd";
+import { DEFAULT_OG_IMAGE, faqLd, pageGraph } from "@/features/seo/structuredData";
+import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -22,8 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: content.seoTitle, description: content.seoDescription,
     applicationName: BRAND_NAME,
     alternates: { canonical: "/fuer-advisor" },
-    openGraph: { title: content.seoTitle, description: content.seoDescription, type: "website", url: "/fuer-advisor", siteName: BRAND_NAME, locale: locale === "en" ? "en_US" : "de_DE" },
-    twitter: { card: "summary", title: content.seoTitle, description: content.seoDescription },
+    openGraph: { title: content.seoTitle, description: content.seoDescription, type: "website", url: "/fuer-advisor", siteName: BRAND_NAME, locale: locale === "en" ? "en_US" : "de_DE", images: [DEFAULT_OG_IMAGE] },
+    twitter: { card: "summary_large_image", title: content.seoTitle, description: content.seoDescription, images: [DEFAULT_OG_IMAGE.url] },
   };
 }
 
@@ -157,6 +160,8 @@ export default async function AdvisorPage() {
             </div>
           </section>
         </div>
+        {/* Strukturierte Daten (SEO/GEO): wer dahinter steht und die FAQ genau wie oben sichtbar. */}
+        <JsonLd data={pageGraph(getPublicAppOrigin(), locale, [faqLd(c.faq.items)])} />
       </main>
       <footer className={`${styles.container} ${styles.footer}`}>
         <div><Link href="/" className={styles.footerBrand}><BrandLogo className={styles.footerLogo} claim claimClassName={styles.footerClaimText} sizes="208px" /></Link><p>{home.footer}</p><span>© 2026 {BRAND_NAME}</span></div>
