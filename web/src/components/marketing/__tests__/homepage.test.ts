@@ -214,10 +214,14 @@ test("the aurora shows through every dark part of the page, light parts carry a 
   assert.match(sky, /main > section:not\(\[data-light\]\)/);
 });
 
-test("the band repeats the workshop page's sentences Maria approved, and stands still with less motion", () => {
+test("the sentences glide in one after another while scrolling, and stand still with less motion", () => {
+  const scroller = readFileSync("src/components/site/QuoteScroller.tsx", "utf8");
   assert.deepEqual(getHomepageContent("de").home.band.items, ["„Alle nicken. Eine Person schreibt mir danach.“", "„Ich dachte, du machst das gern.“", "„Der Anruf, den ich seit drei Wochen aufschiebe.“", "„Der Launch ist vorbei. Warum bin ich so leer?“"]);
   assert.equal(getHomepageContent("en").home.band.items.length, 4);
-  // Die zweite Spur ist nur fuer die Endlosschleife da; Vorlesehilfen lesen jeden Satz einmal.
-  assert.match(page, /<ul className=\{s\.marqueeTrack\} aria-hidden="true">/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.marqueeTrack \{ animation: none; \}|@media \(prefers-reduced-motion: reduce\)[\s\S]*\.marqueeTrack\[aria-hidden\] \{ display: none; \}/);
+  assert.match(page, /<QuoteScroller id="band-title" label=\{h\.band\.label\} items=\{h\.band\.items\} after=\{h\.band\.after\} \/>/);
+  // Vom Scrollen getrieben, nicht von der Uhr: kein Endlosband mehr.
+  assert.doesNotMatch(css, /@keyframes marquee/);
+  assert.match(scroller, /prefers-reduced-motion: reduce/);
+  assert.match(scroller, /removeEventListener\("scroll"/);
+  assert.match(css, /\.quotesStill \.quotesStick \{ position: static;/);
 });

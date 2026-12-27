@@ -216,22 +216,33 @@ button.chip[aria-pressed="true"] { background: linear-gradient(90deg, rgba(51, 2
 .bigq { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 3.8vw, 58px); line-height: 1.06; letter-spacing: -.01em; margin: 0; }
 
 /* Grosser Satz mitten im Polarlicht (Startseite) */
-.statement { padding: 170px 0 150px; text-align: center; }
+.statement { padding: 170px 0 200px; text-align: center; }
 .statementTitle { margin: 0; display: flex; flex-direction: column; align-items: center; font-weight: 600; font-size: clamp(40px, 7.4vw, 120px); line-height: .98; letter-spacing: -.05em; text-shadow: 0 0 60px rgba(6, 5, 26, .6); }
 .statementTitle span, .statementTitle em { white-space: nowrap; }
 .statementText { margin: 56px auto 0; max-width: 640px; display: flex; flex-direction: column; gap: 18px; font-size: 20px; line-height: 1.6; color: #e0dcf8; text-shadow: 0 0 30px rgba(6, 5, 26, .8); }
 .statementText p { margin: 0; }
 .statementText p:last-child { color: #fff; font-weight: 600; }
 
-/* Band mit Saetzen, die in fast jedem Team fallen (Startseite) */
-.band { padding: 40px 0 130px; overflow: hidden; }
-.marquee { display: flex; width: max-content; margin-top: 28px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.marqueeTrack { display: flex; flex: none; gap: 72px; padding: 0 36px; margin: 0; list-style: none; animation: marquee 48s linear infinite; }
-.marqueeTrack li { font-family: var(--serif); font-style: italic; font-size: clamp(32px, 4vw, 60px); line-height: 1.15; white-space: nowrap; color: #f2f0ff; text-shadow: 0 0 40px rgba(6, 5, 26, .7); }
-.marqueeTrack li:nth-child(even) { color: #cfc2ff; }
-.marquee:hover .marqueeTrack { animation-play-state: paused; }
-@keyframes marquee { to { transform: translateX(-100%); } }
-.bandAfter { margin: 44px auto 0; max-width: 620px; text-align: center; font-size: 19px; color: #e0dcf8; text-shadow: 0 0 30px rgba(6, 5, 26, .8); }
+/* "Kommt dir das bekannt vor?": stehende Buehne, die Saetze gleiten beim Scrollen herein (QuoteScroller) */
+.quotes { position: relative; height: calc(100svh + var(--steps, 5) * 60svh); margin-top: 12vh; }
+.quotesStick { position: sticky; top: 0; height: 100svh; background: radial-gradient(ellipse 70% 42% at 50% 50%, rgba(6, 5, 26, .62), rgba(6, 5, 26, 0) 75%); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 40px; overflow: hidden; }
+.quotesLabel { margin: 0; font-size: clamp(20px, 1.8vw, 26px); font-weight: 600; color: #9fe9ec; letter-spacing: -.01em; text-align: center; padding: 0 24px; }
+.quotesViewport { width: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.quotesTrack { display: flex; align-items: center; gap: 10vw; width: max-content; margin: 0; padding: 0; list-style: none; will-change: transform; }
+.quotesTrack li { font-family: var(--serif); font-style: italic; font-size: clamp(36px, 5.2vw, 84px); line-height: 1.08; white-space: nowrap; color: #f2f0ff; opacity: .18; transform: scale(.88); transition: opacity .6s var(--ease), transform .8s var(--ease); text-shadow: 0 0 50px rgba(6, 5, 26, .7); }
+.quotesTrack li[data-on] { opacity: 1; transform: none; }
+.quotesAfter { margin: 0; max-width: 620px; padding: 0 24px; text-align: center; font-size: 19px; color: #e0dcf8; text-shadow: 0 0 30px rgba(6, 5, 26, .8); opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .8s var(--ease); }
+.quotesAfter[data-on] { opacity: 1; transform: none; }
+.quotesDots { display: flex; gap: 8px; }
+.quotesDots i { display: block; width: 28px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .18); transition: background .4s; }
+.quotesDots i[data-on] { background: linear-gradient(90deg, var(--cyan), var(--violet)); }
+/* Weniger Bewegung: keine Buehne, die Saetze stehen untereinander */
+.quotesStill { height: auto; padding: 60px 0 120px; }
+.quotesStill .quotesStick { position: static; height: auto; }
+.quotesStill .quotesViewport { -webkit-mask-image: none; mask-image: none; }
+.quotesStill .quotesTrack { flex-direction: column; gap: 18px; width: auto; transform: none !important; padding: 0 24px; }
+.quotesStill .quotesTrack li { white-space: normal; text-align: center; }
+.quotesStill .quotesDots { display: none; }
 
 /* Werkzeug in 3D (Startseite) */
 .tool { background: radial-gradient(1200px 600px at 70% 0%, rgba(139, 92, 246, .28), transparent 60%), radial-gradient(900px 500px at 10% 30%, rgba(51, 201, 207, .12), transparent 60%), rgba(6, 5, 26, .45); padding: 160px 0 140px; overflow: hidden; }
@@ -339,6 +350,8 @@ button.chip[aria-pressed="true"] { background: linear-gradient(90deg, rgba(51, 2
 }
 @media (max-width: 980px) {
   .statementTitle span, .statementTitle em { white-space: normal; }
+  .quotesTrack { gap: 14vw; }
+  .quotesTrack li { white-space: normal; width: 76vw; text-align: center; font-size: 34px; }
   .statementText { font-size: 18px; }
   .heroGrid, .head, .feat, .split, .portraitGrid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .featRev > :first-child { order: 0; }
@@ -364,11 +377,8 @@ button.chip[aria-pressed="true"] { background: linear-gradient(90deg, rgba(51, 2
   .endRow .ctrl { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .grain, .cue span, .line > span, .fadeIn, .lt::before, .lt::after, .marqueeTrack { animation: none; }
-  .marquee { width: auto; -webkit-mask-image: none; mask-image: none; }
-  .marqueeTrack { flex-wrap: wrap; justify-content: center; gap: 12px 40px; padding: 0 24px; }
-  .marqueeTrack li { white-space: normal; text-align: center; }
-  .marqueeTrack[aria-hidden] { display: none; }
+  .grain, .cue span, .line > span, .fadeIn, .lt::before, .lt::after { animation: none; }
+  .quotesTrack li, .quotesAfter { transition: none; }
   .device { transform: none; }
   .chapter, .door, .doorName, .card, .wc { transition: none; }
   .quote [data-w] { opacity: 1; }
