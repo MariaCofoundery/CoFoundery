@@ -14,6 +14,8 @@
 //
 // "Im Moment kostenlos" ist eine Angabe von Maria (24.11.2026), nicht von der Beratung geprueft.
 
+import { psychologyPage } from "@/data/psychologyPage";
+
 const FAQ_NO_SCORE_DE = "Nein. Es gibt keine Punkte, keine Typen und keine Rangliste. Du bekommst Fragen für euer Gespräch.";
 const FAQ_NO_SCORE_EN = "No. There are no points, no types and no ranking. You get questions for your conversation.";
 const FIND_NOTE_DE = "Es gibt keine Rangfolge nach Passung und keinen Score.";
@@ -45,7 +47,7 @@ const de = {
   // Setup, Ergebnisse und Fragen stehen seitdem auf /fuer-gruendende.
   home: {
     lede: "Für Gründende und ihre Teams",
-    sub: "Versteht, wie ihr arbeitet, bevor es ernst wird. Ähnlichkeiten und Unterschiede, ohne Note und ohne Urteil.",
+    sub: "Am Anfang versteht ihr euch blind. Schwierig wird es, wenn es um Anteile, Zeit und das letzte Wort geht. Redet darüber, solange es noch leicht ist.",
     how: "So funktioniert es",
     trust: "Keine Noten, keine Typen · Du entscheidest, was du teilst",
     cue: "Scrollen, die Reise beginnt",
@@ -57,11 +59,18 @@ const de = {
       { label: "Founder Setup", rail: "Setup", title: "Vom Gespräch zur", accent: "Vereinbarung.", text: "Rollen, Zeit, Geld, Entscheidungen: aufgeschrieben und von allen bestätigt." },
       { label: "Connect", rail: "Connect", title: "Das Netzwerk", accent: "um euer Team.", text: "Frag Leute, die es schon einmal gemacht haben. Biete selbst Support an. Kontakte knüpfen, helfen, danken." },
     ],
+    // Band "Kommt dir das bekannt vor?": die Saetze von der Workshop-Seite (von Maria abgenommen), hier auf
+    // ihren Wunsch auch auf der Startseite (27.12.2026). Der Satz danach ohne den Workshop-Hinweis.
+    band: {
+      label: "Kommt dir das bekannt vor?",
+      items: [...psychologyPage.quotes.items] as string[],
+      after: "Das ist kein Charakterfehler. Dahinter stecken Muster, die die Psychologie gut kennt, und mit denen man arbeiten kann.",
+    },
     tool: {
       label: "Das Werkzeug",
       title: "Das Gespräch, vor dem sich",
       accent: "viele drücken.",
-      text: "Ihr seht, wo ihr verschieden tickt, bevor es später Ärger gibt. Mit Fragen statt Noten, und jede Person entscheidet selbst, was sie teilt.",
+      text: "Die meisten Teams reden erst, wenn es schon knirscht. Dann geht es nicht mehr um die Sache, sondern darum, wer recht hat. Hier seht ihr eure Unterschiede vorher, mit Fragen statt Noten. Und jede Person entscheidet selbst, was sie teilt.",
       windowLabel: "Beispielansicht mit erfundenen Namen: Wie Lea und Tim arbeiten",
       url: "made2found.de/teams/lea-und-tim",
       side: ["Überblick", "Wie ihr arbeitet", "Euer Vorhaben", "Founder Setup", "Rollen"],
@@ -113,7 +122,7 @@ const de = {
       all: "Alle Themen ansehen",
     },
     final: {
-      text: "Fang allein an oder lade dein Team ein. Du entscheidest, was du teilst.",
+      text: "Das erste ehrliche Gespräch ist oft das schwerste. Fang allein an oder lad dein Team ein, du entscheidest, was du teilst.",
     },
   },
   // Seite /fuer-gruendende (Signature, 27.12.2026). Find, Align, Founder Setup, Ergebnisse und Fragen kommen
@@ -121,6 +130,7 @@ const de = {
   founders: {
     crumb: "Für Gründende",
     headline: ["Von der Suche", "bis zur Gründung."],
+    sub: "Ihr habt die Idee, die Energie und einander. Was oft fehlt, ist das eine ehrliche Gespräch über Rollen, Geld und Zeit. Hier führt ihr es, Schritt für Schritt, ehrlich und auf Augenhöhe.",
     areasCta: "Die Bereiche ansehen",
     code: "Zugang mit Code.",
     areasTitle: "Vier Bereiche.",
@@ -136,7 +146,7 @@ const de = {
     connectExample: "Beispiel mit erfundenen Einträgen",
     setupTitle: "Worüber ihr sprecht,",
     setupAccent: "bevor es teuer wird.",
-    setupIntro: "Hier haltet ihr fest, worauf ihr euch geeinigt habt: aufgeschrieben und von allen bestätigt. Tippe ein Thema an.",
+    setupIntro: "Was nicht aufgeschrieben ist, erinnert später jede:r anders. Hier haltet ihr fest, worauf ihr euch geeinigt habt, und alle bestätigen es. Tippe ein Thema an.",
     setupCount: "Insgesamt sind es 20 Themen.",
     setupLabel: "Themen im Founder Setup",
     connectTitle: "Das Netzwerk",
@@ -347,7 +357,7 @@ const en: typeof de = {
 
   home: {
     lede: "For founders and their teams",
-    sub: "Understand how you work before things get serious. Similarities and differences, without grades and without verdicts.",
+    sub: "At the start, you understand each other without words. It gets hard when it comes to equity, time and who has the final say. Talk about it while it’s still easy.",
     how: "How it works",
     trust: "No grades, no types · You decide what you share",
     cue: "Scroll, the journey begins",
@@ -359,11 +369,16 @@ const en: typeof de = {
       { label: "Founder Setup", rail: "Setup", title: "From conversation", accent: "to agreement.", text: "Roles, time, money, decisions: written down and confirmed by everyone." },
       { label: "Connect", rail: "Connect", title: "The network", accent: "around your team.", text: "Ask people who have done it before. Offer support yourself. Make contacts, help, say thanks." },
     ],
+    band: {
+      label: "Sound familiar?",
+      items: ["“Everyone nods. One person messages me afterwards.”", "“I thought you liked doing that.”", "“The call I’ve been putting off for three weeks.”", "“The launch is over. Why do I feel so empty?”"],
+      after: "That’s not a character flaw. Behind it are patterns psychology knows well, and you can work with them.",
+    },
     tool: {
       label: "The tool",
       title: "The conversation",
       accent: "many people avoid.",
-      text: "You see where you tick differently before it causes trouble later. With questions instead of grades, and every person decides for themselves what they share.",
+      text: "Most teams only talk once things start to grind. By then it’s no longer about the work, but about who’s right. Here you see your differences beforehand, with questions instead of grades. And every person decides for themselves what they share.",
       windowLabel: "Example view with made-up names: how Lea and Tim work",
       url: "made2found.de/teams/lea-und-tim",
       side: ["Overview", "How you work", "Your venture", "Founder Setup", "Roles"],
@@ -415,12 +430,13 @@ const en: typeof de = {
       all: "See all topics",
     },
     final: {
-      text: "Start on your own or invite your team. You decide what you share.",
+      text: "The first honest conversation is often the hardest. Start on your own or invite your team, you decide what you share.",
     },
   },
   founders: {
     crumb: "For founders",
     headline: ["From the search", "to founding together."],
+    sub: "You have the idea, the energy and each other. What’s often missing is that one honest conversation about roles, money and time. Here you have it, step by step, honest and as equals.",
     areasCta: "See the areas",
     code: "Access with a code.",
     areasTitle: "Four areas.",
@@ -436,7 +452,7 @@ const en: typeof de = {
     connectExample: "Example with made-up entries",
     setupTitle: "What you talk about",
     setupAccent: "before it gets expensive.",
-    setupIntro: "Here you write down what you have agreed on: in writing and confirmed by everyone. Tap a topic.",
+    setupIntro: "What isn’t written down, everyone remembers differently later. Here you write down what you’ve agreed on, and everyone confirms it. Tap a topic.",
     setupCount: "There are 20 topics in total.",
     setupLabel: "Topics in Founder Setup",
     connectTitle: "The network",

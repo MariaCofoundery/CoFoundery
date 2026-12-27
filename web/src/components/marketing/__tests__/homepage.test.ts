@@ -105,7 +105,7 @@ test("anchors that links point to exist", () => {
 });
 
 test("homepage sections keep their order: stage, journey, Maria's sentence, tool, doors, Maria, workshops, closing", () => {
-  const ids = ["hero-title", "id=\"so\"", "why-title", "tool-title", "doors-title", "h.maria.label", "ws-title", "closing-title"];
+  const ids = ["hero-title", "id=\"so\"", "why-title", "band-title", "tool-title", "doors-title", "h.maria.label", "ws-title", "closing-title"];
   const order = ids.map((id) => page.indexOf(id));
   assert.ok(order.every((index) => index > 0), "every section is on the page");
   assert.deepEqual([...order].sort((a, b) => a - b), order);
@@ -210,6 +210,14 @@ test("the aurora shows through every dark part of the page, light parts carry a 
   assert.match(css, /\.dk2 \{[^}]*rgba\(6, 5, 26, \.5\)/);
   assert.match(css, /\.footer \{ background: rgba\(/);
   assert.match(css, /\.lt::before/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.lt::before, \.lt::after \{ animation: none; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.lt::before, \.lt::after[^{]*\{ animation: none; \}/);
   assert.match(sky, /main > section:not\(\[data-light\]\)/);
+});
+
+test("the band repeats the workshop page's sentences Maria approved, and stands still with less motion", () => {
+  assert.deepEqual(getHomepageContent("de").home.band.items, ["„Alle nicken. Eine Person schreibt mir danach.“", "„Ich dachte, du machst das gern.“", "„Der Anruf, den ich seit drei Wochen aufschiebe.“", "„Der Launch ist vorbei. Warum bin ich so leer?“"]);
+  assert.equal(getHomepageContent("en").home.band.items.length, 4);
+  // Die zweite Spur ist nur fuer die Endlosschleife da; Vorlesehilfen lesen jeden Satz einmal.
+  assert.match(page, /<ul className=\{s\.marqueeTrack\} aria-hidden="true">/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.marqueeTrack \{ animation: none; \}|@media \(prefers-reduced-motion: reduce\)[\s\S]*\.marqueeTrack\[aria-hidden\] \{ display: none; \}/);
 });

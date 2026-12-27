@@ -33,7 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Startseite fuer Besucher ohne Konto, im Erscheinungsbild "Signature" (von Maria abgenommen am 27.12.2026).
  * Reihenfolge: Buehne, Sternenreise (Find, Align, Founder Setup, Connect), "Das Gute verstaerken.
- * Herausforderndes angehen." (Marias Satz, auf ihren Wunsch zurueck am 27.12.2026), Werkzeug, "Wo stehst du gerade?",
+ * Herausforderndes angehen." (Marias Satz, auf ihren Wunsch zurueck am 27.12.2026),
+ * Band "Kommt dir das bekannt vor?", Werkzeug, "Wo stehst du gerade?",
  * Maria, Workshops (nur bei offener Workshop-Seite), Abschluss mit Zugang. Die Details zu den Bereichen,
  * Founder-Setup-Themen, Ergebnisse und Fragen stehen auf /fuer-gruendende.
  * Alle Knoepfe gehen nach /start (Konto, Zugangscode), zum Login oder zum Kasten "Zugang zur Beta".
@@ -89,6 +90,24 @@ export default async function Page() {
           <div className={s.statementText}>
             {c.bridge.paragraphs.map((text) => <p key={text} data-r>{text}</p>)}
           </div>
+        </div>
+      </section>
+
+      {/* Kommt dir das bekannt vor? Saetze, die in fast jedem Team fallen, als langsam laufendes Band */}
+      <section className={s.band} data-stage aria-labelledby="band-title">
+        <div className={s.wrap}>
+          <p id="band-title" className={`${s.kick} ${s.center}`} data-r>{h.band.label}</p>
+        </div>
+        <div className={s.marquee}>
+          <ul className={s.marqueeTrack}>
+            {h.band.items.map((quote) => <li key={quote}>{quote}</li>)}
+          </ul>
+          <ul className={s.marqueeTrack} aria-hidden="true">
+            {h.band.items.map((quote) => <li key={quote}>{quote}</li>)}
+          </ul>
+        </div>
+        <div className={s.wrap}>
+          <p className={s.bandAfter} data-r>{h.band.after}</p>
         </div>
       </section>
 
