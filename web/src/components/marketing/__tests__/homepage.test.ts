@@ -104,8 +104,8 @@ test("anchors that links point to exist", () => {
   assert.match(founders, /id="bereiche"/);
 });
 
-test("homepage sections keep their order: stage, journey, tool, doors, Maria, workshops, closing", () => {
-  const ids = ["hero-title", "id=\"so\"", "tool-title", "doors-title", "h.maria.label", "ws-title", "closing-title"];
+test("homepage sections keep their order: stage, journey, Maria's sentence, tool, doors, Maria, workshops, closing", () => {
+  const ids = ["hero-title", "id=\"so\"", "why-title", "tool-title", "doors-title", "h.maria.label", "ws-title", "closing-title"];
   const order = ids.map((id) => page.indexOf(id));
   assert.ok(order.every((index) => index > 0), "every section is on the page");
   assert.deepEqual([...order].sort((a, b) => a - b), order);
@@ -194,4 +194,22 @@ test("the first screen: headline, one sentence, two buttons, a short label and t
   }
   assert.doesNotMatch(allText("de"), /Dauert ein paar Minuten\. Deine Antworten/);
   assert.match(allText("de"), /Erst einmal nur du\./, "the privacy statement is still in the questions");
+});
+
+test("Maria's sentence is back on the homepage in her wording (24.11.2026, back by her wish 27.12.2026)", () => {
+  assert.deepEqual(getHomepageContent("de").bridge.lines, ["Das Gute verstärken.", "Herausforderndes angehen."]);
+  assert.equal(getHomepageContent("de").bridge.paragraphs.length, 3);
+  assert.equal(getHomepageContent("en").bridge.paragraphs.length, 3);
+  assert.match(page, /c\.bridge\.lines\[0\]/);
+  assert.match(page, /c\.bridge\.lines\[1\]/);
+  assert.match(page, /c\.bridge\.paragraphs\.map/);
+});
+
+test("the aurora shows through every dark part of the page, light parts carry a quiet mist", () => {
+  assert.match(css, /\.dk \{ background: rgba\(/);
+  assert.match(css, /\.dk2 \{[^}]*rgba\(6, 5, 26, \.5\)/);
+  assert.match(css, /\.footer \{ background: rgba\(/);
+  assert.match(css, /\.lt::before/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.lt::before, \.lt::after \{ animation: none; \}/);
+  assert.match(sky, /main > section:not\(\[data-light\]\)/);
 });

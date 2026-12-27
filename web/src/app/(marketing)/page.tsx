@@ -32,7 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Startseite fuer Besucher ohne Konto, im Erscheinungsbild "Signature" (von Maria abgenommen am 27.12.2026).
- * Reihenfolge: Buehne, Sternenreise (Find, Align, Founder Setup, Connect), Werkzeug, "Wo stehst du gerade?",
+ * Reihenfolge: Buehne, Sternenreise (Find, Align, Founder Setup, Connect), "Das Gute verstaerken.
+ * Herausforderndes angehen." (Marias Satz, auf ihren Wunsch zurueck am 27.12.2026), Werkzeug, "Wo stehst du gerade?",
  * Maria, Workshops (nur bei offener Workshop-Seite), Abschluss mit Zugang. Die Details zu den Bereichen,
  * Founder-Setup-Themen, Ergebnisse und Fragen stehen auf /fuer-gruendende.
  * Alle Knoepfe gehen nach /start (Konto, Zugangscode), zum Login oder zum Kasten "Zugang zur Beta".
@@ -76,6 +77,20 @@ export default async function Page() {
       <div id="so">
         <SiteJourney label={h.journeyLabel} railLabel={h.railLabel} chapters={h.chapters} />
       </div>
+
+      {/* Worum es uns geht: Marias Satz, gross und mitten im Polarlicht */}
+      <section className={s.statement} data-stage aria-labelledby="why-title">
+        <div className={s.wrap}>
+          <p className={s.kick} data-r>{c.bridge.label}</p>
+          <h2 id="why-title" className={s.statementTitle} data-r>
+            <span>{c.bridge.lines[0]}</span>
+            <em className={`${s.serif} ${s.glowText}`}>{c.bridge.lines[1]}</em>
+          </h2>
+          <div className={s.statementText}>
+            {c.bridge.paragraphs.map((text) => <p key={text} data-r>{text}</p>)}
+          </div>
+        </div>
+      </section>
 
       {/* Werkzeug */}
       <section className={s.tool} aria-labelledby="tool-title">

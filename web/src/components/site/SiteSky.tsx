@@ -37,7 +37,8 @@ gl_FragColor=vec4(col,1.);}`;
  * (Founder Setup), weitere Gruppen ringsum (Connect). Auf der Startseite treibt die Sternenreise
  * ([data-journey]) den Fortschritt, sonst steht er auf `stage`.
  *
- * Gezeichnet wird nur, solange eine Buehne ([data-stage]) im Bild ist. Bei "weniger Bewegung" gibt es ein
+ * Gezeichnet wird nur, solange etwas Durchscheinendes im Bild ist: eine Buehne ([data-stage]), ein dunkler
+ * Abschnitt (alles in <main> ohne data-light) oder der Fuss. Ueber hellen Abschnitten ruht der Himmel. Bei "weniger Bewegung" gibt es ein
  * stehendes Bild, das beim Scrollen neu gezeichnet wird.
  */
 export function SiteSky({ stage = 0 }: Props) {
@@ -216,7 +217,7 @@ export function SiteSky({ stage = 0 }: Props) {
     // Nur zeichnen, solange eine Buehne im Bild ist
     const visible = new Set<Element>();
     const io = new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target))), { rootMargin: "100px" });
-    document.querySelectorAll("[data-stage]").forEach((el) => io.observe(el));
+    document.querySelectorAll("[data-stage], main > section:not([data-light]), main > div:not([data-light]), body footer").forEach((el) => io.observe(el));
 
     const t0 = performance.now();
     let first = true;
