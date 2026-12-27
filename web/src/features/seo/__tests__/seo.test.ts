@@ -50,12 +50,15 @@ test("llms.txt: Kern, Seiten, Blog nur mit oeffentlichen Beitraegen", () => {
 });
 
 test("Seiten binden die Daten ein, Blog nennt Herausgeber und Autorin", () => {
-  for (const page of ["../../../app/(marketing)/page.tsx", "../../../app/(marketing)/fuer-advisor/page.tsx", "../../../app/(marketing)/netzwerk/page.tsx"]) {
+  // Seit 27.12.2026 stehen die Fragen auf /fuer-gruendende; die Startseite bindet nur noch Organisation und Website ein.
+  assert.match(read("../../../app/(marketing)/page.tsx"), /<JsonLd data=\{pageGraph\(getPublicAppOrigin\(\), locale\)\} \/>/);
+  for (const page of ["../../../app/(marketing)/fuer-gruendende/page.tsx", "../../../app/(marketing)/fuer-advisor/page.tsx", "../../../app/(marketing)/netzwerk/page.tsx"]) {
     assert.match(read(page), /<JsonLd data=\{pageGraph\(getPublicAppOrigin\(\), locale, \[faqLd\(c\.faq\.items\)\]\)\} \/>/, page);
   }
   const blog = read("../../../app/blog/[slug]/page.tsx");
   assert.match(blog, /publisher: \{ "@id": orgId\(origin\)/);
   assert.match(blog, /founderId\(origin\)/);
   assert.match(read("../../../app/sitemap.ts"), /"\/kodex"/);
+  assert.match(read("../../../app/sitemap.ts"), /"\/fuer-gruendende"/);
   assert.match(read("../../../app/llms.txt/route.ts"), /listPublishedBlogPosts\(null\)/);
 });

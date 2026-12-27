@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { FREE_NOW, getHomepageContent } from "@/data/homepage";
+import { getSiteContent } from "@/data/site";
 import { getNetworkPageContent } from "@/data/networkPage";
 
 const page = readFileSync("src/app/(marketing)/netzwerk/page.tsx", "utf8");
@@ -81,7 +82,11 @@ test("the page is in the sitemap and linked from the start page, the advisor pag
   assert.match(sitemap, /"\/netzwerk"/);
   assert.equal(getHomepageContent("de").net.connect.moreHref, "/netzwerk");
   assert.equal(getHomepageContent("en").net.connect.moreHref, "/netzwerk");
-  for (const source of [homePage, advisorPage, page]) assert.match(source, /<Link href="\/netzwerk">\{(c|home)\.network\}<\/Link>/);
+  for (const source of [advisorPage, page]) assert.match(source, /<Link href="\/netzwerk">\{(c|home)\.network\}<\/Link>/);
+  // Die Startseite (seit 27.12.2026 im gemeinsamen Rahmen): Tuer "Netzwerk" und Eintrag im Fuss.
+  assert.ok(getHomepageContent("de").home.doors.items.some((door) => door.href === "/netzwerk"));
+  assert.match(homePage, /<SiteShell>/);
+  assert.ok(getSiteContent("de").footer.some((col) => col.links.some((link) => link.href === "/netzwerk")));
   assert.match(page, /alternates: \{ canonical: "\/netzwerk" \}/);
 });
 

@@ -44,7 +44,7 @@ export function HomepageNav() {
         <Link href="/" className={styles.wordmark}><BrandLogo className={styles.headerLogo} priority sizes="(min-width: 640px) 176px, 144px" /></Link>
         <nav className={styles.desktopNav} aria-label={content.navigation}>
           <Link href="/#so">{content.navSo}</Link>
-          <Link href="/#bereiche">{content.navAreas}</Link>
+          <Link href="/fuer-gruendende">{content.navAreas}</Link>
         </nav>
         <div className={styles.desktopActions}>
           <PublicLanguageSwitcher />
@@ -58,7 +58,7 @@ export function HomepageNav() {
       <div id="marketing-menu" hidden={!isOpen} className={styles.mobileMenu}>
         <nav aria-label={content.navigation}>
           <Link href="/#so" onClick={() => setIsOpen(false)}>{content.navSo}</Link>
-          <Link href="/#bereiche" onClick={() => setIsOpen(false)}>{content.navAreas}</Link>
+          <Link href="/fuer-gruendende" onClick={() => setIsOpen(false)}>{content.navAreas}</Link>
           <Link href="/login" className={`${styles.smallButton} ${styles.smallButtonGhost}`} onClick={() => setIsOpen(false)}>{content.login}</Link>
           <Link href="/start" className={styles.smallButton} onClick={() => setIsOpen(false)}>{content.start}</Link>
         </nav>

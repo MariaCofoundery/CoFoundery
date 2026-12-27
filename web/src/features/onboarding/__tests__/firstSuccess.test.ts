@@ -47,7 +47,7 @@ test("the small areas explainer stays in the app; the public home page explains 
   // Maria vom 24.11.2026); die Erklaerung bleibt dort, wo Menschen schon angemeldet sind.
   const page = read("src/app/(marketing)/page.tsx");
   assert.doesNotMatch(page, /AreasExplainer/);
-  assert.match(page, /<StarJourney/);
+  assert.match(page, /<SiteJourney/);
   assert.match(read("src/app/hallo/page.tsx"), /AreasExplainer/);
   assert.match(read("src/features/profile/journey/ProfileJourney.tsx"), /AreasExplainer/);
 });

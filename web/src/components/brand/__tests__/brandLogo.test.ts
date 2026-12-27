@@ -22,7 +22,7 @@ test("the claim is real text below the logo, not part of the image", () => {
   assert.match(logo, /className=\{`block uppercase/);
 });
 
-test("headers show the logo without the claim, the homepage footer shows both", () => {
+test("headers show the logo without the claim, the footer of the public pages shows both", () => {
   for (const file of [
     "src/components/marketing/HomepageNav.tsx",
     // Seit 18.12.2026 (keine Kopfleiste mehr) tragen die beiden Seitenleisten das Logo.
@@ -36,10 +36,12 @@ test("headers show the logo without the claim, the homepage footer shows both", 
     assert.doesNotMatch(code, /<BrandLogo[^>]*\bclaim\b/, `${file}: no claim in the header`);
     assert.doesNotMatch(code, /cofoundery-align-logo/, file);
   }
-  const home = source("src/app/(marketing)/page.tsx");
-  assert.match(home, /<BrandLogo[^>]*\bclaim\b/);
-  // The claim comes from <BrandLogo claim>; a literal copy on the page would be a second, separate line.
-  assert.equal(home.split("From People to Impact").length, 1, "the footer claim is not repeated as a separate line");
+  // Seit 27.12.2026 traegt der gemeinsame Rahmen der oeffentlichen Seiten (SiteShell) den Fuss.
+  const shell = source("src/components/site/SiteShell.tsx");
+  assert.match(shell, /<BrandLogo[^>]*\bclaim\b/);
+  // The claim comes from <BrandLogo claim>; a literal copy would be a second, separate line.
+  assert.equal(shell.split("From People to Impact").length, 1, "the footer claim is not repeated as a separate line");
+  assert.equal(source("src/app/(marketing)/page.tsx").split("From People to Impact").length, 1);
 });
 
 test("mails use the light-background PNG at its own aspect ratio", () => {

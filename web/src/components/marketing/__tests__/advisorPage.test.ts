@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { getAdvisorPageContent } from "@/data/advisorPage";
 import { FREE_NOW, getHomepageContent } from "@/data/homepage";
+import { getSiteContent } from "@/data/site";
 
 const page = readFileSync("src/app/(marketing)/fuer-advisor/page.tsx", "utf8");
 const homePage = readFileSync("src/app/(marketing)/page.tsx", "utf8");
@@ -76,7 +77,11 @@ test("programs get a conversation offer by mail instead of a price", () => {
 
 test("the page is public, in the sitemap and linked from the start page and its footer", () => {
   assert.match(sitemap, /"\/fuer-advisor"/);
-  assert.match(homePage, /href="\/fuer-advisor"/);
+  // Seit 27.12.2026: Tuer "Fuer Programme" auf der Startseite und Eintrag in Kopfzeile und Fuss aller neuen Seiten.
+  assert.ok(getHomepageContent("de").home.doors.items.some((door) => door.href === "/fuer-advisor"));
+  assert.match(homePage, /h\.doors\.items/);
+  assert.ok(getSiteContent("de").nav.some((link) => link.href === "/fuer-advisor"));
+  assert.ok(getSiteContent("de").footer.some((col) => col.links.some((link) => link.href === "/fuer-advisor")));
   assert.equal(getHomepageContent("de").net.advisor.moreHref, "/fuer-advisor");
   assert.equal(getHomepageContent("en").net.advisor.moreHref, "/fuer-advisor");
   assert.match(page, /alternates: \{ canonical: "\/fuer-advisor" \}/);
