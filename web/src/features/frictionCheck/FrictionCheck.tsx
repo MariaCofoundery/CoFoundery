@@ -60,6 +60,8 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
   const seen = useRef(new Set<string>());
 
   useEffect(() => { count("view"); }, []);
+  // Ergebnis schon verschickt, nur der Newsletter hakte: beim zweiten Versuch nicht noch einmal schicken.
+  useEffect(() => { if (keep.resultSent) setWantResult(false); }, [keep]);
   // Kopfzeile neu einfaerben, wenn der helle Fragenteil den dunklen Start ersetzt (ohne Scrollen).
   useEffect(() => { window.dispatchEvent(new Event("site:sections")); }, [started, step]);
 
@@ -296,9 +298,11 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
   const neutral = isNeutral(state) || !result;
   const date = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
   const keepMessage = keep.status === "done"
-    ? keep.result && keep.newsletter ? `${COPY.keep.results.resultSent} ${COPY.keep.results.newsletterSent}` : keep.newsletter ? COPY.keep.results.newsletterSent : COPY.keep.results.resultSent
+    ? keep.resultFailed ? `${COPY.keep.results.newsletterSent} ${COPY.keep.results.resultFailed}`
+      : keep.result && keep.newsletter ? `${COPY.keep.results.resultSent} ${COPY.keep.results.newsletterSent}` : keep.newsletter ? COPY.keep.results.newsletterSent : COPY.keep.results.resultSent
     : keep.status === "pick" ? COPY.keep.pickOne
-    : keep.status === "invalid" || keep.status === "rate" || keep.status === "error" ? COPY.keep.results[keep.status] : null;
+    : keep.status === "invalid" || keep.status === "rate" || keep.status === "error"
+      ? `${keep.resultSent ? `${COPY.keep.results.resultSent} ` : ""}${COPY.keep.results[keep.status]}` : null;
 
   const keepBox = (
     <section className={`${f.keep} ${f.noPrint}`} aria-labelledby="ffc-keep" id="newsletter">

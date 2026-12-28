@@ -186,6 +186,7 @@ export const COPY = {
       invalid: "Diese E-Mail-Adresse sieht nicht vollständig aus.",
       rate: "Gerade kommen sehr viele Anfragen. Versuch es bitte in ein paar Minuten noch einmal.",
       error: "Das hat leider nicht geklappt. Versuch es bitte später noch einmal.",
+      resultFailed: "Dein Ergebnis konnten wir gerade nicht mitschicken. Speicher es dir am besten unten als PDF.",
     },
   },
   stats: {

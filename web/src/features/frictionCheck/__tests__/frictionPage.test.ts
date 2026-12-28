@@ -38,6 +38,18 @@ test("only three things leave the browser: a counter name, consented answers, th
   assert.match(actions, /const state = parseCheckState\(parsed\)/);
 });
 
+test("a failing result mail never blocks or hides the newsletter sign-up (28.12.2026)", () => {
+  const actions = code(ACTIONS);
+  const body = actions.slice(actions.indexOf("export async function keepInTouchAction"));
+  assert.ok(body.indexOf("requestPublicNewsletter(") > 0 && body.indexOf("requestPublicNewsletter(") < body.indexOf("sendResultMail("), "newsletter first");
+  assert.doesNotMatch(body.slice(0, body.indexOf("requestPublicNewsletter(")), /sendResultMail/);
+  assert.match(body, /newsletter === "sent" \? \{ status: "done", \.\.\.base, resultFailed: true \}/, "newsletter ok + result failed = done, with a note");
+  assert.match(body, /status: newsletter, \.\.\.base, resultSent: result === "sent"/, "newsletter failed: say the result is out, do not send it twice");
+  const client = code(CLIENT);
+  assert.match(client, /if \(keep\.resultSent\) setWantResult\(false\)/);
+  assert.match(client, /keep\.resultFailed \? `\$\{COPY\.keep\.results\.newsletterSent\} \$\{COPY\.keep\.results\.resultFailed\}`/);
+});
+
 test("the counter names are the same in the code and in the database", () => {
   const sql = read(MIGRATION);
   const block = sql.slice(sql.indexOf("p_event not in ("), sql.indexOf(") then", sql.indexOf("p_event not in (")));
