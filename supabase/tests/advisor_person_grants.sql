@@ -20,20 +20,22 @@ insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_co
 ('00000000-0000-0000-0000-000000000000','b1000000-0000-4000-8000-000000000002','authenticated','authenticated','advisor@example.com','',now(),'{}','{}',now(),now()),
 ('00000000-0000-0000-0000-000000000000','b1000000-0000-4000-8000-000000000003','authenticated','authenticated','fremd@example.com','',now(),'{}','{}',now(),now());
 
-set local role authenticated;
-set local request.jwt.claims = '{"sub":"b1000000-0000-4000-8000-000000000002","role":"authenticated"}';
-
 -- ---------------------------------------------------------------------------
 -- Der Advisor fragt - und hat damit noch gar nichts
 -- ---------------------------------------------------------------------------
-create temp table asked as
-select public.request_advisor_person_access(
-  'b1000000-0000-4000-8000-000000000001', 'capability',
-  'Ich begleite das Programm und wuerde gern mit dir arbeiten.'
-) as id;
+-- Seit 20270715120000 entsteht eine Anfrage nur mit Anlass (Einladung oder
+-- angenommene Fachleute-Anfrage, eigene Suiten). Hier steht sie als Vorlage.
+insert into public.advisor_person_grants (id, subject_user_id, advisor_user_id, scope, requested_by_user_id, request_note) values
+  ('b1100000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000002',
+   'capability', 'b1000000-0000-4000-8000-000000000002', 'Ich begleite das Programm und wuerde gern mit dir arbeiten.');
+create temp table asked as select 'b1100000-0000-4000-8000-000000000001'::uuid as id;
 grant select on asked to authenticated;
 
-select extensions.isnt((select id from asked), null, 'an advisor can ask');
+select extensions.hasnt_function('public', 'request_advisor_person_access',
+  'nobody can ask a stranger without a reason (the old open request is gone)');
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"b1000000-0000-4000-8000-000000000002","role":"authenticated"}';
 
 select extensions.is(
   (select status from public.advisor_person_grants where id = (select id from asked)),
@@ -113,15 +115,14 @@ select extensions.is(
   'a revocation stays readable, it does not delete the history'
 );
 
--- Eine erneute Anfrage macht aus dem Widerruf keinen Zugang.
+-- Und am Weg vorbei schreibt der Advisor sich auch keine neue Anfrage in die Tabelle.
+-- (Erneut fragen nach Widerruf: begleitung_aus_anfrage.sql)
 set local request.jwt.claims = '{"sub":"b1000000-0000-4000-8000-000000000002","role":"authenticated"}';
-select public.request_advisor_person_access('b1000000-0000-4000-8000-000000000001', 'capability', null);
-select extensions.ok(
-  not public.has_advisor_person_access(
-    'b1000000-0000-4000-8000-000000000001', 'capability',
-    'b1000000-0000-4000-8000-000000000002'
-  ),
-  'asking again after a revocation does not restore access'
+select extensions.throws_ok(
+  $$insert into public.advisor_person_grants (subject_user_id, advisor_user_id, scope)
+    values ('b1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000002', 'direction')$$,
+  '42501', null,
+  'an advisor cannot write a request into the table directly'
 );
 
 -- ---------------------------------------------------------------------------

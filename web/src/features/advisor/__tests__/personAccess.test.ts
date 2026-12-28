@@ -717,3 +717,14 @@ test("eine Wiedervorlage liegt nie in der Vergangenheit", () => {
   assert.match(actions, /from "@\/lib\/berlinTime"/);
   assert.match(view, /min=\{berlinToday\(\)\}/);
 });
+
+test("eine Anfrage braucht einen Anlass - die offene Anfrage-Funktion ist weg", () => {
+  // GEFUNDEN AM 28.12.2026: request_advisor_person_access war für jedes Konto
+  // aufrufbar und fragte beliebige Menschen an. Seit 20270715120000 entstehen
+  // Anfragen nur über eine Einladung oder eine angenommene Fachleute-Anfrage.
+  const drop = sqlCodeOnly("../supabase/migrations/20270715120000_freigabe_anfrage_schliessen.sql");
+  assert.match(drop, /drop function if exists public\.request_advisor_person_access\(uuid, text, text\)/);
+  for (const path of [ACTIONS, VIEW, ACCOUNT]) {
+    assert.doesNotMatch(codeOnly(path), /request_advisor_person_access/);
+  }
+});

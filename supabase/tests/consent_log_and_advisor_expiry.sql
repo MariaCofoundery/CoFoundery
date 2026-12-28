@@ -15,14 +15,14 @@ insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_co
 ('00000000-0000-0000-0000-000000000000','c2000000-0000-4000-8000-000000000001','authenticated','authenticated','person@example.com','',now(),'{}','{}',now(),now()),
 ('00000000-0000-0000-0000-000000000000','c2000000-0000-4000-8000-000000000002','authenticated','authenticated','advisorin@example.com','',now(),'{}','{}',now(),now());
 
-set local role authenticated;
-set local request.jwt.claims = '{"sub":"c2000000-0000-4000-8000-000000000002","role":"authenticated"}';
-
-create temp table asked as
-select public.request_advisor_person_access(
-  'c2000000-0000-4000-8000-000000000001', 'alignment_report', 'Ich begleite das Programm.'
-) as id;
+-- Die offene Anfrage steht als Vorlage (seit 20270715120000 entsteht sie nur mit Anlass).
+insert into public.advisor_person_grants (id, subject_user_id, advisor_user_id, scope, requested_by_user_id, request_note) values
+  ('c2100000-0000-4000-8000-000000000001', 'c2000000-0000-4000-8000-000000000001', 'c2000000-0000-4000-8000-000000000002',
+   'alignment_report', 'c2000000-0000-4000-8000-000000000002', 'Ich begleite das Programm.');
+create temp table asked as select 'c2100000-0000-4000-8000-000000000001'::uuid as id;
 grant select on asked to authenticated;
+
+set local role authenticated;
 
 -- Die Person stimmt mit Frist zu.
 set local request.jwt.claims = '{"sub":"c2000000-0000-4000-8000-000000000001","role":"authenticated"}';

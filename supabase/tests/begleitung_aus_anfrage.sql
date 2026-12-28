@@ -2,7 +2,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(13);
+select extensions.plan(14);
 
 -- ---------------------------------------------------------------------------
 -- Nach der Anfrage: Begleitung anbieten (Migration 20270714120000, 28.12.2026)
@@ -77,6 +77,18 @@ select public.offer_accompaniment_from_request('e9142000-0000-4000-8000-00000000
 reset role;
 select extensions.is((select status from public.advisor_person_grants where subject_user_id = 'e9140000-0000-4000-8000-000000000002'
   and advisor_user_id = 'e9140000-0000-4000-8000-000000000001' and scope = 'base'), 'active', 'an active access stays as it is');
+
+-- Nach einem Widerruf darf wieder gefragt werden, aber die Frage macht daraus keinen Zugang.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"e9140000-0000-4000-8000-000000000002","role":"authenticated"}';
+select public.decide_advisor_person_access(
+  (select id from public.advisor_person_grants where subject_user_id = 'e9140000-0000-4000-8000-000000000002'
+     and advisor_user_id = 'e9140000-0000-4000-8000-000000000001' and scope = 'base'), 'revoke');
+set local request.jwt.claims = '{"sub":"e9140000-0000-4000-8000-000000000001","role":"authenticated"}';
+select public.offer_accompaniment_from_request('e9142000-0000-4000-8000-000000000001', array['base']);
+reset role;
+select extensions.is((select status from public.advisor_person_grants where subject_user_id = 'e9140000-0000-4000-8000-000000000002'
+  and advisor_user_id = 'e9140000-0000-4000-8000-000000000001' and scope = 'base'), 'requested', 'asking again after a revocation does not restore access');
 
 -- Ohne Advisor-Rolle kein Angebot.
 update public.profiles set roles = array['founder']::text[] where user_id = 'e9140000-0000-4000-8000-000000000001';
