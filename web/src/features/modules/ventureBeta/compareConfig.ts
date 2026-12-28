@@ -174,12 +174,3 @@ export function stanceOf(rule: ItemRule): CompareStance {
 export function methodOf(rule: ItemRule): CompareMethod {
   return rule.method;
 }
-
-/** Wie stark ein Signal ist - nur zum Waehlen des staerksten, nie als Wert. */
-export const SIGNAL_PRECEDENCE: Readonly<Record<Signal, number>> = {
-  same: 0,
-  none: 1,
-  neutral_difference: 2,
-  conversation_only: 3,
-  needs_clarification: 4,
-};

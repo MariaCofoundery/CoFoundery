@@ -20,7 +20,7 @@ export const POLES_EN = {
   AMB: { left: "uncertainty feels okay", right: "uncertainty feels uncomfortable" },
   ORG: { left: "adapt flexibly", right: "hold a steady course" },
 };
-export const COPY_EN = {
+const COPY_EN = {
   EVI: {
     direction: { upper: "When your next step hinges on an uncertain assumption or reliable sources contradict each other, you prefer to take another close look before you commit.", lower: "When your next step hinges on an uncertain assumption or reliable sources contradict each other, checking more closely is less likely to be your next step.", middle: "Whether you check an uncertain assumption or conflicting sources more closely, you tend to leave open: sometimes yes, sometimes no." },
     mixedBy: { both: "You let some assessments stand and take another close look at others.", upper: "Some things you take another close look at; on others you don't lean either way.", lower: "Some assessments you tend to let stand; on others you don't lean either way." },

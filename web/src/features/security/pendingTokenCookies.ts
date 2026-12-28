@@ -1,5 +1,4 @@
 export const PENDING_FOUNDER_INVITE_COOKIE = "pending_founder_invite_token_v1";
-export const PENDING_ADVISOR_INVITE_COOKIE = "pending_advisor_invite_token_v1";
 
 export function pendingTokenCookieOptions() {
   return {

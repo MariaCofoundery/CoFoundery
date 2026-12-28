@@ -155,8 +155,6 @@ export function buildFounderTeamHomebaseReadModel(params: {
       memberIds.has(relationship.user_b_id) &&
       (relationship.user_a_id === currentUserId || relationship.user_b_id === currentUserId)
   );
-  const relationshipIds = new Set(relationships.map((relationship) => relationship.id));
-
   const alignment = relationships.map<FounderTeamAlignmentEntry>((relationship) => ({
     relationshipId: relationship.id,
     participantUserIds: [relationship.user_a_id, relationship.user_b_id],

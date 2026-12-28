@@ -67,7 +67,7 @@ export type WorkstyleRegistry = Readonly<{
 }>;
 
 /** Prueft das Manifest der Fassung 5 gegen ihren Vertrag: 29 Produktfragen in fester Reihenfolge, kein Forschungsteil. */
-export function validateWorkstyleRegistry(registry: WorkstyleRegistry): void {
+function validateWorkstyleRegistry(registry: WorkstyleRegistry): void {
   const fail = (reason: string): never => { throw new Error(`workstyle_registry_invalid:${reason}`); };
   if (registry.assessment_key !== "founder-workstyle-pretest" || registry.assessment_version !== "8.5a-v5" || !registry.pool_version) fail("version");
   if (Object.values(registry.scoring).some(value => value !== false)) fail("unsupported_scoring");

@@ -17,7 +17,6 @@ import {
   teamAreaFinding,
   type TeamMemberInput,
 } from "@/features/reporting/workstyle/narrative";
-import { currentPathForLegacyQuestionnaire, CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current";
 
 /**
  * Phase 10 - Berichtsqualitaet.
@@ -179,13 +178,6 @@ test("kein Wert, keine Prozentzahl, kein Typ, keine Diagnose im erzeugten Text",
 test("gleiche Namen werden unterscheidbar gemacht", () => {
   const out = distinctNames([{ name: "Founder" }, { name: "Founder" }, { name: "Mia" }]);
   assert.deepEqual(out.map((p) => p.name), ["Founder 1", "Founder 2", "Mia"]);
-});
-
-test("Cutover: fruehere Fragebogen-Einstiege fuehren in den aktuellen Weg", () => {
-  assert.equal(currentPathForLegacyQuestionnaire(null), CURRENT_WORKSTYLE_HREF);
-  assert.equal(currentPathForLegacyQuestionnaire("  "), CURRENT_WORKSTYLE_HREF);
-  assert.equal(currentPathForLegacyQuestionnaire("inv 1"), "/join/start?invitationId=inv%201");
-  assert.doesNotMatch(currentPathForLegacyQuestionnaire("x"), /\/me\/base|\/me\/values|pilot/);
 });
 
 const src = (p: string) => readFileSync(p, "utf8");

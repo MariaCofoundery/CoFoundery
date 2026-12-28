@@ -92,8 +92,9 @@ test("Phase 10: keine Einladung fuehrt mehr in die bisherige Fassung", () => {
     assert.ok(!gibtEs("src", "app", "me", seite), seite);
     assert.ok(nextConfig.includes(`{ source: "/me/${seite}/:path*", destination: "/me/profile", permanent: false }`), seite);
   }
+  // Der Weiterleitungshelfer fuer den frueheren Bogen hatte keinen Aufrufer mehr und ist entfernt.
   const current = lies("src", "features", "instruments", "workstyle", "current.ts");
-  assert.match(current, /\/join\/start\?invitationId=/);
+  assert.doesNotMatch(current, /currentPathForLegacyQuestionnaire|\/me\/base|\/me\/values/);
 });
 
 test("historical profile URLs never create new legacy assessments", () => {

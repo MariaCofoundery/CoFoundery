@@ -98,7 +98,6 @@ export async function getFounderTeamHomebase(
       relationship.founder_team_id === normalizedTeamId &&
       (relationship.user_a_id === currentUserId || relationship.user_b_id === currentUserId)
   );
-  const relationshipIds = relationships.map((relationship) => relationship.id);
   const memberIds = members.map((member) => member.user_id);
   const namesPromise = loadMemberPresentations(supabase, [
     { teamId: normalizedTeamId, userIds: memberIds },

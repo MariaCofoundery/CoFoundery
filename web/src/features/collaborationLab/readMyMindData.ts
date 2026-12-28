@@ -145,15 +145,6 @@ export async function getReadMyMindHomebaseState(
   return { kind: "start" };
 }
 
-export async function findOpenReadMyMindRoundId(
-  team: ReadMyMindTeamContext,
-  client?: SupabaseClient
-) {
-  const supabase = client ?? (await createClient());
-  const result = await supabase.from("collaboration_experience_rounds").select("id").eq("founder_team_id", team.id).eq("experience_key", "read_my_mind").in("status", ["forming", "active"]).limit(1).maybeSingle();
-  return result.error ? null : ((result.data?.id as string | undefined) ?? null);
-}
-
 export async function getOpenReadMyMindRounds(
   team: ReadMyMindTeamContext,
   currentUserId: string,

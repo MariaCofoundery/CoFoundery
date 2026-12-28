@@ -27,7 +27,6 @@ import { analyzeNarrativeWithRules, type NarrativeAnalysis } from "@/features/ca
 import { readCapabilityAreas } from "@/features/capability/capabilityVocabularyFromFiles";
 import {
   createModelNarrativeAnalyzer,
-  type AnalyzableArea,
 } from "@/features/capability/narrativeAnalysisModel";
 import { getAiModel, isModelReachable } from "@/lib/ai/ollama";
 

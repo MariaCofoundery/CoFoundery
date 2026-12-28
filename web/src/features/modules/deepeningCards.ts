@@ -26,9 +26,9 @@ import type {
  */
 
 /** So viele Karten sind gleichzeitig sichtbar; der Rest steht unter „Weitere Vertiefungen". */
-export const MAX_VISIBLE_DEEPENINGS = 3;
+const MAX_VISIBLE_DEEPENINGS = 3;
 /** So viele kurze Saetze zeigt eine abgeschlossene Vertiefung. */
-export const MAX_TEASER_LINES = 2;
+const MAX_TEASER_LINES = 2;
 
 export type DeepeningCardState = "available" | "in_progress" | "completed";
 
@@ -75,18 +75,6 @@ export function deepeningsOf(
       def.usage === "product" &&
       def.renderers.teamView === undefined
   );
-}
-
-/**
- * Der Abschnitt von `/me/profile`, an dem ein Core-Modul haengt - aus seiner
- * Profilkarten-Referenz in der Registry (`me-profile:<id>`).
- */
-export function profileSectionOf(
-  moduleId: string,
-  registry: readonly ModuleDefinition[] = MODULE_REGISTRY
-): string | null {
-  const reference = registry.find((def) => def.moduleId === moduleId)?.renderers.profileCard;
-  return reference?.startsWith("me-profile:") ? reference.slice("me-profile:".length) : null;
 }
 
 const RANG: Record<DeepeningCardState, number> = { completed: 0, in_progress: 1, available: 2 };

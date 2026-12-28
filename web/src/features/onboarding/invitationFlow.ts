@@ -38,7 +38,7 @@ export function buildInvitationAlignHref(invitationId: string) {
   return `${CURRENT_WORKSTYLE_HREF}&invitationId=${encodeURIComponent(invitationId)}`;
 }
 
-export function buildInvitationStartHref(invitationId: string) {
+function buildInvitationStartHref(invitationId: string) {
   return `/join/start?invitationId=${encodeURIComponent(invitationId)}`;
 }
 

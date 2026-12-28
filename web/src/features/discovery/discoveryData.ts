@@ -385,7 +385,7 @@ export async function getOwnSearchPreferences(
   return data ? mapPreferencesRow(data) : null;
 }
 
-export async function upsertOwnSearchPreferences(
+async function upsertOwnSearchPreferences(
   userId: string,
   input: DiscoveryPreferencesInput,
   client?: SupabaseLikeClient

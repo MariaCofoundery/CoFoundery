@@ -53,11 +53,3 @@ export async function getNotificationRecipient(
   // Sprache der ausloesenden Anfrage, sonst waere der Fehler nur seltener.
   return { email, locale: core?.locale ? normalizeLocale(core.locale) : DEFAULT_LOCALE };
 }
-
-/**
- * Nur die Adresse. Fuer Wege, die keine Sprache brauchen - etwa weil sie an
- * Menschen ohne Konto gehen.
- */
-export async function getNotificationRecipientEmail(userId: string) {
-  return (await getNotificationRecipient(userId))?.email ?? null;
-}
