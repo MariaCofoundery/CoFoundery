@@ -673,7 +673,7 @@
     "survives": "Your notes stay when a share ends — the support did happen, after all. They disappear when that person deletes their account.",
     "errors": {
       "forbidden": "You don't have a mandate for that — not now, and not before.",
-      "due": "Please enter a date.",
+      "due": "Please pick a date from today on.",
       "save": "That did not work."
     }
   },

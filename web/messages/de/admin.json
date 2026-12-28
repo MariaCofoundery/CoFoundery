@@ -1043,7 +1043,7 @@
       "titleLabel": "Name",
       "duration": "Dauer",
       "details": "Stichpunkte (bis zu vier)",
-      "price": "Ab-Preis in Euro (netto)",
+      "price": "Ab-Preis in Euro (brutto, inkl. USt.)",
       "priceHint": "Leer lassen = Preis auf Anfrage.",
       "highlighted": "Als „Unser Vorschlag für den Einstieg“ zeigen",
       "highlightedChip": "Vorschlag",

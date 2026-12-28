@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { berlinToday } from "@/lib/berlinTime";
 
 /**
  * Notizen und Wiedervorlage schreiben - zu einem Menschen oder zu einer
@@ -109,8 +110,9 @@ export async function saveAdvisorFollowUpForAction(formData: FormData) {
   const { client, userId } = await prepare(anchor);
 
   const dueOn = String(formData.get("dueOn") ?? "").trim();
-  // Ein Datum ohne Form waere eine Wiedervorlage, die nie faellig wird.
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueOn)) redirect(backTo(anchor, "error=due"));
+  // Ein Datum ohne Form waere eine Wiedervorlage, die nie faellig wird; eins in der Vergangenheit waere sofort ueberfaellig.
+  // Heute zaehlt in Berlin, der Server laeuft in UTC. ISO-Daten lassen sich als Text vergleichen.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueOn) || dueOn < berlinToday()) redirect(backTo(anchor, "error=due"));
 
   const column = columnOf(anchor);
   const note = String(formData.get("note") ?? "").slice(0, MAX_FOLLOW_UP_NOTE);

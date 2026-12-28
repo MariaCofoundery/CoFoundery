@@ -1043,7 +1043,7 @@
       "titleLabel": "Name",
       "duration": "Duration",
       "details": "Bullet points (up to four)",
-      "price": "Starting price in euros (net)",
+      "price": "Starting price in euros (gross, incl. VAT)",
       "priceHint": "Leave empty = price on request.",
       "highlighted": "Show as “our suggestion to start with”",
       "highlightedChip": "Suggestion",

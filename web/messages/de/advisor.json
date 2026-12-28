@@ -673,7 +673,7 @@
     "survives": "Deine Aufzeichnungen bleiben, wenn eine Freigabe endet — die Begleitung hat ja stattgefunden. Sie verschwinden, wenn die betreffende Person ihr Konto löscht.",
     "errors": {
       "forbidden": "Dafür gibt es kein Mandat — weder jetzt noch früher.",
-      "due": "Bitte ein Datum angeben.",
+      "due": "Bitte ein Datum ab heute angeben.",
       "save": "Das hat nicht geklappt."
     }
   },

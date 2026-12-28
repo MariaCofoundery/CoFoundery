@@ -721,3 +721,13 @@ test("Zustimmen geht mit Frist, Verlängern nur über die Datenbankfunktion, Fri
   assert.match(view, /extendPersonAccessAction/);
   assert.match(view, /name="validDays"/);
 });
+
+test("eine Wiedervorlage liegt nie in der Vergangenheit", () => {
+  const actions = codeOnly(NOTEBOOK_ACTIONS);
+  const view = codeOnly(NOTEBOOK_VIEW);
+
+  // Sonst waere sie beim Speichern schon ueberfaellig. Heute zaehlt in Berlin, nicht in UTC.
+  assert.match(actions, /dueOn < berlinToday\(\)/);
+  assert.match(actions, /from "@\/lib\/berlinTime"/);
+  assert.match(view, /min=\{berlinToday\(\)\}/);
+});
