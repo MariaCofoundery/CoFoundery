@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 // Entwurf vom 05.11.2026 (https://claude.ai/artifact/VrSBuS2SRpHa76oSTEoN88), von Maria freigegeben: "genau so umsetzen".
@@ -10,9 +10,12 @@ test("Eine Schrift im ganzen Tool: Schibsted Grotesk (Designbefund 18.12.2026) -
   assert.match(layout, /variable: "--font-schibsted"/);
   assert.match(layout, /\.\/fonts\/schibsted-grotesk-latin-wght-normal\.woff2/);
   assert.doesNotMatch(layout, /next\/font\/google|fonts\.googleapis/);
-  // Spectral, Unbounded und Inter laedt nur noch die oeffentliche Startseite.
+  // Spectral, Unbounded und Inter sind seit 28.12.2026 ganz weg (die oeffentlichen Seiten nutzen Schibsted und
+  // Instrument Serif aus dem Kit); auch der eigene Rahmen der Marketing-Gruppe, der sie geladen hat.
   assert.doesNotMatch(layout, /fonts\/(spectral|unbounded|inter-latin)/);
-  assert.doesNotMatch(read("src/app/(marketing)/layout.tsx"), /next\/font\/google|fonts\.googleapis/);
+  assert.equal(existsSync("src/app/(marketing)/layout.tsx"), false);
+  assert.deepEqual(readdirSync("src/app/fonts").filter((file) => /spectral|unbounded|inter-latin/.test(file)), []);
+  assert.doesNotMatch(read("src/components/site/siteFonts.ts"), /next\/font\/google|fonts\.googleapis/);
   const css = read("src/app/globals.css");
   assert.match(css, /--font-sans: var\(--font-schibsted/);
   assert.match(css, /--font-body: var\(--font-schibsted/);

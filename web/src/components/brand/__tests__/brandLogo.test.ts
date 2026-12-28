@@ -24,7 +24,6 @@ test("the claim is real text below the logo, not part of the image", () => {
 
 test("headers show the logo without the claim, the footer of the public pages shows both", () => {
   for (const file of [
-    "src/components/marketing/HomepageNav.tsx",
     // Seit 18.12.2026 (keine Kopfleiste mehr) tragen die beiden Seitenleisten das Logo.
     "src/features/navigation/founder/FounderChrome.tsx",
     "src/features/navigation/workspace/WorkspaceChrome.tsx",
@@ -36,6 +35,13 @@ test("headers show the logo without the claim, the footer of the public pages sh
     assert.doesNotMatch(code, /<BrandLogo[^>]*\bclaim\b/, `${file}: no claim in the header`);
     assert.doesNotMatch(code, /cofoundery-align-logo/, file);
   }
+  // Seit 28.12.2026 die Kopfzeile der oeffentlichen Seiten (die alte HomepageNav ist geloescht): beide Logo-Dateien
+  // (hell und dunkel, je nach Abschnitt), im Seitenverhaeltnis der Quelle, ohne Claim.
+  const nav = source("src/components/site/SiteNav.tsx");
+  assert.match(nav, /src="\/brand\/made2found-logo-on-dark\.png" alt="Made2Found" width=\{2000\} height=\{500\}/);
+  assert.match(nav, /src="\/brand\/made2found-logo-on-light\.png"/);
+  assert.doesNotMatch(nav, /From People to Impact|claim/);
+  assert.doesNotMatch(nav, /cofoundery-align-logo/);
   // Seit 27.12.2026 traegt der gemeinsame Rahmen der oeffentlichen Seiten (SiteShell) den Fuss.
   const shell = source("src/components/site/SiteShell.tsx");
   assert.match(shell, /<BrandLogo[^>]*\bclaim\b/);
@@ -58,7 +64,7 @@ test("mails use the light-background PNG at its own aspect ratio", () => {
 
 test("no brand component still points at the old CoFoundery logo", () => {
   for (const file of [
-    "src/components/brand/BrandLogo.tsx", "src/components/marketing/HomepageNav.tsx",
+    "src/components/brand/BrandLogo.tsx", "src/components/site/SiteNav.tsx",
     "src/app/(marketing)/page.tsx", "src/app/(marketing)/informierte-entscheidungen/page.tsx",
     "src/features/navigation/ProductShell.tsx", "src/features/connect/PublicConnectShell.tsx",
     "src/features/reporting/FounderAlignmentWorkbookClient.tsx", "src/features/reporting/DebugConversationGuidePreview.tsx",

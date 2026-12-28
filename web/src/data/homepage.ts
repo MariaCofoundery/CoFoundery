@@ -36,11 +36,7 @@ export type HomepagePerson = { name: string; letter: string; tone: "violet" | "b
 
 const de = {
   // Rahmen und Navigation
-  skip: "Zum Inhalt", menu: "Menü", close: "Menü schließen", navigation: "Hauptnavigation",
   login: "Login", start: "Jetzt starten",
-  navSo: "So funktioniert es", navAreas: "Find, Align, Connect",
-  accessRequest: "Zugang anfragen",
-  example: "Beispiel",
 
   // Neue Startseite (Signature, 27.12.2026): Buehne, Reise in vier Kapiteln, Werkzeug, Tueren, Maria,
   // Workshops (nur, wenn die Workshop-Seite offen ist), Abschluss mit Zugang. Find/Align im Detail, Founder
@@ -345,17 +341,12 @@ const de = {
   },
 
   // Fuss und Metadaten
-  footer: "Menschen, Fähigkeiten und Vorhaben zusammenbringen.", legal: "Impressum", privacy: "Datenschutz", stance: "Unsere Haltung", forAdvisors: "Für Advisor", network: "Netzwerk", phone: "Aufs Handy (PDF)",
   seoTitle: "Made2Found – Erst reden. Dann gründen.",
   seoDescription: "Finde raus, wie du arbeitest, seht, wo ihr verschieden tickt, und haltet Rollen, Zeit, Geld und Entscheidungen fest. Made2Found für Mitgründer:innen, in der geschlossenen Beta.",
 };
 
 const en: typeof de = {
-  skip: "Skip to content", menu: "Menu", close: "Close menu", navigation: "Main navigation",
   login: "Log in", start: "Get started",
-  navSo: "How it works", navAreas: "Find, Align, Connect",
-  accessRequest: "Request access",
-  example: "Example",
 
   home: {
     lede: "For founders and their teams",
@@ -642,7 +633,6 @@ const en: typeof de = {
     accessCta: "Request access by email",
   },
 
-  footer: "Bringing people, skills and ventures together.", legal: "Legal notice", privacy: "Privacy policy", stance: "Our approach", forAdvisors: "For advisors", network: "Network", phone: "On your phone (PDF)",
   seoTitle: "Made2Found – Talk first. Then found.",
   seoDescription: "Find out how you work, see where you tick differently, and put roles, time, money and decisions in writing. Made2Found for co-founders, in closed beta.",
 };

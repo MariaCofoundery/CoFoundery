@@ -74,9 +74,9 @@
 :root {
   color-scheme: light;
   /* --font-schibsted setzt next/font auf <html> (layout.tsx); hier nur lesen, nie definieren -
-     sonst entscheidet die Reihenfolge der Stylesheets. Die alten Schrift-Variablen zeigen alle auf die eine Schrift. Die oeffentliche
-     Startseite setzt --font-spectral/--font-unbounded/--font-inter selbst
-     (src/app/(marketing)/layout.tsx). */
+     sonst entscheidet die Reihenfolge der Stylesheets. Die alten Schrift-Variablen zeigen alle auf die eine Schrift. Seit 28.12.2026
+     gibt es Spectral, Unbounded und Inter gar nicht mehr; die oeffentlichen Seiten nutzen Schibsted und
+     Instrument Serif (src/components/site/siteFonts.ts). */
   --font-body: var(--font-schibsted, ui-sans-serif);
   --font-display: var(--font-schibsted, ui-sans-serif);
   --font-body-fallback: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
