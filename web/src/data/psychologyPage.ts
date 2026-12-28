@@ -49,10 +49,12 @@ export const psychologyPage = {
     visibility: { name: "Visibility & Courage", question: "Wie zeige ich, was ich kann?", text: "Auftreten, Preise nennen, pitchen, ohne sich zu verbiegen." },
     decision: { name: "Decision Psychology", question: "Was verzerrt unser Urteil?", text: "Versunkene Kosten, Ankereffekt, die lauteste Person im Raum." },
   } satisfies Record<OfferArea, { name: string; question: string; text: string }>,
+  strip: { label: "Workshop-Themen", prev: "Vorheriger Workshop", next: "Nächster Workshop", formats: "Impuls · Workshop · Begleitung", view: "Ansehen →" },
   steps: {
     label: "So läuft es",
     titleBefore: "Erst ein Gespräch. ",
     titleMark: "Dann der Workshop.",
+    lead: "Ihr müsst noch kein Thema wissen. Dafür ist das Vorgespräch da.",
     items: [
       { title: "Anfragen", text: "Zwei Minuten, ohne Konto. Schreib kurz, wer ihr seid und was gerade hakt. Ein Thema müsst ihr noch nicht wissen." },
       { title: "Kostenloses Vorgespräch", text: "20 Minuten mit Maria. Danach wisst ihr, welches Thema und welches Format passt, und was es kostet." },
@@ -71,6 +73,8 @@ export const psychologyPage = {
       title: "Wie ihr Entscheidungen trefft",
       same: "Ihr beide wollt erst Daten sehen, bevor ihr euch festlegt.",
       different: "Lea entscheidet lieber schnell und korrigiert später. Tim wartet, bis es sich rund anfühlt.",
+      sameTag: "ähnlich",
+      differentTag: "verschieden",
       questionLabel: "Frage für euer Gespräch",
       question: "Woran merkt ihr, dass eine Entscheidung gut genug ist?",
     },
@@ -80,18 +84,29 @@ export const psychologyPage = {
     titleBefore: "Klarer Umfang. ",
     titleMark: "Klare Preise.",
     sub: "Jedes Thema gibt es in drei Formaten. Den genauen Preis bekommt ihr nach dem Vorgespräch, schriftlich und ohne Kleingedrucktes.",
-    vat: "zzgl. USt.",
+    // Preise vom 28.12.2026 (Maria): Ab-Preise im Admin sind Endpreise fuer Gruendungsteams, inklusive
+    // Umsatzsteuer (viele Teams zahlen vor der Gruendung privat). Programme bekommen ein eigenes Angebot, netto.
+    vat: "pro Team, inkl. USt.",
+    perHead: "Der Preis gilt fürs ganze Team, nicht pro Person.",
     onRequest: "Preis auf Anfrage",
     highlighted: "Unser Vorschlag für den Einstieg",
     cta: "Workshop anfragen",
     boundary: "Coaching, keine Therapie. Rechts-, Steuer- und Gesundheitsfragen gehören zu Menschen mit Zulassung.",
+    programsNote: "Für Programme, Hochschulen und Unternehmen machen wir ein eigenes Angebot.",
+  },
+  // Pilotpreis fuer die ersten Teams (Maria, 28.12.2026). Abschalten: on auf false.
+  pilot: {
+    on: true,
+    label: "Pilotpreis",
+    title: "Für die ersten fünf Teams 30 % günstiger.",
+    text: "Dafür erzählt ihr uns danach ehrlich, wie es war. Und wenn ihr mögt, dürfen wir ein paar Sätze davon hier zeigen.",
   },
   programs: {
     label: "Für Programme & Acceleratoren",
     title: "Eine Workshop-Reihe für eure ganze Kohorte.",
     text: "Wir stellen die Themen passend zu eurem Programm zusammen, zum Beispiel ein Auftakt zur Teamfindung und später ein Termin zu Entscheidungen unter Druck. Die Teams können dazu Made2Found nutzen. Ihr seht nur, was sie euch freigeben.",
     cta: "Angebot für euer Programm",
-    fine: "Individuell, nach einem Gespräch",
+    fine: "Individuell, nach einem Gespräch, Preise netto",
   },
   maria: {
     label: "Wer die Workshops leitet",
@@ -113,6 +128,8 @@ export const psychologyPage = {
   faq: {
     label: "Häufige Fragen",
     title: "Was Teams oft fragen.",
+    titleBefore: "Was Teams",
+    titleMark: "oft fragen.",
     items: [
       { q: "Ist das Therapie?", a: "Nein. Es ist Coaching mit psychologischem Hintergrund, für Menschen, die arbeitsfähig sind und etwas klären wollen. Wenn wir merken, dass es um mehr geht, sagen wir das und helfen beim nächsten Schritt." },
       { q: "Müssen wir Made2Found dafür nutzen?", a: "Nein. Es hilft, weil wir dann mit euren eigenen Ergebnissen arbeiten können, aber jeder Workshop funktioniert auch ohne." },
@@ -169,7 +186,7 @@ export const psychologyPage = {
     exercise: "Darum geht es",
     more: "Mehr zum Ablauf",
     formatsTitle: "Formate",
-    formatsFine: "Preise zzgl. USt. Festpreis nach dem Vorgespräch.",
+    formatsFine: "Preise pro Team, inkl. USt. Den Festpreis bekommt ihr nach dem Vorgespräch. Für Programme machen wir ein eigenes Angebot.",
     cta: "Diesen Workshop anfragen",
     ctaFine: "Vorgespräch kostenlos · ohne Konto",
     checks: ["Für 2 bis 4 Gründende", "Als Teil einer Programm-Reihe buchbar", "Coaching, keine Therapie"],

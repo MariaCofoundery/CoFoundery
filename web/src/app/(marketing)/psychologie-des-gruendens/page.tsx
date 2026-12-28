@@ -2,16 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ps from "@/components/marketing/psychology.module.css";
+import { QuoteScroller } from "@/components/site/QuoteScroller";
+import { SiteShell } from "@/components/site/SiteShell";
+import { WorkshopStrip } from "@/components/site/WorkshopStrip";
+import s from "@/components/site/site.module.css";
 import { psychologyPage as c } from "@/data/psychologyPage";
 import { BRAND_NAME } from "@/features/brand";
 import { getPublicCatalog } from "@/features/offers/publicOfferData";
-import { formatPriceFrom, groupPublicOffers, offerPath, PUBLIC_BASE } from "@/features/offers/publicOfferModel";
-import { PublicRequestForm } from "@/features/offers/public/PublicRequestForm";
-import { PublicShell } from "@/features/offers/public/PublicShell";
+import { groupPublicOffers, offerPath, PUBLIC_BASE } from "@/features/offers/publicOfferModel";
+import { PriceCards, RequestSection } from "@/features/offers/public/WorkshopParts";
 import { workshopServiceLd } from "@/features/offers/public/publicSeo";
 import { JsonLd } from "@/features/seo/JsonLd";
 import { AUTHOR_PATH, DEFAULT_OG_IMAGE, faqLd, pageGraph } from "@/features/seo/structuredData";
+import { getRequestLocale } from "@/i18n/getLocale";
 import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,211 +30,210 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const two = (before: string, mark: string, after = "") => <>{before.trim()} <em className={s.serif}>{mark}{after}</em></>;
+
 /**
- * Die Psychologie des Gruendens (26.12.2026): oeffentliche Seite der Workshops von Made2Found, nach der
- * Seitenvorschau. Erst sichtbar, wenn das Team den Schalter "Workshops oeffentlich" oeffnet - vorher 404.
- * Nach aussen bewusst nicht alle Themen auf einmal: fuenf Welten mit je zwei Einstiegen, der Rest eine Ebene tiefer.
+ * Die Psychologie des Gruendens: oeffentliche Seite der Workshops von Made2Found, seit 28.12.2026 im
+ * Erscheinungsbild der oeffentlichen Seiten (Signature). Erst sichtbar, wenn das Team den Schalter
+ * "Workshops oeffentlich" oeffnet - vorher 404. Fuenf Welten mit je zwei Einstiegen, alle Themen eine Ebene tiefer.
  */
 export default async function PsychologyPage({ searchParams }: { searchParams: Promise<{ gesendet?: string; fehler?: string }> }) {
-  const [catalog, query] = await Promise.all([getPublicCatalog(), searchParams]);
+  const [catalog, query, locale] = await Promise.all([getPublicCatalog(), searchParams, getRequestLocale()]);
   if (!catalog.open) notFound();
   const groups = groupPublicOffers(catalog.offers);
   const origin = getPublicAppOrigin();
-  const title = (before: string, mark: string, after = "") => <>{before}<span className={ps.mark}>{mark}</span>{after}</>;
-  const tileOffers = groups.slice(0, 3).map((g) => ({ area: g.area, title: g.entries[0]?.title ?? "" }));
 
   return (
-    <PublicShell>
-      {/* Kopf */}
-      <section className={`${ps.wrap} ${ps.hero}`} aria-labelledby="pdg-title">
-        <div className={ps.heroText}>
-          <p className={ps.eyebrow}>{c.hero.label}</p>
-          <h1 id="pdg-title" className={ps.h1}>{title(c.hero.titleBefore, c.hero.titleMark, c.hero.titleAfter)}</h1>
-          <p className={ps.lead}>{c.hero.lead}</p>
-          <div className={ps.row}>
-            <a href="#anfrage" className={`${ps.btn} ${ps.btnDark}`}>{c.hero.primary}</a>
-            <a href="#welten" className={`${ps.btn} ${ps.btnLine}`}>{c.hero.secondary}</a>
-          </div>
-          <p className={ps.fine}>{c.hero.fine}</p>
-        </div>
-        {tileOffers.length === 3 ? (
-          <div className={ps.heroArt} aria-hidden="true">
-            {tileOffers.map((tile, index) => (
-              <div key={tile.area} className={`${ps.tile} ${[ps.tile1, ps.tile2, ps.tile3][index]}`}>
-                <p className={ps.kicker}>{c.areaCopy[tile.area].question}</p>
-                <b>{tile.title}</b>
+    <SiteShell stage={0.3} lang="de">
+      {/* Buehne */}
+      <section className={`${s.hero} ${s.heroSub}`} data-stage aria-labelledby="pdg-title">
+        <div className={s.wrap}>
+          {locale === "en" ? <p lang="en" className={s.english}>{c.englishNote}</p> : null}
+          <p className={`${s.crumb} ${s.fadeIn}`} style={{ "--d": ".2s" } as React.CSSProperties}><i />{c.hero.label}</p>
+          <h1 id="pdg-title" className={s.h1}>
+            <span className={s.line}><span>{c.hero.titleBefore}{c.hero.titleMark}</span></span>
+            <span className={s.line}><span><em className={`${s.serif} ${s.glowText}`}>{c.hero.titleAfter.trim()}</em></span></span>
+          </h1>
+          <div className={s.heroRow}>
+            <p className={`${s.heroSubText} ${s.fadeIn}`}>{c.hero.lead}</p>
+            <div className={`${s.cta} ${s.fadeIn}`} style={{ "--d": ".55s" } as React.CSSProperties}>
+              <div className={s.ctaBtns}>
+                <a href="#anfrage" className={`${s.btn} ${s.btnLight}`} data-mag>{c.hero.primary} <span className={s.arr}>→</span></a>
+                <a href="#welten" className={`${s.btn} ${s.btnGhost}`} data-mag>{c.hero.secondary}</a>
               </div>
-            ))}
+              <span className={s.trust}>{c.hero.fine}</span>
+            </div>
           </div>
-        ) : null}
+        </div>
       </section>
 
       {/* Saetze zum Wiedererkennen */}
-      <section className={ps.tinted} aria-labelledby="pdg-quotes">
-        <div className={`${ps.wrap} ${ps.section}`}>
-          <p className={ps.eyebrow}>{c.quotes.label}</p>
-          <h2 id="pdg-quotes" className={ps.h2}>{title(c.quotes.titleBefore, c.quotes.titleMark, c.quotes.titleAfter)}</h2>
-          <div className={ps.quotes}>{c.quotes.items.map((q) => <blockquote key={q}>{q}</blockquote>)}</div>
-          <p className={ps.sub}>{c.quotes.after}</p>
-        </div>
-      </section>
+      <QuoteScroller id="pdg-quotes" label={c.quotes.label} items={[...c.quotes.items]} after={c.quotes.after} />
 
       {/* Fuenf Themenwelten */}
-      <section id="welten" className={`${ps.wrap} ${ps.section}`} aria-labelledby="pdg-areas">
-        <p className={ps.eyebrow}>{c.areas.label}</p>
-        <h2 id="pdg-areas" className={ps.h2}>{title(c.areas.titleBefore, c.areas.titleMark, c.areas.titleAfter)}</h2>
-        <p className={ps.sub}>{c.areas.sub}</p>
-        <div className={ps.worlds}>
-          {groups.map((group) => (
-            <article key={group.area} className={`${ps.card} ${ps.world}`} data-public-world={group.area}>
-              <p className={ps.kicker}>{c.areaCopy[group.area].name}</p>
-              <h3 className={ps.h3}>{c.areaCopy[group.area].question}</h3>
-              <p className={ps.muted}>{c.areaCopy[group.area].text}</p>
-              <ul className={ps.entries}>
-                {group.entries.map((offer) => (
-                  <li key={offer.slug}><Link href={offerPath(offer.slug)} className={ps.entry}>{offer.title} <span aria-hidden="true">→</span></Link></li>
-                ))}
-              </ul>
-              {group.all.length > group.entries.length ? (
-                <Link href={`${PUBLIC_BASE}/themen#${group.area}`} className={ps.worldMore}>{c.areas.allInArea} ({group.all.length})</Link>
-              ) : null}
-            </article>
-          ))}
-          <Link href={`${PUBLIC_BASE}/themen`} className={ps.countCard}>
-            <b>{catalog.offers.length}</b>
-            <strong>{c.areas.countLabel}</strong>
-            <span className={ps.muted}>{c.areas.countText}</span>
-            <span style={{ color: "var(--action-ink)", fontWeight: 600 }}>{c.areas.countCta}</span>
-          </Link>
+      <section id="welten" className={`${s.lt} ${s.pad}`} data-light aria-labelledby="pdg-areas">
+        <div className={s.wrap}>
+          <div className={s.head}>
+            <h2 id="pdg-areas" className={s.big} data-r>{two(c.areas.titleBefore, c.areas.titleMark, c.areas.titleAfter)}</h2>
+            <p className={s.lead} data-r>{c.areas.sub}</p>
+          </div>
+          <div className={s.grid3}>
+            {groups.map((group) => (
+              <article key={group.area} className={s.card} data-public-world={group.area} data-glow data-r>
+                <span className={s.cardQ}>{c.areaCopy[group.area].question}</span>
+                <h3 className={s.cardTitle}>{c.areaCopy[group.area].name}</h3>
+                <p className={s.cardText}>{c.areaCopy[group.area].text}</p>
+                <ul className={s.entries}>
+                  {group.entries.map((offer) => (
+                    <li key={offer.slug}><Link href={offerPath(offer.slug)}>{offer.title} <span aria-hidden="true">→</span></Link></li>
+                  ))}
+                </ul>
+                {group.all.length > group.entries.length ? (
+                  <Link href={`${PUBLIC_BASE}/themen#${group.area}`} className={s.cardMore}>{c.areas.allInArea} ({group.all.length})</Link>
+                ) : null}
+              </article>
+            ))}
+            <Link href={`${PUBLIC_BASE}/themen`} className={`${s.card} ${s.cardDark} ${s.countCard}`} data-glow data-r>
+              <span className={s.countNum}>{catalog.offers.length}</span>
+              <span>
+                <b className={s.cardTitle} style={{ display: "block" }}>{c.areas.countLabel}</b>
+                <span className={s.cardText}>{c.areas.countText}</span>
+              </span>
+              <span style={{ fontWeight: 600, color: "#9fe9ec" }}>{c.areas.countCta}</span>
+            </Link>
+          </div>
+        </div>
+        {catalog.offers.length > 3 ? (
+          <WorkshopStrip
+            label={c.strip.label}
+            prev={c.strip.prev}
+            next={c.strip.next}
+            items={catalog.offers.slice(0, 12).map((offer, i) => ({
+              href: offerPath(offer.slug),
+              tag: offer.area ? c.areaCopy[offer.area].name : "",
+              title: offer.title,
+              foot: c.strip.formats,
+              more: c.strip.view,
+              dark: i % 3 === 0,
+            }))}
+          />
+        ) : null}
+      </section>
+
+      {/* Bruecke zum Werkzeug */}
+      <section className={`${s.lt} ${s.pad}`} data-light style={{ paddingTop: 40 }} aria-labelledby="pdg-tool">
+        <div className={s.wrap}>
+          <div className={s.feat}>
+            <div data-r>
+              <p className={s.kick}>{c.tool.label}</p>
+              <h2 id="pdg-tool" className={s.featTitle}>{two(c.tool.titleBefore, c.tool.titleMark, c.tool.titleAfter)}</h2>
+              <p className={s.tx}>{c.tool.text}</p>
+              <Link href="/start" className={s.link}>{c.tool.cta}</Link>
+            </div>
+            <div data-r>
+              <div className={s.win} role="img" aria-label={`${c.tool.mock.caption}: ${c.tool.mock.title}`}>
+                <div className={s.winIn} aria-hidden="true">
+                  <div className={s.bar}><i /><i /><i /><span>{c.tool.mock.caption}</span></div>
+                  <div className={s.winBody}>
+                    <div className={s.winTitle}>{c.tool.mock.title}</div>
+                    <div className={s.row}><span>{c.tool.mock.same}</span><span className={`${s.tag} ${s.tagC}`}>{c.tool.mock.sameTag}</span></div>
+                    <div className={s.row}><span>{c.tool.mock.different}</span><span className={`${s.tag} ${s.tagV}`}>{c.tool.mock.differentTag}</span></div>
+                    <div className={s.ask}><b>{c.tool.mock.questionLabel}:</b> {c.tool.mock.question}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* So laeuft es */}
-      <section className={ps.tinted} aria-labelledby="pdg-steps">
-        <div className={`${ps.wrap} ${ps.section}`}>
-          <p className={ps.eyebrow}>{c.steps.label}</p>
-          <h2 id="pdg-steps" className={ps.h2}>{title(c.steps.titleBefore, c.steps.titleMark)}</h2>
-          <ol className={ps.steps}>
-            {c.steps.items.map((step, index) => (
-              <li key={step.title}><span className={ps.stepNo} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3 className={ps.h3} style={{ fontSize: 22 }}>{step.title}</h3><p>{step.text}</p></li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* Bruecke zum Werkzeug */}
-      <section className={`${ps.wrap} ${ps.section}`} aria-labelledby="pdg-tool">
-        <div className={ps.split}>
-          <div>
-            <p className={ps.eyebrow}>{c.tool.label}</p>
-            <h2 id="pdg-tool" className={ps.h2}>{title(c.tool.titleBefore, c.tool.titleMark, c.tool.titleAfter)}</h2>
-            <p className={ps.sub}>{c.tool.text}</p>
-            <Link href="/start" className={ps.worldMore} style={{ display: "inline-flex", minHeight: 44, alignItems: "center", marginTop: 16 }}>{c.tool.cta}</Link>
+      <section className={`${s.dk2} ${s.pad}`} aria-labelledby="pdg-steps">
+        <div className={s.wrap}>
+          <div className={s.head}>
+            <h2 id="pdg-steps" className={s.big} data-r>{two(c.steps.titleBefore, c.steps.titleMark)}</h2>
+            <p className={s.lead} data-r>{c.steps.lead}</p>
           </div>
-          <div className={`${ps.card} ${ps.mock}`} aria-hidden="true">
-            <p className={ps.muted} style={{ fontSize: 13, fontWeight: 600 }}>{c.tool.mock.caption}</p>
-            <p style={{ margin: "8px 0 0", fontSize: 22, fontWeight: 700 }}>{c.tool.mock.title}</p>
-            <div className={ps.mockRow}><span className={ps.dot} style={{ background: "#33c9cf" }} /><p>{c.tool.mock.same}</p></div>
-            <div className={ps.mockRow}><span className={ps.dot} style={{ background: "#8b5cf6" }} /><p>{c.tool.mock.different}</p></div>
-            <div className={ps.mockQ}><p style={{ fontSize: 13, fontWeight: 600, color: "var(--action-ink)" }}>{c.tool.mock.questionLabel}</p><p>{c.tool.mock.question}</p></div>
+          <div className={s.grid3}>
+            {c.steps.items.map((step, i) => (
+              <div key={step.title} className={s.card} data-glow data-r>
+                <span className={s.num}>{["eins", "zwei", "drei"][i]}</span>
+                <h3 className={s.cardTitle}>{step.title}</h3>
+                <p className={s.cardText}>{step.text}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Formate und Preise */}
       {catalog.formats.length ? (
-        <section id="formate" className={ps.tinted} aria-labelledby="pdg-formats">
-          <div className={`${ps.wrap} ${ps.section}`}>
-            <p className={ps.eyebrow}>{c.formats.label}</p>
-            <h2 id="pdg-formats" className={ps.h2}>{title(c.formats.titleBefore, c.formats.titleMark)}</h2>
-            <p className={ps.sub}>{c.formats.sub}</p>
-            <div className={ps.formats}>
-              {catalog.formats.map((format) => {
-                const price = formatPriceFrom(format.priceFromCents);
-                return (
-                  <div key={format.key} className={`${ps.card} ${ps.format} ${format.highlighted ? ps.formatHi : ""}`} data-public-format={format.key}>
-                    {format.highlighted ? <span className={ps.badge}>{c.formats.highlighted}</span> : null}
-                    <p className={ps.kicker} style={{ color: "var(--soft)" }}>{format.title}</p>
-                    <p className={ps.price}>{price ?? c.formats.onRequest}</p>
-                    {price ? <p className={ps.muted} style={{ fontSize: 14 }}>{c.formats.vat}</p> : null}
-                    <ul className={ps.formatList}><li>{format.durationNote}</li>{format.details.map((d) => <li key={d}>{d}</li>)}</ul>
-                    {format.highlighted ? <a href="#anfrage" className={`${ps.btn} ${ps.btnDark}`}>{c.formats.cta}</a> : null}
-                  </div>
-                );
-              })}
+        <section id="formate" className={`${s.lt} ${s.pad}`} data-light aria-labelledby="pdg-formats">
+          <div className={s.wrap}>
+            <div className={s.head}>
+              <h2 id="pdg-formats" className={s.big} data-r>{two(c.formats.titleBefore, c.formats.titleMark)}</h2>
+              <p className={s.lead} data-r>{c.formats.sub} {c.formats.perHead}</p>
             </div>
-            <p className={ps.fine}>{c.formats.boundary}</p>
+            <PriceCards formats={catalog.formats} cta={c.formats.cta} />
+            <p className={s.fine}>{c.formats.programsNote} {c.formats.boundary}</p>
           </div>
         </section>
       ) : null}
 
       {/* Fuer Programme */}
-      <section id="programme" className={`${ps.wrap} ${ps.section}`} aria-labelledby="pdg-programs">
-        <div className={ps.programBox}>
+      <section id="programme" className={`${s.dk} ${s.pad}`} aria-labelledby="pdg-programs">
+        <div className={`${s.wrap} ${s.split}`}>
           <div>
-            <p className={ps.eyebrow}>{c.programs.label}</p>
-            <h2 id="pdg-programs" className={ps.h2} style={{ fontSize: "clamp(28px, 3.2vw, 40px)" }}>{c.programs.title}</h2>
-            <p className={ps.sub}>{c.programs.text}</p>
+            <p className={s.kick} data-r>{c.programs.label}</p>
+            <h2 id="pdg-programs" className={s.big} data-r>{c.programs.title}</h2>
           </div>
-          <div>
-            <a href="#anfrage" className={`${ps.btn} ${ps.btnDark}`}>{c.programs.cta}</a>
-            <p className={ps.fine}>{c.programs.fine}</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Maria */}
-      <section className={ps.night} aria-labelledby="pdg-maria">
-        <div className={`${ps.wrap} ${ps.section} ${ps.split}`}>
-          <Image src="/brand/maria.jpg" alt={c.maria.photoAlt} width={720} height={720} sizes="(min-width: 900px) 380px, 90vw" className={ps.mariaPhoto} />
-          <div>
-            <p className={ps.eyebrow}>{c.maria.label}</p>
-            <h2 id="pdg-maria" className={ps.h2}>{c.maria.name}</h2>
-            <p className={ps.role}>{c.maria.role}</p>
-            <p className={ps.quoteText}>{c.maria.quote}</p>
-            <ul className={ps.chips}>{c.maria.chips.map((chip) => <li key={chip}>{chip}</li>)}</ul>
-            <Link href={AUTHOR_PATH} className={ps.nightLink}>{c.maria.more}</Link>
-            <p className={ps.nightFine}>{c.maria.network}</p>
+          <div data-r style={{ alignSelf: "end" }}>
+            <p className={s.lead}>{c.programs.text}</p>
+            <div className={s.ctaBtns} style={{ marginTop: 30, alignItems: "center" }}>
+              <a href="#anfrage" className={`${s.btn} ${s.btnLight}`} data-mag>{c.programs.cta} <span className={s.arr}>→</span></a>
+              <span className={s.trust}>{c.programs.fine}</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Podcast */}
-      <section className={`${ps.wrap}`} style={{ paddingTop: 56 }} aria-labelledby="pdg-podcast">
-        <div className={`${ps.card} ${ps.podcast}`}>
-          <Image src="/brand/founder-friction.jpg" alt={c.podcast.coverAlt} width={360} height={360} sizes="180px" />
-          <div>
-            <p className={ps.eyebrow}>{c.podcast.label}</p>
-            <h2 id="pdg-podcast" className={ps.h2} style={{ fontSize: 32 }}>{c.podcast.title}</h2>
-            <p className={ps.sub} style={{ marginTop: 6 }}>{c.podcast.text}</p>
-            <p className={ps.fine} style={{ fontWeight: 600, color: "var(--action-ink)" }}>{c.podcast.soon}</p>
+      {/* Wer die Workshops leitet */}
+      <section className={`${s.dk2} ${s.padS}`} aria-labelledby="pdg-maria">
+        <div className={`${s.wrap} ${s.mini}`}>
+          <div className={s.avatar} data-r><Image src="/brand/maria.jpg" alt={c.maria.photoAlt} fill sizes="180px" /></div>
+          <div data-r>
+            <p className={s.kick} id="pdg-maria">{c.maria.label}</p>
+            <p className={s.miniQuote}>{c.maria.quote}</p>
+            <p className={s.miniBy}><b>{c.maria.name}</b> · {c.maria.role} · <Link href={AUTHOR_PATH}>{c.maria.more}</Link></p>
+            <p className={s.fine}>{c.maria.network}</p>
           </div>
         </div>
       </section>
 
       {/* Fragen */}
-      <section id="fragen" className={`${ps.wrap} ${ps.section} ${ps.faq}`} aria-labelledby="pdg-faq">
-        <p className={ps.eyebrow} style={{ justifyContent: "center" }}>{c.faq.label}</p>
-        <h2 id="pdg-faq" className={ps.h2} style={{ textAlign: "center", marginBottom: 32 }}>{c.faq.title}</h2>
-        {c.faq.items.map((item) => (
-          <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>
-        ))}
-      </section>
-
-      {/* Anfrage ohne Konto */}
-      <section id="anfrage" className={ps.tinted} aria-labelledby="pdg-request">
-        <div className={`${ps.wrap} ${ps.section} ${ps.requestGrid}`}>
-          <div>
-            <p className={ps.eyebrow}>{c.request.label}</p>
-            <h2 id="pdg-request" className={ps.h2}>{title(c.request.titleBefore, c.request.titleMark, c.request.titleAfter)}</h2>
-            <p className={ps.sub}>{c.request.text}</p>
-            <ul className={ps.promises}>{c.request.promises.map((p) => <li key={p}>{p}</li>)}</ul>
+      <section id="fragen" className={`${s.lt} ${s.pad}`} data-light aria-labelledby="pdg-faq">
+        <div className={s.wrap}>
+          <h2 id="pdg-faq" className={s.big} style={{ marginBottom: 40 }} data-r>{c.faq.titleBefore} <em className={s.serif}>{c.faq.titleMark}</em></h2>
+          <div className={s.faq}>
+            {c.faq.items.map((item) => (
+              <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>
+            ))}
           </div>
-          <PublicRequestForm back={PUBLIC_BASE} topics={catalog.offers.map((o) => ({ id: o.id, title: o.title }))} sent={query.gesendet === "1"} error={query.fehler ?? null} />
         </div>
       </section>
 
+      {/* Anfrage ohne Konto */}
+      <RequestSection
+        id="pdg-request"
+        title={c.request.titleBefore.trim()}
+        accent={`${c.request.titleMark}${c.request.titleAfter}`}
+        back={PUBLIC_BASE}
+        topics={catalog.offers.map((o) => ({ id: o.id, title: o.title }))}
+        sent={query.gesendet === "1"}
+        error={query.fehler ?? null}
+      />
+
       <JsonLd data={pageGraph(origin, "de", [workshopServiceLd(origin, PUBLIC_BASE, "Die Psychologie des Gründens", c.seoDescription, catalog.formats), faqLd(c.faq.items)])} />
-    </PublicShell>
+    </SiteShell>
   );
 }

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ps from "@/components/marketing/psychology.module.css";
+import { SiteShell } from "@/components/site/SiteShell";
+import s from "@/components/site/site.module.css";
 import { psychologyPage as c } from "@/data/psychologyPage";
 import { BRAND_NAME } from "@/features/brand";
 import { getPublicCatalog } from "@/features/offers/publicOfferData";
 import { groupPublicOffers, offerPath, PUBLIC_BASE } from "@/features/offers/publicOfferModel";
-import { PublicShell } from "@/features/offers/public/PublicShell";
 import { DEFAULT_OG_IMAGE } from "@/features/seo/structuredData";
+import { getRequestLocale } from "@/i18n/getLocale";
 
 const PATH = `${PUBLIC_BASE}/themen`;
 
@@ -23,39 +24,50 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Alle veroeffentlichten Workshops, nach Welten. Die Startseite zeigt je Welt nur zwei - hier steht der Rest. */
+/** Alle veroeffentlichten Workshops, nach Welten. Die Workshop-Seite zeigt je Welt nur zwei - hier steht der Rest. */
 export default async function AllTopicsPage() {
-  const catalog = await getPublicCatalog();
+  const [catalog, locale] = await Promise.all([getPublicCatalog(), getRequestLocale()]);
   if (!catalog.open) notFound();
   const groups = groupPublicOffers(catalog.offers);
   return (
-    <PublicShell>
-      <div className={`${ps.wrap}`} style={{ paddingBlock: "32px 96px" }}>
-        <Link href={PUBLIC_BASE} className={ps.back}>{c.all.back}</Link>
-        <h1 className={ps.h1} style={{ marginTop: 16, fontSize: "clamp(40px, 5vw, 60px)" }}>{c.all.title}</h1>
-        <p className={ps.sub}>{c.all.sub}</p>
-        {groups.map((group) => (
-          <section key={group.area} id={group.area} className={ps.areaBlock} aria-labelledby={`welt-${group.area}`} data-public-world={group.area}>
-            <p className={ps.kicker}>{c.areaCopy[group.area].name}</p>
-            <h2 id={`welt-${group.area}`} className={ps.h3} style={{ marginTop: 6 }}>{c.areaCopy[group.area].question}</h2>
-            <p className={ps.muted} style={{ marginTop: 6 }}>{c.areaCopy[group.area].text}</p>
-            <ul className={ps.topicList}>
-              {group.all.map((offer) => (
-                <li key={offer.slug}>
-                  <Link href={offerPath(offer.slug)} className={ps.topic}>
+    <SiteShell stage={0.3} lang="de">
+      <section className={s.hero} style={{ minHeight: "62svh" }} data-stage aria-labelledby="all-title">
+        <div className={s.wrap}>
+          {locale === "en" ? <p lang="en" className={s.english}>{c.englishNote}</p> : null}
+          <Link href={PUBLIC_BASE} className={s.back}>{c.all.back}</Link>
+          <h1 id="all-title" className={s.h1Detail} style={{ marginTop: 16 }}>{c.all.title}</h1>
+          <p className={`${s.heroSubText} ${s.fadeIn}`} style={{ marginTop: 28 }}>{c.all.sub}</p>
+        </div>
+      </section>
+
+      <section className={`${s.lt} ${s.pad}`} data-light aria-label={c.all.title}>
+        <div className={s.wrap}>
+          {groups.map((group) => (
+            <section key={group.area} id={group.area} className={s.areaBlock} aria-labelledby={`welt-${group.area}`} data-public-world={group.area}>
+              <div className={s.areaHead}>
+                <div>
+                  <p className={s.kick}>{c.areaCopy[group.area].name}</p>
+                  <h2 id={`welt-${group.area}`}>{c.areaCopy[group.area].question}</h2>
+                </div>
+                <p className={s.lead}>{c.areaCopy[group.area].text}</p>
+              </div>
+              <div className={s.grid3}>
+                {group.all.map((offer) => (
+                  <Link key={offer.slug} href={offerPath(offer.slug)} className={`${s.card} ${s.topicCard}`} data-glow data-r>
                     {offer.number !== null ? <small>{c.detail.workshop} {String(offer.number).padStart(2, "0")}</small> : null}
-                    <b>{offer.title}</b>
+                    <h3 className={s.topicTitle}>{offer.title}</h3>
                     {offer.focus ? <span>{offer.focus}</span> : null}
                   </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        <div className={ps.row} style={{ marginTop: 56 }}>
-          <Link href={`${PUBLIC_BASE}#anfrage`} className={`${ps.btn} ${ps.btnDark}`}>{c.hero.primary}</Link>
+                ))}
+              </div>
+            </section>
+          ))}
+          <div className={s.endRow}>
+            <Link href={`${PUBLIC_BASE}#anfrage`} className={`${s.btn} ${s.btnDark}`} data-mag>{c.hero.primary} <span className={s.arr}>→</span></Link>
+            <small>{c.steps.lead}</small>
+          </div>
         </div>
-      </div>
-    </PublicShell>
+      </section>
+    </SiteShell>
   );
 }

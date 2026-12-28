@@ -14,13 +14,15 @@ type Props = {
   children: React.ReactNode;
   /** Sternbild-Stadium hinter den Buehnen (0 bis 1). Auf der Startseite treibt die Reise den Wert. */
   stage?: number;
+  /** Sprache des Inhalts, wenn sie von der eingestellten abweicht (die Workshops laufen nur auf Deutsch). */
+  lang?: "de" | "en";
 };
 
 /**
  * Rahmen jeder oeffentlichen Seite im neuen Erscheinungsbild: Himmel, Kopfzeile, Inhalt, Fuss, Bewegung.
  * Die Seite liefert nur <main>-Inhalt. Workshop-Links erscheinen erst, wenn das Team die Seite geoeffnet hat.
  */
-export async function SiteShell({ children, stage = 0 }: Props) {
+export async function SiteShell({ children, stage = 0, lang }: Props) {
   const locale = await getRequestLocale();
   const c = getSiteContent(locale);
   const catalog = await getPublicCatalog().catch(() => ({ open: false as const }));
@@ -31,7 +33,7 @@ export async function SiteShell({ children, stage = 0 }: Props) {
       <a href="#inhalt" className={s.skip}>{c.skip}</a>
       <SiteSky stage={stage} />
       <SiteNav c={c} links={links} locale={locale} />
-      <main id="inhalt">{children}</main>
+      <main id="inhalt" lang={lang}>{children}</main>
       <footer className={s.footer}>
         <div className={s.wrap}>
           <Link href="/" className={s.footBrand} aria-label={c.home}>

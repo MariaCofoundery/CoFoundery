@@ -138,3 +138,27 @@ test("Datenbank: Anfragen ohne Konto bleiben in der Hand des Teams", () => {
   const fn = migration.slice(migration.indexOf("create or replace function public.public_m2f_offer("), migration.indexOf("create or replace function public.public_m2f_offer(") + 2500);
   assert.doesNotMatch(fn, /internal_note|leads|m2f_offer_leads/);
 });
+
+test("Erscheinungsbild (28.12.2026): alle drei Seiten im Kit der oeffentlichen Seiten, Inhalt auf Deutsch markiert", () => {
+  for (const page of [landing, themen, detail]) {
+    assert.match(page, /<SiteShell[^>]*lang="de"/);
+    assert.doesNotMatch(page, /PublicShell|psychology\.module/);
+  }
+  assert.match(read("components/site/SiteShell.tsx"), /<main id="inhalt" lang=\{lang\}>/);
+  assert.match(form, /components\/site\/site\.module\.css/);
+  // Die Saetze zum Wiedererkennen laufen auch hier als Scroll-Buehne.
+  assert.match(landing, /<QuoteScroller/);
+});
+
+test("Preise (28.12.2026): Endpreis pro Team inkl. USt., Pilotpreis nur mit Schalter, Programme netto", () => {
+  const parts = read("features/offers/public/WorkshopParts.tsx");
+  assert.match(psychologyPage.formats.vat, /pro Team, inkl\. USt\./);
+  assert.match(psychologyPage.formats.perHead, /ganze Team, nicht pro Person/);
+  assert.match(psychologyPage.programs.fine, /netto/);
+  assert.match(psychologyPage.detail.formatsFine, /inkl\. USt\./);
+  assert.match(parts, /\{price \? <span className=\{s\.amtNote\}>\{c\.formats\.vat\}<\/span> : null\}/);
+  assert.match(parts, /\{c\.pilot\.on \? \(/);
+  assert.equal(typeof psychologyPage.pilot.on, "boolean");
+  for (const page of [landing, detail]) assert.match(page, /<PriceCards /);
+  assert.match(landing, /c\.formats\.boundary/);
+});
