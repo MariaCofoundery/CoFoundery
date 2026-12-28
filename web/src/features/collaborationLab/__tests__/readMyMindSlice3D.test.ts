@@ -40,7 +40,7 @@ function dashboardSignals(rounds: FounderDashboardTaskSignals["readMyMindRounds"
   return {
     currentUserId: "b", now: "2026-08-29T12:00:00Z", invitations: [],
     personal: { founderAlignmentStarted: false, founderAlignmentSubmitted: false, valuesStarted: false, valuesSubmitted: false },
-    discoveryIntros: [], relationships: [], relationshipAdvisors: [], setupAdvisorAccess: [],
+    discoveryIntros: [], relationships: [],
     setupItems: [], setupConfirmations: [], commitmentLabs: [], readMyMindRounds: rounds,
   };
 }

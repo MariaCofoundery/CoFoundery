@@ -3,7 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { getAdvisorImpulseSectionMeta } from "@/features/reporting/advisorSectionImpulses";
 import {
   getPresentationLocale,
   getSpeechRecognitionLocale,
@@ -83,18 +82,10 @@ test("presentation locale controls dates and both speech entry points", () => {
   assert.match(dictationHook, /recognition\.lang = getSpeechRecognitionLocale\(locale\)/);
 });
 
-test("advisor impulse system copy is locale-aware while stored impulse text stays outside it", () => {
-  const de = getAdvisorImpulseSectionMeta("de");
-  const en = getAdvisorImpulseSectionMeta("en");
-  assert.deepEqual(shape(de), shape(en));
-  assert.equal(en.top_tensions.title, "Topics to discuss");
-  assert.doesNotMatch(JSON.stringify(en), /Gesamt|Spannungsfelder|Zusammenarbeit|Werte/);
-});
+// "advisor impulse system copy is locale-aware ...": advisorSectionImpulses ist seit 28.12.2026 entfernt (Paar-Begleitung).
 
 test("user-facing error boundaries do not render raw advisor or workbook diagnostics", () => {
   // Seit 28.12.2026 entfernt: Workbook-Client und -Seite, /invite/[sessionId]/done und /me/values.
-  const advisorInviteForm = source("src/features/dashboard/AdvisorTeamInviteForm.tsx");
-  const advisorInviteAction = source("src/features/dashboard/advisorTeamInviteActions.ts");
   const dashboard = source("src/app/(product)/dashboard/page.tsx");
   const joinClient = source("src/app/join/JoinClient.tsx");
   const joinWelcome = source("src/app/join/welcome/page.tsx");
@@ -105,16 +96,10 @@ test("user-facing error boundaries do not render raw advisor or workbook diagnos
   assert.doesNotMatch(dashboard, /runsResult\.error\.message\}<\/main>/);
   assert.doesNotMatch(joinClient, /technicalHint", \{ detail: uiState\.technicalError/);
   assert.doesNotMatch(joinWelcome, /technicalHint", \{ detail/);
-  assert.doesNotMatch(advisorInviteForm, /\{result\.emailError\}/);
-  assert.doesNotMatch(advisorInviteAction, /error: insertError\?\.message/);
+  // Die Advisor-Team-Einladung (Formular und Aktion) ist seit 28.12.2026 entfernt und bleibt es.
+  assert.equal(fs.existsSync(path.resolve(root, "src/features/dashboard/AdvisorTeamInviteForm.tsx")), false);
+  assert.equal(fs.existsSync(path.resolve(root, "src/features/dashboard/advisorTeamInviteActions.ts")), false);
 });
 
-test("active advisor invite uses locale-aware system copy", () => {
-  // Die Pruefungen am Workbook-Client sind mit ihm (28.12.2026) entfallen.
-  const form = source("src/features/dashboard/AdvisorTeamInviteForm.tsx");
-
-  assert.match(form, /dashboard\.inviteTeam\.errors\.invalidFounderAEmail/);
-  assert.match(form, /dashboard\.inviteTeam\.emailDeliveryFailed/);
-});
-
+// "active advisor invite uses locale-aware system copy": AdvisorTeamInviteForm ist seit 28.12.2026 entfernt.
 // "advisor report chrome uses neutral localized labels": AdvisorReportPreview ist seit 28.12.2026 entfernt.

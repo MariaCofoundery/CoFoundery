@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 
 /**
@@ -9,6 +10,12 @@ import test from "node:test";
  * UI-Weg, der dabei tot war.
  */
 const source = (path: string) => readFileSync(path, "utf8");
+const appSourceFiles = (dir: string): string[] =>
+  readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) return entry === "__tests__" ? [] : appSourceFiles(path);
+    return /\.(ts|tsx)$/.test(entry) && !entry.endsWith(".test.ts") ? [path] : [];
+  });
 const MIGRATION = "../supabase/migrations/20261121120000_advisor_access_integrity.sql";
 const fnBody = (sql: string, name: string) => {
   const start = sql.indexOf(`function public.${name}(`);
@@ -25,11 +32,17 @@ test("Legacy-Advisor-Bindung: Zustimmungen setzt nur der Server", () => {
   }
   assert.match(guard, /tg_op = 'INSERT'[\s\S]*new\.advisor_user_id is not null or new\.founder_a_approved or new\.founder_b_approved/);
   assert.match(sql, /before insert or update on public\.founder_alignment_workbook_advisors/);
-  // Alle legitimen Schreibwege der App laufen ueber den Service-Role-Client.
-  const actions = source("src/features/reporting/founderAlignmentWorkbookActions.ts");
-  const writes = [...actions.matchAll(/(\w+)\s*\.from\("founder_alignment_workbook_advisors"\)\s*\.(upsert|update|insert)/g)];
-  // Seit 28.12.2026 schreibt die App die Legacy-Bindung gar nicht mehr (das Werkbuch-Speichern ist entfernt); falls doch, nur privilegiert.
-  for (const write of writes) assert.equal(write[1], "privileged", "ein Client-Schreibweg auf die Legacy-Bindung");
+  // Alle legitimen Schreibwege der App liefen ueber den Service-Role-Client. Seit 28.12.2026 (Ende der
+  // Paar-Begleitung) schreibt die App die Legacy-Bindung gar nicht mehr: Die Werkbuch-Aktionen sind entfernt,
+  // und keine Datei unter src schreibt die Tabelle.
+  assert.ok(!existsSync("src/features/reporting/founderAlignmentWorkbookActions.ts"));
+  for (const file of appSourceFiles("src")) {
+    assert.doesNotMatch(
+      source(file),
+      /\.from\("founder_alignment_workbook_advisors"\)\s*\.(upsert|update|insert|delete)/,
+      `${file}: Schreibweg auf die Legacy-Bindung`,
+    );
+  }
 });
 
 test("Widerruf eines Personenzugangs ist null-sicher (Org-Zugaenge)", () => {

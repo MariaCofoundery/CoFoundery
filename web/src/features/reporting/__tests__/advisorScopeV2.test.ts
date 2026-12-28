@@ -1,86 +1,14 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import {
-  buildEmptyFounderAlignmentWorkbookPayload,
-  hasLegacyFounderAlignmentWorkbookContent,
-  projectFounderAlignmentWorkbookForLegacyAdvisor,
-} from "@/features/reporting/founderAlignmentWorkbook";
-
-test("advisor legacy projection removes Deep Dive and Open Point content server-side", () => {
-  const payload = buildEmptyFounderAlignmentWorkbookPayload();
-  payload.currentStepId = "alignment_open_points";
-  payload.steps.decision_rules.founderA = "Legacy founder perspective";
-  payload.steps.decision_rules.agreement = "Historical agreement";
-  payload.steps.decision_rules.founderAApproved = true;
-  payload.steps.decision_rules.reflectionNote = "PRIVATE DECISION REFLECTION";
-  payload.steps.decision_rules.workspaceV2 = {
-    entries: [{
-      id: "decision-private-entry",
-      content: "PRIVATE DECISION DISCUSSION",
-      createdBy: "founderA",
-      createdAt: "2026-08-25T10:00:00.000Z",
-      sourceEntryId: null,
-      updatedAt: null,
-      updatedBy: null,
-    }],
-    reactions: [],
-  };
-  payload.steps.collaboration_conflict.reflectionNote = "PRIVATE CONFLICT REFLECTION";
-  payload.steps.alignment_open_points.openPoints = [{
-    id: "private-point",
-    area: "commitment",
-    focus: "PRIVATE OPEN POINT",
-    founderA: "PRIVATE A",
-    founderB: "PRIVATE B",
-    reflectionNote: "PRIVATE OPEN POINT REFLECTION",
-    advisorReplies: [],
-    createdAt: "2026-08-25T10:00:00.000Z",
-    updatedAt: null,
-  }];
-
-  const projected = projectFounderAlignmentWorkbookForLegacyAdvisor(payload);
-
-  assert.equal(projected.currentStepId, "vision_direction");
-  assert.equal(projected.steps.decision_rules.founderA, "Legacy founder perspective");
-  assert.equal(projected.steps.decision_rules.agreement, "Historical agreement");
-  assert.equal(projected.steps.decision_rules.founderAApproved, true);
-  assert.equal(projected.steps.decision_rules.reflectionNote, "");
-  assert.equal(projected.steps.decision_rules.workspaceV2, undefined);
-  assert.equal(projected.steps.collaboration_conflict.reflectionNote, "");
-  assert.deepEqual(projected.steps.alignment_open_points.openPoints, []);
-  assert.doesNotMatch(JSON.stringify(projected), /PRIVATE (DECISION|CONFLICT|OPEN POINT)/u);
-});
-
-test("founder-only activity is not classified as a historical workbook", () => {
-  const payload = buildEmptyFounderAlignmentWorkbookPayload();
-  payload.steps.decision_rules.reflectionNote = "Founder-only reflection";
-  payload.steps.alignment_open_points.openPoints = [{
-    id: "point",
-    area: "other",
-    focus: "Founder-only focus",
-    founderA: "Perspective",
-    founderB: "",
-    reflectionNote: "",
-    advisorReplies: [],
-    createdAt: "2026-08-25T10:00:00.000Z",
-    updatedAt: null,
-  }];
-  assert.equal(hasLegacyFounderAlignmentWorkbookContent(payload), false);
-  payload.steps.decision_rules.agreement = "Historical agreement";
-  assert.equal(hasLegacyFounderAlignmentWorkbookContent(payload), true);
-});
 
 test("advisor writes and UI cannot enter founder-only Deep Dive scope", () => {
-  const actions = readFileSync(
-    "src/features/reporting/founderAlignmentWorkbookActions.ts",
-    "utf8"
-  );
   // Workbook-Lesepfad, -Oberflaeche und seit 28.12.2026 auch das Speichern sind entfernt: Niemand schreibt
-  // mehr Werkbuch-Inhalte, also auch kein Advisor in den founder-only Deep Dive.
-  assert.doesNotMatch(actions, /saveFounderAlignmentWorkbook/u);
-  assert.doesNotMatch(actions, /\.from\("founder_alignment_workbooks"\)\s*\.(upsert|insert)/u);
-
+  // mehr Werkbuch-Inhalte, also auch kein Advisor in den founder-only Deep Dive. Seit dem Ende der
+  // Paar-Begleitung (28.12.2026) sind Aktionsdatei und Werkbuch-Modell ganz weg und bleiben es.
+  assert.equal(existsSync("src/features/reporting/founderAlignmentWorkbookActions.ts"), false);
+  assert.equal(existsSync("src/features/reporting/founderAlignmentWorkbook.ts"), false);
+  assert.equal(existsSync("src/features/reporting/founderAlignmentWorkbookAdvisor.ts"), false);
 });
 
 test("Advisor V2 copy is parallel and avoids current Workbook primary navigation", () => {

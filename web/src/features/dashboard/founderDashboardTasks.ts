@@ -13,8 +13,6 @@ export type DashboardTaskType =
   | "incoming_invitation"
   | "network_contact"
   | "discovery_intro"
-  | "relationship_advisor_consent"
-  | "setup_advisor_consent"
   | "setup_confirmation"
   | "founder_alignment_continue"
   | "values_continue"
@@ -99,23 +97,6 @@ export type FounderDashboardTaskSignals = {
     teamLabel: string | null;
     otherFounderLabel: string | null;
   }>;
-  relationshipAdvisors: Array<{
-    id: string;
-    relationshipId: string;
-    status: string;
-    founderAApproved: boolean;
-    founderBApproved: boolean;
-    updatedAt: string;
-  }>;
-  setupAdvisorAccess: Array<{
-    grantId: string | null;
-    teamId: string;
-    teamLabel: string | null;
-    status: string;
-    accessActive: boolean;
-    consentedFounderUserIds: string[];
-    updatedAt: string;
-  }>;
   setupItems: Array<{
     id: string;
     teamId: string;
@@ -179,8 +160,6 @@ const NEEDS_YOU_PRIORITY: Partial<Record<DashboardTaskType, number>> = {
   incoming_invitation: 0,
   network_contact: 1,
   discovery_intro: 2,
-  relationship_advisor_consent: 2,
-  setup_advisor_consent: 3,
   setup_confirmation: 4,
   check_in_open: 4,
   read_my_mind_invitation: 2,
@@ -424,66 +403,12 @@ export function buildFounderDashboardTasks(
     }
   }
 
-  for (const advisor of signals.relationshipAdvisors) {
-    const relationship = relationshipById.get(advisor.relationshipId);
-    if (!relationship || advisor.status === "revoked" || advisor.status === "linked") continue;
-    const ownApproval =
-      relationship.userAId === signals.currentUserId
-        ? advisor.founderAApproved
-        : advisor.founderBApproved;
-    if (ownApproval) continue;
-    tasks.push({
-      id: `relationship-advisor:${advisor.id}`,
-      kind: "NEEDS_YOU",
-      type: "relationship_advisor_consent",
-      href: relationship.teamId
-        ? `/teams/${encodeURIComponent(relationship.teamId)}#relationship-advisor-access`
-        : "/connections",
-      createdAt: advisor.updatedAt,
-      contextLabel: relationship.teamLabel,
-      personLabel: relationship.otherFounderLabel,
-      itemKey: null,
-    });
-  }
-
-  for (const access of signals.setupAdvisorAccess) {
-    if (
-      !access.grantId ||
-      access.status !== "pending" ||
-      access.accessActive ||
-      access.consentedFounderUserIds.includes(signals.currentUserId)
-    ) {
-      continue;
-    }
-    tasks.push({
-      id: `setup-advisor:${access.grantId}`,
-      kind: "NEEDS_YOU",
-      type: "setup_advisor_consent",
-      href: `/teams/${encodeURIComponent(access.teamId)}/setup#advisor-setup-access`,
-      createdAt: access.updatedAt,
-      contextLabel: access.teamLabel,
-      personLabel: null,
-      itemKey: null,
-    });
-  }
-
   const ownConfirmedRevisionIds = new Set(
     signals.setupConfirmations
       .filter((confirmation) => confirmation.userId === signals.currentUserId)
       .map((confirmation) => confirmation.revisionId)
   );
-  const teamsWithConcreteTask = new Set(
-    tasks
-      .filter(
-        (task) =>
-          task.type === "setup_advisor_consent" ||
-          task.type === "relationship_advisor_consent"
-      )
-      .flatMap((task) => {
-        const match = task.href.match(/^\/teams\/([^/#]+)/);
-        return match ? [decodeURIComponent(match[1])] : [];
-      })
-  );
+  const teamsWithConcreteTask = new Set<string>();
 
   for (const item of signals.setupItems) {
     if (item.pendingRevisionId) {

@@ -10,8 +10,6 @@ const base = (checkIns: FounderDashboardTaskSignals["checkIns"]): FounderDashboa
   personal: { founderAlignmentStarted: false, founderAlignmentSubmitted: false, valuesStarted: false, valuesSubmitted: false },
   discoveryIntros: [],
   relationships: [],
-  relationshipAdvisors: [],
-  setupAdvisorAccess: [],
   setupItems: [],
   setupConfirmations: [],
   commitmentLabs: [],

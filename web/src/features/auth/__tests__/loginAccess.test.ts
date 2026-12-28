@@ -22,12 +22,16 @@ test("every invitation path that really reaches the login can create an account"
     "/join/continue",
     "/join/start?invitationId=abc",
     "/join/welcome?invitationId=abc",
-    "/team-invite/sometoken",
-    "/advisor/invite/continue?token=abc",
   ];
 
   for (const path of realPaths) {
     assert.equal(canCreateAccountFromPath(path), true, `${path} muss ein Konto anlegen duerfen`);
+  }
+
+  // Die Wege der frueheren Paar-Begleitung (/team-invite/, /advisor/invite/continue) sind seit 28.12.2026
+  // entfernt; ihre alten Links leiten weiter und legen kein Konto mehr an.
+  for (const path of ["/team-invite/sometoken", "/advisor/invite/continue?token=abc"]) {
+    assert.equal(canCreateAccountFromPath(path), false, `${path} darf kein Konto mehr anlegen`);
   }
 });
 

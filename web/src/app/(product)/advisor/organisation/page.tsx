@@ -69,7 +69,7 @@ const AREA_GROUPS: { key: string; tabs: Tab[] }[] = [
 const TAB_OF = (value: string | undefined): Tab =>
   value === "settings" ? "members" : value === "success" ? "features" : value === "experts" ? "partners" : TABS.find((tab) => tab === value) ?? "overview";
 // Was frueher hier stand und jetzt unter "Begleitung" lebt.
-const MOVED_TO_FOLLOW: Record<string, string> = { teams: "/advisor/begleitung?art=teams", people: "/advisor/begleitung?art=personen" };
+const MOVED_TO_FOLLOW: Record<string, string> = { teams: "/advisor/begleitung", people: "/advisor/begleitung?art=personen" };
 // Der Teamraum (Diese Woche, Aufgaben, Chat, Social Media, Seiten, Wer macht was) ist seit dem 05.11.2026 ein
 // eigener Bereich im Hauptmenue. Alte Adressen stehen in Hinweisen und Push-Mitteilungen; sie werden weitergeleitet.
 

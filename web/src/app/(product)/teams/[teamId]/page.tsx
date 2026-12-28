@@ -41,7 +41,6 @@ import {
 } from "@/features/teams/founderTeamHomebaseData";
 import { getFounderSetup } from "@/features/teams/founderSetupData";
 import { countFounderSetupStatuses } from "@/features/teams/founderSetupModel";
-import { getFounderSetupAdvisorAccess } from "@/features/teams/founderSetupAdvisorAccessData";
 
 type TeamHomebasePageProps = {
   params: Promise<{ teamId: string }>;
@@ -114,7 +113,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
   const [
     myTeamPrograms,
     setup,
-    setupAdvisorAccess,
     labStateResult,
     shareReadinessResult,
     labCompletionResults,
@@ -130,7 +128,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
     // Das bestehende Setup-Readmodel - dieselbe Quelle wie die Setup-Seite.
     // Nicht lesbar heisst "Status nicht verfuegbar", nicht "offen".
     setupPromise,
-    getFounderSetupAdvisorAccess(teamId, supabase),
     labStatePromise,
     // Phase 11.7B: eigene Teamfreigabe (und Bestand) - nur Wahrheitswerte.
     supabase.rpc("get_workstyle_team_share_readiness", { p_team_id: teamId }),
@@ -213,9 +210,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
     team.teamContext === "existing_team"
       ? t("context.existingTeam")
       : t("context.preFounder");
-  const pendingSetupAdvisorTask = setupAdvisorAccess.find(
-    (entry) => Boolean(entry.grantId) && !entry.accessActive && !entry.consentedFounderUserIds.includes(user.id)
-  );
   // Dieselbe Zaehlung wie auf der Setup-Seite - keine eigene Ableitung, kein
   // Nenner, kein Prozentwert.
   const setupCounts = setup?.started ? countFounderSetupStatuses(setup) : null;
@@ -232,7 +226,7 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
   ];
 
   const team64 = encodeURIComponent(team.id);
-  const waitingCount = (teamShareActive ? 0 : 1) + (pendingSetupAdvisorTask ? 1 : 0) + (rosterChanged ? 1 : 0);
+  const waitingCount = (teamShareActive ? 0 : 1) + (rosterChanged ? 1 : 0);
   const QUIET_LINK =
     "mt-auto inline-flex min-h-11 items-center justify-center self-start rounded-xl bg-[#f1f0f7] px-[18px] text-[15px] font-semibold text-[#0b1f3a] transition hover:bg-[#e9e7f4]";
 
@@ -311,15 +305,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
                 returnTo={`/teams/${team64}#teamfreigabe`}
                 status={query.teamfreigabe ?? null}
               />
-            ) : null}
-            {pendingSetupAdvisorTask ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4">
-                <div className="min-w-0">
-                  <p className="text-body font-semibold text-ink">{t("setup.advisorTask.title")}</p>
-                  <p className="mt-1 text-body text-muted">{t("setup.advisorTask.description")}</p>
-                </div>
-                <Link href={`/teams/${teamId}/setup#advisor-setup-access`} className={CARD_LINK_CLASS}>{t("setup.advisorTask.cta")}</Link>
-              </div>
             ) : null}
             {rosterChanged ? (
               <p className="rounded-card bg-surface p-4 text-body text-ink-soft">{setupT("rosterChanged")}</p>
@@ -564,7 +549,7 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
           ) : null}
         </div>
 
-        <FounderRelationshipAdvisorPanel team={team} currentUserId={user.id} names={names} />
+        <FounderRelationshipAdvisorPanel team={team} names={names} />
 
         <LeaveTeamSection teamId={team.id} memberCount={team.members.length} failed={query.verlassen === "fehler"} />
       </div>

@@ -113,7 +113,7 @@ export const CALENDAR_PATH = "/advisor/kalender";
 /** Wert von ?ansicht= fuer den Programmplan. */
 const PLAN_VIEW = "plan";
 
-const FOLLOW_BASES = ["/advisor/begleitung", "/advisor/group", "/advisor/person", "/advisor/review", "/advisor/report", "/advisor/snapshot", "/advisor/session"];
+const FOLLOW_BASES = ["/advisor/begleitung", "/advisor/group", "/advisor/person", "/advisor/review"];
 const isFollowPath = (pathname: string) => FOLLOW_BASES.some((base) => pathname === base || pathname.startsWith(`${base}/`));
 const isInvitePath = (pathname: string) =>
   pathname === "/advisor/einladen" || pathname === "/team-intake" || pathname.startsWith("/team-intake/") || pathname.startsWith("/advisor/intake");

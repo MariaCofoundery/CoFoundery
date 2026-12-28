@@ -25,7 +25,6 @@ function emptyRows(overrides: Partial<FounderTeamHomebaseRows> = {}): FounderTea
       { team_id: teamId, user_id: bobId, created_at: "2026-08-01T10:01:00.000Z" },
     ],
     relationships: [],
-    pairInvitations: [],
     advisors: [],
     profileNames: [
       {
@@ -132,10 +131,6 @@ test("three-founder homebase aggregates only authorized pair artifacts without a
         created_at: "2026-08-05T10:00:00.000Z",
       },
     ],
-    pairInvitations: [
-      { relationship_id: "rel-ab", invitation_id: "invite-ab", created_at: "2026-08-06T10:00:00.000Z" },
-      { relationship_id: "rel-foreign", invitation_id: "invite-foreign", created_at: "2026-08-06T10:00:00.000Z" },
-    ],
     advisors: [
       { id: "advisor-ac", relationship_id: "rel-ac", status: "linked" },
       { id: "advisor-revoked", relationship_id: "rel-ab", status: "revoked" },
@@ -161,8 +156,6 @@ test("three-founder homebase aggregates only authorized pair artifacts without a
     homebase.alignment.map((entry) => entry.relationshipId),
     ["rel-ab", "rel-ac"]
   );
-  assert.equal(homebase.alignment[0]?.sourceInvitationId, "invite-ab");
-  assert.equal(homebase.alignment[1]?.sourceInvitationId, null);
   assert.equal("agreements" in homebase, false);
   assert.deepEqual(homebase.advisors.map((advisor) => advisor.id), ["advisor-ac", "advisor-revoked"]);
   assert.equal(homebase.advisors[1]?.status, "revoked");
@@ -263,18 +256,17 @@ test("homebase and dashboard system copy stay structurally parallel in DE and EN
   assert.match(dashboardAside, /`\/teams\/\$\{encodeURIComponent\(team\.id\)\}`/);
 });
 
-test("the old pair advising keeps the newest invitation of the pair, and no report content", () => {
+// GEAENDERT am 28.12.2026: Die Paar-Begleitung ist entfernt; die Team-Startseite liest keine
+// Einladungs-ID je Paar mehr (kein `report_runs`). Geblieben sind die frueheren Advisor-Zugaenge,
+// nur damit die Founder sie beenden koennen - ohne Berichtsinhalt.
+test("pair entries carry no invitation and the homebase loader reads no report content", () => {
   const rows = emptyRows({
     relationships: [{ id: "rel-ab", user_a_id: aliceId, user_b_id: bobId, founder_team_id: teamId, created_at: "2026-08-01" }],
-    pairInvitations: [
-      { relationship_id: "rel-ab", invitation_id: "old-invite", created_at: "2026-08-01" },
-      { relationship_id: "rel-ab", invitation_id: "new-invite", created_at: "2026-09-01" },
-    ],
   });
   const model = buildFounderTeamHomebaseReadModel({ currentUserId: aliceId, teamId, rows });
-  assert.equal(model!.alignment[0].sourceInvitationId, "new-invite");
-  assert.deepEqual(Object.keys(model!.alignment[0]).sort(), ["participantUserIds", "relationshipId", "sourceInvitationId"]);
+  assert.deepEqual(Object.keys(model!.alignment[0]).sort(), ["participantUserIds", "relationshipId"]);
   const data = readFileSync("src/features/teams/founderTeamHomebaseData.ts", "utf8");
-  assert.match(data, /select\("relationship_id, invitation_id, created_at"\)/);
+  assert.doesNotMatch(data, /report_runs|invitation_id/);
+  assert.match(data, /\.from\("relationship_advisors"\)/);
   assert.doesNotMatch(data, /founder_alignment_workbooks|matching_report_runs|matching_workspace|payload/);
 });

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import {
   buildAdvisorConfirmedFounderSetup,
@@ -96,24 +96,30 @@ test("advisor model contains confirmed-only fields and rejects unknown setup row
   assert.equal("confirmations" in items[0]!, false);
 });
 
-test("Founder and Advisor UI wire only the dedicated access RPCs and expose no edit controls to advisors", () => {
+test("Founder UI wires only the dedicated access RPCs and can only end an existing grant", () => {
   const data = readFileSync("src/features/teams/founderSetupAdvisorAccessData.ts", "utf8");
   const founderPanel = readFileSync("src/features/teams/FounderSetupAdvisorAccessPanel.tsx", "utf8");
-  // Seit 28.12.2026 sind /advisor/report und AdvisorFounderSetupSection entfernt; die bestaetigten Punkte
-  // stehen fuer den Advisor auf dem Sitzungsblatt (/advisor/session), nur lesend.
-  const sessionPage = readFileSync("src/app/(product)/advisor/session/page.tsx", "utf8");
+  const founderActions = readFileSync("src/features/teams/founderSetupAdvisorAccessActions.ts", "utf8");
 
   assert.match(data, /get_founder_team_advisor_setup_access/);
-  assert.match(data, /get_advisor_confirmed_founder_setup/);
-  assert.match(data, /get_advisor_founder_setup_access_status/);
+  // Die Advisor-Lesewege der frueheren Paar-Begleitung sind seit 28.12.2026 aus der App entfernt.
+  assert.doesNotMatch(data, /get_advisor_confirmed_founder_setup|get_advisor_founder_setup_access_status|advisor_relationship_has_founder_team/);
   assert.doesNotMatch(data, /createPrivilegedClient|service_role|working_note|pending_revision/);
-  assert.match(founderPanel, /proposeFounderSetupAdvisorAccessAction/);
-  assert.match(founderPanel, /confirmFounderSetupAdvisorAccessAction/);
-  assert.match(founderPanel, /revokeFounderSetupAdvisorAccessAction/);
-  assert.match(sessionPage, /data\.founderSetupItems\.map\(/);
-  assert.doesNotMatch(sessionPage, /workingNote|pendingRevision|working_note|pending_revision/);
-  const items = sessionPage.slice(sessionPage.indexOf("data.founderSetupItems.map("));
-  assert.doesNotMatch(items.slice(0, items.indexOf("</ul>")), /<form|<button|<textarea|<input/);
+  // GEAENDERT am 28.12.2026: Vorschlagen und Zustimmen sind mit der Paar-Begleitung entfernt. Eine bestehende
+  // Freigabe (aktiv oder noch wartend) laesst sich aber weiter beenden - eine Zustimmung ohne Ruecknahmeweg ist keine.
+  for (const source of [founderPanel, founderActions]) {
+    assert.doesNotMatch(source, /proposeFounderSetupAdvisorAccessAction|confirmFounderSetupAdvisorAccessAction/);
+    assert.doesNotMatch(source, /propose_founder_team_advisor_setup_grant|confirm_founder_team_advisor_setup_grant/);
+  }
+  assert.match(founderPanel, /<form action=\{revokeFounderSetupAdvisorAccessAction\.bind\(null, teamId, entry\.grantId as string\)\}>/);
+  assert.match(founderPanel, /\{t\("advisorAccess\.revoke"\)\}/);
+  assert.match(founderPanel, /access\.filter\(\(entry\) => entry\.grantId\)/);
+  assert.match(founderActions, /rpc\("revoke_founder_team_advisor_setup_grant"/);
+
+  // Die Advisor-Ansicht der bestaetigten Punkte (Sitzungsblatt /advisor/session) ist entfernt; dort entstand die
+  // einzige Advisor-Ansicht. Alte Links fuehren in die Begleitung.
+  assert.ok(!existsSync("src/app/(product)/advisor/session/page.tsx"));
+  assert.ok(source("next.config.mjs").includes('{ source: "/advisor/session/:path*", destination: "/advisor/begleitung", permanent: false }'));
 });
 
 test("Advisor Founder Setup consent and confirmed-only copy is parallel in DE and EN", () => {
@@ -157,40 +163,25 @@ test("die Quelle wird gesucht und nicht übergeben", () => {
   assert.match(migration, /advisor_access\.revoked_at is null/);
 });
 
-test("die Oberfläche fragt nur, wo noch nichts freigegeben ist", () => {
-  const page = source("src/app/(product)/advisor/session/page.tsx");
-  assert.match(page, /data\.founderSetupAccess\.status === "not_granted" \?/);
-  assert.match(page, /session\.settled\.requestAccess/);
-  for (const locale of ["de", "en"]) {
-    const settled = (
-      JSON.parse(readFileSync(`messages/${locale}/advisor.json`, "utf8")) as {
-        session: { settled: Record<string, string> };
-      }
-    ).session.settled;
-    assert.match(
-      settled.requestAccessHint,
-      locale === "de" ? /keinen Zugriff/ : /no access/,
-      `${locale}: der Hinweis verschweigt, dass die Anfrage nichts öffnet`
-    );
-  }
+// GEAENDERT am 28.12.2026: "die Oberfläche fragt nur, wo noch nichts freigegeben ist" pruefte den Knopf
+// "Freigabe erbitten" auf dem Sitzungsblatt. Sitzungsblatt und Anfrage-Aktion sind entfernt; Advisors koennen in
+// der App keine Setup-Freigabe mehr erbitten. Die Datenbankfunktion bleibt (siehe die Migrationstests hier).
+test("Advisors koennen in der App keine Setup-Freigabe mehr erbitten", () => {
+  assert.ok(!existsSync("src/features/teams/advisorSetupRequestActions.ts"));
+  assert.ok(!existsSync("src/app/(product)/advisor/session/page.tsx"));
 });
 
-test("die Founder sehen, dass gefragt wurde – nicht nur dass etwas wartet", () => {
-  const panel = source("src/features/teams/FounderSetupAdvisorAccessPanel.tsx");
-  assert.match(panel, /entry\.requestedByAdvisor && !entry\.accessActive/);
-  assert.match(panel, /advisorAccess\.requestedByAdvisor/);
+test("die Datenbank meldet weiter, ob ein Advisor gefragt hat", () => {
+  // GEAENDERT am 28.12.2026: Hier stand zusaetzlich, dass die Karte "Advisor hat gefragt" zeigt
+  // (`entry.requestedByAdvisor && !entry.accessActive`). Seit der Paar-Begleitung entfernt ist, kann niemand mehr
+  // fragen, und eine wartende Freigabe wird nicht mehr zugestimmt, nur noch beendet; die Karte zeigt nur
+  // "aktiv" oder "wartet" und den Widerruf. Das Modell liefert die Angabe weiter (siehe oben).
   assert.match(
     sqlCodeOnly(REQUEST_MIGRATION),
     /requested_by_advisor_at is not null as requested_by_advisor/
   );
-  for (const locale of ["de", "en"]) {
-    const access = (
-      JSON.parse(readFileSync(`messages/${locale}/teams.json`, "utf8")) as {
-        setup: { advisorAccess: Record<string, string> };
-      }
-    ).setup.advisorAccess;
-    assert.match(access.requestedByAdvisor, /\{name\}/, `${locale}: der Name fehlt`);
-  }
+  const panel = source("src/features/teams/FounderSetupAdvisorAccessPanel.tsx");
+  assert.match(panel, /entry\.accessActive \? t\("advisorAccess\.active"\) : t\("advisorAccess\.pending"\)/);
 });
 
 test("der Grund einer pausierten Freigabe steht dabei", () => {
@@ -265,42 +256,13 @@ test("kein Founder-Team und nicht berechtigt sind zwei verschiedene Antworten", 
   assert.match(fn, /errcode = '42501'/);
 });
 
-test("die Meldung behauptet keine Ursache, die sie nicht kennt", () => {
-  const action = source("src/features/teams/advisorSetupRequestActions.ts");
-  assert.match(action, /error\.code === "P0002"/);
-  assert.match(action, /error=setup_request_no_team/);
+// "die Meldung behauptet keine Ursache, die sie nicht kennt": pruefte advisorSetupRequestActions.ts und die
+// Meldungen des Sitzungsblatts. Beides ist seit 28.12.2026 entfernt (siehe "Advisors koennen ... nicht mehr erbitten").
 
-  for (const locale of ["de", "en"]) {
-    const errors = (
-      JSON.parse(readFileSync(`messages/${locale}/advisor.json`, "utf8")) as {
-        session: { errors: Record<string, string>; settled: Record<string, string> };
-      }
-    ).session;
-    assert.ok(errors.errors.setup_request_no_team, `${locale}: die eigene Meldung fehlt`);
-    // Die allgemeine Meldung darf die Freigabe nur noch als MOEGLICHKEIT nach
-    // einem zweiten Versuch nennen, nicht als Befund.
-    assert.match(
-      errors.errors.setup_request,
-      locale === "de" ? /noch einmal/ : /try again/,
-      `${locale}: die Meldung schickt sofort in die falsche Richtung`
-    );
-    // Und die Meldung ohne Team nennt die Freigabe gar nicht.
-    assert.doesNotMatch(
-      errors.errors.setup_request_no_team,
-      locale === "de" ? /nicht mehr aktiv/ : /no longer active/,
-      `${locale}: die Meldung verwechselt die Ursachen wieder`
-    );
-    assert.ok(errors.settled.noFounderTeam, `${locale}: der Hinweis am Knopf fehlt`);
-  }
-});
-
-test("ohne Founder-Team erscheint der Knopf nicht", () => {
-  // Ein Knopf, der in eine Fehlermeldung laeuft, ist schlechter als kein Knopf.
-  const page = source("src/app/(product)/advisor/session/page.tsx");
-  assert.match(page, /advisorRelationshipHasFounderTeam\(data\.relationshipId, client\)/);
-  assert.match(page, /status === "not_granted" && !hasFounderTeam \?/);
-  assert.match(page, /session\.settled\.noFounderTeam/);
-
+test("die Team-Abfrage fuer Advisors gibt nur ja/nein heraus", () => {
+  // GEAENDERT am 28.12.2026: Hier stand zusaetzlich, dass der Knopf "Freigabe erbitten" ohne Founder-Team nicht
+  // erscheint (am Sitzungsblatt). Knopf und Seite sind entfernt; der Datenbankvertrag bleibt.
+  //
   // Die Abfrage gibt nur ja/nein heraus - die Team-Kennung braucht der Advisor
   // nicht, und was man nicht herausgibt, kann nicht weiterverwendet werden.
   const migration = sqlCodeOnly(REASONS_MIGRATION);

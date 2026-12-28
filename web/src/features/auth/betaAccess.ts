@@ -65,10 +65,9 @@ export function isValidBetaAccessCode(value: string) {
  *
  * Jetzt eine Liste, an einem Ort, mit Test.
  */
+// `/team-invite/` und `/advisor/invite/continue` (fruehere Paar-Begleitung) sind seit 28.12.2026 entfernt.
 const ACCOUNT_CREATING_PREFIXES = [
   "/join",
-  "/team-invite/",
-  "/advisor/invite/continue",
 ];
 
 export function canCreateAccountFromPath(nextPath: string) {

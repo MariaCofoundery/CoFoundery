@@ -34,6 +34,10 @@ const nextConfig = {
       { source: "/workspaces/:path*", destination: "/connections", permanent: false },
       { source: "/advisor/report", destination: "/advisor/begleitung", permanent: false },
       { source: "/advisor/snapshot", destination: "/advisor/begleitung", permanent: false },
+      // Fruehere Paar-Begleitung (seit 28.12.2026 entfernt): Sitzungsblatt, Advisor-Einladung, Paar-Einladung durch Advisor.
+      { source: "/advisor/session/:path*", destination: "/advisor/begleitung", permanent: false },
+      { source: "/advisor/invite/:path*", destination: "/advisor/dashboard", permanent: false },
+      { source: "/team-invite/:path*", destination: "/dashboard", permanent: false },
       // Alte Einladungs- und Sitzungslinks gingen schon vorher in den Einladungsweg; nur echte IDs, nie /invite/new usw.
       { source: "/invite/:sessionId([0-9a-fA-F-]{36})/:path*", destination: "/join/start?invitationId=:sessionId", permanent: false },
       { source: "/session/:sessionId([0-9a-fA-F-]{36})/:path*", destination: "/join/start?invitationId=:sessionId", permanent: false },

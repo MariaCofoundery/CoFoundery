@@ -24,10 +24,6 @@ function isJoinContinuationPath(path: string) {
   return path === "/join" || path.startsWith("/join/");
 }
 
-function isAdvisorInviteContinuationPath(path: string) {
-  return path === "/advisor/invite/continue" || path.startsWith("/advisor/invite/continue?");
-}
-
 function buildWelcomeRedirectPath(nextPath: string) {
   const normalizedNext = normalizePath(nextPath);
   if (normalizedNext === "/dashboard") {
@@ -85,7 +81,7 @@ export async function resolvePostAuthRedirectPath(
 
   // Intake has its own explicit consent; unrelated profile onboarding must not swallow its return path.
   if (
-    isJoinContinuationPath(normalizedNext) || isAdvisorInviteContinuationPath(normalizedNext) ||
+    isJoinContinuationPath(normalizedNext) ||
     isTeamIntakeInvitePath(normalizedNext) || normalizedNext === "/team-intake" ||
     isProblemWorkspaceInvitePath(normalizedNext) || normalizedNext === "/connect/workspaces" ||
     /^\/connect\/workspaces\/[0-9a-f-]{36}$/.test(normalizedNext) ||

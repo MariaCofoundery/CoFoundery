@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import { safeErrorLog } from "@/lib/logging/safeErrorLog";
@@ -65,9 +65,9 @@ test("verdächtige Codes und unbekannte Werte werden nicht durchgereicht", () =>
 });
 
 test("die Einladungs-Protokolle nutzen den Helfer und schreiben keine Adresse und keinen Meldungstext", () => {
+  // advisorTeamInviteActions.ts und advisorTeamInviteData.ts sind seit 28.12.2026 entfernt (Paar-Begleitung).
   const files = [
     "src/app/(product)/dashboard/actions.ts",
-    "src/features/dashboard/advisorTeamInviteActions.ts",
   ];
   for (const file of files) {
     const source = readFileSync(file, "utf8");
@@ -81,6 +81,6 @@ test("die Einladungs-Protokolle nutzen den Helfer und schreiben keine Adresse un
   const actions = readFileSync("src/app/(product)/dashboard/actions.ts", "utf8");
   assert.match(actions, /error: safeErrorLog\(sendResult\.error\)/);
   assert.match(actions, /error: safeErrorLog\(error\)/);
-  const data = readFileSync("src/features/dashboard/advisorTeamInviteData.ts", "utf8");
-  assert.doesNotMatch(data, /detail: extendedResult\.error\.message/);
+  assert.equal(existsSync("src/features/dashboard/advisorTeamInviteActions.ts"), false);
+  assert.equal(existsSync("src/features/dashboard/advisorTeamInviteData.ts"), false);
 });

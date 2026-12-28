@@ -4,8 +4,7 @@ import {
   saveAdvisorFollowUpForAction,
   saveAdvisorNoteAction,
 } from "@/features/advisor/notebookActions";
-import type { NoteAnchor } from "@/features/advisor/notebookData";
-import type { AdvisorFollowUp, AdvisorPrivateNote } from "@/features/reporting/advisorWorkspaceData";
+import type { AdvisorFollowUp, AdvisorPrivateNote, NoteAnchor } from "@/features/advisor/notebookData";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
 /**

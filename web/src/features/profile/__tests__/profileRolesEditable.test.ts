@@ -67,8 +67,13 @@ test("roles stay a navigation hint, not an authorisation", () => {
   const policy = source("../supabase/migrations/20260419143000_create_relationship_advisors.sql");
   assert.match(policy, /advisor_user_id = auth\.uid\(\)/);
 
+  // GEAENDERT am 28.12.2026: Hier stand `.eq("advisor_user_id", userId)` - die Rollen-Ableitung las die
+  // fruehere Paar-Begleitung (nur die eigenen Zeilen). Die zaehlt nicht mehr. Die Rolle steuert weiter nur
+  // die Navigation: Die Ableitung liest keine Freigaben und keine Daten anderer Personen.
   const roleData = source("src/features/dashboard/dashboardRoleData.ts");
-  assert.match(roleData, /\.eq\("advisor_user_id", userId\)/);
+  assert.match(roleData, /hasProfileRole\(roles, "advisor"\)/);
+  assert.doesNotMatch(roleData, /\.from\("(relationship_advisors|founder_alignment_workbook_advisors|advisor_person_grants|advisor_team_reviews)"\)/);
+  assert.doesNotMatch(roleData, /SUPABASE_SERVICE_ROLE_KEY|createPrivilegedClient/);
 
   // Und die Oberflaeche sagt es der Person auch.
   const de = (readJson("messages/de/capability.json").identity as Record<string, string>);

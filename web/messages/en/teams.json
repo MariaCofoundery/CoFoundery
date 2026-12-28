@@ -29,7 +29,7 @@
     },
     "advisor": {
       "title": "Advisor",
-      "description": "You can approve an advisor for this founder connection. Founder Setup is shared separately and only for confirmed content; Commitment Lab, deep dives, and open points remain private.",
+      "description": "These advisor connections come from the earlier pair advising. New advising runs through programs. You can end existing access here at any time.",
       "name": "Name",
       "email": "Email",
       "propose": "Propose advisor",
@@ -759,8 +759,8 @@
     "legalGeneral": "Made2Found helps you structure topics for discussion and clarification. The specific legal or tax implementation may require professional advice.",
     "legalSpecific": "The specific legal or tax implementation of this topic may require professional advice.",
     "advisorAccess": {
-      "title": "Share Founder Setup with an advisor",
-      "description": "The advisor can read only your jointly confirmed Founder Setup content. Working notes, discussions, open proposals, alignment deep dives, and the Commitment Lab remain private. You can revoke access at any time.",
+      "title": "Advisors with access to your Founder Setup",
+      "description": "These grants come from the earlier pair advising. While one exists, the advisor may read only your jointly confirmed Founder Setup content. Working notes, conversations, open proposals and the Commitment Lab stay private. You can end any grant here at any time.",
       "advisorFallback": "Advisor {index}",
       "notShared": "Not shared with this advisor yet.",
       "pending": "Approval from all current founders is not yet complete.",

@@ -297,12 +297,7 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
         </Link>
       </section>
 
-      <FounderSetupAdvisorAccessPanel
-        teamId={teamId}
-        currentUserId={user.id}
-        members={setup.members}
-        access={advisorAccess}
-      />
+      <FounderSetupAdvisorAccessPanel teamId={teamId} access={advisorAccess} />
       <p className="mt-8 rounded-control bg-page px-4 py-3 text-xs leading-6 text-muted">{t("legalGeneral")}</p>
     </main>
   );

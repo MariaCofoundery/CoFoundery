@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const page = readFileSync("src/app/(product)/advisor/organisation/page.tsx", "utf8");
 
 test("die Organisationsseite hat sechzehn Reiter und waehlt zwischen mehreren Organisationen", () => {
   assert.match(page, /\["overview", "program", "plan", "report", "funding", "materials", "learning", "enroll", "page", "features", "members", "access", "profile", "contentReport", "partners", "flow"\]/);
   // "Teams" und "Personen" (die eigene Begleitung) leben unter "Begleitung"; alte Adressen fuehren dorthin.
-  assert.match(page, /teams: "\/advisor\/begleitung\?art=teams", people: "\/advisor\/begleitung\?art=personen"/);
+  // Seit 28.12.2026 hat die Begleitung keinen Teams-Filter mehr (die Paar-Teams sind entfernt).
+  assert.match(page, /teams: "\/advisor\/begleitung", people: "\/advisor\/begleitung\?art=personen"/);
   assert.match(page, /value === "success" \? "features"/);
   assert.match(page, /orgs\.find\(\(entry\) => entry\.id === query\.org\) \?\? orgs\[0\]/);
   // Das Programm wechselt seit dem 06.11.2026 die Seitenleiste; die Seite nimmt die gewaehlte (orgs[0] steht vorn).
@@ -161,7 +162,8 @@ test("Einladen: erst die Wahl zwischen fuenf Wegen, dann genau ein Formular; Rue
   assert.match(page, /const WAYS = \["person", "network", "colleague", "round", "program"\]/);
   assert.match(page, /query\.error \|\| query\.notice \? "person"/);
   assert.match(page, /art === "person" \? <PersonInviteSection/);
-  assert.match(page, /art === "team" \?/);
+  // Die fruehere Paar-Einladung (?art=team) ist seit 28.12.2026 entfernt und kommt nicht zurueck.
+  assert.doesNotMatch(page, /art === "team"|AdvisorTeamInviteForm|team: "team"/);
   // Teams ins Programm laedt nur der Inhaber ein.
   assert.match(page, /way === "program" && !isOwner/);
 });
@@ -449,18 +451,12 @@ test("Heute weist auf Erfolge hin, die auf Bestaetigung warten: nur bei eingesch
   assert.doesNotMatch(today, /stars/i);
 });
 
-test("Begleitung auf dem Handy: kompakte Karten, lange Namen brechen um, abgelaufene Einladung widerspricht nicht dem Start beider Founder", () => {
-  const list = readFileSync("src/features/advisor/AdvisorTeamsList.tsx", "utf8");
-  assert.equal((list.match(/advisor-card p-4 sm:p-5/g) ?? []).length, 2);
-  assert.match(list, /break-all[^"]*">\{founder\.label\}/);
-  assert.match(list, /bothStarted\s*\?\s*expired\s*\?\s*t\("dashboard\.statuses\.setupIncomplete"\)\s*:\s*t\("dashboard\.statuses\.accepted"\)/);
-  assert.match(list, /setupIncomplete/);
-  assert.match(list, /invite\.status === "pending" \|\| expired/);
-  // Kein Hinweis mehr auf das alte Workbook in den Texten der Karten.
-  for (const locale of ["de", "en"]) {
-    const messages = JSON.parse(readFileSync(`messages/${locale}/advisor.json`, "utf8"));
-    assert.doesNotMatch(messages.dashboard.accessDescription.ready + messages.dashboard.readySectionDescription, /workbook/i, locale);
-  }
+// GEAENDERT am 28.12.2026: Hier stand die Handy-Ansicht der Paar-Karten (AdvisorTeamsList). Die Liste ist mit
+// der Paar-Begleitung entfernt; die Begleitung zeigt Personen und Gruppen.
+test("Begleitung: die fruehere Paar-Liste bleibt entfernt", () => {
+  assert.equal(existsSync("src/features/advisor/AdvisorTeamsList.tsx"), false);
+  assert.equal(existsSync("src/features/advisor/AdvisorTeamNav.tsx"), false);
+  assert.doesNotMatch(readFileSync("src/app/(product)/advisor/begleitung/page.tsx", "utf8"), /AdvisorTeamsList|getAdvisorDashboardTeams/);
 });
 
 test("Advisor-Menue: Programm-Team-Seiten gehoeren zur Organisation, Einladen und Teams aufnehmen verweisen aufeinander", () => {
@@ -533,12 +529,14 @@ test("Beispiel-Vorschau: Heute, Teamkarten und Materialien nutzen dieselben Baus
   assert.doesNotMatch(fixtures, /sort\(|score|rank|percent/i);
 });
 
-test("Abgelaufene Team-Einladungen bleiben zwei Wochen sichtbar, danach nicht mehr, und werden nicht geloescht", () => {
-  const data = readFileSync("src/features/dashboard/advisorTeamInviteData.ts", "utf8");
-  assert.match(data, /EXPIRED_INVITE_VISIBLE_DAYS = 14/);
-  assert.match(data, /Date\.parse\(row\.expires_at\) > staleBefore/);
-  const slice = data.slice(data.indexOf("export async function getAdvisorPendingTeamInvites"), data.indexOf("export async function getAdvisorPendingTeamInvites") + 2500);
-  assert.doesNotMatch(slice, /\.delete\(|\.update\(/);
+// GEAENDERT am 28.12.2026: "Abgelaufene Team-Einladungen bleiben zwei Wochen sichtbar ..." pruefte
+// advisorTeamInviteData.ts. Die Advisor-Team-Einladung ist entfernt; Dashboard und Begleitung lesen keine
+// offenen Team-Einladungen mehr.
+test("Offene Advisor-Team-Einladungen werden nirgends mehr gelesen", () => {
+  assert.equal(existsSync("src/features/dashboard/advisorTeamInviteData.ts"), false);
+  for (const page of ["src/app/(product)/advisor/dashboard/page.tsx", "src/app/(product)/advisor/begleitung/page.tsx"]) {
+    assert.doesNotMatch(readFileSync(page, "utf8"), /getAdvisorPendingTeamInvites|advisor_team_invites/, page);
+  }
 });
 
 test("Menue: allein gefuehrte Organisation heisst Mein Programm, geteilte behaelt ihren Namen", () => {

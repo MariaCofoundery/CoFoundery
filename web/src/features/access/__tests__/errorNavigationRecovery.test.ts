@@ -10,10 +10,6 @@ import {
 } from "@/features/access/accessStateModel";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { orgErrorCode, readOrgErrorCode } from "@/features/advisor/orgErrors";
-import {
-  isAdvisorTeamInviteSlotOwner,
-  needsAdvisorTeamInviteRecovery,
-} from "@/features/dashboard/advisorTeamInviteRecovery";
 
 /**
  * Phase 12C.1C: Fehlerzustaende, Navigation und Wiederholungswege.
@@ -268,54 +264,21 @@ test("O: Org-Fehler sind sichtbar, verstaendlich und nie Datenbanktext", () => {
 });
 
 // ---------------------------------------------------------------------------
-// P/Q) Advisor-Team-Einladung: Wiederholungsweg, Seitenaufruf schreibt nichts
+// P/Q) Advisor-Team-Einladung: seit 28.12.2026 mit der Paar-Begleitung entfernt
 // ---------------------------------------------------------------------------
-test("P: Wiederholungsweg nur fuer die Person, die den Slot beansprucht hat", () => {
-  const base = {
-    status: "pending",
-    founder_a_email: "a@example.test",
-    founder_b_email: "b@example.test",
-    founder_a_user_id: "ua",
-    founder_b_user_id: "ub",
-    invitation_id: "inv",
-  };
-  const a = { userId: "ua", email: "A@example.test" };
-  // Beide beansprucht, nicht aktiviert -> Wiederholung.
-  assert.equal(needsAdvisorTeamInviteRecovery(base, "founderA", a), true);
-  // Erster Abschluss gescheitert (keine Founder-Einladung) -> Wiederholung.
-  assert.equal(needsAdvisorTeamInviteRecovery({ ...base, founder_b_user_id: null, invitation_id: null }, "founderA", a), true);
-  // Nur die andere Person fehlt noch -> nichts zu reparieren.
-  assert.equal(needsAdvisorTeamInviteRecovery({ ...base, founder_b_user_id: null }, "founderA", a), false);
-  // Abgeschlossen, widerrufen, abgelaufen -> nie.
-  for (const status of ["activated", "revoked", "expired"]) {
-    assert.equal(needsAdvisorTeamInviteRecovery({ ...base, status }, "founderA", a), false, status);
+// GEAENDERT am 28.12.2026: Hier standen der Wiederholungsweg (P) und die schreibfreie
+// Einladungsseite (Q). Seite, Datenweg und Wiederholung sind weg; gespeicherte Links
+// landen auf der Startseite und bauen nichts wieder auf.
+test("P/Q: Advisor-Team-Einladung bleibt entfernt, alte Links fuehren zur Startseite", () => {
+  for (const file of [
+    "src/app/team-invite/[token]/page.tsx",
+    "src/features/dashboard/advisorTeamInviteData.ts",
+    "src/features/dashboard/advisorTeamInviteActions.ts",
+    "src/features/dashboard/advisorTeamInviteRecovery.ts",
+  ]) {
+    assert.ok(!existsSync(file), file);
   }
-  // Token allein genuegt nicht: andere Kennung oder andere Adresse.
-  assert.equal(needsAdvisorTeamInviteRecovery(base, "founderA", { userId: "ub", email: "a@example.test" }), false);
-  assert.equal(needsAdvisorTeamInviteRecovery(base, "founderA", { userId: "ua", email: "x@example.test" }), false);
-  assert.equal(needsAdvisorTeamInviteRecovery(base, "founderA", { userId: null, email: null }), false);
-  assert.equal(isAdvisorTeamInviteSlotOwner(base, "founderB", { userId: "ub", email: "b@example.test" }), true);
-
-  const data = read("src/features/dashboard/advisorTeamInviteData.ts");
-  const recover = data.slice(data.indexOf("export async function recoverAdvisorTeamInviteFounder"));
-  assert.match(recover, /needsAdvisorTeamInviteRecovery\(lookup\.row, lookup\.founderSlot/);
-  assert.match(recover, /finalizeAdvisorTeamInviteCompletely\(lookup\.row, privileged\)/);
-  // Keine neue Zustimmung, keine erzwungene Annahme, keine Mitgliedschaft.
-  assert.doesNotMatch(recover, /ensure_invitation_accepted|accept_invitation|founder_team_members/);
-});
-
-test("Q: Seitenaufruf der Team-Einladung bleibt schreibfrei", () => {
-  const page = read("src/app/team-invite/[token]/page.tsx");
-  assert.doesNotMatch(page, /import[^;]*finalizeAdvisorTeamInvite|finalizeAdvisorTeamInvite\w*\(/);
-  // Geschrieben wird nur in den ausdruecklichen Server-Aktionen (POST).
-  const renderPath = page.replace(/async function (claimAction|recoverAction)\(\) \{[\s\S]*?\n  \}\n/g, "");
-  assert.doesNotMatch(renderPath, /ActionAction\(|recoverAdvisorTeamInviteFounderAction\(|claimAdvisorTeamInviteFounderAction\(/);
-  assert.match(page, /<form action=\{recoverAction\}/);
-  // Die Wiederholung wird vor der Weiterleitung geprueft - sonst waere sie unerreichbar.
-  assert.ok(page.indexOf("needsAdvisorTeamInviteRecovery(row") < page.indexOf("redirect(questionnaireHref)"));
-  assert.match(page, /if \(!needsRecovery && invitationReadyForCurrentSlot && questionnaireHref\)/);
-  // "Zur Anmeldung" nur fuer Abgemeldete.
-  assert.match(page, /viewer \? \(\s*<Link href="\/dashboard"/);
+  assert.ok(read("next.config.mjs").includes('{ source: "/team-invite/:path*", destination: "/dashboard", permanent: false }'));
 });
 
 // ---------------------------------------------------------------------------
@@ -385,8 +348,6 @@ test("Texte: neue Schluessel in DE und EN", () => {
     ["advisor", "org.suspended"],
     ["advisor", "group.nobodyCta"],
     ["advisor", "invite.toStart"],
-    ["invite", "teamInvite.recoveryCta"],
-    ["invite", "teamInvite.statusErrors.recoveryFailed"],
     ["connect", "messages.inboxEmptyFind"],
     ["connect", "mine.back"],
     ["teams", "connections.established.emptyCta"],

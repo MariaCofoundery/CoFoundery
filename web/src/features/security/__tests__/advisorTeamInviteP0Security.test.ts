@@ -6,18 +6,14 @@ const migrationUrl = new URL(
   "../../../../../supabase/migrations/20260827120000_harden_advisor_team_invite_tokens.sql",
   import.meta.url
 );
-const inviteData = readFileSync(
-  new URL("../../dashboard/advisorTeamInviteData.ts", import.meta.url),
-  "utf8"
-);
 
-test("advisor-team finalization cannot reactivate a revoked relationship advisor", () => {
-  assert.match(
-    inviteData,
-    /\.select\("id, status, revoked_at"\)[\s\S]*must never undo a founder revoke/
-  );
-  assert.match(inviteData, /return "revoked"/);
-  assert.match(inviteData, /advisorLinkResult === "linked"/);
+// GEAENDERT am 28.12.2026: Die Advisor-Team-Einladung (advisorTeamInviteData.ts) ist mit der Paar-Begleitung
+// entfernt. Damit gibt es in der App keine Finalisierung mehr, die einen widerrufenen Advisor wieder verknuepfen
+// koennte; die Datenbank haelt den Widerruf weiterhin endgueltig (siehe unten).
+test("no app code finalizes advisor-team invites or relinks relationship advisors anymore", () => {
+  assert.equal(existsSync(new URL("../../dashboard/advisorTeamInviteData.ts", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../../dashboard/advisorTeamInviteActions.ts", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../../../app/team-invite/[token]/page.tsx", import.meta.url)), false);
 });
 
 test("database makes a relationship-advisor revoke terminal", () => {
@@ -38,9 +34,4 @@ test("advisor-team invite tokens are short-lived, RPC-claimed, and invalidated",
   assert.match(migration, /v_row\.expires_at <= pg_catalog\.now\(\)/);
   assert.match(migration, /founder_a_token_hash = null/);
   assert.match(migration, /founder_b_token_hash = null/);
-  assert.match(inviteData, /\.rpc\(\s*"claim_advisor_team_invite_founder"/);
-  assert.match(inviteData, /loadAdvisorTeamInviteById\(claimedInviteId, privileged\)/);
-  assert.match(inviteData, /\.gt\("expires_at", new Date\(\)\.toISOString\(\)\)/);
-  assert.match(inviteData, /founder_a_token_hash: null/);
-  assert.match(inviteData, /founder_b_token_hash: null/);
 });

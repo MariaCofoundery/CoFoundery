@@ -8,33 +8,28 @@ import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { AccountDeletionNoticeList } from "@/features/account/AccountDeletionNoticeList";
 import { getAccountDeletionNotices } from "@/features/account/accountDeletionNotices";
 import { AccompaniedPeopleList } from "@/features/advisor/AccompaniedPeopleList";
-import { PendingInviteSection, TeamSection } from "@/features/advisor/AdvisorTeamsList";
 import { getAccompaniedPeople, withAccompaniedNames } from "@/features/advisor/orgData";
 import { getAdvisorTeamReviews } from "@/features/advisor/teamReviewData";
-import { getAdvisorDashboardTeams } from "@/features/dashboard/dashboardRoleData";
-import { getAdvisorPendingTeamInvites } from "@/features/dashboard/advisorTeamInviteData";
 import { ProductNavigationOverride } from "@/features/navigation/ProductShell";
-import { getRequestLocale } from "@/i18n/getLocale";
 
-const FILTERS = ["all", "people", "teams", "groups"] as const;
+const FILTERS = ["all", "people", "groups"] as const;
 type Filter = (typeof FILTERS)[number];
-const PARAM_OF: Record<Filter, string | null> = { all: null, people: "personen", teams: "teams", groups: "gruppen" };
+const PARAM_OF: Record<Filter, string | null> = { all: null, people: "personen", groups: "gruppen" };
 const FILTER_OF = (value: string | undefined): Filter =>
   (FILTERS.find((filter) => PARAM_OF[filter] === value) ?? "all") as Filter;
 
 /**
  * Begleitung: eine Liste von allem, was ein Advisor begleitet.
  *
- * Teams, Personen und Gruppenauswertungen bleiben getrennt benannt - jede hat
+ * Personen und Gruppenauswertungen bleiben getrennt benannt - jede hat
  * ihre eigene Zustimmung. Die Liste fuehrt sie zusammen, vermischt sie nicht.
  */
 export default async function AdvisorFollowPage({ searchParams }: { searchParams?: Promise<{ art?: string }> }) {
   const query = (await searchParams) ?? {};
   const filter = FILTER_OF(query.art);
-  const [t, tAdvisor, locale] = await Promise.all([
+  const [t, tAdvisor] = await Promise.all([
     getTranslations("advisor.area"),
     getTranslations("advisor"),
-    getRequestLocale(),
   ]);
   const {
     data: { user },
@@ -42,10 +37,8 @@ export default async function AdvisorFollowPage({ searchParams }: { searchParams
   if (!user) redirect(buildLoginRedirectPath("/advisor/begleitung"));
 
   const client = await createClient();
-  const [roleViews, teams, pendingInvites, accompanied, reviews, deletionNotices] = await Promise.all([
+  const [roleViews, accompanied, reviews, deletionNotices] = await Promise.all([
     getDashboardRoleViews(user.id),
-    getAdvisorDashboardTeams(user.id),
-    getAdvisorPendingTeamInvites(user.id),
     withAccompaniedNames(client, await getAccompaniedPeople(client)),
     getAdvisorTeamReviews(client),
     // Ein Team, das aus der Liste verschwindet, ist von einem Team, das es nie
@@ -54,18 +47,14 @@ export default async function AdvisorFollowPage({ searchParams }: { searchParams
   ]);
   if (!roleViews.hasAdvisor) redirect("/dashboard");
 
-  const readyTeams = teams.filter((team) => team.accessStatus === "ready");
-  const waitingTeams = teams.filter((team) => team.accessStatus === "waiting_for_approval");
-  const pausedTeams = teams.filter((team) => team.accessStatus === "paused" || team.accessStatus === "revoked");
-  const preferred = readyTeams.find((team) => team.reportAvailable) ?? readyTeams[0] ?? null;
   const nameOf = (userId: string) => accompanied.find((person) => person.subjectUserId === userId)?.name ?? t("kinds.unnamed");
 
   const show = (kind: Exclude<Filter, "all">) => filter === "all" || filter === kind;
-  const nothing = teams.length === 0 && pendingInvites.length === 0 && accompanied.length === 0 && reviews.length === 0;
+  const nothing = accompanied.length === 0 && reviews.length === 0;
 
   return (
     <>
-      <ProductNavigationOverride activeView="advisor" matchingHref={preferred?.sessionHref ?? "/advisor/begleitung"} />
+      <ProductNavigationOverride activeView="advisor" matchingHref="/advisor/begleitung" />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <AdvisorPageHeader eyebrow={t("eyebrow")} title={t("follow.title")} text={t("follow.text")} />
 
@@ -95,16 +84,6 @@ export default async function AdvisorFollowPage({ searchParams }: { searchParams
                 {t("start.invite")}
               </Link>
             </div>
-          ) : null}
-
-          {show("teams") && (teams.length > 0 || pendingInvites.length > 0) ? (
-            <section aria-labelledby="follow-teams-title" id="advisor-teams" className="scroll-mt-24">
-              <h2 id="follow-teams-title" className="text-xl font-semibold text-ink">{t("follow.teamsTitle")}</h2>
-              <PendingInviteSection invites={pendingInvites} t={tAdvisor} locale={locale} />
-              <TeamSection title={tAdvisor("dashboard.readySectionTitle")} description={tAdvisor("dashboard.readySectionDescription")} teams={readyTeams} t={tAdvisor} locale={locale} />
-              <TeamSection title={tAdvisor("dashboard.waitingSectionTitle")} description={tAdvisor("dashboard.waitingSectionDescription")} teams={waitingTeams} t={tAdvisor} locale={locale} />
-              <TeamSection title={tAdvisor("dashboard.pausedSectionTitle")} description={tAdvisor("dashboard.pausedSectionDescription")} teams={pausedTeams} t={tAdvisor} locale={locale} />
-            </section>
           ) : null}
 
           {show("people") && accompanied.length > 0 ? (

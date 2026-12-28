@@ -4,7 +4,6 @@ import { buildFounderDashboardTasks } from "@/features/dashboard/founderDashboar
 import type { InvitationDashboardRow } from "@/features/reporting/actions";
 import { getCheckInTaskState } from "@/features/checkIn/checkInData";
 import { getFounderSetup } from "@/features/teams/founderSetupData";
-import { getFounderSetupAdvisorAccess } from "@/features/teams/founderSetupAdvisorAccessData";
 import { isFounderSetupItemKey } from "@/features/teams/founderSetupCatalog";
 import type { FounderTeamDashboardSummary } from "@/features/teams/founderTeamHomebaseModel";
 import { createClient } from "@/lib/supabase/server";
@@ -18,15 +17,6 @@ type RelationshipRow = {
   user_a_id: string;
   user_b_id: string;
   founder_team_id: string | null;
-};
-
-type RelationshipAdvisorRow = {
-  id: string;
-  relationship_id: string;
-  status: string;
-  founder_a_approved: boolean;
-  founder_b_approved: boolean;
-  updated_at: string;
 };
 
 type SetupItemRow = {
@@ -72,7 +62,7 @@ export async function getFounderDashboardTasks(params: {
   const teamIds = params.teams.map((team) => team.id);
   const teamById = new Map(params.teams.map((team) => [team.id, team]));
 
-  const [introResult, connectContactResult, relationshipResult, setupItemResult, setupAccessResults, readMyMindRoundResult, founderInTheWildRoundResult, discoveryMatchingStartResult] =
+  const [introResult, connectContactResult, relationshipResult, setupItemResult, readMyMindRoundResult, founderInTheWildRoundResult, discoveryMatchingStartResult] =
     await Promise.all([
       supabase
         .from("discovery_intro_requests")
@@ -98,12 +88,6 @@ export async function getFounderDashboardTasks(params: {
             .select("id, team_id, item_key, work_status, pending_revision_id, updated_at")
             .in("team_id", teamIds)
         : Promise.resolve({ data: [], error: null }),
-      Promise.all(
-        params.teams.map(async (team) => ({
-          team,
-          access: await getFounderSetupAdvisorAccess(team.id, supabase),
-        }))
-      ),
       teamIds.length > 0
         ? supabase.from("collaboration_experience_rounds").select("id, founder_team_id, pack_key, pack_version, created_by_user_id, status, created_at, handoff_ready_at").in("founder_team_id", teamIds).eq("experience_key", "read_my_mind").in("status", ["forming", "active"])
         : Promise.resolve({ data: [], error: null }),
@@ -206,15 +190,7 @@ export async function getFounderDashboardTasks(params: {
   const readMyMindRounds = readMyMindRoundResult.error ? [] : ((readMyMindRoundResult.data ?? []) as Array<{ id: string; founder_team_id: string; pack_key: string; pack_version: number; created_by_user_id: string; status: string; created_at: string; handoff_ready_at: string | null }>);
   const readMyMindRoundIds = readMyMindRounds.map((round) => round.id);
   const founderInTheWildRounds = founderInTheWildRoundResult.error ? [] : ((founderInTheWildRoundResult.data ?? []) as Array<{ id: string; founder_team_id: string; status: string; created_at: string }>);
-  const [advisorResult, confirmationResult, commitmentLabResult, readMyMindParticipantResult, readMyMindOwnResponseResult, readMyMindPromptResult, readMyMindReceiptResult, readMyMindStateResults, founderInTheWildStateResults, founderInTheWildRoundStateResults] = await Promise.all([
-    relationshipIds.length > 0
-      ? supabase
-          .from("relationship_advisors")
-          .select(
-            "id, relationship_id, status, founder_a_approved, founder_b_approved, updated_at"
-          )
-          .in("relationship_id", relationshipIds)
-      : Promise.resolve({ data: [], error: null }),
+  const [confirmationResult, commitmentLabResult, readMyMindParticipantResult, readMyMindOwnResponseResult, readMyMindPromptResult, readMyMindReceiptResult, readMyMindStateResults, founderInTheWildStateResults, founderInTheWildRoundStateResults] = await Promise.all([
     pendingRevisionIds.length > 0
       ? supabase
           .from("founder_team_setup_confirmations")
@@ -365,32 +341,6 @@ export async function getFounderDashboardTasks(params: {
       };
     }),
     relationships: relationshipSignals,
-    relationshipAdvisors: advisorResult.error
-      ? []
-      : ((advisorResult.data ?? []) as RelationshipAdvisorRow[]).map((advisor) => ({
-          id: advisor.id,
-          relationshipId: advisor.relationship_id,
-          status: advisor.status,
-          founderAApproved: advisor.founder_a_approved,
-          founderBApproved: advisor.founder_b_approved,
-          updatedAt: advisor.updated_at,
-        })),
-    setupAdvisorAccess: setupAccessResults.flatMap(({ team, access }) =>
-      access.map((entry) => ({
-        grantId: entry.grantId,
-        teamId: team.id,
-        teamLabel:
-          team.name ??
-          (team.members
-            .map((member) => member.displayName)
-            .filter((name): name is string => Boolean(name))
-            .join(" + ") || null),
-        status: entry.status,
-        accessActive: entry.accessActive,
-        consentedFounderUserIds: entry.consentedFounderUserIds,
-        updatedAt: now,
-      }))
-    ),
     setupItems: setupItems.flatMap((item) =>
       isFounderSetupItemKey(item.item_key)
         ? [{

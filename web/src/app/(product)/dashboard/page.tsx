@@ -519,22 +519,6 @@ function presentDashboardTask(
           : t("tasks.items.discoveryIntro.text"),
         action: t("tasks.items.discoveryIntro.action"),
       };
-    case "relationship_advisor_consent":
-      return {
-        ...task,
-        eyebrow,
-        title: t("tasks.items.relationshipAdvisor.title"),
-        text: t("tasks.items.relationshipAdvisor.text", { context }),
-        action: t("tasks.items.relationshipAdvisor.action"),
-      };
-    case "setup_advisor_consent":
-      return {
-        ...task,
-        eyebrow,
-        title: t("tasks.items.setupAdvisor.title", { context }),
-        text: t("tasks.items.setupAdvisor.text"),
-        action: t("tasks.items.setupAdvisor.action"),
-      };
     case "setup_confirmation": {
       const topic = task.itemKey
         ? setupT(`items.${task.itemKey}.title`)

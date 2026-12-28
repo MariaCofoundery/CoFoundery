@@ -1,31 +1,25 @@
 import { getTranslations } from "next-intl/server";
-import {
-  confirmFounderSetupAdvisorAccessAction,
-  proposeFounderSetupAdvisorAccessAction,
-  revokeFounderSetupAdvisorAccessAction,
-} from "@/features/teams/founderSetupAdvisorAccessActions";
+import { revokeFounderSetupAdvisorAccessAction } from "@/features/teams/founderSetupAdvisorAccessActions";
 import type { FounderSetupAdvisorAccess } from "@/features/teams/founderSetupAdvisorAccessModel";
-import type { FounderSetupMember } from "@/features/teams/founderSetupModel";
 
 type Props = {
   teamId: string;
-  currentUserId: string;
-  members: FounderSetupMember[];
   access: FounderSetupAdvisorAccess[];
 };
 
-const PRIMARY =
-  "inline-flex min-h-10 items-center justify-center rounded-control bg-action px-4 py-2 text-small font-semibold text-white transition hover:bg-action-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2";
 const SECONDARY =
   "inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2";
 
-export async function FounderSetupAdvisorAccessPanel({
-  teamId,
-  currentUserId,
-  members,
-  access,
-}: Props) {
-  if (access.length === 0) return null;
+/**
+ * Bestehende Setup-Freigaben aus der frueheren Paar-Begleitung - nur noch zum Beenden.
+ *
+ * Seit 28.12.2026 entsteht hier keine neue Freigabe mehr (kein Vorschlagen,
+ * kein Zustimmen). Was frueher freigegeben oder angefragt wurde, laesst sich
+ * weiter beenden; eine Zustimmung ohne Ruecknahmeweg ist keine.
+ */
+export async function FounderSetupAdvisorAccessPanel({ teamId, access }: Props) {
+  const grants = access.filter((entry) => entry.grantId);
+  if (grants.length === 0) return null;
   const t = await getTranslations("teams.setup");
 
   return (
@@ -42,109 +36,26 @@ export async function FounderSetupAdvisorAccessPanel({
       </p>
 
       <div className="mt-5 grid gap-4">
-        {access.map((entry, advisorIndex) => {
-          const advisorName =
-            entry.advisorName ??
-            t("advisorAccess.advisorFallback", { index: advisorIndex + 1 });
-          const currentUserConsented = entry.consentedFounderUserIds.includes(currentUserId);
-          return (
-            <article
-              key={entry.sourceRelationshipAdvisorId}
-              className="rounded-control border border-line bg-page p-4"
-            >
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h3 className="text-small font-semibold text-ink">{advisorName}</h3>
-                  <p className="mt-1 text-small text-muted">
-                    {entry.accessActive
-                      ? t("advisorAccess.active")
-                      : entry.grantId
-                        ? t("advisorAccess.pending")
-                        : t("advisorAccess.notShared")}
-                  </p>
-                  {/* Ob man selbst vorgeschlagen hat oder GEFRAGT wurde, ist
-                      ein Unterschied in der Sache. Ohne diese Zeile stuende in
-                      beiden Faellen nur "wartet auf Zustimmung", und niemand
-                      wuesste, dass jemand darauf wartet. */}
-                  {entry.requestedByAdvisor && !entry.accessActive ? (
-                    <p className="mt-1 text-body text-ink-soft">
-                      {t("advisorAccess.requestedByAdvisor", { name: advisorName })}
-                    </p>
-                  ) : null}
-                </div>
-                {entry.accessActive ? (
-                  <span className="w-fit rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-soft">
-                    {t("advisorAccess.activeBadge")}
-                  </span>
-                ) : null}
-              </div>
-
-              {entry.grantId ? (
-                <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {members.map((member, memberIndex) => {
-                    const approved = entry.consentedFounderUserIds.includes(member.userId);
-                    const name =
-                      member.displayName ??
-                      t("founderFallback", { index: memberIndex + 1 });
-                    return (
-                      <li
-                        key={member.userId}
-                        className="flex items-center gap-2 text-small text-ink-soft"
-                      >
-                        <span aria-hidden="true">{approved ? "✓" : "–"}</span>
-                        <span>{name}</span>
-                        <span className="text-xs text-muted">
-                          {approved ? t("advisorAccess.approved") : t("advisorAccess.approvalOpen")}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
-
-              <div className="mt-4 flex flex-wrap gap-3">
-                {!entry.grantId ? (
-                  <form
-                    action={proposeFounderSetupAdvisorAccessAction.bind(
-                      null,
-                      teamId,
-                      entry.sourceRelationshipAdvisorId
-                    )}
-                  >
-                    <button type="submit" className={PRIMARY}>
-                      {t("advisorAccess.share")}
-                    </button>
-                  </form>
-                ) : !entry.accessActive && !currentUserConsented ? (
-                  <form
-                    action={confirmFounderSetupAdvisorAccessAction.bind(
-                      null,
-                      teamId,
-                      entry.grantId
-                    )}
-                  >
-                    <button type="submit" className={PRIMARY}>
-                      {t("advisorAccess.approve")}
-                    </button>
-                  </form>
-                ) : null}
-                {entry.grantId ? (
-                  <form
-                    action={revokeFounderSetupAdvisorAccessAction.bind(
-                      null,
-                      teamId,
-                      entry.grantId
-                    )}
-                  >
-                    <button type="submit" className={SECONDARY}>
-                      {t("advisorAccess.revoke")}
-                    </button>
-                  </form>
-                ) : null}
-              </div>
-            </article>
-          );
-        })}
+        {grants.map((entry, advisorIndex) => (
+          <article
+            key={entry.sourceRelationshipAdvisorId}
+            className="flex flex-col gap-3 rounded-control border border-line bg-page p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <h3 className="text-small font-semibold text-ink">
+                {entry.advisorName ?? t("advisorAccess.advisorFallback", { index: advisorIndex + 1 })}
+              </h3>
+              <p className="mt-1 text-small text-muted">
+                {entry.accessActive ? t("advisorAccess.active") : t("advisorAccess.pending")}
+              </p>
+            </div>
+            <form action={revokeFounderSetupAdvisorAccessAction.bind(null, teamId, entry.grantId as string)}>
+              <button type="submit" className={SECONDARY}>
+                {t("advisorAccess.revoke")}
+              </button>
+            </form>
+          </article>
+        ))}
       </div>
     </section>
   );

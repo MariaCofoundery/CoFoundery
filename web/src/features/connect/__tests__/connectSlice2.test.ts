@@ -28,8 +28,6 @@ function dashboardSignals(): FounderDashboardTaskSignals {
     },
     discoveryIntros: [],
     relationships: [],
-    relationshipAdvisors: [],
-    setupAdvisorAccess: [],
     setupItems: [],
     setupConfirmations: [],
     commitmentLabs: [],

@@ -53,7 +53,7 @@ test("headers show the logo without the claim, the footer of the public pages sh
 test("mails use the light-background PNG at its own aspect ratio", () => {
   const messages = source("src/features/email/emailMessages.ts");
   assert.match(messages, /toPublicAppUrl\("\/brand\/made2found-logo-on-light\.png"\)/);
-  for (const file of ["sendAdvisorTeamFounderInviteEmail", "sendCoFounderInviteEmail", "sendDiscoverySavedSearchEmail", "sendFounderInTheWildHandoffEmail", "sendNetworkNotificationEmail", "sendReadMyMindStartedEmail", "sendSavedSearchEmail"]) {
+  for (const file of ["sendCoFounderInviteEmail", "sendDiscoverySavedSearchEmail", "sendFounderInTheWildHandoffEmail", "sendNetworkNotificationEmail", "sendReadMyMindStartedEmail", "sendSavedSearchEmail"]) {
     const code = source(`src/lib/email/${file}.ts`);
     // 2000 x 500 shown 176 wide: a fixed height must be 44, or Outlook squashes it.
     assert.match(code, /getEmailLogoUrl\(\)[\s\S]{0,120}width="176"\s+height="44"/, file);

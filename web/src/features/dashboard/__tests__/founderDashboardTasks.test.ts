@@ -24,8 +24,6 @@ function signals(
     },
     discoveryIntros: [],
     relationships: [],
-    relationshipAdvisors: [],
-    setupAdvisorAccess: [],
     setupItems: [],
     setupConfirmations: [],
     commitmentLabs: [],
@@ -357,64 +355,14 @@ test("Discovery task payloads contain no answers, scores, preferences or partner
   ]);
 });
 
-test("relationship advisor consent is shown only to the founder whose approval is missing", () => {
-  const common = {
-    id: "advisor",
-    relationshipId: "relationship-ab",
-    status: "pending",
-    founderAApproved: true,
-    founderBApproved: false,
-    updatedAt: NOW,
-  };
-  const founderATasks = buildFounderDashboardTasks(signals({
-    relationships: [relationship()],
-    relationshipAdvisors: [common],
-  }));
-  assert.equal(founderATasks.some((task) => task.type === "relationship_advisor_consent"), false);
-
-  const founderBTasks = buildFounderDashboardTasks(signals({
-    currentUserId: "founder-b",
-    relationships: [relationship()],
-    relationshipAdvisors: [common],
-  }));
-  assert.equal(founderBTasks[0]?.type, "relationship_advisor_consent");
-});
-
-test("Founder Setup advisor consent is own-consent-only for two and three founders", () => {
-  const pending = {
-    grantId: "grant",
-    teamId: "team-abc",
-    teamLabel: "Team Atlas",
-    status: "pending",
-    accessActive: false,
-    consentedFounderUserIds: ["founder-a"],
-    updatedAt: NOW,
-  };
-  assert.equal(
-    buildFounderDashboardTasks(signals({ setupAdvisorAccess: [pending] })).length,
-    0
-  );
-  assert.equal(
-    buildFounderDashboardTasks(signals({
-      currentUserId: "founder-b",
-      setupAdvisorAccess: [pending],
-    }))[0]?.type,
-    "setup_advisor_consent"
-  );
-  assert.equal(
-    buildFounderDashboardTasks(signals({
-      currentUserId: "founder-c",
-      setupAdvisorAccess: [{ ...pending, consentedFounderUserIds: ["founder-a", "founder-b"] }],
-    }))[0]?.type,
-    "setup_advisor_consent"
-  );
-  assert.equal(
-    buildFounderDashboardTasks(signals({
-      currentUserId: "founder-c",
-      setupAdvisorAccess: [{ ...pending, status: "active", accessActive: true }],
-    })).length,
-    0
-  );
+test("advisor consent tasks are gone with the former pair advising", () => {
+  // GEAENDERT am 28.12.2026: Hier standen zwei Tests fuer die Aufgaben „Advisor wartet auf deine
+  // Zustimmung" (Paar-Begleitung und Founder-Setup-Einsicht). Advisors koennen keinen Zugang mehr
+  // anfragen; Founder sehen bestehende Freigaben nur noch zum Widerrufen. Die Aufgabentypen bleiben weg.
+  const modelSource = readFileSync("src/features/dashboard/founderDashboardTasks.ts", "utf8");
+  const dataSource = readFileSync("src/features/dashboard/founderDashboardTaskData.ts", "utf8");
+  assert.doesNotMatch(modelSource, /relationship_advisor_consent|setup_advisor_consent/);
+  assert.doesNotMatch(dataSource, /relationship_advisors|getFounderSetupAdvisorAccess/);
 });
 
 test("pending Setup revision disappears after the current founder confirms", () => {
@@ -526,19 +474,16 @@ test("generic Founder Setup continuation is factual and suppressed by a concrete
     buildFounderDashboardTasks(signals({ setupItems: [item] }))[0]?.type,
     "founder_setup_continue"
   );
-  const withConsent = buildFounderDashboardTasks(signals({
-    setupItems: [item],
-    setupAdvisorAccess: [{
-      grantId: "grant",
-      teamId: "team-abc",
-      teamLabel: "Team Atlas",
-      status: "pending",
-      accessActive: false,
-      consentedFounderUserIds: [],
-      updatedAt: NOW,
-    }],
+  // Konkrete Aufgabe im selben Team ist jetzt eine offene Bestaetigung (die Advisor-Zustimmung gibt es
+  // seit 28.12.2026 nicht mehr).
+  const withConcreteTask = buildFounderDashboardTasks(signals({
+    setupItems: [
+      item,
+      { ...item, id: "item-pending", itemKey: "decision_rights" as const, pendingRevisionId: "revision" },
+    ],
   }));
-  assert.equal(withConsent.some((task) => task.type === "founder_setup_continue"), false);
+  assert.equal(withConcreteTask.some((task) => task.type === "setup_confirmation"), true);
+  assert.equal(withConcreteTask.some((task) => task.type === "founder_setup_continue"), false);
 });
 
 test("dashboard task loader remains narrow, read-only, and content-free", () => {

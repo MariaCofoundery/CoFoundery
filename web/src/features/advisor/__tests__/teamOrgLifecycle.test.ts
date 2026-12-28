@@ -1,16 +1,23 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 
 /**
  * Phase 12C.1B: Team-, Organisations- und Einwilligungs-Lebenszyklus. Die
  * Zugriffsregeln selbst pruefen die pgTAP-Tests in
  * supabase/tests/team_org_lifecycle.sql. Hier: die Vertraege der Migration und
- * die zwei UI-Wege (Team-Einladung ohne Schreiben beim Aufruf, Selbst-Austritt).
+ * die UI-Wege (Selbst-Austritt; die Team-Einladung durch Advisors ist seit 28.12.2026 entfernt).
  */
 const source = (path: string) => readFileSync(path, "utf8");
 const codeOnly = (path: string) =>
   source(path).replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/.*$/gm, "$1");
+const appSourceFiles = (dir: string): string[] =>
+  readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) return entry === "__tests__" ? [] : appSourceFiles(path);
+    return /\.(ts|tsx)$/.test(entry) && !entry.endsWith(".test.ts") ? [path] : [];
+  });
 const MIGRATION = "../supabase/migrations/20261122120000_team_org_lifecycle.sql";
 const fnBody = (sql: string, name: string) => {
   const start = sql.indexOf(`function public.${name}(`);
@@ -19,20 +26,16 @@ const fnBody = (sql: string, name: string) => {
   return sql.slice(start, sql.indexOf("$$;", open + 2));
 };
 
-test("Team-Einladung: der Seitenaufruf schreibt nichts, finalisiert wird nur im zweiten Slot-Klick", () => {
-  const page = codeOnly("src/app/team-invite/[token]/page.tsx");
-  assert.ok(!/finalizeAdvisorTeamInvite\w*\(/.test(page), "die Seite finalisiert wieder selbst");
-  const data = source("src/features/dashboard/advisorTeamInviteData.ts");
-  assert.match(data, /const finalizeResult = await finalizeAdvisorTeamInviteCompletely\(refreshedRow, privileged\)/);
-  const loop = data.slice(data.indexOf("export async function finalizeAdvisorTeamInviteCompletely"));
-  assert.match(loop.slice(0, 1200), /pass < 3 && !result\.activated && result\.repaired/);
-  // relationships hat keine status/revoked_at-Spalten - nur id lesen, nur die Personen schreiben.
-  const resolve = data.slice(data.indexOf("async function resolveRelationshipIdForFounders("), data.indexOf("async function loadInvitationBootstrapRow("));
-  assert.ok(!/status|revoked_at/.test(resolve.replace(/\/\/.*$/gm, "")), "relationships-Spalten, die es nicht gibt");
-  // Keine erzwungene Annahme der Founder-Einladung mehr (12C.0: Annahme nur im Dialog).
-  const finalize = data.slice(data.indexOf("export async function finalizeAdvisorTeamInviteIfPossible("));
-  assert.ok(!/\.from\("invitations"\)\s*\.update\(/.test(finalize.replace(/\/\/.*$/gm, "")), "die Finalisierung nimmt die Einladung wieder selbst an");
-  assert.ok(!/accept_invitation/.test(finalize), "die Finalisierung ruft eine Annahme auf");
+// GEAENDERT am 28.12.2026: Hier stand "Team-Einladung: der Seitenaufruf schreibt nichts, finalisiert wird nur
+// im zweiten Slot-Klick". Die Advisor-Team-Einladung (Seite /team-invite/[token] und advisorTeamInviteData.ts)
+// ist mit der Paar-Begleitung entfernt; nichts in der App finalisiert sie mehr, alte Links fuehren zur Startseite.
+test("Team-Einladung durch Advisors bleibt entfernt und wird nirgends mehr finalisiert", () => {
+  assert.equal(existsSync("src/app/team-invite/[token]/page.tsx"), false);
+  assert.equal(existsSync("src/features/dashboard/advisorTeamInviteData.ts"), false);
+  assert.ok(source("next.config.mjs").includes('{ source: "/team-invite/:path*", destination: "/dashboard", permanent: false }'));
+  for (const file of appSourceFiles("src")) {
+    assert.ok(!/finalizeAdvisorTeamInvite\w*\(|claim_advisor_team_invite_founder/.test(codeOnly(file)), file);
+  }
 });
 
 test("Organisation selbst verlassen: Aktion, Hinweis fuer die letzte Inhaberin, Texte", () => {

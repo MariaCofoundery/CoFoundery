@@ -1,7 +1,51 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { AdvisorFollowUp, AdvisorPrivateNote } from "@/features/reporting/advisorWorkspaceData";
+import { berlinToday } from "@/lib/berlinTime";
+
+/** Eigene Notiz des Advisors. RLS: gehoert der Person, die sie geschrieben hat. */
+export type AdvisorPrivateNote = {
+  body: string;
+  updatedAt: string | null;
+};
+
+export type AdvisorFollowUp = {
+  dueOn: string;
+  note: string;
+  completedAt: string | null;
+};
+
+/**
+ * Alle offenen Wiedervorlagen zu Personen und Teamdurchsichten, die faellig
+ * sind oder es bald werden - fuer die Uebersicht. (Die zu Programm-Teams liest
+ * `listDueProgramFollowUps`; Wiedervorlagen der frueheren Paar-Begleitung
+ * bleiben in der Tabelle, werden aber seit 28.12.2026 nicht mehr gezeigt.)
+ */
+export async function listDueAdvisorFollowUps(
+  client: SupabaseClient,
+  withinDays = 7
+): Promise<{ subjectUserId: string | null; reviewId: string | null; dueOn: string; note: string }[]> {
+  // Tage in Berlin, nicht in UTC (der Server laeuft in UTC).
+  const horizon = new Date(`${berlinToday()}T12:00:00Z`);
+  horizon.setUTCDate(horizon.getUTCDate() + withinDays);
+
+  const { data, error } = await client
+    .from("advisor_follow_ups")
+    .select("subject_user_id, review_id, due_on, note")
+    .is("completed_at", null)
+    .is("relationship_id", null)
+    .is("program_id", null)
+    .lte("due_on", horizon.toISOString().slice(0, 10))
+    .order("due_on", { ascending: true });
+
+  if (error || !Array.isArray(data)) return [];
+  return (data as { subject_user_id: string | null; review_id: string | null; due_on: string; note: string | null }[]).map((row) => ({
+    subjectUserId: row.subject_user_id,
+    reviewId: row.review_id,
+    dueOn: row.due_on,
+    note: row.note ?? "",
+  }));
+}
 
 /**
  * Die Handakte - jetzt auch zu einzelnen Menschen und zu gemeinsamen

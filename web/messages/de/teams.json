@@ -29,7 +29,7 @@
     },
     "advisor": {
       "title": "Advisor",
-      "description": "Ihr könnt einen Advisor für diese Founder-Verbindung freigeben. Founder Setup wird separat und nur für bestätigte Inhalte geteilt; Commitment Lab, Deep Dives und offene Punkte bleiben privat.",
+      "description": "Diese Advisor-Zugänge stammen aus der früheren Paar-Begleitung. Neue Begleitung läuft über Programme. Bestehende Zugänge könnt ihr hier jederzeit beenden.",
       "name": "Name",
       "email": "E-Mail",
       "propose": "Advisor vorschlagen",
@@ -759,8 +759,8 @@
     "legalGeneral": "Made2Found hilft euch, Gesprächs- und Klärungspunkte zu strukturieren. Die konkrete rechtliche oder steuerliche Ausgestaltung kann professionelle Beratung erfordern.",
     "legalSpecific": "Die konkrete rechtliche oder steuerliche Ausgestaltung dieses Themas kann professionelle Beratung erfordern.",
     "advisorAccess": {
-      "title": "Founder Setup für Advisor freigeben",
-      "description": "Der Advisor kann ausschließlich eure gemeinsam bestätigten Founder-Setup-Inhalte lesen. Arbeitsnotizen, Gespräche, offene Vorschläge, Alignment-Vertiefungen und das Commitment Lab bleiben privat. Die Freigabe ist jederzeit widerrufbar.",
+      "title": "Advisor mit Zugriff auf euer Founder Setup",
+      "description": "Diese Freigaben stammen aus der früheren Paar-Begleitung. Solange eine besteht, darf der Advisor nur eure gemeinsam bestätigten Founder-Setup-Inhalte lesen. Arbeitsnotizen, Gespräche, offene Vorschläge und das Commitment Lab bleiben privat. Ihr könnt jede Freigabe hier jederzeit beenden.",
       "advisorFallback": "Advisor {index}",
       "notShared": "Noch nicht für diesen Advisor freigegeben.",
       "pending": "Die Zustimmung aller aktuellen Founder ist noch nicht vollständig.",

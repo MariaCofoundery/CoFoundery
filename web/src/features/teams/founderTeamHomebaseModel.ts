@@ -11,8 +11,6 @@ export type FounderTeamMemberSummary = {
 export type FounderTeamAlignmentEntry = {
   relationshipId: string;
   participantUserIds: [string, string];
-  /** Die Einladung, aus der das Paar entstand - nur noch fuer die alte Paar-Begleitung (relationship_advisors). */
-  sourceInvitationId: string | null;
 };
 
 export type FounderTeamAdvisorEntry = {
@@ -71,12 +69,6 @@ export type RelationshipRow = {
   created_at: string;
 };
 
-export type PairInvitationRow = {
-  relationship_id: string;
-  invitation_id: string;
-  created_at: string;
-};
-
 export type RelationshipAdvisorRow = {
   id: string;
   relationship_id: string;
@@ -98,7 +90,6 @@ export type FounderTeamHomebaseRows = {
   team: FounderTeamRow | null;
   members: FounderTeamMemberRow[];
   relationships: RelationshipRow[];
-  pairInvitations: PairInvitationRow[];
   advisors: RelationshipAdvisorRow[];
   profileNames: DisplayNameRow[];
   discoveryNames: DisplayNameRow[];
@@ -156,14 +147,6 @@ function normalizeDisplayName(value: unknown) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-function latestBy<T>(rows: T[], timestamp: (row: T) => string) {
-  return [...rows].sort((left, right) => {
-    const leftTime = Date.parse(timestamp(left));
-    const rightTime = Date.parse(timestamp(right));
-    return (Number.isNaN(rightTime) ? 0 : rightTime) - (Number.isNaN(leftTime) ? 0 : leftTime);
-  })[0] ?? null;
-}
-
 export function buildFounderTeamHomebaseReadModel(params: {
   currentUserId: string;
   teamId: string;
@@ -200,11 +183,6 @@ export function buildFounderTeamHomebaseReadModel(params: {
   const alignment = relationships.map<FounderTeamAlignmentEntry>((relationship) => ({
     relationshipId: relationship.id,
     participantUserIds: [relationship.user_a_id, relationship.user_b_id],
-    sourceInvitationId:
-      latestBy(
-        rows.pairInvitations.filter((row) => row.relationship_id === relationship.id),
-        (row) => row.created_at
-      )?.invitation_id ?? null,
   }));
 
   const advisors = rows.advisors.flatMap<FounderTeamAdvisorEntry>((advisor) => {

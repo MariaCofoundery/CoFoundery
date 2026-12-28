@@ -7,7 +7,6 @@ import { getDashboardRoleViews } from "@/features/dashboard/dashboardRoleData";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { PersonInviteSection, type PersonInvite } from "@/features/advisor/PersonInviteSection";
 import { getMyAdvisorOrgs } from "@/features/advisor/orgData";
-import { AdvisorTeamInviteForm } from "@/features/dashboard/AdvisorTeamInviteForm";
 import { InviteLinkPanel } from "@/features/personalInvite/InviteLinkPanel";
 import { getMyInviteLink } from "@/features/personalInvite/inviteLinkData";
 
@@ -20,11 +19,11 @@ import { getMyInviteLink } from "@/features/personalInvite/inviteLinkData";
  *   program   Teams ins Programm (Organisationen, wie bisher)
  * Zu jedem steht, was die eingeladene Seite sieht. Der Link zeigt Einladenden nur Klicks und Anmeldungen (ab drei).
  */
-// "team" (zwei Gruendende als Paar) bleibt als alte Ansicht ueber ?art=team erreichbar, steht aber nicht mehr in der Auswahl:
-// Wer ein Team begleitet, laedt dessen Mitglieder einzeln ein.
+// Die fruehere Paar-Einladung ("team", ?art=team) ist seit 28.12.2026 entfernt: Wer ein Team begleitet, laedt dessen
+// Mitglieder einzeln ein oder nimmt es ins Programm.
 const WAYS = ["person", "network", "colleague", "round", "program"] as const;
-type Way = (typeof WAYS)[number] | "team";
-const ART: Record<string, Way> = { person: "person", team: "team", runde: "round" };
+type Way = (typeof WAYS)[number];
+const ART: Record<string, Way> = { person: "person", runde: "round" };
 
 export default async function AdvisorInvitePage({
   searchParams,
@@ -68,14 +67,6 @@ export default async function AdvisorInvitePage({
         <path d="M5 19.5c.7-3.6 3.6-5.5 7-5.5s6.3 1.9 7 5.5" />
       </>
     ),
-    team: (
-      <>
-        <circle cx="9" cy="8" r="3.2" />
-        <path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" />
-        <circle cx="17" cy="9" r="2.4" />
-        <path d="M16.5 14.2c2.4.2 4 1.7 4.5 4.3" />
-      </>
-    ),
     network: (
       <>
         <circle cx="12" cy="12" r="3" />
@@ -102,7 +93,6 @@ export default async function AdvisorInvitePage({
   };
   const wayHref: Record<Way, string> = {
     person: "/advisor/einladen?art=person",
-    team: "/advisor/einladen?art=team",
     network: "/advisor/einladen",
     colleague: "/advisor/einladen",
     round: "/advisor/einladen?art=runde",
@@ -164,11 +154,6 @@ export default async function AdvisorInvitePage({
             </p>
           ) : null}
           {art === "person" ? <PersonInviteSection invites={personInvites} orgs={orgs} /> : null}
-          {art === "team" ? (
-            <section id="team-invite">
-              <AdvisorTeamInviteForm />
-            </section>
-          ) : null}
           {art === "round" ? (
             <section
               id="team-round"

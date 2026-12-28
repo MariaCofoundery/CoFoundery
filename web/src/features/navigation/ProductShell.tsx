@@ -502,7 +502,7 @@ export function ProductShell({
         : advisorOrgNames[0]
       : t("advisorOrg");
   const isAdvisorFollowArea = (currentPathname: string) =>
-    ["/advisor/begleitung", "/advisor/group", "/advisor/person", "/advisor/review", "/advisor/report", "/advisor/snapshot", "/advisor/session"].some(
+    ["/advisor/begleitung", "/advisor/group", "/advisor/person", "/advisor/review"].some(
       (base) => currentPathname === base || currentPathname.startsWith(`${base}/`),
     );
   // Person, Team und Team-Runde (frueher „Intake") an einem Ort.

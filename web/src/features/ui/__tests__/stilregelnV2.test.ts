@@ -78,8 +78,8 @@ test("Eingangstexte: Rahmen-Saetze in beiden Sprachen, die alten Labels sind weg
 });
 
 test("Paket 1: Einladungs- und Fehlerseiten nutzen die Bausteine, ohne gesperrtes Label und ohne Slate-Knoepfe", () => {
+  // /team-invite/[token] und /advisor/invite/[token] sind seit 28.12.2026 entfernt (Paar-Begleitung).
   for (const file of [
-    "src/app/team-invite/[token]/page.tsx",
     "src/app/(product)/invite/advisor-org/[token]/page.tsx",
     "src/app/(product)/invite/person-access/[token]/page.tsx",
   ]) {
@@ -88,7 +88,6 @@ test("Paket 1: Einladungs- und Fehlerseiten nutzen die Bausteine, ohne gesperrte
     assert.doesNotMatch(page, /uppercase|tracking-\[|bg-slate-900|brand-primary/, file);
   }
   for (const file of [
-    "src/app/(product)/advisor/invite/[token]/page.tsx",
     "src/features/access/AccessStatePanel.tsx",
     "src/app/error.tsx",
     "src/app/(product)/invite/new/page.tsx",

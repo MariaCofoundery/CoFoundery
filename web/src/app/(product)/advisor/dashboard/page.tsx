@@ -13,9 +13,8 @@ import { ProductNavigationOverride } from "@/features/navigation/ProductShell";
 import { GuestStart } from "@/features/advisor/GuestStart";
 import { getAccompaniedPeople, getMyAdvisorOrgs, getOrgMembers, withAccompaniedNames } from "@/features/advisor/orgData";
 import { getOrgMilestoneDeadlines, getOrgTeamPrograms, getProgramOutcomes, getProgramUpdateDue, getSuccessEnabled, listDueProgramFollowUps, listProgramEvents } from "@/features/advisor/teamProgramData";
-import { getAdvisorDashboardProfile, getAdvisorDashboardTeams } from "@/features/dashboard/dashboardRoleData";
-import { getAdvisorPendingTeamInvites } from "@/features/dashboard/advisorTeamInviteData";
-import { listDueAdvisorFollowUps } from "@/features/reporting/advisorWorkspaceData";
+import { getAdvisorDashboardProfile } from "@/features/dashboard/dashboardRoleData";
+import { listDueAdvisorFollowUps } from "@/features/advisor/notebookData";
 import { listMyOpenOrgTasks, listUpcomingOrgTasks } from "@/features/advisor/teamraumData";
 import { StartTasks, startTasksViewOf } from "@/features/advisor/StartTasks";
 import { MyProgramTasks } from "@/features/advisor/MyProgramTasks";
@@ -54,11 +53,9 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
 
   // Der angemeldete Zugang, nicht der privilegierte.
   const client = await createClient();
-  const [roleViews, teams, profile, pendingInvites, dueFollowUps, accompanied, personInvites, allOrgs, programFollowUps] = await Promise.all([
+  const [roleViews, profile, dueFollowUps, accompanied, personInvites, allOrgs, programFollowUps] = await Promise.all([
     getDashboardRoleViews(user.id),
-    getAdvisorDashboardTeams(user.id),
     getAdvisorDashboardProfile(user.id),
-    getAdvisorPendingTeamInvites(user.id),
     listDueAdvisorFollowUps(client),
     withAccompaniedNames(client, await getAccompaniedPeople(client)),
     client.from("advisor_person_invites").select("id, status").eq("status", "sent"),
@@ -104,24 +101,14 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
   const programTeamCount = programData.reduce((sum, entry) => sum + entry.activeCount, 0);
   // Abgeschnitten wird nicht mehr stillschweigend: dann steht ein Hinweis unter der Liste.
   const programCut = orgs.length > 3 || programData.some((entry) => entry.activeCount > entry.active.length);
-  const openInviteCount = (personInvites.data ?? []).length + pendingInvites.length;
+  const openInviteCount = (personInvites.data ?? []).length;
 
   const metadataName =
     typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name.trim() : "";
   const name = profile.displayName || metadataName || user.email?.split("@")[0]?.trim() || "Advisor";
 
-  const followUpByRelationship = new Map(dueFollowUps.flatMap((entry) => (entry.relationshipId ? [[entry.relationshipId, entry] as const] : [])));
-  const today = berlinToday();
-  const overdueTeams = teams.filter((team) => {
-    const entry = team.relationshipId ? followUpByRelationship.get(team.relationshipId) : null;
-    return Boolean(entry && entry.dueOn <= today);
-  });
-  const waitingTeams = teams.filter((team) => team.accessStatus === "waiting_for_approval");
-  const readyTeams = teams.filter((team) => team.accessStatus === "ready");
   const openPersonInvites = (personInvites.data ?? []).length;
   const people = accompanied.filter((person) => person.scopes.length > 0);
-
-  const teamName = (team: (typeof teams)[number]) => team.teamName?.trim() || `${team.founderAName} & ${team.founderBName}`;
 
   // Entwurf vom 05.11.2026: Einrichtungsstand, vier Wege in die Bereiche, naechste Termine.
   const setupOrg = orgs.find((org) => org.role === "owner") ?? orgs[0] ?? null;
@@ -165,7 +152,7 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
       text: orgs.length === 0 ? tStart("tiles.program.none") : (nextPlan ? tStart("tiles.program.text", { teams: programTeamCount, next: dayShort.format(new Date(nextPlan.startsAt)) }) : tStart("tiles.program.textNoEvent", { teams: programTeamCount })),
     },
     ...(orgs.length > 0 ? [{ key: "teamraum" as const, href: "/advisor/teamraum", text: tStart("tiles.teamraum.text", { tasks: myTasks.length, unread: unreadChats }) }] : []),
-    { key: "follow", href: "/advisor/begleitung", text: tStart("tiles.follow.text", { people: people.length, teams: teams.length + programTeamCount, invites: openInviteCount }) },
+    { key: "follow", href: "/advisor/begleitung", text: tStart("tiles.follow.text", { people: people.length, teams: programTeamCount, invites: openInviteCount }) },
     { key: "events", href: "/events", text: tStart("tiles.events.text", { count: ecosystemSoon.count }) },
   ];
   const startEvents: StartEvent[] = [
@@ -242,30 +229,12 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
       }
       return [];
     }),
-    ...overdueTeams.map((team) => ({
-      key: `due-${team.invitationId}`,
-      text: t("start.overdue", { name: teamName(team) }),
-      href: team.sessionHref,
-      cta: t("start.open"),
-      icon: "flag" as const,
-    })),
-    ...waitingTeams.map((team) => ({
-      key: `wait-${team.invitationId}`,
-      text: t("start.waitingTeam", { name: teamName(team) }),
-      href: "/advisor/begleitung?art=teams",
-      cta: t("start.view"),
-      icon: "lock" as const,
-    })),
-    ...(pendingInvites.length > 0
-      ? [{ key: "team-invites", text: t("start.teamInvites", { count: pendingInvites.length }), href: "/advisor/begleitung?art=teams", cta: t("start.view") }]
-      : []),
     ...(openPersonInvites > 0
       ? [{ key: "person-invites", text: t("start.personInvites", { count: openPersonInvites }), href: "/advisor/einladen?art=person#person-invites", cta: t("start.view") }]
       : []),
   ];
 
   const recent = [
-    ...readyTeams.slice(0, 3).map((team) => ({ key: `t-${team.invitationId}`, label: teamName(team), kind: t("kinds.team"), href: team.sessionHref })),
     ...people.slice(0, 3).map((person) => ({
       key: `p-${person.subjectUserId}`,
       label: person.name ?? t("kinds.unnamed"),
@@ -274,11 +243,9 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
     })),
   ].slice(0, 4);
 
-  const preferred = readyTeams.find((team) => team.reportAvailable) ?? readyTeams[0] ?? null;
-
   return (
     <>
-      <ProductNavigationOverride activeView="advisor" matchingHref={preferred?.sessionHref ?? "/advisor/begleitung"} />
+      <ProductNavigationOverride activeView="advisor" matchingHref="/advisor/begleitung" />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <header className="work-ui">
           <p className="text-small text-muted">{new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Berlin" }).format(new Date(nowMs))}</p>

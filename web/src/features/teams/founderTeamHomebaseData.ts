@@ -9,7 +9,6 @@ import {
   type FounderTeamHomebase,
   type FounderTeamMemberRow,
   type FounderTeamRow,
-  type PairInvitationRow,
   type RelationshipAdvisorRow,
   type RelationshipRow,
 } from "@/features/teams/founderTeamHomebaseModel";
@@ -115,27 +114,21 @@ export async function getFounderTeamHomebase(
         team: teamResult.data as FounderTeamRow,
         members,
         relationships,
-        pairInvitations: [],
         advisors: [],
         ...names,
       },
     });
   }
 
-  const [invitationResult, advisorResult, names] = await Promise.all([
-    // Nur die Einladungs-ID je Paar, fuer die alte Paar-Begleitung - kein Berichtsinhalt.
-    supabase
-      .from("report_runs")
-      .select("relationship_id, invitation_id, created_at")
-      .in("relationship_id", relationshipIds)
-      .order("created_at", { ascending: false }),
+  const [advisorResult, names] = await Promise.all([
+    // Fruehere Advisor-Zugaenge des Paars - nur noch, damit die Founder sie beenden koennen.
     supabase
       .from("relationship_advisors")
       .select("id, relationship_id, advisor_name, founder_a_approved, founder_b_approved, linked_at, status")
       .in("relationship_id", relationshipIds),
     namesPromise,
   ]);
-  if (invitationResult.error || advisorResult.error) {
+  if (advisorResult.error) {
     throw new Error("founder_team_artifacts_unavailable");
   }
 
@@ -146,7 +139,6 @@ export async function getFounderTeamHomebase(
       team: teamResult.data as FounderTeamRow,
       members,
       relationships,
-      pairInvitations: (invitationResult.data ?? []) as PairInvitationRow[],
       advisors: (advisorResult.data ?? []) as RelationshipAdvisorRow[],
       ...names,
     },

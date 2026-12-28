@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const source = (path: string) => readFileSync(path, "utf8");
@@ -11,6 +11,7 @@ const codeOnly = (path: string) =>
 
 // Die Advisor-Berichtsseite (/advisor/report) ist seit 28.12.2026 entfernt; es bleibt das Dashboard.
 const DASHBOARD_PAGE = "src/app/(product)/advisor/dashboard/page.tsx";
+// Der Loader der Berichtsseite (advisorReportPageData.ts) ist mit der Paar-Begleitung (28.12.2026) entfernt.
 const LOADER = "src/features/reporting/advisorReportPageData.ts";
 const SHELL = "src/features/navigation/ProductShell.tsx";
 
@@ -28,23 +29,12 @@ test("die abgeschaltete Debug-Oberfläche ist weg, nicht nur abgeschaltet", () =
   }
 });
 
-test("die Diagnosedaten werden nicht mehr bei jeder Anfrage gebaut", () => {
-  // Der Loader setzte `debugMeta` an acht Rueckgabestellen zusammen - fuer eine
-  // Anzeige, die es nicht mehr gab.
-  const loader = codeOnly(LOADER);
-  assert.doesNotMatch(loader, /debugMeta/);
-  assert.doesNotMatch(loader, /AdvisorReportDebugMeta/);
-});
-
-test("das Protokoll für abgelehnte Zugriffe bleibt", () => {
-  // WICHTIG: Das hier ist KEINE tote Diagnostik und war beim Aufräumen um ein
-  // Haar mitgegangen. Wenn jemand meldet "ich komme nicht an den Report",
-  // steht im Serverprotokoll, ob es an der Freigabe lag oder daran, dass die
-  // Uebernahme aus der alten Tabelle nicht gegriffen hat.
-  const loader = source(LOADER);
-  assert.match(loader, /console\.info\("\[advisor-report\] access_denied"/);
-  assert.match(loader, /legacySyncAttempted,/);
-  assert.match(loader, /legacySyncResult,/);
+// GEAENDERT am 28.12.2026: Hier standen "die Diagnosedaten werden nicht mehr bei jeder Anfrage gebaut"
+// und "das Protokoll für abgelehnte Zugriffe bleibt". Beide prueften den Loader der Advisor-Berichtsseite,
+// der mit der Paar-Begleitung entfernt ist; ohne Seite gibt es keinen Zugriff, der abgelehnt werden koennte.
+test("der Loader der Advisor-Berichtsseite bleibt entfernt", () => {
+  assert.equal(existsSync(LOADER), false);
+  assert.equal(existsSync("src/app/(product)/advisor/report/page.tsx"), false);
 });
 
 test("die Produkthülle hat keinen Debug-Schalter mehr am Adressparameter", () => {

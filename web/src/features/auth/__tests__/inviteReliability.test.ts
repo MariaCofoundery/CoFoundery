@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getAllowedBetaCodes, isValidBetaAccessCode } from "@/features/auth/betaAccess";
-import { persistInviteBeforeMail } from "@/features/invitations/inviteDelivery";
 import { logInviteFlowDebug } from "@/features/onboarding/inviteFlowDebug";
 import { buildLocaleContinuationPath } from "@/i18n/localeContinuation";
 
@@ -29,56 +28,9 @@ test("configured beta codes remain usable", () => {
   }
 });
 
-test("invite delivery persists before sending and preserves persisted state on mail failure", async () => {
-  const calls: string[] = [];
-  const success = await persistInviteBeforeMail({
-    persist: async () => {
-      calls.push("persist");
-      return { ok: true as const, value: { id: "invite-1" } };
-    },
-    send: async () => {
-      calls.push("send");
-      return { ok: true as const };
-    },
-  });
-  assert.deepEqual(calls, ["persist", "send"]);
-  assert.deepEqual(success, { ok: true, value: { id: "invite-1" } });
-
-  const failedMail = await persistInviteBeforeMail({
-    persist: async () => ({ ok: true as const, value: { id: "invite-2" } }),
-    send: async () => ({ ok: false as const, error: "provider_failure" }),
-  });
-  assert.deepEqual(failedMail, {
-    ok: false,
-    stage: "delivery",
-    value: { id: "invite-2" },
-  });
-
-  const thrownMail = await persistInviteBeforeMail({
-    persist: async () => ({ ok: true as const, value: { id: "invite-3" } }),
-    send: async () => {
-      throw new Error("network_failure");
-    },
-  });
-  assert.deepEqual(thrownMail, {
-    ok: false,
-    stage: "delivery",
-    value: { id: "invite-3" },
-  });
-});
-
-test("mail is not attempted when invitation persistence fails", async () => {
-  let sendCalled = false;
-  const result = await persistInviteBeforeMail({
-    persist: async () => ({ ok: false as const }),
-    send: async () => {
-      sendCalled = true;
-      return { ok: true as const };
-    },
-  });
-  assert.deepEqual(result, { ok: false, stage: "persistence" });
-  assert.equal(sendCalled, false);
-});
+// GEAENDERT am 28.12.2026: Die Tests fuer `persistInviteBeforeMail` (zuerst speichern, dann Mail;
+// keine Mail, wenn das Speichern scheitert) sind mit `invitations/inviteDelivery.ts` entfallen. Den Helfer
+// nutzte nur die entfernte Advisor-Einladung der Paar-Begleitung.
 
 test("mail links establish DE or EN before continuing to the token route", () => {
   const de = buildLocaleContinuationPath("/join?token=test", "de");
