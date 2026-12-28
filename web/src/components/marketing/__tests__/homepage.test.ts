@@ -225,3 +225,11 @@ test("the sentences glide in one after another while scrolling, and stand still 
   assert.match(scroller, /removeEventListener\("scroll"/);
   assert.match(css, /\.quotesStill \.quotesStick \{ position: static;/);
 });
+
+test("the hero highlights its last sentence in the lilac-turquoise gradient, the setup heading says 'krachen' (Maria, 28.12.2026)", () => {
+  assert.equal(getHomepageContent("de").home.subMark, "Redet darüber, solange es noch leicht ist.");
+  assert.match(page, /<span className=\{s\.markText\}>\{h\.subMark\}<\/span>/);
+  assert.match(css, /\.markText \{[^}]*linear-gradient/);
+  assert.equal(getHomepageContent("de").founders.setupAccent, "bevor es krachen geht.");
+  assert.doesNotMatch(JSON.stringify(getHomepageContent("de").founders), /teuer/);
+});

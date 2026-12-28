@@ -62,7 +62,7 @@ export default async function Page() {
             <span className={s.line}><span><em className={`${s.serif} ${s.glowText}`}>{c.journey.headline[1]}</em></span></span>
           </h1>
           <div className={s.heroRow}>
-            <p className={`${s.heroSubText} ${s.fadeIn}`}>{h.sub}</p>
+            <p className={`${s.heroSubText} ${s.fadeIn}`}>{h.sub} <span className={s.markText}>{h.subMark}</span></p>
             <div className={`${s.cta} ${s.fadeIn}`} style={{ "--d": ".55s" } as React.CSSProperties}>
               <div className={s.ctaBtns}>
                 <Link href="/start" className={`${s.btn} ${s.btnLight}`} data-mag>{c.start} <span className={s.arr}>→</span></Link>
