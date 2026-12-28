@@ -120,7 +120,6 @@ test("message bodies do not enter browse, listing, Discovery, reporting or logs"
   ].map(source).join("\n");
   assert.doesNotMatch(broadSources, /console\.(log|info|debug)\([^)]*(body|message)/i);
   assert.doesNotMatch(source("src/features/discovery/discoveryIntroData.ts"), /network_messages/);
-  assert.doesNotMatch(source("src/features/reporting/actions.ts"), /network_messages/);
   assert.doesNotMatch(source("src/features/connect/connectData.ts"), /from\("network_messages"\)/);
 });
 

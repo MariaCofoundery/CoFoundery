@@ -7,7 +7,7 @@ const base = (checkIns: FounderDashboardTaskSignals["checkIns"]): FounderDashboa
   currentUserId: "u1",
   now: "2026-10-28T10:00:00.000Z",
   invitations: [],
-  personal: { founderAlignmentStarted: false, founderAlignmentSubmitted: false, valuesStarted: false, valuesSubmitted: false },
+  personal: { founderAlignmentStarted: false, founderAlignmentSubmitted: false },
   discoveryIntros: [],
   relationships: [],
   setupItems: [],

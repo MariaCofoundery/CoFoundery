@@ -5,8 +5,8 @@ import type {
   EventProfile,
   EventProfileScale,
   EventProfileScaleKey,
+  DimensionId,
 } from "@/features/events/eventTypes";
-import type { DimensionId } from "@/features/scoring/founderCompatibilityRegistry";
 
 type EventProfileScaleDefinition = {
   key: EventProfileScaleKey;

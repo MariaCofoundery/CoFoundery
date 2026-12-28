@@ -15,7 +15,6 @@ export type DashboardTaskType =
   | "discovery_intro"
   | "setup_confirmation"
   | "founder_alignment_continue"
-  | "values_continue"
   | "read_my_mind_invitation"
   | "read_my_mind_continue"
   | "read_my_mind_reveal"
@@ -39,9 +38,7 @@ export type FounderDashboardTask = {
   started?: boolean;
   discoveryStage?:
     | "incoming_intro"
-    | "joint_check_consent"
-    | "own_inputs_missing"
-    | "alignment_ready";
+    | "joint_check_consent";
 };
 
 export type FounderDashboardTaskSignals = {
@@ -51,11 +48,6 @@ export type FounderDashboardTaskSignals = {
     id: string;
     direction: "sent" | "incoming";
     status: string;
-    requiredModules: Array<"base" | "values">;
-    inviteeBaseStarted: boolean;
-    inviteeBaseSubmitted: boolean;
-    inviteeValuesSubmitted: boolean;
-    isReportReady: boolean;
     inviterLabel: string | null;
     createdAt: string;
     expiresAt: string;
@@ -63,8 +55,6 @@ export type FounderDashboardTaskSignals = {
   personal: {
     founderAlignmentStarted: boolean;
     founderAlignmentSubmitted: boolean;
-    valuesStarted: boolean;
-    valuesSubmitted: boolean;
   };
   discoveryIntros: Array<{
     id: string;
@@ -83,10 +73,6 @@ export type FounderDashboardTaskSignals = {
     counterpartLabel: string | null;
     matchingStartStatus: string;
     requestedByUserId: string | null;
-    matchingSessionStatus: string | null;
-    ownBaseInputPresent: boolean;
-    partnerBaseInputPresent: boolean;
-    reportReady: boolean;
     updatedAt: string;
   }>;
   relationships: Array<{
@@ -171,13 +157,13 @@ function isClaimableInvitation(
   invitation: FounderDashboardTaskSignals["invitations"][number],
   now: string
 ) {
-  if (invitation.direction !== "incoming" || invitation.isReportReady) return false;
-  if (!["sent", "opened", "accepted"].includes(invitation.status)) return false;
+  // Nur eine offene Einladung ist eine Aufgabe. Nach dem Annehmen legt die Datenbank das Team an, ab da fuehren Team und
+  // Arbeitsweise weiter. (Bis 28.12.2026 blieb eine angenommene Einladung offen, bis ein v1-Bogen fertig war, den es nicht
+  // mehr gibt - sie stand so bis zum Ablauf als "Du bist dran" im Dashboard.)
+  if (invitation.direction !== "incoming") return false;
+  if (invitation.status !== "sent" && invitation.status !== "opened") return false;
   const expiresAt = Date.parse(invitation.expiresAt);
-  if (Number.isFinite(expiresAt) && expiresAt <= Date.parse(now)) return false;
-  if (invitation.status === "sent" || invitation.status === "opened") return true;
-  if (!invitation.inviteeBaseSubmitted) return true;
-  return invitation.requiredModules.includes("values") && !invitation.inviteeValuesSubmitted;
+  return !(Number.isFinite(expiresAt) && expiresAt <= Date.parse(now));
 }
 
 function taskOrder(left: FounderDashboardTask, right: FounderDashboardTask) {
@@ -269,78 +255,21 @@ export function buildFounderDashboardTasks(
     });
   }
 
-  const discoveryOwnInputJourneys: NonNullable<
-    FounderDashboardTaskSignals["discoveryJourneys"]
-  > = [];
+  // Nur noch der Schritt "zustimmen": Die fruehere gemeinsame v1-Auswertung (Matching-Sitzungen mit Basis-Boegen) gibt es
+  // seit dem 28.12.2026 nicht mehr. Nach der Zustimmung fuehrt die Discovery-Seite direkt in die Arbeitsweise im Team.
   for (const journey of signals.discoveryJourneys ?? []) {
-    if (journey.matchingStartStatus === "awaiting_other_confirmation") {
-      if (
-        !journey.requestedByUserId ||
-        journey.requestedByUserId === signals.currentUserId
-      ) {
-        continue;
-      }
-      tasks.push({
-        id: `discovery-journey:${journey.introRequestId}`,
-        kind: "NEEDS_YOU",
-        type: "discovery_intro",
-        href: `/discovery/intros/${encodeURIComponent(journey.introRequestId)}/matching`,
-        createdAt: journey.updatedAt,
-        contextLabel: null,
-        personLabel: journey.counterpartLabel,
-        itemKey: null,
-        discoveryStage: "joint_check_consent",
-      });
-      continue;
-    }
-
-    if (
-      journey.matchingStartStatus !== "ready_for_matching" ||
-      !journey.matchingSessionStatus
-    ) {
-      continue;
-    }
-    if (
-      journey.matchingSessionStatus === "awaiting_inputs" &&
-      !journey.ownBaseInputPresent
-    ) {
-      discoveryOwnInputJourneys.push(journey);
-      continue;
-    }
-    if (
-      journey.matchingSessionStatus === "ready_for_report" &&
-      journey.ownBaseInputPresent &&
-      journey.partnerBaseInputPresent &&
-      !journey.reportReady
-    ) {
-      tasks.push({
-        id: `discovery-journey:${journey.introRequestId}`,
-        kind: "CONTINUE_SHARED",
-        type: "discovery_intro",
-        href: `/discovery/intros/${encodeURIComponent(journey.introRequestId)}/matching`,
-        createdAt: journey.updatedAt,
-        contextLabel: null,
-        personLabel: journey.counterpartLabel,
-        itemKey: null,
-        discoveryStage: "alignment_ready",
-      });
-    }
-  }
-
-  const newestDiscoveryOwnInputJourney = discoveryOwnInputJourneys.sort((left, right) =>
-    right.updatedAt.localeCompare(left.updatedAt)
-  )[0];
-  if (newestDiscoveryOwnInputJourney) {
+    if (journey.matchingStartStatus !== "awaiting_other_confirmation") continue;
+    if (!journey.requestedByUserId || journey.requestedByUserId === signals.currentUserId) continue;
     tasks.push({
-      id: "discovery-journey:own-inputs",
-      kind: "CONTINUE_PERSONAL",
+      id: `discovery-journey:${journey.introRequestId}`,
+      kind: "NEEDS_YOU",
       type: "discovery_intro",
-      href: CURRENT_WORKSTYLE_HREF,
-      createdAt: newestDiscoveryOwnInputJourney.updatedAt,
+      href: `/discovery/intros/${encodeURIComponent(journey.introRequestId)}/matching`,
+      createdAt: journey.updatedAt,
       contextLabel: null,
-      personLabel: null,
+      personLabel: journey.counterpartLabel,
       itemKey: null,
-      discoveryStage: "own_inputs_missing",
+      discoveryStage: "joint_check_consent",
     });
   }
 
@@ -430,25 +359,12 @@ export function buildFounderDashboardTasks(
 
   if (
     signals.personal.founderAlignmentStarted &&
-    !signals.personal.founderAlignmentSubmitted &&
-    !newestDiscoveryOwnInputJourney
+    !signals.personal.founderAlignmentSubmitted
   ) {
     tasks.push({
       id: "personal:founder-alignment",
       kind: "CONTINUE_PERSONAL",
       type: "founder_alignment_continue",
-      href: CURRENT_WORKSTYLE_HREF,
-      createdAt: signals.now,
-      contextLabel: null,
-      personLabel: null,
-      itemKey: null,
-    });
-  }
-  if (signals.personal.valuesStarted && !signals.personal.valuesSubmitted) {
-    tasks.push({
-      id: "personal:values",
-      kind: "CONTINUE_PERSONAL",
-      type: "values_continue",
       href: CURRENT_WORKSTYLE_HREF,
       createdAt: signals.now,
       contextLabel: null,

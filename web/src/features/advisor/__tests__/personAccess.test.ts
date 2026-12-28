@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { ADVISOR_SCOPES } from "@/features/advisor/personAccessData";
 
@@ -407,7 +407,6 @@ const GROUP_DATA = "src/features/advisor/groupReadoutData.ts";
 const GROUP_PAGE = "src/app/(product)/advisor/group/page.tsx";
 const REVIEW_PAGE = "src/app/(product)/advisor/review/[reviewId]/page.tsx";
 const REVIEW_DETAIL = "src/features/advisor/teamReviewDetailData.ts";
-const SIDE_BY_SIDE = "src/features/advisor/AlignmentSideBySide.tsx";
 
 test("der Accelerator sieht dasselbe Bild wie das Team von sich selbst", () => {
   const data = codeOnly(GROUP_DATA);
@@ -473,7 +472,7 @@ test("wer fehlt, wird genannt - und warum", () => {
   // wer zugestimmt hat.
   assert.match(data, /omitted/);
   assert.match(codeOnly(REVIEW_PAGE), /rolesOmitted/);
-  assert.match(codeOnly(REVIEW_PAGE), /alignmentMissing/);
+  assert.doesNotMatch(codeOnly(REVIEW_PAGE), /alignmentMissing/);
 
   // Und die Zahl derer, die ihre Tiefe freigegeben haben, wird mitgezählt -
   // hier noch wichtiger als im Team, weil hier jemand entscheidet.
@@ -591,7 +590,8 @@ test("die Auswertung steht hinter der gemeinsamen Zustimmung, nicht davor", () =
   assert.ok(!group.includes("getAdvisorGroupReadout"), "und sie wird dort auch nicht geladen");
 
   assert.match(review, /<CapabilityTeamReadoutView/);
-  assert.match(review, /<AlignmentSideBySide/);
+  // Die v1-Selbstbilder (Zahlen je Achse) stehen seit 28.12.2026 nicht mehr daneben.
+  assert.doesNotMatch(review, /AlignmentSideBySide/);
 });
 
 test("die Teamzustimmung entsperrt das Nebeneinander, nicht die Daten", () => {
@@ -604,27 +604,13 @@ test("die Teamzustimmung entsperrt das Nebeneinander, nicht die Daten", () => {
   assert.match(detail, /review\.status !== "active"/);
   // Jede Seite kommt weiterhin aus den Einzelfreigabe-Funktionen.
   assert.match(detail, /getAdvisorGroupReadout/);
-  assert.match(detail, /getAdvisorPersonAlignment/);
-  // Und wer zugestimmt, aber nicht freigegeben hat, wird genannt.
-  assert.match(detail, /withoutAlignment/);
+  // Die v1-Selbstbilder (Zahlen je Person) gibt es nicht mehr.
+  assert.doesNotMatch(detail, /getAdvisorPersonAlignment|withoutAlignment/);
 });
 
-test("die Selbstbilder stehen nebeneinander, sie werden nicht verrechnet", () => {
-  const view = codeOnly(SIDE_BY_SIDE);
-
-  // Eine Zahl "73 % Passung" wird zum Auswahlkriterium, sobald sie existiert -
-  // und dieses Instrument gibt sie nicht her.
-  for (const forbidden of ["distance", "similarity", "fitScore", "match(", "gapScore"]) {
-    assert.ok(!view.includes(forbidden), `kein Rechnen zwischen Menschen: ${forbidden}`);
-  }
-
-  // WEIT AUSEINANDER IST NICHT SCHLECHT: keine Ampel, keine Einfärbung nach
-  // Abstand. Die Farben unterscheiden Personen, nicht Bewertungen.
-  assert.ok(!view.includes("bg-rose"), "keine Bedeutungsfarbe");
-  assert.ok(!view.includes("bg-amber"), "keine Bedeutungsfarbe");
-
-  // Und dieselbe Auskunft steht als Text da.
-  assert.match(view, /sr-only/);
+test("die alten v1-Selbstbilder sind weg - keine Zahlen je Person in der Durchsicht", () => {
+  assert.ok(!existsSync("src/features/advisor/AlignmentSideBySide.tsx"));
+  assert.doesNotMatch(codeOnly("src/features/advisor/personViewData.ts"), /get_advisor_person_alignment/);
 });
 
 // ---------------------------------------------------------------------------

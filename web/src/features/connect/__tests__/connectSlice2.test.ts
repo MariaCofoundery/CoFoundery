@@ -23,8 +23,6 @@ function dashboardSignals(): FounderDashboardTaskSignals {
     personal: {
       founderAlignmentStarted: true,
       founderAlignmentSubmitted: true,
-      valuesStarted: true,
-      valuesSubmitted: true,
     },
     discoveryIntros: [],
     relationships: [],

@@ -5,10 +5,8 @@ import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
 import { buildExampleOrg, buildExampleProgram } from "@/features/advisor/exampleProgram";
 import { AdvisorNotebook } from "@/features/advisor/AdvisorNotebook";
-import { AlignmentSideBySide } from "@/features/advisor/AlignmentSideBySide";
 import { buildExampleGroup } from "@/features/advisor/exampleGroup";
 import { CapabilityTeamReadoutView } from "@/features/capability/CapabilityTeamReadoutView";
-import { getRequestLocale } from "@/i18n/getLocale";
 import { OrgProgramMaterials } from "@/features/advisor/ProgramMaterials";
 import { OrgTeamProgramsSection } from "@/features/advisor/OrgTeamProgramsSection";
 import { TodayTiles, WaitingItems, type WaitingItem } from "@/features/advisor/TodayView";
@@ -48,7 +46,6 @@ export default async function AdvisorExamplePage({ searchParams }: { searchParam
   if (!roleViews.hasAdvisor) redirect("/dashboard");
 
   const tReview = await getTranslations("advisor.review");
-  const locale = await getRequestLocale();
   const exampleGroup = buildExampleGroup(t("fixtureGroupNames").split(" | "));
   const example = buildExampleProgram((key) => t(key));
   const exampleOrg = buildExampleOrg((key) => t(key));
@@ -155,14 +152,6 @@ export default async function AdvisorExamplePage({ searchParams }: { searchParam
                   <CapabilityTeamReadoutView data={exampleGroup.group} />
                 </div>
               </section>
-              <AlignmentSideBySide
-                people={exampleGroup.alignment}
-                locale={locale}
-                copy={{ title: tReview("alignmentTitle"), intro: tReview("alignmentIntro"), noValue: tReview("alignmentNoValue"), basis: tReview("alignmentBasis") }}
-              />
-              <p className="rounded-card border border-dashed border-line bg-page p-4 text-body text-muted">
-                {tReview("alignmentMissing", { names: exampleGroup.withoutAlignment.join(", ") })}
-              </p>
               <p className="rounded-card border border-line bg-page p-5 text-body text-ink-soft">{tReview("notAVerdict")}</p>
               <AdvisorNotebook
                 anchor={{ kind: "review", id: "00000000-0000-4000-8000-000000000777" }}

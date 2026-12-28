@@ -4,7 +4,6 @@ import test from "node:test";
 import {
   getPrioritizedDiscoveryAlignmentDimensions,
   normalizeDiscoveryAlignmentPreferences,
-  selectPrioritizedAlignmentSignals,
 } from "@/features/discovery/discoveryV2Alignment";
 import { normalizeDiscoveryProfileInput } from "@/features/discovery/discoveryValidation";
 import {
@@ -12,20 +11,7 @@ import {
   buildDiscoveryV2Candidate,
 } from "@/features/discovery/discoveryV2Search";
 import type { FounderDiscoveryProfile } from "@/features/discovery/discoveryTypes";
-import {
-  FOUNDER_DIMENSION_ORDER,
-  getFounderDimensionPoleTendency,
-} from "@/features/reporting/founderDimensionMeta";
-import type { SelfRadarSeries } from "@/features/reporting/selfReportTypes";
 
-const emptyScores: SelfRadarSeries = {
-  Unternehmenslogik: null,
-  Entscheidungslogik: null,
-  "Arbeitsstruktur & Zusammenarbeit": null,
-  Commitment: null,
-  Risikoorientierung: null,
-  Konfliktstil: null,
-};
 
 const profile: FounderDiscoveryProfile = {
   id: "profile-a",
@@ -88,55 +74,6 @@ test("Alignment preferences accept three explicit priorities and all neutral rel
   assert.equal(normalized.commitment?.relationPreference, "no_direction_preference");
   assert.equal(normalized.risk_orientation, undefined);
   assert.equal(normalized.conflict_style, undefined);
-});
-
-test("coarse Alignment signals distinguish similar, different, and insufficient data", () => {
-  const ownerScores = {
-    ...emptyScores,
-    Unternehmenslogik: 20,
-    Entscheidungslogik: 20,
-  };
-  const candidateScores = {
-    ...emptyScores,
-    Unternehmenslogik: 25,
-    Entscheidungslogik: 80,
-  };
-  assert.deepEqual(
-    selectPrioritizedAlignmentSignals({
-      prioritizedDimensions: ["company_logic", "decision_logic", "commitment"],
-      ownerScores,
-      candidateScores,
-    }),
-    [
-      { dimension: "company_logic", signal: "similar_tendency" },
-      { dimension: "decision_logic", signal: "different_tendency" },
-      { dimension: "commitment", signal: "insufficient_data" },
-    ]
-  );
-});
-
-test("coarse buckets keep boundary-adjacent and distant differences in the same restrained category", () => {
-  function companyLogicSignal(ownerScore: number, candidateScore: number) {
-    return selectPrioritizedAlignmentSignals({
-      prioritizedDimensions: ["company_logic"],
-      ownerScores: { ...emptyScores, Unternehmenslogik: ownerScore },
-      candidateScores: { ...emptyScores, Unternehmenslogik: candidateScore },
-    })[0]?.signal;
-  }
-
-  assert.equal(companyLogicSignal(20, 40), "similar_tendency");
-  assert.equal(companyLogicSignal(40, 41), "different_tendency");
-  assert.equal(companyLogicSignal(0, 100), "different_tendency");
-});
-
-test("all six dimensions reuse bilingual qualitative report anchors", () => {
-  for (const dimension of FOUNDER_DIMENSION_ORDER) {
-    for (const locale of ["de", "en"] as const) {
-      assert.ok(getFounderDimensionPoleTendency(dimension, 25, "report", locale)?.label);
-      assert.ok(getFounderDimensionPoleTendency(dimension, 50, "report", locale)?.label);
-      assert.ok(getFounderDimensionPoleTendency(dimension, 75, "report", locale)?.label);
-    }
-  }
 });
 
 test("Alignment signals neither rank candidates nor add a score", () => {
@@ -215,34 +152,6 @@ test("own Alignment context stays owner-only and serializes qualitative labels w
   }
   assert.match(publicTypes, /DiscoveryOwnAlignmentTendency[\s\S]*tendency:[\s\S]*label: string/);
   assert.doesNotMatch(publicTypes, /DiscoveryOwnAlignmentTendency[\s\S]{0,180}(score|rawAnswer)/);
-});
-
-test("importance and relation preferences do not evaluate or alter observed signals", () => {
-  const baseline = selectPrioritizedAlignmentSignals({
-    prioritizedDimensions: ["company_logic"],
-    ownerScores: { ...emptyScores, Unternehmenslogik: 20 },
-    candidateScores: { ...emptyScores, Unternehmenslogik: 80 },
-  });
-  for (const importance of ["important", "very_important"] as const) {
-    for (const relationPreference of [
-      "prefer_similar",
-      "different_perspective_welcome",
-      "no_direction_preference",
-    ] as const) {
-      const preferences = normalizeDiscoveryAlignmentPreferences({
-        company_logic: { importance, relationPreference },
-      });
-      assert.ok(preferences.company_logic);
-      assert.deepEqual(
-        selectPrioritizedAlignmentSignals({
-          prioritizedDimensions: getPrioritizedDiscoveryAlignmentDimensions(preferences),
-          ownerScores: { ...emptyScores, Unternehmenslogik: 20 },
-          candidateScores: { ...emptyScores, Unternehmenslogik: 80 },
-        }),
-        baseline
-      );
-    }
-  }
 });
 
 test("DE and EN use restrained Alignment language without prohibited claims", () => {

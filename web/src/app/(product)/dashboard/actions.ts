@@ -2,14 +2,15 @@
 
 import { createHash, randomBytes } from "crypto";
 import { redirect } from "next/navigation";
-import { type TeamContext } from "@/features/reporting/buildExecutiveSummary";
-import { bindLatestSubmittedInvitationMatchingInputs } from "@/features/assessments/matchingBindings";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { buildLocaleContinuationPath } from "@/i18n/localeContinuation";
 import { sendCoFounderInviteEmail } from "@/lib/email/sendCoFounderInviteEmail";
 import { safeErrorLog } from "@/lib/logging/safeErrorLog";
 import { getPublicAppOrigin } from "@/lib/publicAppOrigin";
 import { createClient } from "@/lib/supabase/server";
+
+/** Ob die Einladung vor der Gruendung oder in ein bestehendes Team geht - steht so in `invitations.team_context`. */
+type TeamContext = "pre_founder" | "existing_team";
 
 type EmailStatus = "sent" | "not_sent";
 
@@ -145,31 +146,6 @@ async function createInvitation(params: {
   }
 
   const invitationId = invitation.invitation_id;
-  const modules: Array<"base" | "values"> =
-    params.reportScope === "basis_plus_values" ? ["base", "values"] : ["base"];
-
-  try {
-    await bindLatestSubmittedInvitationMatchingInputs(invitationId, user.id, modules, {
-      client: supabase,
-      replaceExisting: false,
-    });
-  } catch (error) {
-    const { data: revokedInvitation, error: revokeError } = await supabase
-      .from("invitations")
-      .update({ status: "revoked", revoked_at: new Date().toISOString() })
-      .eq("id", invitationId)
-      .eq("inviter_user_id", user.id)
-      .in("status", ["sent", "opened"])
-      .select("id")
-      .maybeSingle();
-    // Kein Meldungstext und keine Personendaten im Protokoll (safeErrorLog).
-    console.error("createInvitation matching binding bootstrap failed", {
-      invitationId,
-      error: safeErrorLog(error),
-      compensated: !revokeError && Boolean(revokedInvitation),
-    });
-    return { ok: false, error: "invite_create_failed" };
-  }
 
   let emailStatus: EmailStatus = "not_sent";
   let emailError: string | undefined;

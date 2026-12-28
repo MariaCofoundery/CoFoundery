@@ -132,7 +132,7 @@ test("das Skript landet in keinem Bundle - die Seite schon, aber taub", () => {
   assert.ok(!codeOnly(PAGE).includes("process.env.DEV_LOGIN"), "kein Schalter per Variable");
 });
 
-test("das Testprofil erfindet keine Fragen, es liest sie", () => {
+test("das Testprofil erfindet keine Fragen und schreibt keine alten v1-Antworten", () => {
   const seed = codeOnly(SEED);
 
   // ZWEI FEHLSCHLAEGE AM 26.09.2026 FUEHRTEN ZU DIESEM TEST.
@@ -145,8 +145,8 @@ test("das Testprofil erfindet keine Fragen, es liest sie", () => {
   //
   // Ein Testprofil, das seine eigene Vorstellung vom Fragebogen mitbringt,
   // ist genau so lange richtig, bis sich eine der beiden Seiten aendert.
-  assert.match(seed, /from\("questions"\)/);
-  assert.match(seed, /from\("choices"\)/);
+  // Seit 28.12.2026 schreibt das Skript gar keine v1-Fragebogen-Antworten mehr - die Fassung gibt es nicht mehr.
+  assert.ok(!seed.includes('from("questions")') && !seed.includes('from("assessment_answers")'), "keine v1-Antworten im Testprofil");
 
   // Keine eingebauten Fragen- oder Antwortkennungen.
   assert.ok(!/["']D\d+_Q\d+["']/.test(seed), "keine fest verdrahtete Fragenkennung");

@@ -29,8 +29,8 @@ import { getDashboardRoleViews } from "@/features/dashboard/dashboardRoleData";
 import { getProfileBasicsRow } from "@/features/profile/profileData";
 import { ProfileBasicsForm } from "@/features/profile/ProfileBasicsForm";
 import { isCoreProfileComplete } from "@/features/profile/profileCompletion";
-import { finalizeInvitationIfReady, getInvitationDashboardRows } from "@/features/reporting/actions";
-import { buildInvitationDashboardHref } from "@/features/onboarding/invitationFlow";
+import { getInvitationDashboardRows } from "@/features/onboarding/invitationDashboardData";
+import { buildInvitationAlignHref, buildInvitationDashboardHref } from "@/features/onboarding/invitationFlow";
 import { MyProgramTasks } from "@/features/advisor/MyProgramTasks";
 import { listMyProgramTasks } from "@/features/advisor/programTasksData";
 import { getMyTeamPrograms } from "@/features/advisor/teamProgramData";
@@ -101,10 +101,6 @@ export default async function DashboardPage({
     // Phase 12C.1C: mit Kontext (z. B. invitationId) zurueck zum Dashboard.
     redirect(buildLoginRedirectPath("/dashboard", params as Record<string, string | undefined>));
   }
-  if (params.invitationId) {
-    await finalizeInvitationIfReady(params.invitationId);
-  }
-
   // ALLES, WAS NUR VON DER PERSON ABHAENGT, STARTET JETZT - neben den ersten Abfragen und nicht erst danach (07.12.2026). Vorher stand es
   // einzeln hintereinander weiter unten: Gemessen wartete die Startseite rund 20 Mal nacheinander auf die Datenbank, jedes Mal ein eigener
   // Netzwerkweg. Ergebnisse und Fehlerverhalten sind unveraendert: Wer vorher an einem Fehler scheiterte, scheitert beim Abwarten wieder
@@ -153,7 +149,7 @@ export default async function DashboardPage({
     const { data: hasConnect } = await supabase.rpc("is_network_member");
     redirect(hasConnect === true ? "/connect" : "/start");
   }
-  let invitationRows = initialInvitationRows;
+  const invitationRows = initialInvitationRows;
   const [alignState, { data: setupCore }, findConnect, currentTeamEntries] = await Promise.all([
     alignStatePromise,
     setupCorePromise,
@@ -162,31 +158,14 @@ export default async function DashboardPage({
   ]);
   const setupOpen = setupCore ? openSetupSteps(setupCore).length > 0 : false;
   const currentTeamByInvitation = new Map(currentTeamEntries);
-  const pendingFinalizeIds = invitationRows
-    .filter((invitation) => !currentTeamByInvitation.get(invitation.id) && invitation.isReadyForMatching && !invitation.isReportReady)
-    .map((invitation) => invitation.id);
-  if (pendingFinalizeIds.length > 0) {
-    const finalizeResults = await Promise.all(
-      pendingFinalizeIds.map((invitationId) => finalizeInvitationIfReady(invitationId))
-    );
-    finalizeResults.forEach((result, index) => {
-      if (!result.ok && result.reason !== "waiting_for_answers") {
-        console.error("dashboard finalizeInvitationIfReady failed", {
-          invitationId: pendingFinalizeIds[index],
-          reason: result.reason,
-          detail: result.detail ?? null,
-        });
-      }
-    });
-    invitationRows = await getInvitationDashboardRows();
-  }
 
   const needsOnboarding = !isCoreProfileComplete(profileData);
   const displayName =
     profileData?.display_name?.trim() || user.email?.split("@")[0]?.trim() || "Founder";
   const invitationById = new Map(invitationRows.map((invitation) => [invitation.id, invitation]));
+  // Offen ist eine eingehende Einladung, die noch nicht angenommen ist - oder angenommen, aber (noch) ohne Team.
   const actionableIncomingInvites = invitationRows
-    .filter((row) => row.direction === "incoming" && !row.isReportReady)
+    .filter((row) => row.direction === "incoming" && (row.status !== "accepted" || !currentTeamByInvitation.get(row.id)))
     .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
   const prioritizedIncomingInvite =
     actionableIncomingInvites.find((invite) => invite.status === "accepted") ??
@@ -200,11 +179,11 @@ export default async function DashboardPage({
     ? buildInvitationDashboardHref(contextualInvitationId)
     : "/dashboard";
   const contextualTeam = contextualInvitation ? currentTeamByInvitation.get(contextualInvitation.id) : null;
-  const contextualMatchingHref = contextualTeam ? `/teams/${contextualTeam}/workstyle` : contextualInvitation
-    ? contextualInvitation.isReportReady
-      ? `/report/${encodeURIComponent(contextualInvitation.id)}`
-      : `/dashboard?invitationId=${encodeURIComponent(contextualInvitation.id)}`
-    : null;
+  const contextualMatchingHref = contextualTeam
+    ? `/teams/${contextualTeam}/workstyle`
+    : contextualInvitation
+      ? buildInvitationAlignHref(contextualInvitation.id)
+      : null;
 
   // Ein Team sind zwei bis vier Founder. Ein Vorhaben, an dem jemand allein
   // arbeitet, ist ein `founder_teams`-Eintrag mit einer Person - fuer den Weg
@@ -233,8 +212,6 @@ export default async function DashboardPage({
       founderAlignmentStarted: alignState.profile.started,
       founderAlignmentSubmitted: alignState.profile.submitted,
       // Die fruehere Werte-Reflexion ist kein Schritt mehr (`isShownOnStart`).
-      valuesStarted: false,
-      valuesSubmitted: false,
       teams: founderTeams,
       client: supabase,
     }).catch((error) => {
@@ -492,24 +469,6 @@ function presentDashboardTask(
           action: t("tasks.items.discoveryJointCheck.action"),
         };
       }
-      if (task.discoveryStage === "own_inputs_missing") {
-        return {
-          ...task,
-          eyebrow,
-          title: t("tasks.items.discoveryOwnInputs.title"),
-          text: t("tasks.items.discoveryOwnInputs.text"),
-          action: t("tasks.items.discoveryOwnInputs.action"),
-        };
-      }
-      if (task.discoveryStage === "alignment_ready") {
-        return {
-          ...task,
-          eyebrow,
-          title: t("tasks.items.discoveryAlignmentReady.title"),
-          text: t("tasks.items.discoveryAlignmentReady.text"),
-          action: t("tasks.items.discoveryAlignmentReady.action"),
-        };
-      }
       return {
         ...task,
         eyebrow,
@@ -538,14 +497,6 @@ function presentDashboardTask(
         title: t("tasks.items.founderAlignment.title"),
         text: t("tasks.items.founderAlignment.text"),
         action: t("tasks.items.founderAlignment.action"),
-      };
-    case "values_continue":
-      return {
-        ...task,
-        eyebrow,
-        title: t("tasks.items.values.title"),
-        text: t("tasks.items.values.text"),
-        action: t("tasks.items.values.action"),
       };
     case "read_my_mind_invitation":
       return {

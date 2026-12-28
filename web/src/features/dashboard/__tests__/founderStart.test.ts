@@ -155,7 +155,6 @@ test("Uebungen zu zweit sind kein Schritt - nur die Read-My-Mind-Einladung bleib
     "founder_in_the_wild_handoff",
     "founder_in_the_wild_reveal",
     "commitment_lab_continue",
-    "values_continue",
     "founder_alignment_continue",
   ]) {
     assert.equal(isShownOnStart({ type }), false, type);

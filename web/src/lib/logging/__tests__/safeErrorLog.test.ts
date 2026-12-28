@@ -80,7 +80,6 @@ test("die Einladungs-Protokolle nutzen den Helfer und schreiben keine Adresse un
   }
   const actions = readFileSync("src/app/(product)/dashboard/actions.ts", "utf8");
   assert.match(actions, /error: safeErrorLog\(sendResult\.error\)/);
-  assert.match(actions, /error: safeErrorLog\(error\)/);
   assert.equal(existsSync("src/features/dashboard/advisorTeamInviteActions.ts"), false);
   assert.equal(existsSync("src/features/dashboard/advisorTeamInviteData.ts"), false);
 });

@@ -39,7 +39,7 @@ function round(packIndex: number, handoffReady: boolean): ReadMyMindRoundReadMod
 function dashboardSignals(rounds: FounderDashboardTaskSignals["readMyMindRounds"]): FounderDashboardTaskSignals {
   return {
     currentUserId: "b", now: "2026-08-29T12:00:00Z", invitations: [],
-    personal: { founderAlignmentStarted: false, founderAlignmentSubmitted: false, valuesStarted: false, valuesSubmitted: false },
+    personal: { founderAlignmentStarted: false, founderAlignmentSubmitted: false },
     discoveryIntros: [], relationships: [],
     setupItems: [], setupConfirmations: [], commitmentLabs: [], readMyMindRounds: rounds,
   };

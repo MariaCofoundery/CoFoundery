@@ -95,9 +95,10 @@ test("die fachliche Version bleibt v1 - kein halber Umstieg auf v2", () => {
  * wer einen hinzufügt, muss die Schutzregel technisch umsetzen und ihn hier
  * begründet eintragen.
  */
-const KNOWN_RESEARCH_READERS = new Map<string, string>([
-  ["scripts/item-analysis.ts", "interne Itemanalyse, lokal, nur Konsole, keine Weitergabe"],
-]);
+// Seit 28.12.2026 leer: Der einzige Leser war die Itemanalyse der alten v1-Boegen (scripts/item-analysis.ts), die mit
+// ihnen geloescht wurde. Ein neuer Leser gehoert hier mit Begruendung hinein.
+const KNOWN_RESEARCH_READERS = new Map<string, string>([]);
+const RESEARCH_READ = /\.from\(\s*["'](research_events|research_events_analytics_v1)["']\s*\)\s*\.select/;
 
 test("kein unbekannter Lesezugriff auf research_events oder die Analyse-Sicht", () => {
   const found: string[] = [];
@@ -109,7 +110,7 @@ test("kein unbekannter Lesezugriff auf research_events oder die Analyse-Sicht", 
         walk(path);
       } else if (/\.(ts|tsx|mjs|js)$/.test(entry)) {
         const src = readFileSync(path, "utf8");
-        if (/\.from\(\s*["'](research_events|research_events_analytics_v1)["']\s*\)\s*\.select/.test(src)) found.push(path);
+        if (RESEARCH_READ.test(src)) found.push(path);
       }
     }
   };
@@ -119,5 +120,6 @@ test("kein unbekannter Lesezugriff auf research_events oder die Analyse-Sicht", 
   if (existsSync("../supabase/functions")) walk("../supabase/functions");
   const unknown = found.filter((path) => !KNOWN_RESEARCH_READERS.has(path.replace(/^\.\.\//, "")));
   assert.deepEqual(unknown, [], "neuer Lesezugriff auf Forschungsdaten - Schutzregel für Altdaten umsetzen");
-  assert.ok(found.includes("scripts/item-analysis.ts"), "Gegenprobe: der bekannte Leser wird gefunden");
+  // Gegenprobe: Das Muster erkennt einen Lesezugriff, wenn es einen gibt.
+  assert.ok(RESEARCH_READ.test('client.from("research_events").select("*")'), "Gegenprobe: ein Lesezugriff wird erkannt");
 });

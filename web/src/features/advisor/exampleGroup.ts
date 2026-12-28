@@ -1,8 +1,6 @@
-import type { AlignmentPerson } from "@/features/advisor/AlignmentSideBySide";
 import type { TeamCapabilityReadout } from "@/features/capability/capabilityTeamData";
 import { buildCapabilityTeamReadout, type TeamMemberSides } from "@/features/capability/capabilityTeamReadout";
 import type { AreaSourcing, CapabilityArea, CapabilityFamily } from "@/features/capability/capabilityTypes";
-import { FOUNDER_DIMENSION_ORDER } from "@/features/reporting/founderDimensionMeta";
 
 /**
  * Beispieldaten fuer die Vorschau der Gruppenauswertung unter /advisor/beispiel?tab=group.
@@ -41,7 +39,7 @@ type Entry = [string, number | null, string | null];
 const entries = (rows: Entry[]) => rows.map(([areaId, applicationLevel, ownershipWish]) => ({ areaId, applicationLevel, ownershipWish }));
 
 export function buildExampleGroup(names: string[]) {
-  const [anna, ben, carla, dev] = [names[0] ?? "A", names[1] ?? "B", names[2] ?? "C", names[3] ?? "D"];
+  const [anna, ben, carla] = [names[0] ?? "A", names[1] ?? "B", names[2] ?? "C"];
   const members: TeamMemberSides[] = [
     {
       userId: "ex-anna",
@@ -82,27 +80,5 @@ export function buildExampleGroup(names: string[]) {
   const readout = buildCapabilityTeamReadout(members, AREA_ROWS, FAMILIES);
   const group: TeamCapabilityReadout = { readout, contributing: members.length, withDepth: members.length, memberCount: members.length };
 
-  // Die Selbstbilder: je Achse eine Stelle zwischen 1 und 5. Carla hat zwei Achsen ohne Angabe, damit man sieht, wie das aussieht.
-  const pattern = [
-    [4.2, 2.1, 3.4],
-    [2.5, 4.4, 3.1],
-    [3.8, 3.0, 1.9],
-    [1.8, 3.6, 4.5],
-    [4.6, 2.4, 3.3],
-    [3.1, 4.1, 2.2],
-    [2.0, 3.7, 4.0],
-    [4.0, 2.6, 3.5],
-  ];
-  const score = (person: number, index: number) => pattern[index % pattern.length][person];
-  const alignment: AlignmentPerson[] = [
-    { userId: "ex-anna", name: anna, scores: Object.fromEntries(FOUNDER_DIMENSION_ORDER.map((key, index) => [key, score(0, index)])) },
-    { userId: "ex-ben", name: ben, scores: Object.fromEntries(FOUNDER_DIMENSION_ORDER.map((key, index) => [key, score(1, index)])) },
-    {
-      userId: "ex-carla",
-      name: carla,
-      scores: Object.fromEntries(FOUNDER_DIMENSION_ORDER.map((key, index) => [key, index === 2 || index === 5 ? null : score(2, index)])),
-    },
-  ];
-
-  return { group, alignment, included: [anna, ben, carla], withoutAlignment: [dev] };
+  return { group, included: [anna, ben, carla] };
 }

@@ -193,5 +193,5 @@ const PAIR_EXERCISE_TYPES = new Set([
 ]);
 
 export function isShownOnStart(task: { type: string }) {
-  return !PAIR_EXERCISE_TYPES.has(task.type) && task.type !== "values_continue" && task.type !== "founder_alignment_continue";
+  return !PAIR_EXERCISE_TYPES.has(task.type) && task.type !== "founder_alignment_continue";
 }

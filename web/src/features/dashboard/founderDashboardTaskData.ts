@@ -1,7 +1,7 @@
 import "server-only";
 
 import { buildFounderDashboardTasks } from "@/features/dashboard/founderDashboardTasks";
-import type { InvitationDashboardRow } from "@/features/reporting/actions";
+import type { InvitationDashboardRow } from "@/features/onboarding/invitationDashboardData";
 import { getCheckInTaskState } from "@/features/checkIn/checkInData";
 import { getFounderSetup } from "@/features/teams/founderSetupData";
 import { isFounderSetupItemKey } from "@/features/teams/founderSetupCatalog";
@@ -38,20 +38,12 @@ type DiscoveryMatchingStartRow = {
   updated_at: string;
 };
 
-type MatchingSessionTaskRow = {
-  id: string;
-  source_id: string | null;
-  status: string;
-  updated_at: string;
-};
 
 export async function getFounderDashboardTasks(params: {
   currentUserId: string;
   invitations: InvitationDashboardRow[];
   founderAlignmentStarted: boolean;
   founderAlignmentSubmitted: boolean;
-  valuesStarted: boolean;
-  valuesSubmitted: boolean;
   teams: FounderTeamDashboardSummary[];
   client?: SupabaseClient;
 }) {
@@ -108,9 +100,6 @@ export async function getFounderDashboardTasks(params: {
   const discoveryMatchingStarts = discoveryMatchingStartResult.error
     ? []
     : ((discoveryMatchingStartResult.data ?? []) as DiscoveryMatchingStartRow[]);
-  const discoveryMatchingStartIds = discoveryMatchingStarts.map(
-    (start) => start.id
-  );
   const discoveryCounterpartUserIds = [
     ...new Set(
       discoveryMatchingStarts.map((start) =>
@@ -120,51 +109,10 @@ export async function getFounderDashboardTasks(params: {
       )
     ),
   ];
-  const [matchingSessionResult, discoveryCounterpartProfileResult] = await Promise.all([
-    discoveryMatchingStartIds.length > 0
-      ? supabase
-          .from("matching_sessions")
-          .select("id, source_id, status, updated_at")
-          .eq("source_type", "discovery_matching_start")
-          .in("source_id", discoveryMatchingStartIds)
-      : Promise.resolve({ data: [], error: null }),
+  const discoveryCounterpartProfileResult =
     discoveryCounterpartUserIds.length > 0
-      ? loadRelationshipDisplayNames(supabase, discoveryCounterpartUserIds, { discoveryActiveOnly: true })
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  const matchingSessions = matchingSessionResult.error
-    ? []
-    : ((matchingSessionResult.data ?? []) as MatchingSessionTaskRow[]);
-  const matchingSessionIds = matchingSessions.map((session) => session.id);
-  const [matchingInputResult, matchingReportResult] = await Promise.all([
-    matchingSessionIds.length > 0
-      ? supabase
-          .from("matching_session_inputs")
-          .select("matching_session_id, user_id, module")
-          .in("matching_session_id", matchingSessionIds)
-          .eq("module", "base")
-      : Promise.resolve({ data: [], error: null }),
-    matchingSessionIds.length > 0
-      ? supabase
-          .from("matching_report_runs")
-          .select("matching_session_id")
-          .in("matching_session_id", matchingSessionIds)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  const matchingInputs = matchingInputResult.error
-    ? []
-    : ((matchingInputResult.data ?? []) as Array<{
-        matching_session_id: string;
-        user_id: string;
-        module: string;
-      }>);
-  const matchingReportSessionIds = new Set(
-    matchingReportResult.error
-      ? []
-      : ((matchingReportResult.data ?? []) as Array<{ matching_session_id: string }>).map(
-          (report) => report.matching_session_id
-        )
-  );
+      ? await loadRelationshipDisplayNames(supabase, discoveryCounterpartUserIds, { discoveryActiveOnly: true })
+      : { data: [], error: null };
   const discoveryCounterpartLabels = new Map(
     discoveryCounterpartProfileResult.error
       ? []
@@ -269,11 +217,6 @@ export async function getFounderDashboardTasks(params: {
       id: invitation.id,
       direction: invitation.direction,
       status: invitation.status,
-      requiredModules: invitation.requiredModules,
-      inviteeBaseStarted: invitation.inviteeBaseStarted,
-      inviteeBaseSubmitted: invitation.inviteeBaseSubmitted,
-      inviteeValuesSubmitted: invitation.inviteeValuesSubmitted,
-      isReportReady: invitation.isReportReady,
       inviterLabel:
         invitation.inviterDisplayName?.trim() || invitation.inviterEmail?.trim() || null,
       createdAt: invitation.createdAt,
@@ -282,8 +225,6 @@ export async function getFounderDashboardTasks(params: {
     personal: {
       founderAlignmentStarted: params.founderAlignmentStarted,
       founderAlignmentSubmitted: params.founderAlignmentSubmitted,
-      valuesStarted: params.valuesStarted,
-      valuesSubmitted: params.valuesSubmitted,
     },
     discoveryIntros: introResult.error
       ? []
@@ -316,28 +257,12 @@ export async function getFounderDashboardTasks(params: {
         start.requester_user_id === currentUserId
           ? start.recipient_user_id
           : start.requester_user_id;
-      const session = matchingSessions.find(
-        (candidate) => candidate.source_id === start.id
-      );
-      const sessionInputs = session
-        ? matchingInputs.filter((input) => input.matching_session_id === session.id)
-        : [];
       return {
         introRequestId: start.intro_request_id,
         counterpartLabel: discoveryCounterpartLabels.get(counterpartUserId) ?? null,
         matchingStartStatus: start.status,
         requestedByUserId: start.requested_by_user_id,
-        matchingSessionStatus: session?.status ?? null,
-        ownBaseInputPresent: sessionInputs.some(
-          (input) => input.user_id === currentUserId && input.module === "base"
-        ),
-        partnerBaseInputPresent: sessionInputs.some(
-          (input) => input.user_id === counterpartUserId && input.module === "base"
-        ),
-        reportReady:
-          session?.status === "report_ready" ||
-          Boolean(session && matchingReportSessionIds.has(session.id)),
-        updatedAt: session?.updated_at ?? start.updated_at,
+        updatedAt: start.updated_at,
       };
     }),
     relationships: relationshipSignals,

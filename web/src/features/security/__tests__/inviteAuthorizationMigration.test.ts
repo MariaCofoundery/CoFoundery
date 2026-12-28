@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const migrationPath = new URL(
@@ -7,10 +7,6 @@ const migrationPath = new URL(
   import.meta.url
 );
 const migration = readFileSync(migrationPath, "utf8");
-const reportingActions = readFileSync(
-  new URL("../../reporting/actions.ts", import.meta.url),
-  "utf8"
-);
 
 test("founder acceptance is email-bound and keeps accepted ownership immutable", () => {
   assert.match(migration, /auth\.jwt\(\)\s*->>\s*'email'/);
@@ -82,11 +78,7 @@ test("finalization keeps a stable public entry point for participants and servic
   );
 });
 
-test("application finalization remains compatible before and after the migration", () => {
-  assert.match(
-    reportingActions,
-    /\.rpc\(\s*"finalize_invitation_if_ready"/
-  );
-  assert.doesNotMatch(reportingActions, /finalize_invitation_if_ready_unchecked_20260823/);
-  assert.doesNotMatch(reportingActions, /usePrivilegedFinalize/);
+test("the app no longer finalizes v1 reports for invitations", () => {
+  // Seit 28.12.2026 gibt es die v1-Berichtslaeufe nicht mehr; die Einladung fuehrt nach dem Annehmen ins Team.
+  assert.equal(existsSync(new URL("../../reporting/actions.ts", import.meta.url)), false);
 });

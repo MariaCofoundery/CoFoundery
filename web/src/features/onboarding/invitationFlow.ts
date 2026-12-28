@@ -1,22 +1,14 @@
 import { currentTeamForInvitation } from "@/features/teams/currentJourneyData";
-import { getInvitationJoinDecision } from "@/features/reporting/actions";
 import { logInviteFlowDebug } from "@/features/onboarding/inviteFlowDebug";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current";
 
-type InvitationJoinMode = "needs_questionnaires" | "choice_existing_or_update" | "report_ready";
-export type InvitationContinueLabelKey =
-  | "report"
-  | "completion"
-  | "base"
-  | "values"
-  /** Die neuen Bögen — für Einladungen von Menschen ohne die bisherige Fassung. */
-  | "align";
+/** Weiter geht es immer in die Arbeitsweise - im Team, wenn es eins gibt, sonst allein. */
+export type InvitationContinueLabelKey = "align";
 
 export type InvitationContinueResolution =
   | {
       ok: true;
-      mode: InvitationJoinMode;
       invitationId: string;
       labelKey: InvitationContinueLabelKey;
       label: string;
@@ -42,7 +34,7 @@ export function buildInvitationDashboardHref(invitationId: string) {
  * ist: „Du bist über die Einladung von … hier." Ohne sie landet jemand in
  * einem Fragebogen, den er nicht gesucht hat.
  */
-function buildInvitationAlignHref(invitationId: string) {
+export function buildInvitationAlignHref(invitationId: string) {
   return `${CURRENT_WORKSTYLE_HREF}&invitationId=${encodeURIComponent(invitationId)}`;
 }
 
@@ -72,21 +64,16 @@ export async function resolveInvitationContinueTarget(
   const client = await createClient();
   const { data: { user } } = await getRequestUser();
   const teamId = user ? await currentTeamForInvitation(client, user.id, normalizedInvitationId) : null;
-  if (teamId) return { ok: true, invitationId: normalizedInvitationId, mode: "needs_questionnaires", labelKey: "align", label: "Euer Zusammenspiel", resolvedHref: `/teams/${teamId}/workstyle`, entryHref: buildInvitationStartHref(normalizedInvitationId) };
-  const decision = await getInvitationJoinDecision(normalizedInvitationId);
-  logInviteFlowDebug("invitationFlow:join_decision", {
-    invitationId: normalizedInvitationId,
-    decision,
-  });
-  if (!decision.ok) {
-    return {
-      ok: false,
-      invitationId: normalizedInvitationId,
-      reason: decision.reason,
-      detail: decision.detail,
-      fallbackHref,
-    };
+  if (teamId) return { ok: true, invitationId: normalizedInvitationId, labelKey: "align", label: "Euer Zusammenspiel", resolvedHref: `/teams/${teamId}/workstyle`, entryHref: buildInvitationStartHref(normalizedInvitationId) };
+  // Ohne Team (noch nicht angenommen, verlassen, Platz voll): Die Datenbank sagt, wie es um die Einladung steht. Bis
+  // 28.12.2026 entschied hier das alte v1-Modell mit Boegen und Berichtslaeufen - und schrieb dabei sogar in die Datenbank.
+  if (!user) return { ok: false, invitationId: normalizedInvitationId, reason: "not_authenticated", fallbackHref };
+  const { data: state, error } = await client.rpc("get_invitation_decision_state", { p_invitation_id: normalizedInvitationId });
+  logInviteFlowDebug("invitationFlow:decision_state", { invitationId: normalizedInvitationId, state, error: error?.message ?? null });
+  if (state !== "accepted") {
+    const reason = state === "expired" || state === "revoked" ? state : state === "pending" ? "not_accepted" : "invitation_not_found";
+    return { ok: false, invitationId: normalizedInvitationId, reason, fallbackHref };
   }
 
-  return { ok: true, invitationId: normalizedInvitationId, mode: decision.mode, labelKey: "align", label: "Wie du arbeitest", resolvedHref: buildInvitationAlignHref(normalizedInvitationId), entryHref: buildInvitationStartHref(normalizedInvitationId) };
+  return { ok: true, invitationId: normalizedInvitationId, labelKey: "align", label: "Wie du arbeitest", resolvedHref: buildInvitationAlignHref(normalizedInvitationId), entryHref: buildInvitationStartHref(normalizedInvitationId) };
 }

@@ -2,12 +2,10 @@
 import { AdvisorDetailHeader } from "@/features/advisor/AdvisorDetailHeader";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { AlignmentSideBySide } from "@/features/advisor/AlignmentSideBySide";
 import { AdvisorNotebook } from "@/features/advisor/AdvisorNotebook";
 import { getAdvisorFollowUpFor, getAdvisorNoteFor } from "@/features/advisor/notebookData";
 import { getTeamReviewDetail } from "@/features/advisor/teamReviewDetailData";
 import { CapabilityTeamReadoutView } from "@/features/capability/CapabilityTeamReadoutView";
-import { getRequestLocale } from "@/i18n/getLocale";
 import { isActiveReviewState, parseTeamReviewState } from "@/features/access/accessStateModel";
 import { AdvisorReviewUnavailable, ReviewTeamContext } from "@/features/advisor/AdvisorReviewState";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
@@ -61,11 +59,10 @@ export default async function AdvisorTeamReviewPage({
 
   const client = await createClient();
   const anchor = { kind: "review", id: reviewId } as const;
-  const [detail, t, tArea, locale, note, followUp] = await Promise.all([
+  const [detail, t, tArea, note, followUp] = await Promise.all([
     getTeamReviewDetail(client, reviewId),
     getTranslations("advisor.review"),
     getTranslations("advisor.area"),
-    getRequestLocale(),
     getAdvisorNoteFor(client, anchor),
     getAdvisorFollowUpFor(client, anchor),
   ]);
@@ -125,33 +122,6 @@ export default async function AdvisorTeamReviewPage({
           {t("noRoles")}
         </p>
       )}
-
-      {/* ------------------------------------------------------------------
-          Die Selbstbilder nebeneinander.
-          ------------------------------------------------------------------ */}
-      {detail.alignment.length >= 2 ? (
-        <div className="mt-8">
-          <AlignmentSideBySide
-            people={detail.alignment}
-            locale={locale}
-            copy={{
-              title: t("alignmentTitle"),
-              intro: t("alignmentIntro"),
-              noValue: t("alignmentNoValue"),
-              basis: t("alignmentBasis"),
-            }}
-          />
-        </div>
-      ) : null}
-
-      {/* WER ZUGESTIMMT, ABER NICHT FREIGEGEBEN HAT. Die Teamzustimmung
-          entsperrt das Nebeneinanderstellen, nicht die Daten - was von einer
-          Person zu sehen ist, entscheidet weiterhin ihre eigene Freigabe. */}
-      {detail.withoutAlignment.length > 0 ? (
-        <p className="mt-4 rounded-card border border-dashed border-line bg-page p-4 text-body text-muted">
-          {t("alignmentMissing", { names: detail.withoutAlignment.join(", ") })}
-        </p>
-      ) : null}
 
       {/* WAS DIESE SEITE NICHT TUT - unter dem Ergebnis, weil sie dort
           gelesen wird. */}

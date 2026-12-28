@@ -19,8 +19,6 @@ function signals(
     personal: {
       founderAlignmentStarted: false,
       founderAlignmentSubmitted: false,
-      valuesStarted: false,
-      valuesSubmitted: false,
     },
     discoveryIntros: [],
     relationships: [],
@@ -55,10 +53,6 @@ function discoveryJourney(
     counterpartLabel: "Ben",
     matchingStartStatus: "awaiting_other_confirmation",
     requestedByUserId: "founder-b",
-    matchingSessionStatus: null,
-    ownBaseInputPresent: false,
-    partnerBaseInputPresent: false,
-    reportReady: false,
     updatedAt: NOW,
     ...overrides,
   };
@@ -70,11 +64,6 @@ test("task priorities follow NEEDS_YOU, CONTINUE_PERSONAL, CONTINUE_SHARED", () 
       id: "invite",
       direction: "incoming",
       status: "sent",
-      requiredModules: ["base"],
-      inviteeBaseStarted: false,
-      inviteeBaseSubmitted: false,
-      inviteeValuesSubmitted: false,
-      isReportReady: false,
       inviterLabel: "Anna",
       createdAt: "2026-08-28T08:00:00.000Z",
       expiresAt: "2026-09-01T00:00:00.000Z",
@@ -82,8 +71,6 @@ test("task priorities follow NEEDS_YOU, CONTINUE_PERSONAL, CONTINUE_SHARED", () 
     personal: {
       founderAlignmentStarted: true,
       founderAlignmentSubmitted: false,
-      valuesStarted: false,
-      valuesSubmitted: false,
     },
     relationships: [relationship()],
     commitmentLabs: [{ relationshipId: "relationship-ab", updatedAt: NOW, completed: false }],
@@ -163,11 +150,6 @@ test("Founder in the Wild projects handoff and founder-specific reveal-ready tas
 
 test("only actionable incoming invitations become tasks", () => {
   const base = {
-    requiredModules: ["base"] as Array<"base" | "values">,
-    inviteeBaseStarted: false,
-    inviteeBaseSubmitted: false,
-    inviteeValuesSubmitted: false,
-    isReportReady: false,
     inviterLabel: "Anna",
     createdAt: NOW,
     expiresAt: "2026-09-01T00:00:00.000Z",
@@ -181,7 +163,6 @@ test("only actionable incoming invitations become tasks", () => {
         id: "done",
         direction: "incoming",
         status: "accepted",
-        inviteeBaseSubmitted: true,
       },
       {
         ...base,
@@ -193,6 +174,8 @@ test("only actionable incoming invitations become tasks", () => {
       { ...base, id: "revoked", direction: "incoming", status: "revoked" },
     ],
   }));
+  // Angenommen heisst: Das Team steht, ab da fuehren Team und Arbeitsweise weiter (bis 28.12.2026 blieb die Einladung
+  // offen, bis ein v1-Bogen fertig war, den es nicht mehr gibt).
   assert.deepEqual(tasks.map((task) => task.id), ["invitation:incoming"]);
   assert.equal(tasks[0]?.href, "/join/start?invitationId=incoming");
 });
@@ -228,88 +211,19 @@ test("Discovery joint-check consent is recipient-only and disappears after conse
   assert.equal(requesterTasks.length, 0);
 
   const consentedTasks = buildFounderDashboardTasks(signals({
-    discoveryJourneys: [
-      discoveryJourney({
-        matchingStartStatus: "ready_for_matching",
-        matchingSessionStatus: "awaiting_inputs",
-        ownBaseInputPresent: true,
-        partnerBaseInputPresent: false,
-      }),
-    ],
+    discoveryJourneys: [discoveryJourney({ matchingStartStatus: "ready_for_matching" })],
   }));
   assert.equal(consentedTasks.length, 0);
 });
 
-test("Discovery missing-input tasks are personal, deduplicated and owner-only", () => {
-  const ownMissing = buildFounderDashboardTasks(signals({
-    personal: {
-      founderAlignmentStarted: true,
-      founderAlignmentSubmitted: false,
-      valuesStarted: false,
-      valuesSubmitted: false,
-    },
-    discoveryJourneys: [
-      discoveryJourney({
-        introRequestId: "older",
-        matchingStartStatus: "ready_for_matching",
-        matchingSessionStatus: "awaiting_inputs",
-        requestedByUserId: "founder-a",
-        updatedAt: "2026-08-27T12:00:00.000Z",
-      }),
-      discoveryJourney({
-        introRequestId: "newer",
-        matchingStartStatus: "ready_for_matching",
-        matchingSessionStatus: "awaiting_inputs",
-        requestedByUserId: "founder-a",
-      }),
-    ],
+test("after consent no discovery task remains - the old v1 joint evaluation is gone", () => {
+  // Bis 28.12.2026 gab es danach noch "eigene Angaben fehlen" und "Auswertung bereit" aus den Matching-Sitzungen.
+  const tasks = buildFounderDashboardTasks(signals({
+    discoveryJourneys: [discoveryJourney({ matchingStartStatus: "ready_for_matching", requestedByUserId: "founder-a" })],
   }));
-  assert.deepEqual(ownMissing.map((task) => [task.id, task.kind, task.discoveryStage]), [
-    ["discovery-journey:own-inputs", "CONTINUE_PERSONAL", "own_inputs_missing"],
-  ]);
-  assert.equal(ownMissing[0]?.href, "/research/workstyle-pretest?version=8.5a-v5");
-
-  const onlyPartnerMissing = buildFounderDashboardTasks(signals({
-    discoveryJourneys: [
-      discoveryJourney({
-        matchingStartStatus: "ready_for_matching",
-        matchingSessionStatus: "awaiting_inputs",
-        ownBaseInputPresent: true,
-        partnerBaseInputPresent: false,
-      }),
-    ],
-  }));
-  assert.equal(onlyPartnerMissing.length, 0);
-});
-
-test("Discovery Alignment-ready tasks end when the report exists", () => {
-  const ready = buildFounderDashboardTasks(signals({
-    discoveryJourneys: [
-      discoveryJourney({
-        matchingStartStatus: "ready_for_matching",
-        matchingSessionStatus: "ready_for_report",
-        ownBaseInputPresent: true,
-        partnerBaseInputPresent: true,
-      }),
-    ],
-  }));
-  assert.deepEqual(ready.map((task) => [task.kind, task.discoveryStage]), [
-    ["CONTINUE_SHARED", "alignment_ready"],
-  ]);
-  assert.equal(ready[0]?.href, "/discovery/intros/intro-ab/matching");
-
-  const reportReady = buildFounderDashboardTasks(signals({
-    discoveryJourneys: [
-      discoveryJourney({
-        matchingStartStatus: "ready_for_matching",
-        matchingSessionStatus: "report_ready",
-        ownBaseInputPresent: true,
-        partnerBaseInputPresent: true,
-        reportReady: true,
-      }),
-    ],
-  }));
-  assert.equal(reportReady.length, 0);
+  assert.equal(tasks.length, 0);
+  const model = readFileSync("src/features/dashboard/founderDashboardTasks.ts", "utf8");
+  assert.doesNotMatch(model, /own_inputs_missing|alignment_ready|matchingSessionStatus|ownBaseInputPresent/);
 });
 
 test("Discovery tasks omit waiting, processing, canceled and duplicate states", () => {
@@ -329,7 +243,6 @@ test("Discovery tasks omit waiting, processing, canceled and duplicate states", 
       discoveryJourney({
         introRequestId: "processing",
         matchingStartStatus: "ready_for_matching",
-        matchingSessionStatus: null,
       }),
     ],
   }));
@@ -394,20 +307,13 @@ test("personal tasks require a started but incomplete assessment", () => {
     personal: {
       founderAlignmentStarted: true,
       founderAlignmentSubmitted: false,
-      valuesStarted: true,
-      valuesSubmitted: false,
     },
   }));
-  assert.deepEqual(started.map((task) => task.type), [
-    "founder_alignment_continue",
-    "values_continue",
-  ]);
+  assert.deepEqual(started.map((task) => task.type), ["founder_alignment_continue"]);
   const complete = buildFounderDashboardTasks(signals({
     personal: {
       founderAlignmentStarted: true,
       founderAlignmentSubmitted: true,
-      valuesStarted: true,
-      valuesSubmitted: true,
     },
   }));
   assert.equal(complete.length, 0);
@@ -501,15 +407,8 @@ test("dashboard task loader remains narrow, read-only, and content-free", () => 
     dataSource,
     /discovery_matching_starts[\s\S]*requested_by_user_id[\s\S]*updated_at/
   );
-  assert.match(
-    dataSource,
-    /matching_session_inputs[\s\S]*matching_session_id, user_id, module/
-  );
-  assert.match(dataSource, /matching_report_runs[\s\S]*matching_session_id/);
-  assert.doesNotMatch(
-    dataSource,
-    /matching_report_runs[\s\S]*\.select\([^)]*(payload|report_content)/
-  );
+  // Die alten Matching-Sitzungen und v1-Berichtslaeufe liest der Lader seit 28.12.2026 gar nicht mehr.
+  assert.doesNotMatch(dataSource, /matching_sessions|matching_session_inputs|matching_report_runs|report_runs/);
   assert.doesNotMatch(dataSource, /resend|sendEmail|notification_claim/i);
 });
 
@@ -532,8 +431,6 @@ test("Discovery journey task copy is parallel, actionable and non-evaluative", (
   const keys = [
     "discoveryIntro",
     "discoveryJointCheck",
-    "discoveryOwnInputs",
-    "discoveryAlignmentReady",
   ];
   for (const key of keys) {
     assert.ok(de.tasks.items[key]?.title);
@@ -544,8 +441,7 @@ test("Discovery journey task copy is parallel, actionable and non-evaluative", (
     assert.ok(en.tasks.items[key]?.action);
   }
   assert.match(dashboard, /discoveryStage === "joint_check_consent"/);
-  assert.match(dashboard, /discoveryStage === "own_inputs_missing"/);
-  assert.match(dashboard, /discoveryStage === "alignment_ready"/);
+  assert.doesNotMatch(dashboard, /own_inputs_missing|alignment_ready/);
   assert.doesNotMatch(
     JSON.stringify({
       de: keys.map((key) => de.tasks.items[key]),

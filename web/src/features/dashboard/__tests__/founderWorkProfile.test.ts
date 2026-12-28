@@ -100,7 +100,7 @@ test("dashboard offers no generic legacy tasks", () => {
   const source=readFileSync("src/app/(product)/dashboard/page.tsx","utf8");
   // Das fruehere Archiv im Profil ist seit 28.12.2026 entfallen.
   // Die fruehere Werte- und Alignment-Reflexion wird nicht als Aufgabe angeboten.
-  assert.match(readFileSync("src/features/dashboard/founderStart.ts","utf8"),/task\.type !== "values_continue" && task\.type !== "founder_alignment_continue"/);
+  assert.match(readFileSync("src/features/dashboard/founderStart.ts","utf8"),/task\.type !== "founder_alignment_continue"/);
   assert.match(source,/\.filter\(isShownOnStart\)/);
   assert.doesNotMatch(source,/<AlignAnnounce|<TransitionAnnounce|href="\/me\/base"|href="\/me\/values"/);
 });

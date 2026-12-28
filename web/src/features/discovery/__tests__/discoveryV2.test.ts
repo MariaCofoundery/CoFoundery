@@ -6,7 +6,6 @@ import {
   normalizeDiscoveryProfileInput,
 } from "@/features/discovery/discoveryValidation";
 import {
-  selectSimilarPrioritizedAlignmentDimensions,
 } from "@/features/discovery/discoveryV2Alignment";
 import {
   attachDiscoveryV2AlignmentSimilarities,
@@ -17,7 +16,6 @@ import type {
   DiscoveryMustHaves,
   FounderDiscoveryProfile,
 } from "@/features/discovery/discoveryTypes";
-import type { SelfRadarSeries } from "@/features/reporting/selfReportTypes";
 
 const profile: FounderDiscoveryProfile = {
   id: "profile-a",
@@ -61,14 +59,6 @@ const filters: DiscoveryMustHaves = {
   acceptedVentureGoals: [],
 };
 
-const ownerScores: SelfRadarSeries = {
-  Unternehmenslogik: 70,
-  Entscheidungslogik: 30,
-  "Arbeitsstruktur & Zusammenarbeit": 50,
-  Commitment: 75,
-  Risikoorientierung: 20,
-  Konfliktstil: 65,
-};
 
 test("keeps own and sought expertise and roles semantically separate", () => {
   const normalizedProfile = normalizeDiscoveryProfileInput({
@@ -124,31 +114,6 @@ test("practical match reasons only reflect explicit filters", () => {
   assert.deepEqual(candidate.reasons, []);
   assert.deepEqual(candidate.conversationTopics, []);
   assert.equal(candidate.score, undefined);
-});
-
-test("alignment compares only prioritized dimensions using neutral existing tendency buckets", () => {
-  const candidateScores: SelfRadarSeries = {
-    ...ownerScores,
-    Entscheidungslogik: 80,
-    Konfliktstil: 10,
-  };
-  const similarities = selectSimilarPrioritizedAlignmentDimensions({
-    prioritizedDimensions: ["commitment", "decision_logic"],
-    ownerScores,
-    candidateScores,
-  });
-  assert.deepEqual(similarities, ["commitment"]);
-});
-
-test("missing candidate assessment is neutral", () => {
-  assert.deepEqual(
-    selectSimilarPrioritizedAlignmentDimensions({
-      prioritizedDimensions: ["commitment"],
-      ownerScores,
-      candidateScores: null,
-    }),
-    []
-  );
 });
 
 test("alignment similarities stay visible without changing server result order", () => {

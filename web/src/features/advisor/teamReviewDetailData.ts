@@ -2,8 +2,6 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdvisorGroupReadout, type AdvisorGroupReadout } from "@/features/advisor/groupReadoutData";
-import { getAdvisorPersonAlignment, getAdvisorPersonBaseName } from "@/features/advisor/personViewData";
-import type { AlignmentPerson } from "@/features/advisor/AlignmentSideBySide";
 import { getAdvisorTeamReviews } from "@/features/advisor/teamReviewData";
 
 /**
@@ -33,9 +31,6 @@ export type TeamReviewDetail = {
   /** Die angefragte Gruppe - der Advisor hat sie selbst zusammengestellt. */
   subjectUserIds: string[];
   group: AdvisorGroupReadout | null;
-  alignment: AlignmentPerson[];
-  /** Wer zugestimmt hat, aber seinen Fragebogen nicht freigegeben hat. */
-  withoutAlignment: string[];
 };
 
 export async function getTeamReviewDetail(
@@ -49,40 +44,13 @@ export async function getTeamReviewDetail(
   const review = reviews.find((entry) => entry.reviewId === reviewId);
   if (!review || review.status !== "active") return null;
 
-  const [group, perPerson] = await Promise.all([
-    getAdvisorGroupReadout(client, review.subjectUserIds),
-    Promise.all(
-      review.subjectUserIds.map(async (userId) => {
-        const [name, alignment] = await Promise.all([
-          getAdvisorPersonBaseName(client, userId),
-          getAdvisorPersonAlignment(client, userId),
-        ]);
-        return { userId, name, alignment };
-      })
-    ),
-  ]);
-
-  const alignment: AlignmentPerson[] = [];
-  const withoutAlignment: string[] = [];
-
-  for (const entry of perPerson) {
-    // Ohne Namen kein Punkt in der Grafik: "jemand liegt hier" ist keine
-    // Auskunft, und bei mehreren Namenlosen nicht einmal unterscheidbar.
-    if (!entry.name) continue;
-    if (entry.alignment) {
-      alignment.push({ userId: entry.userId, name: entry.name, scores: entry.alignment.scores });
-    } else {
-      withoutAlignment.push(entry.name);
-    }
-  }
+  // Bis 28.12.2026 standen hier zusaetzlich die Selbstbilder aus dem alten v1-Fragebogen nebeneinander - Zahlen je Achse.
+  // Die Fassung gibt es nicht mehr, und Zahlen je Person passen nicht zur Regel "keine Scores".
+  const group = await getAdvisorGroupReadout(client, review.subjectUserIds);
 
   return {
     reviewId,
     subjectUserIds: review.subjectUserIds,
     group,
-    // Ein einzelner Punkt je Achse ist kein Nebeneinander, sondern ein
-    // Einzelreport an der falschen Stelle.
-    alignment: alignment.length >= 2 ? alignment : [],
-    withoutAlignment,
   };
 }

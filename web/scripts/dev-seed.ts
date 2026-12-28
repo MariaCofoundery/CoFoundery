@@ -1,6 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isLocalSupabaseUrl } from "@/features/auth/devLogin";
-import { FOUNDER_DIMENSION_ORDER } from "@/features/reporting/founderDimensionMeta";
 
 /**
  * Ein Testprofil - ausschliesslich lokal.
@@ -316,139 +315,6 @@ async function seedDirection(
 }
 
 /**
- * Der Fragebogen - vollstaendig aus der Datenbank.
- *
- * ZWEI FEHLSCHLAEGE AM 26.09.2026 FUEHRTEN HIERHER, und der zweite ist der
- * lehrreiche:
- *
- *   Erst brach der Lauf an `base_choice_value_not_found_for_question` ab. Ein
- *   Ausloeser prueft, dass jede Antwort auf eine wirklich vorhandene Zeile in
- *   `public.choices` zeigt.
- *
- *   Dann zeigte sich der Grund: Die Registratur kennt Kennungen wie
- *   `q01_vision_l1`, die Fragentabelle dieser Datenbank aber `D1_Q1`. Zwei
- *   Kennungsschemata nebeneinander - und das Skript hatte sich das falsche
- *   ausgesucht.
- *
- * DESHALB FRAGT ES JETZT NUR NOCH DIE DATENBANK. Welche Fragen zum Fragebogen
- * gehoeren, welche Antworten gueltig sind: beides steht dort, und dort steht
- * es richtig. Ein Testprofil, das seine eigene Vorstellung davon mitbringt,
- * ist genau so lange richtig, bis sich eine der beiden Seiten aendert.
- *
- * Die Wahl faellt deterministisch, aber nicht immer auf dieselbe Stelle: Wer
- * jede Frage gleich beantwortet, bekommt ein Profil ohne jede Auspraegung,
- * und dann steht im Bericht ueberall "ausgewogen" - man saehe beim Bauen
- * nicht, ob die Textbausteine funktionieren.
- */
-const BASE_QUESTION_CATEGORY = "basis";
-
-async function seedBaseAssessment(admin: SupabaseClient, userId: string, shift = 0) {
-  const { data: questionRows, error: questionError } = await admin
-    .from("questions")
-    .select("id, sort_order")
-    .eq("category", BASE_QUESTION_CATEGORY)
-    .eq("is_active", true)
-    .order("sort_order");
-  if (questionError) throw questionError;
-
-  const questionIds = (questionRows ?? []).map((row) => (row as { id: string }).id);
-  if (questionIds.length === 0) {
-    throw new Error(
-      "Keine aktiven Fragen in der Datenbank - sind die Migrationen eingespielt? " +
-        "`npx supabase migration up --local`"
-    );
-  }
-
-  const { data: choiceRows, error: choiceError } = await admin
-    .from("choices")
-    .select("question_id, value, sort_order")
-    .in("question_id", questionIds)
-    .order("sort_order");
-  if (choiceError) throw choiceError;
-
-  const choicesByQuestion = new Map<string, string[]>();
-  for (const row of (choiceRows ?? []) as { question_id: string; value: string }[]) {
-    const list = choicesByQuestion.get(row.question_id) ?? [];
-    list.push(row.value);
-    choicesByQuestion.set(row.question_id, list);
-  }
-
-  await admin.from("assessments").delete().eq("user_id", userId).eq("module", "base");
-  const { data: assessment, error } = await admin
-    .from("assessments")
-    .insert({ user_id: userId, module: "base" })
-    .select("id")
-    .single();
-  if (error) throw error;
-
-  const answers = questionIds
-    .map((questionId, index) => {
-      const values = choicesByQuestion.get(questionId) ?? [];
-      if (values.length === 0) return null;
-      return {
-        assessment_id: assessment.id,
-        question_id: questionId,
-        // `shift` verschiebt das Antwortmuster je Person. Ohne ihn saehen
-        // alle Testprofile gleich aus, und das Nebeneinander waere eine
-        // Reihe uebereinanderliegender Punkte - man saehe nicht, ob es
-        // funktioniert.
-        choice_value: values[(index + shift) % values.length],
-      };
-    })
-    .filter((answer): answer is NonNullable<typeof answer> => answer !== null);
-
-  if (answers.length === 0) {
-    throw new Error("Keine Frage hat Antwortmoeglichkeiten - die Fragentabelle ist unvollstaendig.");
-  }
-
-  const { error: answerError } = await admin
-    .from("assessment_answers")
-    .upsert(answers, { onConflict: "assessment_id,question_id" });
-  if (answerError) throw answerError;
-
-  const { error: submitError } = await admin
-    .from("assessments")
-    .update({ submitted_at: new Date().toISOString() })
-    .eq("id", assessment.id);
-  if (submitError) throw submitError;
-
-  return { written: answers.length, skipped: questionIds.length - answers.length };
-}
-
-/**
- * Das abgelegte Selbstbild - sonst bleibt das Nebeneinander leer.
- *
- * Normalerweise entsteht es, wenn eine Person ihren eigenen Report ansieht
- * (Migration 20261047120000). Im Seed wird es direkt geschrieben: Sonst
- * muesste man sich erst als jede der drei Personen anmelden und ihr Profil
- * oeffnen, bevor die Advisor-Seite ueberhaupt etwas zeigt.
- *
- * DIE WERTE SIND ERFUNDEN, und das ist hier richtig - es ist ein Testprofil,
- * kein Messergebnis. Sie sind je Person verschoben, damit man auf den Achsen
- * drei unterscheidbare Punkte sieht und nicht einen.
- */
-async function seedAlignmentSnapshot(admin: SupabaseClient, userId: string, offset: number) {
-  const scores: Record<string, number> = {};
-  FOUNDER_DIMENSION_ORDER.forEach((dimension, index) => {
-    // Zwischen 1 und 5, in kleinen Schritten auseinander.
-    const raw = 1.6 + ((index * 1.3 + offset * 1.7) % 3.2);
-    scores[dimension] = Math.round(raw * 10) / 10;
-  });
-
-  const { error } = await admin.from("person_alignment_snapshots").upsert(
-    {
-      user_id: userId,
-      scores,
-      values_status: "not_started",
-      basis_answered: 36,
-      basis_total: 36,
-    },
-    { onConflict: "user_id" }
-  );
-  if (error) throw error;
-}
-
-/**
  * Die Advisor-Seite: eine Organisation, Freigaben, gemeinsame Auswertungen.
  *
  * ABSICHTLICH IN VERSCHIEDENEN ZUSTAENDEN. Ein Seed, in dem alles zugestimmt
@@ -675,16 +541,6 @@ async function main() {
     { facet: "energising_activity", statement: "Das erste Gespräch mit jemandem, der das Problem hat", confidence: "one_example" },
   ]);
 
-  // Verschobene Antwortmuster: Sonst liegen im Nebeneinander alle Punkte
-  // uebereinander, und man sieht nicht, ob die Grafik stimmt.
-  const assessment = await seedBaseAssessment(admin, founder, 0);
-  await seedBaseAssessment(admin, second, 1);
-  await seedBaseAssessment(admin, third, 2);
-
-  await seedAlignmentSnapshot(admin, founder, 0);
-  await seedAlignmentSnapshot(admin, second, 1);
-  await seedAlignmentSnapshot(admin, third, 2);
-
   // FIND braucht veroeffentlichte Profile - sonst ist der Bereich leer und
   // nicht anzusehen. Und einen Vergleich, der etwas zeigt: Ohne unterschiedlich
   // verteilte Antworten sieht man nicht, ob die Matchpunkte stimmen.
@@ -703,7 +559,7 @@ async function main() {
       "    Advisorin:   advisor@cofoundery.local (Pia, Beispiel-Accelerator)",
       `    Passwort:    ${TEST_PASSWORD}`,
       "",
-      `    ${CAPABILITY_ENTRIES.length} Fähigkeitsbereiche bei Nora, ${assessment.written} Fragebogen-Antworten je Person.`,
+      `    ${CAPABILITY_ENTRIES.length} Fähigkeitsbereiche bei Nora.`,
       `    Organisation ${orgId}, alle Umfänge freigegeben - bis auf einen.`,
       "",
       "  Als Nora:  http://localhost:3000/dev-login",

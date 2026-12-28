@@ -1,4 +1,11 @@
-import type { DimensionId } from "@/features/scoring/founderCompatibilityRegistry";
+/** Die sechs Achsen des Event-Checks. Frueher aus dem v1-Register geliehen, seit 28.12.2026 hier festgehalten. */
+export type DimensionId =
+  | "company_logic"
+  | "decision_logic"
+  | "work_structure"
+  | "commitment"
+  | "risk_orientation"
+  | "conflict_style";
 
 export type EventStatus = "draft" | "live" | "closed";
 export type EventQuestionKind = "core" | "forced";

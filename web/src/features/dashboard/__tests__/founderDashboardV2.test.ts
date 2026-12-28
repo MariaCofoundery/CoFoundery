@@ -151,6 +151,8 @@ test("DE and EN start copy stay parallel", () => {
 });
 
 // Die historische Workbook-Route ist seit 28.12.2026 entfernt (Weiterleitung in next.config.mjs); die Abschlusslogik bleibt.
-test("dashboard load finalization stays unchanged", () => {
-  assert.match(dashboardSource, /finalizeInvitationIfReady/);
+test("the dashboard writes nothing on load - no v1 report finalization anymore", () => {
+  // Bis 28.12.2026 legte das Dashboard beim blossen Aufrufen v1-Berichtslaeufe an (privilegiert). Das ist weg.
+  assert.doesNotMatch(dashboardSource, /finalizeInvitationIfReady|reporting\/actions/);
+  assert.match(dashboardSource, /from "@\/features\/onboarding\/invitationDashboardData"/);
 });

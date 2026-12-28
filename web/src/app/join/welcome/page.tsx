@@ -243,10 +243,6 @@ export default async function JoinWelcomePage({
                   <dt className="font-medium">Next</dt>
                   <dd>{primaryHref}</dd>
                 </div>
-                <div className="flex gap-2">
-                  <dt className="font-medium">Mode</dt>
-                  <dd>{nextStep.mode}</dd>
-                </div>
               </dl>
             </div>
           ) : null}

@@ -4,14 +4,9 @@ import { createHash } from "crypto";
 import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
 import { sanitizeFeedbackPath } from "@/features/feedback/feedbackModel";
 import { RESEARCH_CONSENT_VERSION } from "@/features/research/consentVersion";
-import {
-  getFounderCompatibilityBaseItem,
-  isValidFounderCompatibilityBaseChoiceValue,
-} from "@/features/questionnaire/founderCompatibilityBaseQuestionnaire";
 
 type ResearchModule = "base" | "values";
 type ResearchTeamContext = "pre_founder" | "existing_team";
-type ResearchQuestionType = "likert" | "scenario" | "forced_choice" | "unknown";
 
 export type ServerResearchTrackPayload = {
   eventName: unknown;
@@ -172,45 +167,6 @@ async function resolveInvitationHash(client: PrivilegedClient, invitationId: str
   return hashKnownIdentifier(data.id);
 }
 
-async function resolveResearchItem(
-  client: PrivilegedClient,
-  moduleValue: ResearchModule | null,
-  instrumentVersion: string | null,
-  questionId: string | null,
-  choiceValue: string | null
-) {
-  if (!moduleValue || !instrumentVersion || !questionId) return null;
-  if (moduleValue === "base") {
-    const item = getFounderCompatibilityBaseItem(questionId);
-    if (!item || instrumentVersion !== "founder_base_v2") return null;
-    if (choiceValue != null && !isValidFounderCompatibilityBaseChoiceValue(questionId, choiceValue)) return null;
-    return { dimension: item.dimensionId, questionType: item.type as ResearchQuestionType };
-  }
-
-  if (instrumentVersion !== "values_v2" || !/^wv2_\d+$/.test(questionId)) return null;
-  const { data: question } = await client
-    .from("questions")
-    .select("id, dimension, type, category")
-    .eq("id", questionId)
-    .eq("category", "values")
-    .maybeSingle();
-  if (!question) return null;
-  if (choiceValue != null) {
-    const { data: choice } = await client
-      .from("choices")
-      .select("value")
-      .eq("question_id", questionId)
-      .eq("value", choiceValue)
-      .maybeSingle();
-    if (!choice) return null;
-  }
-  const questionType: ResearchQuestionType =
-    question.type === "likert" || question.type === "scenario" || question.type === "forced_choice"
-      ? question.type
-      : "unknown";
-  return { dimension: asSafeIdentifier(question.dimension, 160), questionType };
-}
-
 export async function trackServerResearchEvent(payload: ServerResearchTrackPayload): Promise<ResearchTrackingResult> {
   const productPayload = normalizeProductAnalyticsPayload(payload);
   const userId = asTrimmedString(payload.userId, 128);
@@ -248,10 +204,9 @@ export async function trackServerResearchEvent(payload: ServerResearchTrackPaylo
     return { productAnalyticsStored: true, researchStored: false };
   }
 
-  const item = questionId
-    ? await resolveResearchItem(client, moduleValue, instrumentVersion, questionId, choiceValue)
-    : null;
-  if (choiceValue != null && (!item || productPayload.event_name !== "answer_saved")) {
+  // Antwortwerte liessen sich nur fuer die v1-Boegen einer Frage zuordnen (Basis, Werte). Die gibt es seit dem 28.12.2026
+  // nicht mehr - ein Antwortwert ohne zuordenbare Frage wird nie gespeichert.
+  if (choiceValue != null) {
     return { productAnalyticsStored: true, researchStored: false };
   }
 
@@ -286,8 +241,8 @@ export async function trackServerResearchEvent(payload: ServerResearchTrackPaylo
     client_occurred_at: productPayload.client_occurred_at,
     page_path: productPayload.page_path,
     team_context: invitationHash ? teamContext : null,
-    question_type: item?.questionType ?? null,
-    dimension: item?.dimension ?? null,
+    question_type: null,
+    dimension: null,
     device_class: productPayload.device_class,
     app_version: productPayload.app_version,
     properties: choiceValue != null ? { choiceValue } : {},
