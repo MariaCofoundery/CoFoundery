@@ -71,7 +71,7 @@ test("Seiten: Entwurf mit Hinweis und noindex, Impressum mit Rueckfall, Admin nu
   }
   assert.match(source("src/features/admin/AdminOverview.tsx"), /\["\/admin\/rechtstexte", "legalTexts"\]/);
   // Nicht verlinkt, solange es ein Entwurf ist.
-  for (const page of ["src/app/(marketing)/page.tsx", "src/features/blog/BlogFooter.tsx"]) assert.doesNotMatch(source(page), /\/nutzungsbedingungen/);
+  for (const page of ["src/app/(marketing)/page.tsx"]) assert.doesNotMatch(source(page), /\/nutzungsbedingungen/);
 });
 
 test("Notizen: nur mit noteLabel sichtbar, ohne trennen sie keinen Absatz", () => {

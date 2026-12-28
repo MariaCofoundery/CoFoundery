@@ -53,7 +53,7 @@ export async function confirmPublicNewsletter(subscriberId: string, secret: stri
     const sent = row
       ? await sendNewsletterWelcomeEmail({
           recipientEmail: row.email, locale: row.language,
-          photoUrl: toPublicAppUrl("/brand/maria.jpg"), miaUrl: toPublicAppUrl("/brand/mia.png"), logoUrl: toPublicAppUrl("/brand/made2found-symbol.png"),
+          photoUrl: toPublicAppUrl("/brand/maria.jpg"), miaUrl: toPublicAppUrl("/brand/mia.png"), logoUrl: toPublicAppUrl("/brand/made2found-logo-on-dark.png"),
           ctaUrl: toPublicAppUrl("/me/profile"), unsubscribeUrl: publicUnsubscribeUrl(subscriberId, secret, row.language),
           privacyUrl: toPublicAppUrl("/datenschutz"), imprintUrl: toPublicAppUrl("/impressum"),
         })

@@ -10,7 +10,7 @@ const params: WelcomeParams = {
   locale: "de",
   photoUrl: "https://app.test/brand/maria.jpg",
   miaUrl: "https://app.test/brand/mia.png",
-  logoUrl: "https://app.test/brand/made2found-symbol.png",
+  logoUrl: "https://app.test/brand/made2found-logo-on-dark.png",
   ctaUrl: "https://app.test/me/profile",
   unsubscribeUrl: "https://app.test/abmelden/newsletter?u=1&t=2",
   privacyUrl: "https://app.test/datenschutz",
@@ -22,7 +22,7 @@ test("welcome mail: German version carries Maria's story, photo, Mia, one button
   assert.match(html, /Ich bin schon einmal|zweite Geschäftsführerin/);
   assert.match(html, /src="https:\/\/app\.test\/brand\/maria\.jpg"/);
   assert.match(html, /src="https:\/\/app\.test\/brand\/mia\.png"/);
-  assert.match(html, /made2found-symbol\.png/);
+  assert.match(html, /made2found-logo-on-dark\.png/);
   assert.equal((html.match(/href="https:\/\/app\.test\/me\/profile"/g) ?? []).length, 1);
   assert.match(html, /abmelden\/newsletter\?u=1&amp;t=2/);
   assert.doesNotMatch(html, /Gehalt/);

@@ -137,6 +137,9 @@ export function blogButtonHref(href: string, appOrigin: string): string | null {
 const BLOG_COPY = {
   de: {
     name: "Blog", title: "Blog", intro: "Gedanken zu Zusammenarbeit, Konflikten und Führung in Gründungsteams.", all: "Alle Beiträge", empty: "Noch keine Beiträge.",
+    knowledge: "Wissen", heroTitle: ["Was Gründende", "wirklich beschäftigt"], toPosts: "Zu den Beiträgen", toNewsletter: "Newsletter abonnieren", postsHeading: "Beiträge",
+    topicsTitle: "Lies nach Themen.", topicsAccent: "Themen.", topicsLead: "Jeder Beitrag gehört zu einem Thema. Such dir aus, was bei dir oder euch gerade dran ist.", topicPosts: (n: number) => (n === 1 ? "1 Beitrag" : `${n} Beiträge`),
+    founderRole: "Wirtschaftspsychologin, Coachin und Gründerin von Made2Found", aboutMore: "Mehr über Maria",
     by: "Von", back: "Alle Beiträge", readIn: "Dieser Beitrag auf Deutsch", otherList: "Beiträge auf Englisch", imprint: "Impressum", privacy: "Datenschutz",
     home: "Zur Startseite", feed: "RSS-Feed", published: "Veröffentlicht am", locale: "de-DE", ogLocale: "de_DE", more: "Weiterlesen",
     categories: "Kategorien", minutes: "Min. Lesezeit", moreIn: "Mehr aus", breadcrumbs: "Brotkrumen", miaAlt: "Mia sitzt auf einem Sitzsack, schreibt am Laptop und hat eine Idee",
@@ -145,6 +148,9 @@ const BLOG_COPY = {
   },
   en: {
     name: "Blog", title: "Blog", intro: "Thoughts on working together, conflict and leadership in founding teams.", all: "All posts", empty: "No posts yet.",
+    knowledge: "Knowledge", heroTitle: ["What founders", "actually wrestle with"], toPosts: "Go to the posts", toNewsletter: "Subscribe to the newsletter", postsHeading: "Posts",
+    topicsTitle: "Read by topic.", topicsAccent: "topic.", topicsLead: "Every post belongs to one topic. Pick whatever is on your mind, or your team's, right now.", topicPosts: (n: number) => (n === 1 ? "1 post" : `${n} posts`),
+    founderRole: "Business psychologist, coach and founder of Made2Found", aboutMore: "More about Maria",
     by: "By", back: "All posts", readIn: "Read this post in English", otherList: "Posts in German", imprint: "Legal notice", privacy: "Privacy",
     home: "Home", feed: "RSS feed", published: "Published on", locale: "en-US", ogLocale: "en_US", more: "Read more",
     categories: "Categories", minutes: "min read", moreIn: "More from", breadcrumbs: "Breadcrumbs", miaAlt: "Mia sits on a beanbag, writes on a laptop and has an idea",
@@ -171,4 +177,17 @@ export function searchTitle(post: Pick<BlogPostData, "title" | "seoTitle">): str
 }
 export function searchDescription(post: Pick<BlogPostData, "excerpt" | "seoDescription">): string {
   return post.seoDescription.trim() || post.excerpt;
+}
+
+/**
+ * Farbe einer Kategorie: fest an ihrer Kurzadresse, damit sie sich nicht verschiebt, wenn ein anderes Thema seinen ersten Beitrag bekommt
+ * (oeffentlich erscheinen nur Kategorien mit Beitraegen). Bekannte Themen haben eine feste Farbe, neue bekommen eine aus ihrem Namen.
+ */
+const TONE_BY_SLUG: Record<string, string> = { "zu-zweit-gruenden": "0", "konflikte-frueh-erkennen": "2", "struktur-und-fuehrung": "1", erfahrungen: "4", neues: "3" };
+export function blogTone(slug: string): string {
+  if (!slug) return "none";
+  if (TONE_BY_SLUG[slug]) return TONE_BY_SLUG[slug];
+  let hash = 0;
+  for (const ch of slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return String(hash % 6);
 }

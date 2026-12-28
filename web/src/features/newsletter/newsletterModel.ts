@@ -104,7 +104,7 @@ export function issueToPayload(issue: IssueData) {
 
 export function emptyIssue(base?: Partial<IssueData>): IssueData {
   return normalizeIssue({
-    look: "night", accent: ACCENTS[0], headerMode: "gradient", font: "serif", buttonStyle: "round", headingCase: "normal", ...base,
+    look: "night", accent: ACCENTS[0], headerMode: "gradient", font: "sans", buttonStyle: "round", headingCase: "normal", ...base,
     blocks: [{ id: "intro", type: "text", text: "Hallo,\n\n" }, { id: "go", type: "button", label: "Zu Connect", href: "/connect" }],
     title: "", subject: "", preheader: "", headerImagePath: "", headerAlt: "",
   });

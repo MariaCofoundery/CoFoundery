@@ -7,6 +7,8 @@ import type { AppLocale } from "@/i18n/config";
  */
 export type NewsletterWelcomeCopy = {
   htmlLang: string;
+  /** Kleine Zeile ueber dem Titel im Mail-Kopf. */
+  kicker: string;
   subject: string;
   preheader: string;
   headline: string;
@@ -36,6 +38,7 @@ export function getNewsletterWelcomeCopy(locale: AppLocale): NewsletterWelcomeCo
   if (locale === "en") {
     return {
       htmlLang: "en",
+      kicker: "Welcome to the newsletter",
       subject: "I once fell flat on my face",
       preheader: "Why Made2Found exists, and what to expect here.",
       headline: "Hello and welcome!",
@@ -75,6 +78,7 @@ export function getNewsletterWelcomeCopy(locale: AppLocale): NewsletterWelcomeCo
   }
   return {
     htmlLang: "de",
+    kicker: "Willkommen im Newsletter",
     subject: "Ich bin schon einmal so richtig auf die Nase gefallen",
     preheader: "Warum es Made2Found gibt, und was dich hier erwartet.",
     headline: "Hallo und herzlich willkommen!",

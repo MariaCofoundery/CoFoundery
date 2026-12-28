@@ -1,10 +1,13 @@
 import { escapeHtml, renderRich, toPlain, type RichStyle } from "@/features/newsletter/newsletterMarkup";
 import { safeHref, type Block, type IssueData } from "@/features/newsletter/newsletterModel";
+import { SIG, signatureFooter, signatureFrame, signatureHeader, signatureTitle } from "@/lib/email/signatureMail";
 
 /**
  * Die Mail zu einer Ausgabe. EIN Renderer fuer Vorschau, Testmail und Versand - was du in der Vorschau siehst, ist, was ankommt.
  * Tabellen und feste Farben, weil Mail-Programme weder Verlaeufe noch Spezialschriften verlaesslich kennen:
  * der Verlauf steckt hinter einer festen Hintergrundfarbe, die Schrift ist Georgia oder Arial.
+ * "Hell" und "Nacht" tragen seit 28.12.2026 das Signature-Erscheinungsbild der Website (signatureMail.ts): Kopf auf dem
+ * Nachthimmel mit Polarlicht, Titel mit kursivem Akzent, Fuss in Nacht. "Schlicht" bleibt das warme Papier.
  */
 export type RenderContext = {
   appOrigin: string;
@@ -17,8 +20,8 @@ export type RenderContext = {
 
 type Theme = { page: string; card: string; text: string; sub: string; item: string; label: string; border: string; headerFallback: string };
 const THEMES: Record<IssueData["look"], Theme> = {
-  light: { page: "#f4f3fb", card: "#ffffff", text: "#14152b", sub: "#4a4d68", item: "#f7f6fd", label: "#6d28d9", border: "#d9dcec", headerFallback: "#6d49e0" },
-  night: { page: "#0e0e22", card: "#17173a", text: "#f1efff", sub: "#b9b6e6", item: "#221f52", label: "#7ee8d6", border: "#3a3580", headerFallback: "#2c2470" },
+  light: { page: SIG.paper, card: "#ffffff", text: SIG.dark, sub: SIG.body, item: SIG.paper, label: SIG.kick, border: SIG.rule, headerFallback: SIG.night2 },
+  night: { page: SIG.night, card: SIG.night2, text: SIG.ink, sub: SIG.soft, item: SIG.deep, label: SIG.mint, border: "#2a2660", headerFallback: SIG.night2 },
   plain: { page: "#f3f1ea", card: "#faf9f5", text: "#1f1f1f", sub: "#55524a", item: "#efede6", label: "#7a4a1f", border: "#dedbd0", headerFallback: "#7a4a1f" },
 };
 const FONT_STACK = { serif: "Georgia,'Times New Roman',serif", sans: "Arial,Helvetica,sans-serif" } as const;
@@ -27,18 +30,23 @@ const KIND_PATH = { listing: "/connect/listings/", problem: "/connect/problems/"
 function buttonHtml(issue: IssueData, theme: Theme, label: string, href: string): string {
   const radius = issue.buttonStyle === "round" ? "999px" : issue.buttonStyle === "square" ? "6px" : "999px";
   const outline = issue.buttonStyle === "outline";
-  const bg = outline ? "transparent" : issue.accent;
-  const color = outline ? (issue.look === "night" ? theme.text : issue.accent) : "#ffffff";
-  const border = outline ? `2px solid ${issue.look === "night" ? theme.text : issue.accent}` : `2px solid ${issue.accent}`;
-  return `<a href="${escapeHtml(href)}" style="display:inline-block;padding:14px 26px;border-radius:${radius};background:${bg};border:${border};color:${color};text-decoration:none;font-weight:bold;font-size:16px;">${escapeHtml(label)}</a>`;
+  // Nacht wie auf der Website: weisser Knopf mit Nachtschrift; sonst die gewaehlte Akzentfarbe.
+  const night = issue.look === "night";
+  const bg = outline ? "transparent" : night ? "#ffffff" : issue.accent;
+  const color = outline ? (night ? theme.text : issue.accent) : night ? "#0b0a24" : "#ffffff";
+  const border = outline ? `2px solid ${night ? theme.text : issue.accent}` : `2px solid ${bg}`;
+  const arrow = issue.look === "plain" ? "" : " &rarr;";
+  return `<a href="${escapeHtml(href)}" style="display:inline-block;padding:14px 26px;border-radius:${radius};background:${bg};border:${border};color:${color};text-decoration:none;font-weight:bold;font-size:16px;font-family:Arial,Helvetica,sans-serif;">${escapeHtml(label)}${arrow}</a>`;
 }
 
 function blockHtml(block: Block, issue: IssueData, theme: Theme, ctx: RenderContext): string {
-  const rich: RichStyle = { color: theme.text, linkColor: issue.look === "night" ? "#7ee8d6" : issue.accent, fontSize: 16, lineHeight: 25, headingCase: issue.headingCase, headingColor: theme.text };
+  const rich: RichStyle = { color: theme.text, linkColor: issue.look === "night" ? SIG.mint : issue.accent, fontSize: 16, lineHeight: 25, headingCase: issue.headingCase, headingColor: theme.text };
   switch (block.type) {
     case "text": return renderRich(block.text, rich);
     case "divider": return `<hr style="border:none;border-top:1px solid ${theme.border};margin:22px 0;">`;
-    case "quote": return `<blockquote style="margin:0 0 18px;padding:12px 16px;border-left:4px solid ${issue.accent};background:${theme.item};color:${theme.text};font-size:17px;line-height:26px;font-style:italic;">„${escapeHtml(block.text)}“${block.by ? `<br><span style="font-size:13px;font-style:normal;color:${theme.sub};">${escapeHtml(block.by)}</span>` : ""}</blockquote>`;
+    case "quote": return issue.look === "plain"
+      ? `<blockquote style="margin:0 0 18px;padding:12px 16px;border-left:4px solid ${issue.accent};background:${theme.item};color:${theme.text};font-size:17px;line-height:26px;font-style:italic;">„${escapeHtml(block.text)}“${block.by ? `<br><span style="font-size:13px;font-style:normal;color:${theme.sub};">${escapeHtml(block.by)}</span>` : ""}</blockquote>`
+      : `<blockquote style="margin:8px 0 24px;padding:2px 0 2px 20px;border-left:2px solid ${SIG.violet};color:${theme.text};font-family:${SIG.serif};font-size:23px;line-height:30px;font-style:italic;">${escapeHtml(block.text)}${block.by ? `<br><span style="display:inline-block;margin-top:10px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-style:normal;color:${theme.sub};">${escapeHtml(block.by)}</span>` : ""}</blockquote>`;
     case "button": {
       const href = safeHref(block.href, ctx.appOrigin);
       return href && block.label ? `<p style="margin:6px 0 18px;">${buttonHtml(issue, theme, block.label, href)}</p>` : "";
@@ -55,11 +63,35 @@ function blockHtml(block: Block, issue: IssueData, theme: Theme, ctx: RenderCont
 
 /** Die festen Worte der Mail (Kopf und Fuss) je Sprache. Der Inhalt der Ausgabe steht in ihrer Sprache schon in den Bausteinen. */
 const FOOTER = {
-  de: { name: "Aus dem Netzwerk", why: "Du bekommst diese Mail, weil du dich für „Aus dem Netzwerk“ angemeldet und per Mail bestätigt hast.", unsubscribe: "Mit einem Klick abmelden", unsubscribeShort: "Abmelden", privacy: "Datenschutz", imprint: "Impressum" },
-  en: { name: "From the network", why: "You are getting this email because you signed up for “From the network” and confirmed by email.", unsubscribe: "Unsubscribe with one click", unsubscribeShort: "Unsubscribe", privacy: "Privacy", imprint: "Legal notice" },
+  de: { kicker: "Der Newsletter von Made2Found", name: "Aus dem Netzwerk", why: "Du bekommst diese Mail, weil du dich für „Aus dem Netzwerk“ angemeldet und per Mail bestätigt hast.", unsubscribe: "Mit einem Klick abmelden", unsubscribeShort: "Abmelden", privacy: "Datenschutz", imprint: "Impressum" },
+  en: { kicker: "The Made2Found newsletter", name: "From the network", why: "You are getting this email because you signed up for “From the network” and confirmed by email.", unsubscribe: "Unsubscribe with one click", unsubscribeShort: "Unsubscribe", privacy: "Privacy", imprint: "Legal notice" },
 } as const;
 
 export function renderNewsletterHtml(issue: IssueData, ctx: RenderContext): string {
+  return issue.look === "plain" ? renderPlainHtml(issue, ctx) : renderSignatureHtml(issue, ctx);
+}
+
+/** Hell und Nacht im Signature-Erscheinungsbild: Kopf auf dem Nachthimmel, Inhalt hell oder dunkel, Fuss in Nacht. */
+function renderSignatureHtml(issue: IssueData, ctx: RenderContext): string {
+  const theme = THEMES[issue.look];
+  const font = FONT_STACK[issue.font];
+  const words = FOOTER[issue.language];
+  const upper = issue.headingCase === "upper";
+  const logoUrl = ctx.logoUrl ?? `${ctx.appOrigin}/brand/made2found-logo-on-dark.png`;
+  const header =
+    issue.headerMode === "image" && issue.headerImagePath
+      ? `<tr><td style="padding:0;"><img src="${escapeHtml(ctx.imageUrl(issue.headerImagePath))}" alt="${escapeHtml(issue.headerAlt)}" width="600" style="display:block;width:100%;height:auto;"></td></tr>`
+      : issue.headerMode === "gradient"
+        ? signatureHeader({ logoUrl, kicker: words.kicker, titleHtml: signatureTitle(words.name, SIG.ink, { upper }) })
+        : `<tr><td style="padding:30px 32px 0;">${signatureTitle(words.name, theme.text, { upper, size: 28 })}</td></tr>`;
+  const body = issue.blocks.map((block) => blockHtml(block, issue, theme, ctx)).join("");
+  const rows = `${header}
+          <tr><td style="padding:30px 32px 18px;font-family:${font};color:${theme.text};">${body}</td></tr>
+          ${signatureFooter({ lines: [words.why], links: [{ label: words.unsubscribe, href: ctx.unsubscribeUrl }, { label: words.privacy, href: ctx.privacyUrl }, { label: words.imprint, href: ctx.imprintUrl }] })}`;
+  return signatureFrame({ lang: issue.language, title: issue.subject, preheader: issue.preheader, page: theme.page, card: theme.card, rows });
+}
+
+function renderPlainHtml(issue: IssueData, ctx: RenderContext): string {
   const theme = THEMES[issue.look];
   const font = FONT_STACK[issue.font];
   const words = FOOTER[issue.language];

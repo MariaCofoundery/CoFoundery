@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BlogListView } from "@/features/blog/BlogListView";
+import { BlogListView, countByCategory } from "@/features/blog/BlogListView";
 import { listBlogCategories, listPublishedBlogPosts } from "@/features/blog/blogData";
 import { blogCopy, type BlogLanguage } from "@/features/blog/blogModel";
 import { getRequestLocale } from "@/i18n/getLocale";
@@ -23,14 +23,15 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
-export default async function BlogIndexPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
-  const language = await chosenLanguage((await searchParams).lang);
+export default async function BlogIndexPage({ searchParams }: { searchParams: Promise<{ lang?: string; nl?: string }> }) {
+  const query = await searchParams;
+  const language = await chosenLanguage(query.lang);
   const copy = blogCopy(language);
   const other: BlogLanguage = language === "de" ? "en" : "de";
   const [posts, others, categories] = await Promise.all([listPublishedBlogPosts(language), listPublishedBlogPosts(other), listBlogCategories(language)]);
   return (
     <BlogListView
-      language={language} posts={posts} categories={categories} activeSlug={null} title={copy.title} intro={copy.intro} empty={copy.empty}
+      language={language} posts={posts} categories={categories} counts={countByCategory(posts)} activeSlug={null} empty={copy.empty} newsletterStatus={query.nl ?? null}
       otherLanguageLink={others.length > 0 ? { href: `/blog?lang=${other}`, label: blogCopy(other).otherList, lang: other } : null}
     />
   );

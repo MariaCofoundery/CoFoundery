@@ -29,6 +29,11 @@ export function getEmailLogoUrl() {
   return toPublicAppUrl("/brand/made2found-logo-on-light.png");
 }
 
+/** Das Logo fuer dunklen Grund (Mail-Kopf im Signature-Erscheinungsbild). */
+export function getEmailLogoOnDarkUrl() {
+  return toPublicAppUrl("/brand/made2found-logo-on-dark.png");
+}
+
 export function getReadMyMindStartedEmailCopy(
   locale: AppLocale,
   input: ReadMyMindStartedCopyInput

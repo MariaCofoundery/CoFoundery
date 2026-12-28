@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { isProductChromePath } from "@/features/navigation/productChromePath";
 import { parseBlogDraftJson } from "@/features/blog/blogDraftImport";
 import { parseInline, parseRich, toPlainText } from "@/features/blog/blogMarkup";
-import { blogButtonHref, blogPostProblems, emptyBlogPost, isValidSlug, normalizeBlogPost, readingMinutes, sanitizeBlogBlocks, searchDescription, searchTitle, slugify, type BlogPostData } from "@/features/blog/blogModel";
+import { blogButtonHref, blogPostProblems, blogTone, emptyBlogPost, isValidSlug, normalizeBlogPost, readingMinutes, sanitizeBlogBlocks, searchDescription, searchTitle, slugify, type BlogPostData } from "@/features/blog/blogModel";
 
 const root = new URL("../../../../", import.meta.url).pathname;
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -85,18 +85,23 @@ test("the blog is public and not part of the product chrome", () => {
 });
 
 test("public pages carry imprint and privacy, the feed and per-post SEO", () => {
-  assert.match(read("src/features/blog/BlogFooter.tsx"), /href="\/impressum"/);
-  assert.match(read("src/features/blog/BlogFooter.tsx"), /href="\/datenschutz"/);
-  for (const page of ["src/features/blog/BlogListView.tsx", "src/app/blog/[slug]/page.tsx"]) assert.match(read(page), /<BlogFooter/, page);
+  // Seit 28.12.2026 im Rahmen der oeffentlichen Seiten: Impressum und Datenschutz stehen im Fuss von SiteShell.
+  const legal = read("src/data/site.ts");
+  assert.match(legal, /href: "\/impressum"/);
+  assert.match(legal, /href: "\/datenschutz"/);
+  assert.match(read("src/components/site/SiteShell.tsx"), /c\.legal\.map/);
+  for (const page of ["src/features/blog/BlogListView.tsx", "src/app/blog/[slug]/page.tsx"]) assert.match(read(page), /<SiteShell/, page);
   const post = read("src/app/blog/[slug]/page.tsx");
-  for (const piece of [/canonical/, /languages/, /openGraph/, /twitter/, /BlogPosting/, /alt=\{post\.coverAlt\}/]) assert.match(post, piece);
+  for (const piece of [/canonical/, /languages/, /openGraph/, /twitter/, /BlogPosting/]) assert.match(post, piece);
+  assert.match(read("src/features/blog/BlogArticleView.tsx"), /alt=\{post\.coverAlt\}/);
+  assert.match(read("src/features/blog/BlogListView.tsx"), /href="\/blog\/feed\.xml"/, "the feed stays linked");
   assert.match(read("src/app/blog/feed.xml/route.ts"), /application\/rss\+xml/);
   assert.match(read("src/app/sitemap.ts"), /listBlogSitemap/);
   assert.match(read("src/app/blog/layout.tsx"), /application\/rss\+xml/);
 });
 
 test("the language switch only appears where a translation exists", () => {
-  const post = read("src/app/blog/[slug]/page.tsx");
+  const post = read("src/features/blog/BlogArticleView.tsx");
   assert.match(post, /post\.translations\.length > 0/);
   const index = read("src/app/blog/page.tsx");
   assert.match(index, /others\.length > 0/);
@@ -183,13 +188,30 @@ test("categories: one per post, taken from the import by address, shown only wit
   assert.match(read("src/app/sitemap.ts"), /listBlogCategorySitemap/);
 });
 
-test("the blog header carries Mia, the category chips wrap instead of scrolling sideways", () => {
+test("the blog carries Mia, the category chips wrap instead of scrolling sideways, every topic is visible with its description", () => {
   const view = read("src/features/blog/BlogListView.tsx");
   assert.match(view, /src="\/brand\/mia\.png"/);
   assert.match(view, /alt=\{copy\.miaAlt\}/);
-  assert.match(view, /<nav aria-label=\{copy\.categories\} className="mt-8 flex flex-wrap/);
+  assert.match(view, /<nav aria-label=\{copy\.categories\}>\s*<ul className=\{b\.filter\}>/);
+  assert.match(view, /c\.description/);
   assert.doesNotMatch(view, /overflow-x-auto/);
-  assert.match(view, /min-h-11/);
+  const css = read("src/features/blog/blog.module.css");
+  assert.match(css, /\.filter \{[^}]*flex-wrap: wrap/);
+  assert.doesNotMatch(css, /overflow-x: (auto|scroll)/);
+  assert.match(css, /\.filter a \{[^}]*min-height: 44px/);
+});
+
+test("category colors are fixed per category, not by position in the public list", () => {
+  assert.equal(blogTone("zu-zweit-gruenden"), blogTone("zu-zweit-gruenden"));
+  assert.equal(blogTone(""), "none");
+  assert.match(blogTone("ein-neues-thema"), /^[0-5]$/);
+});
+
+test("the admin preview shows the same article view as the blog", () => {
+  const preview = read("src/app/(product)/admin/blog/[postId]/vorschau/page.tsx");
+  assert.match(preview, /requirePlatformAdmin\(\)/);
+  assert.match(preview, /<BlogArticleView/);
+  assert.match(read("src/app/blog/[slug]/page.tsx"), /<BlogArticleView/);
 });
 
 test("search fields: own title and description win, otherwise title and excerpt; reading time is derived", () => {

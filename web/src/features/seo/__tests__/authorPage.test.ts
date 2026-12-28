@@ -38,7 +38,7 @@ test("Seite, Person und Verweise passen zusammen", () => {
   assert.match(page, /alternates: \{ canonical: AUTHOR_PATH \}/);
   assert.match(read("../../../app/sitemap.ts"), /"\/maria-schulz"/);
   assert.match(buildLlmsTxt({ origin: "https://made2found.de", posts: [] }), /\(https:\/\/made2found\.de\/maria-schulz\)/);
-  assert.match(read("../../../app/blog/[slug]/page.tsx"), /isFounder \? <Link href=\{AUTHOR_PATH\}/);
+  assert.match(read("../../../features/blog/BlogArticleView.tsx"), /founder \? <Link href=\{AUTHOR_PATH\}/);
   assert.match(read("../../../app/(marketing)/page.tsx"), /<Link href="\/maria-schulz" className=\{s\.link\}/);
 });
 

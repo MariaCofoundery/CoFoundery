@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BlogListView } from "@/features/blog/BlogListView";
+import { BlogListView, countByCategory } from "@/features/blog/BlogListView";
 import { listBlogCategories, listPublishedBlogPosts } from "@/features/blog/blogData";
 import { blogCopy, type BlogLanguage } from "@/features/blog/blogModel";
 import { getRequestLocale } from "@/i18n/getLocale";
@@ -34,13 +34,15 @@ export default async function BlogCategoryPage({ params, searchParams }: Props) 
   const language = await chosenLanguage(query.lang);
   const copy = blogCopy(language);
   const other: BlogLanguage = language === "de" ? "en" : "de";
-  const [categories, posts, otherCategories] = await Promise.all([listBlogCategories(language), listPublishedBlogPosts(language, slug), listBlogCategories(other)]);
+  // Alle Beitraege der Sprache in einem Gang: daraus die dieser Kategorie und die Anzahl je Thema.
+  const [categories, all, otherCategories] = await Promise.all([listBlogCategories(language), listPublishedBlogPosts(language), listBlogCategories(other)]);
+  const posts = all.filter((p) => p.categorySlug === slug);
   const category = categories.find((c) => c.slug === slug);
   // Eine Kategorie ohne veroeffentlichten Beitrag in dieser Sprache gibt es oeffentlich nicht (404), ausser sie hat Beitraege in der anderen Sprache.
   if (!category) notFound();
   return (
     <BlogListView
-      language={language} posts={posts} categories={categories} activeSlug={slug} title={category.name} intro={category.description || copy.intro} empty={copy.categoryEmpty}
+      language={language} posts={posts} categories={categories} counts={countByCategory(all)} activeSlug={slug} empty={copy.categoryEmpty} newsletterStatus={null}
       otherLanguageLink={otherCategories.some((c) => c.slug === slug) ? { href: `/blog/kategorie/${slug}?lang=${other}`, label: blogCopy(other).otherList, lang: other } : null}
     />
   );

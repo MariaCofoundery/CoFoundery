@@ -58,8 +58,11 @@ test("render: the mail has the unsubscribe link, imprint and privacy, a text ver
 
 test("render: the three looks differ, the night look has the dark ground, a header image carries its description", () => {
   const base = { ...emptyIssue(), subject: "s", blocks: [{ id: "a", type: "text" as const, text: "x" }] };
-  assert.match(renderNewsletterHtml({ ...base, look: "night" }, ctx), /#0e0e22/);
-  assert.match(renderNewsletterHtml({ ...base, look: "light" }, ctx), /#f4f3fb/);
+  // Hell und Nacht im Signature-Erscheinungsbild der Website (Nachthimmel #06051a, Papier #f5f4f9), Schlicht bleibt.
+  assert.match(renderNewsletterHtml({ ...base, look: "night" }, ctx), /background:#06051a/);
+  assert.match(renderNewsletterHtml({ ...base, look: "light" }, ctx), /background:#f5f4f9/);
+  assert.match(renderNewsletterHtml({ ...base, look: "light", headerMode: "gradient" }, ctx), /made2found-logo-on-dark\.png/);
+  assert.match(renderNewsletterHtml({ ...base, look: "light", headerMode: "gradient", headingCase: "normal" }, ctx), /<em style="font-family:Georgia[^"]*">Netzwerk<\/em>/);
   assert.match(renderNewsletterHtml({ ...base, look: "plain" }, ctx), /#f3f1ea/);
   const html = renderNewsletterHtml({ ...base, headerMode: "image", headerImagePath: "a.jpg", headerAlt: "Zwei Menschen" }, ctx);
   assert.match(html, /<img src="https:\/\/img\.test\/a\.jpg" alt="Zwei Menschen"/);
