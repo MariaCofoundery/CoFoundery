@@ -41,3 +41,20 @@ test("Seite, Person und Verweise passen zusammen", () => {
   assert.match(read("../../../app/blog/[slug]/page.tsx"), /isFounder \? <Link href=\{AUTHOR_PATH\}/);
   assert.match(read("../../../app/(marketing)/page.tsx"), /<Link href="\/maria-schulz" className=\{s\.link\}/);
 });
+
+test("Erscheinungsbild (28.12.2026): gemeinsamer Rahmen, Marias Saetze unveraendert, kursiv nur das Satzende", () => {
+  assert.match(page, /<SiteShell /);
+  assert.doesNotMatch(page, /HomepageNav|landing\.module|author\.module/);
+  const de = getAuthorPageContent("de");
+  // Die Ueberschriften sind dieselben wie vorher; "accent" markiert nur, was kursiv steht.
+  assert.equal(de.hero.title, "Hi, ich bin Maria.");
+  assert.equal(de.work.title, "Ernst nehmen, ohne bierernst zu werden.");
+  for (const c of [de, getAuthorPageContent("en")]) {
+    for (const block of [c.hero, c.story, c.work, c.skills, c.personal, c.podcast, c.closing]) {
+      assert.ok(block.title.endsWith(block.accent), `${block.title} / ${block.accent}`);
+    }
+  }
+  // Kodex-Grenze steht sichtbar auf der Seite, das Zitat wird Wort fuer Wort eingeblendet.
+  assert.match(page, /boundaryParts\(c\.work\.boundary\)/);
+  assert.match(page, /<blockquote className=\{s\.quote\} data-words><Words text=\{c\.story\.quote\} \/><\/blockquote>/);
+});

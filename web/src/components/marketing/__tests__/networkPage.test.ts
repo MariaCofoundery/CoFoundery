@@ -7,10 +7,7 @@ import { getNetworkPageContent } from "@/data/networkPage";
 
 const page = readFileSync("src/app/(marketing)/netzwerk/page.tsx", "utf8");
 const homePage = readFileSync("src/app/(marketing)/page.tsx", "utf8");
-const advisorPage = readFileSync("src/app/(marketing)/fuer-advisor/page.tsx", "utf8");
 const sitemap = readFileSync("src/app/sitemap.ts", "utf8");
-const art = readFileSync("src/components/marketing/NetworkArt.tsx", "utf8");
-const css = readFileSync("src/components/marketing/landing.module.css", "utf8");
 
 type Locale = "de" | "en";
 const LOCALES: Locale[] = ["de", "en"];
@@ -62,10 +59,12 @@ test("the notification promise matches the app: a short mail, at most when somet
 });
 
 test("every example is labelled as an example and the page invents no voices", () => {
-  assert.equal(getNetworkPageContent("de").hero.example, "Beispiel");
-  assert.equal(getNetworkPageContent("en").hero.example, "Example");
+  for (const locale of LOCALES) {
+    const f = getNetworkPageContent(locale).features;
+    for (const label of [f.post.example, f.find.example, f.alert.example]) assert.match(label, locale === "de" ? /^Beispiel/ : /^Example/, label);
+  }
   assert.match(getNetworkPageContent("de").features.post.windowLabel, /Beispiel/);
-  assert.equal((page.match(/\{c\.hero\.example\}/g) ?? []).length >= 3, true);
+  for (const marker of ["f.post.example", "f.find.example", "f.alert.example"]) assert.ok(page.includes(`{${marker}}`), marker);
   assert.doesNotMatch(page, /Was andere sagen|Platzhalter|testimonial/i);
 });
 
@@ -75,14 +74,14 @@ test("every call to action leads into the sign-in or the beta access box", () =>
   assert.match(page, /href="#zugang"/);
   assert.match(page, /id="zugang"/);
   assert.match(page, /getBetaAccessRequestHref\(\)/);
-  assert.match(page, /<FloatingStart/);
 });
 
-test("the page is in the sitemap and linked from the start page, the advisor page and every footer", () => {
+test("the page is in the sitemap and linked from the start page and every header and footer", () => {
   assert.match(sitemap, /"\/netzwerk"/);
   assert.equal(getHomepageContent("de").net.connect.moreHref, "/netzwerk");
   assert.equal(getHomepageContent("en").net.connect.moreHref, "/netzwerk");
-  for (const source of [advisorPage, page]) assert.match(source, /<Link href="\/netzwerk">\{(c|home)\.network\}<\/Link>/);
+  // Seit 28.12.2026 kommen Kopfzeile und Fuss aller oeffentlichen Seiten aus SiteShell (data/site.ts).
+  assert.ok(getSiteContent("de").nav.some((link) => link.href === "/netzwerk"));
   // Die Startseite (seit 27.12.2026 im gemeinsamen Rahmen): Tuer "Netzwerk" und Eintrag im Fuss.
   assert.ok(getHomepageContent("de").home.doors.items.some((door) => door.href === "/netzwerk"));
   assert.match(homePage, /<SiteShell>/);
@@ -90,10 +89,14 @@ test("the page is in the sitemap and linked from the start page, the advisor pag
   assert.match(page, /alternates: \{ canonical: "\/netzwerk" \}/);
 });
 
-test("the art is a still drawing that only moves with CSS and the heading never wraps", () => {
-  assert.match(art, /aria-hidden="true"/);
-  assert.doesNotMatch(art, /useEffect|requestAnimationFrame|"use client"/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.land \* \{ animation: none !important/);
-  assert.match(css, /\.advHero h1 \{[^}]*white-space: nowrap/);
-  assert.match(css, /@keyframes netRipple/);
+test("the page uses the shared public look, and every italic heading ending really ends its sentence", () => {
+  assert.match(page, /<SiteShell /);
+  assert.doesNotMatch(page, /HomepageNav|landing\.module|FloatingStart|NetworkArt/);
+  for (const locale of LOCALES) {
+    const c = getNetworkPageContent(locale);
+    const f = c.features;
+    for (const [title, accent] of [[f.title, f.accent], [f.post.title, f.post.accent], [f.find.title, f.find.accent], [f.alert.title, f.alert.accent], [c.steps.title, c.steps.accent], [c.faq.title, c.faq.accent]]) {
+      assert.ok(title.endsWith(accent), `${locale}: ${title} / ${accent}`);
+    }
+  }
 });

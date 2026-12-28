@@ -1,4 +1,5 @@
-// Oeffentliche Seite zu Connect (/netzwerk), Entwurf vom 24.11.2026.
+// Oeffentliche Seite zu Connect (/netzwerk), Entwurf vom 24.11.2026, seit 28.12.2026 im Erscheinungsbild der
+// oeffentlichen Seiten (Beispiel-Beschriftungen und Schritt-Satz aus dem freigegebenen Signature-Entwurf).
 //
 // Mit Maria abgestimmt:
 //   - Ueberschrift "Du siehst ein Problem? Mach es sichtbar." (Dominoeffekt: wer ein Problem bekannt macht,
@@ -32,9 +33,13 @@ const de = {
   features: {
     label: "Was du hier tun kannst",
     title: "Sichtbar machen. Finden. Dranbleiben.",
+    accent: "Dranbleiben.",
+    intro: "Für alle, die etwas suchen oder beitragen wollen.",
     post: {
       label: "Einstellen",
       title: "Etwas sichtbar machen.",
+      accent: "sichtbar machen.",
+      example: "Beispiel mit erfundenem Eintrag",
       text: "Ein Gesuch, ein Angebot oder ein Problem: Du entscheidest, was du einstellst.",
       bullets: ["Beschreib es so konkret, dass jemand ohne deinen Hintergrund versteht, worum es geht", "Du kannst es pausieren, verlängern oder als erledigt markieren", "Veröffentlichen geht mit deinem Connect-Profil"],
       windowLabel: "Beispiel des Formulars zum Einstellen eines Problems",
@@ -48,12 +53,16 @@ const de = {
     find: {
       label: "Finden",
       title: "Passendes finden. Kontakt aufnehmen.",
+      accent: "Kontakt aufnehmen.",
+      example: "Beispiel mit erfundenen Einträgen",
       text: "Durchsuche Gesuche, Angebote und Probleme und finde Menschen, Teams und Projekte.",
       bullets: ["Menschen, Teams und Projekte im Netzwerk", "Kontakt läuft immer über einen Eintrag, mit einer kurzen Nachricht", "Blockieren und Melden jederzeit"],
     },
     alert: {
       label: "Dranbleiben",
       title: "Du musst nicht jeden Tag nachsehen.",
+      accent: "nachsehen.",
+      example: "Beispiel einer Benachrichtigungsregel",
       text: "Sag uns, was du suchst. Wir melden uns, wenn jemand etwas einstellt, das dazu passt.",
       bullets: ["Eine kurze Mail, höchstens wenn etwas Neues passt", "In der Mail stehen keine Namen", "Jederzeit abstellbar"],
       windowLabel: "Beispiel einer Benachrichtigungsregel",
@@ -70,6 +79,9 @@ const de = {
   steps: {
     label: "So startest du",
     title: "In drei Schritten loslegen.",
+    accent: "loslegen.",
+    lead: "Ein Eintrag reicht, damit jemand anfangen kann.",
+    numbers: ["eins", "zwei", "drei"],
     items: [
       { title: "Zugang holen", text: "Mit Zugangscode, oder frag ihn bei uns an." },
       { title: "Connect-Profil anlegen", text: "Damit andere sehen, von wem ein Eintrag kommt." },
@@ -79,6 +91,7 @@ const de = {
 
   faq: {
     title: "Häufige Fragen",
+    accent: "Fragen",
     items: [
       { q: "Muss ich Gründer:in sein?", a: "Nein. Connect ist für alle, die etwas suchen oder beitragen wollen." },
       { q: "Wer sieht meine Einträge?", a: "Zurzeit sehen deine Einträge Mitglieder von Made2Found. Kontakt läuft immer über einen Eintrag." },
@@ -114,9 +127,13 @@ const en: typeof de = {
   features: {
     label: "What you can do here",
     title: "Make visible. Find. Stay in the loop.",
+    accent: "Stay in the loop.",
+    intro: "For everyone who wants to look for something or contribute.",
     post: {
       label: "Post",
       title: "Make something visible.",
+      accent: "visible.",
+      example: "Example with a made-up listing",
       text: "A request, an offer or a problem: you decide what you post.",
       bullets: ["Describe it so concretely that someone without your background understands what it is about", "You can pause it, renew it or mark it as done", "Publishing works with your Connect profile"],
       windowLabel: "Example of the form for posting a problem",
@@ -130,12 +147,16 @@ const en: typeof de = {
     find: {
       label: "Find",
       title: "Find what fits. Get in touch.",
+      accent: "Get in touch.",
+      example: "Example with made-up listings",
       text: "Browse requests, offers and problems and find people, teams and projects.",
       bullets: ["People, teams and projects in the network", "Contact always goes through a listing, with a short message", "Block and report at any time"],
     },
     alert: {
       label: "Stay in the loop",
       title: "You do not have to check every day.",
+      accent: "every day.",
+      example: "Example of a notification rule",
       text: "Tell us what you are looking for. We get in touch when someone posts something that fits.",
       bullets: ["A short email, at most when something new fits", "No names in the email", "Can be switched off at any time"],
       windowLabel: "Example of a notification rule",
@@ -152,6 +173,9 @@ const en: typeof de = {
   steps: {
     label: "How to start",
     title: "Get going in three steps.",
+    accent: "in three steps.",
+    lead: "One listing is enough for someone to get started.",
+    numbers: ["one", "two", "three"],
     items: [
       { title: "Get access", text: "With an access code, or ask us for one." },
       { title: "Create your Connect profile", text: "So others see who a listing comes from." },
@@ -161,6 +185,7 @@ const en: typeof de = {
 
   faq: {
     title: "Frequently asked questions",
+    accent: "questions",
     items: [
       { q: "Do I have to be a founder?", a: "No. Connect is for everyone who wants to look for something or contribute." },
       { q: "Who sees my listings?", a: "For now, members of Made2Found see your listings. Contact always goes through a listing." },

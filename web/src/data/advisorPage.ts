@@ -1,4 +1,6 @@
-// Oeffentliche Seite "Fuer Advisor und Accelerator" (/fuer-advisor), Entwurf vom 24.11.2026.
+// Oeffentliche Seite "Fuer Programme" (bis 28.12.2026 /fuer-advisor, jetzt /fuer-programme), Entwurf vom 24.11.2026,
+// seit 28.12.2026 im Erscheinungsbild der oeffentlichen Seiten. Die Freigabe-Karten und Beispiel-Beschriftungen
+// stammen aus dem Signature-Entwurf, den Maria am 27.12.2026 freigegeben hat.
 //
 // Inhalt, mit Maria abgestimmt:
 //   - eine Seite fuer Advisor und Accelerator zusammen; Advisor koennen auch allein sein (ein Programm ist
@@ -17,6 +19,7 @@ import { FREE_NOW } from "@/data/homepage";
 
 export type AdvisorTask = { title: string; who: string; status: string; tone: "open" | "due" | "done" };
 export type AdvisorEvent = { when: string; title: string; kind: string };
+export type ShareCard = { tag: string; shared: boolean; title: string; text: string };
 
 const de = {
   seoTitle: "Für Advisor und Accelerator – Made2Found",
@@ -36,9 +39,13 @@ const de = {
   features: {
     label: "Was du bekommst",
     title: "Ein ruhiger Ort für Teams und Programm.",
+    accent: "Teams und Programm.",
+    intro: "Allein als Mentor:in oder mit einem ganzen Programm. Einladungen gehen in beide Richtungen.",
     team: {
       label: "Teams",
       title: "Teams im Blick behalten.",
+      accent: "Blick behalten.",
+      example: "Beispiel mit erfundenen Aufgaben",
       text: "Teams laden dich ein, oder du lädst sie ein. Im Teamraum seht ihr gemeinsam, was ansteht.",
       bullets: ["Aufgaben, wer macht was und Kommentare an einem Ort", "Nächste Termine und Schritte im Kalender", "Einladungen gehen in beide Richtungen"],
       windowLabel: "Beispiel des Teamraums mit erfundenen Aufgaben",
@@ -55,6 +62,8 @@ const de = {
     program: {
       label: "Programm",
       title: "Ein Programm führen.",
+      accent: "führen.",
+      example: "Beispiel mit erfundenen Terminen",
       text: "Plane Formate und Termine für deine Teams und halte Meilensteine fest.",
       bullets: ["Formate wie Workshop, Masterclass, Mentoring oder Office Hours", "Ein Kalender mit allen Terminen", "Meilensteine und Updates pro Team"],
       windowLabel: "Beispiel eines Programmplans mit erfundenen Terminen",
@@ -70,6 +79,13 @@ const de = {
     shares: {
       label: "Freigaben",
       title: "Nur sehen, was Teams freigeben.",
+      accent: "freigeben.",
+      cards: [
+        { tag: "freigegeben", shared: true, title: "Arbeitsprofil", text: "Wie eine Person arbeitet, so wie sie es selbst beschreibt." },
+        { tag: "freigegeben", shared: true, title: "Teambericht", text: "Wo das Team ähnlich tickt und wo verschieden, mit Fragen für das Gespräch." },
+        { tag: "nicht freigegeben", shared: false, title: "Founder Setup", text: "Worauf sich das Team geeinigt hat. Erst sichtbar, wenn das Team es will." },
+      ] as ShareCard[],
+      example: "Beispiel: so sieht es aus, wenn ein Team zwei von drei Teilen freigegeben hat.",
       text: "Arbeitsprofil, Teambericht und Founder Setup sind getrennte Freigaben. Jede gilt für sich, und ein Team kann sie zurücknehmen.",
       bullets: ["Kein Zugriff auf Rohantworten", "Du siehst, was ein Team dir zeigen will, nicht mehr", "Jede Freigabe ist einzeln sichtbar und einzeln widerrufbar"],
     },
@@ -78,6 +94,9 @@ const de = {
   steps: {
     label: "So startest du",
     title: "In drei Schritten loslegen.",
+    accent: "loslegen.",
+    lead: "Allein geht es auch. Ein Programm legst du an, wenn du eins führst.",
+    numbers: ["eins", "zwei", "drei"],
     items: [
       { title: "Zugang holen", text: "Mit Zugangscode, oder frag ihn bei uns an." },
       { title: "Profil anlegen", text: "Ein Programm legst du an, wenn du eins führst. Allein geht es auch." },
@@ -93,8 +112,11 @@ const de = {
     body: "Hallo Made2Found-Team,\n\nich führe ein Programm und möchte mit euch sprechen.\n\nKurz zu mir und dem Programm:\n[bitte ergänzen]\n\nViele Grüße",
   },
 
+  workshops: { label: "Dazu buchbar", title: "Eine Workshop-Reihe für eure ganze Kohorte", cta: "Zu den Workshops" },
+
   faq: {
     title: "Häufige Fragen",
+    accent: "Fragen",
     items: [
       { q: "Brauche ich ein Programm oder eine Organisation?", a: "Nein. Du kannst auch allein Teams begleiten. Ein Programm legst du an, wenn du Formate, Termine und Meilensteine für mehrere Teams führen willst." },
       { q: "Wer lädt wen ein?", a: "Beides geht: Teams können dich einladen, und du kannst Teams einladen." },
@@ -131,9 +153,13 @@ const en: typeof de = {
   features: {
     label: "What you get",
     title: "A calm place for teams and program.",
+    accent: "teams and program.",
+    intro: "On your own as a mentor or with a whole program. Invitations go both ways.",
     team: {
       label: "Teams",
       title: "Keep teams in view.",
+      accent: "in view.",
+      example: "Example with made-up tasks",
       text: "Teams invite you, or you invite them. In the team room you see together what is coming up.",
       bullets: ["Tasks, who does what and comments in one place", "Next dates and steps in the calendar", "Invitations go both ways"],
       windowLabel: "Example of the team room with made-up tasks",
@@ -150,6 +176,8 @@ const en: typeof de = {
     program: {
       label: "Program",
       title: "Run a program.",
+      accent: "a program.",
+      example: "Example with made-up dates",
       text: "Plan formats and dates for your teams and keep track of milestones.",
       bullets: ["Formats like workshop, masterclass, mentoring or office hours", "A calendar with all dates", "Milestones and updates per team"],
       windowLabel: "Example of a program plan with made-up dates",
@@ -165,6 +193,13 @@ const en: typeof de = {
     shares: {
       label: "Shares",
       title: "Only see what teams share.",
+      accent: "share.",
+      cards: [
+        { tag: "shared", shared: true, title: "Work profile", text: "How a person works, as they describe it themselves." },
+        { tag: "shared", shared: true, title: "Team report", text: "Where the team ticks alike and where differently, with questions for the conversation." },
+        { tag: "not shared", shared: false, title: "Founder Setup", text: "What the team has agreed on. Only visible when the team wants it." },
+      ] as ShareCard[],
+      example: "Example: how it looks when a team has shared two of three parts.",
       text: "Work profile, team report and Founder Setup are separate shares. Each stands on its own, and a team can take it back.",
       bullets: ["No access to raw answers", "You see what a team wants to show you, nothing more", "Every share is visible on its own and can be revoked on its own"],
     },
@@ -173,6 +208,9 @@ const en: typeof de = {
   steps: {
     label: "How to start",
     title: "Get going in three steps.",
+    accent: "in three steps.",
+    lead: "Going solo works too. You create a program if you run one.",
+    numbers: ["one", "two", "three"],
     items: [
       { title: "Get access", text: "With an access code, or ask us for one." },
       { title: "Create your profile", text: "You create a program if you run one. Going solo works too." },
@@ -188,8 +226,11 @@ const en: typeof de = {
     body: "Hello Made2Found team,\n\nI run a program and would like to talk with you.\n\nA few words about me and the program:\n[please add]\n\nBest regards",
   },
 
+  workshops: { label: "Bookable on top", title: "A workshop series for your whole cohort", cta: "To the workshops" },
+
   faq: {
     title: "Frequently asked questions",
+    accent: "questions",
     items: [
       { q: "Do I need a program or an organization?", a: "No. You can also support teams on your own. You create a program if you want to run formats, dates and milestones for several teams." },
       { q: "Who invites whom?", a: "Both work: teams can invite you, and you can invite teams." },

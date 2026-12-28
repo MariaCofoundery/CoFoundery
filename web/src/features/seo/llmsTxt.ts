@@ -44,7 +44,7 @@ export function buildLlmsTxt({ origin, posts, workshops = null }: { origin: stri
     "",
     `- [Startseite](${origin}/): Erst reden. Dann gründen. Was Made2Found für Mitgründer:innen tut.`,
     `- [Für Gründende](${origin}/fuer-gruendende): Find, Align, Founder Setup und Connect im Detail, mit häufigen Fragen.`,
-    `- [Für Advisor und Accelerator](${origin}/fuer-advisor): Gründungsteams begleiten, mit klarem Rahmen für Freigaben.`,
+    `- [Für Programme, Advisor und Accelerator](${origin}/fuer-programme): Gründungsteams begleiten, mit klarem Rahmen für Freigaben.`,
     `- [Connect](${origin}/netzwerk): das Netzwerk, in dem Bedarf auf Beitrag trifft.`,
     `- [Unsere Haltung](${origin}/informierte-entscheidungen): warum informierte Entscheidungen statt perfekter Matches.`,
     ...(workshops ? [`- [Die Psychologie des Gründens](${origin}/psychologie-des-gruendens): Workshops für Gründungsteams und Programme, mit Maria Schulz. Online oder vor Ort, auf Deutsch, Vorgespräch kostenlos.`] : []),

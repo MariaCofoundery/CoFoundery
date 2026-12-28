@@ -16,14 +16,14 @@ const de = {
   nav: [
     { href: "/fuer-gruendende", label: "Für Gründende" },
     { href: "/psychologie-des-gruendens", label: "Workshops", workshops: true },
-    { href: "/fuer-advisor", label: "Für Programme" },
+    { href: "/fuer-programme", label: "Für Programme" },
     { href: "/netzwerk", label: "Netzwerk" },
     { href: "/blog", label: "Blog" },
     { href: "/maria-schulz", label: "Über uns" },
   ] as SiteLink[],
   footer: [
     { title: "Für Gründende", links: [{ href: "/fuer-gruendende", label: "So funktioniert es" }, { href: "/start", label: "Jetzt starten" }, { href: "/login", label: "Login" }] },
-    { title: "Angebote", links: [{ href: "/psychologie-des-gruendens", label: "Workshops", workshops: true }, { href: "/fuer-advisor", label: "Für Programme" }, { href: "/netzwerk", label: "Netzwerk" }] },
+    { title: "Angebote", links: [{ href: "/psychologie-des-gruendens", label: "Workshops", workshops: true }, { href: "/fuer-programme", label: "Für Programme" }, { href: "/netzwerk", label: "Netzwerk" }] },
     { title: "Wissen", links: [{ href: "/blog", label: "Blog" }, { href: "/made2found-aufs-handy.pdf", label: "Aufs Handy (PDF)" }] },
     { title: "Über uns", links: [{ href: "/maria-schulz", label: "Maria Schulz" }, { href: "/kodex", label: "Kodex" }, { href: "/informierte-entscheidungen", label: "Unsere Haltung" }] },
   ] as Array<{ title: string; links: SiteLink[] }>,
@@ -47,14 +47,14 @@ const en: typeof de = {
   nav: [
     { href: "/fuer-gruendende", label: "For founders" },
     { href: "/psychologie-des-gruendens", label: "Workshops", workshops: true },
-    { href: "/fuer-advisor", label: "For programs" },
+    { href: "/fuer-programme", label: "For programs" },
     { href: "/netzwerk", label: "Network" },
     { href: "/blog", label: "Blog" },
     { href: "/maria-schulz", label: "About" },
   ],
   footer: [
     { title: "For founders", links: [{ href: "/fuer-gruendende", label: "How it works" }, { href: "/start", label: "Get started" }, { href: "/login", label: "Log in" }] },
-    { title: "Offers", links: [{ href: "/psychologie-des-gruendens", label: "Workshops", workshops: true }, { href: "/fuer-advisor", label: "For programs" }, { href: "/netzwerk", label: "Network" }] },
+    { title: "Offers", links: [{ href: "/psychologie-des-gruendens", label: "Workshops", workshops: true }, { href: "/fuer-programme", label: "For programs" }, { href: "/netzwerk", label: "Network" }] },
     { title: "Knowledge", links: [{ href: "/blog", label: "Blog" }, { href: "/made2found-aufs-handy.pdf", label: "On your phone (PDF)" }] },
     { title: "About", links: [{ href: "/maria-schulz", label: "Maria Schulz" }, { href: "/kodex", label: "Code of conduct" }, { href: "/informierte-entscheidungen", label: "Our stance" }] },
   ],

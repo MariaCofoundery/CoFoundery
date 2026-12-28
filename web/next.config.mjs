@@ -15,6 +15,8 @@ const nextConfig = {
       // Frueherer Paarvergleich ("Testfassung", nirgends verlinkt); der heutige Vorhaben-Vergleich liegt im Team.
       { source: "/founder-alignment/vergleich/:partnerId", destination: "/connections", permanent: false },
       { source: "/network/:path*", destination: "/connect/:path*", permanent: false },
+      // Die Seite fuer Programme hiess bis 28.12.2026 /fuer-advisor (oeffentlich, in der Sitemap). Dauerhaft umgezogen.
+      { source: "/fuer-advisor", destination: "/fuer-programme", permanent: true },
     ];
   },
 };
