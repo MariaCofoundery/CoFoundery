@@ -2,14 +2,17 @@ import s from "@/components/site/site.module.css";
 import type { OfferArea } from "@/features/offers/offerModel";
 
 /**
- * Ein Sternbild je Workshop-Welt (28.12.2026), damit die 40 Workshop-Seiten nicht alle gleich aussehen.
+ * Ein Sternbild je Workshop-Welt (28.12.2026, acht Welten seit 20270712120000), damit die Workshop-Seiten nicht alle gleich aussehen.
  * Reine Zier (aria-hidden). Die Farben kommen von .world[data-world=...] (--w, --w2) aus site.module.css.
  *
  *   cofounder   zwei Gruppen und eine Bruecke dazwischen
  *   team        ein Kreis um eine Mitte
  *   identity    ein Stern mit seiner Umlaufbahn
- *   visibility  eine Linie, die nach oben steigt
+ *   courage     eine Linie, die nach oben steigt
+ *   action      Stufen, Schritt fuer Schritt
  *   decision    ein Weg, der sich gabelt
+ *   resilience  durchs Tal und wieder hoch
+ *   leadership  eine Formation, vorne ein heller Stern
  */
 type Pt = readonly [number, number];
 type Motif = { stars: readonly Pt[]; big: readonly Pt[]; lines: ReadonlyArray<readonly [Pt, Pt]>; dashed?: ReadonlyArray<readonly [Pt, Pt]>; orbit?: boolean };
@@ -17,8 +20,11 @@ type Motif = { stars: readonly Pt[]; big: readonly Pt[]; lines: ReadonlyArray<re
 const P = {
   cofounder: { a1: [70, 130], a2: [112, 82], a3: [136, 158], b1: [268, 154], b2: [312, 92], b3: [344, 176] },
   team: { c: [200, 150], n: [200, 52], e: [300, 150], s: [200, 248], w: [100, 150] },
-  visibility: { p1: [52, 252], p2: [124, 214], p3: [184, 196], p4: [246, 132], p5: [326, 66] },
+  courage: { p1: [52, 252], p2: [124, 214], p3: [184, 196], p4: [246, 132], p5: [326, 66] },
   decision: { a: [48, 150], b: [168, 150], u1: [268, 92], u2: [352, 62], d1: [268, 210], d2: [352, 240] },
+  action: { s1: [56, 236], s2: [136, 236], s3: [136, 168], s4: [226, 168], s5: [226, 100], s6: [330, 100] },
+  resilience: { r1: [48, 84], r2: [124, 168], r3: [200, 226], r4: [280, 164], r5: [352, 78] },
+  leadership: { l: [330, 150], a1: [250, 104], a2: [170, 62], b1: [250, 196], b2: [170, 238] },
 } as const;
 
 const MOTIFS: Record<OfferArea, Motif> = {
@@ -40,17 +46,34 @@ const MOTIFS: Record<OfferArea, Motif> = {
     lines: [],
     orbit: true,
   },
-  visibility: {
-    stars: [P.visibility.p1, P.visibility.p2, P.visibility.p3, P.visibility.p4],
-    big: [P.visibility.p5],
-    lines: [[P.visibility.p1, P.visibility.p2], [P.visibility.p2, P.visibility.p3], [P.visibility.p3, P.visibility.p4], [P.visibility.p4, P.visibility.p5]],
-    dashed: [[P.visibility.p5, [366, 40]], [P.visibility.p5, [356, 96]], [P.visibility.p5, [298, 30]]],
+  courage: {
+    stars: [P.courage.p1, P.courage.p2, P.courage.p3, P.courage.p4],
+    big: [P.courage.p5],
+    lines: [[P.courage.p1, P.courage.p2], [P.courage.p2, P.courage.p3], [P.courage.p3, P.courage.p4], [P.courage.p4, P.courage.p5]],
+    dashed: [[P.courage.p5, [366, 40]], [P.courage.p5, [356, 96]], [P.courage.p5, [298, 30]]],
   },
   decision: {
     stars: [P.decision.a, P.decision.u1, P.decision.u2, P.decision.d1, P.decision.d2],
     big: [P.decision.b],
     lines: [[P.decision.a, P.decision.b], [P.decision.b, P.decision.u1], [P.decision.u1, P.decision.u2]],
     dashed: [[P.decision.b, P.decision.d1], [P.decision.d1, P.decision.d2]],
+  },
+  action: {
+    stars: [P.action.s1, P.action.s2, P.action.s3, P.action.s4, P.action.s5],
+    big: [P.action.s6],
+    lines: [[P.action.s1, P.action.s2], [P.action.s2, P.action.s3], [P.action.s3, P.action.s4], [P.action.s4, P.action.s5]],
+    dashed: [[P.action.s5, P.action.s6]],
+  },
+  resilience: {
+    stars: [P.resilience.r1, P.resilience.r2, P.resilience.r3, P.resilience.r4],
+    big: [P.resilience.r5],
+    lines: [[P.resilience.r1, P.resilience.r2], [P.resilience.r2, P.resilience.r3], [P.resilience.r3, P.resilience.r4], [P.resilience.r4, P.resilience.r5]],
+  },
+  leadership: {
+    stars: [P.leadership.a1, P.leadership.a2, P.leadership.b1, P.leadership.b2],
+    big: [P.leadership.l],
+    lines: [[P.leadership.l, P.leadership.a1], [P.leadership.l, P.leadership.b1]],
+    dashed: [[P.leadership.a1, P.leadership.a2], [P.leadership.b1, P.leadership.b2]],
   },
 };
 

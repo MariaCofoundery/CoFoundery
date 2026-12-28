@@ -18,6 +18,7 @@ import {
 
 const source = (path: string) => readFileSync(new URL(`../../../../${path}`, import.meta.url), "utf8");
 const migration = readFileSync(new URL("../../../../../supabase/migrations/20270709120000_m2f_offers.sql", import.meta.url), "utf8");
+const eightWorlds = readFileSync(new URL("../../../../../supabase/migrations/20270712120000_workshops_acht_welten.sql", import.meta.url), "utf8");
 const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
 const fn = (name: string) => {
   const start = migration.indexOf(`create or replace function public.${name}(`);
@@ -46,8 +47,9 @@ test("Parser: unbekannte Werte fallen weg, keine interne Notiz im Modell fuer Mi
 test("Katalog: feste Reihenfolge der Bereiche, leere fallen weg, ohne Bereich ans Ende", () => {
   const groups = groupOffers([offer({ id: "1", area: "decision" }), offer({ id: "2", area: null }), offer({ id: "3", area: "cofounder" })]);
   assert.deepEqual(groups.map((group) => group.area), ["cofounder", "decision", null]);
-  assert.deepEqual([...OFFER_AREAS], ["cofounder", "team", "identity", "visibility", "decision"]);
-  assert.match(migration, /array\['cofounder', 'team', 'identity', 'visibility', 'decision'\]/);
+  // Acht Welten seit dem Portfolio 2027 (20270712120000); dieselbe Reihenfolge wie in der Datenbank.
+  assert.deepEqual([...OFFER_AREAS], ["identity", "courage", "action", "cofounder", "team", "decision", "resilience", "leadership"]);
+  assert.match(eightWorlds, /array\['identity', 'courage', 'action', 'cofounder', 'team', 'decision', 'resilience', 'leadership'\]/);
 });
 
 test("Kurzname aus dem Titel passt zur Regel der Datenbank", () => {

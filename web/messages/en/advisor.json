@@ -4210,32 +4210,47 @@
   },
   "offers": {
     "title": "Workshops by Made2Found",
-    "intro": "Workshops on the human side of founding: how you find each other, argue, decide and become visible. For founders, teams and programs.",
+    "intro": "Workshops on the human side of founding: who you are as a founder, how you find each other, argue, decide and lead. For founders, teams and programs.",
     "areas": {
+      "identity": {
+        "name": "Founder Identity",
+        "focus": "Self-image, motives, inner standards and comparison",
+        "question": "Who am I as a founder?"
+      },
+      "courage": {
+        "name": "Founder Courage",
+        "focus": "Pricing, pitching, rejection and the limits of visibility",
+        "question": "What keeps me from showing up?"
+      },
+      "action": {
+        "name": "Founder Action",
+        "focus": "Procrastination, avoidance and perfectionism",
+        "question": "Why don't I do what I already know?"
+      },
       "cofounder": {
         "name": "Co-Founder Psychology",
-        "focus": "Choosing partners, projection, fit and mutual expectations",
+        "focus": "Expectations, trust, friendship and choosing partners",
         "question": "Who do I want to found with?"
       },
       "team": {
         "name": "Team Dynamics",
-        "focus": "Power, conflict, communication, fairness and leadership",
-        "question": "Who has a voice here?"
-      },
-      "identity": {
-        "name": "Founder Identity",
-        "focus": "Self-worth, identity, stress and emotional patterns",
-        "question": "What happens under pressure?"
-      },
-      "visibility": {
-        "name": "Visibility & Courage",
-        "focus": "Presence, rejection, visibility and the psychology of selling",
-        "question": "How do I show what I can do?"
+        "focus": "Power, conflict, roles and fairness",
+        "question": "How do we work together when it gets hard?"
       },
       "decision": {
         "name": "Decision Psychology",
-        "focus": "Cognitive biases, risk behavior and group dynamics",
-        "question": "What distorts our judgement?"
+        "focus": "Thinking traps, time pressure, metrics and authority",
+        "question": "How do we make better decisions?"
+      },
+      "resilience": {
+        "name": "Founder Resilience",
+        "focus": "Strain, setbacks, recovery and boundaries",
+        "question": "How do I stay able to act when things get hard?"
+      },
+      "leadership": {
+        "name": "Entrepreneurial Leadership",
+        "focus": "Delegation, recognition and fair leadership",
+        "question": "How do I lead without doing everything myself?"
       }
     },
     "otherArea": "More offers",

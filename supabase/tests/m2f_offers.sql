@@ -37,6 +37,8 @@ set local request.jwt.claims = '{"sub":"0f00000b-0000-4000-8000-000000000000","r
 select public.accept_terms(1);
 reset role;
 
+-- Seit 20270712120000 sind sechs Workshops veroeffentlicht; diese Suite prueft das Tor mit eigenen Faellen.
+update public.m2f_offers set status = 'draft' where status = 'published';
 -- Rechte und Entwuerfe
 select ok(not has_function_privilege('anon', 'public.get_m2f_offers()', 'execute'), 'anon: kein Katalog');
 select ok(not has_function_privilege('authenticated', 'public.offers_visible()', 'execute'), 'Torfrage nur intern');

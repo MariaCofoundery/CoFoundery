@@ -14,6 +14,8 @@ from (values
 insert into public.platform_admins (user_id) values ('0f10000d-0000-4000-8000-000000000000');
 create temp table t_ids (who text primary key, id uuid);
 grant select, insert, update on t_ids to authenticated, anon;
+-- Seit 20270712120000 sind sechs Workshops veroeffentlicht; diese Suite prueft das Tor mit eigenen Faellen.
+update public.m2f_offers set status = 'draft' where status = 'published';
 -- Ein veroeffentlichter Workshop mit interner Notiz, ein Entwurf.
 update public.m2f_offers set status = 'published', published_at = now(), internal_note = 'GEHEIM intern' where number = 3;
 insert into t_ids select 'pub', id from public.m2f_offers where number = 3;

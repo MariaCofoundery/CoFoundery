@@ -52,6 +52,12 @@ export default async function PublicOfferPage({ params, searchParams }: Props) {
     ...offer.formats.map((f) => c.detail.formats[f as keyof typeof c.detail.formats]).filter(Boolean),
     ...(offer.duration ? [offer.duration] : []),
   ];
+  const checks = [
+    ...(offer.audience.includes("founders") ? [c.detail.checks.founders] : []),
+    ...(offer.audience.includes("teams") ? [c.detail.checks.teams] : []),
+    ...(offer.audience.includes("programs") ? [c.detail.checks.programs] : []),
+    c.detail.checks.boundary,
+  ];
   const number = offer.number !== null ? String(offer.number).padStart(2, "0") : null;
   const kicker = [area?.name, number ? `${c.detail.workshop} ${number}` : c.detail.workshop].filter(Boolean).join(" · ");
 
@@ -141,7 +147,7 @@ export default async function PublicOfferPage({ params, searchParams }: Props) {
             <PriceBar formats={offer.formatList} />
             {offer.priceNote ? <p className={s.fine}>{offer.priceNote}</p> : null}
             <p className={s.fine}>{c.detail.formatsFine}</p>
-            <ul className={s.ticks} style={{ marginTop: 28 }}>{c.detail.checks.map((check) => <li key={check}>{check}</li>)}</ul>
+            <ul className={s.ticks} style={{ marginTop: 28 }}>{checks.map((check) => <li key={check}>{check}</li>)}</ul>
             <div className={s.leadBox} style={{ marginTop: 56 }} data-r>
               <div className={s.avatar}><Image src="/brand/maria.jpg" alt={c.maria.photoAlt} fill sizes="88px" /></div>
               <div style={{ flex: "1 1 260px" }}>

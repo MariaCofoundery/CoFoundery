@@ -6,8 +6,8 @@
 export const OFFER_KINDS = ["workshop", "event_format", "circle", "course"] as const;
 export type OfferKind = (typeof OFFER_KINDS)[number];
 
-/** Die fuenf Bereiche aus "The Human Side of Founding"; dieselbe Reihenfolge wie m2f_offer_area_keys(). */
-export const OFFER_AREAS = ["cofounder", "team", "identity", "visibility", "decision"] as const;
+/** Die acht Themenwelten (Portfolio 2027, 20270712120000); dieselbe Reihenfolge wie m2f_offer_area_keys(). */
+export const OFFER_AREAS = ["identity", "courage", "action", "cofounder", "team", "decision", "resilience", "leadership"] as const;
 export type OfferArea = (typeof OFFER_AREAS)[number];
 
 export const OFFER_AUDIENCES = ["founders", "teams", "programs"] as const;

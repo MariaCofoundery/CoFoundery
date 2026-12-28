@@ -11,7 +11,7 @@ import type { OfferArea } from "@/features/offers/offerModel";
 export const psychologyPage = {
   seoTitle: "Die Psychologie des Gründens – Workshops für Gründungsteams | Made2Found",
   seoDescription:
-    "Workshops für Gründungsteams und Programme: Erwartungen, Macht, Streit, Druck und Entscheidungen. Mit Wirtschaftspsychologin Maria Schulz, online oder vor Ort, ab-Preise ohne Kleingedrucktes.",
+    "Workshops für Gründende, Teams und Programme: Erwartungen, Mut, Macht, Streit, Druck und Entscheidungen. Mit Wirtschaftspsychologin Maria Schulz, online oder vor Ort, ab-Preise ohne Kleingedrucktes.",
   englishNote: "Our workshops are held in German.",
   hero: {
     label: "Workshops von Made2Found",
@@ -32,50 +32,68 @@ export const psychologyPage = {
     after: "Das ist kein Charakterfehler. Dahinter stecken Muster, die die Psychologie gut kennt, und mit denen man arbeiten kann. Genau das machen wir in den Workshops.",
   },
   areas: {
-    label: "Fünf Themenwelten",
-    titleBefore: "Fünf Fragen, an denen Teams ",
+    label: "Themenwelten",
+    titleBefore: "Fragen, an denen Gründende ",
     titleMark: "hängen bleiben",
     titleAfter: ".",
-    sub: "Such dir die Frage aus, die gerade bei euch drückt. Pro Welt zeigen wir zwei Einstiege, dahinter warten weitere Themen.",
+    sub: "Such dir die Frage aus, die gerade bei dir oder euch drückt. Weitere Themen kommen nach und nach dazu.",
     allInArea: "Alle Themen dieser Welt",
     countLabel: "Themen insgesamt",
     countText: "Alle Workshops auf einen Blick, nach Welten sortiert.",
     countCta: "Alle Themen ansehen →",
   },
   areaCopy: {
-    cofounder: { name: "Co-Founder Psychology", question: "Mit wem will ich gründen?", text: "Erwartungen, Projektion und die Frage, ob Freundschaft ein Organigramm aushält." },
-    team: { name: "Team Dynamics", question: "Wer hat hier eine Stimme?", text: "Macht, Streit, Gerechtigkeit und der Moment, in dem aus Co-Foundern Chefs werden." },
-    identity: { name: "Founder Identity", question: "Was passiert unter Druck?", text: "Selbstwert, Scheitern, Ablehnung und die Leere nach dem großen Termin." },
-    visibility: { name: "Visibility & Courage", question: "Wie zeige ich, was ich kann?", text: "Auftreten, Preise nennen, pitchen, ohne sich zu verbiegen." },
-    decision: { name: "Decision Psychology", question: "Was verzerrt unser Urteil?", text: "Versunkene Kosten, Ankereffekt, die lauteste Person im Raum." },
+    identity: { name: "Founder Identity", question: "Wer bin ich als Gründer:in?", text: "Dein Unternehmen entwickelt sich. Dein Selbstbild gleich mit. Hier geht es um deine Ansprüche, Motive, Stärken und die Frage, wie du gründen willst, ohne dich dabei selbst zu verlieren." },
+    courage: { name: "Founder Courage", question: "Was hält mich davon ab, mich zu zeigen?", text: "Sichtbar sein, einen Preis nennen oder die erste kritische Frage beantworten: Mut lässt sich in überschaubaren Situationen ausprobieren, ohne eine Rolle spielen zu müssen." },
+    action: { name: "Founder Action", question: "Warum mache ich nicht, was ich längst weiß?", text: "Gute Vorsätze und eine lange To-do-Liste sind noch keine Umsetzung. Wir arbeiten an den Hürden zwischen Wissen und Handeln, mit kleinen, überprüfbaren Schritten." },
+    cofounder: { name: "Co-Founder Psychology", question: "Mit wem möchte ich gründen?", text: "Ein gutes erstes Gespräch ist ein Anfang, kein Eignungsnachweis. Hier geht es um gegenseitige Erwartungen, Vertrauen, Beziehungsmuster und die Zusammenarbeit, die daraus tatsächlich entstehen soll." },
+    team: { name: "Team Dynamics", question: "Wie arbeiten wir zusammen, wenn es schwierig wird?", text: "Verantwortung, Macht und Konflikte entstehen auch in Teams, die sich mögen. Wir machen die Dinge besprechbar, die sonst unter der Oberfläche weiterarbeiten." },
+    decision: { name: "Decision Psychology", question: "Wie treffen wir bessere Entscheidungen?", text: "Gute Entscheidungen brauchen nicht nur Zahlen, sondern auch Aufmerksamkeit dafür, wie Annahmen, Zeitdruck, Autorität und Emotionen unser Urteil beeinflussen." },
+    resilience: { name: "Founder Resilience", question: "Wie bleibe ich handlungsfähig, wenn es schwierig wird?", text: "Gründen bringt Unsicherheit, hohe Anforderungen und Rückschläge mit sich. Hier geht es um einen bewussten Umgang mit Belastung, Ressourcen und Grenzen, nicht um die Pflicht, immer stark zu sein." },
+    leadership: { name: "Entrepreneurial Leadership", question: "Wie führe ich, ohne alles selbst machen zu müssen?", text: "Ein wachsendes Unternehmen braucht nicht nur gute Ideen, sondern auch Führung, die Vertrauen, Verantwortung und faire Chancen ermöglicht. Hier wird Kultur an konkreten Situationen greifbar." },
   } satisfies Record<OfferArea, { name: string; question: string; text: string }>,
-  // Was ein Team aus einem Workshop dieser Welt mitnimmt (Entwurf 28.12.2026, Maria schaut noch drueber).
-  // Je Welt einmal geschrieben statt 40-mal; steht auf jeder Workshop-Seite der Welt.
+  // Was man aus einem Workshop dieser Welt mitnimmt (aus Marias Portfolio-Fassung vom 28.12.2026).
+  // Je Welt einmal geschrieben statt 41-mal; steht auf jeder Workshop-Seite der Welt.
   takeaways: {
+    identity: [
+      "Ein klareres Bild deiner Rolle, Stärken und Grenzen",
+      "Entscheidungskriterien, die zu deinen Motiven passen",
+      "Einen realistischen nächsten Schritt auf Basis deiner Ressourcen",
+    ],
+    courage: [
+      "Eine konkrete Gesprächs- oder Auftrittsstrategie",
+      "Mehr Klarheit über persönliche und professionelle Grenzen",
+      "Eine selbst gewählte Übung für die nächste reale Situation",
+    ],
+    action: [
+      "Klarheit, welche Aufgabe wirklich ansteht",
+      "Einen praktikablen Umgang mit Vermeidung und überhöhten Ansprüchen",
+      "Ein konkretes Experiment, das sich im Alltag überprüfen lässt",
+    ],
     cofounder: [
-      "Ihr wisst, was ihr voneinander erwartet. Ausgesprochen, nicht vermutet.",
-      "Ein, zwei Annahmen über euch, die ihr in den nächsten Wochen wirklich ausprobiert.",
-      "Absprachen, wer was einbringt und was jede:r braucht. Schriftlich, zum Wiederanschauen.",
+      "Konkrete Fragen vor gemeinsamen Zusagen",
+      "Mehr Transparenz über Werte und Erwartungen",
+      "Eine Abmachung oder einen kleinen Zusammenarbeitstest",
     ],
     team: [
-      "Ihr seht, wer bei euch gerade wirklich entscheidet, und ob das so bleiben soll.",
-      "Eine Regel für Streit, die ihr ausprobiert, bevor es kracht.",
-      "Klarheit, was ihr unter fair versteht, bei Zeit, Geld und Verantwortung.",
-    ],
-    identity: [
-      "Du erkennst deine Muster unter Druck, und woran du sie früh merkst.",
-      "Ein paar Sätze für schlechte Tage, die dich auffangen statt fertigmachen.",
-      "Eine Abmachung, wie ihr euch im Team gegenseitig auffangt.",
-    ],
-    visibility: [
-      "Du sagst deinen Preis, ohne dich zu entschuldigen. Geübt, nicht nur besprochen.",
-      "Einen Pitch, der nach dir klingt und nicht nach Vorlage.",
-      "Den einen Anruf oder die eine Nachricht, die du danach wirklich machst.",
+      "Klare Absprachen zu Entscheidungen und Verantwortung",
+      "Gesprächstechniken für heikle Situationen",
+      "Einen überprüfbaren Teamstandard, der unterschiedliche Stimmen einbezieht",
     ],
     decision: [
-      "Ihr kennt die Denkfallen, in die ihr als Team am liebsten tappt.",
-      "Eine einfache Regel, wann eine Entscheidung gut genug ist.",
-      "Einen frischen Blick auf eine echte Entscheidung, die bei euch gerade ansteht.",
+      "Einen klareren Entscheidungsprozess mit nachvollziehbaren Kriterien",
+      "Methoden, die Gegenargumente und Alternativen sichtbar machen",
+      "Ein konkretes Experiment, einen Schwellenwert oder eine Review-Regel",
+    ],
+    resilience: [
+      "Ein besseres Verständnis eigener Belastungssignale",
+      "Einen realistischen Plan für Entlastung und Unterstützung",
+      "Eine konkrete Strategie für intensive Phasen oder Rückschläge",
+    ],
+    leadership: [
+      "Klarere Delegation und Verantwortung",
+      "Verhaltensweisen für faire Anerkennung und Beteiligung",
+      "Eine überprüfbare Führungsvereinbarung für den Arbeitsalltag",
     ],
   } satisfies Record<OfferArea, readonly string[]>,
   strip: { label: "Workshop-Themen", prev: "Vorheriger Workshop", next: "Nächster Workshop", formats: "Impuls · Workshop · Begleitung", view: "Ansehen →" },
@@ -202,10 +220,10 @@ export const psychologyPage = {
   },
   all: {
     seoTitle: "Alle Workshop-Themen – Die Psychologie des Gründens | Made2Found",
-    seoDescription: "Alle Workshops von Made2Found auf einen Blick, sortiert nach fünf Themenwelten: Co-Founder, Team, Identität, Sichtbarkeit und Entscheidungen.",
+    seoDescription: "Alle Workshops von Made2Found auf einen Blick, sortiert nach Themenwelten: Identität, Mut, Umsetzung, Co-Founder, Team, Entscheidungen, Resilienz und Führung.",
     back: "← Die Psychologie des Gründens",
     title: "Alle Themen",
-    sub: "Sortiert nach den fünf Themenwelten. Jedes Thema gibt es als Impuls, Workshop oder Begleitung.",
+    sub: "Sortiert nach Themenwelten. Jedes Thema gibt es als Impuls, Workshop oder Begleitung.",
     jump: "Zu einer Welt springen",
     topics: "Themen",
   },
@@ -220,7 +238,8 @@ export const psychologyPage = {
     formatsFine: "Preise pro Team, inkl. USt. Den Festpreis bekommt ihr nach dem Vorgespräch. Für Programme machen wir ein eigenes Angebot.",
     cta: "Diesen Workshop anfragen",
     ctaFine: "Vorgespräch kostenlos · ohne Konto",
-    checks: ["Für 2 bis 4 Gründende", "Als Teil einer Programm-Reihe buchbar", "Coaching, keine Therapie"],
+    // Je nach "Für wen" des Workshops (seit den acht Welten nicht mehr nur Teams).
+    checks: { founders: "Auch für Solo-Gründende", teams: "Für Teams mit 2 bis 4 Gründenden", programs: "Als Teil einer Programm-Reihe buchbar", boundary: "Coaching, keine Therapie" },
     lead: "Leitung",
     related: "Passt oft dazu",
     exerciseLabel: "Eine Übung aus diesem Workshop",

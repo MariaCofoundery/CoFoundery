@@ -4210,32 +4210,47 @@
   },
   "offers": {
     "title": "Workshops von Made2Found",
-    "intro": "Workshops zur menschlichen Seite des Gründens: wie ihr zusammenfindet, streitet, entscheidet und sichtbar werdet. Für Gründende, Teams und Programme.",
+    "intro": "Workshops zur menschlichen Seite des Gründens: wer du als Gründer:in bist, wie ihr zusammenfindet, streitet, entscheidet und führt. Für Gründende, Teams und Programme.",
     "areas": {
+      "identity": {
+        "name": "Founder Identity",
+        "focus": "Selbstbild, Motive, innere Ansprüche und Vergleiche",
+        "question": "Wer bin ich als Gründer:in?"
+      },
+      "courage": {
+        "name": "Founder Courage",
+        "focus": "Preise, Pitch, Ablehnung und Grenzen der Sichtbarkeit",
+        "question": "Was hält mich davon ab, mich zu zeigen?"
+      },
+      "action": {
+        "name": "Founder Action",
+        "focus": "Aufschieben, Vermeidung und Perfektionismus",
+        "question": "Warum mache ich nicht, was ich längst weiß?"
+      },
       "cofounder": {
         "name": "Co-Founder Psychology",
-        "focus": "Partnerwahl, Projektion, Passung und gegenseitige Erwartungen",
-        "question": "Mit wem will ich gründen?"
+        "focus": "Erwartungen, Vertrauen, Freundschaft und Auswahl",
+        "question": "Mit wem möchte ich gründen?"
       },
       "team": {
         "name": "Team Dynamics",
-        "focus": "Macht, Konflikte, Kommunikation, Gerechtigkeit und Führung",
-        "question": "Wer hat hier eine Stimme?"
-      },
-      "identity": {
-        "name": "Founder Identity",
-        "focus": "Selbstwert, Identität, Stress und emotionale Muster",
-        "question": "Was passiert unter Druck?"
-      },
-      "visibility": {
-        "name": "Visibility & Courage",
-        "focus": "Auftreten, Ablehnung, Sichtbarkeit und Verkaufspsychologie",
-        "question": "Wie zeige ich, was ich kann?"
+        "focus": "Macht, Konflikte, Rollen und Gerechtigkeit",
+        "question": "Wie arbeiten wir zusammen, wenn es schwierig wird?"
       },
       "decision": {
         "name": "Decision Psychology",
-        "focus": "Kognitive Verzerrungen, Risikoverhalten und Gruppendynamik",
-        "question": "Was verzerrt unser Urteil?"
+        "focus": "Denkfallen, Zeitdruck, Kennzahlen und Autorität",
+        "question": "Wie treffen wir bessere Entscheidungen?"
+      },
+      "resilience": {
+        "name": "Founder Resilience",
+        "focus": "Belastung, Rückschläge, Erholung und Grenzen",
+        "question": "Wie bleibe ich handlungsfähig, wenn es schwierig wird?"
+      },
+      "leadership": {
+        "name": "Entrepreneurial Leadership",
+        "focus": "Delegation, Anerkennung und faire Führung",
+        "question": "Wie führe ich, ohne alles selbst machen zu müssen?"
       }
     },
     "otherArea": "Weitere Angebote",

@@ -198,3 +198,15 @@ test("Workshop-Welten (28.12.2026): eigene Farbe und Sternbild je Welt, Uebung a
   assert.match(themen, /<WorldMotif area=\{group\.area\} \/>/);
   assert.match(landing, /data-world=\{group\.area\}/);
 });
+
+test("Acht Welten (20270712120000): Hinweise je Zielgruppe statt fest 2 bis 4 Gruendende, keine Zahl in den Ueberschriften", () => {
+  assert.match(detail, /offer\.audience\.includes\("founders"\) \? \[c\.detail\.checks\.founders\]/);
+  assert.match(detail, /offer\.audience\.includes\("teams"\) \? \[c\.detail\.checks\.teams\]/);
+  assert.match(detail, /c\.detail\.checks\.boundary/);
+  // Gezeigt werden nur Welten mit veroeffentlichten Workshops - eine feste Zahl wuerde dann nicht stimmen.
+  const copy = JSON.stringify([psychologyPage.areas, psychologyPage.all]);
+  assert.doesNotMatch(copy, /\b(fünf|acht)\b/i);
+  assert.equal(Object.keys(psychologyPage.areaCopy).length, 8);
+  const config = readFileSync("next.config.mjs", "utf8");
+  assert.match(config, /wie-viel-rabatt-kostet-dich-die-angst-vor-einem-nein", destination: "\/psychologie-des-gruendens\/preisgespraech-ohne-entschuldigung"/);
+});
