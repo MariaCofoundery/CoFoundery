@@ -34,15 +34,21 @@ test("the advisor page names no score or ranking, makes no promises, and says 'f
   }
 });
 
-test("what Maria decided on 24.11.2026 is on the page: going solo works, invitations go both ways, access by code", () => {
+test("what Maria decided on 24.11.2026 is on the page: going solo works, access by code; who invites whom is told as built", () => {
   const de = getAdvisorPageContent("de").faq.items;
   assert.match(de[0].a, /allein/);
-  assert.match(de[1].a, /Beides/);
+  // 28.12.2026 (mit Maria): "Einladungen in beide Richtungen" gab es im Tool nie. Die Seite sagt, was geht: Advisor laden
+  // Teams ein. Erst wenn Teams Advisor von sich aus einladen koennen, darf das wieder auf die Seite.
+  assert.match(de[1].a, /Du lädst die Teams ein/);
   assert.match(getAdvisorPageContent("de").faq.items[4].a, /Zugangscode/);
   const en = getAdvisorPageContent("en").faq.items;
   assert.match(en[0].a, /on your own/);
-  assert.match(en[1].a, /Both/);
+  assert.match(en[1].a, /You invite the teams/);
   assert.match(en[4].a, /access code/);
+  for (const locale of LOCALES) {
+    const text = JSON.stringify(getAdvisorPageContent(locale));
+    assert.doesNotMatch(text, /beide Richtungen|both ways|Teams laden dich ein|Teams invite you|teams can invite you/i, locale);
+  }
 });
 
 test("advisors only see what teams share: the page says so and keeps the shares separate", () => {

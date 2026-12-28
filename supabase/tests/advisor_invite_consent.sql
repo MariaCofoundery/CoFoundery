@@ -11,6 +11,9 @@ create function pg_temp.check(ok boolean,label text) returns void language plpgs
 insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 select '00000000-0000-0000-0000-000000000000',('e8790000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'authenticated','authenticated','consent-'||n||'@example.test','',
  case when n=4 then null else now() end,'{}','{}',now(),now() from generate_series(1,5)n;
+-- Seit 20270713120000 prueft die Datenbank die Advisor-Rolle (ohne Organisation): der einladende Advisor bekommt sie hier.
+insert into public.profiles (user_id, roles) values ('e8790000-0000-4000-8000-000000000001', array['advisor']::text[])
+  on conflict (user_id) do update set roles = array(select distinct r from unnest(coalesce(public.profiles.roles, '{}') || array['advisor']) r);
 create function pg_temp.p(n integer) returns uuid language sql as $$ select ('e8790000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 insert into public.person_core(user_id,display_name) values (pg_temp.p(1),'Ada Advisor') on conflict(user_id) do update set display_name=excluded.display_name;
 insert into public.advisor_orgs(id,name) values ('e8791000-0000-4000-8000-000000000001','Consent Accelerator');

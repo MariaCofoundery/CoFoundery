@@ -3687,6 +3687,11 @@
       "founderOnly": "Unfortunately this isn't possible with this account. Write to Maria if you'd like to introduce yourself as an advisor.",
       "unavailable": "We can't load where you are right now. Please try again in a moment."
     },
+    "role": {
+      "title": "Turn on the advisor role first",
+      "text": "As an expert, you introduce yourself through the advisor role. It's just a setting in your profile: it doesn't show you anyone else's data, and what you do as a founder stays as it is. You can turn it off in your profile anytime.",
+      "cta": "Turn on the advisor role"
+    },
     "kodexCta": "Read and confirm the code of conduct",
     "form": {
       "title": "Your profile",
@@ -3773,7 +3778,8 @@
       "restricted": "Your account is suspended right now.",
       "notAdmitted": "That's only possible from tier 2.",
       "agreementConfirmed": "Thanks, the agreement is confirmed.",
-      "agreementError": "That did not work. Please try again."
+      "agreementError": "That did not work. Please try again.",
+      "roleOn": "The advisor role is on. You can introduce yourself now."
     },
     "topics": {
       "strategy": "Strategy and business model",
@@ -3807,6 +3813,7 @@
     },
     "reasons": {
       "no_profile": "You haven't created a profile yet.",
+      "no_role": "The advisor role is turned off. Turn it back on in your profile to be visible again.",
       "tier": "Profiles start at tier 2.",
       "pledge": "Your pledge on reachability is still missing.",
       "paused": "You're paused right now.",

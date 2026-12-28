@@ -20,6 +20,9 @@ update public.person_core set display_name = 'Anna Advisor' where user_id = 'fe0
 insert into public.platform_admins (user_id) values ('fe00000d-0000-4000-8000-000000000000');
 insert into public.advisor_tiers (user_id, tier) values
   ('fe00000a-0000-4000-8000-000000000000', 2), ('fe00000f-0000-4000-8000-000000000000', 3);
+-- Fachleute haben die Advisor-Rolle (seit 20270713120000 ein eigener Grund, sonst unsichtbar).
+insert into public.profiles (user_id, roles) select user_id, array['advisor']::text[] from public.advisor_tiers
+  on conflict (user_id) do update set roles = array(select distinct r from unnest(coalesce(public.profiles.roles, '{}') || array['advisor']) r);
 insert into public.consent_events (user_id, kind, action, actor_user_id, text_version)
 select id, 'expert_pledge', 'granted', id, public.current_expert_pledge_version()
 from (values ('fe00000a-0000-4000-8000-000000000000'::uuid)) v(id);

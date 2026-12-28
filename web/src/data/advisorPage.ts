@@ -4,7 +4,8 @@
 //
 // Inhalt, mit Maria abgestimmt:
 //   - eine Seite fuer Advisor und Accelerator zusammen; Advisor koennen auch allein sein (ein Programm ist
-//     nicht noetig); Einladungen gehen in beide Richtungen (Teams laden Advisor ein, Advisor laden Teams ein)
+//     nicht noetig); Advisor laden Teams ein (per Mail oder Programm-Link). Am 28.12.2026 korrigiert: "Einladungen in
+//     beide Richtungen" gab es im Tool nie, Teams koennen Advisor (noch) nicht von sich aus einladen
 //   - "Im Moment kostenlos", Zugang ueber Code wie bei allen
 //   - fuer Programme ein Gespraechsangebot statt eines Preises
 //
@@ -40,14 +41,14 @@ const de = {
     label: "Was du bekommst",
     title: "Ein ruhiger Ort für Teams und Programm.",
     accent: "Teams und Programm.",
-    intro: "Allein als Mentor:in oder mit einem ganzen Programm. Einladungen gehen in beide Richtungen.",
+    intro: "Allein als Mentor:in oder mit einem ganzen Programm. Du lädst die Teams ein, sie entscheiden, was du siehst.",
     team: {
       label: "Teams",
       title: "Teams im Blick behalten.",
       accent: "Blick behalten.",
       example: "Beispiel mit erfundenen Aufgaben",
-      text: "Teams laden dich ein, oder du lädst sie ein. Im Teamraum seht ihr gemeinsam, was ansteht.",
-      bullets: ["Aufgaben, wer macht was und Kommentare an einem Ort", "Nächste Termine und Schritte im Kalender", "Einladungen gehen in beide Richtungen"],
+      text: "Du lädst Teams ein, per Mail oder mit einem Link zu deinem Programm. Im Teamraum seht ihr gemeinsam, was ansteht.",
+      bullets: ["Aufgaben, wer macht was und Kommentare an einem Ort", "Nächste Termine und Schritte im Kalender", "Jede Freigabe entscheidet das Team für sich"],
       windowLabel: "Beispiel des Teamraums mit erfundenen Aufgaben",
       bar: "Teamraum", barPage: "Aufgaben",
       title2: "Aufgaben",
@@ -100,7 +101,7 @@ const de = {
     items: [
       { title: "Zugang holen", text: "Mit Zugangscode, oder frag ihn bei uns an." },
       { title: "Profil anlegen", text: "Ein Programm legst du an, wenn du eins führst. Allein geht es auch." },
-      { title: "Teams einladen oder eingeladen werden", text: "Einladungen gehen in beide Richtungen." },
+      { title: "Teams einladen", text: "Per Mail oder mit einem Link zu deinem Programm." },
     ],
   },
 
@@ -119,7 +120,7 @@ const de = {
     accent: "Fragen",
     items: [
       { q: "Brauche ich ein Programm oder eine Organisation?", a: "Nein. Du kannst auch allein Teams begleiten. Ein Programm legst du an, wenn du Formate, Termine und Meilensteine für mehrere Teams führen willst." },
-      { q: "Wer lädt wen ein?", a: "Beides geht: Teams können dich einladen, und du kannst Teams einladen." },
+      { q: "Wer lädt wen ein?", a: "Du lädst die Teams ein, per Mail oder mit einem Link zu deinem Programm. Was du danach siehst, entscheidet das Team." },
       { q: "Was sehe ich von einem Team?", a: "Nur, was das Team dir freigibt: Arbeitsprofil, Teambericht oder Founder Setup, jede Freigabe für sich. Das Team kann sie zurücknehmen." },
       { q: "Was kostet es?", a: FREE_NOW.de },
       { q: "Wie bekomme ich Zugang?", a: "Made2Found ist in der geschlossenen Beta. Hast du einen Zugangscode, geht es direkt los. Sonst frag ihn bei uns an." },
@@ -154,14 +155,14 @@ const en: typeof de = {
     label: "What you get",
     title: "A calm place for teams and program.",
     accent: "teams and program.",
-    intro: "On your own as a mentor or with a whole program. Invitations go both ways.",
+    intro: "On your own as a mentor or with a whole program. You invite the teams, they decide what you see.",
     team: {
       label: "Teams",
       title: "Keep teams in view.",
       accent: "in view.",
       example: "Example with made-up tasks",
-      text: "Teams invite you, or you invite them. In the team room you see together what is coming up.",
-      bullets: ["Tasks, who does what and comments in one place", "Next dates and steps in the calendar", "Invitations go both ways"],
+      text: "You invite teams, by email or with a link to your program. In the team room you see together what is coming up.",
+      bullets: ["Tasks, who does what and comments in one place", "Next dates and steps in the calendar", "The team decides on each share separately"],
       windowLabel: "Example of the team room with made-up tasks",
       bar: "Team room", barPage: "Tasks",
       title2: "Tasks",
@@ -214,7 +215,7 @@ const en: typeof de = {
     items: [
       { title: "Get access", text: "With an access code, or ask us for one." },
       { title: "Create your profile", text: "You create a program if you run one. Going solo works too." },
-      { title: "Invite teams or get invited", text: "Invitations go both ways." },
+      { title: "Invite teams", text: "By email or with a link to your program." },
     ],
   },
 
@@ -233,7 +234,7 @@ const en: typeof de = {
     accent: "questions",
     items: [
       { q: "Do I need a program or an organization?", a: "No. You can also support teams on your own. You create a program if you want to run formats, dates and milestones for several teams." },
-      { q: "Who invites whom?", a: "Both work: teams can invite you, and you can invite teams." },
+      { q: "Who invites whom?", a: "You invite the teams, by email or with a link to your program. What you see after that is up to the team." },
       { q: "What do I see of a team?", a: "Only what the team shares with you: work profile, team report or Founder Setup, each share on its own. The team can take it back." },
       { q: "What does it cost?", a: FREE_NOW.en },
       { q: "How do I get access?", a: "Made2Found is in closed beta. If you have an access code, you can start right away. Otherwise, ask us for one." },

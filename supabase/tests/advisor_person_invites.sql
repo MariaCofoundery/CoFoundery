@@ -20,6 +20,9 @@ insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_co
 ('00000000-0000-0000-0000-000000000000','c1000000-0000-4000-8000-000000000001','authenticated','authenticated','advisor@example.com','',now(),'{}','{}',now(),now()),
 ('00000000-0000-0000-0000-000000000000','c1000000-0000-4000-8000-000000000002','authenticated','authenticated','founderin@example.com','',now(),'{}','{}',now(),now()),
 ('00000000-0000-0000-0000-000000000000','c1000000-0000-4000-8000-000000000003','authenticated','authenticated','jemand.anderes@example.com','',now(),'{}','{}',now(),now());
+-- Seit 20270713120000 prueft die Datenbank die Advisor-Rolle (ohne Organisation): der einladende Advisor bekommt sie hier.
+insert into public.profiles (user_id, roles) values ('c1000000-0000-4000-8000-000000000001', array['advisor']::text[])
+  on conflict (user_id) do update set roles = array(select distinct r from unnest(coalesce(public.profiles.roles, '{}') || array['advisor']) r);
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"c1000000-0000-4000-8000-000000000001","role":"authenticated"}';

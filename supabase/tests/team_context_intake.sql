@@ -1,6 +1,9 @@
 begin;
 select plan(102);
 insert into auth.users(id,instance_id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values('75000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','intake-advisor@example.invalid',now(),'{}','{}',now(),now());
+-- Seit 20270713120000 prueft die Datenbank die Advisor-Rolle (ohne Organisation): wer die Team-Runde startet bekommt sie hier.
+insert into public.profiles (user_id, roles) values ('75000000-0000-4000-8000-000000000001', array['advisor']::text[])
+  on conflict (user_id) do update set roles = array(select distinct r from unnest(coalesce(public.profiles.roles, '{}') || array['advisor']) r);
 insert into auth.users(id,instance_id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values('75000000-0000-4000-8000-000000000002','00000000-0000-0000-0000-000000000000','authenticated','authenticated','intake-a@example.invalid',now(),'{}','{}',now(),now());
 insert into auth.users(id,instance_id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values('75000000-0000-4000-8000-000000000003','00000000-0000-0000-0000-000000000000','authenticated','authenticated','intake-b@example.invalid',now(),'{}','{}',now(),now());
 insert into auth.users(id,instance_id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values('75000000-0000-4000-8000-000000000004','00000000-0000-0000-0000-000000000000','authenticated','authenticated','intake-c@example.invalid',now(),'{}','{}',now(),now());

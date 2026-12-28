@@ -3687,6 +3687,11 @@
       "founderOnly": "Mit diesem Konto geht das leider nicht. Schreib Maria, wenn du dich als Advisor vorstellen möchtest.",
       "unavailable": "Dein Stand lässt sich gerade nicht laden. Versuch es gleich noch einmal."
     },
+    "role": {
+      "title": "Erst die Advisor-Rolle einschalten",
+      "text": "Als Fachperson stellst du dich über die Advisor-Rolle vor. Das ist nur eine Einstellung in deinem Profil: Du siehst dadurch keine Daten von anderen, und was du als Gründer:in machst, bleibt, wie es ist. Ausschalten kannst du sie jederzeit im Profil.",
+      "cta": "Advisor-Rolle einschalten"
+    },
     "kodexCta": "Kodex lesen und bestätigen",
     "form": {
       "title": "Dein Steckbrief",
@@ -3773,7 +3778,8 @@
       "restricted": "Dein Konto ist gerade gesperrt.",
       "notAdmitted": "Das geht erst ab Stufe 2.",
       "agreementConfirmed": "Danke, die Vereinbarung ist bestätigt.",
-      "agreementError": "Das hat nicht geklappt. Versuch es bitte noch einmal."
+      "agreementError": "Das hat nicht geklappt. Versuch es bitte noch einmal.",
+      "roleOn": "Die Advisor-Rolle ist eingeschaltet. Jetzt kannst du dich vorstellen."
     },
     "topics": {
       "strategy": "Strategie und Geschäftsmodell",
@@ -3807,6 +3813,7 @@
     },
     "reasons": {
       "no_profile": "Du hast noch kein Profil angelegt.",
+      "no_role": "Die Advisor-Rolle ist ausgeschaltet. Schalte sie im Profil wieder ein, dann bist du wieder sichtbar.",
       "tier": "Profile gibt es ab Stufe 2.",
       "pledge": "Die Zusage zur Erreichbarkeit fehlt noch.",
       "paused": "Du hast gerade Pause.",

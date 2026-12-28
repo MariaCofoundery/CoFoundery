@@ -11,6 +11,9 @@ insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_me
 insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values('e8920000-0000-4000-8000-000000000005','phase92-5@example.invalid',now(),'{}','{}',now(),now());
 insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values('e8920000-0000-4000-8000-000000000006','phase92-6@example.invalid',now(),'{}','{}',now(),now());
 insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values('e8920000-0000-4000-8000-000000000007','phase92-7@example.invalid',now(),'{}','{}',now(),now());
+-- Seit 20270713120000 prueft die Datenbank die Advisor-Rolle (ohne Organisation): wer die Team-Runde startet bekommt sie hier.
+insert into public.profiles (user_id, roles) values ('e8920000-0000-4000-8000-000000000007', array['advisor']::text[])
+  on conflict (user_id) do update set roles = array(select distinct r from unnest(coalesce(public.profiles.roles, '{}') || array['advisor']) r);
 insert into public.founder_teams(id,team_context) values('e8921000-0000-4000-8000-000000000001','pre_founder');
 insert into public.founder_team_members(team_id,user_id) values('e8921000-0000-4000-8000-000000000001','e8920000-0000-4000-8000-000000000001'),('e8921000-0000-4000-8000-000000000001','e8920000-0000-4000-8000-000000000002');
 reset role;

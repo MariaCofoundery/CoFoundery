@@ -13,6 +13,9 @@ insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_co
 select '00000000-0000-0000-0000-000000000000', ('ea100000-0000-4000-8000-00000000000' || n)::uuid, 'authenticated', 'authenticated', 'inv' || n || '@example.com', '',
        case when n = 3 then null else now() end, '{}', '{}', now(), now()
 from generate_series(1, 4) n;
+-- Seit 20270713120000 prueft die Datenbank die Advisor-Rolle (ohne Organisation): der einladende Advisor bekommt sie hier.
+insert into public.profiles (user_id, roles) values ('ea100000-0000-4000-8000-000000000001', array['advisor']::text[])
+  on conflict (user_id) do update set roles = array(select distinct r from unnest(coalesce(public.profiles.roles, '{}') || array['advisor']) r);
 insert into public.advisor_orgs(id, name) values ('ea100000-0000-4000-8000-0000000000a0', 'Einladungs Accelerator');
 insert into public.advisor_org_members(org_id, user_id, role, status) values
 ('ea100000-0000-4000-8000-0000000000a0','ea100000-0000-4000-8000-000000000001','owner','active');

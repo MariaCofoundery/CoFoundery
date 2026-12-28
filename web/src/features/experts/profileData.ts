@@ -8,8 +8,8 @@ import type { ExpertStory } from "@/features/experts/story";
  * get_expert_profile (Ansicht; null, wenn fuer die betrachtende Person nicht sichtbar).
  */
 
-export type HiddenReason = "no_profile" | "tier" | "pledge" | "paused" | "restricted" | "gate";
-const HIDDEN_REASONS: HiddenReason[] = ["no_profile", "tier", "pledge", "paused", "restricted", "gate"];
+export type HiddenReason = "no_profile" | "no_role" | "tier" | "pledge" | "paused" | "restricted" | "gate";
+const HIDDEN_REASONS: HiddenReason[] = ["no_profile", "no_role", "tier", "pledge", "paused", "restricted", "gate"];
 
 export type PackageVersion = {
   id: string;

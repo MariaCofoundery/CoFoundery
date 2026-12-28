@@ -3,8 +3,7 @@ import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
-import { getDashboardRoleViews } from "@/features/dashboard/dashboardRoleData";
-import { acceptPledgeAction, requestAdmissionAction, withdrawAdmissionAction } from "@/features/experts/actions";
+import { acceptPledgeAction, enableAdvisorRoleAction, requestAdmissionAction, withdrawAdmissionAction } from "@/features/experts/actions";
 import { setExpertPauseAction } from "@/features/experts/profileActions";
 import { ExpertAgreementCard } from "@/features/experts/ExpertAgreementCard";
 import { getMyExpertRequests } from "@/features/experts/requestData";
@@ -41,6 +40,7 @@ const RESULT_TONE: Record<string, "ok" | "alert"> = {
   sent: "ok",
   withdrawn: "ok",
   pledged: "ok",
+  roleOn: "ok",
   error: "alert",
   topics: "alert",
   length: "alert",
@@ -64,15 +64,17 @@ function berlinDate(value: string | null, locale: string) {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" }).format(date);
 }
 
-type Phase = "unavailable" | "founderOnly" | "kodex" | "form" | "open" | "later" | "wait" | "closed" | "welcome" | "admitted" | "expert";
+type Phase = "unavailable" | "founderOnly" | "role" | "kodex" | "form" | "open" | "later" | "wait" | "closed" | "welcome" | "admitted" | "expert";
 
 function phaseOf(standing: AdvisorStanding | null): Phase {
   if (!standing) return "unavailable";
   if (standing.tier >= 2) return !standing.pledgeOk ? "welcome" : standing.tier === 3 ? "expert" : "admitted";
   switch (standing.blocker) {
     case "founder_only":
-    case "not_advisor":
       return "founderOnly";
+    case "not_advisor":
+      // Ohne Advisor-Rolle (z. B. im Einstieg nur "Gruenden" gewaehlt): die Rolle hier einschalten koennen, statt still umzuleiten.
+      return "role";
     case "kodex":
       return "kodex";
     case "open":
@@ -93,8 +95,7 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
   if (!user) redirect(buildLoginRedirectPath("/advisor/anbieten"));
 
   const client = await createClient();
-  const [roleViews, standing, expert, requests, t, locale, query] = await Promise.all([
-    getDashboardRoleViews(user.id),
+  const [standing, expert, requests, t, locale, query] = await Promise.all([
     getMyAdvisorStanding(client),
     getMyExpertProfile(client),
     getMyExpertRequests(client),
@@ -102,8 +103,6 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
     getLocale(),
     searchParams,
   ]);
-  if (!roleViews.hasAdvisor) redirect("/dashboard");
-
   const phase = phaseOf(standing);
   const admission = standing?.admission ?? null;
   const result = query.ergebnis && RESULT_TONE[query.ergebnis] ? query.ergebnis : null;
@@ -127,13 +126,27 @@ export default async function AdvisorOfferPage({ searchParams }: { searchParams:
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <AdvisorPageHeader title={t("title")} text={lead}>
-        {standing ? <TierPath standing={standing} locale={locale} /> : null}
+        {standing && phase !== "role" ? <TierPath standing={standing} locale={locale} /> : null}
       </AdvisorPageHeader>
 
       {result ? (
         <p role={RESULT_TONE[result] === "alert" ? "alert" : "status"} className={`mt-5 ${notice(RESULT_TONE[result])}`}>
           {t(`result.${result}`)}
         </p>
+      ) : null}
+
+      {phase === "role" ? (
+        <section aria-labelledby="role-title" className={`mt-6 ${CARD}`}>
+          <h2 id="role-title" className="text-heading font-semibold text-ink">
+            {t("role.title")}
+          </h2>
+          <p className="mt-2 text-body text-ink-soft">{t("role.text")}</p>
+          <form action={enableAdvisorRoleAction} className="mt-5">
+            <button type="submit" className={button("primary")}>
+              {t("role.cta")}
+            </button>
+          </form>
+        </section>
       ) : null}
 
       {phase === "kodex" ? (

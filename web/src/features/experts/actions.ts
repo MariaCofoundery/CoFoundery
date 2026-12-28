@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { isExpertTopic, MAX_EXPERT_TOPICS } from "@/features/experts/topics";
+import { getProfileBasicsRow, upsertProfileBasicsRow } from "@/features/profile/profileData";
+import { normalizeProfileRoles } from "@/features/profile/profileRoles";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 const PAGE = "/advisor/anbieten";
@@ -19,6 +21,25 @@ async function signedInClient() {
 function back(result: string): never {
   revalidatePath(PAGE);
   redirect(`${PAGE}?ergebnis=${result}`);
+}
+
+/**
+ * Die Advisor-Rolle einschalten, damit man sich als Fachperson vorstellen kann (Weg von /fuer-fachleute, wenn man im
+ * Einstieg nicht "Begleiten" gewaehlt hat). Die Rolle ist eine Einstellung im eigenen Profil und gibt keinen Einblick
+ * in fremde Daten; die bestehenden Rollen bleiben. Ohne Profil (nur Connect) geht es ueber den Einstieg. Fuer Konten,
+ * die ueber ein Programm beigetreten sind, nimmt die Datenbank die Rolle wieder heraus (guard_founder_only_roles).
+ */
+export async function enableAdvisorRoleAction() {
+  const {
+    data: { user },
+  } = await getRequestUser();
+  if (!user) redirect(buildLoginRedirectPath(PAGE));
+  const client = await createClient();
+  const existing = await getProfileBasicsRow(client, user.id).catch(() => null);
+  if (!existing) redirect("/welcome/reise");
+  const roles = normalizeProfileRoles([...normalizeProfileRoles(existing.roles), "advisor"]);
+  const { error } = await upsertProfileBasicsRow(client, { ...existing, user_id: user.id, roles, updated_at: new Date().toISOString() });
+  back(error ? "error" : "roleOn");
 }
 
 /** Den Steckbrief schicken. Die Datenbank prueft alles noch einmal (Kodex, Rolle, Wartezeit, Laengen). */
