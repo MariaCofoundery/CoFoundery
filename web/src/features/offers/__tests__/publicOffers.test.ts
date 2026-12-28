@@ -7,6 +7,7 @@ import {
   centsToPriceInput,
   formatPriceFrom,
   groupPublicOffers,
+  publicWorlds,
   parseAdminPublicRequests,
   parsePublicCatalog,
   parsePublicOffer,
@@ -203,10 +204,14 @@ test("Acht Welten (20270712120000): Hinweise je Zielgruppe statt fest 2 bis 4 Gr
   assert.match(detail, /offer\.audience\.includes\("founders"\) \? \[c\.detail\.checks\.founders\]/);
   assert.match(detail, /offer\.audience\.includes\("teams"\) \? \[c\.detail\.checks\.teams\]/);
   assert.match(detail, /c\.detail\.checks\.boundary/);
-  // Gezeigt werden nur Welten mit veroeffentlichten Workshops - eine feste Zahl wuerde dann nicht stimmen.
-  const copy = JSON.stringify([psychologyPage.areas, psychologyPage.all]);
-  assert.doesNotMatch(copy, /\b(fünf|acht)\b/i);
+  // Die Startseite zeigt alle acht Welten, auch ohne veroeffentlichten Workshop ("auf Anfrage") - deshalb darf
+  // sie "acht" sagen. "Alle Themen" zeigt nur Welten mit buchbaren Workshops und nennt keine Zahl.
+  assert.match(landing, /const groups = publicWorlds\(catalog\.offers\)/);
+  assert.match(landing, /<a href="#anfrage" className=\{s\.cardMore\}>\{c\.areas\.onRequest\}<\/a>/);
+  assert.match(psychologyPage.areas.titleBefore, /^Acht /);
+  assert.doesNotMatch(JSON.stringify(psychologyPage.all), /\b(fünf|acht)\b/i);
   assert.equal(Object.keys(psychologyPage.areaCopy).length, 8);
+  assert.deepEqual(publicWorlds([]).map((w) => w.area), [...OFFER_AREAS]);
   const config = readFileSync("next.config.mjs", "utf8");
   assert.match(config, /wie-viel-rabatt-kostet-dich-die-angst-vor-einem-nein", destination: "\/psychologie-des-gruendens\/preisgespraech-ohne-entschuldigung"/);
 });

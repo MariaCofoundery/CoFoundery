@@ -9,7 +9,7 @@ import s from "@/components/site/site.module.css";
 import { psychologyPage as c } from "@/data/psychologyPage";
 import { BRAND_NAME } from "@/features/brand";
 import { getPublicCatalog } from "@/features/offers/publicOfferData";
-import { groupPublicOffers, offerPath, PUBLIC_BASE } from "@/features/offers/publicOfferModel";
+import { offerPath, PUBLIC_BASE, publicWorlds } from "@/features/offers/publicOfferModel";
 import { PriceCards, RequestSection } from "@/features/offers/public/WorkshopParts";
 import { workshopServiceLd } from "@/features/offers/public/publicSeo";
 import { JsonLd } from "@/features/seo/JsonLd";
@@ -35,12 +35,13 @@ const two = (before: string, mark: string, after = "") => <>{before.trim()} <em 
 /**
  * Die Psychologie des Gruendens: oeffentliche Seite der Workshops von Made2Found, seit 28.12.2026 im
  * Erscheinungsbild der oeffentlichen Seiten (Signature). Erst sichtbar, wenn das Team den Schalter
- * "Workshops oeffentlich" oeffnet - vorher 404. Fuenf Welten mit je zwei Einstiegen, alle Themen eine Ebene tiefer.
+ * "Workshops oeffentlich" oeffnet - vorher 404. Acht Welten (auch ohne veroeffentlichten Workshop, dann
+ * "auf Anfrage") mit je bis zu zwei Einstiegen, alle Themen eine Ebene tiefer.
  */
 export default async function PsychologyPage({ searchParams }: { searchParams: Promise<{ gesendet?: string; fehler?: string }> }) {
   const [catalog, query, locale] = await Promise.all([getPublicCatalog(), searchParams, getRequestLocale()]);
   if (!catalog.open) notFound();
-  const groups = groupPublicOffers(catalog.offers);
+  const groups = publicWorlds(catalog.offers);
   const origin = getPublicAppOrigin();
 
   return (
@@ -70,7 +71,7 @@ export default async function PsychologyPage({ searchParams }: { searchParams: P
       {/* Saetze zum Wiedererkennen */}
       <QuoteScroller id="pdg-quotes" label={c.quotes.label} items={[...c.quotes.items]} after={c.quotes.after} />
 
-      {/* Fuenf Themenwelten */}
+      {/* Acht Themenwelten */}
       <section id="welten" className={`${s.lt} ${s.pad}`} data-light aria-labelledby="pdg-areas">
         <div className={s.wrap}>
           <div className={s.head}>
@@ -83,11 +84,15 @@ export default async function PsychologyPage({ searchParams }: { searchParams: P
                 <span className={s.cardQ}>{c.areaCopy[group.area].question}</span>
                 <h3 className={s.cardTitle}>{c.areaCopy[group.area].name}</h3>
                 <p className={s.cardText}>{c.areaCopy[group.area].text}</p>
-                <ul className={s.entries}>
-                  {group.entries.map((offer) => (
-                    <li key={offer.slug}><Link href={offerPath(offer.slug)}>{offer.title} <span aria-hidden="true">→</span></Link></li>
-                  ))}
-                </ul>
+                {group.entries.length ? (
+                  <ul className={s.entries}>
+                    {group.entries.map((offer) => (
+                      <li key={offer.slug}><Link href={offerPath(offer.slug)}>{offer.title} <span aria-hidden="true">→</span></Link></li>
+                    ))}
+                  </ul>
+                ) : (
+                  <a href="#anfrage" className={s.cardMore}>{c.areas.onRequest}</a>
+                )}
                 {group.all.length > group.entries.length ? (
                   <Link href={`${PUBLIC_BASE}/themen#${group.area}`} className={s.cardMore}>{c.areas.allInArea} ({group.all.length})</Link>
                 ) : null}

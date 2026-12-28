@@ -94,18 +94,23 @@ export function parsePublicOffer(value: unknown): PublicOffer | null {
 }
 
 /**
- * Je Themenwelt: alle Workshops und die Einstiege. Einstiege sind die markierten (featured); hat eine Welt keine
- * markierten, nimmt die Seite die ersten nach Nummer - damit nie eine Welt leer aussieht, nur weil noch keiner
- * ausgewaehlt ist. Welten ohne veroeffentlichten Workshop fallen weg.
+ * Alle acht Themenwelten mit ihren veroeffentlichten Workshops und Einstiegen. Einstiege sind die markierten
+ * (featured); hat eine Welt keine markierten, nimmt die Seite die ersten nach Nummer - damit nie eine Welt leer
+ * aussieht, nur weil noch keiner ausgewaehlt ist. Die Startseite zeigt auch Welten ohne veroeffentlichten
+ * Workshop (dann "auf Anfrage"), damit die acht Fragen vollstaendig dastehen.
  */
-export function groupPublicOffers(offers: readonly PublicOfferSummary[]) {
-  return OFFER_AREAS.flatMap((area) => {
+export function publicWorlds(offers: readonly PublicOfferSummary[]) {
+  return OFFER_AREAS.map((area) => {
     const all = offers.filter((o) => o.area === area);
-    if (!all.length) return [];
     const featured = all.filter((o) => o.featured);
     const entries = (featured.length ? featured : all).slice(0, ENTRIES_PER_AREA);
-    return [{ area, all, entries }];
+    return { area, all, entries };
   });
+}
+
+/** Nur die Welten mit mindestens einem veroeffentlichten Workshop (Seite "Alle Themen"). */
+export function groupPublicOffers(offers: readonly PublicOfferSummary[]) {
+  return publicWorlds(offers).filter((group) => group.all.length > 0);
 }
 
 /** "ab 490 €" - ganze Euro ohne Nachkommastellen, sonst mit. Ohne Preis: null (die Seite zeigt dann "auf Anfrage"). */
