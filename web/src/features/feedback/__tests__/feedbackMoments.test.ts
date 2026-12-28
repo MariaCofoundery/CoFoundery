@@ -47,7 +47,8 @@ test("die Frage steht nur an den drei Stellen - und nur, wenn der Moment wirklic
   const dashboard = code("src/app/(product)/advisor/dashboard/page.tsx");
   assert.match(dashboard, /setupOrg && setup && setup\.progress\.complete && setup\.progress\.done > 0 \? <FeedbackMoment moment="setup_done" \/>/);
   const own = code("src/app/me/profile/workstyle/page.tsx");
-  assert.match(own, /!older \? <FeedbackMoment moment="workstyle_report" \/>/);
+  assert.match(own, /<FeedbackMoment moment="workstyle_report" \/>/);
+  assert.doesNotMatch(own, /older/);
   const team = code("src/app/(product)/teams/[teamId]/workstyle/page.tsx");
   assert.match(team, /membership \? <FeedbackMoment moment="team_workstyle" \/>/);
 });

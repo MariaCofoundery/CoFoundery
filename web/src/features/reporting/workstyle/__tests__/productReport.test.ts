@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { optionOnSide } from "@/features/reporting/workstyle/__tests__/v5Fixture";
 import {
   PRODUCT_ITEMS,
-  PRODUCT_ITEMS_V3,
   AREAS,
   displayPosition,
   rawChoice,
@@ -206,24 +205,18 @@ test("overview is a lower ordinal median of eligible core answers, with no missi
   );
 });
 
-test("v3 stays readable for the owner only: valid profile, never part of a team, no version mix", () => {
-  const v3 = {
-    ...member(9).workstyle,
-    instrument_id: "founder-workstyle-pretest-8-5a-v3",
-    manifest_version: "3.0.0",
-    item_version: "8.4-v0.4",
-    answers: PRODUCT_ITEMS_V3.map((i) => ({ item_key: i.item_key, item_version: i.item_version, value: i.response_format === "comparative" || i.response_format === "behavioral" ? { optionId: "lean_b" } : { scale: 4 }, missing_reason: null })),
-  };
-  assert.equal(validProductProfile(v3), true);
-  assert.equal(individualAreas(v3).length, 6);
-  // v4 answers under a v3 identity (or the reverse) are rejected, no silent fallback.
-  assert.equal(validProductProfile({ ...member(9).workstyle, instrument_id: v3.instrument_id, manifest_version: "3.0.0", item_version: "8.4-v0.4" }), false);
-  assert.equal(validProductProfile({ ...v3, instrument_id: "founder-workstyle-pretest-8-5a-v5", manifest_version: "5.0.0", item_version: "v5.0" }), false);
-  const t = team(2);
-  t.people[1] = { ...t.people[1], workstyle: { ...v3, person_id: t.people[1].person_id } };
-  assert.equal(validProductTeam(t), false, "a team never mixes versions");
-  t.people[0] = { ...t.people[0], workstyle: { ...v3, person_id: t.people[0].person_id } };
-  assert.equal(validProductTeam(t), false, "teams compare the current version only");
+test("seit 28.12.2026 gibt es nur v5: eine fruehere Fassung ist nie ein gueltiges Profil und nie Teil eines Teams", () => {
+  for (const [instrument_id, manifest_version, item_version] of [
+    ["founder-workstyle-pretest-8-5a-v3", "3.0.0", "8.4-v0.4"],
+    ["founder-workstyle-pretest-8-5a-v4", "4.0.0", "v4.0"],
+  ]) {
+    const older = { ...member(9).workstyle, instrument_id, manifest_version, item_version };
+    assert.equal(validProductProfile(older), false, instrument_id);
+    assert.throws(() => individualAreas(older), /unknown_workstyle_report_version/, instrument_id);
+    const t = team(2);
+    t.people[1] = { ...t.people[1], workstyle: { ...older, person_id: t.people[1].person_id } };
+    assert.equal(validProductTeam(t), false, instrument_id);
+  }
   // v4 EVI observation comes from EVI-02, the comparative EVI-03 is described as a choice.
   const evi = individualAreas(member(1).workstyle).find((a) => a.key === "EVI")!;
   assert.match(evi.observation, /unsicheren Vermutung/);

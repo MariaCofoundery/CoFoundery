@@ -702,8 +702,7 @@ export function fillTeamText(
 
 /**
  * Situationen der Fassung 5, kurz und neutral (seit 02.12.2026): Sie beschreiben nur die Lage, die Antwort sagt die Richtung.
- * Ohne "du" und "ihr", damit dieselbe Zeile im Einzelbericht und unter fremden Namen im Teamvergleich passt. Aeltere
- * Fassungen behalten ihre Beschriftungen (SITUATIONS in narrative.ts), weil dieselben Kuerzel dort andere Fragen meinen.
+ * Ohne "du" und "ihr", damit dieselbe Zeile im Einzelbericht und unter fremden Namen im Teamvergleich passt.
  */
 export const SITUATIONS_V5: Record<string, string> = {
   "EVI-01": "eine Möglichkeit gefällt spontan am besten",

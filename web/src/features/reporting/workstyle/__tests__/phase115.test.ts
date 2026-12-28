@@ -1,7 +1,7 @@
 import { withWorkstyleCopy } from "@/features/instruments/workstyle/__tests__/localizedSource";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { parseTeamReadiness, readinessState, type ReadinessMember } from "@/features/reporting/workstyle/teamReadiness";
 import { QUOTE_COUNT, quoteIndexFor } from "@/features/dashboard/quoteDayIndex";
 
@@ -102,21 +102,19 @@ test("Fragebogen: Fortschritt in Markenfarben mit echter Zahl, Scroll unter der 
   assert.doesNotMatch(flow, /Minuten|minutes/);
 });
 
-test("Abschluss: Erfolg, eigenes Arbeitsprofil, Zusammenspiel, Dashboard - Forschung nachgeordnet, nichts automatisch geteilt", () => {
-  const ui = code("src/features/instruments/workstyle/WorkstyleProfileFlow.tsx");
+test("Abschluss: Erfolg, eigenes Arbeitsprofil, Zusammenspiel, Dashboard - kein Forschungsteil, nichts automatisch geteilt", () => {
+  // Seit 28.12.2026 gibt es nur noch den Ablauf der Fassung 5; der v3-Ablauf mit Forschungsteil ist entfernt.
+  assert.ok(!existsSync("src/features/instruments/workstyle/WorkstyleProfileFlow.tsx"));
+  const ui = code("src/features/instruments/workstyle/WorkstyleV5Flow.tsx");
   const done = ui.slice(ui.indexOf("Dein Arbeitsprofil ist bereit."));
-  // Phase 11.6C: Aktionen sind ein gemeinsamer Block; Forschung danach nur noch als kleiner Link.
-  const actions = ui.slice(ui.indexOf("const actions ="), ui.indexOf("const withdrawal ="));
-  assert.ok(actions.indexOf("Arbeitsprofil ansehen") < actions.indexOf("Zum Dashboard"));
-  // Seit 20270302120000 gibt es kein nachtraegliches Forschungsangebot mehr im v3-Abschluss.
-  assert.ok(done.indexOf("{actions}") > 0);
-  assert.doesNotMatch(done, /Forschung später unterstützen/);
+  assert.ok(done.length > 0 && ui.includes("Dein Arbeitsprofil ist bereit."));
+  assert.ok(done.indexOf("Arbeitsprofil ansehen") < done.indexOf("Zum Dashboard"));
   assert.match(done, /Niemand sieht deine Antworten automatisch/);
   // Phase 11.7B: geteilt wird einmal mit dem Team, nicht je Person.
-  assert.match(actions, /\/teams\/\$\{context\.teamId\}\/workstyle/);
-  assert.doesNotMatch(actions, /#freigaben|Freigaben für/);
-  assert.match(actions, /href="\/dashboard"/);
-  assert.doesNotMatch(ui, /Danke für deine Teilnahme\./);
+  assert.match(done, /\/teams\/\$\{context\.teamId\}\/workstyle/);
+  assert.doesNotMatch(done, /#freigaben|Freigaben für/);
+  assert.match(done, /href="\/dashboard"/);
+  assert.doesNotMatch(ui, /Forschung|Danke für deine Teilnahme\./);
   assert.doesNotMatch(ui, /saveWorkstyleProduct|share_workstyle_product/);
   const page = code("src/app/(product)/research/workstyle-pretest/page.tsx");
   assert.match(page, /context=\{completionContext\}/);

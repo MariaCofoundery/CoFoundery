@@ -18,7 +18,7 @@ const FILES = [
   "messages/en/workstyleFlow.json", "messages/en/teams.json", "messages/en/profile.json",
   "messages/en/advisor.json", "messages/en/auth.json",
   "src/features/instruments/align/display.en.json", "src/features/instruments/align/displayOptions.en.json",
-  "src/features/instruments/workstyle/display.en.json", "src/features/instruments/workstyle/display.v4.en.json",
+  "src/features/instruments/workstyle/display.en.json", "src/features/instruments/workstyle/display.v5.en.json",
 ];
 
 function entries(file: string) {
@@ -71,13 +71,12 @@ test("scores, fit and types only ever appear as what Made2Found is not", () => {
   assert.deepEqual(problems, []);
 });
 
-test("the likelihood scale reads the same in both instruments", () => {
-  const workstyle = readFileSync("src/features/instruments/workstyle/display.en.json", "utf8");
+test("the likelihood scale reads the same across the align display files", () => {
+  // Der Workstyle-Fragebogen (Fassung 5) hat keine Wahrscheinlichkeitsskala mehr; die frueheren Fassungen sind entfernt.
+  assert.doesNotMatch(readFileSync("src/features/instruments/workstyle/display.en.json", "utf8"), /"likelihood"/);
   const align = readFileSync("src/features/instruments/align/displayOptions.en.json", "utf8") + readFileSync("src/features/instruments/align/display.en.json", "utf8");
-  for (const source of [workstyle, align]) {
-    assert.match(source, /Somewhat likely/);
-    assert.match(source, /Somewhat unlikely/);
-  }
+  assert.match(align, /Somewhat likely/);
+  assert.match(align, /Somewhat unlikely/);
 });
 
 test("an answer option reads the same in readouts, maps and discussion prompts", () => {

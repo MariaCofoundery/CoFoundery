@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { IconTile } from "@/features/ui/Icons";
 import { setResearchConsentAction } from "@/features/research/actions";
@@ -39,7 +38,6 @@ export function ResearchConsentSettings({ initialState }: { initialState: Resear
         </div>
         <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${active ? "bg-[#e3f6ec] text-[#17794a]" : "bg-[#f1f0f7] text-[#33325e]"}`}>{active ? t("active") : t("inactive")}</span>
       </div>
-      <Link href="/research/workstyle-pretest?version=8.5a-v3&teil=forschung" className="mt-3 inline-flex min-h-11 items-center underline">{t("workstylePretest")}</Link>
             {unreadable ? (
         <p className="mt-2 text-sm text-amber-800">{t("unreadable")}</p>
       ) : null}

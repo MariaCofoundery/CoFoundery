@@ -121,6 +121,8 @@ test("Einbau: nur der Server-Client benutzt ihn, der Speicher gehoert zu einer A
   assert.match(server, /incoming\.get\("next-action"\)\) return false;/);
   for (const file of ["src/lib/supabase/client.ts", "src/lib/supabase/middleware.ts"]) assert.doesNotMatch(readFileSync(file, "utf8"), /memoizedFetch|requestMemoFetch/, file);
   // Die Liste der nicht als Lese-Funktion deklarierten Funktionen ist nicht leer und enthaelt nur lesende Namen.
-  assert.ok(NOT_READ_ONLY_RPCS.size >= 14);
+  assert.ok(NOT_READ_ONLY_RPCS.size >= 10);
+  // Die Lesefunktionen der frueheren Workstyle-Fassungen und des Forschungsteils ruft die App seit 28.12.2026 nicht mehr auf.
+  for (const gone of ["get_my_workstyle_pretest", "get_workstyle_research_dataset", "get_workstyle_research_dataset_version", "get_workstyle_team_inputs"]) assert.ok(!NOT_READ_ONLY_RPCS.has(gone), gone);
   for (const name of NOT_READ_ONLY_RPCS) assert.match(`/rest/v1/rpc/${name}`, /^\/rest\/v1\/rpc\/(get|count|is|has|can|list|load|read)_/);
 });

@@ -75,7 +75,9 @@ test("EL-01: Lesehilfe in Klammern nur in der Anzeige, eingefrorener Fragetext u
 
 test("Persönliche Notiz vor dem ersten Fragebogen: hervorgehoben, nichts zum Schließen, nur für Neue", () => {
   const flow = code("src/features/instruments/workstyle/WorkstyleV5Flow.tsx");
-  assert.match(flow, /\{!previousVersion && <aside [^>]*data-workstyle-welcome-note>/);
+  // Die Notiz steht im Startformular, das nur ohne begonnene Sitzung erscheint (seit 28.12.2026 gibt es keine fruehere Fassung mehr).
+  assert.match(flow, /<aside [^>]*data-workstyle-welcome-note>/);
+  assert.doesNotMatch(flow, /previousVersion/);
   const note = flow.slice(flow.indexOf("data-workstyle-welcome-note"), flow.indexOf("</aside>"));
   assert.doesNotMatch(note, /<button|onClick|dismiss|schließen/i, "keine Schließen-Pflicht");
   assert.ok(flow.indexOf("data-workstyle-welcome-note") < flow.indexOf('t("lets_begin")'));

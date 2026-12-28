@@ -5,7 +5,6 @@ import { readFileSync } from "node:fs";
 import {
   AREAS,
   PRODUCT_ITEMS,
-  PRODUCT_ITEMS_V3,
   teamPatterns,
   type AreaKey,
   type ProductMember,
@@ -339,18 +338,7 @@ test("Situations-Punkte: dieselben Antworten wie Richtung und Spannweite - nicht
   assert.doesNotMatch(src.replace("no overall score or ranking", ""), /radar|spider|score|Prozent/i);
 });
 
-test("der eigene Bericht der frueheren Fassung (v3) liest weiter nach v3-Regeln", () => {
-  const v3: ProductProfile = {
-    person_id: "v3", assessment_id: "a-v3", instrument_id: "founder-workstyle-pretest-8-5a-v3", manifest_version: "3.0.0", item_version: "8.4-v0.4", completed_at: "2026-10-05",
-    answers: PRODUCT_ITEMS_V3.map((i) => ({ item_key: i.item_key, item_version: i.item_version, missing_reason: null,
-      value: i.response_format === "comparative" ? { optionId: "lean_b" } : { scale: i.item_key === "EXP-01" ? 1 : 5 } })),
-  };
-  // v3: EXP-01 ("seriousness") bleibt eine Einzelantwort, EVI-01/-03/-05 sind Skalen.
-  const exp = areaNarrative(v3, "EXP");
-  assert.equal(exp.claim, "EXP.DIRECTION.UPPER.ALL");
-  assert.match(exp.itemNotes.map((x) => x.text).join(" "), /„gar nicht ernst“/);
-  const evi = areaNarrative(v3, "EVI");
-  assert.equal(evi.claim, "EVI.DIRECTION.UPPER.ALL");
-  assert.match(evi.core, /Du suchst nach Gegenargumenten/);
-  assert.deepEqual(evi.itemNotes, []);
+test("die v3-Regeln sind seit 28.12.2026 weg: ein v3-Profil wird nicht mehr gedeutet", () => {
+  const v3 = { person_id: "v3", assessment_id: "a-v3", instrument_id: "founder-workstyle-pretest-8-5a-v3", manifest_version: "3.0.0", item_version: "8.4-v0.4", completed_at: "2026-10-05", answers: [] } as ProductProfile;
+  assert.throws(() => areaNarrative(v3, "EXP"));
 });

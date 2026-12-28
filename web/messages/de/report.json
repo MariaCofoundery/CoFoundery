@@ -162,12 +162,6 @@
         "cta": "Meinen Bericht öffnen"
       }
     },
-    "researchOffer": {
-      "title": "Made2Found bei der Weiterentwicklung unterstützen",
-      "body": "Freiwillig: weitere Situationen, mit denen wir das Arbeitsprofil weiterentwickeln. Sie verändern dein Arbeitsprofil nicht, und ob du mitmachst, hat keinen Einfluss auf Freigaben, Teamberichte oder FIND.",
-      "offer": "Mehr erfahren",
-      "continue": "Forschungsteil fortsetzen"
-    },
     "advisorNotReady": {
       "title": "Der gemeinsame Bericht ist noch nicht verfügbar.",
       "body": "Im Team teilen noch nicht alle. Der Bericht erscheint hier, sobald alle im Team geteilt haben – und dir ihre Arbeitsweise freigegeben haben."
@@ -183,11 +177,6 @@
       "individualIntro": "Für einzelne Kontakte und Advisors kannst du deine Arbeitsweise weiterhin einzeln freigeben und dabei einzelne Fragen ausblenden. Im Team gilt immer die Teamfreigabe – dort lässt sich nichts einzeln ausblenden."
     },
     "moreActions": "Mehr",
-    "olderVersion": {
-      "title": "Frühere Fassung",
-      "body": "Dieser Bericht beruht auf der früheren Fassung des Arbeitsprofils. Er bleibt für dich sichtbar, sonst sieht ihn niemand. Für dein Team, Freigaben und FIND zählt nur die neue Fassung mit überarbeiteten Fragen.",
-      "cta": "Neue Fassung beantworten"
-    },
     "longReport": "Ausführlichen Bericht öffnen",
     "clarifySheet": "Vor dem Gründen klären"
   }

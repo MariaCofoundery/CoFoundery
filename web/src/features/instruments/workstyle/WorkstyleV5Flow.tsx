@@ -11,22 +11,21 @@ import { INTERIM_AFTER, interimRows } from "@/features/instruments/workstyle/int
 import { answerReminderAction } from "@/features/onboarding/reminderActions";
 import { saveWorkstyleV5, startWorkstyleV5 } from "@/features/instruments/workstyle/actions";
 import { WorkstyleProgress, WorkstyleQuestion, type WorkstyleCompletionContext } from "@/features/instruments/workstyle/WorkstyleQuestion";
-import type { PretestSession } from "@/features/instruments/workstyle/data";
+import type { WorkstyleSession } from "@/features/instruments/workstyle/data";
 
 /**
- * Aktueller Ablauf (8.5a-v5, seit 13.11.2026): die 29 Produktfragen der Zweierwahl-Fassung.
+ * Aktueller Ablauf (8.5a-v5, seit 13.11.2026, seit 28.12.2026 die einzige Fassung): die 29 Produktfragen der
+ * Zweierwahl-Fassung.
  *
  * Kein Forschungsteil, keine Einwilligung, kein Kontext, keine Antwortzeiten.
  * Das Arbeitsprofil ist mit der 29. Antwort fertig (submitted_at, gesetzt von
  * der DB). Die Reihenfolge kommt aus dem Manifest; die DB nimmt eine Antwort nur
- * an, wenn alle vorherigen schon da sind. Ein frueheres v3-Profil bleibt fuer
- * die Person selbst lesbar, zaehlt aber nicht mehr fuer Teams, Freigaben und FIND. Eine frühere Fassung (v4, v3) wird
- * von hier aus nicht fortgesetzt; wer dort etwas offen hat, beginnt Fassung 5.
+ * an, wenn alle vorherigen schon da sind.
  *
  * VOR DER ERSTEN FRAGE steht die Anleitung aus dem Manifest („Wähle … was im Arbeitsalltag eher zu dir passt – nicht
  * die, die du für besser hältst“); bei jeder Zweierwahl erinnert eine Zeile daran (WorkstyleQuestion).
  */
-const items = workstyleSessionItems("8.5a-v5", null);
+const items = workstyleSessionItems("8.5a-v5");
 
 const button =
   "inline-flex min-h-12 items-center justify-center rounded-full bg-violet-800 px-6 py-3 font-semibold text-white transition hover:bg-violet-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200 disabled:opacity-50";
@@ -34,14 +33,14 @@ const secondary =
   "inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-100 disabled:opacity-50";
 const card = "rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_18px_45px_rgba(15,23,42,0.05)] sm:p-9";
 
-const answered = (session: PretestSession | null, item: WorkstyleItem) => Boolean(session?.answers.some(answer => answer.item_key === item.item_key));
-function firstOpen(session: PretestSession | null) {
+const answered = (session: WorkstyleSession | null, item: WorkstyleItem) => Boolean(session?.answers.some(answer => answer.item_key === item.item_key));
+function firstOpen(session: WorkstyleSession | null) {
   const index = items.findIndex(item => !answered(session, item));
   return index === -1 ? items.length - 1 : index;
 }
 
-export function WorkstyleV5Flow({ initialSession, context = null, previousVersion = false, reminderDecided = true }: {
-  initialSession: PretestSession | null; context?: WorkstyleCompletionContext | null; previousVersion?: boolean;
+export function WorkstyleV5Flow({ initialSession, context = null, reminderDecided = true }: {
+  initialSession: WorkstyleSession | null; context?: WorkstyleCompletionContext | null;
   /** Hat die Person die Erinnerungsfrage schon beantwortet (Ja oder Nein)? Dann kommt sie nicht noch einmal. */
   reminderDecided?: boolean;
 }) {
@@ -84,25 +83,24 @@ export function WorkstyleV5Flow({ initialSession, context = null, previousVersio
         setSession(result.session); setStarted(true); setPosition(firstOpen(result.session));
       });
     }}>
-      {/* Persoenliche Notiz von Maria vor dem ersten Fragebogen (06.12.2026): hervorgehoben, aber nichts zum Wegklicken. Nur fuer Neue. */}
-      {!previousVersion && <aside className="relative overflow-hidden rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-amber-50 p-5 shadow-[0_12px_32px_rgba(91,33,182,0.10)] sm:p-6" data-workstyle-welcome-note>
+      {/* Persoenliche Notiz von Maria vor dem ersten Fragebogen (06.12.2026): hervorgehoben, aber nichts zum Wegklicken. */}
+      <aside className="relative overflow-hidden rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-amber-50 p-5 shadow-[0_12px_32px_rgba(91,33,182,0.10)] sm:p-6" data-workstyle-welcome-note>
         <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-violet-500 to-amber-400" />
         <p className="text-lg font-semibold tracking-[-0.01em] text-slate-950">{t("welcome_note_title")}</p>
         <p className="mt-2 leading-7 text-slate-700">{t("welcome_note_text")}</p>
         <p className="mt-2 leading-7 text-slate-700">{t("welcome_note_story")}</p>
         <p className="mt-3 text-sm font-medium text-violet-800">{t("welcome_note_greeting")}<br />{t("welcome_note_signature")}</p>
-      </aside>}
+      </aside>
       <div className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-[-0.01em]">{t("take_a_moment_to_settle_in")}</h2>
         <p className="leading-7 text-slate-700">{t("feel_free_to_grab_a_coffee_tea")}</p>
         <p className="leading-7 text-slate-700">{t("there_are_no_right_or_wrong_answers")}</p>
         <p className="rounded-2xl bg-violet-50/60 p-4 font-medium leading-7 text-slate-900" data-workstyle-instruction>{WORKSTYLE_PRETEST_V5.instruction?.[locale === "en" ? "en" : "de"]}</p>
-        <p className="leading-7 text-slate-700">{previousVersion ? t("each_response_is_saved_straight_away_you") : t("each_response_saved_private")}</p>
+        <p className="leading-7 text-slate-700">{t("each_response_saved_private")}</p>
         <p className="rounded-2xl bg-emerald-50 p-4 leading-7 text-slate-900 min-[700px]:hidden" data-workstyle-phone-preview>{t("phone_preview_note")}</p>
       </div>
       <div className="space-y-3 rounded-2xl bg-violet-50/60 p-5">
         <p className="font-semibold text-slate-900">{t("your_workstyle_profile_is_based_on")} {items.length} {t("situations")}</p>
-        {previousVersion && <p className="leading-7 text-slate-700">{t("v4_previous_version_note")}</p>}
       </div>
       <button className={button} disabled={pending}>{t("lets_begin")}</button>
     </form>

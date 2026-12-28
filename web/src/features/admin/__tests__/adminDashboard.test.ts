@@ -63,7 +63,6 @@ test("jede Admin-Unterseite hat einen Weg zurueck in den Admin-Bereich", () => {
   const pages: Array<[string, RegExp]> = [
     ["src/app/(product)/admin/moderation/page.tsx", /href="\/admin"/],
     ["src/app/(product)/admin/highlights/page.tsx", /href="\/admin"/],
-    ["src/app/(product)/admin/research/workstyle-pretest/page.tsx", /href="\/admin"/],
     // Das Layout traegt alle Seiten unter /admin/problem-radar.
     ["src/app/(product)/admin/problem-radar/layout.tsx", /href="\/admin"/],
   ];

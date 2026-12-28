@@ -85,18 +85,17 @@ test("wording is taken verbatim from the frozen source, the instruction is part 
 test("fixed order has no consecutive areas; v5 item identities never collide with older versions", () => {
   assert.deepEqual(registry.items.map(i => i.item_key), registry.item_order);
   for (let i = 1; i < registry.items.length; i++) assert.notEqual(registry.items[i].area_key, registry.items[i - 1].area_key);
-  for (const older of ["v3", "v4"]) {
-    const old: WorkstyleRegistry = read(`docs/founder-workstyle-pretest-8.5a-${older}.json`);
-    const identities = new Set(old.items.map(i => `${i.item_key}/${i.item_version}`));
-    assert.ok(registry.items.every(i => !identities.has(`${i.item_key}/${i.item_version}`)), older);
-  }
+  // Die v4-Datei bleibt als Quelle des v5-Generators; die v3-Datei ist seit 28.12.2026 entfernt.
+  const old: WorkstyleRegistry = read("docs/founder-workstyle-pretest-8.5a-v4.json");
+  const identities = new Set(old.items.map(i => `${i.item_key}/${i.item_version}`));
+  assert.ok(registry.items.every(i => !identities.has(`${i.item_key}/${i.item_version}`)), "v4");
 });
 
 test("the app resolves v5 exactly and names it the current version", () => {
   assert.equal(workstyleRegistryFor("8.5a-v5"), WORKSTYLE_PRETEST_V5);
-  assert.equal(workstyleSessionItems("8.5a-v5", null).length, 29);
-  assert.deepEqual(workstyleSessionItems("8.5a-v5", null).map(i => i.item_key), registry.item_order);
-  assert.throws(() => workstyleSessionItems("8.5a-v5", "A"), /unexpected_workstyle_form/);
+  assert.equal(workstyleSessionItems("8.5a-v5").length, 29);
+  assert.deepEqual(workstyleSessionItems("8.5a-v5").map(i => i.item_key), registry.item_order);
+  for (const older of ["8.5a-v1", "8.5a-v2", "8.5a-v3", "8.5a-v4"]) assert.throws(() => workstyleRegistryFor(older), /unknown_workstyle_assessment_version/);
   assert.equal(CURRENT_WORKSTYLE_INSTRUMENT, "founder-workstyle-pretest-8-5a-v5");
   assert.equal(CURRENT_WORKSTYLE_VERSION, "8.5a-v5");
   assert.equal(CURRENT_WORKSTYLE_HREF, "/research/workstyle-pretest?version=8.5a-v5");
@@ -133,7 +132,7 @@ test("English display covers all 29 v5 questions and their A/B options without c
 
 test("questionnaire: 29 questions, instruction first, no research part, no consent, no timings", () => {
   const flow = code("src/features/instruments/workstyle/WorkstyleV5Flow.tsx");
-  assert.match(flow, /const items = workstyleSessionItems\("8\.5a-v5", null\);/);
+  assert.match(flow, /const items = workstyleSessionItems\("8\.5a-v5"\);/);
   assert.match(flow, /startWorkstyleV5\(\)/);
   assert.match(flow, /saveWorkstyleV5\(s\.assessment_id, item\.item_key/);
   assert.match(flow, /WORKSTYLE_PRETEST_V5\.instruction/);
@@ -149,19 +148,18 @@ test("questionnaire: 29 questions, instruction first, no research part, no conse
   for (const locale of ["de", "en"]) assert.ok(read(`messages/${locale}/workstyleFlow.json`).v5_choice_hint, locale);
 });
 
-test("route: the current version opens the v5 questionnaire; v4 is no longer resumable and leads to v5", () => {
+test("route: only v5 opens; an old link with another version leads to v5 (since 28.12.2026)", () => {
   const page = code("src/app/(product)/research/workstyle-pretest/page.tsx");
   assert.match(page, /const version = query\.version \?\? CURRENT_WORKSTYLE_VERSION;/);
-  assert.match(page, /if \(version === "8\.5a-v5"\) \{/);
-  assert.match(page, /<WorkstyleV5Flow initialSession=\{session\} context=\{completionContext\} previousVersion=\{Boolean\(previous\?\.submitted_at\)\} reminderDecided=\{Boolean\(reminderRow\)\} \/>/);
-  assert.match(page, /version === "8\.5a-v4" \|\| !earlier/);
-  assert.match(page, /\["8\.5a-v1", "8\.5a-v2", "8\.5a-v3", "8\.5a-v4", "8\.5a-v5"\]/);
+  assert.match(page, /if \(version !== CURRENT_WORKSTYLE_VERSION\) redirect\(CURRENT_WORKSTYLE_HREF\);/);
+  assert.match(page, /<WorkstyleV5Flow initialSession=\{session\} context=\{completionContext\} reminderDecided=\{Boolean\(reminderRow\)\} \/>/);
+  assert.doesNotMatch(page, /previousVersion|8\.5a-v[1-4]|WorkstyleProfileFlow|<WorkstylePretest|teil=forschung/);
 });
 
 test("Zwischenstand nach drei Antworten: die gewählten Aussagen in den Worten der Person, ohne Deutung", async () => {
   const { interimRows, INTERIM_AFTER } = await import("@/features/instruments/workstyle/interim");
   assert.equal(INTERIM_AFTER, 3);
-  const items = workstyleSessionItems("8.5a-v5", null);
+  const items = workstyleSessionItems("8.5a-v5");
   const answers = [
     { item_key: "ORG-01", response_value: null, response_option: "strong_b", missing_reason: null },
     { item_key: "EXP-01", response_value: null, response_option: null, missing_reason: "cannot_assess" as const },

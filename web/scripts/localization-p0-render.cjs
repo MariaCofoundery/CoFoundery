@@ -39,7 +39,6 @@ const messages = Object.fromEntries(fs.readdirSync('web/messages/en').filter(f =
   .map(f => [f.slice(0,-5), JSON.parse(fs.readFileSync(`web/messages/en/${f}`, 'utf8'))]));
 const results = [];
 const {workstyleSessionItems} = require(path.resolve('web/src/features/instruments/workstyle/registry.ts'));
-const {REVISED_RESEARCH_ITEMS} = require(path.resolve('web/src/features/instruments/workstyle/researchSets.ts'));
 const {workstyleDisplayItem, workstyleDisplayOptions} = require(path.resolve('web/src/features/instruments/workstyle/display.ts'));
 const {alignmentDisplayEntry, alignmentDisplayText, alignmentQuestionView} = require(path.resolve('web/src/features/instruments/align/display.ts'));
 const {getItemsV22} = require(path.resolve('web/src/features/instruments/align/registries.ts'));
@@ -48,7 +47,7 @@ const {readAnswer} = require(path.resolve('web/src/features/instruments/v21/read
 const {individualNarratives, teamAreaFinding} = require(path.resolve('web/src/features/reporting/workstyle/narrative.ts'));
 const german = /[äöüßÄÖÜ]|\b(?:oder|noch|von|zum|zur|wird|werden|sind|bitte|Deine|Dein|Euer|Eure|Antworten|Einwände|Bereich|Bereiche|keine|nicht|möchte|Frage|Fragen|Vorgehen|Erfahrung|Verantwortung|Unterschiedliche|Ähnliche|Vorhaben|Anliegen|Zusammenspiel)\b/;
 const noGerman = (text, label) => assert.doesNotMatch(text, german, label);
-for (const item of [...workstyleSessionItems('8.5a-v3', null), ...workstyleSessionItems('8.5a-v5', null), ...REVISED_RESEARCH_ITEMS]) {
+for (const item of workstyleSessionItems('8.5a-v5', null)) {
   const before = JSON.stringify(item), en = workstyleDisplayItem(item, 'en');
   noGerman(en.prompt, item.item_key);
   en.alternatives?.forEach(a => noGerman(a.label, item.item_key));
@@ -123,7 +122,7 @@ Module._load = function(name, parent, ...rest) {
     getFormatter: async () => req('next-intl').createFormatter({locale:'en',timeZone:'Europe/Berlin'}),
   };
   if (name === 'next/navigation') return {useRouter:()=>({refresh(){},push(){}})};
-  if (/features\/instruments\/.*(?:\/actions|Actions|\/answerActions|\/ventureActions)/.test(name)) {
+  if (/features\/instruments\/.*(?:\/actions|Actions|\/answerActions|\/ventureActions)|features\/onboarding\/reminderActions/.test(name)) {
     return new Proxy({}, {get:() => () => {throw Error('Actions must not run in a rendering test');}});
   }
   return originalLoad.call(this,name,parent,...rest);
@@ -136,27 +135,9 @@ const render = (name, element) => {
   return html;
 };
 async function ui() {
-  const {WorkstyleProfileFlow} = require(path.resolve('web/src/features/instruments/workstyle/WorkstyleProfileFlow.tsx'));
-  render('align-entry',React.createElement(WorkstyleProfileFlow,{initialSession:null}));
-  // The research consent shown must be the versioned document for the locale, not message copy.
-  const {ConsentDetails} = require(path.resolve('web/src/features/instruments/workstyle/WorkstyleProfileFlow.tsx'));
-  const deMessages = Object.fromEntries(fs.readdirSync('web/messages/de').filter(f => f.endsWith('.json'))
-    .map(f => [f.slice(0,-5), JSON.parse(fs.readFileSync(`web/messages/de/${f}`, 'utf8'))]));
-  const consentDocs = {de: JSON.parse(fs.readFileSync('web/docs/founder-workstyle-research-consent-v3.json','utf8')),
-    en: JSON.parse(fs.readFileSync('web/docs/founder-workstyle-research-consent-v3.en.json','utf8'))};
-  const unescape = s => s.replace(/&quot;/g,'"').replace(/&#x27;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
-  for (const [locale, other] of [['de','en'],['en','de']]) {
-    const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider,{locale,messages:locale==='en'?messages:deMessages,timeZone:'Europe/Berlin'},
-      React.createElement(ConsentDetails,{consent:false,onConsent(){}})));
-    const text = unescape(html);
-    const doc = consentDocs[locale];
-    for (const part of [...doc.paragraphs, doc.confirmation]) assert.ok(text.includes(part), `${locale} consent shows its versioned document`);
-    for (const part of [...consentDocs[other].paragraphs, consentDocs[other].confirmation]) assert.ok(!text.includes(part), `${locale} consent does not show the ${other} document`);
-    assert.equal((html.match(/<details[\s\S]*?<\/details>/)[0].match(/<p>/g) || []).length, doc.paragraphs.length, `${locale} consent paragraph count`);
-    assert.doesNotMatch(html, /workstyleFlow\.consent_/);
-    if (locale === 'en') noGerman(text.replace(/<[^>]*>/g,' '),'consent-en');
-  }
-  console.log('Research consent DE/EN rendered from versioned documents.');
+  // Aktueller Fragebogen (Fassung 5); die frueheren Fassungen und der Forschungsteil sind entfernt (28.12.2026).
+  const {WorkstyleV5Flow} = require(path.resolve('web/src/features/instruments/workstyle/WorkstyleV5Flow.tsx'));
+  render('align-entry',React.createElement(WorkstyleV5Flow,{initialSession:null}));
   const {AnswerFieldV21} = require(path.resolve('web/src/features/instruments/v21/AnswerFieldV21.tsx'));
   for (const scope of ['founder_profile','venture_alignment']) {
     const sections = buildSections(scope);

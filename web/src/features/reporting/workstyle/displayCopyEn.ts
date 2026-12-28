@@ -7,48 +7,10 @@ export const AREAS_EN = {
   AMB: { title: "How you feel when things are unclear", team: "Experiencing unclear situations" },
   ORG: { title: "How you organize your work", team: "Organizing work" },
 };
-export const SITUATIONS_EN: Record<string, string> = {
-  "EVI-01": "looking for counterarguments when one option immediately appeals to you",
-  "EVI-02": "checking an uncertain assumption before deciding",
-  "EVI-03": "reconsidering a decision when clear contrary information emerges",
-  "EVI-05": "reviewing your assessment when someone raises a counterpoint you can understand",
-  "EVI-06": "investigating a disagreement between reliable sources",
-  "EXP-01": "letting a first \"I know this\" impression shape your view of a new approach",
-  "EXP-02": "drawing on experience when a solution looks convincing on paper",
-  "EXP-03": "drawing on experience when two options look equally good",
-  "EXP-04": "drawing on experience with a problem you have encountered repeatedly",
-  "EXP-06": "drawing on experience when information is missing but you know the subject well",
-  "EL-01": "testing something before choosing between two approaches",
-  "EL-02": "suggesting a test when a discussion is not moving forward",
-  "EL-04": "showing others a simple version early or letting them try it",
-  "EL-05": "deliberately changing something and trying again after an inconclusive attempt",
-  "VOICE-01": "raising a counterpoint after the group has agreed",
-  "VOICE-02": "raising something uncomfortable soon",
-  "VOICE-03": "bringing up a postponed, unresolved topic yourself",
-  "VOICE-04": "saying that you assess a decision differently from a professional perspective",
-  "VOICE-05": "saying you are not ready when the group wants to close a topic",
-  "AMB-01": "receiving contradictory feedback on the same idea",
-  "AMB-02": "having several plausible explanations that cannot currently be resolved",
-  "AMB-04": "receiving new information that leaves even more possibilities open",
-  "AMB-05": "continuing work with an important question still open",
-  "ORG-01": "clarifying next steps before starting a larger project",
-  "ORG-02": "setting your own checkpoints for longer tasks",
-  "ORG-03": "several important tasks competing for your attention at once",
-  "ORG-04": "a task that takes longer than expected",
-  "ORG-07": "an important new request in the middle of focused work",
-  "ORG-08": "several small things turning out differently than planned",
-};
+/** A/B choices without an axis (ORG structure/flow), written out per option. */
 export const PREFERENCES_EN: Record<string, { context: string; A: string; B: string }> = {
-  // v4: EVI-01, -03 and -05 are A/B choices.
-  "EVI-01": { context: "When one of several options immediately appeals to you most", A: "you {preference} look for counterarguments before committing", B: "you {preference} start with your favorite and watch for solid reasons against it along the way" },
-  "EVI-03": { context: "When new information argues against a decision you have made", A: "you {preference} reopen the decision right away and check whether to change course", B: "you {preference} stick with it for now and check whether the information carries enough weight" },
-  "EVI-05": { context: "When someone on the team raises a point that makes sense", A: "you {preference} go through it right away and question your own assessment", B: "you {preference} stick with your assessment for now and look for further evidence" },
   "ORG-01": { context: "When you are facing a larger undertaking", A: "you {preference} first work out concrete steps before really getting going", B: "you {preference} start right away with a first foothold and sort out the rest along the way" },
   "ORG-02": { context: "When a task runs for several weeks without fixed external checkpoints", A: "you {preference} work toward the goal at your own rhythm and sense from the work itself whether you are on track", B: "you {preference} set yourself fixed intermediate goals to check whether you are on schedule" },
-  "ORG-03": { context: "When several important tasks compete", A: "you {preference} keep several moving in parallel", B: "you {preference} focus on fewer tasks and let others wait" },
-  "ORG-04": { context: "When a task takes longer than expected", A: "you {preference} finish it as planned first", B: "you {preference} adjust your remaining plan early" },
-  "ORG-07": { context: "When an important new request arrives during focused work", A: "you {preference} interrupt your work and take care of it", B: "you {preference} stay with your current work" },
-  "ORG-08": { context: "When several small things turn out differently than planned", A: "you {preference} change your plan only when the deviations matter", B: "you {preference} adjust your plan even for smaller changes" },
 };
 export const POLES_EN = {
   EVI: { left: "keep the first assessment", right: "take another close look" },
@@ -60,7 +22,6 @@ export const POLES_EN = {
 };
 export const COPY_EN = {
   EVI: {
-    // v4: only EVI-02 (uncertain assumption) and EVI-06 (conflicting sources) carry the direction.
     direction: { upper: "When your next step hinges on an uncertain assumption or reliable sources contradict each other, you prefer to take another close look before you commit.", lower: "When your next step hinges on an uncertain assumption or reliable sources contradict each other, checking more closely is less likely to be your next step.", middle: "Whether you check an uncertain assumption or conflicting sources more closely, you tend to leave open: sometimes yes, sometimes no." },
     mixedBy: { both: "You let some assessments stand and take another close look at others.", upper: "Some things you take another close look at; on others you don't lean either way.", lower: "Some assessments you tend to let stand; on others you don't lean either way." },
     short: { upper: "You prefer another close look.", lower: "You tend to keep the first assessment.", middle: "Usually somewhere in between." },
@@ -136,9 +97,6 @@ export const TEAM_EN = {
     card: { label: "Organizing work", question: "How much planning do we need before starting, and when do we adjust it?" },
   },
 };
-
-/** Earlier version (v3): EVI-01, -03 and -05 were likelihood questions and part of the direction. */
-export const EVI_DIRECTION_V3_EN = { upper: "When a decision is coming up, you prefer to take another close look: you look for counterarguments, check uncertain assumptions, and follow up on information that points the other way.", lower: "Once you've made an assessment, you tend to let it stand. In these situations, deliberately looking for counterarguments or investigating contrary information is less likely to be your next step.", middle: "In most situations, you leave it open whether you would review an assessment again: sometimes yes, sometimes no." };
 
 /** Fassung 5: neue Texte fuer EVI und ORG (Zweierwahlen mit Gegenpolen); die uebrigen Bereiche wie COPY_EN. */
 export const COPY_V5_EN = {

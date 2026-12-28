@@ -1,6 +1,4 @@
 import {
-  WORKSTYLE_PRETEST_V3,
-  WORKSTYLE_PRETEST_V4,
   WORKSTYLE_PRETEST_V5,
   workstyleResponseOptions,
   type WorkstyleItem,
@@ -22,27 +20,13 @@ const productItemsOf = (registry: WorkstyleRegistry) =>
       !i.research_only &&
       i.area_status === "development_area",
   );
-/** Aktuelle Fassung (v5): gilt fuer Teams, Freigaben, FIND und Advisor-Sichten. */
+/** Aktuelle Fassung (v5): die einzige, seit die frueheren Fassungen v1-v4 entfernt sind (28.12.2026). */
 export const PRODUCT_ITEMS = productItemsOf(WORKSTYLE_PRETEST_V5);
-/** Fruehere Fassung (v4): nur noch der eigene Bericht der Person. */
-const PRODUCT_ITEMS_V4 = productItemsOf(WORKSTYLE_PRETEST_V4);
-/** Fruehere Fassung (v3): nur noch der eigene Bericht der Person. */
-export const PRODUCT_ITEMS_V3 = productItemsOf(WORKSTYLE_PRETEST_V3);
-const REPORT_VERSIONS = [
-  { instrument: "founder-workstyle-pretest-8-5a-v5", manifest: "5.0.0", item: "v5.0", items: PRODUCT_ITEMS },
-  { instrument: "founder-workstyle-pretest-8-5a-v4", manifest: "4.0.0", item: "v4.0", items: PRODUCT_ITEMS_V4 },
-  { instrument: "founder-workstyle-pretest-8-5a-v3", manifest: "3.0.0", item: "8.4-v0.4", items: PRODUCT_ITEMS_V3 },
-] as const;
-/** Die Fragen genau der Fassung, aus der das Profil stammt. Kein Rueckfall auf eine andere Fassung. */
+const REPORT_VERSION = { instrument: CURRENT_WORKSTYLE_INSTRUMENT, manifest: "5.0.0", item: "v5.0", items: PRODUCT_ITEMS } as const;
+/** Die Fragen der Fassung 5. Ein Profil einer anderen Fassung wird nie als v5 gelesen. */
 export function productItemsFor(profile: Pick<ProductProfile, "instrument_id">) {
-  const version = REPORT_VERSIONS.find((v) => v.instrument === profile.instrument_id);
-  if (!version) throw new Error("unknown_workstyle_report_version");
-  return version.items;
-}
-/** Aus welcher Generation ein Profil stammt - bestimmt, welche Texte zu seinen Fragen passen. */
-export function workstyleGeneration(profile: Pick<ProductProfile, "instrument_id">): "v3" | "v4" | "v5" {
-  if (profile.instrument_id.endsWith("-v5")) return "v5";
-  return profile.instrument_id.endsWith("-v4") ? "v4" : "v3";
+  if (profile.instrument_id !== REPORT_VERSION.instrument) throw new Error("unknown_workstyle_report_version");
+  return REPORT_VERSION.items;
 }
 /**
  * Fassung 5: Zweierwahlen mit Gegenpolen. Je Bereich steht in `pole_sides`, welcher Pol links und welcher rechts
@@ -73,10 +57,6 @@ export function poleSpot(profile: ProductProfile, key: string): 0 | 1 | 3 | 4 | 
   const side = picked ? POLE_SIDES[item.area_key ?? ""]?.[picked.pole] : null;
   if (!picked || !side) return null;
   return side === "left" ? (picked.strong ? 0 : 1) : picked.strong ? 4 : 3;
-}
-/** Ein Profil der frueheren Fassung: fuer die Person selbst lesbar, fuer niemanden sonst. */
-export function isOlderWorkstyleProfile(profile: Pick<ProductProfile, "instrument_id">) {
-  return profile.instrument_id !== CURRENT_WORKSTYLE_INSTRUMENT;
 }
 export const AREAS = [
   {
@@ -203,9 +183,9 @@ export type ProductSnapshot<T> = {
 
 /** Product allowlist is checked again at the rendering boundary. No fallback between instruments. */
 export function validProductProfile(p: ProductProfile): boolean {
-  const version = REPORT_VERSIONS.find((v) => v.instrument === p.instrument_id);
+  const version = REPORT_VERSION;
   return (
-    !!version &&
+    p.instrument_id === version.instrument &&
     p.manifest_version === version.manifest &&
     p.item_version === version.item &&
     new Set(p.answers.map((a) => a.item_key)).size === p.answers.length &&
@@ -224,7 +204,7 @@ export function validProductTeam(t: ProductTeam): boolean {
     t.people.every(
       (p) =>
         p.person_id === p.workstyle.person_id &&
-        // Teams vergleichen nur die aktuelle Fassung; eine fruehere bleibt privat.
+        // Teams vergleichen nur die aktuelle Fassung.
         p.workstyle.instrument_id === CURRENT_WORKSTYLE_INSTRUMENT &&
         validProductProfile(p.workstyle) &&
         p.workstyle.answers.length === PRODUCT_ITEMS.length,
@@ -246,8 +226,7 @@ export function rawChoice(profile: ProductProfile, key: string) {
     return null;
   const raw = answer.value as { scale?: unknown; optionId?: unknown };
   const value =
-    item.response_format === "comparative" ||
-    item.response_format === "behavioral"
+    item.response_format === "comparative"
       ? raw.optionId
       : raw.scale;
   const options = workstyleResponseOptions(item);
@@ -286,7 +265,6 @@ export function responseBand(
         : "middle";
 }
 export function individualAreas(profile: ProductProfile) {
-  const older = isOlderWorkstyleProfile(profile);
   return AREAS.map((area) => {
     const items = productItemsFor(profile).filter((i) => i.area_key === area.key);
     const answered = items.filter((i) => rawChoice(profile, i.item_key));
@@ -300,45 +278,24 @@ export function individualAreas(profile: ProductProfile) {
       AreaKey,
       { key: string; lower: string; middle: string; upper: string }
     > = {
-      // v4: EVI-01/-03/-05 sind Zweierwahlen; die Skalenaussage kommt aus EVI-02.
-      EVI: older
-        ? {
-            key: "EVI-01",
-            lower:
-              "Wenn dir eine Möglichkeit spontan gefällt, beschreibst du die gezielte Suche nach Gegenargumenten als eher unwahrscheinlich.",
-            middle:
-              "Bei einem spontanen Favoriten hängt die Suche nach Gegenargumenten für dich von der Situation ab.",
-            upper:
-              "Auch wenn dir eine Möglichkeit spontan gefällt, suchst du nach eigener Einschätzung eher gezielt nach Gegenargumenten.",
-          }
-        : {
-            key: "EVI-02",
-            lower:
-              "Hängt euer nächster Schritt an einer unsicheren Vermutung, beschreibst du ein gezieltes Überprüfen vor der Festlegung als eher unwahrscheinlich.",
-            middle:
-              "Ob du eine unsichere Vermutung vor der Festlegung gezielt überprüfst, hängt für dich von der Situation ab.",
-            upper:
-              "Hängt euer nächster Schritt an einer unsicheren Vermutung, überprüfst du sie nach eigener Einschätzung eher gezielt, bevor ihr euch festlegt.",
-          },
-      EXP: older
-        ? {
-            key: "EXP-01",
-            lower:
-              "Ein vertrautes Muster, das du noch nicht erklären kannst, nimmst du zunächst eher wenig ernst.",
-            middle:
-              "Ein vertrautes Muster, das du noch nicht erklären kannst, nimmst du teilweise als Hinweis auf.",
-            upper:
-              "Ein vertrautes Muster nimmst du eher ernst, auch wenn du noch nicht genau erklären kannst, woher der Eindruck kommt.",
-          }
-        : {
-            key: "EXP-01",
-            lower:
-              "Kommt dir ein neues Vorgehen sofort bekannt vor, ohne dass du es schon begründen kannst, beeinflusst dieser erste Eindruck deine Einschätzung eher wenig.",
-            middle:
-              "Kommt dir ein neues Vorgehen sofort bekannt vor, fließt dieser erste Eindruck teilweise in deine Einschätzung ein.",
-            upper:
-              "Kommt dir ein neues Vorgehen sofort bekannt vor, beeinflusst dieser erste Eindruck deine Einschätzung eher stark, auch wenn du ihn noch nicht begründen kannst.",
-          },
+      EVI: {
+        key: "EVI-02",
+        lower:
+          "Hängt euer nächster Schritt an einer unsicheren Vermutung, beschreibst du ein gezieltes Überprüfen vor der Festlegung als eher unwahrscheinlich.",
+        middle:
+          "Ob du eine unsichere Vermutung vor der Festlegung gezielt überprüfst, hängt für dich von der Situation ab.",
+        upper:
+          "Hängt euer nächster Schritt an einer unsicheren Vermutung, überprüfst du sie nach eigener Einschätzung eher gezielt, bevor ihr euch festlegt.",
+      },
+      EXP: {
+        key: "EXP-01",
+        lower:
+          "Kommt dir ein neues Vorgehen sofort bekannt vor, ohne dass du es schon begründen kannst, beeinflusst dieser erste Eindruck deine Einschätzung eher wenig.",
+        middle:
+          "Kommt dir ein neues Vorgehen sofort bekannt vor, fließt dieser erste Eindruck teilweise in deine Einschätzung ein.",
+        upper:
+          "Kommt dir ein neues Vorgehen sofort bekannt vor, beeinflusst dieser erste Eindruck deine Einschätzung eher stark, auch wenn du ihn noch nicht begründen kannst.",
+      },
       EL: {
         key: "EL-01",
         lower:
@@ -417,17 +374,17 @@ export function individualAreas(profile: ProductProfile) {
       const extra =
         area.key === "ORG"
           ? responseBand(profile, detail.key) === "A"
-            ? "Einen grundsätzlich funktionierenden Plan änderst du eher erst, wenn Abweichungen relevant werden."
-            : "Einen grundsätzlich funktionierenden Plan passt du eher schon bei kleineren Veränderungen an."
-          : area.key === "EVI" && !older
-            ? responseBand(profile, detail.key) === "A"
-              ? "Sprechen nach einer Entscheidung neue Informationen dagegen, nimmst du sie eher direkt wieder auf und prüfst, ob du umsteuerst."
-              : "Sprechen nach einer Entscheidung neue Informationen dagegen, bleibst du eher zunächst dabei und prüfst, ob sie schwer genug wiegen."
+        ? "Einen grundsätzlich funktionierenden Plan änderst du eher erst, wenn Abweichungen relevant werden."
+        : "Einen grundsätzlich funktionierenden Plan passt du eher schon bei kleineren Veränderungen an."
+          : area.key === "EVI"
+        ? responseBand(profile, detail.key) === "A"
+          ? "Sprechen nach einer Entscheidung neue Informationen dagegen, nimmst du sie eher direkt wieder auf und prüfst, ob du umsteuerst."
+          : "Sprechen nach einer Entscheidung neue Informationen dagegen, bleibst du eher zunächst dabei und prüfst, ob sie schwer genug wiegen."
           : area.key === "EXP"
-            ? `In einem vertrauten Thema beziehst du deine Erfahrung bei fehlenden Informationen „${detailChoice.label}“ ein.`
-            : area.key === "AMB"
-              ? `Mit einer wichtigen offenen Frage weiterzuarbeiten, empfindest du als „${detailChoice.label}“.`
-              : `${detail.intro}, beschreibst du als „${detailChoice.label}“.`;
+        ? `In einem vertrauten Thema beziehst du deine Erfahrung bei fehlenden Informationen „${detailChoice.label}“ ein.`
+        : area.key === "AMB"
+          ? `Mit einer wichtigen offenen Frage weiterzuarbeiten, empfindest du als „${detailChoice.label}“.`
+          : `${detail.intro}, beschreibst du als „${detailChoice.label}“.`;
       observation = band ? `${observation} ${extra}` : extra;
     }
     return {
@@ -480,9 +437,9 @@ export function teamPatterns(people: ProductMember[]) {
           .map((p) => p.name),
         answers: [
           ...new Set(
-            people
-              .filter((p) => responseBand(p.workstyle, i.item_key) === band)
-              .map((p) => rawChoice(p.workstyle, i.item_key)!.label),
+        people
+          .filter((p) => responseBand(p.workstyle, i.item_key) === band)
+          .map((p) => rawChoice(p.workstyle, i.item_key)!.label),
           ),
         ],
       })),
@@ -498,23 +455,23 @@ export function teamPatterns(people: ProductMember[]) {
         category === "INSUFFICIENT_DATA"
           ? "Es fehlen gemeinsame Antworten für eine Gegenüberstellung."
           : different.length
-            ? "Ihr setzt in diesen Situationen unterschiedliche Schwerpunkte. Die Antworten beschreiben eure Selbsteinschätzung, keine Bewertung des Teams."
-            : "In den gemeinsam beantworteten Situationen wählt ihr ähnliche Antwortbereiche. Das legt noch nicht fest, wie ihr im Alltag zusammen handelt.",
+        ? "Ihr setzt in diesen Situationen unterschiedliche Schwerpunkte. Die Antworten beschreiben eure Selbsteinschätzung, keine Bewertung des Teams."
+        : "In den gemeinsam beantworteten Situationen wählt ihr ähnliche Antwortbereiche. Das legt noch nicht fest, wie ihr im Alltag zusammen handelt.",
       opposite: opposite.length,
       complement: opposite.length
         ? {
-            category: "POTENTIAL_COMPLEMENT" as const,
-            text: (
-              {
-                EVI: "Eine zusätzliche Prüfung und das Weiterarbeiten mit einer bestehenden Einschätzung können sich ergänzen, wenn ihr vorab vereinbart, wann ihr Entscheidungen wieder öffnet.",
-                EXP: "Erfahrungswissen und eine Prüfung des aktuellen Falls könnten sich ergänzen, wenn ihr ausdrücklich macht, welche früheren Bedingungen sich übertragen lassen.",
-                EL: "Ein kleiner Versuch und eine weitere Klärung vor dem Versuch können verschiedene offene Fragen bearbeiten. Vereinbart, wann ihr vom Gespräch ins Ausprobieren wechselt.",
-                VOICE:
-                  "Wenn Einwände unterschiedlich wahrscheinlich angesprochen werden, könnten verlässliche Gesprächsgelegenheiten helfen. Fragt vor dem Abschluss gezielt nach noch offenen Punkten.",
-                AMB: "Unterschiedlich erlebtes Unbehagen könnte ein Anlass sein, den nächsten Schritt und die noch offenen Fragen getrennt festzuhalten.",
-                ORG: "Unterschiedliche Vorgehensweisen bei Planung und Prioritäten könnten sich ergänzen, wenn ihr festlegt, wann eine Änderung den gemeinsamen Plan betrifft.",
-              } as Record<AreaKey, string>
-            )[area.key],
+        category: "POTENTIAL_COMPLEMENT" as const,
+        text: (
+          {
+            EVI: "Eine zusätzliche Prüfung und das Weiterarbeiten mit einer bestehenden Einschätzung können sich ergänzen, wenn ihr vorab vereinbart, wann ihr Entscheidungen wieder öffnet.",
+            EXP: "Erfahrungswissen und eine Prüfung des aktuellen Falls könnten sich ergänzen, wenn ihr ausdrücklich macht, welche früheren Bedingungen sich übertragen lassen.",
+            EL: "Ein kleiner Versuch und eine weitere Klärung vor dem Versuch können verschiedene offene Fragen bearbeiten. Vereinbart, wann ihr vom Gespräch ins Ausprobieren wechselt.",
+            VOICE:
+              "Wenn Einwände unterschiedlich wahrscheinlich angesprochen werden, könnten verlässliche Gesprächsgelegenheiten helfen. Fragt vor dem Abschluss gezielt nach noch offenen Punkten.",
+            AMB: "Unterschiedlich erlebtes Unbehagen könnte ein Anlass sein, den nächsten Schritt und die noch offenen Fragen getrennt festzuhalten.",
+            ORG: "Unterschiedliche Vorgehensweisen bei Planung und Prioritäten könnten sich ergänzen, wenn ihr festlegt, wann eine Änderung den gemeinsamen Plan betrifft.",
+          } as Record<AreaKey, string>
+        )[area.key],
           }
         : null,
     };
@@ -523,13 +480,12 @@ export function teamPatterns(people: ProductMember[]) {
 
 /** DISPLAY ONLY, never persisted or used by interpretation/matching:
  * lower ordinal median = an actually selected category, no interpolation.
- * Only homogeneous ordinal formats per area. EXP seriousness (v3) and all FC are excluded.
+ * Only homogeneous ordinal formats per area; all A/B choices (FC) are excluded.
  * At least half of eligible items (and at least two) must be present. No missing imputation. */
 export function displayPosition(profile: ProductProfile, area: AreaKey) {
   const items = productItemsFor(profile).filter(
     (i) =>
-      i.area_key === area &&
-      !["comparative", "behavioral", "seriousness"].includes(i.response_format),
+      i.area_key === area && i.response_format !== "comparative",
   );
   const choices = items
     .flatMap((i) => {

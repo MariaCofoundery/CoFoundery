@@ -1,5 +1,5 @@
 import type { AppLocale } from "@/i18n/config";
-import { COPY_EN, COPY_V5_EN, POLES_EN, SITUATIONS_EN, PREFERENCES_EN, TEAM_EN, EVI_DIRECTION_V3_EN } from "@/features/reporting/workstyle/displayCopyEn";
+import { COPY_V5_EN, POLES_EN, PREFERENCES_EN, TEAM_EN } from "@/features/reporting/workstyle/displayCopyEn";
 import { ICH_V5, ICH_V5_EN, SITUATIONS_V5, SITUATIONS_V5_EN, fillTeamText, teamCopyFor } from "@/features/reporting/workstyle/reportCopyV5";
 import { ICH_V5_OTHER, ICH_V5_OTHER_EN, LESS_DEFINITE_OTHER, PREFERENCES_OTHER, PREFERENCES_OTHER_EN, fillName } from "@/features/reporting/workstyle/reportCopyV5Other";
 
@@ -18,11 +18,9 @@ import { workstyleDisplayOptions } from "@/features/instruments/workstyle/displa
  *
  * Evidenzregeln (Bereichsaussage, Einzelbericht):
  * - Grundlage sind nur die ordinalen Items EINES Antwortformats je Bereich
- *   (`patternItems`), und zwar die der Fassung, aus der das Profil stammt.
- *   Zweierwahlen (ORG, seit v4 auch EVI-01/-03/-05) und in v3 EXP-01 (Format
- *   "seriousness") werden nicht mit anderen Formaten verrechnet, sondern als
- *   einzelne Antworten wiedergegeben (`itemNotes`). Seit v4 ist EXP-01 eine
- *   Einfluss-Frage wie die uebrigen EXP-Fragen und zaehlt zur Richtung.
+ *   (`patternItems`) der Fassung 5. Zweierwahlen mit Gegenpolen tragen die
+ *   Richtung ihres Bereichs; die beiden ORG-Zweierwahlen ohne Achse
+ *   (Struktur/Fluss) werden als einzelne Antworten wiedergegeben (`itemNotes`).
  * - Fehlende Antworten ("Kann ich noch nicht einschätzen") zaehlen nicht als
  *   Mitte, sondern gar nicht. Mindestens `minAnswered` = min(3, Anzahl Items)
  *   beantwortete Situationen; sonst `insufficient` und keine Deutung.
@@ -49,7 +47,6 @@ import {
   productItemsFor,
   rawChoice,
   responseBand,
-  workstyleGeneration,
   type AreaKey,
   type ProductProfile,
 } from "@/features/reporting/workstyle/model";
@@ -61,39 +58,6 @@ export type AreaPattern =
   | { kind: "insufficient"; answered: number; required: number }
   | { kind: "direction"; band: Band; strength: "all" | "most"; exception: string | null; exceptionSide?: "upper" | "lower" }
   | { kind: "mixed"; upper: string[]; middle: string[]; lower: string[] };
-
-/** Kurze Situationsbeschreibungen fuer jedes ordinale Core-Item - nah am Wortlaut, ohne Deutung. */
-const SITUATIONS: Record<string, string> = {
-  "EVI-01": "bei einem spontanen Favoriten nach Gegenargumenten suchen",
-  "EVI-02": "eine unsichere Annahme vor der Festlegung prüfen",
-  "EVI-03": "eine getroffene Entscheidung bei deutlicher Gegeninformation erneut prüfen",
-  "EVI-05": "die eigene Einschätzung prüfen, wenn jemand einen nachvollziehbaren Gegenpunkt bringt",
-  "EVI-06": "einem Widerspruch zwischen seriösen Quellen nachgehen",
-  "EXP-01": "einen ersten Eindruck „das kenne ich“ bei einem neuen Vorgehen einfließen lassen",
-  "EXP-02": "frühere Erfahrung gegenüber einer Lösung, die auf dem Papier überzeugt",
-  "EXP-03": "Erfahrung bei zwei gleich guten Möglichkeiten",
-  "EXP-04": "Erfahrung bei einem Problem, das du schon mehrfach erlebt hast",
-  "EXP-06": "Erfahrung, wenn Informationen fehlen, du das Thema aber gut kennst",
-  "EL-01": "zwischen zwei Wegen erst etwas testen",
-  "EL-02": "einen Test vorschlagen, wenn ein Gespräch nicht weiterkommt",
-  "EL-04": "früh eine einfache Version zeigen oder ausprobieren lassen",
-  "EL-05": "nach einem unklaren Versuch gezielt etwas ändern und erneut testen",
-  "VOICE-01": "einen Gegenpunkt ansprechen, obwohl ihr euch schon einig seid",
-  "VOICE-02": "etwas Unangenehmes zeitnah ansprechen",
-  "VOICE-03": "ein vertagtes, offenes Thema selbst wieder aufgreifen",
-  "VOICE-04": "sagen, dass du eine Entscheidung fachlich anders einschätzt",
-  "VOICE-05": "sagen, dass du noch nicht so weit bist, wenn die Runde abschließen will",
-  "AMB-01": "widersprüchliche Rückmeldungen zur selben Idee",
-  "AMB-02": "mehrere plausible Erklärungen, die sich gerade nicht klären lassen",
-  "AMB-04": "neue Informationen, die die Lage noch offener machen",
-  "AMB-05": "mit einer wichtigen offenen Frage weiterarbeiten",
-  "ORG-01": "vor einem größeren Vorhaben zuerst nächste Schritte klären",
-  "ORG-02": "dir bei langen Aufgaben selbst Zwischenpunkte setzen",
-  "ORG-03": "mehrere wichtige Aufgaben, die gleichzeitig um deine Aufmerksamkeit konkurrieren",
-  "ORG-04": "eine Aufgabe, die länger dauert als gedacht",
-  "ORG-07": "eine wichtige neue Anfrage mitten in konzentrierter Arbeit",
-  "ORG-08": "mehrere kleine Dinge, die anders laufen als geplant",
-};
 
 /**
  * Bereichstexte. Seit Phase 11.7B in Alltagssprache ("Wenn ... dann ...",
@@ -122,10 +86,9 @@ type AreaCopy = {
   note?: string;
 };
 
-const COPY_LEGACY: Record<AreaKey, AreaCopy> = {
+const COPY_BASE: Record<AreaKey, AreaCopy> = {
   EVI: {
     direction: {
-      // v4: nur EVI-02 unsichere Annahme und -06 widersprüchliche Quellen; EVI-01/-03/-05 sind Zweierwahlen
       upper: "Hängt euer nächster Schritt an einer unsicheren Annahme oder widersprechen sich seriöse Quellen, schaust du lieber noch einmal genauer hin, bevor du dich festlegst.",
       lower: "Hängt euer nächster Schritt an einer unsicheren Annahme oder widersprechen sich seriöse Quellen, ist genaueres Nachprüfen für dich eher nicht der nächste Schritt.",
       middle: "Ob du eine unsichere Annahme oder widersprüchliche Quellen genauer prüfst, lässt du eher offen – mal eher ja, mal eher nein.",
@@ -211,7 +174,6 @@ const COPY_LEGACY: Record<AreaKey, AreaCopy> = {
   },
   ORG: {
     direction: {
-      // Nur ORG-01 (nächste Schritte klären) und ORG-02 (eigene Zwischenpunkte) - keine allgemeine Arbeitsorganisation
       upper: "Bei größeren Aufgaben machst du dir zuerst die nächsten Schritte klar und setzt dir eigene Zwischenpunkte.",
       lower: "Bei größeren Aufgaben fängst du eher einfach an, statt zuerst die nächsten Schritte festzulegen und dir Zwischenpunkte zu setzen.",
       middle: "Ob du bei größeren Aufgaben erst die Schritte klärst, lässt du meistens offen.",
@@ -229,19 +191,19 @@ const COPY_LEGACY: Record<AreaKey, AreaCopy> = {
 };
 
 /**
- * Fassung 5: EVI und ORG haben neue Fragen (Zweierwahlen mit Gegenpolen; ORG: Fokus und Planstabilitaet).
- * Die uebrigen Bereiche behalten ihre Texte. Aeltere Profile (v3, v4) lesen weiter COPY_LEGACY.
+ * Fassung 5: EVI und ORG haben eigene Texte (Zweierwahlen mit Gegenpolen; ORG: Fokus und Planstabilitaet).
+ * Die uebrigen Bereiche nehmen die Grundtexte aus COPY_BASE.
  */
 const COPY: Record<AreaKey, AreaCopy> = {
-  ...COPY_LEGACY,
+  ...COPY_BASE,
   EVI: {
-    ...COPY_LEGACY.EVI,
+    ...COPY_BASE.EVI,
     direction: {
       upper: "Wenn eine Entscheidung ansteht oder etwas dagegen spricht, schaust du lieber noch einmal genauer hin: Du prüfst Annahmen, suchst Gegenargumente und gehst Widersprüchen nach, bevor du dich festlegst.",
       lower: "Eine Einschätzung lässt du eher stehen, statt vorab alles zu prüfen: Du startest mit dem, was du hast, und achtest unterwegs auf handfeste Gegengründe und neue Fakten.",
-      middle: COPY_LEGACY.EVI.direction.middle,
+      middle: COPY_BASE.EVI.direction.middle,
     },
-    mixedBy: { ...COPY_LEGACY.EVI.mixedBy, both: "Manchmal prüfst du noch einmal genauer, manchmal lässt du eine Einschätzung eher stehen." },
+    mixedBy: { ...COPY_BASE.EVI.mixedBy, both: "Manchmal prüfst du noch einmal genauer, manchmal lässt du eine Einschätzung eher stehen." },
   },
   ORG: {
     direction: {
@@ -260,9 +222,8 @@ const COPY: Record<AreaKey, AreaCopy> = {
   },
 };
 
-/** Welche Texte zu welchem Profil gehoeren: die der Fassung, aus der es stammt. */
-function areaCopy(profile: ProductProfile, area: AreaKey, locale: AppLocale, other?: OtherReader): AreaCopy {
-  if (workstyleGeneration(profile) !== "v5") return locale === "en" ? COPY_EN[area] : COPY_LEGACY[area];
+/** Die Texte eines Bereichs (Fassung 5). */
+function areaCopy(area: AreaKey, locale: AppLocale, other?: OtherReader): AreaCopy {
   // Fassung 5: Richtung und gemischtes Muster in der Sprache der Align-Berichte (reportCopyV5).
   const base = locale === "en" ? COPY_V5_EN[area] : COPY[area];
   const v5 = (locale === "en" ? ICH_V5_EN : ICH_V5)[area];
@@ -290,10 +251,9 @@ function areaCopy(profile: ProductProfile, area: AreaKey, locale: AppLocale, oth
   };
 }
 
-/** Die Beschriftung einer Situation: in Fassung 5 neutral und ohne "du" (SITUATIONS_V5), sonst die der jeweiligen Fassung. */
-function situationLabel(profile: ProductProfile, key: string, locale: AppLocale = "de"): string | undefined {
-  if (workstyleGeneration(profile) === "v5") return (locale === "en" ? SITUATIONS_V5_EN : SITUATIONS_V5)[key];
-  return (locale === "en" ? SITUATIONS_EN : SITUATIONS)[key];
+/** Die Beschriftung einer Situation: neutral und ohne "du" (SITUATIONS_V5). */
+function situationLabel(key: string, locale: AppLocale = "de"): string | undefined {
+  return (locale === "en" ? SITUATIONS_V5_EN : SITUATIONS_V5)[key];
 }
 
 /**
@@ -310,39 +270,21 @@ export const AREA_POLES: Record<AreaKey, { left: string; right: string }> = {
   ORG: { left: "flexibel anpassen", right: "Kurs stabil halten" },
 };
 
-/** Fruehere Fassung (v3): EVI-01/-03/-05 waren Wahrscheinlichkeitsfragen und gehoerten zur Richtung. */
-const EVI_DIRECTION_V3: Record<Band, string> = {
-  // EVI-01 Gegenargumente, -02 unsichere Annahme, -03/-05 Gegeninformation/Gegenpunkt, -06 widersprüchliche Quellen
-  upper: "Wenn eine Entscheidung ansteht, schaust du lieber noch einmal genauer hin: Du suchst nach Gegenargumenten, prüfst unsichere Annahmen und gehst Informationen nach, die dagegen sprechen.",
-  lower: "Eine Einschätzung, die steht, lässt du eher stehen: Gezielt nach Gegenargumenten zu suchen oder Gegeninformationen nachzugehen, ist in diesen Situationen für dich eher nicht der nächste Schritt.",
-  middle: "Ob du eine Einschätzung noch einmal prüfst, lässt du in den meisten Situationen offen – mal eher ja, mal eher nein.",
-};
-
-/** Zweierwahlen (ORG, seit v4 auch EVI): je eine ausgeschriebene Wahl aus dem Optionstext, "eher" oder "deutlich eher" nach Antwort. */
+/** Zweierwahlen ohne Achse (ORG Struktur/Fluss): je eine ausgeschriebene Wahl aus dem Optionstext, "eher" oder "deutlich eher" nach Antwort. */
 const PREFERENCES: Record<string, { context: string; A: string; B: string }> = {
-  "EVI-01": { context: "Wenn dir eine von mehreren Möglichkeiten spontan am besten gefällt", A: "suchst du {eher} vor der Festlegung gezielt nach Gegenargumenten", B: "startest du {eher} mit deinem Favoriten und achtest unterwegs auf handfeste Gegengründe" },
-  "EVI-03": { context: "Wenn nach einer Entscheidung neue Informationen dagegen sprechen", A: "nimmst du die Entscheidung {eher} direkt wieder auf und prüfst, ob du umsteuerst", B: "bleibst du {eher} zunächst dabei und prüfst, ob die neuen Informationen schwer genug wiegen" },
-  "EVI-05": { context: "Wenn jemand im Team einen nachvollziehbaren Gegenpunkt einbringt", A: "gehst du den Punkt {eher} direkt durch und hinterfragst deine Einschätzung", B: "bleibst du {eher} zunächst bei deiner Einschätzung und suchst weitere Hinweise" },
   "ORG-01": { context: "Wenn du vor einem größeren Vorhaben stehst", A: "legst du dir {eher} zuerst konkrete Schritte zurecht, bevor du richtig loslegst", B: "startest du {eher} direkt mit einem Einstieg und sortierst den Rest unterwegs" },
   "ORG-02": { context: "Wenn eine Aufgabe über mehrere Wochen ohne feste Zwischentermine läuft", A: "arbeitest du {eher} in deinem Rhythmus auf das Ziel zu und merkst an der Sache selbst, ob du im Plan bist", B: "setzt du dir {eher} selbst feste Zwischenziele, um zu prüfen, ob du im Zeitplan liegst" },
-  "ORG-03": { context: "Wenn mehrere wichtige Aufgaben konkurrieren", A: "hältst du {eher} mehrere davon parallel in Bewegung", B: "konzentrierst du dich {eher} auf wenige und lässt anderes warten" },
-  "ORG-04": { context: "Wenn eine Aufgabe länger dauert als gedacht", A: "bringst du sie {eher} zunächst wie geplant zu Ende", B: "passt du deinen weiteren Plan {eher} früh an" },
-  "ORG-07": { context: "Wenn während konzentrierter Arbeit eine wichtige neue Anfrage kommt", A: "unterbrichst du {eher} und kümmerst dich um das Neue", B: "bleibst du {eher} bei dem, woran du gerade arbeitest" },
-  "ORG-08": { context: "Wenn mehrere kleine Dinge anders laufen als geplant", A: "änderst du deinen Plan {eher} erst, wenn die Abweichungen relevant werden", B: "passt du deinen Plan {eher} schon bei kleineren Veränderungen an" },
 };
 
 /**
- * Items, aus denen eine Bereichsrichtung abgeleitet werden darf: ordinal und
- * je Bereich EIN Antwortformat. Alle Zweierwahlen und in v3 EXP-01
- * ("seriousness") sind ausgenommen und erscheinen nur als Einzelantwort.
- * Ohne Profil gilt die aktuelle Fassung.
+ * Items, aus denen eine Bereichsrichtung abgeleitet werden darf: je Bereich EIN
+ * Antwortformat - die Skalenfragen (EXP, AMB) oder die Zweierwahlen mit
+ * Gegenpolen. Zweierwahlen ohne Achse erscheinen nur als Einzelantwort.
  */
 export function patternItems(area: AreaKey, items: readonly WorkstyleItem[] = PRODUCT_ITEMS) {
-  // Fassung 5: Zweierwahlen mit Gegenpolen tragen die Richtung (EVI, EL, VOICE, ORG Fokus/Planstabilitaet). Ohne Achse
-  // (ORG Struktur/Fluss, alle Zweierwahlen aelterer Fassungen) bleiben sie Einzelantworten.
-  return items.filter(
-    (i) => i.area_key === area && (isPoleAxisItem(i) || !["comparative", "behavioral", "seriousness"].includes(i.response_format)),
-  );
+  // Zweierwahlen mit Gegenpolen tragen die Richtung (EVI, EL, VOICE, ORG Fokus/Planstabilitaet). Ohne Achse
+  // (ORG Struktur/Fluss) bleiben sie Einzelantworten.
+  return items.filter((i) => i.area_key === area && (isPoleAxisItem(i) || i.response_format !== "comparative"));
 }
 
 function minAnswered(area: AreaKey, items: readonly WorkstyleItem[] = PRODUCT_ITEMS) {
@@ -386,14 +328,6 @@ export function areaPattern(profile: ProductProfile, area: AreaKey): AreaPattern
 /** Einzelantworten, die nicht in die Bereichsrichtung eingehen - woertlich wiedergegeben. */
 function itemNotes(profile: ProductProfile, area: AreaKey, locale: AppLocale, other?: OtherReader): { claim: string; text: string }[] {
   const items = productItemsFor(profile);
-  if (area === "EXP") {
-    // Nur v3: dort hat EXP-01 ein eigenes Format; seit v4 zaehlt es zur Richtung.
-    if (items.find((i) => i.item_key === "EXP-01")?.response_format !== "seriousness") return [];
-    const choice = rawChoice(profile, "EXP-01");
-    return choice
-      ? [{ claim: "EXP.ITEM.EXP-01", text: locale === "en" ? `How seriously you take a familiar impression before you can explain it: “${displayChoiceLabel(profile, "EXP-01", locale)}”.` : `Wie ernst du einen vertrauten Eindruck nimmst, den du noch nicht begründen kannst: „${choice.label}“.` }]
-      : [];
-  }
   return Object.entries(PREFERENCES).flatMap(([key, copy]) => {
     const item = items.find((i) => i.item_key === key);
     if (item?.area_key !== area || item.response_format !== "comparative" || isPoleAxisItem(item)) return [];
@@ -402,7 +336,7 @@ function itemNotes(profile: ProductProfile, area: AreaKey, locale: AppLocale, ot
     const side = choice.value.endsWith("_a") ? "A" : choice.value.endsWith("_b") ? "B" : null;
     if (!side) return [];
     const strong = choice.value.startsWith("strong_");
-    // Andere Lesende (05.12.2026): derselbe Satz in der dritten Person, wo es ihn gibt (Fassung 5: ORG-01, ORG-02).
+    // Andere Lesende (05.12.2026): derselbe Satz in der dritten Person (ORG-01, ORG-02).
     const otherCopy = other ? (locale === "en" ? PREFERENCES_OTHER_EN : PREFERENCES_OTHER)[key] : undefined;
     if (other && otherCopy) {
       const text = fillName(otherCopy[side], other.name).replace("{eher}", strong ? "deutlich eher" : "eher").replace("{preference}", strong ? "strongly prefers to" : "tends to");
@@ -423,18 +357,18 @@ export type AreaNarrative = {
   exception: string | null;
   /** Bei gemischtem Muster: Situationen je Antwortbereich. */
   situations: { band: Band; label: string; items: string[] }[];
-  /** Einzelantworten ausserhalb der Bereichsrichtung (Zweierwahlen, in v3 EXP-01). */
+  /** Einzelantworten ausserhalb der Bereichsrichtung (Zweierwahlen ohne Achse). */
   itemNotes: { claim: string; text: string }[];
   /** Wie viele Situationen des Bereichs ohne Einschaetzung sind - sie fliessen nicht ein. */
   missing: number;
   note: string | null;
   question: string | null;
-  /** Ein Satz "Fürs Team" - nur Fassung 5 und nur bei klarer Richtung (oben/unten). */
+  /** Ein Satz "Fürs Team" (bei klarer Richtung, in der Mitte und bei gemischten Antworten). */
   teamHint: string | null;
 };
 
 export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: AppLocale = "de", other?: OtherReader): AreaNarrative {
-  const copy = areaCopy(profile, area, locale, other);
+  const copy = areaCopy(area, locale, other);
   const pattern = areaPattern(profile, area);
   const notes = itemNotes(profile, area, locale, other);
   const missing = productItemsFor(profile).filter((i) => i.area_key === area && !rawChoice(profile, i.item_key)).length;
@@ -444,12 +378,8 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
       ...base,
       claim: `${area}.INSUFFICIENT`,
       core:
-        area === "ORG" && workstyleGeneration(profile) === "v5"
+        area === "ORG"
           ? locale === "en" ? "There are not enough responses about priorities and plan changes to describe a pattern yet." : "Zu Prioritäten und Planänderungen liegen zu wenige Antworten vor, um etwas daraus abzuleiten."
-          : area === "ORG" && notes.length
-          ? locale === "en" ? "There are not enough responses about next steps and checkpoints to describe a pattern yet." : "Zu nächsten Schritten und eigenen Zwischenpunkten liegen zu wenige Antworten vor, um etwas daraus abzuleiten."
-          : area === "EVI" && notes.length
-            ? locale === "en" ? "There are not enough responses about uncertain assumptions and conflicting sources to describe a pattern yet." : "Zu unsicheren Annahmen und widersprüchlichen Quellen liegen zu wenige Antworten vor, um etwas daraus abzuleiten."
           : locale === "en" ? "There are not enough responses to describe a pattern in this area yet." : "Für diesen Bereich liegen zu wenige Antworten vor, um etwas daraus abzuleiten.",
       note: null,
       question: null,
@@ -457,24 +387,24 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
   }
   if (pattern.kind === "mixed") {
     const situations = (["upper", "middle", "lower"] as Band[])
-      .map((band) => ({ band, label: copy.bands[band], items: pattern[band].map((k) => situationLabel(profile, k, locale) ?? k) }))
+      .map((band) => ({ band, label: copy.bands[band], items: pattern[band].map((k) => situationLabel(k, locale) ?? k) }))
       .filter((s) => s.items.length);
-    // "Fürs Team" auch bei gemischten Antworten (seit 02.12.2026), nur in der aktuellen Fassung.
-    const openHint = workstyleGeneration(profile) === "v5" ? (locale === "en" ? ICH_V5_EN : ICH_V5)[area].teamHintOpen : null;
+    // "Fürs Team" auch bei gemischten Antworten (seit 02.12.2026).
+    const openHint = (locale === "en" ? ICH_V5_EN : ICH_V5)[area].teamHintOpen;
     return { ...base, teamHint: openHint, claim: `${area}.MIXED`, core: copy.mixedBy[mixedVariant(pattern)], situations, note: copy.note ?? null, question: copy.question.open };
   }
   const side = pattern.band === "middle" ? null : pattern.band;
-  const v5 = workstyleGeneration(profile) === "v5" ? (locale === "en" ? ICH_V5_EN : ICH_V5)[area] : null;
-  const teamHint = v5 ? (side ? v5.teamHint[side] : v5.teamHintMiddle ?? null) : null;
-  const sit = pattern.exception ? situationLabel(profile, pattern.exception, locale) ?? pattern.exception : "";
-  const otherCopy = other && v5 ? (locale === "en" ? ICH_V5_OTHER_EN : ICH_V5_OTHER)[area] : null;
-  const clearerCopy = otherCopy ? otherCopy.clearer : v5?.clearer;
+  const v5 = (locale === "en" ? ICH_V5_EN : ICH_V5)[area];
+  const teamHint = side ? v5.teamHint[side] : v5.teamHintMiddle ?? null;
+  const sit = pattern.exception ? situationLabel(pattern.exception, locale) ?? pattern.exception : "";
+  const otherCopy = other ? (locale === "en" ? ICH_V5_OTHER_EN : ICH_V5_OTHER)[area] : null;
+  const clearerCopy = otherCopy ? otherCopy.clearer : v5.clearer;
   const clearer = pattern.exceptionSide && clearerCopy ? fillName(clearerCopy[pattern.exceptionSide], other?.name ?? "") : null;
   return {
     ...base,
     teamHint,
     claim: `${area}.DIRECTION.${pattern.band.toUpperCase()}.${pattern.strength.toUpperCase()}`,
-    core: area === "EVI" && workstyleGeneration(profile) === "v3" ? (locale === "en" ? EVI_DIRECTION_V3_EN : EVI_DIRECTION_V3)[pattern.band] : copy.direction[pattern.band],
+    core: copy.direction[pattern.band],
     exception: pattern.exception
       ? pattern.exceptionSide
         ? clearer
@@ -482,11 +412,9 @@ export function areaNarrative(profile: ProductProfile, area: AreaKey, locale: Ap
           : locale === "en"
             ? `Only in one situation is it clearer (${lcFirst(copy.bands[pattern.exceptionSide])}): ${sit}.`
             : `Nur in einer Situation ist es klarer (${lcFirst(copy.bands[pattern.exceptionSide])}): ${sit}.`
-        : v5
-          ? other
-            ? fillName(LESS_DEFINITE_OTHER[locale === "en" ? "en" : "de"], other.name).replace("{sit}", sit)
-            : locale === "en" ? `Only in one situation are you less definite: ${sit}.` : `Nur in einer Situation bist du weniger eindeutig: ${sit}.`
-          : locale === "en" ? `In one situation you are less definite: ${sit}.` : `Nur in einer Situation legst du dich weniger fest: ${sit}.`
+        : other
+          ? fillName(LESS_DEFINITE_OTHER[locale === "en" ? "en" : "de"], other.name).replace("{sit}", sit)
+          : locale === "en" ? `Only in one situation are you less definite: ${sit}.` : `Nur in einer Situation bist du weniger eindeutig: ${sit}.`
       : null,
     note: copy.note ?? null,
     question: side ? copy.question[side] : copy.question.open,
@@ -499,7 +427,7 @@ const lcFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 export function glanceSentence(profile: ProductProfile, area: AreaKey, locale: AppLocale = "de", other?: OtherReader): string {
   const pattern = areaPattern(profile, area);
   if (pattern.kind === "insufficient") return locale === "en" ? "Not enough responses yet." : "Noch zu wenige Antworten.";
-  const copy = areaCopy(profile, area, locale, other);
+  const copy = areaCopy(area, locale, other);
   return pattern.kind === "mixed" ? copy.mixedBy[mixedVariant(pattern)] : copy.short[pattern.band];
 }
 
@@ -603,8 +531,8 @@ export function situationDots(profile: ProductProfile, area: AreaKey, locale: Ap
   return spots.map(({ item, position }) => ({
     itemKey: item.item_key,
     position,
-    situation: situationLabel(profile, item.item_key, locale) ?? item.item_key,
-    answer: scaleAnswer(profile, area, options[position]?.label ?? "", locale),
+    situation: situationLabel(item.item_key, locale) ?? item.item_key,
+    answer: scaleAnswer(area, options[position]?.label ?? "", locale),
   }));
 }
 
@@ -614,8 +542,8 @@ export function situationDots(profile: ProductProfile, area: AreaKey, locale: Ap
  */
 const SCALE_EN_AMB: Record<string, string> = { "None at all": "no unease at all", "A little": "a little unease", Some: "some unease", "Quite a lot": "quite a lot of unease", "A lot": "a lot of unease" };
 const SCALE_EN_EXP: Record<string, string> = { "Not at all": "experience doesn't count", "A little": "experience counts a little", Somewhat: "experience counts somewhat", "Quite strongly": "experience counts quite strongly", "Very strongly": "experience counts very strongly" };
-function scaleAnswer(profile: ProductProfile, area: AreaKey, label: string, locale: AppLocale) {
-  if (!label || workstyleGeneration(profile) !== "v5") return label;
+function scaleAnswer(area: AreaKey, label: string, locale: AppLocale) {
+  if (!label) return label;
   // Paket 5 (04.12.2026): als kurze Aussage statt „Unruhe: überhaupt keine“; „teils/teils“ heisst im Bericht „etwas“.
   if (area === "AMB") {
     if (locale === "en") return SCALE_EN_AMB[label] ?? `unease: ${label.toLowerCase()}`;
@@ -786,13 +714,8 @@ export function teamAreaFinding(people: TeamMemberInput[], area: AreaKey, locale
 
   const situations = [...oppositeItems, ...different.filter((i) => !oppositeItems.includes(i))].slice(0, 2).map((i) => ({
     item: i.item_key,
-    // Zweierwahlen mit ihrem Anlass, Skalenfragen mit der Situation.
-    // Fassung 5: neutrale Lage ohne "du" (SITUATIONS_V5). Aeltere: Zweierwahlen mit ihrem Anlass, Skalenfragen mit der Situation.
-    label: people.length && workstyleGeneration(people[0].profile) === "v5"
-      ? situationLabel(people[0].profile, i.item_key, locale) ?? i.prompt
-      : i.response_format === "comparative"
-        ? (locale === "en" ? PREFERENCES_EN : PREFERENCES)[i.item_key]?.context ?? (locale === "en" ? SITUATIONS_EN : SITUATIONS)[i.item_key] ?? i.prompt
-        : (locale === "en" ? SITUATIONS_EN : SITUATIONS)[i.item_key] ?? i.prompt,
+    // Neutrale Lage ohne "du" (SITUATIONS_V5).
+    label: situationLabel(i.item_key, locale) ?? i.prompt,
     // Je Antwort eine Gruppe (Paket 5, 04.12.2026): Wer dasselbe geantwortet hat, steht zusammen; verschiedene Antworten im
     // selben Bereich („überhaupt keine“ und „eher wenig“) stehen nicht mehr in einer Zeile. Reihenfolge nach Bereich der Antwort.
     groups: [...new Set(bandsOf(i.item_key))]
@@ -938,5 +861,5 @@ function displayChoiceLabel(profile: ProductProfile, key: string, locale: AppLoc
     const text = spot === null ? FACET_POLES[picked.pole]?.[locale === "en" ? "en" : "de"] : spot <= 1 ? poles.left : poles.right;
     if (text) return `${locale === "en" ? (picked.strong ? "clearly " : "rather ") : picked.strong ? "deutlich eher " : "eher "}${text}`;
   }
-  return scaleAnswer(profile, item.area_key as AreaKey, workstyleDisplayOptions(item, locale)[choice.position].label, locale);
+  return scaleAnswer(item.area_key as AreaKey, workstyleDisplayOptions(item, locale)[choice.position].label, locale);
 }

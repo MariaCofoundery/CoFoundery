@@ -27,7 +27,6 @@ const READ_RPC_PATTERN = /^\/rest\/v1\/rpc\/(?:get|count|is|has|can|list|load|re
 export const NOT_READ_ONLY_RPCS: ReadonlySet<string> = new Set([
   "get_collaboration_prompt_reveal",
   "get_founder_in_the_wild_prompt_reveal",
-  "get_my_workstyle_pretest",
   "get_my_workstyle_pretest_version",
   "get_network_problem_confirmations",
   "get_outcome_catalog",
@@ -36,9 +35,6 @@ export const NOT_READ_ONLY_RPCS: ReadonlySet<string> = new Set([
   "get_program_outcomes",
   "get_team_program_code_options",
   "get_team_program_code_summary",
-  "get_workstyle_research_dataset",
-  "get_workstyle_research_dataset_version",
-  "get_workstyle_team_inputs",
 ]);
 
 export type MemoStore = Map<string, Promise<Response>>;

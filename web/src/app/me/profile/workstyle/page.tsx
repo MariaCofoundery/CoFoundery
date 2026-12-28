@@ -10,7 +10,6 @@ import { saveProductSnapshot } from "@/features/reporting/workstyle/actions";
 import { IndividualWorkstyle } from "@/features/reporting/workstyle/IndividualWorkstyle";
 import {
   PRODUCT_ITEMS,
-  isOlderWorkstyleProfile,
   type ProductProfile,
 } from "@/features/reporting/workstyle/model";
 import { getShareState } from "@/features/instruments/align/shareData";
@@ -20,7 +19,7 @@ import { CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current
 import { getTeamLabel } from "@/features/teams/TeamPageHeader";
 import { getTranslations } from "next-intl/server";
 import { getRequestLocale as getLocale } from "@/i18n/getLocale";
-import { button, CARD, notice } from "@/features/ui/design";
+import { button, CARD } from "@/features/ui/design";
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const t = await getTranslations("report.workstyle");
@@ -58,11 +57,8 @@ export default async function Page({
     : null;
   if (query.snapshot && (!snapshot || snapshot.input.person_id !== user.id))
     notFound();
+  // Nur die aktuelle Fassung (v5); die frueheren Fassungen und ihr Forschungsteil sind seit 28.12.2026 entfernt.
   const profile = snapshot?.input ?? current;
-  // Seit v4: Ein Profil der frueheren Fassung sieht nur die Person selbst. Es
-  // laesst sich nicht teilen und zaehlt nicht fuer Teams oder FIND.
-  // Die aktuelle Fassung hat keinen Forschungsteil, daher kein Forschungsangebot.
-  const older = profile ? isOlderWorkstyleProfile(profile) : false;
   const [t, locale] = await Promise.all([getTranslations("report.workstyle"), getLocale()]);
   // Ausfuehrliche Fassung: alle Einzelantworten aufgeklappt und im Druck enthalten.
   const full = query.ansicht === "ausfuehrlich";
@@ -110,19 +106,10 @@ export default async function Page({
               })}
             </p>
           )}
-          {older && (
-            <section aria-labelledby="ws-older-version" className={`ws-no-print mb-7 ${notice("wait")} p-5 sm:p-6`}>
-              <h2 id="ws-older-version" className="text-heading font-semibold text-ink">{t("olderVersion.title")}</h2>
-              <p className="mt-2 max-w-2xl text-body text-ink-soft">{t("olderVersion.body")}</p>
-              <Link className={button("primary", "md", "mt-4")} href={CURRENT_WORKSTYLE_HREF}>
-                {t("olderVersion.cta")}
-              </Link>
-            </section>
-          )}
           <IndividualWorkstyle locale={locale} profile={profile} full={full} sheet />
           {/* Schneller Moment: nach dem eigenen Bericht - einmal fragen, ob er geholfen hat. */}
-          {!older ? <FeedbackMoment moment="workstyle_report" /> : null}
-          {!older && <section id="freigaben" aria-labelledby="ws-sharing-title" className={`ws-no-print mt-10 scroll-mt-28 ${CARD}`}>
+          <FeedbackMoment moment="workstyle_report" />
+          <section id="freigaben" aria-labelledby="ws-sharing-title" className={`ws-no-print mt-10 scroll-mt-28 ${CARD}`}>
             <h2 id="ws-sharing-title" className="text-heading font-semibold text-ink">{t("sharing.title")}</h2>
             <p className="mt-2 max-w-2xl text-body text-muted">{t("sharing.intro")}</p>
             {teams.length > 0 ? (
@@ -163,7 +150,7 @@ export default async function Page({
                 />
               </div>
             </details>
-          </section>}
+          </section>
         </>
       ) : (
         <section className={CARD}>
