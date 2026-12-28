@@ -1,37 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { REPORT_GLOSSARY, getReportGlossaryEntry } from "@/features/reporting/content/reportGlossary";
-import {
-  REPORT_COPY_QUALITY_PRINCIPLES,
-  REPORT_TONE_GUIDELINES,
-} from "@/features/reporting/content/reportToneGuidelines";
 import {
   findEnglishReportCopyQualityIssues,
   findForbiddenEnglishReportPhrases,
   findGermanResidueInEnglishReportCopy,
   findHardPercentageClaims,
-} from "@/features/reporting/content/reportCopyGuards";
-
-test("report glossary defines stable German and English terms for core report concepts", () => {
-  assert.ok(REPORT_GLOSSARY.length >= 12);
-  assert.deepEqual(getReportGlossaryEntry("dynamics_report"), {
-    key: "dynamics_report",
-    de: "Dynamik-Report",
-    en: "Founder dynamics report",
-    notes: "Use for the product report, not as a psychological diagnosis.",
-  });
-  assert.equal(getReportGlossaryEntry("operating_agreement")?.en, "Operating Agreement");
-});
-
-test("report tone guidelines keep future fachcopy non-diagnostic and conversation-led", () => {
-  const rules = REPORT_TONE_GUIDELINES.map((guideline) => guideline.key);
-
-  assert.ok(rules.includes("no_diagnostic_language"));
-  assert.ok(rules.includes("no_hard_fit_claims"));
-  assert.ok(rules.includes("no_fake_precision"));
-  assert.ok(rules.includes("no_raw_answers"));
-  assert.equal(REPORT_COPY_QUALITY_PRINCIPLES.stance, "Careful, practical, and non-diagnostic.");
-});
+} from "@/features/reporting/content/__tests__/reportCopyGuards";
 
 test("copy guards flag forbidden English report phrases without failing on neutral copy", () => {
   const neutralCopy =

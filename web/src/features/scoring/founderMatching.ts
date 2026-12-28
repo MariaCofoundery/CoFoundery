@@ -105,10 +105,6 @@ function isAlignmentDimension(dimensionId: DimensionId) {
   return ALIGNMENT_DIMENSIONS.includes(dimensionId);
 }
 
-function isWorkingDimension(dimensionId: DimensionId) {
-  return WORKING_DIMENSIONS.includes(dimensionId);
-}
-
 function appendRule(match: DimensionMatch, ruleId: string) {
   const existing = match.appliedRules ?? [];
   if (existing.includes(ruleId)) {
@@ -471,7 +467,7 @@ function computeScoreForDimensions(
   return computeOverallScore(relevant);
 }
 
-export function selectTopAlignments(dimensions: DimensionMatch[]): DimensionId[] {
+function selectTopAlignments(dimensions: DimensionMatch[]): DimensionId[] {
   return [...dimensions]
     .filter((entry) => {
       if (entry.category === "aligned" && entry.riskLevel === "low") return true;
@@ -489,7 +485,7 @@ export function selectTopAlignments(dimensions: DimensionMatch[]): DimensionId[]
     .map((entry) => entry.dimensionId);
 }
 
-export function selectTopTensions(dimensions: DimensionMatch[]): DimensionId[] {
+function selectTopTensions(dimensions: DimensionMatch[]): DimensionId[] {
   return [...dimensions]
     .filter(
       (entry) =>

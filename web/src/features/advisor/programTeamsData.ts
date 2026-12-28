@@ -56,11 +56,6 @@ export async function getProgramChecklist(client: SupabaseClient, programId: str
   return error ? null : parseChecklist(data);
 }
 
-export async function getStaffProgram(client: SupabaseClient, programId: string): Promise<StaffProgram | null> {
-  const all = await listStaffPrograms(client);
-  return all.find((program) => program.programId === programId) ?? null;
-}
-
 async function rpcOrNull<T>(client: SupabaseClient, fn: string, args: Record<string, unknown>): Promise<T | null> {
   const { data, error } = await client.rpc(fn, args);
   return error ? null : (data as T);

@@ -19,10 +19,6 @@ import { getPresentationLocale } from "@/i18n/presentationLocale";
  */
 const PRIMARY_CTA_CLASS =
   "inline-flex items-center rounded-control border border-action bg-action px-4 py-2 text-small font-medium text-white transition-colors hover:bg-action-strong";
-const SECONDARY_CTA_CLASS =
-  "inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50";
-const TERTIARY_CTA_CLASS =
-  "inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700";
 const DISABLED_CTA_CLASS =
   "inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-medium text-slate-400";
 
@@ -271,29 +267,19 @@ function TeamCard({ team, t, locale }: { team: AdvisorDashboardTeam; t: AdvisorT
         <p className="mt-1 max-w-xl">{accessStatusDescription(team, t)}</p>
       </details>
 
-      {/* Genau EIN hervorgehobener Weg - das Sitzungsblatt, wo die eigene Arbeit liegt. Der Report daneben,
-          der Snapshot still. Die eigene Wiedervorlage steht abgesetzt von allem, was das Team betrifft. */}
+      {/* Genau EIN Weg - das Sitzungsblatt, wo die eigene Arbeit liegt (Report und Snapshot der frueheren
+          Paar-Begleitung sind seit 28.12.2026 entfallen). Die eigene Wiedervorlage steht abgesetzt. */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <div className="flex flex-wrap items-center gap-3">
           {team.reportAvailable ? (
-            <>
-              <Link href={team.sessionHref} className={PRIMARY_CTA_CLASS}>
-                {t("dashboard.openSession")}
-              </Link>
-              <Link href={team.reportHref} className={SECONDARY_CTA_CLASS}>
-                {t("dashboard.viewReport")}
-              </Link>
-            </>
+            <Link href={team.sessionHref} className={PRIMARY_CTA_CLASS}>
+              {t("dashboard.openSession")}
+            </Link>
           ) : (
             <span className={DISABLED_CTA_CLASS}>
               {team.accessStatus === "ready" ? t("dashboard.reportNotReady") : accessStatusLabel(team, t)}
             </span>
           )}
-          {team.snapshotAvailable ? (
-            <Link href={team.snapshotHref} className={TERTIARY_CTA_CLASS}>
-              {t("dashboard.exportSnapshot")}
-            </Link>
-          ) : null}
         </div>
         <p className="text-xs leading-5 text-muted">
           <span className=" text-muted">{t("dashboard.fields.followUp")}</span>{" "}

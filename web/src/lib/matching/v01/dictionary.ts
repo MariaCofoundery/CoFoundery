@@ -1,16 +1,4 @@
-/**
- * Eingefrorenes Wörterbuch der Normalisierung `matching-normalization-v0.1`.
- *
- * Wörtlich übernommen aus docs/research/synthetic/experiments/normalization_v01.py
- * (SHA-256 44f55979…) und v02/normalization_v02.py (Stoppwörter, Ortsrauschen,
- * Platzhalter; SHA-256 3e505b0d…). Reihenfolge der Einträge unverändert: Kommt eine
- * Schreibweise zweimal vor, gilt wie im Original der spätere Eintrag.
- *
- * KEINE neuen Synonyme. Jede Änderung ist eine neue normalization_version (Spec §12).
- */
-import { NORMALIZATION_VERSION } from "@/lib/matching/v01/version";
 
-export const DICTIONARY_VERSION = NORMALIZATION_VERSION;
 
 export const INDUSTRY_SYNONYMS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ["ind:health", ["Digital Health", "HealthTech", "Health Tech", "Healthcare", "Health Care", "Gesundheitswesen",

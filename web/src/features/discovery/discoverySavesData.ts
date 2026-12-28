@@ -45,7 +45,7 @@ function savesTable(client: SavesClient) {
   } & SavesMutation;
 }
 
-export async function getOwnDiscoverySaves(
+async function getOwnDiscoverySaves(
   ownerUserId: string,
   client?: SavesClient
 ): Promise<SaveRow[]> {

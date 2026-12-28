@@ -21,7 +21,7 @@ export async function listEventContacts(client: SupabaseClient, orgId: string, e
 }
 
 /** Wer aus der Partnerliste bei diesem Termin dabei ist (Name und Rolle). */
-export async function listEventPartners(client: SupabaseClient, orgId: string, eventId: string): Promise<{ contactId: string; name: string; role: string | null }[]> {
+async function listEventPartners(client: SupabaseClient, orgId: string, eventId: string): Promise<{ contactId: string; name: string; role: string | null }[]> {
   const { data: links } = await client.from("advisor_org_contact_events").select("contact_id, role").eq("org_id", orgId).eq("event_id", eventId).limit(50);
   const rows = Array.isArray(links) ? (links as { contact_id: string; role: string | null }[]) : [];
   if (rows.length === 0) return [];

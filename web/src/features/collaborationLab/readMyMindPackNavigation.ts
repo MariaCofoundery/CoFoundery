@@ -29,7 +29,7 @@ export function buildReadMyMindPackNavigation(
   });
 }
 
-export function hasReadMyMindOwnResponses(round: ReadMyMindRoundReadModel): boolean {
+function hasReadMyMindOwnResponses(round: ReadMyMindRoundReadModel): boolean {
   return round.prompts.some((prompt) =>
     [prompt.self, prompt.guess, ...(prompt.need ? [prompt.need] : [])].some(
       (slot) => slot.lockedAt !== null

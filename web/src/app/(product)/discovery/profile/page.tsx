@@ -38,7 +38,6 @@ import {
   type DiscoveryProfilePublishIssue,
   type DiscoveryProfilePublishResult,
 } from "@/features/discovery/discoveryProfileFeedback";
-import { getDiscoveryProfilePublishIssues } from "@/features/discovery/discoveryValidation";
 import type {
   DiscoveryFounderRole,
   DiscoveryRemoteMode,
@@ -271,7 +270,6 @@ function PageMessage({
  * keine Profilqualitaet in Prozent ausdruecken. Stattdessen nur, was konkret
  * noch fehlt, und nur fuer die Person selbst.
  */
-
 
 export default async function DiscoveryProfilePage({
   searchParams,

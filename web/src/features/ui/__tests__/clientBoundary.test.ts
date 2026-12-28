@@ -7,7 +7,7 @@ import {
   findTranslatorNames,
   isClientModule,
   isFunctionExpression,
-} from "@/features/ui/clientBoundary";
+} from "@/features/ui/__tests__/clientBoundary";
 
 /**
  * Das Netz gegen die eine Fehlerklasse, die bisher durchgerutscht ist.

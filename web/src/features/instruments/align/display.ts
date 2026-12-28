@@ -9,10 +9,6 @@ import type { ReadoutEntry, ReadoutValue } from "@/features/instruments/v21/read
 // (die Beta-Datei enthaelt nur Schluessel, die der Bestand nicht kennt).
 const strings: Record<string, string> = { ...(betaStrings as Record<string, string>), ...(baseStrings as Record<string, string>) };
 
-type DisplayItem = { prompt: string; section: string; hint?: string | null; unit?: string;
-  options: readonly { label: string }[]; missing?: readonly { label: string }[];
-  concerns?: string[]; paths?: string[]; ratingOptions?: string[] };
-
 export function alignmentDisplayText(value: string, locale: AppLocale) {
   if (locale !== "en") return value;
   const catalog = strings as Record<string, string>;
@@ -51,18 +47,6 @@ export function alignmentOptionText(prompt: string, label: string, locale: AppLo
   return locale === "en"
     ? (contextualOptions as Record<string, Record<string, string>>)[prompt]?.[label] ?? alignmentDisplayText(label, locale)
     : label;
-}
-export function alignmentDisplayItem<T extends DisplayItem>(item: T, locale: AppLocale): T {
-  if (locale !== "en") return item;
-  const text = (value: string) => alignmentDisplayText(value, locale);
-  return { ...item, prompt: text(item.prompt), section: text(item.section),
-    ...(item.hint ? { hint: text(item.hint) } : {}), ...(item.unit ? { unit: text(item.unit) } : {}),
-    options: item.options.map(o => ({ ...o, label: alignmentOptionText(item.prompt, o.label, locale) })),
-    ...(item.missing ? { missing: item.missing.map(m => ({ ...m, label: text(m.label) })) } : {}),
-    ...(item.concerns ? { concerns: item.concerns.map(text) } : {}),
-    ...(item.paths ? { paths: item.paths.map(text) } : {}),
-    ...(item.ratingOptions ? { ratingOptions: item.ratingOptions.map(text) } : {}),
-  };
 }
 export function alignmentDisplayEntry(entry: ReadoutEntry, locale: AppLocale): ReadoutEntry {
   if (locale !== "en") return entry;

@@ -166,7 +166,7 @@ export const VENTURE_CORE_MODULE: ModuleDefinition = {
   sharing: { ceiling: "answers", sensitivity: "standard", bindsTo: "existing_contract" },
   renderers: {
     profileCard: "me-profile:vorhaben",
-    detail: "/founder-alignment/vorhaben/antworten",
+    detail: "/founder-alignment/vorhaben/beta",
   },
   // Kein Setup-Handoff mehr: Die Abschnittslinks standen auf der fruehen
   // Paarvergleichsseite (/founder-alignment/vergleich), die am 03.11.2026 entfernt

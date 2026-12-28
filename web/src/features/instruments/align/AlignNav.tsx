@@ -31,7 +31,6 @@ import { CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current
  */
 export type AlignNavState = {
   profileSubmitted: boolean;
-  ventureSubmitted: boolean;
   ventureId: string | null;
 };
 
@@ -67,9 +66,7 @@ export async function AlignNav({
       matches: (path: string) => path.startsWith("/research/workstyle-pretest") || path === "/me/profile/workstyle",
     },
     {
-      href: state.ventureSubmitted
-        ? `/founder-alignment/vorhaben/antworten${venture}`
-        : `/founder-alignment/vorhaben/beta${venture}`,
+      href: `/founder-alignment/vorhaben/beta${venture}`,
       // "Euer Vorhaben" setzt ein Wir voraus, das es oft noch nicht gibt -
       // Solo-Foundernde und Leute vor der Co-Founder-Suche fielen damit
       // durch. UX-Review Teil 2 vom 30.09.2026.

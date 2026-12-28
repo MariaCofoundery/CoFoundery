@@ -28,7 +28,7 @@ const percentOf = (value: unknown) => {
   return Number.isInteger(number) && number >= 0 && number <= AGREEMENT_MAX_PERCENT ? number : null;
 };
 
-export function parseAgreement(value: unknown): Agreement | null {
+function parseAgreement(value: unknown): Agreement | null {
   const raw = obj(value);
   const percent = percentOf(raw.percent);
   const validFrom = readDate(raw.valid_from);
@@ -82,7 +82,7 @@ export function readPercent(value: unknown): number | null {
   return /^\d{1,2}$/.test(cleaned) ? percentOf(Number(cleaned)) : null;
 }
 
-export const AGREEMENT_ERRORS: Record<string, string> = {
+const AGREEMENT_ERRORS: Record<string, string> = {
   expert_agreement_overlap: "overlap",
   expert_agreement_invalid: "invalid",
   expert_agreement_person: "person",

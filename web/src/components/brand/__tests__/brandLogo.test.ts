@@ -18,7 +18,7 @@ test("the wordmark comes from the two approved PNGs, untouched", () => {
 });
 
 test("the claim is real text below the logo, not part of the image", () => {
-  assert.match(logo, /export const BRAND_CLAIM = "From People to Impact";/);
+  assert.match(logo, /(?:export )?const BRAND_CLAIM = "From People to Impact";/);
   assert.match(logo, /className=\{`block uppercase/);
 });
 
@@ -67,7 +67,6 @@ test("no brand component still points at the old CoFoundery logo", () => {
     "src/components/brand/BrandLogo.tsx", "src/components/site/SiteNav.tsx",
     "src/app/(marketing)/page.tsx", "src/app/(marketing)/informierte-entscheidungen/page.tsx",
     "src/features/navigation/ProductShell.tsx", "src/features/connect/PublicConnectShell.tsx",
-    "src/features/reporting/FounderAlignmentWorkbookClient.tsx", "src/features/reporting/DebugConversationGuidePreview.tsx",
     "src/features/email/emailMessages.ts",
   ]) {
     assert.doesNotMatch(source(file).replace(/\/\*[\s\S]*?\*\//g, ""), /cofoundery-align-logo/, file);

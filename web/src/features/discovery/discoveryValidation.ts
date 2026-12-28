@@ -1,29 +1,4 @@
-import {
-  DISCOVERY_COMMITMENT_LEVELS,
-  DISCOVERY_AVAILABILITY_FLEXIBILITY,
-  DISCOVERY_FOUNDER_ROLES,
-  DISCOVERY_PRIORITY_KEYS,
-  DISCOVERY_REMOTE_MODES,
-  DISCOVERY_SEARCH_INTENTS,
-  DISCOVERY_START_HORIZONS,
-  DISCOVERY_STATUSES,
-  DISCOVERY_VENTURE_GOALS,
-  DISCOVERY_VENTURE_STAGES,
-  type DiscoveryCommitmentLevel,
-  type DiscoveryAvailabilityFlexibility,
-  type DiscoveryFounderRole,
-  type DiscoveryMustHaves,
-  type DiscoveryPreferencesInput,
-  type DiscoveryPriorityKey,
-  type DiscoveryPriorityWeights,
-  type DiscoveryProfileInput,
-  type DiscoveryRemoteMode,
-  type DiscoverySearchIntent,
-  type DiscoveryStartHorizon,
-  type DiscoveryStatus,
-  type DiscoveryVentureGoal,
-  type DiscoveryVentureStage,
-} from "@/features/discovery/discoveryTypes";
+import { DISCOVERY_COMMITMENT_LEVELS, DISCOVERY_AVAILABILITY_FLEXIBILITY, DISCOVERY_FOUNDER_ROLES, DISCOVERY_PRIORITY_KEYS, DISCOVERY_REMOTE_MODES, DISCOVERY_SEARCH_INTENTS, DISCOVERY_START_HORIZONS, DISCOVERY_STATUSES, DISCOVERY_VENTURE_GOALS, DISCOVERY_VENTURE_STAGES, type DiscoveryCommitmentLevel, type DiscoveryAvailabilityFlexibility, type DiscoveryFounderRole, type DiscoveryMustHaves, type DiscoveryPreferencesInput, type DiscoveryPriorityWeights, type DiscoveryProfileInput, type DiscoveryRemoteMode, type DiscoverySearchIntent, type DiscoveryStartHorizon, type DiscoveryStatus, type DiscoveryVentureGoal, type DiscoveryVentureStage } from "@/features/discovery/discoveryTypes";
 import {
   getPrioritizedDiscoveryAlignmentDimensions,
   normalizeDiscoveryAlignmentDimensions,
@@ -60,7 +35,7 @@ function normalizeSingleSpace(value: string) {
   return value.trim().replace(/\s+/g, " ");
 }
 
-export function normalizeText(value: unknown, maxLength: number) {
+function normalizeText(value: unknown, maxLength: number) {
   const normalized = normalizeSingleSpace(String(value ?? ""));
   return normalized.slice(0, Math.max(0, maxLength));
 }
@@ -69,7 +44,7 @@ function isAllowedValue<T extends string>(value: unknown, allowedValues: readonl
   return typeof value === "string" && allowedValues.includes(value as T);
 }
 
-export function normalizeAllowedArray<T extends string>(
+function normalizeAllowedArray<T extends string>(
   value: unknown,
   allowedValues: readonly T[]
 ): T[] {
@@ -78,7 +53,7 @@ export function normalizeAllowedArray<T extends string>(
   return Array.from(new Set(normalized));
 }
 
-export function normalizeStringArray(
+function normalizeStringArray(
   value: unknown,
   maxItemLength: number = DISCOVERY_TEXT_LIMITS.industry
 ) {
@@ -89,7 +64,7 @@ export function normalizeStringArray(
   return Array.from(new Set(normalized));
 }
 
-export function normalizeAvailabilityHours(value: unknown): number | null {
+function normalizeAvailabilityHours(value: unknown): number | null {
   if (value == null || value === "") {
     return null;
   }
@@ -370,8 +345,4 @@ export function getDiscoveryProfilePublishIssues(
   if (normalized.ventureGoal === "undecided") issues.push("ventureGoal");
 
   return issues;
-}
-
-export function isDiscoveryPriorityKey(value: string): value is DiscoveryPriorityKey {
-  return DISCOVERY_PRIORITY_KEYS.includes(value as DiscoveryPriorityKey);
 }

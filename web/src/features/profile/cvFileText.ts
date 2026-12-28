@@ -12,7 +12,7 @@
  */
 import { docxXmlToText } from "@/features/profile/docxText";
 
-export const CV_FILE_MAX_BYTES = 10 * 1024 * 1024;
+const CV_FILE_MAX_BYTES = 10 * 1024 * 1024;
 const PDF_MAX_PAGES = 15;
 /** Entpackt hoechstens so viel - Schutz vor einer Zip-Bombe. */
 const DOCX_MAX_XML_BYTES = 20 * 1024 * 1024;

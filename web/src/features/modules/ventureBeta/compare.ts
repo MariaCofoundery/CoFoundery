@@ -1,11 +1,5 @@
 import type { RegistryItemV22 } from "@/features/instruments/align/registries";
-import {
-  COMPARE_RULES,
-  INCOME_NOT_WITHIN_YEAR_MONTHS,
-  SIGNAL_PRECEDENCE,
-  type ItemRule,
-  type Signal,
-} from "@/features/modules/ventureBeta/compareConfig";
+import { COMPARE_RULES, INCOME_NOT_WITHIN_YEAR_MONTHS, type ItemRule, type Signal } from "@/features/modules/ventureBeta/compareConfig";
 import { BETA_FOLLOW_UP_IDS, betaCoreItems } from "@/features/modules/ventureBeta/registry";
 import type { TradeoffsComparisonPerson } from "@/features/modules/tradeoffs/teamParse";
 
@@ -96,9 +90,6 @@ export function monthsUntil(date: string, now: Date): number {
   const months = (target.getUTCFullYear() - now.getUTCFullYear()) * 12 + (target.getUTCMonth() - now.getUTCMonth());
   return Math.max(0, months);
 }
-
-const strongest = (signals: Signal[]): Signal =>
-  signals.reduce<Signal>((best, signal) => (SIGNAL_PRECEDENCE[signal] > SIGNAL_PRECEDENCE[best] ? signal : best), "same");
 
 function stepSignal(distance: number, steps: ItemRule extends infer R ? (R extends { steps: infer S } ? S : never) : never): Signal {
   let signal: Signal = distance === 0 ? "same" : "none";
@@ -298,4 +289,4 @@ export function compareBeta(
   });
 }
 
-export { strongest as strongestSignal };
+;

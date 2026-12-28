@@ -64,7 +64,7 @@ export type FounderSetupPhaseKey = (typeof FOUNDER_SETUP_PHASE_KEYS)[number];
  *
  * Vorher sahen beide gleich aus.
  */
-export const FOUNDER_SETUP_WEIGHTS = ["critical", "standard"] as const;
+const FOUNDER_SETUP_WEIGHTS = ["critical", "standard"] as const;
 export type FounderSetupWeight = (typeof FOUNDER_SETUP_WEIGHTS)[number];
 
 export type FounderSetupCatalogItem = {

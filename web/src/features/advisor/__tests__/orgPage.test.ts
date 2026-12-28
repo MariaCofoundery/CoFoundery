@@ -118,10 +118,9 @@ test("Einladung per Mail: Adresse nur ueber die eine Eintragsfunktion (seit 03.1
   const actions = readFileSync("src/features/advisor/teamProgramActions.ts", "utf8");
   assert.match(actions, /sendTeamProgramInviteEmail/);
   // Seit 03.12.2026 (Entscheidung Maria, Variante B) steht die Adresse am Link/Code - aber nur ueber record_program_invite_recipients
-  // (Recht "teams", Loeschregel in der Datenbank), nie direkt in eine Tabelle und nie in der Einladung selbst. Ausgenommen ist der
-  // Block der Experten-Liste: dort ist die E-Mail der Kontakt einer Expertin oder eines Experten, den die Organisation bewusst fuehrt.
-  const withoutExperts = actions.replace(/\/\*\* Ohne Schema wird https:\/\/[\s\S]*?(?=\/\*\* Teilnahme eintragen)/, "");
-  assert.notEqual(withoutExperts.length, actions.length);
+  // (Recht "teams", Loeschregel in der Datenbank), nie direkt in eine Tabelle und nie in der Einladung selbst. Die fruehere Ausnahme
+  // fuer den Block der Experten-Liste entfaellt: Der Block steht nicht mehr in dieser Datei, die Pruefung gilt fuer die ganze Datei.
+  const withoutExperts = actions;
   assert.doesNotMatch(withoutExperts, /p_email\b|invitee_email/);
   assert.doesNotMatch(withoutExperts, /from\("program_invite_recipients"\)/);
   assert.equal((withoutExperts.match(/rpc\("record_program_invite_recipients"/g) ?? []).length, 2, "Teamlink und Code, sonst nirgends");

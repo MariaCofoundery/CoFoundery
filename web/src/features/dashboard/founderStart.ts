@@ -66,7 +66,7 @@ export type FounderStart =
   | { phase: "foundation"; steps: { key: FoundationStep; state: StepState }[]; next: StartNextStep }
   | { phase: "everyday"; steps: { key: EverydayStep; state: StepState }[]; next: StartNextStep };
 
-export function isSetupSettled(setup: StartTeamInput["setup"]) {
+function isSetupSettled(setup: StartTeamInput["setup"]) {
   return Boolean(setup && setup.total > 0 && setup.settled === setup.total);
 }
 

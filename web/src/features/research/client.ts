@@ -55,25 +55,6 @@ export function configureResearchConsentState(state: ResearchConsentState) {
   }
 }
 
-function getDeviceClass() {
-  if (typeof window === "undefined") return "unknown";
-  const width = window.innerWidth;
-  if (width < 768) return "mobile";
-  if (width < 1024) return "tablet";
-  return "desktop";
-}
-
-export function buildResearchClientProperties(extra?: Record<string, unknown>) {
-  const totalQuestions = Number(extra?.totalQuestions);
-  return {
-    deviceClass: getDeviceClass(),
-    appVersion: process.env.NEXT_PUBLIC_APP_VERSION ?? null,
-    ...(Number.isInteger(totalQuestions) && totalQuestions > 0 && totalQuestions <= 5000
-      ? { totalQuestions }
-      : {}),
-  };
-}
-
 function getOrCreateFlowId(prefix: string, flowScope: string) {
   if (typeof window === "undefined") return null;
   const storageKey = `${prefix}${flowScope}`;

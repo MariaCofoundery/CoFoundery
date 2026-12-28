@@ -7,7 +7,7 @@ import { safeHref } from "@/features/newsletter/newsletterModel";
  */
 export const BLOG_LANGUAGES = ["de", "en"] as const;
 export type BlogLanguage = (typeof BLOG_LANGUAGES)[number];
-export const BLOG_STATUSES = ["draft", "approved", "published"] as const;
+const BLOG_STATUSES = ["draft", "approved", "published"] as const;
 export type BlogStatus = (typeof BLOG_STATUSES)[number];
 
 export type BlogBlock =
@@ -29,13 +29,13 @@ export const BLOG_LIMITS = { blocks: 60, text: 12000, title: 140, excerpt: 300, 
 
 /** Richtwerte fuer die Suchvorschau: Was Suchmaschinen ueblicherweise ohne Abschneiden zeigen. */
 export const SEO_IDEAL = { title: 60, description: 155 } as const;
-export const RESERVED_SLUGS = ["kategorie", "feed"] as const;
+const RESERVED_SLUGS = ["kategorie", "feed"] as const;
 
 const str = (value: unknown, max: number) => (typeof value === "string" ? value : "").slice(0, max);
 const idOf = (value: unknown, index: number) => (typeof value === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(value) ? value : `b${index}`);
 const pathOf = (value: unknown) => str(value, 200).replace(/[^A-Za-z0-9._-]/g, "");
 
-export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Aus einem Titel eine saubere Adresse: Kleinbuchstaben, Umlaute aufgeloest, Bindestriche. */
 export function slugify(value: string): string {
@@ -134,7 +134,7 @@ export function blogButtonHref(href: string, appOrigin: string): string | null {
 }
 
 /** Die festen Worte der oeffentlichen Seiten - in der Sprache des BEITRAGS, nicht der des Besuchs. */
-export const BLOG_COPY = {
+const BLOG_COPY = {
   de: {
     name: "Blog", title: "Blog", intro: "Gedanken zu Zusammenarbeit, Konflikten und Führung in Gründungsteams.", all: "Alle Beiträge", empty: "Noch keine Beiträge.",
     by: "Von", back: "Alle Beiträge", readIn: "Dieser Beitrag auf Deutsch", otherList: "Beiträge auf Englisch", imprint: "Impressum", privacy: "Datenschutz",

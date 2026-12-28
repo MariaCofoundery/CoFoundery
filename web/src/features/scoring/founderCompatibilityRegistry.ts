@@ -388,35 +388,19 @@ const REGISTRY_DIMENSION_MAP = new Map<DimensionId, RegistryDimension>(
   REGISTRY_DIMENSIONS.map((dimension) => [dimension.dimensionId, dimension])
 );
 
-export function getFounderCompatibilityRegistry() {
-  return FOUNDER_COMPATIBILITY_REGISTRY;
-}
-
-export function getRegistryDimensions() {
-  return REGISTRY_DIMENSIONS;
-}
-
 export function getOrderedRegistryDimensions() {
   return REGISTRY_DIMENSIONS;
-}
-
-export function getAllRegistryItems() {
-  return REGISTRY_ITEMS;
 }
 
 export function getActiveRegistryItems() {
   return ACTIVE_REGISTRY_ITEMS;
 }
 
-export function getOrderedRegistryItems() {
-  return ORDERED_REGISTRY_ITEMS;
-}
-
 export function getOrderedActiveRegistryItems() {
   return ORDERED_ACTIVE_REGISTRY_ITEMS;
 }
 
-export function getRegistryItemsByLayer(layer: ItemLayer) {
+function getRegistryItemsByLayer(layer: ItemLayer) {
   return ORDERED_REGISTRY_ITEMS.filter((item) => item.layer === layer);
 }
 

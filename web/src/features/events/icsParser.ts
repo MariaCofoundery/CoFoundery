@@ -69,7 +69,7 @@ function zonedToUtc(year: number, month: number, day: number, hour: number, minu
 }
 
 /** DTSTART/DTEND: Datum (ganztaegig), UTC (Z), mit TZID oder ohne Zone (dann die Zone des Kalenders, sonst Berlin). */
-export function parseIcsDate(property: Property | undefined, calendarZone: string): { at: Date; allDay: boolean } | null {
+function parseIcsDate(property: Property | undefined, calendarZone: string): { at: Date; allDay: boolean } | null {
   if (!property) return null;
   const value = property.value.trim();
   const date = /^(\d{4})(\d{2})(\d{2})$/.exec(value);

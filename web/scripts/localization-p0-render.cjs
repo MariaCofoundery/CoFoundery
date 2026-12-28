@@ -158,14 +158,11 @@ async function ui() {
   }
   console.log('Research consent DE/EN rendered from versioned documents.');
   const {AnswerFieldV21} = require(path.resolve('web/src/features/instruments/v21/AnswerFieldV21.tsx'));
-  const {Questionnaire} = require(path.resolve('web/src/features/instruments/align/Questionnaire.tsx'));
-  const {screenSet} = require(path.resolve('web/src/features/instruments/align/screens.ts'));
   const {ReportViewV21} = require(path.resolve('web/src/features/instruments/v21/ReportViewV21.tsx'));
   const {MarkV21} = require(path.resolve('web/src/features/instruments/v21/MarkV21.tsx'));
   render('mark',React.createElement(MarkV21,{itemId:'U04',initial:true}));
   for (const scope of ['founder_profile','venture_alignment']) {
     const sections = buildSections(scope);
-    render(scope+'-entry',React.createElement(Questionnaire,{scope,sections,answerable:{},initialAnswers:{},submitted:false,screens:screenSet(scope,id=>getItemsV22(scope).some(i=>i.itemId===id))}));
     const items = sections.flatMap(s=>s.items);
     render(scope+'-fields',React.createElement('div',null,items.map(item=>React.createElement('section',{key:item.itemId},React.createElement(AnswerFieldV21,{item,draft:{},onChange(){}})))));
     const entries = getItemsV22(scope).flatMap(item=>item.missing.map(m=>readAnswer({blockId:item.itemId,missingCode:m.code},[],item))).filter(Boolean);
@@ -173,10 +170,6 @@ async function ui() {
     render(scope+'-readout',view);
   }
   const {getItemsV21} = require(path.resolve('web/src/features/instruments/v21/registryV21.ts'));
-  const {ComparisonViewV21} = require(path.resolve('web/src/features/instruments/v21/ComparisonViewV21.tsx'));
-  const {ConversationCardsView} = require(path.resolve('web/src/features/instruments/v21/ConversationCardsView.tsx'));
-  const {ExpectationGapsView} = require(path.resolve('web/src/features/instruments/v21/ExpectationGapsView.tsx'));
-  const {ConfirmVentureAnswers} = require(path.resolve('web/src/features/instruments/align/ConfirmVentureAnswers.tsx'));
   // Archived report labels are a different source from the current registries.
   const legacy = getItemsV21();
   const readouts = [];
@@ -192,19 +185,6 @@ async function ui() {
     }
   }
   render('historical-readout',await ReportViewV21({sections:[{section:legacy[0].section,entries:readouts}]}));
-  const entry = readouts.find(x=>x?.value) || readouts[0];
-  const states = ['same','different','partly_same','side_by_side'];
-  const why = ['withheld_a','withheld_b','withheld_both','unanswered_a','unanswered_b','unanswered_both','no_common_ground'];
-  const items = [...states.map((state,i)=>({itemId:String(i),section:entry.section,prompt:entry.prompt,state,a:entry,b:entry})),
-    ...why.map((reason,i)=>({itemId:'missing-'+i,section:entry.section,prompt:entry.prompt,state:'no_basis',why:reason,a:null,b:null}))];
-  for(const filled of [false,true]) {
-    const comparison = {sections:[{section:entry.section,items:filled?items:[]}],agenda:filled?['marked','commitment','preference','shared'].map((kind,i)=>({kind,itemId:String(i),section:entry.section,prompt:entry.prompt})):[],notShared:[]};
-    render('comparison-'+filled,await ComparisonViewV21({comparison,nameA:'Alex',nameB:'Sam'}));
-  }
-  render('discussion-empty',await ConversationCardsView({cards:[]}));
-  const gaps={gaps:[{from:'a',recipientLabel:'Sam',unit:'Stunden pro Woche',expected:25,offered:12,shortfall:13}],unmatched:['several_entries','no_offer','different_unit'].map(why=>({from:'b',recipientLabel:'Alex',unit:'Stunden pro Woche',expected:20,why}))};
-  render('expectations',await ExpectationGapsView({result:gaps,nameA:'Alex',nameB:'Sam'}));
-  render('venture-confirmation',React.createElement(ConfirmVentureAnswers,{ventureName:null,partnerLabel:'Sam',answeredAt:'2026-10-11T12:00:00Z',ages:readouts.map(entry=>({itemId:entry.itemId,prompt:entry.prompt,entry})),keeps:[],onConfirm(){throw Error('No action');},editHref:'/founder-alignment/vorhaben'}));
-  console.log('EN entry, all Founder/Venture field formats, missing readouts and discussion marks passed.');
+  console.log('EN entry, all Founder/Venture field formats and missing readouts passed.');
 }
 ui().catch(e=>{console.error(e);process.exitCode=1;});

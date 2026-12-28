@@ -14,7 +14,7 @@ import { hasFounderDiscoveryAccess } from "@/features/discovery/discoveryAccess"
  * erreichbar - die Gruppen sortieren sie nur.
  */
 import { profileTabState, type Sub } from "@/features/profile/profileTabState";
-export { profileTabState };
+;
 
 export async function ProfileTabs({
   step,

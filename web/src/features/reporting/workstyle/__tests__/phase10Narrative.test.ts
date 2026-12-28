@@ -17,7 +17,6 @@ import {
   teamAreaFinding,
   type TeamMemberInput,
 } from "@/features/reporting/workstyle/narrative";
-import { readoutText } from "@/features/reporting/workstyle/alignmentModel";
 import { currentPathForLegacyQuestionnaire, CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current";
 
 /**
@@ -180,10 +179,6 @@ test("kein Wert, keine Prozentzahl, kein Typ, keine Diagnose im erzeugten Text",
 test("gleiche Namen werden unterscheidbar gemacht", () => {
   const out = distinctNames([{ name: "Founder" }, { name: "Founder" }, { name: "Mia" }]);
   assert.deepEqual(out.map((p) => p.name), ["Founder 1", "Founder 2", "Mia"]);
-});
-
-test("Venture-Antworten werden kurz wiedergegeben, ohne die Frage zu wiederholen", () => {
-  assert.equal(readoutText(null), null);
 });
 
 test("Cutover: fruehere Fragebogen-Einstiege fuehren in den aktuellen Weg", () => {

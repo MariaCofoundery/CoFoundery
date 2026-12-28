@@ -2,7 +2,7 @@
  * Was gemeldet werden kann, und wie es in der Adresse steht (/melden?art=…&id=…&zurueck=…).
  * Deutsche Woerter in der Adresse, die Datenbank kennt die englischen Schluessel (report_content).
  */
-export const REPORT_KINDS = {
+const REPORT_KINDS = {
   profil: "profile",
   nachricht: "network_message",
   teamraum: "org_chat_message",

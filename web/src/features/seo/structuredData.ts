@@ -17,9 +17,9 @@ type Json = Record<string, unknown>;
 
 export const orgId = (origin: string) => `${origin}/#organization`;
 export const founderId = (origin: string) => `${origin}/#maria-schulz`;
-export const websiteId = (origin: string) => `${origin}/#website`;
+const websiteId = (origin: string) => `${origin}/#website`;
 
-export function organizationLd(origin: string, language: "de" | "en" = "de"): Json {
+function organizationLd(origin: string, language: "de" | "en" = "de"): Json {
   return {
     "@type": "Organization",
     "@id": orgId(origin),
@@ -52,7 +52,7 @@ export function founderLd(origin: string, language: "de" | "en" = "de"): Json {
   };
 }
 
-export function websiteLd(origin: string, language: "de" | "en" = "de"): Json {
+function websiteLd(origin: string, language: "de" | "en" = "de"): Json {
   return { "@type": "WebSite", "@id": websiteId(origin), url: `${origin}/`, name: BRAND_NAME, inLanguage: language, publisher: { "@id": orgId(origin) } };
 }
 

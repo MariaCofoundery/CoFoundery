@@ -9,7 +9,7 @@ const codeOnly = (path: string) =>
     .replace(/(^|[^:])\/\/.*$/gm, "$1");
 
 const PREPARATION = "src/app/(product)/discovery/intros/[introRequestId]/matching/page.tsx";
-const REPORT = "src/app/(product)/matching/[matchingSessionId]/report/page.tsx";
+// Der alte Matching-Bericht (/matching/[id]/report) ist seit 28.12.2026 entfernt; seine Pruefungen entfallen.
 
 /**
  * Die Ladefunktionen dieser beiden Seiten. Alle werfen bei einem
@@ -45,13 +45,6 @@ test("Gemeinsam prüfen stürzt bei einem Datenbankfehler nicht ab", () => {
   }
 });
 
-test("der Report stürzt bei einem Datenbankfehler nicht ab", () => {
-  const page = codeOnly(REPORT);
-  assert.match(page, /try \{/);
-  assert.match(page, /} catch \(error\) \{/);
-  assert.match(page, /return <EmptyReportState/);
-});
-
 test("das Protokoll nennt den Grund, ohne jemanden zu nennen", () => {
   // Der Zweck des console.error: Beim naechsten Mal steht im Serverprotokoll,
   // WELCHE Abfrage es war. Ohne Kennungen - ein Protokoll, das user_id oder
@@ -59,7 +52,6 @@ test("das Protokoll nennt den Grund, ohne jemanden zu nennen", () => {
   // eine Fehlersuche einkauft.
   for (const [path, tag] of [
     [PREPARATION, "\\[discovery-matching\\] preparation_load_failed"],
-    [REPORT, "\\[matching-report\\] load_failed"],
   ] as const) {
     const page = source(path);
     assert.match(page, new RegExp(`console\\.error\\("${tag}"`));

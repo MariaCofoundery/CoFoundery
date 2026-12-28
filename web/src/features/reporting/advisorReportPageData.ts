@@ -11,7 +11,6 @@ import {
   resolveAdvisorRelationshipContext,
 } from "@/features/reporting/advisorTeamContext";
 import {
-  buildAdvisorSnapshotHref,
   normalizeAdvisorTeamContext,
 } from "@/features/reporting/advisorTeamTargets";
 import { assertFounderBaseQuestionVersionContract } from "@/features/scoring/founderBaseQuestionMeta";
@@ -23,7 +22,6 @@ import {
 import { scoreFounderAlignmentV2FromAnswersV2 } from "@/features/scoring/founderCompatibilityScoringV2";
 import { getActiveRegistryItems } from "@/features/scoring/founderCompatibilityRegistry";
 import type { TeamScoringResult } from "@/features/scoring/founderScoring";
-import { hasLegacyFounderAlignmentWorkbookContent } from "@/features/reporting/founderAlignmentWorkbook";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { CURRENT_INSTRUMENT_ID } from "@/features/instruments/instruments";
 import {
@@ -104,7 +102,6 @@ export type AdvisorReportPageData =
       participantBName: string;
       report: AdvisorReportData;
       impulses: Record<AdvisorImpulseSectionKey, AdvisorSectionImpulse | null>;
-      snapshotHref: string;
       founderSetupItems: AdvisorConfirmedFounderSetupItem[];
       founderSetupAccess: AdvisorFounderSetupAccessState;
     };
@@ -508,88 +505,7 @@ export async function getAdvisorReportPageData(
     participantBName,
     report,
     impulses: impulseMap,
-    snapshotHref: buildAdvisorSnapshotHref(normalizedInvitationId, teamContext),
     founderSetupItems,
     founderSetupAccess,
   };
-}
-
-export async function saveAdvisorSectionImpulse(params: {
-  invitationId: string;
-  sectionKey: AdvisorImpulseSectionKey;
-  text: string;
-}): Promise<
-  | { ok: true }
-  | { ok: false; reason: "not_authenticated" | "forbidden" | "not_found" | "save_failed" }
-> {
-  const normalizedInvitationId = params.invitationId.trim();
-  const normalizedText = params.text.trim().slice(0, 2400);
-
-  const {
-    data: { user },
-  } = await getRequestUser();
-  if (!user) {
-    return { ok: false, reason: "not_authenticated" };
-  }
-
-  const privileged = createPrivilegedAccessClient();
-  if (!privileged) {
-    return { ok: false, reason: "save_failed" };
-  }
-
-  let relationshipResolution = await resolveAdvisorRelationshipContext({
-    invitationId: normalizedInvitationId,
-    advisorUserId: user.id,
-    client: privileged,
-  });
-  let relationshipId = relationshipResolution.relationshipId;
-  if (!relationshipId) {
-    return { ok: false, reason: "not_found" };
-  }
-
-  let hasAccess = relationshipResolution.hasRelationshipAdvisorAccess;
-  if (!hasAccess && !relationshipResolution.hasRelationshipAdvisorRecord) {
-    const syncResult = await syncRelationshipAdvisorFromLegacyInvitation(
-      normalizedInvitationId,
-      privileged
-    );
-    if (!syncResult.ok) {
-      return { ok: false, reason: "forbidden" };
-    }
-    relationshipResolution = await resolveAdvisorRelationshipContext({
-      invitationId: normalizedInvitationId,
-      advisorUserId: user.id,
-      client: privileged,
-    });
-    relationshipId = relationshipResolution.relationshipId ?? relationshipId;
-    hasAccess = relationshipResolution.hasRelationshipAdvisorAccess;
-  }
-  if (!hasAccess) {
-    return { ok: false, reason: "forbidden" };
-  }
-
-  if (!normalizedText) {
-    const { error } = await privileged
-      .from("advisor_section_impulses")
-      .delete()
-      .eq("relationship_id", relationshipId)
-      .eq("advisor_user_id", user.id)
-      .eq("section_key", params.sectionKey);
-
-    return error ? { ok: false, reason: "save_failed" } : { ok: true };
-  }
-
-  const { error } = await privileged.from("advisor_section_impulses").upsert(
-    {
-      relationship_id: relationshipId,
-      advisor_user_id: user.id,
-      section_key: params.sectionKey,
-      text: normalizedText,
-    },
-    {
-      onConflict: "relationship_id,advisor_user_id,section_key",
-    }
-  );
-
-  return error ? { ok: false, reason: "save_failed" } : { ok: true };
 }

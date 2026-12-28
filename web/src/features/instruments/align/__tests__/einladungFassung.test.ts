@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { CURRENT_INSTRUMENT_ID } from "@/features/instruments/instruments";
@@ -25,6 +25,8 @@ import { CURRENT_INSTRUMENT_ID } from "@/features/instruments/instruments";
  * und nichts Gemeinsames.
  */
 const lies = (...pfad: string[]) => readFileSync(join(...pfad), "utf8");
+const gibtEs = (...pfad: string[]) => existsSync(join(...pfad));
+const nextConfig = lies("next.config.mjs");
 
 const flow = lies("src", "features", "onboarding", "invitationFlow.ts");
 const migration = lies(
@@ -71,9 +73,10 @@ test("nach dem Einstieg wird nicht anders entschieden als beim Einstieg", () => 
   // Bogen - derselbe Weg mit zwei Zielen.
   // Seit 03.11.2026 entscheidet die Abschlussseite gar nicht mehr selbst: Sie
   // leitet auf den Einstieg (/join/start) weiter, der dann entscheidet.
-  const done = lies("src", "app", "(product)", "invite", "[sessionId]", "done", "page.tsx");
-  assert.match(done, /redirect\(`\/join\/start\?invitationId=\$\{encodeURIComponent\(sessionId\)\}`\)/);
-  assert.doesNotMatch(done, /resolveInvitationContinueTarget|ensureReportRunForInvitation|applyExistingInvitationProfileChoice/);
+  // Seit 28.12.2026 gibt es die Seiten unter /invite/[sessionId] nicht mehr; die
+  // Weiterleitung steht in next.config.mjs und fuehrt ebenfalls nur zum Einstieg.
+  assert.ok(!gibtEs("src", "app", "(product)", "invite", "[sessionId]"));
+  assert.ok(nextConfig.includes('{ source: "/invite/:sessionId([0-9a-fA-F-]{36})/:path*", destination: "/join/start?invitationId=:sessionId", permanent: false }'));
 });
 
 test("Phase 10: keine Einladung fuehrt mehr in die bisherige Fassung", () => {
@@ -83,18 +86,18 @@ test("Phase 10: keine Einladung fuehrt mehr in die bisherige Fassung", () => {
   const einladen = lies("src", "app", "(product)", "invite", "new", "page.tsx");
   assert.doesNotMatch(einladen, /InviteVersionNote|worksWithPrevious/);
 
-  // Der fruehere Bogen legt beim Oeffnen nichts mehr an, sondern leitet weiter.
-  for (const seite of [["me", "base", "page.tsx"], ["me", "values", "page.tsx"]]) {
-    const quelle = lies("src", "app", ...seite);
-    assert.match(quelle, /redirect\(currentPathForLegacyQuestionnaire\(params\.invitationId\)\)/);
-    assert.doesNotMatch(quelle, /createDraftAssessment|getOrCreateDraftAssessment|ensureInvitationMatchingBinding|QuestionnaireClient/);
+  // Der fruehere Bogen legt beim Oeffnen nichts mehr an: Seit 28.12.2026 gibt es
+  // die Seiten nicht mehr, gespeicherte Links fuehren aufs eigene Profil.
+  for (const seite of ["base", "values"]) {
+    assert.ok(!gibtEs("src", "app", "me", seite), seite);
+    assert.ok(nextConfig.includes(`{ source: "/me/${seite}/:path*", destination: "/me/profile", permanent: false }`), seite);
   }
   const current = lies("src", "features", "instruments", "workstyle", "current.ts");
   assert.match(current, /\/join\/start\?invitationId=/);
 });
 
 test("historical profile URLs never create new legacy assessments", () => {
- const page = lies("src", "app", "(product)", "founder-alignment", "profil", "page.tsx");
- assert.match(page, /CURRENT_WORKSTYLE_HREF/);
- assert.doesNotMatch(page, /<Questionnaire/);
+  // Seit 28.12.2026 ist die Seite entfernt; die Adresse leitet auf die aktuelle Arbeitsweise.
+  assert.ok(!gibtEs("src", "app", "(product)", "founder-alignment", "profil"));
+  assert.ok(nextConfig.includes('{ source: "/founder-alignment/profil/:path*", destination: "/me/profile/workstyle", permanent: false }'));
 });

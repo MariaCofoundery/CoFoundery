@@ -1,5 +1,5 @@
 /** Ein Adressname fuer eine Veranstaltung: nur Kleinbuchstaben, Ziffern und Bindestriche, 3 bis 60 Zeichen. Gleiche Regel wie in der Datenbank. */
-export const EVENT_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const EVENT_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export function slugifyEventName(value: string): string {
   return value

@@ -113,6 +113,3 @@ export async function getProfileFreshness(
     Date.parse(wert) > Date.parse(juengster) ? wert : juengster
   );
 }
-
-/** Die Quellen, die den Stand bestimmen - für den Test. */
-export const PROFILE_FRESHNESS_SOURCES = QUELLEN;

@@ -10,18 +10,6 @@ type StepKey = "work" | "venture" | "report" | "setup";
 type Tone = "done" | "doing" | "open";
 
 /**
- * Welche der drei Grundlagen gerade dran ist - dieselbe Reihenfolge wie der naechste Schritt im Kopf:
- * erst die eigene Arbeitsweise (und die Teamfreigabe), dann das Vorhaben, dann das Setup. Die Seite
- * hebt damit genau eine Karte hervor.
- */
-export function teamFocus(journey: TeamJourneyState): "report" | "venture" | "setup" {
-  if (journey.work !== "present") return "report";
-  if (journey.venture !== "present") return "venture";
-  if (journey.report === "shareMissing" || journey.report === "available") return "report";
-  return "setup";
-}
-
-/**
  * Kopf der Teamseite: Menschen, ein naechster Schritt, vier Bereiche als Kacheln.
  * Zustaende stehen als Text UND Punkt (nie nur Farbe), es gibt keinen
  * gemeinsamen Fortschritt, keine Prozent und keine "x von y".

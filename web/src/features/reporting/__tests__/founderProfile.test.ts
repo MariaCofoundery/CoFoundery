@@ -211,7 +211,8 @@ test("das Ergebnis sagt, was es ist - und wird mitgedruckt", () => {
   // weitergegebenen Fassung ist dieser Satz am wichtigsten.
   assert.doesNotMatch(note, /no-print/);
 
-  for (const page of [PAGE, "src/app/me/report/page.tsx"]) {
+  // (/me/report ist seit 28.12.2026 entfernt.)
+  for (const page of [PAGE]) {
     assert.match(codeOnly(page), /<InstrumentNote/, `${page}: die Einordnung fehlt`);
   }
 
@@ -265,7 +266,6 @@ const SELF_REPORT = "src/features/reporting/SelfReportView.tsx";
 const PILLAR = "src/features/reporting/ProfilePillar.tsx";
 const COVERAGE_VIEW = "src/features/reporting/CoverageMap.tsx";
 const COVERAGE_DATA = "src/features/reporting/founderProfileCoverage.ts";
-const REPORT_PAGE = "src/features/reporting/IndividualReportPageContent.tsx";
 
 test("die Seite steht in acht Karten und zwei Abschnitten", () => {
   const page = codeOnly(PAGE);
@@ -423,13 +423,9 @@ test("die Capability Map steht offen, die Zaehlkarte nur noch unter Details", ()
   assert.match(codeOnly(DRUCK), /<FounderProfileCapability/);
 });
 
-test("die Voreinstellung bleibt ausfuehrlich - die Berichtsseite aendert sich nicht", () => {
-  // `/me/report` IST der ausfuehrliche Bericht; wer ihn oeffnet, will lesen.
-  // Nur im Gesamtbild ist er einer von vier Teilen.
+test("die Voreinstellung bleibt ausfuehrlich", () => {
+  // `/me/report` (IndividualReportPageContent) ist seit 28.12.2026 entfernt; die Voreinstellung der Ansicht bleibt.
   assert.match(codeOnly(SELF_REPORT), /density = "full"/);
-  const reportPage = codeOnly(REPORT_PAGE);
-  assert.match(reportPage, /<SelfReportView report=\{report\}\s*\/>/);
-  assert.ok(!reportPage.includes("density"), "die Berichtsseite gibt keine Dichte an");
 });
 
 test("was gedruckt wird, haengt nicht mehr an einem Aufklapper", () => {

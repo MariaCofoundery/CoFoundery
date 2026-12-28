@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { getItemsV21, REGISTRY_V21 } from "@/features/instruments/v21/registryV21";
-import { getBehaviourItems, BEHAVIOUR_SET_V21 } from "@/features/instruments/align/behaviourItems";
 
 /**
  * Was ein Mensch zu sehen bekommt, ist auf Deutsch geschrieben.
@@ -50,16 +49,6 @@ function readerFacingStrings(): { where: string; text: string }[] {
       out.push({ where: `${item.itemId}.rating`, text: option });
     }
   }
-  for (const item of getBehaviourItems()) {
-    out.push({ where: `${item.itemId}.prompt`, text: item.prompt });
-    if (item.hint) out.push({ where: `${item.itemId}.hint`, text: item.hint });
-    for (const option of item.options) {
-      out.push({ where: `${option.optionId}`, text: option.label });
-    }
-    for (const entry of item.missing) {
-      out.push({ where: `${item.itemId}.missing.${entry.code}`, text: entry.label });
-    }
-  }
   return out;
 }
 
@@ -98,7 +87,6 @@ test("jeder Fragetext endet als Frage oder Aufforderung", () => {
   // Eine Frage ohne Fragezeichen ist meist eine, die beim Umformulieren
   // halbiert wurde.
   const odd = getItemsV21()
-    .concat(getBehaviourItems() as never[])
     .filter((item) => !/[?.]$/.test(item.prompt.trim()))
     .map((item) => `${item.itemId}: ${item.prompt}`);
   assert.deepEqual(odd, []);
@@ -114,10 +102,7 @@ test("die Begründungstexte sind Sätze und keine Stichworte", () => {
   for (const item of getItemsV21()) {
     assert.ok(item.note.trim().length > 15, `${item.itemId}: ${item.note}`);
   }
-  for (const item of getBehaviourItems()) {
-    assert.ok(item.note.trim().length > 15, `${item.itemId}: ${item.note}`);
-  }
-  for (const note of REGISTRY_V21.notes.concat(BEHAVIOUR_SET_V21.notes)) {
+  for (const note of REGISTRY_V21.notes) {
     assert.ok(note.trim().length > 15);
   }
 });

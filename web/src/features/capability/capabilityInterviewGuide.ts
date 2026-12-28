@@ -72,7 +72,7 @@ import type { OwnershipWish } from "./capabilityTypes";
  * ausgespielt werden." Beide Wege sind gleichwertig im Verlauf - was sie
  * unterscheidet, ist nachlesbar und wird angezeigt, nicht verschwiegen.
  */
-export const INTERVIEW_QUESTION_SOURCES = ["catalogue", "model"] as const;
+const INTERVIEW_QUESTION_SOURCES = ["catalogue", "model"] as const;
 export type InterviewQuestionSource = (typeof INTERVIEW_QUESTION_SOURCES)[number];
 
 /**
@@ -82,7 +82,7 @@ export type InterviewQuestionSource = (typeof INTERVIEW_QUESTION_SOURCES)[number
  * im Fragetext - ohne diesen Hinweis erzaehlen Menschen bei einer neutralen
  * Frage fast immer aus dem Beruf.
  */
-export const INTERVIEW_CONTEXTS = ["professional", "personal", "either"] as const;
+const INTERVIEW_CONTEXTS = ["professional", "personal", "either"] as const;
 export type InterviewContext = (typeof INTERVIEW_CONTEXTS)[number];
 
 /**
@@ -99,7 +99,7 @@ export type InterviewContext = (typeof INTERVIEW_CONTEXTS)[number];
  * Unterschied, und er steht hier, damit er nicht in der Oberflaeche verteilt
  * herumliegt.
  */
-export const INTERVIEW_TARGETS = ["evidence", "ownership_away", "ownership_growth"] as const;
+const INTERVIEW_TARGETS = ["evidence", "ownership_away", "ownership_growth"] as const;
 export type InterviewTarget = (typeof INTERVIEW_TARGETS)[number];
 
 export type InterviewQuestion = {
@@ -329,15 +329,6 @@ export const INTERVIEW_QUESTION_IDS = INTERVIEW_QUESTIONS.map((question) => ques
  * eine Auswertung ANBIETEN.
  */
 export const INTERVIEW_MIN_ANSWERS = 4;
-
-/**
- * Wie viele Nachfragen ein Modell hoechstens einschiebt.
- *
- * Ohne Grenze fragt ein Modell gerne weiter, solange es etwas findet - und
- * dann sitzt jemand nach vierzig Minuten bei Frage drei. Zwei je Katalogfrage
- * ist so viel, wie ein Mensch als Interesse liest und nicht als Verhoer.
- */
-export const INTERVIEW_MAX_MODEL_FOLLOW_UPS = 2;
 
 export function findInterviewQuestion(id: string) {
   return INTERVIEW_QUESTIONS.find((question) => question.id === id) ?? null;

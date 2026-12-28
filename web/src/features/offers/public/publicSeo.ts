@@ -1,4 +1,4 @@
-import { psychologyPage } from "@/data/psychologyPage";
+
 import type { PublicFormat } from "@/features/offers/publicOfferModel";
 import { orgId } from "@/features/seo/structuredData";
 
@@ -23,5 +23,3 @@ export function workshopServiceLd(origin: string, path: string, name: string, de
     })),
   };
 }
-
-export const PUBLIC_DESCRIPTION = psychologyPage.seoDescription;

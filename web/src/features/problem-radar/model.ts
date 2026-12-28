@@ -14,8 +14,8 @@ export function safeRadarUrl(value: unknown): string | null {
     return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password && !url.port ? value : null;
   } catch { return null; }
 }
-export const sourceFields = ["name", "domain", "allowed_path", "source_type", "retrieval_method", "source_language", "region", "target_context", "source_nature", "source_origin", "policy_references", "review_note"] as const;
-export const signalFields = ["source_id", "source_url", "source_title", "source_date", "source_language", "summary_language", "summary", "problem_observation", "affected_context", "availability", "stable_public_item_id"] as const;
+const sourceFields = ["name", "domain", "allowed_path", "source_type", "retrieval_method", "source_language", "region", "target_context", "source_nature", "source_origin", "policy_references", "review_note"] as const;
+const signalFields = ["source_id", "source_url", "source_title", "source_date", "source_language", "summary_language", "summary", "problem_observation", "affected_context", "availability", "stable_public_item_id"] as const;
 export function sourceInput(form: FormData) {
   return { ...Object.fromEntries(sourceFields.map(key => [key, String(form.get(key) ?? "").trim()])), is_public: form.get("is_public") === "on" };
 }

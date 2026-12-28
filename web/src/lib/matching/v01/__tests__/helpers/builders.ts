@@ -9,7 +9,7 @@ import type {
   FindPersonInput,
 } from "@/lib/matching/v01/types";
 
-export const NO_MUST_HAVES: FindMustHavesInput = {
+const NO_MUST_HAVES: FindMustHavesInput = {
   requiredRolesAny: [],
   minimumAvailabilityHoursPerWeek: null,
   acceptedRemoteModes: [],

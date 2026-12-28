@@ -9,7 +9,7 @@
 export const INTEREST_AREAS = ["align", "find", "connect", "advise"] as const;
 export type InterestArea = (typeof INTEREST_AREAS)[number];
 
-export function isInterestArea(value: unknown): value is InterestArea {
+function isInterestArea(value: unknown): value is InterestArea {
   return typeof value === "string" && (INTEREST_AREAS as readonly string[]).includes(value);
 }
 

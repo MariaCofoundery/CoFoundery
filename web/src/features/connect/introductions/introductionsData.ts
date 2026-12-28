@@ -17,7 +17,7 @@ export async function listIntroductions(client: SupabaseClient): Promise<Introdu
 }
 
 /** Nach 14 Tagen fragt Connect einmal: Hat es geklappt? Nur bei angenommenen Vorstellungen, nur wer noch nicht geantwortet hat. */
-export const OUTCOME_AFTER_DAYS = 14;
+const OUTCOME_AFTER_DAYS = 14;
 export function outcomeDue(intro: Introduction, now = Date.now()): boolean {
   return intro.status === "accepted" && !intro.answered && intro.respondedAt !== null && now - Date.parse(intro.respondedAt) >= OUTCOME_AFTER_DAYS * 86_400_000;
 }

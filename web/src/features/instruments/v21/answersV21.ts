@@ -1,4 +1,4 @@
-import { getItemV21, type RegistryItemV21, type MissingCode } from "@/features/instruments/v21/registryV21";
+import { getItemV21, type MissingCode } from "@/features/instruments/v21/registryV21";
 
 /**
  * Antworten auf das Instrument v2.1 - Form und Prüfung.
@@ -76,7 +76,7 @@ export function exclusiveOptionOf(item: AnswerableItem): string | null {
 }
 
 /** Alle Optionen, die jede andere ausschliessen (meist null oder eine). */
-export function exclusiveOptionsOf(item: AnswerableItem): string[] {
+function exclusiveOptionsOf(item: AnswerableItem): string[] {
   return item.options.filter((option) => option.exclusive).map((option) => option.optionId);
 }
 

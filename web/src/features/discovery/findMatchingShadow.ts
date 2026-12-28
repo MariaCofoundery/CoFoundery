@@ -35,7 +35,7 @@ import { MATCHING_VERSION, NORMALIZATION_VERSION } from "@/lib/matching/v01/vers
  */
 
 export const FIND_SHADOW_FLAG = "MATCHING_FIND_V01_SHADOW_ENABLED";
-export { FIND_SHADOW_IDF_CORPUS_VERSION };
+;
 
 export function isFindMatchingShadowEnabled(env: Readonly<Record<string, string | undefined>> = process.env): boolean {
   const raw = env[FIND_SHADOW_FLAG];

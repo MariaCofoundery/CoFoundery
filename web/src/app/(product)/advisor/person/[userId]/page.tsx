@@ -1,7 +1,6 @@
 import { getRequestLocale as getDisplayLocale } from "@/i18n/getLocale";
 import { getProductWorkstyle } from "@/features/reporting/workstyle/data";
 import { IndividualWorkstyle } from "@/features/reporting/workstyle/IndividualWorkstyle";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AdvisorNotebook } from "@/features/advisor/AdvisorNotebook";
@@ -10,21 +9,7 @@ import {
   getAdvisorFollowUpFor,
   getAdvisorNoteFor,
 } from "@/features/advisor/notebookData";
-import {
-  getAdvisorPersonAlignment,
-  getAdvisorPersonView,
-} from "@/features/advisor/personViewData";
-import {
-  buildAdvisorSelfReport,
-  hasUsableAlignment,
-} from "@/features/advisor/advisorSelfReport";
-import { SelfReportView } from "@/features/reporting/SelfReportView";
-import { ReportViewV21 } from "@/features/instruments/v21/ReportViewV21";
-import { getAdvisorAlignmentV21 } from "@/features/instruments/v21/advisorAlignmentV21";
-import { getAdvisorAlignViews } from "@/features/instruments/align/advisorView";
-import { WorkMap } from "@/features/instruments/align/AlignMaps";
-import { WorkProfileSynthesisView } from "@/features/instruments/align/WorkProfileSynthesisView";
-import { getRequestLocale } from "@/i18n/getLocale";
+import { getAdvisorPersonView } from "@/features/advisor/personViewData";
 import { AccessStatePanel } from "@/features/access/AccessStatePanel";
 import { personAccessView } from "@/features/access/accessStateModel";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
@@ -70,10 +55,8 @@ export default async function AdvisorPersonPage({
 
   const client = await createClient();
   const anchor = { kind: "subject", id: userId } as const;
-  const [view, alignment, locale, note, followUp] = await Promise.all([
+  const [view, note, followUp] = await Promise.all([
     getAdvisorPersonView(client, userId),
-    getAdvisorPersonAlignment(client, userId),
-    getRequestLocale(),
     getAdvisorNoteFor(client, anchor),
     getAdvisorFollowUpFor(client, anchor),
   ]);
@@ -108,35 +91,23 @@ export default async function AdvisorPersonPage({
     );
   }
 
-  const [t, tCapability, tDirection, tNote, tAlign] = await Promise.all([
+  const [t, tCapability, tDirection, tNote] = await Promise.all([
     getTranslations("advisor.personView"),
     getTranslations("capability"),
     getTranslations("direction.statements.facets"),
     getTranslations("report.instrumentNote"),
-    // Dieselben Saetze wie auf dem eigenen Profil, aus derselben Datei. Sie
-    // standen hier fest verdrahtet und auf Deutsch - in einer englischen
-    // Sitzung las ein Advisor deutsche Absaetze.
-    getTranslations("alignment.advisor"),
   ]);
 
-  // DIE NEUE FASSUNG - nur wenn sie freigegeben ist.
-  //
-  // Kommt nichts zurueck, erscheint der Abschnitt gar nicht. Kein leerer
-  // Block, kein Schloss-Symbol: Ein leerer Block wuerde aus einer fehlenden
-  // Freigabe eine Aussage ueber den Menschen machen, ein Schloss waere eine
-  // Aufforderung, danach zu fragen.
-  const alignmentV21 = await getAdvisorAlignmentV21(userId);
-  const hasLegacy = hasUsableAlignment(alignment);
-  const alignViews = await getAdvisorAlignViews(userId);
-  const workstyleV04 = await getProductWorkstyle(client, userId);
+  const workstyle = await getProductWorkstyle(client, userId);
 
   // Die Ansichten. Eine erscheint nur, wenn dahinter etwas freigegeben ist -
   // sonst gaebe es einen leeren Reiter, und ein leerer Reiter waere eine Aussage
   // ueber den Menschen. Die Notizen gehoeren dem Advisor und stehen immer da.
   const showAbout = Boolean(view.base) || Boolean(view.strengths?.length) || Boolean(view.direction?.length);
   const showCapability = Boolean(view.capability?.length);
-  const showWork =
-    Boolean(workstyleV04) || alignViews.length > 0 || Boolean(alignmentV21) || (hasLegacy && Boolean(alignment));
+  // Arbeitsweise heisst seit 28.12.2026 nur noch das aktuelle Arbeitsprofil (v5);
+  // fruehere Fassungen (v1-Bericht, v2.1, Founder-Profil, Vorhaben v1) zeigt die Seite nicht mehr.
+  const showWork = Boolean(workstyle);
   const available = [
     ...(showAbout ? (["ueber"] as const) : []),
     ...(showCapability ? (["faehigkeiten"] as const) : []),
@@ -287,183 +258,16 @@ export default async function AdvisorPersonPage({
 
     </>
   );
-  const workSection = (
-    <>
-      {/* ----------------------------------------------------------------
-          DER AKTUELLE STAND ZUERST - SEIT PHASE 6 (01.10.2026)
-
-          Vorher stand hier der v1-Bericht: „So funktioniert dein Profil
-          gerade", „Dein aktueller Stand in 6 Dimensionen" - als Hauptinhalt,
-          auch wenn es laengst ein Arbeitsprofil gab, und erst recht, wenn
-          dafuer keine Freigabe vorlag. Ein Advisor las das als heutigen Stand.
-
-          Jetzt: die freigegebenen ALIGN-Ansichten hier oben, der v1-Bericht
-          zugeklappt und datiert ganz unten.
-          ---------------------------------------------------------------- */}
-      {workstyleV04 && (
-        <section className="mt-8">
-          <h2 className="mb-5 text-xl font-semibold">{(await getTranslations("report.workstyle"))("individualTitle")}</h2>
-          <IndividualWorkstyle locale={await getDisplayLocale()}
-            profile={workstyleV04}
-            name={view.base?.displayName ?? "Founder"}
-            perspective="other"
-          />
-        </section>
-      )}
-      {alignViews.map((view) => {
-        const content = (
-          <section key={view.scope} className="mt-8">
-            <h2 className="text-xl font-semibold text-ink">
-              {view.label}
-              {view.ventureName && (
-                <span className="ml-2 text-base font-normal text-muted">
-                  · {view.ventureName}
-                </span>
-              )}
-            </h2>
-            <p className="mt-1 text-small text-muted">
-              {tAlign("selfReportNote")}
-            </p>
-            {/* Die Gueltigkeitsangabe kommt aus der Registratur und ist dort
-              nur auf Deutsch hinterlegt. Sie ist Inhalt des Instruments, kein
-              Oberflaechentext - sie hier zu uebersetzen hiesse, sie zu
-              verdoppeln. */}
-            <p className="mt-1 text-small text-muted">{view.validity}</p>
-            <p className="mt-1 text-small text-muted">
-              {tAlign("visible", {
-                count: view.visible.count,
-                of: view.visible.of,
-              })}
-            </p>
-
-            <div className="mt-6">
-              <WorkMap sections={view.sections} />
-            </div>
-
-            {/* DIESELBE BESCHREIBUNG - UND NUR UEBER DAS FREIGEGEBENE.
-
-              `view.sections` enthaelt genau die Antworten, die diese Person
-              freigegeben hat; nicht freigegebene kommen gar nicht erst mit
-              (die Policies entscheiden das, nicht diese Seite). Die
-              Beschreibung entsteht aus derselben Liste - es gibt also keinen
-              Weg, ueber eine Zusammenfassung mehr zu erfahren als ueber die
-              Antworten selbst. */}
-            <div className="mt-6">
-              <WorkProfileSynthesisView sections={view.sections} heading="h3" />
-            </div>
-
-            <div className="mt-6">
-              <ReportViewV21 sections={view.sections} />
-            </div>
-          </section>
-        );
-        return view.scope === "founder_profile" ? (
-          <details key={view.scope} className="mt-6">
-            <summary>{displayLocale === "en" ? "Earlier workstyle profile — historical version" : "Früheres Arbeitsprofil – historischer Stand"}</summary>
-            {content}
-          </details>
-        ) : (
-          content
-        );
-      })}
-      {/* KEINE FREIGABE - NEUTRAL GESAGT, UND NUR NEBEN DEM ALTBESTAND.
-
-          Die Regel dieser Seite gilt weiter: Was nicht freigegeben ist,
-          erscheint gar nicht. Mit EINER Ausnahme: Liegt ein frueherer Bericht
-          vor, das aktuelle Arbeitsprofil aber nicht, steht hier ein Satz.
-          Sonst waere der fruehere Bericht das Einzige, was nach „wie sie
-          arbeitet" aussieht - und genau das hat ihn zum aktuellen Stand
-          gemacht. Der Satz sagt nichts ueber den Menschen: nicht, ob das
-          Profil ausgefuellt ist, und keine Aufforderung, danach zu fragen. */}
-      {hasLegacy &&
-      !workstyleV04 &&
-      !alignViews.some((entry) => entry.scope === "founder_profile") ? (
-        <section className="mt-6 rounded-card border border-line bg-surface p-5">
-          <h2 className="text-base font-semibold text-ink">
-            {t("workProfileTitle")}
-          </h2>
-          <p className="mt-1 text-body text-muted">
-            {t("workProfileNotShared")}
-          </p>
-        </section>
-      ) : null}
-
-      {alignmentV21 && (
-        <section className="mt-10">
-          <h2 className="text-xl font-semibold text-ink">
-            {tAlign("newVersionTitle")}
-          </h2>
-          <p className="mt-1 text-small text-muted">
-            {tAlign("selfReportNote")}
-          </p>
-          <p className="mt-1 text-small text-muted">
-            {tAlign("visible", {
-              count: alignmentV21.visible.count,
-              of: alignmentV21.visible.of,
-            })}
-          </p>
-
-          <div className="mt-6">
-            <ReportViewV21 sections={alignmentV21.sections} />
-          </div>
-        </section>
-      )}
-
-      {/* ----------------------------------------------------------------
-          DER FRUEHERE BERICHT (v1) - GETRENNT, DATIERT, ZUGEKLAPPT.
-
-          DIE ZAHLEN SIND FREIGEGEBEN, DIE ANTWORTEN NICHT. Was hier steht,
-          entsteht aus einem abgelegten Abbild (Migration 20261047120000) -
-          die Rohantworten sieht niemand ausser der Person selbst, auch nach
-          dieser Freigabe nicht.
-
-          Nie als „aktueller Stand": Die Ueberschrift nennt das Datum, die
-          eigenen Ueberschriften des Berichts sagen `legacy`, und er wird mit
-          dem Arbeitsprofil weder verrechnet noch verglichen. IN DER KURZEN
-          DICHTE, wie im Gesamtbild.
-          ---------------------------------------------------------------- */}
-      {hasLegacy && alignment ? (
-        <details className="group mt-10 rounded-card border border-line bg-white/70">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3 text-small font-medium text-ink-soft [&::-webkit-details-marker]:hidden">
-            <span
-              aria-hidden
-              className="text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none"
-            >
-              ▸
-            </span>
-            <span>
-              {alignment.updatedAt
-                ? t("legacyTitle", {
-                    date: new Intl.DateTimeFormat(locale, {
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "numeric",
-                    }).format(new Date(alignment.updatedAt)),
-                  })
-                : t("legacyTitleNoDate")}
-            </span>
-          </summary>
-          <div className="px-4 pb-5">
-            <p className="max-w-3xl text-body text-muted">
-              {t("legacyText")}
-            </p>
-            <div className="mt-4">
-              <SelfReportView
-                report={buildAdvisorSelfReport({
-                  alignment,
-                  locale,
-                  name: view.base?.displayName ?? t("unnamed"),
-                })}
-                density="summary"
-                legacy
-              />
-            </div>
-          </div>
-        </details>
-      ) : null}
-
-    </>
-  );
+  const workSection = workstyle ? (
+    <section className="mt-8">
+      <h2 className="mb-5 text-xl font-semibold">{(await getTranslations("report.workstyle"))("individualTitle")}</h2>
+      <IndividualWorkstyle locale={displayLocale}
+        profile={workstyle}
+        name={view.base?.displayName ?? "Founder"}
+        perspective="other"
+      />
+    </section>
+  ) : null;
   const noteSection = (
     <>
       {/* WAS DAS HIER IST - UND WAS NICHT. Auf dem eigenen Gesamtbild steht

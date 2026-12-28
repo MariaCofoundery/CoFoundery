@@ -12,7 +12,7 @@ export const CHECK_IN_INTERVALS = [30, 60, 90] as const;
 export type CheckInInterval = (typeof CHECK_IN_INTERVALS)[number];
 export const DEFAULT_CHECK_IN_INTERVAL: CheckInInterval = 90;
 
-export const CHECK_IN_STATUSES = ["open", "closed", "skipped"] as const;
+const CHECK_IN_STATUSES = ["open", "closed", "skipped"] as const;
 export type CheckInStatus = (typeof CHECK_IN_STATUSES)[number];
 
 export const CHECK_IN_LIMITS = { note: 200, customTopic: 160, retroAnswer: 3000, retroQuestion: 200, items: 20 } as const;
@@ -140,7 +140,7 @@ export const checkInHref = (teamId: string, result?: string) => {
 export const checkInSetupTopicHref = (teamId: string, itemKey: string) =>
   `/teams/${encodeURIComponent(teamId)}/setup/${encodeURIComponent(itemKey)}`;
 
-export const retroParticipants = (invites: readonly CheckInRetroInvite[]) =>
+const retroParticipants = (invites: readonly CheckInRetroInvite[]) =>
   invites.filter((invite) => invite.response === "in").map((invite) => invite.userId);
 
 export const isRetroComplete = (invites: readonly CheckInRetroInvite[], answers: readonly CheckInRetroAnswer[]) => {

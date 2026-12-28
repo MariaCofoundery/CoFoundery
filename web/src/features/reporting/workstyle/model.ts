@@ -25,7 +25,7 @@ const productItemsOf = (registry: WorkstyleRegistry) =>
 /** Aktuelle Fassung (v5): gilt fuer Teams, Freigaben, FIND und Advisor-Sichten. */
 export const PRODUCT_ITEMS = productItemsOf(WORKSTYLE_PRETEST_V5);
 /** Fruehere Fassung (v4): nur noch der eigene Bericht der Person. */
-export const PRODUCT_ITEMS_V4 = productItemsOf(WORKSTYLE_PRETEST_V4);
+const PRODUCT_ITEMS_V4 = productItemsOf(WORKSTYLE_PRETEST_V4);
 /** Fruehere Fassung (v3): nur noch der eigene Bericht der Person. */
 export const PRODUCT_ITEMS_V3 = productItemsOf(WORKSTYLE_PRETEST_V3);
 const REPORT_VERSIONS = [
@@ -539,16 +539,6 @@ export function displayPosition(profile: ProductProfile, area: AreaKey) {
     .sort((a, b) => a.position - b.position);
   if (choices.length < Math.max(2, Math.ceil(items.length / 2))) return null;
   return choices[Math.floor((choices.length - 1) / 2)];
-}
-
-/** Presentation initials only, never a rank or measurement. */
-export function memberInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return (
-    parts.length > 1
-      ? parts[0][0] + parts.at(-1)![0]
-      : (parts[0] ?? "?").slice(0, 2)
-  ).toLocaleUpperCase("de-DE");
 }
 
 /** Darstellung: gleiche oder fehlende Namen unterscheidbar machen ("Founder 1", "Founder 2").

@@ -29,25 +29,7 @@ import {
 import {
 } from "@/features/discovery/discoveryAssessmentSignals";
 import { resolveDiscoveryAssessmentConsentState } from "@/features/discovery/discoveryConsent";
-import type {
-  DiscoveryAvailabilityFlexibility,
-  DiscoveryCommitmentLevel,
-  DiscoveryFounderRole,
-  DiscoveryMustHaves,
-  DiscoveryPreferencesInput,
-  DiscoveryPriorityWeights,
-  DiscoveryProfileInput,
-  DiscoveryProfilePreview,
-  DiscoverySearchPage,
-  DiscoveryRemoteMode,
-  DiscoverySearchIntent,
-  DiscoveryStartHorizon,
-  DiscoveryStatus,
-  DiscoveryVentureGoal,
-  DiscoveryVentureStage,
-  FounderDiscoveryProfile,
-  FounderSearchPreferences,
-} from "@/features/discovery/discoveryTypes";
+import type { DiscoveryAvailabilityFlexibility, DiscoveryCommitmentLevel, DiscoveryFounderRole, DiscoveryMustHaves, DiscoveryPreferencesInput, DiscoveryPriorityWeights, DiscoveryProfileInput, DiscoverySearchPage, DiscoveryRemoteMode, DiscoverySearchIntent, DiscoveryStartHorizon, DiscoveryStatus, DiscoveryVentureGoal, DiscoveryVentureStage, FounderDiscoveryProfile, FounderSearchPreferences } from "@/features/discovery/discoveryTypes";
 
 type DiscoveryV2SearchRow = {
   id: string;
@@ -285,35 +267,6 @@ function mapPreferencesRow(row: FounderSearchPreferencesRow): FounderSearchPrefe
     discoveryV2AlignmentConsentedAt: row.discovery_v2_alignment_consented_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-  };
-}
-
-export function toDiscoveryProfilePreview(profile: FounderDiscoveryProfile): DiscoveryProfilePreview {
-  return {
-    id: profile.id,
-    userId: profile.userId,
-    displayName: profile.displayName,
-    headline: profile.headline,
-    bio: profile.bio,
-    ownRoles: profile.ownRoles,
-    ownRoleOther: profile.ownRoleOther,
-    seekingRoleOther: profile.seekingRoleOther,
-    ownRoleParts: profile.ownRoleParts,
-    seekingRoleParts: profile.seekingRoleParts,
-    seekingRoles: profile.seekingRoles,
-    expertise: profile.expertise,
-    industries: profile.industries,
-    locationRegion: profile.locationRegion,
-    remoteMode: profile.remoteMode,
-    availabilityHoursPerWeek: profile.availabilityHoursPerWeek,
-    availabilityFlexibility: profile.availabilityFlexibility,
-    availabilityCondition: profile.availabilityCondition,
-    commitmentLevel: profile.commitmentLevel,
-    ventureStage: profile.ventureStage,
-    ventureGoal: profile.ventureGoal,
-    searchIntent: profile.searchIntent,
-    startHorizon: profile.startHorizon,
-    publishedAt: profile.publishedAt,
   };
 }
 
@@ -595,27 +548,6 @@ export async function getActiveDiscoveryProfileById(
   }
 
   return data ? mapProfileRow(data) : null;
-}
-
-export async function getDiscoveryV2AlignmentContextForCandidate(
-  ownerUserId: string,
-  candidateUserId: string,
-  client?: SupabaseLikeClient
-) {
-  const normalizedOwnerUserId = assertUserId(ownerUserId);
-  const normalizedCandidateUserId = assertUserId(candidateUserId);
-  const preferences = await getOwnSearchPreferences(normalizedOwnerUserId, client);
-  if (
-    !preferences?.discoveryV2AlignmentEnabled ||
-    preferences.discoveryV2AlignmentDimensions.length === 0
-  ) {
-    return { preferences: preferences?.discoveryV2AlignmentPreferences ?? {}, signals: [] };
-  }
-
-  // Historical preferences remain readable; the legacy scoring projection is retired.
-  void normalizedCandidateUserId;
-  return { preferences: preferences.discoveryV2AlignmentPreferences, signals: [] };
-
 }
 
 export async function getDiscoveryCandidatesForCurrentUser(

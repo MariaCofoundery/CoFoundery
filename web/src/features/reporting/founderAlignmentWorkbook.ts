@@ -1,8 +1,4 @@
 import { normalizeDimensionName, type TeamScoringResult } from "@/features/scoring/founderScoring";
-import {
-  type FounderAlignmentReport,
-} from "@/features/reporting/buildFounderAlignmentReport";
-import { type TeamContext } from "@/features/reporting/buildExecutiveSummary";
 import { compareFounders, type FounderScores } from "@/features/reporting/founderMatchingEngine";
 import type { FounderMatchingMarkerClass } from "@/features/reporting/founderMatchingMarkers";
 import { buildFounderMatchingSelection } from "@/features/reporting/founderMatchingSelection";
@@ -317,7 +313,7 @@ export type FounderAlignmentWorkbookHighlights = {
   stepMarkersByStep: WorkbookStepMarkersByStep;
 };
 
-export const FOUNDER_ALIGNMENT_WORKBOOK_STEPS: FounderAlignmentWorkbookStepDefinition[] = [
+const FOUNDER_ALIGNMENT_WORKBOOK_STEPS: FounderAlignmentWorkbookStepDefinition[] = [
   {
     id: "vision_direction",
     title: "Unternehmenslogik",
@@ -1248,80 +1244,4 @@ export function hasLegacyFounderAlignmentWorkbookContent(input: unknown): boolea
       payload.founderReaction.status ||
       payload.founderReaction.comment.trim()
   );
-}
-
-function collectPriorityDimensions(scoringResult: TeamScoringResult) {
-  return [
-    scoringResult.executiveInsights.topStrength?.dimension ?? null,
-    scoringResult.executiveInsights.topComplementaryDynamic?.dimension ?? null,
-    scoringResult.executiveInsights.topTension?.dimension ?? null,
-  ]
-    .filter((dimension): dimension is string => Boolean(dimension))
-    .map((dimension) => normalizeDimensionName(dimension));
-}
-
-export function deriveFounderAlignmentWorkbookHighlights(
-  report: FounderAlignmentReport,
-  scoringResult: TeamScoringResult
-): FounderAlignmentWorkbookHighlights {
-  const priorityDimensions = collectPriorityDimensions(scoringResult);
-
-  const prioritizedStepIds = FOUNDER_ALIGNMENT_WORKBOOK_STEPS.filter(
-    (step) =>
-      step.id !== "advisor_closing" &&
-      step.id !== "alignment_open_points" &&
-      step.id !== "alignment_90_days" &&
-      step.reportDimensions.some((dimension) =>
-        priorityDimensions.includes(normalizeDimensionName(dimension))
-      )
-  ).map((step) => step.id);
-
-  return {
-    topStrength: report.executiveSummary.topMessages.strength,
-    topComplementaryDynamic: report.executiveSummary.topMessages.complementaryDynamic,
-    topTension: report.executiveSummary.topMessages.tension,
-    prioritizedStepIds,
-    stepMarkersByStep: deriveWorkbookStepMarkers(scoringResult),
-  };
-}
-
-export function workbookStepIndex(
-  stepId: FounderAlignmentWorkbookStepId,
-  steps: FounderAlignmentWorkbookStepDefinition[] = FOUNDER_ALIGNMENT_WORKBOOK_STEPS
-) {
-  return steps.findIndex((step) => step.id === stepId);
-}
-
-export function workbookNextStepId(
-  stepId: FounderAlignmentWorkbookStepId,
-  steps: FounderAlignmentWorkbookStepDefinition[] = FOUNDER_ALIGNMENT_WORKBOOK_STEPS
-) {
-  const currentIndex = workbookStepIndex(stepId, steps);
-  return steps[Math.min(currentIndex + 1, steps.length - 1)].id;
-}
-
-export function workbookPreviousStepId(
-  stepId: FounderAlignmentWorkbookStepId,
-  steps: FounderAlignmentWorkbookStepDefinition[] = FOUNDER_ALIGNMENT_WORKBOOK_STEPS
-) {
-  const currentIndex = workbookStepIndex(stepId, steps);
-  return steps[Math.max(currentIndex - 1, 0)].id;
-}
-
-export function founderAlignmentSummaryEntries(
-  payload: FounderAlignmentWorkbookPayload,
-  steps: FounderAlignmentWorkbookStepDefinition[] = FOUNDER_ALIGNMENT_WORKBOOK_STEPS
-) {
-  return steps.flatMap((step) => {
-    const agreement = payload.steps[step.id]?.agreement.trim() ?? "";
-    if (!agreement) return [];
-
-    return [{ stepId: step.id, title: step.title, agreement }];
-  });
-}
-
-export function workbookContextIntro(teamContext: TeamContext) {
-  return teamContext === "existing_team"
-    ? "Gemeinsame Session fuer ein bestehendes Gruenderteam, um Vereinbarungen aus dem Report in konkrete Zusammenarbeit zu uebersetzen."
-    : "Gemeinsame Session fuer zwei Founder, die zentrale Erwartungen, Unterschiede und Vereinbarungen vor einer engeren Zusammenarbeit konkret machen wollen.";
 }

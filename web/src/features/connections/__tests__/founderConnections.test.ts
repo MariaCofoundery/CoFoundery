@@ -144,7 +144,7 @@ test("connections keep legacy invitation and discovery resume routes without mer
   assert.equal(model.potentialConnections.length, 2);
   assert.ok(
     model.potentialConnections.some(
-      (entry) => entry.href === "/invite/email-bound-invite/resume"
+      (entry) => entry.href === "/join/start?invitationId=email-bound-invite"
     )
   );
   assert.ok(

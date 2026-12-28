@@ -45,7 +45,7 @@ async function deliver(body: Record<string, unknown>): Promise<Result> {
 }
 
 /** Wohin die Team-Mail geht: eigenes Postfach fuer Anfragen, sonst das Feedback-Postfach. Ohne beides: keine Mail. */
-export function offerTeamRecipient(env: Record<string, string | undefined> = process.env): string | null {
+function offerTeamRecipient(env: Record<string, string | undefined> = process.env): string | null {
   const value = env.OFFER_NOTIFICATION_EMAIL?.trim() || env.FEEDBACK_NOTIFICATION_EMAIL?.trim() || "";
   return value.includes("@") ? value : null;
 }
@@ -57,7 +57,7 @@ export async function sendOfferRequestTeamNotice(params: { channel: OfferRequest
   return deliver({ to: [to], subject: notice.subject, text: notice.text });
 }
 
-export function buildOfferRequestConfirmHtml(params: { channel: OfferRequestChannel; offerTitle: string | null; language: OfferRequestMailLanguage; canReply: boolean }) {
+function buildOfferRequestConfirmHtml(params: { channel: OfferRequestChannel; offerTitle: string | null; language: OfferRequestMailLanguage; canReply: boolean }) {
   const c = offerRequestConfirmCopy(params);
   const mineUrl = params.channel === "member" ? toPublicAppUrl("/unterstuetzung/anfragen") : null;
   const p = (text: string) => `<p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#334155;">${esc(text)}</p>`;

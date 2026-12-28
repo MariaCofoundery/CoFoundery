@@ -581,7 +581,7 @@ export default async function FounderProfilePage({
                 ) : null}
                 <p className="no-print mt-4 flex flex-wrap gap-x-5">
                   <Link
-                    href={`/founder-alignment/vorhaben/antworten?venture=${encodeURIComponent(aktuellesVorhaben!.id)}`}
+                    href={fragebogenHref}
                     className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-2"
                   >
                     {t("venture.allAnswers")}

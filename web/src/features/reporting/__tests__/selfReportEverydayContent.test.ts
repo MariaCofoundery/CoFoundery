@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findEnglishReportCopyQualityIssues } from "@/features/reporting/content/reportCopyGuards";
+import { findEnglishReportCopyQualityIssues } from "@/features/reporting/content/__tests__/reportCopyGuards";
 import { FOUNDER_DIMENSION_ORDER, type FounderDimensionKey } from "@/features/reporting/founderDimensionMeta";
 import {
   getSelfReportEverydayCopy,

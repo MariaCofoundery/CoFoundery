@@ -162,7 +162,7 @@ async function getInvitationParticipantRow(
   return data as InvitationParticipantRow;
 }
 
-export async function getRequiredModulesForInvitation(
+async function getRequiredModulesForInvitation(
   invitationId: string,
   client?: SupabaseLikeClient
 ): Promise<AssessmentModule[]> {
@@ -202,7 +202,7 @@ async function getAssessmentsByIds(
   return new Map((data as AssessmentRow[]).map((row) => [row.id, row]));
 }
 
-export async function getLatestSubmittedAssessmentForUserModule(
+async function getLatestSubmittedAssessmentForUserModule(
   userId: string,
   module: AssessmentModule,
   client?: SupabaseLikeClient,
@@ -338,7 +338,7 @@ async function getLatestSubmittedAssessmentsByUsers(
   return byUser;
 }
 
-export async function getInvitationMatchingBindings(
+async function getInvitationMatchingBindings(
   invitationId: string,
   client?: SupabaseLikeClient
 ): Promise<InvitationMatchingBinding[]> {

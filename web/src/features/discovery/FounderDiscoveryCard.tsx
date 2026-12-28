@@ -25,11 +25,6 @@ const CHIP_CLASS = FIND_CHIP;
 const PRIMARY_CTA_CLASS = FIND_PRIMARY;
 type DiscoveryT = Awaited<ReturnType<typeof getTranslations>>;
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean).slice(0, 2);
-  return parts.map((part) => part[0]?.toLocaleUpperCase()).join("") || "?";
-}
-
 function roleLabel(t: DiscoveryT, role: DiscoveryFounderRole) {
   return t(`roles.${role}`);
 }

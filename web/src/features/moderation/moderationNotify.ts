@@ -23,7 +23,7 @@ const PATH = "/moderation";
 
 type Copy = { subject: string; preheader: string; headline: string; intro: string; cta: string; why: string; privacy: string; pushBody: string };
 
-export function moderationMessageCopy(locale: AppLocale): Copy {
+function moderationMessageCopy(locale: AppLocale): Copy {
   if (locale === "en") {
     return {
       subject: "There is a message from moderation for you",
@@ -52,7 +52,7 @@ function escapeHtml(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
-export function moderationMessageHtml(locale: AppLocale, url: string) {
+function moderationMessageHtml(locale: AppLocale, url: string) {
   const copy = moderationMessageCopy(locale);
   const link = escapeHtml(url);
   return `<!DOCTYPE html>

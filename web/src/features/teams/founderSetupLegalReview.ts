@@ -41,7 +41,7 @@ function leadTermSlug(key: FounderSetupItemKey): string | null {
   return only.length === 1 ? only[0].slug : null;
 }
 
-export function founderSetupLegalReviewStatus(item: FounderSetupItem): FounderSetupLegalReviewStatus {
+function founderSetupLegalReviewStatus(item: FounderSetupItem): FounderSetupLegalReviewStatus {
   if (item.currentConfirmedRevision) return "confirmed";
   if (item.rosterConfirmationMissing) return "reconfirm";
   if (item.stage === "discussing" || item.stage === "awaiting_confirmation") return "discussed";

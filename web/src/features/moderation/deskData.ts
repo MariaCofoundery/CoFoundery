@@ -60,7 +60,7 @@ const str = (value: unknown) => (typeof value === "string" ? value : null);
 const num = (value: unknown) => (typeof value === "number" ? value : null);
 const rows = (value: unknown): Json[] => (Array.isArray(value) ? value.filter((row): row is Json => !!row && typeof row === "object") : []);
 
-export function parsePersonBrief(value: unknown): PersonBrief | null {
+function parsePersonBrief(value: unknown): PersonBrief | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Json;
   const userId = str(raw.user_id);
@@ -77,7 +77,7 @@ export function parsePersonBrief(value: unknown): PersonBrief | null {
   };
 }
 
-export function parseDeskReports(value: unknown): DeskReport[] {
+function parseDeskReports(value: unknown): DeskReport[] {
   return rows(value).flatMap((raw) => {
     const id = str(raw.id);
     const source = raw.source === "safety" || raw.source === "legacy" ? raw.source : null;
@@ -105,7 +105,7 @@ export function parseDeskReports(value: unknown): DeskReport[] {
   });
 }
 
-export function parseDeskActions(value: unknown): DeskAction[] {
+function parseDeskActions(value: unknown): DeskAction[] {
   return rows(value).flatMap((raw) => {
     const id = str(raw.id);
     const status = ["proposed", "active", "rejected", "lifted"].includes(String(raw.status)) ? (raw.status as DeskAction["status"]) : null;

@@ -111,11 +111,11 @@ const ORG = "/advisor/organisation";
 const tabHref = (tab: string) => `${ORG}?tab=${tab}`;
 export const CALENDAR_PATH = "/advisor/kalender";
 /** Wert von ?ansicht= fuer den Programmplan. */
-export const PLAN_VIEW = "plan";
+const PLAN_VIEW = "plan";
 
 const FOLLOW_BASES = ["/advisor/begleitung", "/advisor/group", "/advisor/person", "/advisor/review", "/advisor/report", "/advisor/snapshot", "/advisor/session"];
-export const isFollowPath = (pathname: string) => FOLLOW_BASES.some((base) => pathname === base || pathname.startsWith(`${base}/`));
-export const isInvitePath = (pathname: string) =>
+const isFollowPath = (pathname: string) => FOLLOW_BASES.some((base) => pathname === base || pathname.startsWith(`${base}/`));
+const isInvitePath = (pathname: string) =>
   pathname === "/advisor/einladen" || pathname === "/team-intake" || pathname.startsWith("/team-intake/") || pathname.startsWith("/advisor/intake");
 
 // Einstellungen (frueher "Einrichten"): ohne "enroll" - das ist jetzt "Einladen" und hat einen eigenen Eintrag (03.12.2026).
@@ -137,7 +137,6 @@ export function isWorkspacePath(pathname: string) {
   );
 }
 
-
 const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
 const TEAM_TAB_MATCH: Record<string, (base: string, programId: string) => (pathname: string, tab: string | null) => boolean> = {
   overview: (base) => (p) => p === base,
@@ -152,7 +151,7 @@ const TEAM_TAB_MATCH: Record<string, (base: string, programId: string) => (pathn
 };
 
 /** Ein Team mit seinen Reitern - genau denen, die der Kopf der Teamseite zeigt (programTeamTabKeys). */
-export function teamNavChild(team: OrgNavTeam): WorkspaceNavChild {
+function teamNavChild(team: OrgNavTeam): WorkspaceNavChild {
   const id = encodeURIComponent(team.programId);
   const base = `/advisor/teams/${id}`;
   return {
@@ -454,8 +453,6 @@ export const MAX_PINS = 5;
 export const NAV_ITEM_KEYS: WorkspaceItemKey[] = ["home", "tasks", "chat", "calendar", "pages", "teams", "invite", "plan", "social", "report", "funding", "follow", "content", "events", "setup", "myProgram", "people", "members", "flow"];
 /** Stellen, die man anheften kann (alles ausser Heute, Einstellungen und dem Anlegen ohne Organisation). */
 export const PIN_KEYS: WorkspaceItemKey[] = NAV_ITEM_KEYS.filter((key) => key !== "home" && key !== "setup" && key !== "myProgram");
-/** Reiter anderer Seiten: nur ueber den Schnellzugriff oder die Suche in der Leiste, nie als eigener Eintrag. */
-export const EXTRA_KEYS: WorkspaceItemKey[] = ["people", "plan", "social", "funding", "members", "flow"];
 
 export function applyNavPrefs(nav: WorkspaceNav, prefs: NavPrefs | null): WorkspaceNav {
   if (!prefs) return { ...nav, extras: [], pins: [], pinPages: [] };

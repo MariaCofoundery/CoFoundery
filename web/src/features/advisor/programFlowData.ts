@@ -4,12 +4,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { dueState, parseFlowSettings, parseProgramFlows, type DueState, type FlowStepSetting, type ProgramFlow } from "@/features/advisor/programFlowModel";
 import { isProgramView, type ProgramView } from "@/features/advisor/programViews";
 
-/** Der Ablauf einer Organisation (nur fuer ihre Mitglieder); leer = noch kein Ablauf, dann gilt das Ankreuzen je Code/Link. */
-export async function getProgramFlow(client: SupabaseClient, orgId: string): Promise<FlowStepSetting[]> {
-  const { data, error } = await client.rpc("get_program_flow", { p_org_id: orgId });
-  return error ? [] : parseFlowSettings(data);
-}
-
 /** Benannte Ablaeufe einer Organisation (seit 02.12.2026): Standard zuerst, mit Zahl der Schritte, laufenden Teams und offenen Codes/Links. */
 export type ProgramFlowSummaryRow = { flowId: string; name: string; isDefault: boolean; steps: number; teams: number; entries: number };
 

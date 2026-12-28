@@ -17,16 +17,8 @@
  */
 import type { CapabilityMatchingPermission } from "@/features/capability/capabilityMatchingPermission";
 import type { CapabilityDisclosure, OwnershipWish as ProductOwnershipWish } from "@/features/capability/capabilityTypes";
-import type { ConnectListing, ConnectProfile } from "@/features/connect/connectTypes";
 import type { DiscoveryMustHaves, FounderDiscoveryProfile } from "@/features/discovery/discoveryTypes";
-import type {
-  CapabilityEntryInput,
-  CapabilityVisibility,
-  ConnectListingInput,
-  ConnectOfferInput,
-  FindMustHavesInput,
-  FindPersonInput,
-} from "@/lib/matching/v01/types";
+import type { CapabilityEntryInput, CapabilityVisibility, FindMustHavesInput, FindPersonInput } from "@/lib/matching/v01/types";
 
 /** Minimale Capability-Zeile: passt auf CapabilityEntry und DisclosedCapabilityRow; Evidence wird nie gelesen. */
 export type CapabilityRowLike = Readonly<{
@@ -65,12 +57,12 @@ export function mustHavesFromDiscovery(m: Partial<DiscoveryMustHaves> | FindMust
   };
 }
 
-export function capabilityEntriesFromRows(rows: readonly CapabilityRowLike[]): CapabilityEntryInput[] {
+function capabilityEntriesFromRows(rows: readonly CapabilityRowLike[]): CapabilityEntryInput[] {
   return rows.map((r) => ({ areaId: r.area_id, applicationLevel: r.application_level, ownershipWish: r.ownership_wish }));
 }
 
 /** Sichtbarkeit (Frage B) aus `capability_disclosure` und Kontaktstand – nur für Reasons. */
-export function capabilityVisibility(disclosure: CapabilityDisclosure | null, hasContact: boolean): CapabilityVisibility {
+function capabilityVisibility(disclosure: CapabilityDisclosure | null, hasContact: boolean): CapabilityVisibility {
   if (disclosure === "areas") return "areas";
   if (disclosure === "areas_depth_on_contact") return hasContact ? "areas_and_depth" : "areas";
   return "none";
@@ -113,33 +105,5 @@ export function findPersonFromDiscovery(input: {
       entries: capabilityEntriesFromRows(input.capabilityRows),
       visibleToCounterpart: capabilityVisibility(input.capabilityDisclosure, input.hasContact === true),
     },
-  };
-}
-
-export function connectListingFromRow(l: ConnectListing): ConnectListingInput {
-  return {
-    listingId: l.id,
-    ownerId: l.owner_user_id,
-    inputVersion: l.updated_at,
-    direction: l.direction,
-    category: l.category,
-    title: l.title,
-    summary: l.summary,
-    topics: [...(l.topics ?? [])],
-    industries: [...(l.industries ?? [])],
-    locations: [...(l.locations ?? [])],
-    geographicScope: l.geographic_scope,
-    remoteMode: l.remote_mode,
-    status: l.status,
-    visibility: l.visibility,
-    publishedAt: l.published_at,
-    expiresAt: l.expires_at,
-  };
-}
-
-export function connectOfferFromRows(listing: ConnectListing, owner: ConnectProfile): ConnectOfferInput {
-  return {
-    listing: connectListingFromRow(listing),
-    owner: { personId: owner.user_id, profileStatus: owner.status, suggestable: owner.suggestable, expertise: [...(owner.expertise ?? [])] },
   };
 }

@@ -106,26 +106,6 @@ export async function removeDirectionStatementAction(formData: FormData) {
 }
 
 /**
- * Das Modell um Vorschläge bitten - für EINE eigene Antwort.
- *
- * NICHTS LÄUFT VON SELBST LOS. Der privateste Text im Produkt geht nicht
- * deshalb an ein Modell, weil jemand eine Seite geöffnet hat. Die Prüfung, wem
- * die Antwort gehört, macht die Datenbank
- * (`request_direction_statement_proposals`).
- */
-export async function askForDirectionProposalsAction(formData: FormData) {
-  const { client } = await requireUser();
-  const turnId = String(formData.get("turnId") ?? "");
-
-  const { error } = await client.rpc("request_direction_statement_proposals", {
-    p_turn_id: turnId,
-  });
-  // Ein abgelehnter Auftrag ist kein Drama: Vielleicht läuft schon einer.
-  if (error) back("ask");
-  done();
-}
-
-/**
  * Alle Antworten auf einmal lesen lassen.
  *
  * GEMELDET AM 22.09.2026: "Wenn du das sechsmal anklicken musst, ist das ein

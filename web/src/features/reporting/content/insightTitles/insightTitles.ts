@@ -29,7 +29,7 @@ import { DEFAULT_LOCALE, normalizeLocale, type AppLocale } from "@/i18n/config";
  * niemand mehr.
  */
 
-export const INSIGHT_DIMENSIONS = [
+const INSIGHT_DIMENSIONS = [
   "company_logic",
   "decision_logic",
   "work_structure",
@@ -242,7 +242,7 @@ const EN: LocalizedTitles = {
 
 const BY_LOCALE: Record<AppLocale, LocalizedTitles> = { de: DE, en: EN };
 
-export function isInsightDimension(value: unknown): value is InsightDimension {
+function isInsightDimension(value: unknown): value is InsightDimension {
   return INSIGHT_DIMENSIONS.includes(value as InsightDimension);
 }
 
@@ -253,7 +253,7 @@ export function isInsightDimension(value: unknown): value is InsightDimension {
  * deutsch aus. Hier wird er auf die ID gebracht, mit der Zuordnung aus dem
  * Scoring statt mit einer zweiten Kopie davon.
  */
-export function toInsightDimension(value: string | null | undefined): InsightDimension | null {
+function toInsightDimension(value: string | null | undefined): InsightDimension | null {
   if (!value) return null;
   if (isInsightDimension(value)) return value;
   const mapped = (CANONICAL_TO_DIMENSION_ID as Record<string, InsightDimension>)[value];

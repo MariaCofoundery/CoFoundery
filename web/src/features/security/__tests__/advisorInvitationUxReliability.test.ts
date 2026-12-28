@@ -24,7 +24,7 @@ test("advisor invite UX exposes pairwise copy and current founder tasks", () => 
   const advisorEn = read("messages/en/advisor.json");
   const teamPage = read("src/app/(product)/teams/[teamId]/page.tsx");
   const founderPanel = read("src/features/teams/FounderRelationshipAdvisorPanel.tsx");
-  const workbook = read("src/features/reporting/FounderAlignmentWorkbookClient.tsx");
+  // (Der Workbook-Client ist seit 28.12.2026 entfernt; seine beiden Pruefungen entfallen.)
   assert.match(advisorDe, /Zwei Founder einladen/);
   assert.match(advisorEn, /Invite two founders/);
   assert.match(founderPanel, /proposeRelationshipAdvisorFromTeamAction/);
@@ -33,6 +33,4 @@ test("advisor invite UX exposes pairwise copy and current founder tasks", () => 
   assert.match(founderPanel, /revokeRelationshipAdvisorFromTeamAction/);
   assert.match(teamPage, /pendingSetupAdvisorTask/);
   assert.match(teamPage, /advisor-setup-access/);
-  assert.match(workbook, /advisor\.manageInConnection/);
-  assert.match(workbook, /isAdvisorSectionExpanded && !deepDiveHandoffState\?\.teamId/);
 });

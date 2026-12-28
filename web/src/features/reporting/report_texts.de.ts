@@ -1,8 +1,4 @@
-import {
-  type DimensionDefinition,
-  type DiffClass,
-  type ReportDimension,
-} from "@/features/reporting/types";
+import { type DimensionDefinition, type ReportDimension } from "@/features/reporting/types";
 
 const BASE_THRESHOLDS = {
   lowMax: 2.5,
@@ -304,10 +300,3 @@ export const VALUES_ARCHETYPES_DE = {
       "Ohne wertebasiertes Korrektiv kann kurzfristige Effizienz langfristig Vertrauen kosten.",
   },
 } as const;
-
-export function getDiffClass(diff: number, dimension: ReportDimension): DiffClass {
-  const thresholds = DIMENSION_DEFINITIONS_DE[dimension].diffThresholds;
-  if (diff < thresholds.smallMax) return "SMALL";
-  if (diff <= thresholds.mediumMax) return "MEDIUM";
-  return "LARGE";
-}

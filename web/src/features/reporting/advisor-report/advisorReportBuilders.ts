@@ -460,7 +460,7 @@ export function buildAdvisorObservationPoints(
     .slice(0, config.limits.observationPoints);
 }
 
-export function buildAdvisorInterventions(
+function buildAdvisorInterventions(
   topTensions: AdvisorTopTension[],
   copyMap: Record<AdvisorDimensionKey, AdvisorDimensionCopy> = ADVISOR_DIMENSION_COPY
 ): AdvisorIntervention[] {

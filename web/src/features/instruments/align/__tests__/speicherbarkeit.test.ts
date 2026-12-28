@@ -129,23 +129,8 @@ test("jeder Auslassungsgrund einer Frage lässt sich auch speichern", () => {
   assert.deepEqual(uneinig, []);
 });
 
-test("jeder Grund, den die Prüfung kennt, hat einen Satz", () => {
-  // Von fünfunddreißig möglichen Gründen hatten zwölf einen eigenen Satz. Die
-  // übrigen sahen alle gleich aus — und sagten weder der Person noch uns, was
-  // schiefging.
-  const pruefung = readFileSync(
-    join("src", "features", "instruments", "v21", "answersV21.ts"), "utf8");
-  const fragebogen = readFileSync(
-    join("src", "features", "instruments", "align", "Questionnaire.tsx"), "utf8");
-
-  const gruende = new Set(
-    [...pruefung.matchAll(/return no\("([a-z_]+)"/g)].map((match) => match[1]),
-  );
-  assert.ok(gruende.size > 20, "die Gründe wurden nicht gefunden");
-
-  // Entweder ein eigener Satz - oder der Grund steht in der Meldung.
-  assert.match(fragebogen, /\(\$\{reason\}\)/);
-});
+// "jeder Grund hat einen Satz" und "Erneut versuchen nur, wo es hilft" galten dem Fragebogen der v1
+// (align/Questionnaire.tsx); das Bauteil ist seit 28.12.2026 entfernt.
 
 test("wo nach dem Wichtigsten gefragt wird, ist der Vorrang Teil der Antwort", () => {
   // GEMELDET AM 30.09.2026: S06 liess sich nicht speichern
@@ -173,13 +158,4 @@ test("wo nach dem Wichtigsten gefragt wird, ist der Vorrang Teil der Antwort", (
   // Und die Antworten stehen noch da: Mit dem neuen Format fielen sie zuerst
   // weg, weil die Liste der Formate mit Auswahl es nicht kannte.
   assert.equal(getItemV22("S06")!.options.length, 6);
-});
-
-test("„Erneut versuchen“ steht nur, wo ein zweiter Versuch helfen kann", () => {
-  // Eine Antwort, die die Prüfung ablehnt, wird beim zweiten Mal genauso
-  // abgelehnt. Wer zehnmal klickt und dann glaubt, er habe etwas falsch
-  // gemacht, hat recht — nur war es nicht das Klicken.
-  const fragebogen = readFileSync(
-    join("src", "features", "instruments", "align", "Questionnaire.tsx"), "utf8");
-  assert.match(fragebogen, /return reason === "unreachable";/);
 });

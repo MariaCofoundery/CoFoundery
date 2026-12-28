@@ -24,7 +24,7 @@ const THEMES: Record<IssueData["look"], Theme> = {
 const FONT_STACK = { serif: "Georgia,'Times New Roman',serif", sans: "Arial,Helvetica,sans-serif" } as const;
 const KIND_PATH = { listing: "/connect/listings/", problem: "/connect/problems/" } as const;
 
-export function buttonHtml(issue: IssueData, theme: Theme, label: string, href: string): string {
+function buttonHtml(issue: IssueData, theme: Theme, label: string, href: string): string {
   const radius = issue.buttonStyle === "round" ? "999px" : issue.buttonStyle === "square" ? "6px" : "999px";
   const outline = issue.buttonStyle === "outline";
   const bg = outline ? "transparent" : issue.accent;

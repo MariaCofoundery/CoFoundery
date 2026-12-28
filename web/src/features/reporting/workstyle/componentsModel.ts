@@ -9,14 +9,6 @@ export type ComponentState =
   | "GROWTH_AREA"
   | "SINGLE_POINT_OF_FAILURE"
   | "INSUFFICIENT_DATA";
-export const OWNERSHIP_LABELS = {
-  own: "◆ Möchte übernehmen",
-  contribute: "＋ Möchte beitragen",
-  grow_into: "↗ Möchte hineinwachsen",
-  prefer_other: "↪ Möchte abgeben",
-  prefer_external: "◇ Möchte extern lösen",
-  unclear: "? Noch unklar",
-};
 export const COMPONENT_LABELS: Record<ComponentState, string> = {
   // Wunschsprache: Ein Verantwortungswunsch ist noch keine Vereinbarung.
   INTERNALLY_COVERED: "Eine Person möchte verantworten",

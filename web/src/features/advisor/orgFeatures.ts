@@ -9,11 +9,8 @@
 export const ORG_FEATURES = ["plan", "materials", "learning", "experts", "orgdata", "success", "funding"] as const;
 export type OrgFeature = (typeof ORG_FEATURES)[number];
 
-/** Die kleine Vorbelegung neuer Organisationen; sie steht auch in create_advisor_org. */
-export const DEFAULT_NEW_ORG_FEATURES: OrgFeature[] = ["plan", "materials", "learning"];
-
 /** Reiter der Organisation, die an einem Bereich haengen. */
-export const FEATURE_OF_TAB: Partial<Record<string, OrgFeature>> = {
+const FEATURE_OF_TAB: Partial<Record<string, OrgFeature>> = {
   plan: "plan",
   materials: "materials",
   learning: "learning",

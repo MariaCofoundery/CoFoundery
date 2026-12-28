@@ -152,7 +152,7 @@ test("ein Platz verdraengt nur dann Zufall, wenn er laeuft, und mischt am Ende m
   // Zum Schluss wird gemischt: Die Reihenfolge ist keine Rangfolge, auch nicht fuer eine Anzeige.
   // Seit dem Anpinnen über `orderHighlights`: gemischt, und nur eine angepinnte Empfehlung steht vorn.
   assert.match(data, /const chosen = orderHighlights\(\[/);
-  const order = data.slice(data.indexOf("export function orderHighlights"));
+  const order = data.slice(data.indexOf("function orderHighlights("));
   assert.match(order.slice(0, 400), /const mixed = shuffle\(items\)/);
   assert.match(order.slice(0, 400), /mixed\.filter\(\(item\) => item\.pinned\)/);
 });

@@ -6,7 +6,7 @@ import { saveSignupSourceAction, skipSignupSourceAction } from "@/features/perso
 import { button, FIELD, FIELD_LABEL, notice } from "@/features/ui/design";
 
 /** Die Antworten, in dieser Reihenfolge. Der Schluessel ist zugleich der gespeicherte Wert (signup_sources.source). */
-export const SOURCE_OPTIONS = ["invite", "podcast", "newsletter_blog", "program", "event", "search", "social", "other"] as const;
+const SOURCE_OPTIONS = ["invite", "podcast", "newsletter_blog", "program", "event", "search", "social", "other"] as const;
 
 /**
  * Die freiwillige Frage "Wie bist du zu Made2Found gekommen?" (Etappe 1).

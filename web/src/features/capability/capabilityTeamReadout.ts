@@ -325,10 +325,3 @@ function deriveFamilyState(
 
 /** Für Tests und Oberfläche: alle Zustände in Ausgabereihenfolge. */
 export const TEAM_AREA_STATES = STATE_ORDER;
-export const TEAM_FAMILY_STATES: TeamFamilyStateKey[] = [
-  "covered",
-  "contested",
-  "open",
-  "gap",
-  "unspoken",
-];

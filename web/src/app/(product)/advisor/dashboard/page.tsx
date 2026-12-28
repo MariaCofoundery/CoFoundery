@@ -265,7 +265,7 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
   ];
 
   const recent = [
-    ...readyTeams.slice(0, 3).map((team) => ({ key: `t-${team.invitationId}`, label: teamName(team), kind: t("kinds.team"), href: team.reportHref })),
+    ...readyTeams.slice(0, 3).map((team) => ({ key: `t-${team.invitationId}`, label: teamName(team), kind: t("kinds.team"), href: team.sessionHref })),
     ...people.slice(0, 3).map((person) => ({
       key: `p-${person.subjectUserId}`,
       label: person.name ?? t("kinds.unnamed"),
@@ -278,7 +278,7 @@ export default async function AdvisorStartPage({ searchParams }: { searchParams?
 
   return (
     <>
-      <ProductNavigationOverride activeView="advisor" matchingHref={preferred?.reportHref ?? "/advisor/begleitung"} />
+      <ProductNavigationOverride activeView="advisor" matchingHref={preferred?.sessionHref ?? "/advisor/begleitung"} />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <header className="work-ui">
           <p className="text-small text-muted">{new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Berlin" }).format(new Date(nowMs))}</p>

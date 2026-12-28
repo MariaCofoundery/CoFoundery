@@ -1,7 +1,6 @@
 import { CURRENT_WORKSTYLE_INSTRUMENT } from "@/features/instruments/workstyle/current";
 import "server-only";
 
-import { INSTRUMENT_OF } from "@/features/instruments/align/reportData";
 import { findVentures } from "@/features/instruments/align/ventureResolution";
 import type { AlignNavState } from "@/features/instruments/align/AlignNav";
 import { createClient } from "@/lib/supabase/server";
@@ -24,12 +23,9 @@ export async function getAlignNavState(userId: string): Promise<AlignNavState> {
 
     const { data: rows } = await supabase
       .from("assessments")
-      .select("instrument_id, venture_id, submitted_at")
+      .select("instrument_id, submitted_at")
       .eq("user_id", userId)
-      .in("instrument_id", [
-        CURRENT_WORKSTYLE_INSTRUMENT,
-        INSTRUMENT_OF.venture_alignment,
-      ]);
+      .eq("instrument_id", CURRENT_WORKSTYLE_INSTRUMENT);
 
     const ventures = await findVentures(userId);
     // Bei mehreren fragt die Seite ohnehin - dann traegt die Leiste keine
@@ -40,16 +36,10 @@ export async function getAlignNavState(userId: string): Promise<AlignNavState> {
       profileSubmitted: (rows ?? []).some(
         (row) => row.instrument_id === CURRENT_WORKSTYLE_INSTRUMENT && row.submitted_at,
       ),
-      ventureSubmitted: (rows ?? []).some(
-        (row) =>
-          row.instrument_id === INSTRUMENT_OF.venture_alignment &&
-          row.submitted_at &&
-          (ventureId === null || row.venture_id === ventureId),
-      ),
       ventureId,
     };
   } catch {
     // Ohne Leiste ist eine Seite unbequem; ohne Seite ist sie weg.
-    return { profileSubmitted: false, ventureSubmitted: false, ventureId: null };
+    return { profileSubmitted: false, ventureId: null };
   }
 }

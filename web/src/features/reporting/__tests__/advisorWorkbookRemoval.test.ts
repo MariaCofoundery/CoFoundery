@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const source = (path: string) => readFileSync(path, "utf8");
@@ -8,14 +8,12 @@ const codeOnly = (path: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, " ")
     .replace(/(^|[^:])\/\/.*$/gm, "$1");
 
-const WORKBOOK_PAGE = "src/features/reporting/history/HistoricalWorkbookPage.tsx";
+// Seit 28.12.2026 entfernt: die historische Workbook-Seite (HistoricalWorkbookPage), /advisor/report, /advisor/snapshot
+// und AdvisorReportProductView.
 const ADVISOR_SURFACES = [
   "src/app/(product)/advisor/dashboard/page.tsx",
   "src/features/advisor/AdvisorTeamsList.tsx",
-  "src/app/(product)/advisor/report/page.tsx",
   "src/app/(product)/advisor/session/page.tsx",
-  "src/app/(product)/advisor/snapshot/page.tsx",
-  "src/features/reporting/AdvisorReportProductView.tsx",
 ];
 
 // ---------------------------------------------------------------------------
@@ -40,52 +38,18 @@ test("keine Advisor-Fläche führt mehr ins Workbook", () => {
 test("die Tür ist zu, nicht nur unverlinkt", () => {
   // Ein Bereich, den man nur noch ueber eine gemerkte Adresse erreicht, ist der
   // schlechteste Zustand: gepflegt wird er nicht mehr, benutzt aber doch.
-  const page = codeOnly(WORKBOOK_PAGE);
-  assert.match(page, /params\.advisorContext/, "der Parameter wird nicht abgewiesen");
+  // Seit 28.12.2026 gibt es die Workbook-Seiten gar nicht mehr; gemerkte Adressen leiten weiter.
+  assert.ok(!existsSync("src/features/reporting/history/HistoricalWorkbookPage.tsx"));
+  assert.ok(!existsSync("src/app/(product)/founder-alignment/workbook"));
+  assert.ok(source("next.config.mjs").includes('{ source: "/founder-alignment/workbook/:path*", destination: "/align", permanent: false }'));
 
-  // UND die zweite Haelfte: `hasRelationshipAdvisorAccess` haengt NICHT am
-  // Parameter. Ohne diese Pruefung kaeme eine begleitende Person weiterhin
-  // hinein, indem sie das Kuerzel einfach weglaesst.
-  assert.match(
-    page,
-    /legacy\.currentUserRole === "advisor"\) redirect\(/,
-    "die Rolle wird nicht abgewiesen - der Riegel ist Fassade"
-  );
-  // Der RUECKGABEBLOCK, nicht der Typ oben: Dort steht der erste Treffer für
-  // denselben Namen, und der Ausschnitt ab dort enthielt noch die
-  // relationshipId-Ableitung, die den Parameter sehr wohl benutzt.
+  // `hasRelationshipAdvisorAccess` haengt NICHT am Parameter.
   const access = source("src/features/reporting/workbookRelationshipAccess.ts");
   assert.doesNotMatch(
     access.slice(access.indexOf("  return {")),
     /advisorContext/,
     "wenn der Zugriff doch am Parameter hängt, ist diese Begründung veraltet"
   );
-});
-
-test("die Workbook-Seite trägt keine Advisor-Zweige mehr", () => {
-  // TypeScript hat sie nach der Weiterleitung als unerreichbar nachgewiesen -
-  // "This comparison appears to be unintentional". Abgeschalteter Code kostet
-  // beim Lesen genauso viel wie lebender.
-  const page = codeOnly(WORKBOOK_PAGE);
-  assert.doesNotMatch(page, /currentUserRole !== "advisor"/);
-  assert.doesNotMatch(page, /advisorLegacyTitle|advisorLegacyDescription/);
-  assert.doesNotMatch(page, /activeView=\{advisorContext/);
-
-  // Und die beiden zeichengleichen Aufrufe der Workbook-Komponente sind einer.
-  assert.equal(
-    (page.match(/<FounderAlignmentWorkbookClient/g) ?? []).length,
-    0,
-    "ein historischer Reader darf keinen Editor mehr einbinden"
-  );
-});
-
-test("der Snapshot bleibt – er las dieselben Daten, war aber nie das Workbook", () => {
-  // Wichtig beim Abbau: `advisorContext` im DATENZUGRIFF bedient auch den
-  // Snapshot, und der ist eine gewollte Advisor-Funktion. Entfernt wurde der
-  // Weg in die Workbook-SEITE, nicht der Datenweg.
-  const snapshot = codeOnly("src/app/(product)/advisor/snapshot/page.tsx");
-  assert.match(snapshot, /getFounderAlignmentWorkbookPageData/);
-  assert.match(snapshot, /advisorContext: true/);
 });
 
 // ---------------------------------------------------------------------------

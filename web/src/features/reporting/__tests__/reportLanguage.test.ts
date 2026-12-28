@@ -11,8 +11,6 @@ const codeOnly = (path: string) =>
     .replace(/(^|[^:])\/\/.*$/gm, "$1");
 
 const PAYLOAD = "src/features/reporting/founderAlignmentReportPayload.ts";
-const MATCHING_PAGE = "src/app/(product)/matching/[matchingSessionId]/report/page.tsx";
-const LEGACY_PAGE = "src/app/report/[sessionId]/page.tsx";
 
 /**
  * Ein Report gehoert zwei Menschen.
@@ -22,17 +20,8 @@ const LEGACY_PAGE = "src/app/report/[sessionId]/page.tsx";
  * entschied damit ueber die Sprache der anderen Person, und zwar dauerhaft.
  */
 
-test("der Report folgt der Sprache der lesenden Person", () => {
-  for (const path of [MATCHING_PAGE, LEGACY_PAGE]) {
-    const code = codeOnly(path);
-    assert.match(code, /await getRequestLocale\(\)/, `${path}: fragt nicht nach der Sprache des Lesers`);
-    assert.doesNotMatch(
-      code,
-      /getFounderAlignmentReportPayloadLocale/,
-      `${path}: nimmt noch die Sprache, in der gebaut wurde`
-    );
-  }
-});
+// "der Report folgt der Sprache der lesenden Person" pruefte die beiden Berichtsseiten
+// (/matching/[id]/report, /report/[sessionId]); sie sind seit 28.12.2026 entfernt.
 
 test("neu uebersetzt wird aus dem gespeicherten Ergebnis, nicht neu gerechnet", () => {
   const code = codeOnly(PAYLOAD);

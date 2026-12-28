@@ -74,7 +74,7 @@ const COPY: Record<AppLocale, Record<ExpertMailKind, Copy> & { why: string; priv
   },
 };
 
-export function expertMailCopy(locale: AppLocale, kind: ExpertMailKind) {
+function expertMailCopy(locale: AppLocale, kind: ExpertMailKind) {
   const texts = COPY[locale] ?? COPY.de;
   return { ...texts[kind], why: texts[kind].why ?? texts.why, privacy: texts.privacy };
 }
@@ -83,7 +83,7 @@ function escapeHtml(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
-export function expertMailHtml(locale: AppLocale, kind: ExpertMailKind, url: string) {
+function expertMailHtml(locale: AppLocale, kind: ExpertMailKind, url: string) {
   const copy = expertMailCopy(locale, kind);
   const link = escapeHtml(url);
   return `<!DOCTYPE html>

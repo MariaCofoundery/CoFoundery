@@ -18,7 +18,7 @@ const LINK_HREF: Record<AccessStateLink, string> = {
  * Ist die Person weiterhin Mitglied (oder hatte nie Zugang), bleibt es eine
  * echte 404 - die Statusauskunft erklaert nur verlorene Zugaenge.
  */
-export async function loadTeamAccessView(teamId: string) {
+async function loadTeamAccessView(teamId: string) {
   const client = await createClient();
   const { data, error } = await client.rpc("get_team_access_state", { p_team_id: teamId });
   return error ? null : teamAccessView(data);

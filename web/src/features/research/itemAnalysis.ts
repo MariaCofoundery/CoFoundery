@@ -30,9 +30,9 @@
 /** Ab hier lohnt sich das Hinsehen überhaupt - darunter ist alles Rauschen. */
 export const MIN_RESPONDENTS = 30;
 /** Ein Item, das mit seiner Dimension darunter zusammenhängt, trägt kaum bei. */
-export const WEAK_ITEM_TOTAL = 0.2;
+const WEAK_ITEM_TOTAL = 0.2;
 /** Darüber sind Items oft Umformulierungen voneinander, nicht Messpunkte. */
-export const REDUNDANT_ALPHA = 0.95;
+const REDUNDANT_ALPHA = 0.95;
 
 export type ItemValues = { id: string; values: number[] };
 

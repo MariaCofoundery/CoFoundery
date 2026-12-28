@@ -105,11 +105,11 @@ export type CapabilityEntry = {
   evidence: CapabilityEvidence[];
 };
 
-export function isApplicationLevel(value: unknown): value is ApplicationLevel {
+function isApplicationLevel(value: unknown): value is ApplicationLevel {
   return typeof value === "number" && (APPLICATION_LEVELS as readonly number[]).includes(value);
 }
 
-export function isOwnershipWish(value: unknown): value is OwnershipWish {
+function isOwnershipWish(value: unknown): value is OwnershipWish {
   return typeof value === "string" && (OWNERSHIP_WISHES as readonly string[]).includes(value);
 }
 

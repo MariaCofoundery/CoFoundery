@@ -10,7 +10,7 @@ export const PUBLIC_FOR = ["team", "program", "self"] as const;
 export type PublicFor = (typeof PUBLIC_FOR)[number];
 export const PUBLIC_REQUEST_LIMITS = { name: 80, email: 200, organization: 120, messageMin: 20, messageMax: 1500 } as const;
 /** So viele Einstiege zeigt die Seite je Themenwelt. */
-export const ENTRIES_PER_AREA = 2;
+const ENTRIES_PER_AREA = 2;
 
 export type PublicFormat = {
   key: "impuls" | "workshop" | "begleitung";

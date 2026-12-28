@@ -45,7 +45,7 @@ export type PreferenceSet = {
 };
 
 /** Leer heißt: nichts festgelegt — und nicht „sechsmal egal". */
-export const NO_PREFERENCES: PreferenceSet = {
+const NO_PREFERENCES: PreferenceSet = {
   preferences: [],
   instrumentId: FOUNDER_PROFILE_INSTRUMENT_ID,
   stale: false,

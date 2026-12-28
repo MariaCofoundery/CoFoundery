@@ -54,7 +54,7 @@ function escapeHtml(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
-export function admissionDecidedHtml(locale: AppLocale, url: string) {
+function admissionDecidedHtml(locale: AppLocale, url: string) {
   const copy = admissionDecidedCopy(locale);
   const link = escapeHtml(url);
   return `<!DOCTYPE html>

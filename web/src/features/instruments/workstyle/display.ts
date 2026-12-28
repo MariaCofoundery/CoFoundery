@@ -47,7 +47,3 @@ const ALTERNATIVE_HINTS: Record<string, Record<string, Record<"de" | "en", Recor
 export function workstyleAlternativeHint(item: WorkstyleItem, optionId: string, locale: AppLocale): string | null {
   return ALTERNATIVE_HINTS[item.assessment_version]?.[item.item_key]?.[locale === "en" ? "en" : "de"]?.[optionId] ?? null;
 }
-
-export function workstyleMissingLabel(locale: AppLocale) {
-  return locale === "en" ? en.cannot_assess : "Kann ich noch nicht einschätzen";
-}

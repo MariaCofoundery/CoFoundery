@@ -64,7 +64,7 @@ export function eventOf(row: Record<string, unknown>, me: string | null): Ecosys
 }
 
 /** Tag (Berlin) eines Zeitpunkts als JJJJ-MM-TT - fuer die Gruppierung der Liste. */
-export function berlinDay(iso: string) {
+function berlinDay(iso: string) {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
   return parts;
 }

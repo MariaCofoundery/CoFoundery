@@ -20,7 +20,7 @@ const shown = (code: ConnectGateCode, kind: Reason["kind"], field: string): Reas
 });
 
 /** expires_at ≥ jetzt (Spec §10). Reines Datum wird als Kalendertag verglichen; null läuft nicht ab. */
-export function notExpired(expiresAt: string | null, now: string): boolean {
+function notExpired(expiresAt: string | null, now: string): boolean {
   if (expiresAt === null) return true;
   if (/^\d{4}-\d{2}-\d{2}$/.test(expiresAt)) return expiresAt >= now.slice(0, 10);
   const t = Date.parse(expiresAt);

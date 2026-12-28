@@ -180,11 +180,6 @@ export function getFounderInTheWildPack(packKey: string | null | undefined) {
   return FOUNDER_IN_THE_WILD_PACKS.find((pack) => pack.key === packKey) ?? null;
 }
 
-export function getFounderInTheWildScenario(position: number, packKey?: string | null) {
-  const pack = getFounderInTheWildPack(packKey) ?? FOUNDER_IN_THE_WILD_PACK;
-  return pack.scenarios.find((scenario) => scenario.position === position) ?? null;
-}
-
 /**
  * Geraten wird auf denselben Zuegen, aus denen man selbst waehlt - sonst
  * liessen sich Tipp und Antwort nicht vergleichen.

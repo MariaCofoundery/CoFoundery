@@ -75,15 +75,6 @@ export type FounderMatchingCase = {
   b: FounderScores;
 };
 
-const GERMAN_TO_MATCH_ID: Record<FounderDimensionKey, MatchDimensionId> = {
-  Unternehmenslogik: "company_logic",
-  Entscheidungslogik: "decision_logic",
-  Risikoorientierung: "risk_orientation",
-  "Arbeitsstruktur & Zusammenarbeit": "work_structure",
-  Commitment: "commitment",
-  Konfliktstil: "conflict_style",
-};
-
 const MATCH_ID_TO_GERMAN: Record<MatchDimensionId, FounderDimensionKey> = {
   company_logic: "Unternehmenslogik",
   decision_logic: "Entscheidungslogik",
@@ -109,7 +100,7 @@ function toMatchProfile(scores: FounderScores) {
   };
 }
 
-export function radarSeriesToFounderScores(scores: RadarSeries): FounderScores {
+function radarSeriesToFounderScores(scores: RadarSeries): FounderScores {
   return {
     Unternehmenslogik: founderDisplayScoreToPercent(scores.Vision),
     Entscheidungslogik: founderDisplayScoreToPercent(scores.Entscheidung),
@@ -137,13 +128,6 @@ function toInteractionType(match: DimensionMatch): InteractionType {
   if (match.category === "complementary") return "complement";
   if (match.riskLevel === "high") return "critical_tension";
   return "coordination";
-}
-
-function toTensionType(match: DimensionMatch): TensionType | null {
-  if (match.category === "complementary") return "productive";
-  if (match.category === "tension" && match.riskLevel === "high") return "critical";
-  if (match.category === "tension" && match.riskLevel === "medium") return "coordination";
-  return null;
 }
 
 function resolveExplanationKey(match: DimensionMatch): string {

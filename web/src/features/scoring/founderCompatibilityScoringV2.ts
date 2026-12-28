@@ -1,14 +1,4 @@
-import {
-  compareFounderProfiles,
-  MATCH_WEIGHTS,
-  type DimensionId,
-  type DimensionMatch,
-  type FounderMatchProfile,
-  type JointState,
-  type MatchResult,
-  type MatchCategory,
-  type RiskLevel,
-} from "@/features/scoring/founderMatching";
+import { compareFounderProfiles, MATCH_WEIGHTS, type DimensionId, type DimensionMatch, type FounderMatchProfile, type JointState, type MatchResult, type RiskLevel } from "@/features/scoring/founderMatching";
 import {
   getCoreRegistryItems,
   getOrderedRegistryDimensions,
@@ -420,7 +410,7 @@ export function buildFounderMatchProfileFromRegistryAnswers(
   return buildFounderProfile(entries);
 }
 
-export function buildFounderMatchProfileFromAnswerMapV2(
+function buildFounderMatchProfileFromAnswerMapV2(
   answerMap: FounderCompatibilityAnswerMapV2
 ) {
   return buildFounderMatchProfileFromRegistryAnswers(
@@ -793,7 +783,7 @@ export function scoreFounderAlignmentV2(
   };
 }
 
-export function scoreFounderAlignmentV2FromAnswerMap(input: {
+function scoreFounderAlignmentV2FromAnswerMap(input: {
   personA: FounderCompatibilityAnswerMapV2;
   personB: FounderCompatibilityAnswerMapV2;
 }) {

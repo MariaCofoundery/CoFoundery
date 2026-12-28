@@ -36,9 +36,9 @@ export type EcAreaReport = {
   facets?: { reappraisal: EcFacetState; suppression: EcFacetState };
   quad?: { caught: boolean; spreading: boolean; sharing: boolean; steadying: boolean; prompt: "caught" | "spreading" | "steady" };
 };
-export const EC_SECOND_LOOKS = ["ref01ref05", "fb04fb01", "reg01react", "uns03uns01", "ref02ref06", "ref04ver02"] as const;
+const EC_SECOND_LOOKS = ["ref01ref05", "fb04fb01", "reg01react", "uns03uns01", "ref02ref06", "ref04ver02"] as const;
 export type EcSecondLook = { id: (typeof EC_SECOND_LOOKS)[number]; variant?: string };
-export const EC_TAKEAWAYS = ["pause", "rule", "question", "ownFirst", "afterFight", "earlyStrain", "deadline", "monthly", "signals", "confidential", "retro", "roles"] as const;
+const EC_TAKEAWAYS = ["pause", "rule", "question", "ownFirst", "afterFight", "earlyStrain", "deadline", "monthly", "signals", "confidential", "retro", "roles"] as const;
 export type EcTakeaway = (typeof EC_TAKEAWAYS)[number];
 export const EC_TAKEAWAY_TOPIC: Readonly<Record<EcTakeaway, string>> = Object.freeze({
   pause: "conflict_deadlock", rule: "decision_rights", question: "communication", ownFirst: "roles_responsibilities",
@@ -58,8 +58,6 @@ export type EcGlanceArea = "REG" | "KON" | "UNS" | "FB" | "WAHR" | "REF" | "VER"
 export type EcGlanceRow =
   | { area: Exclude<EcGlanceArea, "FB">; key: string }
   | { area: "FB"; key: "fb"; fb: { praise: EcFreqLevel | null; critique: EcFreqLevel | null; ask: EcFreqLevel | null } };
-/** Reihenfolge im Bericht. */
-export const EC_GLANCE_ORDER: readonly EcGlanceArea[] = ["REG", "KON", "UNS", "FB", "WAHR", "REF", "VER", "BEL"];
 /** Die Vorschau auf der Ich-Seite: hoechstens vier, in dieser Reihenfolge; Vertrauen und Erholung nie. */
 export const EC_PREVIEW_ORDER: readonly EcGlanceArea[] = ["REG", "KON", "UNS", "FB", "WAHR", "REF"];
 export type EcReportModel = {

@@ -20,7 +20,7 @@ const SEGMENT: Record<TeamraumSection, string> = {
   who: "wer-macht-was",
 };
 
-export const isTeamraumSection = (value: unknown): value is TeamraumSection => (TEAMRAUM_SECTIONS as readonly unknown[]).includes(value);
+const isTeamraumSection = (value: unknown): value is TeamraumSection => (TEAMRAUM_SECTIONS as readonly unknown[]).includes(value);
 
 export function teamraumPath(section: TeamraumSection) {
   return SEGMENT[section] ? `${TEAMRAUM_BASE}/${SEGMENT[section]}` : TEAMRAUM_BASE;

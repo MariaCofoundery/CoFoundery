@@ -17,10 +17,6 @@ const migrationSource = readFileSync(
   ),
   "utf8"
 );
-const workbookDataSource = readFileSync(
-  new URL("../founderAlignmentWorkbookData.ts", import.meta.url),
-  "utf8"
-);
 
 test("the additive migration removes the invitation-wide raw-answer policy", () => {
   assert.match(
@@ -61,8 +57,5 @@ test("derived report payload is built from answers without serializing raw answe
   assert.doesNotMatch(serializedPayloadSource, /choice_value/);
 });
 
-test("founder workbook fallback consumes the authorized derived projection", () => {
-  assert.match(workbookDataSource, /getFounderMatchingLiveData\(normalizedInvitationId\)/);
-  assert.match(workbookDataSource, /founderLiveData!\.founderScoring/);
-  assert.doesNotMatch(workbookDataSource, /debugResult!\.scoring!/);
-});
+// "founder workbook fallback consumes the authorized derived projection": founderAlignmentWorkbookData.ts
+// ist seit 28.12.2026 mit dem Workbook entfernt.

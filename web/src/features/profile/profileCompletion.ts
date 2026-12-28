@@ -37,7 +37,7 @@ function normalizeText(value: string | null | undefined) {
   return normalized.length > 0 ? normalized : null;
 }
 
-export function buildProfileCore(profile: ProfileBasicsRow | null): ProfileCoreModel {
+function buildProfileCore(profile: ProfileBasicsRow | null): ProfileCoreModel {
   const roles = normalizeProfileRoles(profile?.roles ?? null);
   return {
     name: normalizeText(profile?.display_name),

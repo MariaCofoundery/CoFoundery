@@ -31,7 +31,7 @@ export type JourneyRemoteMode = (typeof JOURNEY_REMOTE_MODES)[number];
 export const JOURNEY_ALIGN_PLANS = ["first", "all", "later"] as const;
 export type JourneyAlignPlan = (typeof JOURNEY_ALIGN_PLANS)[number];
 
-export const JOURNEY_LIMITS = { name: 80, headline: 160, bio: 1200, expertise: 8, expertiseItem: 80 } as const;
+const JOURNEY_LIMITS = { name: 80, headline: 160, bio: 1200, expertise: 8, expertiseItem: 80 } as const;
 
 export type JourneyPayload = {
   areas: JourneyArea[];
@@ -107,7 +107,7 @@ export function needsFounderRole(areas: readonly JourneyArea[]) {
   return areas.includes("align") || areas.includes("find");
 }
 
-export function needsAdvisorRole(areas: readonly JourneyArea[]) {
+function needsAdvisorRole(areas: readonly JourneyArea[]) {
   return areas.includes("advise");
 }
 

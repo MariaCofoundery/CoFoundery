@@ -17,7 +17,7 @@ export function activeFirst<T extends { id: string }>(orgs: T[], activeId: strin
 }
 
 /** Je Programm eine Farbe: Punkt in der Seitenleiste und Rand der Kopfleiste. Nach Position in der festen Namensreihenfolge. */
-export const ORG_COLORS = [
+const ORG_COLORS = [
   { dot: "#6D49E0", soft: "#EEE9FF", text: "#3B1F99" },
   { dot: "#0A80B8", soft: "#E0F2FB", text: "#075A82" },
   { dot: "#D98A0B", soft: "#FFF1D6", text: "#7A4300" },

@@ -122,7 +122,7 @@ function commonPrefix(a: string, b: string): number {
 }
 
 /** Generischer Vergleich zweier Token-Folgen: gleich, Teilmenge oder gemeinsamer Wortstamm ≥ 6. */
-export function tokensMatch(x: readonly string[], y: readonly string[]): boolean {
+function tokensMatch(x: readonly string[], y: readonly string[]): boolean {
   if (x.length === 0 || y.length === 0) return false;
   if (x.length === y.length && x.every((t, i) => t === y[i])) return true;
   const sx = new Set(x);

@@ -21,7 +21,7 @@ const PRESET: Record<OrgRole, readonly OrgRight[]> = {
   guest: ["results"],
 };
 
-export function isOrgRole(value: unknown): value is OrgRole {
+function isOrgRole(value: unknown): value is OrgRole {
   return typeof value === "string" && (ORG_ROLES as readonly string[]).includes(value);
 }
 

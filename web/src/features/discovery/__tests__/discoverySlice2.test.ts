@@ -188,10 +188,11 @@ test("profile editor and cards only render explicitly stored intent and horizon"
 });
 
 test("bilateral Alignment projection returns categories without client scores or raw answers", () => {
+  // Seit 28.12.2026 ist die serverseitige Projektion (`getDiscoveryV2AlignmentSignalsForCandidates`) entfernt - sie
+  // hatte keinen Aufrufer mehr. Die Datei liest seitdem gar keine Antworten mehr; die oeffentlichen Typen bleiben ohne Werte.
   const source = readFileSync("src/features/discovery/discoveryAssessmentSignals.ts", "utf8");
   const publicTypes = readFileSync("src/features/discovery/discoveryTypes.ts", "utf8");
-  assert.match(source, /discovery_v2_alignment_enabled === true/);
-  assert.match(source, /selectPrioritizedAlignmentSignals/);
+  assert.doesNotMatch(source, /assessment_answers|aggregateScores|createSupabaseClient|SERVICE_ROLE/);
   assert.match(publicTypes, /"similar_tendency"[\s\S]*"different_tendency"[\s\S]*"insufficient_data"/);
   assert.doesNotMatch(publicTypes, /candidateScore|dimensionScore|rawAnswer/);
 });
@@ -202,8 +203,9 @@ test("own Alignment context stays owner-only and serializes qualitative labels w
   const candidatePage = readFileSync("src/app/(product)/discovery/[profileId]/page.tsx", "utf8");
   const publicTypes = readFileSync("src/features/discovery/discoveryTypes.ts", "utf8");
 
-  assert.match(source, /getOwnDiscoveryV2AlignmentTendencies/);
-  assert.match(source, /\.eq\("user_id", normalizedOwnerUserId\)/);
+  // Seit 28.12.2026 ist `getOwnDiscoveryV2AlignmentTendencies` entfernt (kein Aufrufer mehr). Es bleibt die strengere Zusage:
+  // Weder die Datei noch eine der beiden Seiten liest die eigenen Tendenzen.
+  assert.doesNotMatch(source, /getOwnDiscoveryV2AlignmentTendencies/);
   // GEAENDERT AM 30.09.2026: Die eigenen Tendenzen wurden auf der Profilseite
   // angezeigt, neben den sechs alten Kategorien. Beides ist weg (FIND-Spec,
   // Abschnitt 20). Was diese Pruefung schuetzt, gilt weiter und sogar

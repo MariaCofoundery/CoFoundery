@@ -110,25 +110,6 @@ export async function getActiveDirectionInterview(
 }
 
 /**
- * Die abgeschlossenen Gespräche.
- *
- * Für den Blick zurück: Ohne diese Liste wäre ein abgeschlossenes Gespräch
- * verschwunden - und mit ihm die Antworten, aus denen später die
- * Interpretation entsteht (Schritt S3).
- */
-export async function getCompletedDirectionInterviews(client: SupabaseClient) {
-  const { data } = await client
-    .from("capability_interview_sessions")
-    .select("id, started_at, completed_at")
-    .eq("status", "completed")
-    .eq("kind", DIRECTION_INTERVIEW)
-    .order("completed_at", { ascending: false })
-    .limit(10);
-
-  return (data ?? []) as { id: string; started_at: string; completed_at: string }[];
-}
-
-/**
  * Alle beantworteten Fragen, über alle Gespräche hinweg.
  *
  * DAS IST DER BLICK ZURÜCK, und in Schritt S2 ist er das Ergebnis: Ohne

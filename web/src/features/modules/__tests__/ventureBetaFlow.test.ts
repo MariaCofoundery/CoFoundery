@@ -209,7 +209,8 @@ test("Profil und Team: keine eigene Probelauf-Karte im Profil (einzige Fassung s
     assert.doesNotMatch(code(file), /advisor|discovery|connect|network/i, file);
   }
   // v1 bleibt unveraendert: kein Beta-Code in den v1-Dateien.
-  for (const file of [join("src", "features", "instruments", "align", "answerActions.ts"), join("src", "features", "instruments", "align", "reportData.ts")]) {
+  // (align/answerActions.ts ist seit 28.12.2026 entfernt.)
+  for (const file of [join("src", "features", "instruments", "align", "reportData.ts")]) {
     assert.doesNotMatch(read(file), /ventureBeta|venture-alignment-v2/i, file);
   }
 });

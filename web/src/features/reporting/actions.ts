@@ -203,14 +203,6 @@ type InvitationModuleByInvitationRow = {
   module: string;
 };
 
-type SubmittedAssessmentLiteRow = {
-  id: string;
-  user_id: string;
-  module: string;
-  submitted_at: string | null;
-  created_at: string;
-};
-
 type ReportRunInvitationRow = {
   invitation_id: string;
   payload?: unknown;
@@ -549,26 +541,6 @@ async function getRequiredModulesForInvitation(
   return ensureBaseModule(modules);
 }
 
-async function getLatestSubmittedAssessmentForUserModule(
-  supabase: SupabaseLikeClient,
-  userId: string,
-  module: AssessmentModule
-): Promise<SubmittedAssessmentRow | null> {
-  const { data, error } = await supabase
-    .from("assessments")
-    .select("id, user_id, module, submitted_at, created_at")
-    .eq("user_id", userId)
-    .eq("module", module)
-    .eq("instrument_id", CURRENT_INSTRUMENT_ID)
-    .not("submitted_at", "is", null)
-    .order("submitted_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error || !data) return null;
-  return data as SubmittedAssessmentRow;
-}
-
 async function getAssessmentAnswers(
   supabase: SupabaseLikeClient,
   assessmentId: string
@@ -631,51 +603,6 @@ function isInvitationExpired(expiresAt: string | null | undefined) {
   return timestamp < Date.now();
 }
 
-async function getLatestSubmittedAssessmentsByUserAndModule(
-  supabase: SupabaseLikeClient,
-  userIds: string[]
-): Promise<Map<string, Map<AssessmentModule, SubmittedAssessmentRow>>> {
-  const normalizedUserIds = [...new Set(userIds.filter(Boolean))];
-  if (normalizedUserIds.length === 0) {
-    return new Map<string, Map<AssessmentModule, SubmittedAssessmentRow>>();
-  }
-
-  const { data, error } = await supabase
-    .from("assessments")
-    .select("id, user_id, module, submitted_at, created_at")
-    .in("user_id", normalizedUserIds)
-    .in("module", ["base", "values"])
-    .eq("instrument_id", CURRENT_INSTRUMENT_ID)
-    .not("submitted_at", "is", null)
-    .order("submitted_at", { ascending: false })
-    .order("created_at", { ascending: false });
-
-  if (error || !data) {
-    return new Map<string, Map<AssessmentModule, SubmittedAssessmentRow>>();
-  }
-
-  const byUser = new Map<string, Map<AssessmentModule, SubmittedAssessmentRow>>();
-  for (const row of data as SubmittedAssessmentLiteRow[]) {
-    const userId = row.user_id?.trim();
-    const moduleKey = coerceAssessmentModule(row.module);
-    if (!userId || !moduleKey) continue;
-
-    const byModule = byUser.get(userId) ?? new Map<AssessmentModule, SubmittedAssessmentRow>();
-    if (!byModule.has(moduleKey)) {
-      byModule.set(moduleKey, {
-        id: row.id,
-        module: moduleKey,
-        user_id: userId,
-        submitted_at: row.submitted_at,
-        created_at: row.created_at,
-      });
-      byUser.set(userId, byModule);
-    }
-  }
-
-  return byUser;
-}
-
 async function getAnswerCountByAssessmentId(
   supabase: SupabaseLikeClient,
   assessmentIds: string[]
@@ -698,10 +625,6 @@ async function getAnswerCountByAssessmentId(
     counts.set(row.assessment_id, (counts.get(row.assessment_id) ?? 0) + 1);
   }
   return counts;
-}
-
-function isBindingSubmitted(binding: InvitationMatchingBinding | null | undefined) {
-  return Boolean(binding?.assessmentSubmittedAt);
 }
 
 function resolveEffectiveSubmittedAssessmentForModule(

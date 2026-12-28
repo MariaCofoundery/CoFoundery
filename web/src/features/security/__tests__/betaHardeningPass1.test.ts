@@ -1,21 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-const founderScoringPage = readFileSync(
-  "src/app/(product)/debug/founder-scoring/page.tsx",
-  "utf8"
-);
-const founderScoringLoader = readFileSync(
-  "src/features/scoring/founderScoringDebug.ts",
-  "utf8"
-);
+// Seit 28.12.2026 entfernt: alle Seiten unter /debug (auch founder-scoring), ihr Loader und /advisor/report.
 const advisorReportLoader = readFileSync(
   "src/features/reporting/advisorReportPageData.ts",
-  "utf8"
-);
-const advisorReportPage = readFileSync(
-  "src/app/(product)/advisor/report/page.tsx",
   "utf8"
 );
 const advisorDashboardPage = readFileSync(
@@ -23,18 +12,12 @@ const advisorDashboardPage = readFileSync(
   "utf8"
 );
 
-test("founder scoring debug route is unavailable only in production", () => {
-  assert.match(founderScoringPage, /import \{ notFound \} from "next\/navigation";/u);
-  assert.match(
-    founderScoringPage,
-    /if \(process\.env\.NODE_ENV === "production"\) \{\s*notFound\(\);\s*\}/u
-  );
-  assert.match(founderScoringPage, /getFounderScoringDebug\(invitationId\)/u);
+test("founder scoring debug route is gone", () => {
+  assert.ok(!existsSync("src/app/(product)/debug"), "die Debug-Seiten sind wieder da");
 });
 
-test("founder scoring debug loader does not log identifiers or scores", () => {
-  assert.doesNotMatch(founderScoringLoader, /founder-scoring-debug/u);
-  assert.doesNotMatch(founderScoringLoader, /console\.(?:log|info|warn|error)/u);
+test("founder scoring debug loader is gone", () => {
+  assert.ok(!existsSync("src/features/scoring/founderScoringDebug.ts"));
 });
 
 test("advisor report logs retain status diagnostics without direct identifiers", () => {
@@ -70,6 +53,4 @@ test("advisor report logs retain status diagnostics without direct identifiers",
       /\b(?:userId|teamId|relationshipId|invitationId|reportRunId|email|token|score|answer)\b/u
     );
   }
-
-  assert.doesNotMatch(advisorReportPage, /console\.(?:log|info|warn|error)/u);
 });

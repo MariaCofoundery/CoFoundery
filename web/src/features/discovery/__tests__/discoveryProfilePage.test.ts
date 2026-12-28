@@ -564,22 +564,10 @@ test("the three permanent hint paragraphs are gone", () => {
 // ---------------------------------------------------------------------------
 test("the profile page no longer embeds the old alignment editor", () => {
   // GEAENDERT AM 30.09.2026: Die Seite bindet den Editor nicht mehr ein. Seit 28.12.2026 ist das Bauteil
-  // geloescht; Serveraktion und gespeicherte Auswahl bleiben, bis sie in einem eigenen Schritt fallen.
+  // geloescht, und mit ihm die Serveraktion `saveDiscoveryV2AlignmentPreferencesAction` (kein Aufrufer mehr).
   const page = codeOnly(PAGE);
   assert.doesNotMatch(page, /name="discoveryV2AlignmentEnabled"/);
   assert.ok(!page.includes("<DiscoveryAlignmentPreferencesEditor"));
-});
-
-test("switching alignment off does not forget the chosen dimensions", () => {
-  const actions = codeOnly("src/features/discovery/discoveryActions.ts");
-  // Die Felder sind im abgeschalteten Zustand eingeklappt und kommen gar
-  // nicht erst im Formular an. Ohne diese Fallunterscheidung loeschte jedes
-  // Speichern die Auswahl, und beim Wiedereinschalten stuende alles auf
-  // Anfang.
-  assert.match(
-    actions,
-    /discoveryV2AlignmentPreferences: enabled\s*\n\s*\? parseDiscoveryV2AlignmentPreferences\(formData\)\s*\n\s*: existing\?\.discoveryV2AlignmentPreferences \?\? \{\}/
-  );
 });
 
 test("nicht ausgewaehlte Bereiche schicken gar kein Feld mehr mit", () => {

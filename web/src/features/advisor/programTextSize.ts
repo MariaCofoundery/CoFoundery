@@ -7,8 +7,8 @@
  * Zeichen, statt neue dazuzuschreiben. Ohne Auswahl gilt das Wort an der
  * Schreibmarke.
  */
-export const MAX_BIGGER = 3;
-export const MAX_SMALLER = 2;
+const MAX_BIGGER = 3;
+const MAX_SMALLER = 2;
 
 export function changeTextSize(text: string, selectionStart: number, selectionEnd: number, delta: 1 | -1) {
   let start = selectionStart;

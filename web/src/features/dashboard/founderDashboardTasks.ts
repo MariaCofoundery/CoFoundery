@@ -212,7 +212,7 @@ function taskOrder(left: FounderDashboardTask, right: FounderDashboardTask) {
   return right.createdAt.localeCompare(left.createdAt) || left.id.localeCompare(right.id);
 }
 
-export function sortFounderDashboardTasks(tasks: FounderDashboardTask[]) {
+function sortFounderDashboardTasks(tasks: FounderDashboardTask[]) {
   return [...new Map(tasks.map((task) => [task.id, task])).values()].sort(taskOrder);
 }
 
@@ -248,7 +248,7 @@ export function buildFounderDashboardTasks(
       id: `invitation:${invitation.id}`,
       kind: "NEEDS_YOU",
       type: "incoming_invitation",
-      href: `/invite/${encodeURIComponent(invitation.id)}/resume`,
+      href: `/join/start?invitationId=${encodeURIComponent(invitation.id)}`,
       createdAt: invitation.createdAt,
       contextLabel: null,
       personLabel: invitation.inviterLabel,

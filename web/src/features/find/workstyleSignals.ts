@@ -1,5 +1,5 @@
 /** Public payload: no item keys, raw choices, bands, distances or consent metadata. */
-export const DISCOVERY_WORKSTYLE_AREAS = ["EVI", "EXP", "EL", "VOICE", "AMB", "ORG"] as const;
+const DISCOVERY_WORKSTYLE_AREAS = ["EVI", "EXP", "EL", "VOICE", "AMB", "ORG"] as const;
 export type DiscoveryWorkstyleArea = typeof DISCOVERY_WORKSTYLE_AREAS[number];
 export type DiscoveryWorkstyleSignal = { area_key: DiscoveryWorkstyleArea; pattern: "SIMILAR_PATTERN" | "DISCUSSION_POINT" | "INSUFFICIENT_DATA" };
 export function parseDiscoveryWorkstyleSignals(value: unknown): DiscoveryWorkstyleSignal[] {

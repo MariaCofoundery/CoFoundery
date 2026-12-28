@@ -16,7 +16,7 @@ import { SIMPLE_EMAIL } from "@/features/advisor/contactLink";
 import { FEEDBACK_AREAS, FEEDBACK_KINDS, FEEDBACK_TABS as TABS, type FeedbackTab as Tab } from "@/features/admin/feedbackTab";
 import { FEEDBACK_MOMENTS, feedbackPathIsLinkable, type FeedbackArea, type FeedbackKind, type FeedbackMoment } from "@/features/feedback/feedbackModel";
 import { UserText } from "@/features/ui/UserText";
-export { parseFeedbackTab } from "@/features/admin/feedbackTab";
+;
 const PAGE = 25;
 
 /**

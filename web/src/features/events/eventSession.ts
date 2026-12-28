@@ -12,7 +12,7 @@ function eventCookiePath(eventSlug: string) {
   return `/event/${eventSlug.trim()}`;
 }
 
-export function getEventParticipantSessionCookieName(eventSlug: string) {
+function getEventParticipantSessionCookieName(eventSlug: string) {
   return `${EVENT_SESSION_COOKIE_PREFIX}${normalizeEventSlugForCookie(eventSlug)}`;
 }
 
@@ -30,15 +30,4 @@ export async function setEventParticipantSession(eventSlug: string, participantT
 export async function getEventParticipantTokenFromSession(eventSlug: string) {
   const cookieStore = await cookies();
   return cookieStore.get(getEventParticipantSessionCookieName(eventSlug))?.value?.trim() || null;
-}
-
-export async function clearEventParticipantSession(eventSlug: string) {
-  const cookieStore = await cookies();
-  cookieStore.set(getEventParticipantSessionCookieName(eventSlug), "", {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: eventCookiePath(eventSlug),
-    maxAge: 0,
-  });
 }

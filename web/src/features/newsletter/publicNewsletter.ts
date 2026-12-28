@@ -20,7 +20,7 @@ function serviceClient(): SupabaseClient | null {
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
-export function publicConfirmUrl(subscriberId: string, secret: string, language: PublicNewsletterLanguage): string {
+function publicConfirmUrl(subscriberId: string, secret: string, language: PublicNewsletterLanguage): string {
   return `${getPublicAppOrigin()}/newsletter/bestaetigen/extern?i=${encodeURIComponent(subscriberId)}&t=${newsletterToken(subscriberId, "confirm", secret)}&l=${language}`;
 }
 

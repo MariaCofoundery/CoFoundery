@@ -17,7 +17,7 @@ export const DEFAULT_TEMPLATE_STEPS: TemplateStep[] = [
 ];
 
 const iso = (date: Date) => date.toISOString().slice(0, 10);
-export const shiftDay = (day: string, days: number) => iso(new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000));
+const shiftDay = (day: string, days: number) => iso(new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000));
 const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
 
 /** Ostersonntag (Gauss/Meeus) - fuer die beweglichen Feiertage. */

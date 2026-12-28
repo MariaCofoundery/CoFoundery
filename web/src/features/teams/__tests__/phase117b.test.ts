@@ -132,9 +132,11 @@ test("Team verlassen: nur die eigene Person, Folgen vorher, zweiter Klick", () =
 });
 
 test("Vorhaben: keine eigene ShareForm, Hinweis vor dem Absenden", () => {
-  const page = code("src/app/(product)/founder-alignment/vorhaben/antworten/page.tsx");
+  // Die v1-Antwortseite ist seit 28.12.2026 entfernt; die Beta (einzige Fassung) traegt ebenfalls keine eigene ShareForm.
+  const page = code("src/app/(product)/founder-alignment/vorhaben/beta/page.tsx");
   assert.doesNotMatch(page, /ShareForm|getShareState/);
-  assert.match(json("docs/align-screens-venture-v0-1.json").closing.subline, /Deine Antworten werden nach dem Absenden für die Mitglieder dieses Teams sichtbar\./);
+  // Der Hinweis vor dem Absenden steht in den Beta-Texten: Abgeben teilt nichts.
+  assert.match(src("messages/de/ventureBeta.json"), /Abgeben teilt nichts/);
 });
 
 test("Navigation: Teamseiten ohne Brotkrume und ohne „Zum Team“, ruhige Reiter, nichts davon im Druck", () => {

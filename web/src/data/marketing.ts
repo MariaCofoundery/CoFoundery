@@ -1,25 +1,6 @@
 import { normalizeLocale, type AppLocale } from "@/i18n/config";
 
-export const BASE_QUESTION_COUNT = 36;
-export const BASE_QUESTION_COUNT_LABEL_DE = `${BASE_QUESTION_COUNT} Fragen`;
-
-export const steps = [
-  {
-    step: "01",
-    title: "Session erstellen",
-    text: "Eine Person startet die Session, wählt den Team-Kontext und teilt den sicheren Link mit der zweiten Person.",
-  },
-  {
-    step: "02",
-    title: "Basisprofil ausfüllen",
-    text: `Beide bearbeiten den Basisfragebogen mit ${BASE_QUESTION_COUNT_LABEL_DE}. Optional kommt das Werte-Add-on dazu.`,
-  },
-  {
-    step: "03",
-    title: "Gemeinsam weiterarbeiten",
-    text: "Danach stehen Matching-Report und Founder Setup bereit, um Entscheidungen sauber weiterzuführen.",
-  },
-];
+const BASE_QUESTION_COUNT = 36;
 
 type AudienceVisual = "pre-founder" | "existing-team" | "advisor";
 type SectionGlyphType =

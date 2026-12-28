@@ -65,7 +65,7 @@ export default async function AdvisorFollowPage({ searchParams }: { searchParams
 
   return (
     <>
-      <ProductNavigationOverride activeView="advisor" matchingHref={preferred?.reportHref ?? "/advisor/begleitung"} />
+      <ProductNavigationOverride activeView="advisor" matchingHref={preferred?.sessionHref ?? "/advisor/begleitung"} />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <AdvisorPageHeader eyebrow={t("eyebrow")} title={t("follow.title")} text={t("follow.text")} />
 

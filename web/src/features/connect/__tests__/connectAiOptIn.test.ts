@@ -62,7 +62,8 @@ test("ein KI-Auftrag entsteht nur ueber die ausdruecklichen Anforderungs-Aktione
   assert.deepEqual(callers.sort(), [
     "src/features/capability/capabilityInterviewActions.ts:request_capability_area_proposals",
     `${REQUEST}:enqueue_ai_job`,
-    "src/features/direction/directionStatementActions.ts:request_direction_statement_proposals",
+    // Seit dem Aufraeumen nur noch einmal: Die Einzelanfrage je Antwort
+    // (`askForDirectionProposalsAction`) hing an keinem Knopf und ist entfallen.
     "src/features/direction/directionStatementActions.ts:request_direction_statement_proposals",
   ].sort());
 

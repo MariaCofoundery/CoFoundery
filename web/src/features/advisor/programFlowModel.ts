@@ -26,7 +26,7 @@ export type ProgramFlow = {
 
 const PERSON: ReadonlySet<ProgramView> = new Set(["work", "capability", "strengths", "direction", "values", "background", "venture", "emotional"]);
 
-export function flowStepHref(view: ProgramView, teamId: string): string {
+function flowStepHref(view: ProgramView, teamId: string): string {
   const team = encodeURIComponent(teamId);
   switch (view) {
     case "team_compare": return `/teams/${team}/workstyle`;

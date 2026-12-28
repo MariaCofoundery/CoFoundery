@@ -42,9 +42,9 @@ export const STRENGTH_PROMPT_VERSION = "strengths-v2";
 export const MAX_STRENGTH_PROPOSALS = 7;
 const MAX_EVIDENCE = 4;
 
-export const STRENGTH_LABEL_MAX = 60;
-export const STRENGTH_STATEMENT_MAX = 200;
-export const STRENGTH_RATIONALE_MAX = 400;
+const STRENGTH_LABEL_MAX = 60;
+const STRENGTH_STATEMENT_MAX = 200;
+const STRENGTH_RATIONALE_MAX = 400;
 
 /** Eine Antwort, wie die Auswertung sie bekommt. */
 export type StrengthAnswer = {
@@ -194,7 +194,7 @@ export function buildStrengthInstruction(themes: readonly StrengthThemeHint[] = 
   ].join("\n");
 }
 
-export function answerRef(index: number) {
+function answerRef(index: number) {
   return `A${index + 1}`;
 }
 
@@ -230,32 +230,10 @@ function normalizeText(value: string) {
 }
 
 /** Dieselbe Regel wie in der Datenbank: mindestens zwölf Zeichen, wörtlich enthalten. */
-export function isQuoteFromAnswer(quote: string, answer: string) {
+function isQuoteFromAnswer(quote: string, answer: string) {
   const needle = normalizeText(quote);
   if (needle.length < 12) return false;
   return normalizeText(answer).includes(needle);
-}
-
-/**
- * Zwei Bezeichnungen meinen dieselbe Stärke, wenn sie gleich sind, die eine
- * die andere enthält, oder ihre Wortstämme sich zur Hälfte decken
- * ("Verantwortung übernehmen" / "Übernimmt Verantwortung").
- */
-function stems(label: string) {
-  // Fünf Buchstaben: "übernehmen" und "übernimmt" teilen sie, "Klarheit" und
-  // "Struktur" nicht.
-  return new Set(labelTokens(label).map((token) => token.slice(0, 5)));
-}
-
-export function isSameStrength(a: string, b: string) {
-  const left = normalizeLabel(a);
-  const right = normalizeLabel(b);
-  if (left === right || left.includes(right) || right.includes(left)) return true;
-  const x = stems(a);
-  const y = stems(b);
-  if (x.size === 0 || y.size === 0) return false;
-  const shared = [...x].filter((stem) => y.has(stem)).length;
-  return shared / new Set([...x, ...y]).size >= 0.5;
 }
 
 type ModelAnswer = {

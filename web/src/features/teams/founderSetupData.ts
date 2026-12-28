@@ -96,20 +96,6 @@ export async function getFounderSetup(
   });
 }
 
-export async function getFounderSetupStarted(
-  teamId: string,
-  _currentUserId: string,
-  client?: SupabaseServerClient
-) {
-  const supabase = client ?? (await createClient());
-  const result = await supabase
-    .from("founder_team_setup_items")
-    .select("id", { count: "exact", head: true })
-    .eq("team_id", teamId);
-  if (result.error) return { started: false, unavailable: true };
-  return { started: (result.count ?? 0) > 0, unavailable: false };
-}
-
 export async function getFounderSetupDiscussion(
   teamId: string,
   itemKey: FounderSetupItemKey,

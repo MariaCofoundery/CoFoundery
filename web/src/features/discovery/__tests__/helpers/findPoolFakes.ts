@@ -12,7 +12,7 @@ export const V = uid(1);
 export type Row = Record<string, unknown>;
 export type World = { profiles: Row[]; roles: Row[]; core: Row[]; prefs: Row[]; blocks: Row[]; entries: Row[]; intros: Row[] };
 
-export const product = { requiredIndustriesAny: ["Geheimbranche"], acceptedCommitmentLevels: ["full_time"], acceptedVentureStages: ["already_building"], acceptedVentureGoals: ["exit_oriented"] };
+const product = { requiredIndustriesAny: ["Geheimbranche"], acceptedCommitmentLevels: ["full_time"], acceptedVentureStages: ["already_building"], acceptedVentureGoals: ["exit_oriented"] };
 
 export function world(n: number): World {
   const ids = Array.from({ length: n }, (_, i) => i + 1);
@@ -38,7 +38,7 @@ export function world(n: number): World {
   };
 }
 
-export const AREAS = [{ area_id: "b2b_sales", family_id: "commercial_growth" }];
+const AREAS = [{ area_id: "b2b_sales", family_id: "commercial_growth" }];
 const isFounder = (w: World, id: string) => (w.roles.find((r) => r.user_id === id)?.roles as string[]).includes("founder");
 const blocked = (w: World, a: string, b: string) => w.blocks.some((x) => (x.blocker_user_id === a && x.blocked_user_id === b) || (x.blocker_user_id === b && x.blocked_user_id === a));
 

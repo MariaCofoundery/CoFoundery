@@ -1,34 +1,16 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { buildAdvisorReportHref, buildAdvisorSnapshotHref } from "@/features/reporting/advisorTeamTargets";
-
-type TeamContext = NonNullable<Parameters<typeof buildAdvisorReportHref>[1]>;
-
-type Active = "report" | "session" | "snapshot";
 
 /**
- * Die drei Ansichten eines begleiteten Teams: Report (das gemeinsame Bild),
- * Vorbereitung (die eigene Arbeit des Advisors) und Snapshot (der
- * festgehaltene Stand). Stand vorher als drei Knoepfe auf der Teamkarte; jetzt
- * als Reiter ueber jeder der drei Seiten, mit dem Weg zurueck zur Begleitung.
+ * Der Weg zurueck zur Begleitung ueber dem Sitzungsblatt eines begleiteten Paars.
+ *
+ * Bis 28.12.2026 standen hier drei Reiter (Report, Vorbereitung, Snapshot);
+ * Report und Snapshot der frueheren Paar-Begleitung sind entfallen.
  *
  * Nicht im Druck.
  */
-export async function AdvisorTeamNav({
-  invitationId,
-  teamContext,
-  active,
-}: {
-  invitationId: string;
-  teamContext?: TeamContext | null;
-  active: Active;
-}) {
+export async function AdvisorTeamNav() {
   const t = await getTranslations("advisor.area");
-  const tabs: { key: Active; href: string }[] = [
-    { key: "report", href: buildAdvisorReportHref(invitationId, teamContext) },
-    { key: "session", href: `/advisor/session?invitationId=${encodeURIComponent(invitationId)}` },
-    { key: "snapshot", href: buildAdvisorSnapshotHref(invitationId, teamContext) },
-  ];
   return (
     <div className="mb-6 print:hidden">
       <Link
@@ -37,25 +19,6 @@ export async function AdvisorTeamNav({
       >
         ← {t("detail.back")}
       </Link>
-      <nav aria-label={t("team.tabsLabel")} className="-mx-4 mt-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0">
-        <ul className="flex min-w-max items-end gap-1">
-          {tabs.map((tab) => (
-            <li key={tab.key}>
-              <Link
-                href={tab.href}
-                aria-current={active === tab.key ? "page" : undefined}
-                className={`-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-small transition sm:px-4 ${
-                  active === tab.key
-                    ? "border-violet-500 font-semibold text-ink"
-                    : "border-transparent font-medium text-muted hover:border-line hover:text-ink"
-                }`}
-              >
-                {t(`team.tabs.${tab.key}`)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </div>
   );
 }

@@ -119,7 +119,7 @@ export function normalizeEventDisplayName(value: string) {
   return value.trim().replace(/\s+/g, " ");
 }
 
-export function createEventParticipantToken() {
+function createEventParticipantToken() {
   return randomBytes(24).toString("hex");
 }
 
@@ -158,7 +158,7 @@ export async function getLiveEventBySlug(slug: string): Promise<EventRecord | nu
   return mapEventRow(data as EventRow);
 }
 
-export async function getEventParticipantByEmail(params: {
+async function getEventParticipantByEmail(params: {
   eventId: string;
   email: string;
 }): Promise<EventParticipant | null> {

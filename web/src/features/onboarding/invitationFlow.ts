@@ -35,30 +35,6 @@ export function buildInvitationDashboardHref(invitationId: string) {
   return `/dashboard?invitationId=${encodeURIComponent(invitationId)}`;
 }
 
-export function buildInvitationDoneHref(invitationId: string) {
-  return `/invite/${encodeURIComponent(invitationId)}/done`;
-}
-
-export function buildInvitationResumeHref(invitationId: string) {
-  return `/invite/${encodeURIComponent(invitationId)}/resume`;
-}
-
-export function buildInvitationQuestionnaireHref(
-  invitationId: string,
-  module: "base" | "values",
-  options?: {
-    flow?: "refresh" | null;
-  }
-) {
-  const search = new URLSearchParams({ invitationId });
-  if (options?.flow === "refresh") {
-    search.set("flow", "refresh");
-  }
-
-  const pathname = module === "base" ? "/me/base" : "/me/values";
-  return `${pathname}?${search.toString()}`;
-}
-
 /**
  * Der Weg in die neuen Bögen — mit der Einladung im Gepäck.
  *
@@ -66,40 +42,12 @@ export function buildInvitationQuestionnaireHref(
  * ist: „Du bist über die Einladung von … hier." Ohne sie landet jemand in
  * einem Fragebogen, den er nicht gesucht hat.
  */
-export function buildInvitationAlignHref(invitationId: string) {
+function buildInvitationAlignHref(invitationId: string) {
   return `${CURRENT_WORKSTYLE_HREF}&invitationId=${encodeURIComponent(invitationId)}`;
 }
 
 export function buildInvitationStartHref(invitationId: string) {
   return `/join/start?invitationId=${encodeURIComponent(invitationId)}`;
-}
-
-export async function resolveActiveInvitationIdForCurrentUser(): Promise<string | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await getRequestUser();
-
-  if (!user?.id) {
-    return null;
-  }
-
-  const normalizedEmail = (user.email ?? "").trim().toLowerCase();
-  const inviteFilter = normalizedEmail
-    ? `invitee_user_id.eq.${user.id},invitee_email.eq.${normalizedEmail}`
-    : `invitee_user_id.eq.${user.id}`;
-  const { data } = await supabase
-    .from("invitations")
-    .select("id")
-    .eq("status", "accepted")
-    .is("revoked_at", null)
-    .or(inviteFilter)
-    .order("accepted_at", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  return ((data as { id?: string } | null)?.id ?? "").trim() || null;
 }
 
 export async function resolveInvitationContinueTarget(

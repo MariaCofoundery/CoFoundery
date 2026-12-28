@@ -288,7 +288,7 @@ export function pickPlacements(placed: ConnectHighlight[], limit: number) {
 }
 
 /** Wie viel haeufiger eine Empfehlung in der Rotation gezogen wird als ein normaler Eintrag. */
-export const EDITORIAL_WEIGHT = 2;
+const EDITORIAL_WEIGHT = 2;
 
 /**
  * Der Topf fuer die rotierenden Plaetze: die normalen Kandidaten und die nicht angepinnten
@@ -321,7 +321,7 @@ export function labelPlacedCandidates(candidates: ConnectHighlight[], placements
  * Die Reihenfolge der Karten: Gemischt, nur eine angepinnte Empfehlung steht
  * vorn. Sonst ist die Reihenfolge keine Rangfolge - auch fuer eine Anzeige nicht.
  */
-export function orderHighlights(items: ConnectHighlight[]) {
+function orderHighlights(items: ConnectHighlight[]) {
   const mixed = shuffle(items);
   return [...mixed.filter((item) => item.pinned), ...mixed.filter((item) => !item.pinned)];
 }

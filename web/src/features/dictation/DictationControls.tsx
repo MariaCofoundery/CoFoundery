@@ -99,7 +99,7 @@ export function DictationMessage({ dictation }: { dictation: DictationHandle }) 
   );
 }
 
-export function MicIcon({ active }: { active: boolean }) {
+function MicIcon({ active }: { active: boolean }) {
   return (
     <svg
       aria-hidden="true"

@@ -1,6 +1,6 @@
 import type { MatchingWorkspace } from "@/features/matchingCore/matchingWorkspaceTypes";
 
-export const MATCHING_WORKSPACE_AGREEMENT_STATUSES = ["draft"] as const;
+const MATCHING_WORKSPACE_AGREEMENT_STATUSES = ["draft"] as const;
 
 export type MatchingWorkspaceAgreementStatus =
   (typeof MATCHING_WORKSPACE_AGREEMENT_STATUSES)[number];
@@ -75,7 +75,7 @@ export function createInitialMatchingWorkspaceAgreementSections(): MatchingWorks
   ) as MatchingWorkspaceAgreementSections;
 }
 
-export const MATCHING_WORKSPACE_AGREEMENT_FIELD_LIMITS = {
+const MATCHING_WORKSPACE_AGREEMENT_FIELD_LIMITS = {
   notes: 4000,
   agreement: 4000,
 } as const;

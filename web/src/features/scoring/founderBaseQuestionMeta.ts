@@ -69,7 +69,7 @@ export const FOUNDER_BASE_QUESTION_SCORE_META: FounderBaseQuestionScoreMeta[] = 
   { id: "q48_conflict_s4", dimension: "Konfliktstil", type: "scenario", polarity: "high_is_right_pole" },
 ];
 
-export const FOUNDER_BASE_QUESTION_SCORE_META_BY_ID = new Map(
+const FOUNDER_BASE_QUESTION_SCORE_META_BY_ID = new Map(
   FOUNDER_BASE_QUESTION_SCORE_META.map((entry) => [entry.id, entry])
 );
 const ACTIVE_REGISTRY_BASE_ITEM_IDS = getOrderedActiveRegistryItems().map((item) => item.itemId as string);
@@ -96,7 +96,7 @@ export function scoreStoredBaseAnswerToFounderPercent(questionId: string, rawVal
   return applyFounderBaseItemPolarity(normalized, meta.polarity);
 }
 
-export function getFounderBaseQuestionVersionMismatch(questionIds: string[]) {
+function getFounderBaseQuestionVersionMismatch(questionIds: string[]) {
   const normalizedIds = [...new Set(questionIds.filter(Boolean))];
   const knownIds = new Set(FOUNDER_BASE_QUESTION_SCORE_META.map((entry) => entry.id));
   const registryIds = new Set(ACTIVE_REGISTRY_BASE_ITEM_IDS);

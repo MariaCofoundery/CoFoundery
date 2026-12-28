@@ -6,7 +6,6 @@ import { createHash } from "node:crypto";
 import { WORKSTYLE_PRETEST_V2 as registry, workstyleRegistryFor, workstyleItemFor, workstyleSessionItems, workstyleInstrumentId, validateWorkstyleRegistry } from "@/features/instruments/workstyle/registry";
 import { parseWorkstyleAnswer } from "@/features/instruments/workstyle/answers";
 import { workstyleStatistics, workstyleLongExport } from "@/features/instruments/workstyle/analytics";
-import { checkWorkstyleTeamReadiness, type WorkstyleTeamInputs } from "@/features/instruments/workstyle/teamReadiness";
 import { getItemsV22 } from "@/features/instruments/align/registries";
 import type { ResearchRow } from "@/features/instruments/workstyle/data";
 
@@ -90,23 +89,6 @@ test("CSV has versions, research flags and a truly empty v2 form, excluding iden
   assert.match(csv, /"pseudonym-v2","","8.5a-v2","2.0.0"/);
   assert.match(csv, /"8.4-v0.3","research_only","true"/);
   assert.doesNotMatch(csv, /8\.5a-v1|PRIVATE_TEXT|person_id|user_id|assessment_id/);
-});
-
-test("only two fully shared matching instrument/manifest/item versions qualify; R1 never qualifies", () => {
-  const input: Extract<WorkstyleTeamInputs, { status: "ready" }> = { status: "ready", team_id: "team", team_context: "existing_team", people: ["a", "b"].map(person_id => ({ person_id, assessment_version: "8.5a-v2", instrument_id: workstyleInstrumentId("8.5a-v2"), manifest_version: "2.0.0", workstyle_assessment_id: person_id,
-    core: registry.core_item_keys.map(item_key => ({ item_key, item_version: "8.4-v0.3", value: { scale: 3 }, missing_reason: null })),
-    venture_assessment_id: person_id, venture_instrument: "venture-alignment-v1", access_status: "explicit_share_or_owner",
-    venture_alignment: getItemsV22("venture_alignment").filter(i => !i.retired).map(i => ({ item_key: i.itemId, value: null, missing_reason: "prefer_not_to_say" })) })) };
-  assert.equal(checkWorkstyleTeamReadiness(input), input);
-  for (const patch of [{ assessment_version: "8.5a-v1" }, { manifest_version: "1.0.0" }, { instrument_id: workstyleInstrumentId("8.5a-v1") }]) {
-    const changed = structuredClone(input); Object.assign(changed.people[1], patch);
-    assert.deepEqual(checkWorkstyleTeamReadiness(changed), { status: "not_ready" });
-  }
-  for (const patch of [{ item_key: "ORG-R1" }, { item_version: "8.4-v0.2" }]) {
-    const changed = structuredClone(input); Object.assign(changed.people[1].core[0], patch);
-    assert.deepEqual(checkWorkstyleTeamReadiness(changed), { status: "not_ready" });
-  }
-  assert.equal(workstyleRegistryFor("8.5a-v1").core_item_keys.length, 20);
 });
 
 test("v2 consent is independently frozen and documented without form assignment", () => {

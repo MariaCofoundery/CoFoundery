@@ -11,19 +11,7 @@ import { DictateTasks } from "@/features/advisor/DictateTasks";
 import { DraggableItem, DropDay } from "@/features/ui/CalendarDrag";
 import { monthGrid, shiftMonth } from "@/features/advisor/socialCalendarModel";
 import type { ProgramEvent } from "@/features/advisor/teamProgramData";
-import {
-  addOrgTaskCommentAction,
-  checkOrgTaskItemAction,
-  deleteOrgTaskAction,
-  deleteOrgTaskCommentAction,
-  moveOrgTaskAction,
-  saveOrgTaskAction,
-  saveOrgTaskWithAction,
-  setMyOrgPresenceAction,
-  setOrgTaskVisibilityAction,
-  takeOrgTaskAction,
-  moveTaskDueAction,
-} from "@/features/advisor/teamraumActions";
+import { addOrgTaskCommentAction, deleteOrgTaskAction, deleteOrgTaskCommentAction, moveOrgTaskAction, saveOrgTaskAction, saveOrgTaskWithAction, setMyOrgPresenceAction, setOrgTaskVisibilityAction, takeOrgTaskAction, moveTaskDueAction } from "@/features/advisor/teamraumActions";
 import {
   TASK_FILTERS,
   TASK_STATUSES,
@@ -533,7 +521,7 @@ function BackFields({ back }: { back: Record<string, string> }) {
 }
 
 /** Aufgaben als Board: Offen, In Arbeit, Wartet, Erledigt. */
-export const TASK_VIEWS = ["board", "list", "calendar"] as const;
+const TASK_VIEWS = ["board", "list", "calendar"] as const;
 export type TaskView = (typeof TASK_VIEWS)[number];
 export const taskViewOf = (value: unknown): TaskView => ((TASK_VIEWS as readonly unknown[]).includes(value) ? (value as TaskView) : "board");
 

@@ -28,19 +28,9 @@ function sha256(value: string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-export function normalizeConnectSignupToken(value: string | null | undefined) {
+function normalizeConnectSignupToken(value: string | null | undefined) {
   const token = (value ?? "").trim();
   return CONNECT_SIGNUP_TOKEN_PATTERN.test(token) ? token : null;
-}
-
-export async function revokeConnectSignupIntent(token: string) {
-  const normalized = normalizeConnectSignupToken(token);
-  const privileged = createPrivilegedClient();
-  if (!normalized || !privileged) return;
-  await privileged
-    .from("network_signup_intents")
-    .delete()
-    .eq("token_hash", sha256(normalized));
 }
 
 export async function claimConnectSignupIntent(

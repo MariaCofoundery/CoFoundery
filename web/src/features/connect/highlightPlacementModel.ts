@@ -6,10 +6,10 @@
  * Unternehmen, Profile und Probleme - und der Titel steht danach in der Liste,
  * damit man sieht, ob es der richtige war.
  */
-export const PLACEMENT_SOURCES = ["editorial", "sponsored"] as const;
+const PLACEMENT_SOURCES = ["editorial", "sponsored"] as const;
 export type PlacementSource = (typeof PLACEMENT_SOURCES)[number];
 
-export const PLACEMENT_KINDS = ["listing", "venture", "person", "problem"] as const;
+const PLACEMENT_KINDS = ["listing", "venture", "person", "problem"] as const;
 export type PlacementKind = (typeof PLACEMENT_KINDS)[number];
 
 const PATH_KIND: Record<string, PlacementKind> = {

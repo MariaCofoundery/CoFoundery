@@ -91,7 +91,7 @@ export function findPerson(raw: RawProfile, opts: { consent?: boolean } = {}): F
   };
 }
 
-export function listing(raw: RawListing, ownerId: string): ConnectListingInput {
+function listing(raw: RawListing, ownerId: string): ConnectListingInput {
   return {
     listingId: raw.id,
     ownerId,

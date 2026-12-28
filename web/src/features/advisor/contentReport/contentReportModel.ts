@@ -1,4 +1,4 @@
-import { CHANNELS, addDays, isChannel, postNoLabel, type Channel, type ContentItem, type OrgCampaign, type OrgPost } from "@/features/advisor/socialCalendarModel";
+import { addDays, isChannel, postNoLabel, type Channel, type ContentItem, type OrgCampaign, type OrgPost } from "@/features/advisor/socialCalendarModel";
 
 /**
  * Content-Report (Entwurf 10.11.2026): drei Bereiche - geplante Einzelbeitraege, Events & Kampagnen, veroeffentlichte Beitraege.
@@ -131,4 +131,4 @@ export function toCsv(table: ReportTable): string {
   return `﻿${[table.columns, ...table.rows.map((row) => row.cells)].map((line) => line.map(cell).join(";")).join("\r\n")}\r\n`;
 }
 
-export { CHANNELS };
+;

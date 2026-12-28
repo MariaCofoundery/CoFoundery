@@ -41,8 +41,8 @@ type Props = {
  * Kein "Mehr", kein Aufklappmenü: alles, was im Raum liegt, steht als Reiter da (am Handy waagerecht scrollbar). Welche Seite zu welchem
  * Raum gehört, steht in `alignRoomOfPath` - die Leiste und die Seitenleiste sagen damit dasselbe.
  */
-export const WIR_TABS = ["overview", "workstyle", "roles", "values", "strengths", "library"] as const;
-export const VORHABEN_TABS = ["overview", "venture", "setup", "tradeoffs", "financing", "testproject", "checkin"] as const;
+const WIR_TABS = ["overview", "workstyle", "roles", "values", "strengths", "library"] as const;
+const VORHABEN_TABS = ["overview", "venture", "setup", "tradeoffs", "financing", "testproject", "checkin"] as const;
 
 export function FounderTeamNavigation({ teamId, active, labels }: Props) {
   const team = encodeURIComponent(teamId);

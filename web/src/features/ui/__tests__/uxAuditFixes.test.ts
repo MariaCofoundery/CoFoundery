@@ -238,7 +238,7 @@ test("the report builders keep their ASCII-safe prose on purpose", () => {
   assert.match(source("src/features/reporting/heroTextBuilder.ts"), /Staerke|fuer |naechst/);
   for (const view of [
     "src/features/reporting/SelfReportView.tsx",
-    "src/features/reporting/workbookRendering.ts",
+    // workbookRendering.ts ist seit 28.12.2026 entfernt.
   ]) {
     assert.match(source(view), /normalizeGermanText/, `${view} muss normalisieren`);
   }

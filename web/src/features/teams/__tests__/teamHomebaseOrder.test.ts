@@ -78,7 +78,8 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mÃ¶gt, dann eingeklappt Ã
   assert.ok(at('t("agreements.title")') > history, "historische Notizen stehen ausserhalb des Rueckblicks");
   // Genau eine Grundlage ist hervorgehoben - dieselbe Regel wie der naechste Schritt im Kopf.
   // Der Kopf (TeamOverview) bestimmt den naechsten Schritt; die Kartenuebersicht hebt keine Karte mehr hervor.
-  assert.match(source("src/features/teams/TeamOverview.tsx"), /export function teamFocus\(journey: TeamJourneyState\)/);
+  // (Die ungenutzte Hilfsfunktion `teamFocus` ist beim Aufraeumen entfallen; der Kopf leitet den Schritt selbst ab.)
+  assert.match(source("src/features/teams/TeamOverview.tsx"), /\/\/ Der naechste Schritt: der erste Bereich, der noch nicht steht\.\n\s*const next/);
   // SEIT 30.11.2026 gibt es kein "Euer Weg" mehr: Kopf mit naechstem Schritt und die drei Grundlagen tragen dieselbe Auskunft einmal.
   assert.doesNotMatch(source("src/features/teams/TeamOverview.tsx"), /team-journey-title|stations\.map/);
   // Wenn ihr moegt: seit 30.11.2026 nur noch fuenf kleine Karten, ohne Aufklapper.
@@ -107,8 +108,9 @@ test("die Statuszeile behaelt vier getrennte Zustaende ohne Gesamtwert", () => {
   // Nur Code pruefen - die Kommentare verneinen genau diese Woerter.
   const codeOnly = (text: string) =>
     text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\{\/\*[\s\S]*?\*\/\}/g, " ").replace(/(^|[^:])\/\/.*$/gm, "$1");
+  // Die vier Zustaende bleiben getrennte Felder (die alte Statuszeilen-Komponente war ungenutzt und ist entfallen).
   for (const key of ["work", "venture", "report", "setup"]) {
-    assert.match(status, new RegExp(`key: "${key}"`));
+    assert.match(status, new RegExp(`\\n  ${key}: `));
   }
   assert.doesNotMatch(codeOnly(`${status}\n${page}`), /\bpercent|Prozent|\d\s*%|\bprogress\b|Fortschritt|teamHealth|\bvon 4\b|\bof 4\b/i);
   // Bestaetigt heisst weiterhin: von allen aktuellen Mitgliedern.

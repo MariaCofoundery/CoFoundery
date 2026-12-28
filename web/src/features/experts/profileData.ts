@@ -9,7 +9,7 @@ import type { ExpertStory } from "@/features/experts/story";
  */
 
 export type HiddenReason = "no_profile" | "tier" | "pledge" | "paused" | "restricted" | "gate";
-export const HIDDEN_REASONS: HiddenReason[] = ["no_profile", "tier", "pledge", "paused", "restricted", "gate"];
+const HIDDEN_REASONS: HiddenReason[] = ["no_profile", "tier", "pledge", "paused", "restricted", "gate"];
 
 export type PackageVersion = {
   id: string;
@@ -105,7 +105,7 @@ export function parsePackageVersion(value: unknown): PackageVersion | null {
   };
 }
 
-export function parseMyExpertProfile(value: unknown): MyExpertProfile | null {
+function parseMyExpertProfile(value: unknown): MyExpertProfile | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Json;
   const profile = raw.profile && typeof raw.profile === "object" ? (raw.profile as Json) : null;
@@ -144,7 +144,7 @@ export function parseMyExpertProfile(value: unknown): MyExpertProfile | null {
   };
 }
 
-export function parseExpertProfileView(value: unknown): ExpertProfileView | null {
+function parseExpertProfileView(value: unknown): ExpertProfileView | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Json;
   const userId = str(raw.user_id);

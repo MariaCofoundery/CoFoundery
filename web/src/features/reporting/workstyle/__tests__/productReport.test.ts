@@ -16,7 +16,6 @@ import {
   type ProductTeam,
 } from "@/features/reporting/workstyle/model";
 import { componentRows } from "@/features/reporting/workstyle/componentsModel";
-import { alignmentPatterns } from "@/features/reporting/workstyle/alignmentModel";
 import { readFileSync } from "node:fs";
 const member = (n: number, value = 4): ProductMember => ({
   person_id: String(n),
@@ -162,35 +161,6 @@ for (const n of [2, 3, 4])
     assert.ok(rows[0].states.includes("INSUFFICIENT_DATA"));
     assert.ok(!rows[0].states.includes("SINGLE_POINT_OF_FAILURE"));
   });
-test("alignment missing is open, literal options reused, R02 compares like any answer (no recipient since Phase 1.1)", () => {
-  const people = team(3).people;
-  people.forEach(
-    (p) =>
-      (p.alignment = [
-        {
-          item_key: "U01",
-          value: { optionId: "U01_o1" },
-          missing_reason: null,
-        },
-      ]),
-  );
-  assert.equal(
-    alignmentPatterns(people).find((a) => a.item.itemId === "U01")!.status,
-    "Ähnliche Erwartungen",
-  );
-  people[1].alignment![0].value = { optionId: "U01_o5" };
-  assert.equal(
-    alignmentPatterns(people).find((a) => a.item.itemId === "U01")!.different,
-    true,
-  );
-  // R02 nennt seit Phase 1.1 keine Person mehr - kein Empfaengerbezug, also
-  // auch bei 3+ Personen kein Sonderstatus.
-  assert.equal(alignmentPatterns(people).find((a) => a.item.itemId === "R02")!.ambiguous, false);
-  people.forEach((p, n) => (p.alignment = [{ item_key: "R02", value: { number: n === 0 ? 20 : 15, unit: "Stunden pro Woche" }, missing_reason: null }]));
-  const r02 = alignmentPatterns(people).find((a) => a.item.itemId === "R02")!;
-  assert.equal(r02.status, "Unterschiedliche Erwartungen");
-  assert.equal(r02.different, true);
-});
 test("product views share a raw-item signature; no research read path or external LLM", () => {
   const signature = readFileSync(
     "src/features/reporting/workstyle/WorkstyleSignature.tsx",

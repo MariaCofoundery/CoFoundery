@@ -117,7 +117,7 @@ export function splitDictation(text: string, members: DictationMember[]): string
     .filter((part) => part.length >= 3);
 }
 
-export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
 function cleanTitle(text: string) {
   const cleaned = text

@@ -1,4 +1,4 @@
-export const INVITE_FLOW_DEBUG_ENABLED = process.env.NODE_ENV !== "production";
+const INVITE_FLOW_DEBUG_ENABLED = process.env.NODE_ENV !== "production";
 
 type InviteFlowDebugPayload = Record<string, unknown>;
 

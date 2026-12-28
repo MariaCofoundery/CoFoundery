@@ -41,13 +41,6 @@ export type DiscoveryIntroMatchingPreparation = {
   invitationExists: boolean;
 };
 
-export const DISCOVERY_INTRO_STATUS_LABELS: Record<DiscoveryIntroStatus, string> = {
-  pending: "Intro angefragt",
-  accepted: "Intro angenommen",
-  declined: "Intro nicht angenommen",
-  canceled: "Anfrage zurückgezogen",
-};
-
 export function isDiscoveryIntroResponseStatus(
   value: string
 ): value is Extract<DiscoveryIntroStatus, "accepted" | "declined"> {
@@ -66,7 +59,7 @@ export function canRespondToDiscoveryIntro(request: Pick<DiscoveryIntroRequest, 
   return request.status === "pending";
 }
 
-export function isIncomingOpenDiscoveryIntroRequest(
+function isIncomingOpenDiscoveryIntroRequest(
   request: Pick<DiscoveryIntroRequest, "recipientUserId" | "status">,
   userId: string
 ) {

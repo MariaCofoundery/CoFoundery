@@ -267,14 +267,7 @@ test("eine fällige Wiedervorlage steht oben im Dashboard", () => {
   }
 });
 
-test("die Snapshot-Seite trägt kein abgeschaltetes Debug mehr", () => {
-  // Beim ersten Durchgang uebersehen: dieselbe `const debug = false`-Attrappe
-  // wie auf Report und Dashboard.
-  const snapshot = codeOnly("src/app/(product)/advisor/snapshot/page.tsx");
-  assert.doesNotMatch(snapshot, /const debug = false/);
-  assert.doesNotMatch(snapshot, /\{debug \?/);
-  assert.doesNotMatch(snapshot, /debug=1/);
-});
+// "die Snapshot-Seite trägt kein abgeschaltetes Debug mehr": die Seite (/advisor/snapshot) ist seit 28.12.2026 entfernt.
 
 test("Titel und Beschriftungen werden nicht ein zweites Mal gepflegt", () => {
   // Die Setup-Titel liegen in teams.setup, die Abschnittsnamen der Impulse im

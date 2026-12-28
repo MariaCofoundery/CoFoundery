@@ -1,10 +1,5 @@
 import type { CompareFoundersResult } from "@/features/reporting/founderMatchingEngine";
-import type {
-  AdvisorDimensionInput,
-  AdvisorDimensionKey,
-  AdvisorJointState,
-  AdvisorRiskLevel,
-} from "@/features/reporting/advisor-report/advisorReportTypes";
+import type { AdvisorDimensionInput, AdvisorJointState, AdvisorRiskLevel } from "@/features/reporting/advisor-report/advisorReportTypes";
 
 export function selectAdvisorDimensionInputs(
   compareResult: CompareFoundersResult
@@ -17,13 +12,4 @@ export function selectAdvisorDimensionInputs(
     riskLevel: (dimension.riskLevel ?? null) as AdvisorRiskLevel | null,
     hasSharedBlindSpotRisk: Boolean(dimension.hasSharedBlindSpotRisk),
   }));
-}
-
-export function selectAdvisorMeta(compareResult: CompareFoundersResult) {
-  return {
-    alignmentScore: compareResult.alignmentScore ?? null,
-    workingCompatibilityScore: compareResult.workingCompatibilityScore ?? null,
-    topAlignments: [...compareResult.topAlignments] as AdvisorDimensionKey[],
-    topTensions: [...compareResult.topTensions] as AdvisorDimensionKey[],
-  };
 }

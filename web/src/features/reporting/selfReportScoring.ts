@@ -37,7 +37,7 @@ type FounderBaseScoreAggregate = {
   debugDimensions: SelfDebugDimensionEntry[];
 };
 
-export const SELF_MEANINGFUL_ORIENTATION_DISTANCE = 10;
+const SELF_MEANINGFUL_ORIENTATION_DISTANCE = 10;
 
 const FOUNDER_DIMENSION_TO_REGISTRY_ID: Record<FounderDimensionKey, DimensionId> = {
   Unternehmenslogik: "company_logic",
@@ -60,14 +60,14 @@ function emptySelfRadarSeries(): SelfRadarSeries {
   }, {} as SelfRadarSeries);
 }
 
-export function emptyFounderDimensionCountRecord() {
+function emptyFounderDimensionCountRecord() {
   return FOUNDER_DIMENSION_ORDER.reduce((acc, dimension) => {
     acc[dimension] = 0;
     return acc;
   }, {} as Record<FounderDimensionKey, number>);
 }
 
-export function scoreToFounderPercent(score: number | null) {
+function scoreToFounderPercent(score: number | null) {
   if (score == null || !Number.isFinite(score)) {
     return null;
   }
@@ -84,11 +84,6 @@ export function getSelfOrientationStrength(score: number | null) {
   }
 
   return Math.abs(score - 50);
-}
-
-export function isMeaningfullyOrientedScore(score: number | null) {
-  const strength = getSelfOrientationStrength(score);
-  return strength != null && strength >= SELF_MEANINGFUL_ORIENTATION_DISTANCE;
 }
 
 export function aggregateFounderBaseScoresFromAnswers(

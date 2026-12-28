@@ -19,8 +19,6 @@ export type ConnectPeopleFilters = {
 
 export type ConnectPerson = ConnectProfile & { ventureCount: number };
 
-
-
 /**
  * Menschen im Netzwerk.
  *
@@ -69,42 +67,6 @@ async function countVenturesByOwner(client: Client, ownerIds: string[]) {
     counts.set(row.owner_user_id, (counts.get(row.owner_user_id) ?? 0) + 1);
   }
   return counts;
-}
-
-/**
- * Die Zahlen an den Reitern.
- *
- * Ohne sie sieht man nicht, was ueberhaupt drin ist - und klickt einen Reiter
- * an, hinter dem nichts steht.
- */
-export async function getConnectTabCounts(client: Client, currentUserId: string) {
-  const [people, ventures, listings, problems] = await Promise.all([
-    client
-      .from("network_profiles")
-      .select("user_id", { count: "exact", head: true })
-      .eq("status", "active")
-      .neq("user_id", currentUserId),
-    client
-      .from("connect_discovery_ventures")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "active"),
-    client
-      .from("connect_discovery_listings")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "active")
-      .gt("expires_at", new Date().toISOString()),
-    client
-      .from("connect_discovery_problems")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "active"),
-  ]);
-
-  return {
-    people: people.count ?? 0,
-    ventures: ventures.count ?? 0,
-    listings: listings.count ?? 0,
-    problems: problems.count ?? 0,
-  };
 }
 
 /**

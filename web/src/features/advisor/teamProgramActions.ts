@@ -529,7 +529,7 @@ export async function saveProgramPageWithStatusAction(publish: boolean, formData
   return saveProgramPageAction(formData);
 }
 
-export async function saveProgramPageAction(formData: FormData) {
+async function saveProgramPageAction(formData: FormData) {
   const orgId = String(formData.get("orgId") ?? "");
   const client = await requireUser(orgPageTab(orgId));
   const slug = String(formData.get("slug") ?? "").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -859,12 +859,6 @@ export async function deleteProgramMaterialAction(formData: FormData) {
   revalidatePath("/programm");
   redirect(orgMaterialsTab(orgId, "#materials-title"));
 }
-
-/** Ohne Schema wird https:// vorangestellt; alles andere als https lehnt die Datenbank ab. */
-const withHttps = (value: string, max: number) => {
-  const text = value.trim().slice(0, max);
-  return text && !/^[a-z][a-z0-9+.-]*:/i.test(text) ? `https://${text}` : text;
-};
 
 /** Teilnahme eintragen (Inhaber oder Bezugsperson des Teams); leer nimmt den Eintrag zurueck. */
 export async function setProgramAttendanceAction(formData: FormData) {

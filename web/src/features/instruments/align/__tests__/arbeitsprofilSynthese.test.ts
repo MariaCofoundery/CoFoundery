@@ -368,21 +368,20 @@ test("zu jeder moeglichen Antwort gibt es einen Satz in beiden Sprachen", () => 
 // Wo sie erscheint
 // ---------------------------------------------------------------------------
 
-test("dieselbe Ableitung auf allen drei Oberflaechen", () => {
-  // Nicht dreimal gebaut: Eine zweite Fassung liefe nach dem ersten
+test("dieselbe Ableitung auf beiden eigenen Oberflaechen", () => {
+  // Nicht mehrfach gebaut: Eine zweite Fassung liefe nach dem ersten
   // Unterschied auseinander - und zwar lautlos, weil beide richtig aussehen.
   for (const seite of [
     join("src", "app", "me", "profile", "page.tsx"),
     join("src", "app", "me", "profile", "print", "page.tsx"),
-    join("src", "app", "(product)", "advisor", "person", "[userId]", "page.tsx"),
   ]) {
     assert.match(codeOnly(seite), /<WorkProfileSynthesisView sections=\{/, seite);
   }
 
-  // Beim Advisor aus genau der Liste, die er sehen darf - nicht aus einer
-  // zweiten Quelle.
+  // Seit 28.12.2026 zeigt die Advisor-Personenseite nur noch die aktuelle
+  // Arbeitsweise (v5) - das fruehere Arbeitsprofil steht dort nicht mehr.
   const advisor = codeOnly(join("src", "app", "(product)", "advisor", "person", "[userId]", "page.tsx"));
-  assert.match(advisor, /<WorkProfileSynthesisView sections=\{view\.sections\}/);
+  assert.doesNotMatch(advisor, /<WorkProfileSynthesisView/);
 
   // v0.4 is now primary; the old synthesis remains deliberately historical.
   const eigen = codeOnly(join("src", "app", "me", "profile", "page.tsx"));

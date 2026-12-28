@@ -2,10 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { buildChallengeExamples } from "@/features/reporting/challengeTextBuilder";
-import { buildComplementExamples } from "@/features/reporting/complementTextBuilder";
 import { buildHeroTextExamples } from "@/features/reporting/heroTextBuilder";
-import { buildPatternExamples } from "@/features/reporting/patternTextBuilder";
 import { normalizeGermanText } from "@/lib/normalizeGermanText";
 
 const SUSPICIOUS_ENCODING_PATTERNS = [/Ã./u, /Â./u, /â€./u, /�/u, /\uFFFD/u];
@@ -23,16 +20,7 @@ test("normalizeGermanText repairs mojibake and does not corrupt valid German wor
 });
 
 test("generated reporting texts stay free of mojibake and known false umlauts", () => {
-  const generatedTexts = [
-    ...buildHeroTextExamples().map((entry) => entry.heroText),
-    ...buildPatternExamples().flatMap((entry) => entry.patterns.flatMap((pattern) => [pattern.title, pattern.description])),
-    ...buildChallengeExamples().flatMap((entry) =>
-      entry.challenges.flatMap((challenge) => [challenge.title, challenge.description])
-    ),
-    ...buildComplementExamples().flatMap((entry) =>
-      entry.complements.flatMap((complement) => [complement.title, complement.description])
-    ),
-  ];
+  const generatedTexts = buildHeroTextExamples().map((entry) => entry.heroText);
 
   for (const text of generatedTexts) {
     const normalized = normalizeGermanText(text);

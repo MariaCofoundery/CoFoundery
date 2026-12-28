@@ -38,7 +38,7 @@ export const PART_MAX_LENGTH = 650;
 export const DISCOVER_MIN_LENGTH = 10;
 export const DISCOVER_MAX_LENGTH = 2000;
 /** Eine kürzere Antwort auf „Was hast du getan?“ löst die Nachfrage aus (etwa zwei Sätze). */
-export const FOLLOW_UP_BELOW = 60;
+const FOLLOW_UP_BELOW = 60;
 /** Stichworte aus dem Intro: wie viele, wie lang. */
 export const INTRO_NOTES_MAX = 8;
 export const INTRO_NOTE_MAX_LENGTH = 60;
@@ -119,7 +119,7 @@ export function isSceneId(id: string): id is SceneId {
 export type StepKey = "situation" | "action" | "outcome";
 export const STEP_KEYS: readonly StepKey[] = ["situation", "action", "outcome"];
 export type SceneWhen = "year" | "few" | "long";
-export const SCENE_WHENS: readonly SceneWhen[] = ["year", "few", "long"];
+const SCENE_WHENS: readonly SceneWhen[] = ["year", "few", "long"];
 
 /** `story` ist der eine Text der Fassung vom 25.11.2026; die drei Teile gibt es nur in früheren Gesprächen. */
 export type SceneParts = Partial<Record<StepKey | "story", string>>;

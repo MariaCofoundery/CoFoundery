@@ -30,7 +30,7 @@ export async function listGrants(client: SupabaseClient, orgId: string): Promise
   return (data as Record<string, unknown>[]).map(grantOf);
 }
 
-export async function listRequirements(client: SupabaseClient, grantId: string): Promise<Requirement[]> {
+async function listRequirements(client: SupabaseClient, grantId: string): Promise<Requirement[]> {
   const { data, error } = await client
     .from("advisor_org_requirements")
     .select("id, grant_id, title, kind, measure, event_kind, format_id, target, unit, due_on, notes, sort_order")
@@ -40,7 +40,7 @@ export async function listRequirements(client: SupabaseClient, grantId: string):
   return (data as Record<string, unknown>[]).map(requirementOf);
 }
 
-export async function getFundingProgress(client: SupabaseClient, grantId: string): Promise<ProgressRow[]> {
+async function getFundingProgress(client: SupabaseClient, grantId: string): Promise<ProgressRow[]> {
   const { data, error } = await client.rpc("get_org_funding_progress", { p_grant_id: grantId });
   if (error || !Array.isArray(data)) return [];
   return (data as Record<string, unknown>[]).map((row) => ({
@@ -53,7 +53,7 @@ export async function getFundingProgress(client: SupabaseClient, grantId: string
   }));
 }
 
-export async function listRequirementEntries(client: SupabaseClient, requirementIds: string[]): Promise<RequirementEntry[]> {
+async function listRequirementEntries(client: SupabaseClient, requirementIds: string[]): Promise<RequirementEntry[]> {
   if (requirementIds.length === 0) return [];
   const { data, error } = await client
     .from("advisor_org_requirement_entries")

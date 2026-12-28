@@ -188,7 +188,7 @@ function parseBooking(value: unknown): Booking | null {
   };
 }
 
-export function parseRequest(value: unknown): ExpertRequest | null {
+function parseRequest(value: unknown): ExpertRequest | null {
   const raw = obj(value);
   const id = raw ? str(raw.id) : null;
   if (!raw || !id || !REQUEST_STATUSES.includes(raw.status as RequestStatus)) return null;

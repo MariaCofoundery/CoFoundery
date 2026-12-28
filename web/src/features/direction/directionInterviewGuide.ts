@@ -208,7 +208,7 @@ export const STATEMENT_MAX_LENGTH = 200;
  *
  * Ihre Texte bleiben deshalb im Sprachbundle stehen.
  */
-export const RETIRED_DIRECTION_QUESTIONS: readonly DirectionQuestion[] = [
+const RETIRED_DIRECTION_QUESTIONS: readonly DirectionQuestion[] = [
   {
     id: "change_in_others",
     facets: ["desired_change", "people_cared_about"],

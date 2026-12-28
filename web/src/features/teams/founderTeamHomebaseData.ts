@@ -18,7 +18,7 @@ import {
   type WorkbookRow,
 } from "@/features/teams/founderTeamHomebaseModel";
 
-export { buildFounderTeamHomebaseReadModel } from "@/features/teams/founderTeamHomebaseModel";
+;
 export type {
   FounderTeamDashboardSummary,
   FounderTeamHomebase,

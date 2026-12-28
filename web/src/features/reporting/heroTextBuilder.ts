@@ -356,22 +356,22 @@ function resolveEnglishImpactSentence(input: HeroTextInput) {
   }
 }
 
-export function buildPrimarySentence(signal: SelfReportSignal | null) {
+function buildPrimarySentence(signal: SelfReportSignal | null) {
   if (!signal) return null;
   return resolveSentence(PRIMARY_SENTENCES, signal);
 }
 
-export function buildWorkModeSentence(signal: SelfReportSignal | null) {
+function buildWorkModeSentence(signal: SelfReportSignal | null) {
   if (!signal) return null;
   return resolveSentence(WORK_MODE_SENTENCES, signal);
 }
 
-export function buildTensionSentence(signal: SelfReportSignal | null) {
+function buildTensionSentence(signal: SelfReportSignal | null) {
   if (!signal) return null;
   return resolveSentence(TENSION_SENTENCES, signal);
 }
 
-export function buildImpactSentence(input: HeroTextInput) {
+function buildImpactSentence(input: HeroTextInput) {
   return resolveImpactSentence(input);
 }
 

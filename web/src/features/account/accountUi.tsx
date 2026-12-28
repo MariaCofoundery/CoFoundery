@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { button, CARD } from "@/features/ui/design";
-import { AppIcon, IconTile, type IconName, type IconTone } from "@/features/ui/Icons";
+import { IconTile, type IconName, type IconTone } from "@/features/ui/Icons";
 
 /**
  * Gemeinsame Bausteine fuer „Account & Einstellungen" (Konzeptboard 35): Karten, Knoepfe, Kopfzeile mit Symbol.
@@ -30,9 +30,5 @@ export function SwitchTrack() {
   return (
     <span aria-hidden="true" className="relative inline-block h-[22px] w-[38px] flex-none rounded-full bg-[#d8d5ea] transition-colors peer-checked:bg-[#6d49e0] peer-focus-visible:ring-2 peer-focus-visible:ring-[#6d49e0] peer-focus-visible:ring-offset-2 after:absolute after:left-[3px] after:top-[3px] after:h-4 after:w-4 after:rounded-full after:bg-surface after:transition-all peer-checked:after:left-[19px]" />
   );
-}
-
-export function SettingsIcon({ name, className }: { name: IconName; className?: string }) {
-  return <AppIcon name={name} className={className} />;
 }
 export type { ReactNode };

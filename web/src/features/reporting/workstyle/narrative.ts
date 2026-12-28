@@ -63,7 +63,7 @@ export type AreaPattern =
   | { kind: "mixed"; upper: string[]; middle: string[]; lower: string[] };
 
 /** Kurze Situationsbeschreibungen fuer jedes ordinale Core-Item - nah am Wortlaut, ohne Deutung. */
-export const SITUATIONS: Record<string, string> = {
+const SITUATIONS: Record<string, string> = {
   "EVI-01": "bei einem spontanen Favoriten nach Gegenargumenten suchen",
   "EVI-02": "eine unsichere Annahme vor der Festlegung prüfen",
   "EVI-03": "eine getroffene Entscheidung bei deutlicher Gegeninformation erneut prüfen",
@@ -291,7 +291,7 @@ function areaCopy(profile: ProductProfile, area: AreaKey, locale: AppLocale, oth
 }
 
 /** Die Beschriftung einer Situation: in Fassung 5 neutral und ohne "du" (SITUATIONS_V5), sonst die der jeweiligen Fassung. */
-export function situationLabel(profile: ProductProfile, key: string, locale: AppLocale = "de"): string | undefined {
+function situationLabel(profile: ProductProfile, key: string, locale: AppLocale = "de"): string | undefined {
   if (workstyleGeneration(profile) === "v5") return (locale === "en" ? SITUATIONS_V5_EN : SITUATIONS_V5)[key];
   return (locale === "en" ? SITUATIONS_EN : SITUATIONS)[key];
 }
@@ -345,7 +345,7 @@ export function patternItems(area: AreaKey, items: readonly WorkstyleItem[] = PR
   );
 }
 
-export function minAnswered(area: AreaKey, items: readonly WorkstyleItem[] = PRODUCT_ITEMS) {
+function minAnswered(area: AreaKey, items: readonly WorkstyleItem[] = PRODUCT_ITEMS) {
   return Math.min(3, patternItems(area, items).length);
 }
 
@@ -504,7 +504,7 @@ export function glanceSentence(profile: ProductProfile, area: AreaKey, locale: A
 }
 
 /** Welche Pole ein gemischtes Muster tatsaechlich enthaelt - nur aus den Antworten, ohne Gewichtung. */
-export function mixedVariant(pattern: Extract<AreaPattern, { kind: "mixed" }>): MixedVariant {
+function mixedVariant(pattern: Extract<AreaPattern, { kind: "mixed" }>): MixedVariant {
   if (pattern.upper.length > 0 && pattern.lower.length > 0) return "both";
   return pattern.upper.length > 0 ? "upper" : "lower";
 }
@@ -926,7 +926,7 @@ const FACET_POLES: Record<string, { de: string; en: string }> = {
 };
 
 /** Localize the selected label without changing its value or position. */
-export function displayChoiceLabel(profile: ProductProfile, key: string, locale: AppLocale) {
+function displayChoiceLabel(profile: ProductProfile, key: string, locale: AppLocale) {
   const choice = rawChoice(profile, key);
   const item = productItemsFor(profile).find(i => i.item_key === key);
   if (!choice || !item) return null;

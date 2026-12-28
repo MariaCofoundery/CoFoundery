@@ -13,9 +13,9 @@ import { getPublicAppOrigin, toPublicAppUrl } from "@/lib/publicAppOrigin";
  * hebt man ihn ueber NEWSLETTER_DAILY_LIMIT an.
  */
 const configured = Number(process.env.NEWSLETTER_DAILY_LIMIT);
-export const NEWSLETTER_RUN_LIMIT = Number.isFinite(configured) && configured >= 1 ? Math.min(Math.floor(configured), 100) : 50;
+const NEWSLETTER_RUN_LIMIT = Number.isFinite(configured) && configured >= 1 ? Math.min(Math.floor(configured), 100) : 50;
 
-export function newsletterImageUrl(path: string): string {
+function newsletterImageUrl(path: string): string {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "") ?? "";
   return `${base}/storage/v1/object/public/newsletter/${encodeURIComponent(path)}`;
 }
@@ -36,7 +36,7 @@ export function publicUnsubscribeUrl(subscriberId: string, secret: string, langu
   return `${getPublicAppOrigin()}/abmelden/newsletter/extern?i=${encodeURIComponent(subscriberId)}&t=${newsletterToken(subscriberId, "unsubscribe", secret)}&l=${language}`;
 }
 
-export function renderContextForPublic(subscriberId: string, secret: string, language: "de" | "en"): RenderContext {
+function renderContextForPublic(subscriberId: string, secret: string, language: "de" | "en"): RenderContext {
   return { ...renderContextFor(null, secret), unsubscribeUrl: publicUnsubscribeUrl(subscriberId, secret, language) };
 }
 

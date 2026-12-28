@@ -24,7 +24,6 @@ const codeOnly = (path: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, " ")
     .replace(/(^|[^:])\/\/.*$/gm, "$1");
 
-const RESUME = "src/app/(product)/invite/[sessionId]/resume/route.ts";
 const JOIN_START = "src/app/join/start/route.ts";
 const WELCOME = "src/app/join/welcome/page.tsx";
 const JOIN_CLIENT = "src/app/join/JoinClient.tsx";
@@ -37,15 +36,12 @@ function walk(dir: string): string[] {
   });
 }
 
-test("A/B/C: \"Fortsetzen\" (resume) leitet nur weiter und schreibt nichts", () => {
-  const route = codeOnly(RESUME);
-  assert.ok(!/SERVICE_ROLE|createSupabaseClient|createPrivilegedClient/.test(route), "kein Service-Role-Client mehr");
-  assert.ok(!/\.(update|upsert|insert|delete)\(|\.rpc\(|\.from\(/.test(route), "kein Datenbankzugriff im GET");
-  assert.match(route, /NextResponse\.redirect\(new URL\(buildInvitationStartHref\(invitationId\)/);
-  // Die Aufgabe auf der Startseite und die Verbindungen zeigen auf diesen Weg
-  // (die eingeklappte Einladungsliste der Startseite gibt es seit 04.11.2026 nicht mehr).
-  assert.match(source("src/features/dashboard/founderDashboardTasks.ts"), /href: `\/invite\/\$\{encodeURIComponent\(invitation\.id\)\}\/resume`/);
-  assert.match(source("src/features/connections/founderConnectionsModel.ts"), /`\/invite\/\$\{encodeURIComponent\(invitation\.id\)\}\/resume`/);
+test("A/B/C: \"Fortsetzen\" fuehrt direkt in den Beitrittsdialog", () => {
+  // Seit 28.12.2026 zeigen die Aufgabe auf der Startseite und die Verbindungen
+  // direkt auf /join/start; der Zwischenschritt /invite/[id]/resume ist entfallen
+  // (alte Links leitet next.config.mjs weiter).
+  assert.match(source("src/features/dashboard/founderDashboardTasks.ts"), /href: `\/join\/start\?invitationId=\$\{encodeURIComponent\(invitation\.id\)\}`/);
+  assert.match(source("src/features/connections/founderConnectionsModel.ts"), /`\/join\/start\?invitationId=\$\{encodeURIComponent\(invitation\.id\)\}`/);
 });
 
 test("A: kein Route Handler (GET/HEAD) und keine Seite nimmt eine Einladung an", () => {

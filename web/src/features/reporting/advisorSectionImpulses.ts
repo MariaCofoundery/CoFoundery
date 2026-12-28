@@ -30,7 +30,7 @@ type AdvisorImpulseSectionMeta = Record<
   { title: string; description: string; placeholder: string }
 >;
 
-export const ADVISOR_IMPULSE_SECTION_META: AdvisorImpulseSectionMeta = {
+const ADVISOR_IMPULSE_SECTION_META: AdvisorImpulseSectionMeta = {
   report_overview: {
     title: "Gesamteindruck",
     description: "Kurzer Advisor-Blick auf die Angaben des Teams und hilfreiche Gesprächsthemen.",

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { buildWorkbookDeepDiveHref } from "@/features/reporting/workbookNavigation";
 
@@ -49,11 +49,10 @@ test("saved topic links retain their original encoding for historical compatibil
   assert.notEqual(conflictHref, openPointHref);
 });
 
-test("historical deep-dive URLs render saved content; intro routes to Setup", () => {
-  const intro = readFileSync("src/app/(product)/founder-alignment/workbook/intro/page.tsx", "utf8");
-  const page = readFileSync("src/app/(product)/founder-alignment/workbook/page.tsx", "utf8");
-  assert.match(intro, /currentTeamForInvitation/);
-  assert.match(intro, /teams\/\$\{team\}\/setup/);
-  assert.match(page, /HistoricalWorkbookPage/);
-  assert.doesNotMatch(page, /FounderAlignmentWorkbookClient|currentStepId|deepDiveTopicsHref/);
+test("historical workbook URLs are gone and redirect", () => {
+  // Seit 28.12.2026 sind die Workbook-Seiten (inkl. intro) entfernt; gemerkte Adressen leiten weiter.
+  assert.ok(!existsSync("src/app/(product)/founder-alignment/workbook"));
+  assert.ok(
+    readFileSync("next.config.mjs", "utf8").includes('{ source: "/founder-alignment/workbook/:path*", destination: "/align", permanent: false }'),
+  );
 });

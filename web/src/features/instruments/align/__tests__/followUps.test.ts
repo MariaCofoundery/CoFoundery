@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { basisAnswered, followUpApplies } from "@/features/instruments/align/followUps";
 import { getItemsV22 } from "@/features/instruments/align/registries";
@@ -12,7 +11,6 @@ import { getItemsV22 } from "@/features/instruments/align/registries";
  * verlangt, aber unsichtbar).
  */
 
-const read = (path: string) => readFileSync(path, "utf8");
 
 test("eine Nicht-Antwort loest keine Anschlussfrage aus", () => {
   assert.equal(basisAnswered({ missingCode: "prefer_not_to_say" }), false);
@@ -61,20 +59,6 @@ test("die realen Anschlussfragen haengen an ihrer eigenen Ausgangsfrage", () => 
   assert.equal(followUpApplies({}, get), true);
 });
 
-test("Oberflaeche, Abgabe und Teambereitschaft benutzen dieselbe Regel", () => {
-  const ui = read("src/features/instruments/align/Questionnaire.tsx");
-  // Phase 1.1: dieselbe Funktion wie bei der Abgabe - inklusive der
-  // Antworten, bei denen die Anschlussfrage ueberhaupt passt - und aus dem
-  // lokalen Zustand (`answers`), also sofort beim Ankreuzen.
-  assert.match(ui, /!item\.basisItemId \|\|\s*followUpApplies\(\s*\{ showAfter: item\.basisItemId, showAfterOptions: item\.basisOptionIds \?\? null \},\s*\(itemId\) => answers\[itemId\],\s*\)/);
-  // Nicht mehr pauschal an den L01-Eintraegen.
-  assert.doesNotMatch(ui, /!item\.basisItemId \|\| basisEntries\.length > 0/);
-
-  const submit = read("src/features/instruments/align/answerActions.ts");
-  assert.match(submit, /\.select\("block_id, value, missing_code"\)/);
-  assert.match(submit, /if \(!followUpApplies\(item, \(itemId\) => antwort\.get\(itemId\)\)\) return false;/);
-  assert.doesNotMatch(submit, /item\.showAfter && !beantwortet\.has\(item\.showAfter\)/);
-
-  const readiness = read("src/features/instruments/workstyle/teamReadiness.ts");
-  assert.match(readiness, /followUpApplies\(item, key => ventureAnswer\.get\(key\)\)/);
-});
+// Die Pruefung "Oberflaeche, Abgabe und Teambereitschaft benutzen dieselbe Regel" ist seit 28.12.2026 entfallen:
+// Fragebogen (align/Questionnaire.tsx), Abgabe (align/answerActions.ts) und die v1-Teambereitschaft
+// (instruments/workstyle/teamReadiness.ts) sind entfernt.

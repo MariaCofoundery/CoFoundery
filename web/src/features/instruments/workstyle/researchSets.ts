@@ -26,7 +26,7 @@ const spec = researchSetsV1 as unknown as ResearchSetSpec;
 const pool = new Map(WORKSTYLE_PRETEST_V3.items.map(item => [item.item_key, item]));
 const revised = new Map(spec.revised_items.map(item => [item.item_key, item as WorkstyleItem]));
 
-export function validateResearchSets(value: ResearchSetSpec = spec): void {
+function validateResearchSets(value: ResearchSetSpec = spec): void {
   const fail = (code: string) => { throw new Error(`invalid_research_sets:${code}`); };
   if (value.research_set_version !== RESEARCH_SET_VERSION || value.core_manifest_version !== "3.0.0") fail("version");
   const [a, b] = [value.sets.A, value.sets.B];

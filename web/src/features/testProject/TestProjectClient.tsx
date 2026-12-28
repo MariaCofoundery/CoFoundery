@@ -128,7 +128,7 @@ export function EditableList({
  * Wer macht was (Feedback an Maria, 04.11.2026): je Aufgabe Text, Person oder beide, und optional
  * der Bereich. Die Bereiche schlaegt eine Liste aus dem Capability-Vokabular vor; frei schreiben geht auch.
  */
-export function TaskList({
+function TaskList({
   tasks, onChange, participants, fieldSuggestions, labels,
 }: {
   tasks: TestProjectTask[];

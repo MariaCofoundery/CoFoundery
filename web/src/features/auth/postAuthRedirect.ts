@@ -20,15 +20,15 @@ function normalizePath(value: string | null | undefined, fallback = "/dashboard"
   return trimmed.startsWith("/") ? trimmed : fallback;
 }
 
-export function isJoinContinuationPath(path: string) {
+function isJoinContinuationPath(path: string) {
   return path === "/join" || path.startsWith("/join/");
 }
 
-export function isAdvisorInviteContinuationPath(path: string) {
+function isAdvisorInviteContinuationPath(path: string) {
   return path === "/advisor/invite/continue" || path.startsWith("/advisor/invite/continue?");
 }
 
-export function buildWelcomeRedirectPath(nextPath: string) {
+function buildWelcomeRedirectPath(nextPath: string) {
   const normalizedNext = normalizePath(nextPath);
   if (normalizedNext === "/dashboard") {
     return "/welcome";

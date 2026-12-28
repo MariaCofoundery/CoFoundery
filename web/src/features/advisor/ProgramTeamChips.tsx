@@ -7,7 +7,7 @@ type Chip = { key: string; text: string; tone: "ok" | "open" | "wait" };
  * Die Chips einer Teamzeile: Klartext statt Zahl, "erledigt" in Grün, "offen" grau, "fehlt noch" in Orange. Höchstens vier Stück, damit
  * die Liste ruhig bleibt; der Rest steht auf der Teamseite (Accelerator-Programm, 01.12.2026).
  */
-export async function buildProgramTeamChips(checklist: ProgramChecklist, locale: string, optional: readonly string[] = []): Promise<{ chips: Chip[]; more: number }> {
+async function buildProgramTeamChips(checklist: ProgramChecklist, locale: string, optional: readonly string[] = []): Promise<{ chips: Chip[]; more: number }> {
   const t = await getTranslations("advisor.programTeams.chips");
   const tViews = await getTranslations("advisor.teamProgram.views");
   const chips: Chip[] = [];

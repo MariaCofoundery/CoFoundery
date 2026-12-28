@@ -20,7 +20,7 @@ const SOURCES = {
   onDark: "/brand/made2found-logo-on-dark.png",
 } as const;
 
-export const BRAND_CLAIM = "From People to Impact";
+const BRAND_CLAIM = "From People to Impact";
 
 type BrandLogoProps = {
   tone?: keyof typeof SOURCES;

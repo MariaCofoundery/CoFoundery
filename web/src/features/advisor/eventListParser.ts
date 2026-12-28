@@ -94,7 +94,7 @@ const tidy = (value: string) =>
     .trim();
 
 /** Eine Zeile lesen. Ohne Tag: keine Veranstaltung. */
-export function parseEventLine(line: string, context: { today: string; formats?: { formatId: string; label: string }[] }): ParsedEvent | null {
+function parseEventLine(line: string, context: { today: string; formats?: { formatId: string; label: string }[] }): ParsedEvent | null {
   const dateMatch = new RegExp(DATE.source, "iu").exec(line);
   if (!dateMatch) return null;
   const day = dayOf(dateMatch, context.today);

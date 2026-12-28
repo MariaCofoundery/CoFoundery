@@ -53,14 +53,7 @@ import { getOwnPersonResources, type PersonResource } from "@/features/ai/person
 import { ResourceProposalSection } from "@/features/ai/ResourceProposalSection";
 import { RESOURCE_LABEL_MAX } from "@/features/ai/resourceExtraction";
 import { OwnResourcesSection } from "@/features/profile/OwnResourcesSection";
-import {
-  buildAboutYou,
-  recommendNextStep,
-  isMarkableStep,
-  type AboutYouStation as AboutYouStationModel,
-  type StationId,
-  type StepId,
-} from "@/features/profile/aboutYou";
+import { buildAboutYou, recommendNextStep, type AboutYouStation as AboutYouStationModel } from "@/features/profile/aboutYou";
 import { getAboutYouFacts } from "@/features/profile/aboutYouData";
 import { AboutYouStation } from "@/features/profile/AboutYouStation";
 import { SectionMarkToggle } from "@/features/profile/SectionMarkToggle";
@@ -104,19 +97,6 @@ const PAGE_STEPS = [
 type PageStep = (typeof PAGE_STEPS)[number];
 const isPageStep = (value: unknown): value is PageStep =>
   typeof value === "string" && (PAGE_STEPS as readonly string[]).includes(value);
-
-/** Zu welcher Station ein Schritt gehoert - fuer den Weg zurueck. */
-const STATION_OF_STEP: Record<StepId, StationId> = {
-  basis: "basis",
-  arbeitsweise: "arbeitsweise",
-  gespraech: "mitbringen",
-  faehigkeiten: "mitbringen",
-  erfahrung: "mitbringen",
-  verantwortung: "mitbringen",
-  staerken: "mitbringen",
-  antrieb: "antrieb",
-  ressourcen: "ressourcen",
-};
 
 // Muessen mit den Schluesseln in messages/<sprache>/capability.json
 // uebereinstimmen.

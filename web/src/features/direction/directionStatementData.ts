@@ -18,10 +18,10 @@ import type { DirectionFacet } from "./directionInterviewGuide";
  * liest, wäre ein Versprechen, das nichts einlöst.
  */
 
-export const DIRECTION_CONFIDENCES = ["stated", "one_example", "recurring", "tentative"] as const;
+const DIRECTION_CONFIDENCES = ["stated", "one_example", "recurring", "tentative"] as const;
 export type DirectionConfidence = (typeof DIRECTION_CONFIDENCES)[number];
 
-export const DIRECTION_ORIGINS = ["own_words", "confirmed_proposal", "edited_proposal"] as const;
+const DIRECTION_ORIGINS = ["own_words", "confirmed_proposal", "edited_proposal"] as const;
 export type DirectionOrigin = (typeof DIRECTION_ORIGINS)[number];
 
 export type DirectionStatement = {

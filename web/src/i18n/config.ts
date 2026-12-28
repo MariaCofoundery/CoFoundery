@@ -5,7 +5,7 @@ export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
 export const DEFAULT_LOCALE: AppLocale = "de";
 export const LOCALE_COOKIE_NAME = "cofoundery_locale";
 
-export function isAppLocale(value: string | null | undefined): value is AppLocale {
+function isAppLocale(value: string | null | undefined): value is AppLocale {
   return SUPPORTED_LOCALES.includes(value as AppLocale);
 }
 

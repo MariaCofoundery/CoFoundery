@@ -31,7 +31,7 @@ export const RESEARCH_CONSENT_SURFACES = ["notice", "settings"] as const;
 export type ResearchConsentSurface = (typeof RESEARCH_CONSENT_SURFACES)[number];
 
 /** Die Schlüssel aus `messages/<locale>/researchConsent.json`, die die jeweilige Stelle zeigt. */
-export const RESEARCH_CONSENT_COPY_KEYS: Readonly<Record<ResearchConsentSurface, readonly string[]>> = {
+const RESEARCH_CONSENT_COPY_KEYS: Readonly<Record<ResearchConsentSurface, readonly string[]>> = {
   notice: ["notice.eyebrow", "notice.title", "notice.body", "notice.decline", "notice.accept"],
   settings: ["settings.title", "settings.description", "settings.activate", "settings.withdraw", "settings.withdrawal"],
 };

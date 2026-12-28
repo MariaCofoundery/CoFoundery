@@ -118,7 +118,7 @@ for (const definition of VALUES_QUESTION_DEFINITIONS) {
   VALUE_QUESTION_BY_ID.set(normalizeId(definition.questionId), definition);
 }
 
-export function getValuesQuestionDefinition(questionId: string | null | undefined) {
+function getValuesQuestionDefinition(questionId: string | null | undefined) {
   if (!questionId) return null;
   return VALUE_QUESTION_BY_ID.get(normalizeId(questionId)) ?? null;
 }

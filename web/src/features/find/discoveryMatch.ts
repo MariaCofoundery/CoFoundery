@@ -82,7 +82,7 @@ export const NOTICEABLE_DISTANCE = 0.25;
 export const MIN_COVERAGE = 0.5;
 
 /** Die Zielentfernung bei gewünschter Ergänzung. */
-export const TARGET_DISTANCE = 0.5;
+const TARGET_DISTANCE = 0.5;
 
 // ---------------------------------------------------------------------------
 // Abstand und Passung je Frage
@@ -122,7 +122,7 @@ export function fitComplementary(distance: number): number {
 // Passung je Thema
 // ---------------------------------------------------------------------------
 
-export const THEME_VERDICTS = [
+const THEME_VERDICTS = [
   /** Ähnlichkeit gewünscht und gefunden. */
   "strong_match",
   /** Ergänzung gewünscht und gefunden. */
@@ -179,7 +179,7 @@ export type ThemeDistance = {
 };
 
 /** Der Abstand eines Themas aus zwei Antwortsätzen. */
-export function themeDistance(theme: DiscoveryTheme, self: Answers, other: Answers): ThemeDistance {
+function themeDistance(theme: DiscoveryTheme, self: Answers, other: Answers): ThemeDistance {
   const numeric = theme.items.filter((item) => item.numeric);
   const distances: number[] = [];
 
@@ -208,7 +208,7 @@ export function themeDistance(theme: DiscoveryTheme, self: Answers, other: Answe
  * DIE EINZIGE STELLE, AN DER GEURTEILT WIRD. Wo die Abstände herkommen, ist
  * ihr gleich.
  */
-export function judgeTheme(preference: ThemePreference, distances: ThemeDistance): ThemeResult {
+function judgeTheme(preference: ThemePreference, distances: ThemeDistance): ThemeResult {
   const base = {
     themeId: distances.themeId,
     direction: preference.direction,

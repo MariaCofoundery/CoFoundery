@@ -32,7 +32,7 @@ function privilegedClient() {
   return createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
-export function reminderTargetPath(step: PreparedRow["next_step"]) {
+function reminderTargetPath(step: PreparedRow["next_step"]) {
   if (step === "workstyle") return CURRENT_WORKSTYLE_HREF;
   if (step === "find") return "/discovery/profile";
   if (step === "connect") return "/connect/profile";

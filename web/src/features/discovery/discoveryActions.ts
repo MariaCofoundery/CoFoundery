@@ -1,19 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import {
-  DISCOVERY_ALIGNMENT_DIMENSIONS,
-  DISCOVERY_PRIORITY_KEYS,
-  type DiscoveryPreferencesInput,
-  type DiscoveryProfileInput,
-} from "@/features/discovery/discoveryTypes";
-import {
-  getOwnDiscoveryProfile,
-  getOwnSearchPreferences,
-  upsertOwnDiscoveryProfile,
-  upsertOwnSearchPreferences,
-  upsertOwnDiscoveryV2SearchPreferences,
-} from "@/features/discovery/discoveryData";
+import { type DiscoveryProfileInput } from "@/features/discovery/discoveryTypes";
+import { getOwnDiscoveryProfile, upsertOwnDiscoveryProfile, upsertOwnDiscoveryV2SearchPreferences } from "@/features/discovery/discoveryData";
 import {
   filterDiscoveryProfilePublishIssues,
   type DiscoveryPreferencesResult,
@@ -21,11 +10,7 @@ import {
   type DiscoveryProfilePauseResult,
   type DiscoveryProfilePublishResult,
 } from "@/features/discovery/discoveryProfileFeedback";
-import {
-  getDiscoveryProfilePublishIssues,
-  normalizeDiscoveryPreferencesInput,
-  normalizeDiscoveryProfileInput,
-} from "@/features/discovery/discoveryValidation";
+import { getDiscoveryProfilePublishIssues, normalizeDiscoveryProfileInput } from "@/features/discovery/discoveryValidation";
 import { notifyDiscoverySavedSearchMatches } from "@/features/discovery/discoverySavedSearchNotifications";
 import { getPersonCore, type PersonCore } from "@/features/profile/personCoreData";
 import { createClient } from "@/lib/supabase/server";
@@ -83,36 +68,6 @@ function getStringList(formData: FormData, names: string[]) {
   return values.map((value) => value.trim()).filter(Boolean);
 }
 
-function parseJsonObject(value: string) {
-  const normalized = value.trim();
-  if (!normalized) {
-    return null;
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(normalized);
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function getJsonObject(formData: FormData, names: string[]) {
-  for (const name of names) {
-    const value = formData.get(name);
-    if (typeof value !== "string") {
-      continue;
-    }
-
-    const parsed = parseJsonObject(value);
-    if (parsed) {
-      return parsed;
-    }
-  }
-
-  return null;
-}
-
 /**
  * Identitaet kommt aus person_core, nicht aus diesem Formular. Sie wird an
  * einem Ort gepflegt - auf /profile - und von dort verteilt. Diese Seite
@@ -150,84 +105,6 @@ function parseDiscoveryProfileFormData(
     ventureGoal: getFirstString(formData, ["ventureGoal", "venture_goal"]),
     searchIntent: getFirstString(formData, ["searchIntent", "search_intent"]),
     startHorizon: getFirstString(formData, ["startHorizon", "start_horizon"]),
-  };
-}
-
-function parseDiscoveryV2AlignmentPreferences(formData: FormData) {
-  return Object.fromEntries(
-    DISCOVERY_ALIGNMENT_DIMENSIONS.map((dimension) => [
-      dimension,
-      {
-        importance: getFirstString(formData, [`alignmentImportance.${dimension}`]),
-        relationPreference: getFirstString(formData, [
-          `alignmentRelationPreference.${dimension}`,
-        ]),
-      },
-    ])
-  );
-}
-
-function parsePriorityWeightsFormData(formData: FormData) {
-  const parsed = getJsonObject(formData, ["priorityWeights", "priority_weights"]);
-  if (parsed) {
-    return parsed;
-  }
-
-  const weights: Record<string, string> = {};
-  for (const key of DISCOVERY_PRIORITY_KEYS) {
-    const value = getFirstString(formData, [
-      `priorityWeights.${key}`,
-      `priority_weights.${key}`,
-      `priority_${key}`,
-    ]);
-    if (value !== "") {
-      weights[key] = value;
-    }
-  }
-
-  return weights;
-}
-
-function parseMustHavesFormData(formData: FormData) {
-  const parsed = getJsonObject(formData, ["mustHaves", "must_haves"]);
-  if (parsed) {
-    return parsed;
-  }
-
-  return {
-    minimumAvailabilityHoursPerWeek: getFirstString(formData, [
-      "minimumAvailabilityHoursPerWeek",
-      "minimum_availability_hours_per_week",
-    ]),
-    acceptedRemoteModes: getStringList(formData, ["acceptedRemoteModes", "accepted_remote_modes"]),
-    requiredRolesAny: getStringList(formData, ["requiredRolesAny", "required_roles_any"]),
-    requiredIndustriesAny: getStringList(formData, [
-      "requiredIndustriesAny",
-      "required_industries_any",
-    ]),
-    acceptedCommitmentLevels: getStringList(formData, [
-      "acceptedCommitmentLevels",
-      "accepted_commitment_levels",
-    ]),
-    acceptedVentureStages: getStringList(formData, [
-      "acceptedVentureStages",
-      "accepted_venture_stages",
-    ]),
-    acceptedVentureGoals: getStringList(formData, [
-      "acceptedVentureGoals",
-      "accepted_venture_goals",
-    ]),
-  };
-}
-
-function parseDiscoveryPreferencesFormData(formData: FormData): DiscoveryPreferencesInput {
-  return {
-    priorityWeights: parsePriorityWeightsFormData(formData),
-    mustHaves: parseMustHavesFormData(formData),
-    includeAssessmentSignals: getFirstString(formData, [
-      "includeAssessmentSignals",
-      "include_assessment_signals",
-    ]),
   };
 }
 
@@ -317,37 +194,6 @@ export async function saveDiscoveryV2SearchPreferencesAction(
   }
 }
 
-export async function saveDiscoveryV2AlignmentPreferencesAction(
-  formData: FormData
-): Promise<DiscoveryPreferencesResult> {
-  const userId = await getAuthenticatedUserId();
-  if (!userId) return { ok: false, reason: "not_authenticated" };
-
-  try {
-    const existing = await getOwnSearchPreferences(userId);
-    const enabled = getFirstString(formData, ["discoveryV2AlignmentEnabled"]);
-
-    await upsertOwnSearchPreferences(userId, {
-      priorityWeights: existing?.priorityWeights ?? {},
-      mustHaves: existing?.mustHaves,
-      includeAssessmentSignals: existing?.includeAssessmentSignals ?? false,
-      discoveryV2AlignmentEnabled: enabled,
-      // Abgeschaltet heisst "nutze ich gerade nicht", nicht "vergiss es".
-      // Die Felder sind dann eingeklappt und kommen gar nicht erst im
-      // Formular an - ohne diese Zeile loeschte jedes Speichern im
-      // abgeschalteten Zustand die einmal gewaehlten Dimensionen, und beim
-      // Wiedereinschalten stuende alles auf Anfang.
-      discoveryV2AlignmentPreferences: enabled
-        ? parseDiscoveryV2AlignmentPreferences(formData)
-        : existing?.discoveryV2AlignmentPreferences ?? {},
-    });
-    revalidateDiscoveryPaths();
-    return { ok: true, reason: "preferences_saved" };
-  } catch {
-    return { ok: false, reason: "preferences_save_failed" };
-  }
-}
-
 /**
  * Der Abgleich mit gespeicherten Suchen, nachdem ein Profil sichtbar wurde.
  *
@@ -374,59 +220,6 @@ async function notifyDiscoverySavedSearches(userId: string) {
     remoteMode: published.remoteMode,
     capabilityAreaIds: [],
   });
-}
-
-export async function publishDiscoveryProfileAction(): Promise<DiscoveryProfilePublishResult> {
-  const userId = await getAuthenticatedUserId();
-  if (!userId) {
-    return unauthenticatedPublishResult();
-  }
-
-  try {
-    const profile = await getOwnDiscoveryProfile(userId);
-    if (!profile) {
-      return {
-        ok: false,
-        reason: "profile_missing",
-      };
-    }
-
-    const issues = getDiscoveryProfilePublishIssues(profile);
-    if (issues.length > 0) {
-      return {
-        ok: false,
-        reason: "profile_not_publishable",
-        issues,
-      };
-    }
-
-    await upsertOwnDiscoveryProfile(userId, {
-      ...profile,
-      status: "active",
-      publishedAt: profile.publishedAt ?? new Date().toISOString(),
-    });
-
-    await notifyDiscoverySavedSearches(userId);
-    revalidateDiscoveryPaths();
-    return {
-      ok: true,
-      reason: "profile_published",
-    };
-  } catch (error) {
-    const issues = getPublishabilityIssues(error);
-    if (issues.length > 0) {
-      return {
-        ok: false,
-        reason: "profile_not_publishable",
-        issues,
-      };
-    }
-
-    return {
-      ok: false,
-      reason: "publish_failed",
-    };
-  }
 }
 
 export async function publishDiscoveryProfileFromFormAction(
@@ -520,34 +313,6 @@ export async function pauseDiscoveryProfileAction(): Promise<DiscoveryProfilePau
     return {
       ok: false,
       reason: "pause_failed",
-    };
-  }
-}
-
-export async function saveDiscoveryPreferencesAction(
-  formData: FormData
-): Promise<DiscoveryPreferencesResult> {
-  const userId = await getAuthenticatedUserId();
-  if (!userId) {
-    return {
-      ok: false,
-      reason: "not_authenticated",
-    };
-  }
-
-  try {
-    const input = normalizeDiscoveryPreferencesInput(parseDiscoveryPreferencesFormData(formData));
-    await upsertOwnSearchPreferences(userId, input);
-
-    revalidateDiscoveryPaths();
-    return {
-      ok: true,
-      reason: "preferences_saved",
-    };
-  } catch {
-    return {
-      ok: false,
-      reason: "preferences_save_failed",
     };
   }
 }

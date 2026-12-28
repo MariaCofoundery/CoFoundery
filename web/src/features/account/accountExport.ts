@@ -300,7 +300,7 @@ const BEWUSST_NICHT_DABEI = [
 
 
 /** Spalten, die nie in den Export kommen, gleich aus welcher Tabelle: Zugangsschluessel als Hash. */
-export const ACCOUNT_EXPORT_SECRET_COLUMN = /token_hash$/;
+const ACCOUNT_EXPORT_SECRET_COLUMN = /token_hash$/;
 
 export function withoutSecrets(row: unknown): unknown {
   if (!row || typeof row !== "object" || Array.isArray(row)) return row;

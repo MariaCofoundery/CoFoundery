@@ -9,7 +9,7 @@ const codeOnly = (path: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, " ")
     .replace(/(^|[^:])\/\/.*$/gm, "$1");
 
-const REPORT_PAGE = "src/app/(product)/advisor/report/page.tsx";
+// Die Advisor-Berichtsseite (/advisor/report) ist seit 28.12.2026 entfernt; es bleibt das Dashboard.
 const DASHBOARD_PAGE = "src/app/(product)/advisor/dashboard/page.tsx";
 const LOADER = "src/features/reporting/advisorReportPageData.ts";
 const SHELL = "src/features/navigation/ProductShell.tsx";
@@ -20,7 +20,7 @@ test("die abgeschaltete Debug-Oberfläche ist weg, nicht nur abgeschaltet", () =
   // Uebersetzungsschluessel. Abgeschalteter Code ist die schlechteste Sorte:
   // Er kostet beim Lesen genauso viel wie lebender, aber niemand merkt, wenn
   // er verrottet.
-  for (const page of [REPORT_PAGE, DASHBOARD_PAGE]) {
+  for (const page of [DASHBOARD_PAGE]) {
     const code = codeOnly(page);
     assert.doesNotMatch(code, /const debug = false/, `${page}: der Schalter steht noch da`);
     assert.doesNotMatch(code, /\{debug \?/, `${page}: es hängt noch Oberfläche daran`);
@@ -70,13 +70,4 @@ test("die verwaisten Übersetzungen sind mitgegangen", () => {
       assert.equal(report[key], undefined, `${locale}: report.${key} liegt noch da`);
     }
   }
-});
-
-test("der abgewiesene Zugriff endet weiterhin auf dem Dashboard", () => {
-  // Der Debug-Zweig sass MITTEN in der Ablehnung. Beim Herausnehmen darf die
-  // Weiterleitung nicht mitgehen - sonst faellt jemand ohne Freigabe auf eine
-  // halb gerenderte Seite.
-  const page = source(REPORT_PAGE);
-  const denial = page.slice(page.indexOf('data.status === "forbidden"'));
-  assert.match(denial.slice(0, 200), /redirect\("\/advisor\/dashboard"\)/);
 });

@@ -18,8 +18,6 @@ const FILES = [
   "messages/en/workstyleFlow.json", "messages/en/teams.json", "messages/en/profile.json",
   "messages/en/advisor.json", "messages/en/auth.json",
   "src/features/instruments/align/display.en.json", "src/features/instruments/align/displayOptions.en.json",
-  "src/features/instruments/align/cards.en.json", "src/features/instruments/align/cardsLegacy.en.json",
-  "src/features/instruments/align/screens.profile.en.json", "src/features/instruments/align/screens.venture.en.json",
   "src/features/instruments/workstyle/display.en.json", "src/features/instruments/workstyle/display.v4.en.json",
 ];
 
@@ -97,8 +95,8 @@ test("an answer option reads the same in readouts, maps and discussion prompts",
     }
     assert.equal(alignmentOptionText(item.prompt, "mittel", "en"), "Moderately", id);
   }
-  // Maps and both card libraries use the prompt-aware mapping.
-  for (const file of ["src/features/instruments/align/AlignMaps.tsx", "src/features/instruments/v21/conversationCardsV21.ts"]) {
+  // Maps use the prompt-aware mapping. (conversationCardsV21.ts was removed on 28.12.2026.)
+  for (const file of ["src/features/instruments/align/AlignMaps.tsx"]) {
     const source = readFileSync(file, "utf8");
     assert.match(source, /alignmentOptionText\(/, file);
     assert.doesNotMatch(source, /alignmentDisplayText\((value\.label|v|label|row\.(ordinal|a|b)\.label)\b/, file);

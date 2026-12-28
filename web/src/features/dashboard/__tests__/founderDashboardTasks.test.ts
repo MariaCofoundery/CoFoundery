@@ -196,7 +196,7 @@ test("only actionable incoming invitations become tasks", () => {
     ],
   }));
   assert.deepEqual(tasks.map((task) => task.id), ["invitation:incoming"]);
-  assert.equal(tasks[0]?.href, "/invite/incoming/resume");
+  assert.equal(tasks[0]?.href, "/join/start?invitationId=incoming");
 });
 
 test("Discovery intros are recipient-only and expose no search preferences", () => {

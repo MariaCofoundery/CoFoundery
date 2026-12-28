@@ -17,6 +17,26 @@ const nextConfig = {
       { source: "/network/:path*", destination: "/connect/:path*", permanent: false },
       // Die Seite fuer Programme hiess bis 28.12.2026 /fuer-advisor (oeffentlich, in der Sitemap). Dauerhaft umgezogen.
       { source: "/fuer-advisor", destination: "/fuer-programme", permanent: true },
+      // Altlasten entfernt am 28.12.2026 (Maria: "alles alt, kann weg"). Gespeicherte Links landen auf dem heutigen Gegenstueck.
+      { source: "/me/base/:path*", destination: "/me/profile", permanent: false },
+      { source: "/me/values/:path*", destination: "/me/profile", permanent: false },
+      { source: "/me/report", destination: "/me/profile", permanent: false },
+      { source: "/report/:path*", destination: "/me/profile", permanent: false },
+      { source: "/founder-alignment/profil/:path*", destination: "/me/profile/workstyle", permanent: false },
+      { source: "/founder-alignment/pilot/:path*", destination: "/align", permanent: false },
+      { source: "/founder-alignment/versionen", destination: "/align", permanent: false },
+      { source: "/founder-alignment/workbook/:path*", destination: "/align", permanent: false },
+      { source: "/founder-alignment/prepare-conversation", destination: "/align", permanent: false },
+      { source: "/founder-alignment/suche", destination: "/discovery/suche", permanent: false },
+      { source: "/founder-alignment/vorhaben/antworten", destination: "/founder-alignment/vorhaben/beta", permanent: false },
+      { source: "/founder-alignment/vorhaben/bestaetigen", destination: "/founder-alignment/vorhaben/beta", permanent: false },
+      { source: "/matching/:path*", destination: "/connections", permanent: false },
+      { source: "/workspaces/:path*", destination: "/connections", permanent: false },
+      { source: "/advisor/report", destination: "/advisor/begleitung", permanent: false },
+      { source: "/advisor/snapshot", destination: "/advisor/begleitung", permanent: false },
+      // Alte Einladungs- und Sitzungslinks gingen schon vorher in den Einladungsweg; nur echte IDs, nie /invite/new usw.
+      { source: "/invite/:sessionId([0-9a-fA-F-]{36})/:path*", destination: "/join/start?invitationId=:sessionId", permanent: false },
+      { source: "/session/:sessionId([0-9a-fA-F-]{36})/:path*", destination: "/join/start?invitationId=:sessionId", permanent: false },
     ];
   },
 };

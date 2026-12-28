@@ -20,7 +20,7 @@ import type { ItemComparison } from "@/features/instruments/v21/comparisonV21";
 
 export type OrdinalValue = Extract<ReadoutValue, { kind: "ordinal" }>;
 
-export function ordinalOf(entry: ReadoutEntry | null | undefined): OrdinalValue | null {
+function ordinalOf(entry: ReadoutEntry | null | undefined): OrdinalValue | null {
   return entry?.value?.kind === "ordinal" ? entry.value : null;
 }
 

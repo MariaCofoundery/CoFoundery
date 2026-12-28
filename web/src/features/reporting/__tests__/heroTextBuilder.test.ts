@@ -4,7 +4,7 @@ import {
   buildHeroTextExamples,
   buildHeroTextFromScores,
 } from "@/features/reporting/heroTextBuilder";
-import { findEnglishReportCopyQualityIssues } from "@/features/reporting/content/reportCopyGuards";
+import { findEnglishReportCopyQualityIssues } from "@/features/reporting/content/__tests__/reportCopyGuards";
 import { SELF_REPORT_SELECTION_DEBUG_CASES } from "@/features/reporting/selfReportSelection";
 
 test("hero text builder returns deterministic examples for the main audit cases", () => {

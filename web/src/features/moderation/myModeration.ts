@@ -35,7 +35,7 @@ type RawAction = {
   can_state: boolean; can_appeal: boolean;
 };
 
-export function parseMyModeration(raw: unknown): MyModeration | null {
+function parseMyModeration(raw: unknown): MyModeration | null {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as {
     restriction?: { kind: string; until: string | null; action_id: string } | null;

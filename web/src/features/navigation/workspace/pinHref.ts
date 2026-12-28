@@ -4,9 +4,9 @@
  * Formularreste und alles andere fallen weg, damit ein Pin nicht beim Oeffnen eine alte Meldung zeigt.
  * Reine Funktion, laeuft im Browser (Stern) und auf dem Server (Aktion) gleich; die Datenbank prueft die Form noch einmal.
  */
-export const PIN_QUERY_KEYS = ["org", "tab", "ansicht", "art", "filter", "reiter"] as const;
-export const PIN_HREF_MAX = 300;
-export const PIN_LABEL_MAX = 60;
+const PIN_QUERY_KEYS = ["org", "tab", "ansicht", "art", "filter", "reiter"] as const;
+const PIN_HREF_MAX = 300;
+const PIN_LABEL_MAX = 60;
 const WORKSPACE_PATH = /^\/(advisor(\/[A-Za-z0-9_.-]+)*|events(\/[A-Za-z0-9_.-]+)*)$/;
 const SAFE_VALUE = /^[A-Za-z0-9_.%-]{1,80}$/;
 

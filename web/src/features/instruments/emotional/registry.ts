@@ -58,7 +58,7 @@ function freezeDeep<T>(value: T): T {
   return value;
 }
 
-export function validateEcManifest(m: EcManifest) {
+function validateEcManifest(m: EcManifest) {
   if (m.instrument_id !== "founder-emotional-competence-v1") throw new Error("ec_manifest_instrument");
   if (m.items.length !== 51 || m.item_order.length !== 51) throw new Error("ec_manifest_count");
   m.items.forEach((item, index) => {
@@ -73,11 +73,7 @@ validateEcManifest(manifest as EcManifest);
 export const EC_MANIFEST = freezeDeep(manifest as EcManifest);
 export const EC_ITEMS: readonly EcItem[] = EC_MANIFEST.items;
 export const EC_STRAIN_FIRST = EC_MANIFEST.strain_block.first_position;
-export const EC_INSTRUMENT_ID = EC_MANIFEST.instrument_id;
 export const EC_ITEM_VERSION = EC_MANIFEST.item_version;
-
-/** Die sieben Bereiche, die im Bericht vorkommen (Block 8 nur fuer die Person selbst, Kontrollfragen nie). */
-export const EC_REPORT_AREAS = ["WAHR", "REG", "KON", "FB", "REF", "UNS", "VER"] as const satisfies readonly EcArea[];
 
 export function ecItem(key: string): EcItem | undefined {
   return EC_ITEMS.find(item => item.key === key);

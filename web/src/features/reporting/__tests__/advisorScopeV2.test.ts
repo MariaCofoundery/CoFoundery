@@ -76,14 +76,11 @@ test("advisor writes and UI cannot enter founder-only Deep Dive scope", () => {
     "src/features/reporting/founderAlignmentWorkbookActions.ts",
     "utf8"
   );
-  const data = readFileSync("src/features/reporting/founderAlignmentWorkbookData.ts", "utf8");
-  const client = readFileSync("src/features/reporting/FounderAlignmentWorkbookClient.tsx", "utf8");
-
-  assert.match(data, /projectFounderAlignmentWorkbookForLegacyAdvisor\(workbook\)/u);
+  // Workbook-Lesepfad (founderAlignmentWorkbookData.ts) und -Oberflaeche (FounderAlignmentWorkbookClient.tsx) sind
+  // seit 28.12.2026 entfernt; die Schreibsperre in den Aktionen bleibt.
   assert.match(actions, /advisorPatchTargetsFounderOnlyDeepDive/u);
   assert.match(actions, /patch\.stepId === "alignment_open_points"/u);
   assert.match(actions, /founderOnlyEntryIds\.has\(reply\.sourceEntryId\)/u);
-  assert.match(client, /!isAdvisorViewer && isWorkbookDeepDivePilotStep/u);
 
 });
 

@@ -521,7 +521,7 @@ export type TeamCopyV5Staff = {
   nuanceHint: string;
 };
 
-export const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
+const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
   EVI: {
     similar: {
       upper: "{Alle} schauen gern noch einmal genauer hin, bevor eine Entscheidung steht. Wichtig ist nur, dass am Ende auch jemand sagt: So, jetzt ist es entschieden.",
@@ -591,7 +591,7 @@ export const TEAM_V5_STAFF: Record<AreaKey, TeamCopyV5Staff> = {
   },
 };
 
-export const TEAM_V5_STAFF_EN: Record<AreaKey, TeamCopyV5Staff> = {
+const TEAM_V5_STAFF_EN: Record<AreaKey, TeamCopyV5Staff> = {
   EVI: {
     similar: {
       upper: "{All} like to take another close look before a decision is final. It just matters that someone eventually says: right, that's decided.",

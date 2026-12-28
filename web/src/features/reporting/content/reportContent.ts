@@ -97,7 +97,7 @@ export type ReportContent = {
   };
 };
 
-export const REPORT_CONTENT_BY_LOCALE: Record<AppLocale, ReportContent> = {
+const REPORT_CONTENT_BY_LOCALE: Record<AppLocale, ReportContent> = {
   de: REPORT_CONTENT_DE,
   en: REPORT_CONTENT_EN,
 };

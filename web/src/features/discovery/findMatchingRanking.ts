@@ -63,7 +63,7 @@ type SessionClient = ShadowClient & {
 };
 type ServiceClient = Parameters<typeof loadFindMatchingPool>[0];
 
-export const FIND_V01_PAGE_SIZE = 12;
+const FIND_V01_PAGE_SIZE = 12;
 
 /**
  * Höchstens so viele Reasons je Karte. Auswahl (reine Präsentation, keine Gewichtung):
@@ -77,7 +77,7 @@ export const FIND_V01_PAGE_SIZE = 12;
 export const FIND_CARD_REASON_LIMIT = 3;
 
 /** Unterschieds-Reasons - pro Karte höchstens einer, nach den übrigen. */
-export const FIND_DIFFERENCE_REASON_CODES: ReadonlySet<string> = new Set(["FIND_DIFF_START", "FIND_DIFF_COMMITMENT", "FIND_DIFF_GOAL"]);
+const FIND_DIFFERENCE_REASON_CODES: ReadonlySet<string> = new Set(["FIND_DIFF_START", "FIND_DIFF_COMMITMENT", "FIND_DIFF_GOAL"]);
 
 /** Presenter-Ausgabe -> Karten-Reasons. Nur messageKey, erlaubte Daten, Label-Namespaces. */
 export function cardReasonsFromPresented(presented: PresentedMatch): FindCardReason[] {
@@ -100,7 +100,7 @@ export function cardReasonsFromPresented(presented: PresentedMatch): FindCardRea
 }
 
 /** Dieselbe Projektion wie die heutige Suche: Bio, Branchen und letzter Schritt stehen nur auf der Profilseite. */
-export function toSearchCardProfile(profile: FounderDiscoveryProfile): FounderDiscoveryProfile {
+function toSearchCardProfile(profile: FounderDiscoveryProfile): FounderDiscoveryProfile {
   return {
     id: profile.id,
     userId: profile.userId,

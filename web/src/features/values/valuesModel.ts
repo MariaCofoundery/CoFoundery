@@ -28,7 +28,7 @@ export const normalizeValueName = (name: string): string =>
 export type ValueGroup = { name: string; rows: TeamValueRow[] };
 
 /** Die Werte des Teams nach Begriff gruppiert. */
-export function groupByName(rows: TeamValueRow[], catalog: (key: ValueKey) => string): ValueGroup[] {
+function groupByName(rows: TeamValueRow[], catalog: (key: ValueKey) => string): ValueGroup[] {
   const groups = new Map<string, ValueGroup>();
   for (const row of rows) {
     const name = valueName(row, catalog).trim();

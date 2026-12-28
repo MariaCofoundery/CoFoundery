@@ -16,7 +16,7 @@ export const familyName = (key: string, locale: AppLocale) =>
   (labels(locale).families as Record<string, string>)[key] ?? key;
 
 /** Ab "Wiederholt angewandt" (Stufe 4) - dieselbe Tiefe wie im Profil (DEPTH_LEVEL). Selbstauskunft, keine Pruefung. */
-export const EXPERIENCED = 4;
+const EXPERIENCED = 4;
 
 /** Erfahrung als Textchip - eigene Angabe (application_level 1-5). */
 export function experienceChip(level: number | null, locale: AppLocale): string | null {
@@ -49,7 +49,7 @@ export function openResponsibilityRows(people: CapabilityPerson[], areas: Capabi
 }
 
 /** Wie viele offene Bereiche Startseite, Klärblatt und Langbericht nennen - überall gleich (Durchsicht 30.11.2026). */
-export const OPEN_RESPONSIBILITY_LIMIT = 6;
+const OPEN_RESPONSIBILITY_LIMIT = 6;
 
 /** Die offenen Bereiche in der Kurzfassung: dieselbe Regel, dieselbe Reihenfolge, dieselbe Anzahl an allen drei Stellen. */
 export function openResponsibilityList(people: CapabilityPerson[], areas: CapabilityArea[]) {
@@ -63,7 +63,7 @@ export const SOURCING_CHIP: Record<string, { de: string; en: string; tone: "in" 
   depends: { de: "kommt aufs Vorhaben an", en: "depends on the venture", tone: "de" },
 };
 
-export const STATE_EN: Record<ComponentState, string> = {
+const STATE_EN: Record<ComponentState, string> = {
   INTERNALLY_COVERED: "One person wants to take responsibility",
   MULTI_COVERED: "Several want to take responsibility",
   OPEN_INTERNAL: "Important inside the team, but nobody wants to take responsibility",
@@ -80,14 +80,14 @@ export const AI_CHIP: Record<AiLevel, { de: string; en: string }> = {
 };
 
 /** Was zuerst gesagt wird, wenn mehrere Aussagen zutreffen. */
-export const STATE_ORDER: ComponentState[] = ["OPEN_INTERNAL", "SINGLE_POINT_OF_FAILURE", "MULTI_COVERED", "INTERNALLY_COVERED", "GROWTH_AREA", "EXTERNAL_COMPONENT", "DEPENDS", "INSUFFICIENT_DATA"];
+const STATE_ORDER: ComponentState[] = ["OPEN_INTERNAL", "SINGLE_POINT_OF_FAILURE", "MULTI_COVERED", "INTERNALLY_COVERED", "GROWTH_AREA", "EXTERNAL_COMPONENT", "DEPENDS", "INSUFFICIENT_DATA"];
 
 /**
  * "Mögliche Wege" je Bereich - Vorschläge zum Besprechen. Sie hängen an der Einordnung des Bereichs, nicht an einer Aussage über die
  * Personen: Wer einen Bereich zukauft, verantwortet ihn trotzdem. Der Gedanke, Teile eines Startups als fertige Komponenten einzubinden,
  * geht auf Günter Faltin zurück (Kopf schlägt Kapital); die Einordnung der einzelnen Bereiche ist unsere.
  */
-export function waysFor(sourcing: string, locale: AppLocale, audience: "team" | "staff" = "team"): { title: string; text: string; first?: boolean }[] {
+function waysFor(sourcing: string, locale: AppLocale, audience: "team" | "staff" = "team"): { title: string; text: string; first?: boolean }[] {
   // Begleitung (03.12.2026): "das Team" statt "ihr"; dieselben Wege.
   const staff = audience === "staff";
   if (sourcing === "component")

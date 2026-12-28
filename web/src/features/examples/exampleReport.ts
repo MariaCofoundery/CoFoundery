@@ -234,7 +234,6 @@ export function exampleTeamStrengths(locale: "de" | "en" = "de") {
     { personId: "example-carla", name: "Carla", isViewer: false, strengths: [{ label: en ? "Brings people together" : "Bringt Menschen zusammen", statement: en ? "I know the right people and introduce them to each other." : "Ich kenne die richtigen Leute und stelle sie einander vor." }], direction: [{ facet: "desired_change", statement: en ? "That founding teams in the region find the right people faster." : "Dass Gründungsteams in der Region schneller die richtigen Leute finden." }] },
   ];
 }
-export const EXAMPLE_TEAM_STRENGTHS = exampleTeamStrengths("de");
 
 /** Annas eigene Antworten zum Vorhaben (dieselben wie im Beispiel-Vergleich) als Zeilen, wie sie die Profilkarte und der Ich-Langbericht lesen. */
 export function exampleOwnVentureRows() {

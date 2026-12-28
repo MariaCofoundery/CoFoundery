@@ -80,7 +80,7 @@ test("Kalender: Woche ab Montag, Kalenderwoche nach ISO, Ziehen in Monat und Woc
   assert.equal((calendar.match(/<DropDay /g) ?? []).length, 1);
   assert.match(calendar, /<DraggableItem key=\{item\.key\} id=\{item\.key\.slice\(2\)\} kind="post">/);
   const tasks = readFileSync("src/features/advisor/Teamraum.tsx", "utf8");
-  assert.match(tasks, /export const TASK_VIEWS = \["board", "list", "calendar"\] as const;/);
+  assert.match(tasks, /(?:export )?const TASK_VIEWS = \["board", "list", "calendar"\] as const;/);
   assert.match(tasks, /<DropDay key=\{cell\.day\} day=\{cell\.day\} kind="task" move=\{moveTaskDueAction\}/);
 });
 

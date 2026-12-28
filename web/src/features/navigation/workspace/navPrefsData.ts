@@ -10,7 +10,7 @@ type Client = Awaited<ReturnType<typeof createClient>>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-export function parseOrgPins(row: { pinned?: unknown; pinned_pages?: unknown } | null | undefined): OrgPins | null {
+function parseOrgPins(row: { pinned?: unknown; pinned_pages?: unknown } | null | undefined): OrgPins | null {
   if (!row) return null;
   return { pinned: Array.isArray(row.pinned) ? (row.pinned as string[]) : [], pinnedPages: Array.isArray(row.pinned_pages) ? (row.pinned_pages as PinPage[]) : [] };
 }
@@ -20,7 +20,7 @@ export async function loadNavLayout(client: Client): Promise<Pick<NavPrefs, "hid
   return data ? { hidden: (data.hidden as string[]) ?? [], order: (data.item_order as string[]) ?? [] } : null;
 }
 
-export async function loadOrgPins(client: Client, orgId: string | null): Promise<OrgPins | null> {
+async function loadOrgPins(client: Client, orgId: string | null): Promise<OrgPins | null> {
   if (!orgId || !UUID.test(orgId)) return null;
   const { data } = await client.from("advisor_nav_org_pins").select("pinned, pinned_pages").eq("org_id", orgId).maybeSingle();
   return parseOrgPins(data);

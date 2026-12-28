@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { WaitingNotice } from "@/features/ui/WaitingNotice";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { TeamUnavailable } from "@/features/access/TeamUnavailable";

@@ -25,10 +25,6 @@ export function swapTeamPath(pathname: string, teamId: string): string {
   return `/teams/${encodeURIComponent(teamId)}${sub}`;
 }
 
-export const ICH_PAGE_KEYS = ["me", "workstyle", "capability", "strengths", "values", "emotional", "longReport", "edit"] as const;
-export const WIR_PAGE_KEYS = ["overview", "workstyle", "roles", "values", "strengths", "program", "library"] as const;
-export const VORHABEN_PAGE_KEYS = ["venture", "setup", "tradeoffs", "financing", "testproject", "checkin"] as const;
-
 export function ichPages(): AlignPage[] {
   return [
     { key: "me", href: "/me/profile", isActive: (p) => p === "/me/profile" || p === "/me/profile/print" },

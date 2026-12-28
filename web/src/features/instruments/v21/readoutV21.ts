@@ -1,10 +1,4 @@
-import {
-  getItemV21,
-  getItemsV21,
-  REGISTRY_V21,
-  type RegistryItemV21,
-  type MissingCode,
-} from "@/features/instruments/v21/registryV21";
+import { getItemV21, getItemsV21, REGISTRY_V21, type MissingCode } from "@/features/instruments/v21/registryV21";
 import type { AlignmentAnswerV21 } from "@/features/instruments/v21/answersV21";
 
 /**

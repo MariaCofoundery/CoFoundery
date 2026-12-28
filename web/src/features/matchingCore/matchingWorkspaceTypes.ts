@@ -1,4 +1,4 @@
-export const MATCHING_WORKSPACE_STATUSES = ["prepared"] as const;
+const MATCHING_WORKSPACE_STATUSES = ["prepared"] as const;
 
 export type MatchingWorkspaceStatus = (typeof MATCHING_WORKSPACE_STATUSES)[number];
 

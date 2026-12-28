@@ -22,7 +22,7 @@ export type LegalBlock =
   | { kind: "numbered"; start: number; items: LegalInline[][] }
   | { kind: "note"; lines: string[] };
 
-export const LEGAL_NOTE = /^%%( |$)/;
+const LEGAL_NOTE = /^%%( |$)/;
 
 const TOKEN = /\[([^\]\n]+)\]\((https:\/\/[^\s)]+|\/(?!\/)[^\s)]*)\)|\*\*([^*\n]+?)\*\*|(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])/g;
 

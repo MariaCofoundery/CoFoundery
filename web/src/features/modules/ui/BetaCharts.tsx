@@ -26,11 +26,11 @@ const TONES = [
   "bg-gradient-to-br from-emerald-600 to-teal-700",
 ] as const;
 
-export function personInitial(name: string, isViewer: boolean): string {
+function personInitial(name: string, isViewer: boolean): string {
   return isViewer ? "Du".charAt(0) : name.trim().charAt(0).toUpperCase() || "?";
 }
 
-export function PersonDot({ index, cell, viewerLabel }: { index: number; cell: Pick<CompareCell, "name" | "isViewer" | "slot">; viewerLabel: string }) {
+function PersonDot({ index, cell, viewerLabel }: { index: number; cell: Pick<CompareCell, "name" | "isViewer" | "slot">; viewerLabel: string }) {
   const name = cell.isViewer ? viewerLabel : cell.name;
   // Die feste Stelle im Team gewinnt: Bei einer Anschlussfrage, die nur einen Teil betrifft, behaelt jede Person ihre Farbe.
   index = cell.slot ?? index;

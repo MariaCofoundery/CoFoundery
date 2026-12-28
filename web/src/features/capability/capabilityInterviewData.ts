@@ -119,24 +119,6 @@ export async function getActiveInterview(client: SupabaseClient): Promise<Interv
 }
 
 /**
- * Die abgeschlossenen Gespräche - für den Blick zurück.
- *
- * Ohne diese Liste waere ein abgeschlossenes Gespraech verschwunden, und die
- * Zusage "du kannst es spaeter vom Modell vertiefen lassen" haette keinen Ort.
- */
-export async function getCompletedInterviews(client: SupabaseClient) {
-  const { data } = await client
-    .from("capability_interview_sessions")
-    .select("id, started_at, completed_at")
-    .eq("status", "completed")
-    .eq("kind", CAPABILITY_INTERVIEW)
-    .order("completed_at", { ascending: false })
-    .limit(10);
-
-  return (data ?? []) as { id: string; started_at: string; completed_at: string }[];
-}
-
-/**
  * Was zu einer Frage angezeigt wird.
  *
  * Bei einer Katalogfrage kommt der Text aus dem Sprachbundle - der Verlauf

@@ -5,7 +5,7 @@
  * Zoom 1 heisst: Das Bild fuellt das Fenster gerade so (die kuerzere Seite passt). Beim Logo darf
  * man darunter gehen, bis das ganze Bild hineinpasst - der Rest bleibt durchsichtig.
  */
-export const MAX_CROP_ZOOM = 4;
+const MAX_CROP_ZOOM = 4;
 
 const coverScale = (width: number, height: number, view: number) => Math.max(view / width, view / height);
 

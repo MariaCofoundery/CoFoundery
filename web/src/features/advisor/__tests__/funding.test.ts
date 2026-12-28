@@ -92,7 +92,10 @@ test("Foerderauflagen: Zugriff in der Datenbank, Zahlen je Team nur fuer sichtba
   assert.doesNotMatch(sql, /percent|score|rank/i);
   const features = readFileSync("src/features/advisor/orgFeatures.ts", "utf8");
   assert.match(features, /funding: "funding"/);
-  assert.match(features, /DEFAULT_NEW_ORG_FEATURES: OrgFeature\[\] = \["plan", "materials", "learning"\]/);
+  // Die Vorbelegung neuer Organisationen steht seit dem Aufraeumen (28.12.2026) nur noch in create_advisor_org, ohne Foerderung.
+  assert.doesNotMatch(features, /DEFAULT_NEW_ORG_FEATURES/);
+  const createOrg = readFileSync("../supabase/migrations/20270611120000_program_invite_recipients_founder_only.sql", "utf8");
+  assert.match(createOrg, /values \(btrim\(p_name\), v_user, array\['plan', 'materials', 'learning'\]::text\[\], false\)/);
   const ui = readFileSync("src/features/advisor/OrgFunding.tsx", "utf8");
   assert.doesNotMatch(ui, /percent|%|score|rank/i);
   const page = readFileSync("src/app/(product)/advisor/organisation/foerderung/page.tsx", "utf8");

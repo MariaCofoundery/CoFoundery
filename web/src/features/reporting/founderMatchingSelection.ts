@@ -1,13 +1,4 @@
-import {
-  compareFounders,
-  FOUNDER_MATCHING_TEST_CASES,
-  type CompareFoundersResult,
-  type DimensionMatchResult,
-  type FounderScores,
-  type InteractionType,
-  type RelationType,
-  type TensionType,
-} from "@/features/reporting/founderMatchingEngine";
+import { compareFounders, FOUNDER_MATCHING_TEST_CASES, type CompareFoundersResult, type DimensionMatchResult, type InteractionType, type RelationType, type TensionType } from "@/features/reporting/founderMatchingEngine";
 import type { FounderDimensionKey } from "@/features/reporting/founderDimensionMeta";
 
 export type MatchingDimensionStatus = "nah" | "ergänzend" | "abstimmung_nötig" | "kritisch";
@@ -608,10 +599,6 @@ export function buildFounderMatchingSelection(
     agreementFocusDimensions: buildAgreementFocusDimensions(compareResult, dimensions),
     dimensionStatuses: buildDimensionStatuses(dimensions),
   };
-}
-
-export function buildFounderMatchingSelectionFromScores(a: FounderScores, b: FounderScores) {
-  return buildFounderMatchingSelection(compareFounders(a, b));
 }
 
 export function runFounderMatchingSelectionExamples() {

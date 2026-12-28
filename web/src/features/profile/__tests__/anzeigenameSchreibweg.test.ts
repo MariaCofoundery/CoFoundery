@@ -29,8 +29,14 @@ const codeOnly = (path: string) =>
 
 // Seit 03.11.2026 ohne die beiden Aktionen des alten v1-Fragebogens
 // (questionnaire/actions.ts, actionsB.ts): nirgends mehr verwendet, entfernt.
+// Seit 28.12.2026 auch ohne die Dashboard-Aktionen `updateDisplayNameAction` und
+// `saveProfileOnboardingAction`: nirgends mehr verwendet, entfernt. Die
+// Dashboard-Aktionen bleiben unten als Datei unter Aufsicht, die den Namen
+// nicht direkt nach profiles schreiben darf.
 const SCHREIBWEGE = [
   join("src", "features", "profile", "actions.ts"),
+];
+const NICHT_NACH_PROFILES = [
   join("src", "app", "(product)", "dashboard", "actions.ts"),
 ];
 
@@ -46,7 +52,7 @@ test("nur die Profilaktion fasst profiles noch an", () => {
   // Schwerpunkt und Absicht, und die liegen auf `profiles`. Sie schreibt den
   // Namen dort mit, damit eine frisch angelegte Zeile nicht ohne ihn dasteht
   // — kanonisch ist trotzdem der Kern, den sie danach schreibt.
-  for (const datei of SCHREIBWEGE.slice(1)) {
+  for (const datei of NICHT_NACH_PROFILES) {
     const code = codeOnly(datei);
     // Nur SCHREIBVORGAENGE. Ein `select("display_name")` auf `profiles` ist
     // etwas anderes - und wo er noch steht, ist es eine Lesestelle auf einer

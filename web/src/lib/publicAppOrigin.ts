@@ -23,7 +23,7 @@ export function isLocalDevelopmentOrigin(value: string) {
   }
 }
 
-export function getConfiguredPublicAppOrigin() {
+function getConfiguredPublicAppOrigin() {
   const configured =
     typeof window === "undefined"
       ? process.env.NEXT_PUBLIC_SITE_URL?.trim() ||

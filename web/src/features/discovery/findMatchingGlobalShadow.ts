@@ -54,7 +54,7 @@ export const POPULATION_PAGE_SIZE = 1000;
 export const ID_CHUNK_SIZE = 200;
 
 /** Nur Spalten, die Matching oder der RPC-Vergleich brauchen - keine Namen, Headlines, Bios. */
-export const FIND_PROFILE_MATCHING_COLUMNS =
+const FIND_PROFILE_MATCHING_COLUMNS =
   "user_id, own_roles, seeking_roles, expertise, location_region, remote_mode, availability_hours_per_week, " +
   "availability_flexibility, commitment_level, venture_stage, venture_goal, search_intent, start_horizon, published_at, updated_at";
 
@@ -76,7 +76,7 @@ type FindProfileRow = {
   updated_at: string | null;
 };
 
-export class PopulationLoadError extends Error {
+class PopulationLoadError extends Error {
   constructor() {
     super("find_matching_population_load_failed");
     this.name = "PopulationLoadError";

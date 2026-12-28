@@ -44,7 +44,7 @@ export function alignOptionalHref(state: AlignPartState): string {
 }
 
 /** Wohin ein FERTIGER Teil fuehrt: zu seinen Ergebnissen, nicht noch einmal in den Fragebogen (Maria, 28.11.2026). */
-export const ALIGN_PART_RESULT_HREF: Record<AlignPartKey, string> = {
+const ALIGN_PART_RESULT_HREF: Record<AlignPartKey, string> = {
   work: "/me/profile/workstyle",
   can: "/me/profile#karte-faehigkeiten",
   strengths: "/me/profile/strengths",

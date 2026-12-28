@@ -163,7 +163,7 @@ export function buildFounderConnectionsReadModel(params: {
           : ("request_pending" as const),
       href:
         invitation.direction === "incoming"
-          ? `/invite/${encodeURIComponent(invitation.id)}/resume`
+          ? `/join/start?invitationId=${encodeURIComponent(invitation.id)}`
           : `/dashboard?invitationId=${encodeURIComponent(invitation.id)}`,
       createdAt: invitation.createdAt,
       invitationStatus: invitation.status,

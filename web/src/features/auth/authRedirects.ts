@@ -74,7 +74,7 @@ function readNestedNextPath(rawUrl: string | null | undefined) {
   }
 }
 
-export function readAuthNextPath(requestUrl: URL, fallback = "/dashboard") {
+function readAuthNextPath(requestUrl: URL, fallback = "/dashboard") {
   return normalizeNextPath(
     requestUrl.searchParams.get("next") ??
       readNestedNextPath(requestUrl.searchParams.get("redirect_to")) ??
@@ -83,7 +83,7 @@ export function readAuthNextPath(requestUrl: URL, fallback = "/dashboard") {
   );
 }
 
-export function redirectToNextPath(request: NextRequest, nextPath: string) {
+function redirectToNextPath(request: NextRequest, nextPath: string) {
   return NextResponse.redirect(new URL(normalizeNextPath(nextPath), request.url));
 }
 
@@ -103,7 +103,7 @@ export function redirectToLoginError(
   return NextResponse.redirect(loginUrl);
 }
 
-export function buildAuthCallbackClientBridgeResponse(
+function buildAuthCallbackClientBridgeResponse(
   request: NextRequest,
   nextPath: string,
   errorCode: AuthErrorCode

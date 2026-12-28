@@ -1,7 +1,6 @@
 import type { TestProjectTemplateKey } from "@/features/testProject/testProjectModel";
 
 type Localized = { de: string; en: string };
-type Locale = "de" | "en";
 
 /**
  * Gaengige Testprojekte als Startpunkt. Alles daran ist ein Vorschlag zum
@@ -92,9 +91,3 @@ export const TEST_PROJECT_INTERIM_QUESTIONS: readonly Localized[] = [
   l("Was klappt gut?", "What is working well?"),
   l("Was sollten wir ändern?", "What should we change?"),
 ];
-
-export const localized = (text: Localized, locale: Locale) => text[locale];
-
-export function getTestProjectTemplate(key: string | null | undefined) {
-  return TEST_PROJECT_TEMPLATES.find((template) => template.key === key) ?? null;
-}

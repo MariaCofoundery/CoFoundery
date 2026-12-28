@@ -28,7 +28,7 @@ export type IdfIndex = Readonly<{
 }>;
 
 /** Kanonische Form wie im Python-Generator: json.dumps({"df":…, "n":…}, sort_keys, ohne Leerzeichen). */
-export function canonicalIdfPayload(n: number, df: Readonly<Record<string, number>>): string {
+function canonicalIdfPayload(n: number, df: Readonly<Record<string, number>>): string {
   const keys = Object.keys(df).sort();
   const body = keys.map((k) => `${JSON.stringify(k)}:${df[k]}`).join(",");
   return `{"df":{${body}},"n":${n}}`;

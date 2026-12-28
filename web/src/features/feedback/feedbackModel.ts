@@ -10,7 +10,7 @@ export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 export const FEEDBACK_IMPORTANCE = ["minor", "important", "very"] as const;
 export type FeedbackImportance = (typeof FEEDBACK_IMPORTANCE)[number];
 
-export const FEEDBACK_DEVICES = ["desktop", "phone"] as const;
+const FEEDBACK_DEVICES = ["desktop", "phone"] as const;
 export type FeedbackDevice = (typeof FEEDBACK_DEVICES)[number];
 
 /** Die Schluesselmomente, nach denen eine kleine Frage im Fluss steht (je Konto hoechstens einmal). */
@@ -23,7 +23,7 @@ export const FEEDBACK_MOMENT_ANSWERS = ["yes", "no", "more", "dismissed"] as con
 export type FeedbackMomentAnswer = (typeof FEEDBACK_MOMENT_ANSWERS)[number];
 export const feedbackMomentAnswerOf = (value: unknown): FeedbackMomentAnswer | null => FEEDBACK_MOMENT_ANSWERS.find((entry) => entry === value) ?? null;
 
-export const FEEDBACK_LIMITS = { message: 4000, path: 300 } as const;
+const FEEDBACK_LIMITS = { message: 4000, path: 300 } as const;
 
 export const feedbackKindOf = (value: unknown): FeedbackKind | null => FEEDBACK_KINDS.find((entry) => entry === value) ?? null;
 

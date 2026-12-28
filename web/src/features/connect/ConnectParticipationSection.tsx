@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { setConnectParticipationAction } from "./lifecycleActions";
 import { SubmitButton } from "@/features/ui/SubmitButton";
-import { ACCOUNT_CARD, ACCOUNT_PRIMARY, ACCOUNT_SECONDARY, AccountHead } from "@/features/account/accountUi";
+import { ACCOUNT_CARD, ACCOUNT_SECONDARY, AccountHead } from "@/features/account/accountUi";
 export async function ConnectParticipationSection({
   error = false,
 }: {

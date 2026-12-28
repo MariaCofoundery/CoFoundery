@@ -4,7 +4,7 @@ export type AdvisorInviteClaimIdentityDecision =
   | "email_mismatch"
   | "already_claimed";
 
-export function normalizeAdvisorInviteEmail(value: string | null | undefined) {
+function normalizeAdvisorInviteEmail(value: string | null | undefined) {
   return (value ?? "").trim().toLowerCase();
 }
 

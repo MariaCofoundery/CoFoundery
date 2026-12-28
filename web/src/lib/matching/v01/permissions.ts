@@ -31,7 +31,3 @@ export function gateReasonVisibleTo(conditionOwner: Side | "pair"): readonly Sid
   if (conditionOwner === "pair") return ["a", "b"];
   return [conditionOwner];
 }
-
-export function other(side: Side): Side {
-  return side === "a" ? "b" : "a";
-}

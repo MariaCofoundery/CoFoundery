@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { screenSet } from "@/features/instruments/align/screens";
 import { getItemV22, offeredItemsV22, getItemsV22 } from "@/features/instruments/align/registries";
 
 /**
@@ -24,8 +23,6 @@ const lies = (...pfad: string[]) => readFileSync(join(...pfad), "utf8");
 const dashboard = lies("src", "app", "(product)", "dashboard", "page.tsx");
 const karte = lies("src", "features", "instruments", "align", "AlignCard.tsx");
 const daten = lies("src", "features", "instruments", "align", "dashboardData.ts");
-const versionen = lies(
-  "src", "app", "(product)", "founder-alignment", "versionen", "page.tsx");
 
 test("das aktuelle Arbeitsprofil steht unabhängig von Legacy genau einmal oben", () => {
   // Seit dem 04.11.2026 steht die Arbeitsweise als erster Schritt im Weg der
@@ -37,14 +34,6 @@ test("das aktuelle Arbeitsprofil steht unabhängig von Legacy genau einmal oben"
   assert.ok(!dashboard.includes('id="dashboard-legacy-title"'));
   assert.ok(!dashboard.includes("<AlignAnnounce"));
   assert.ok(!dashboard.includes("<TransitionAnnounce"));
-  assert.match(lies("src", "features", "profile", "ProfileArchive.tsx"), /hasSubmittedBase && <Link href="\/me\/report"/);
-});
-
-test("die Versionsseite schickt weiter, wo es nichts zu wählen gibt", () => {
-  assert.match(
-    versionen,
-    /if \(!has\(CURRENT_INSTRUMENT_ID\) && !has\(ALIGNMENT_V21_INSTRUMENT_ID\)\) \{\s*redirect\("\/founder-alignment\/profil"\);/,
-  );
 });
 
 test("der Kasten zählt Schritte und nicht Fragen", () => {
@@ -59,11 +48,6 @@ test("der Kasten zählt Schritte und nicht Fragen", () => {
   assert.equal(de.workProfile.notStarted, "Noch nicht begonnen");
   assert.ok(!/\$\{state\.profile\.of\}/.test(karte), "die Fragenzahl steht wieder da");
   assert.ok(!/\$\{venture\.of\}/.test(karte), "die Fragenzahl steht wieder da");
-
-  // Und die Zahlen stimmen mit den Bildschirmen überein, weil sie von dort
-  // kommen.
-  assert.equal(screenSet("founder_profile", () => true).screens.length, 7);
-  assert.equal(screenSet("venture_alignment", () => true).screens.length, 9);
 });
 
 test("zurückgezogene Fragen werden nirgends mitgezählt", () => {

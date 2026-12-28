@@ -5,7 +5,7 @@ import { requirePlatformAdmin } from "@/features/moderation/access";
 import { SubmitButton } from "@/features/ui/SubmitButton";
 
 /** Montag 00:00 UTC der laufenden Woche. */
-export function startOfWeekUtc(now: Date) {
+function startOfWeekUtc(now: Date) {
   const day = (now.getUTCDay() + 6) % 7;
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - day));
 }

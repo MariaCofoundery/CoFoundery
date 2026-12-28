@@ -54,9 +54,7 @@ export const ventureCoreAdapter: ModuleAdapter = {
     const venture = encodeURIComponent(ventureId);
     // Dieselben Ziele wie `ventureHref` der Teamseite.
     return {
-      href: done
-        ? `/founder-alignment/vorhaben/antworten?venture=${venture}`
-        : `/founder-alignment/vorhaben?venture=${venture}`,
+      href: `/founder-alignment/vorhaben/beta?venture=${venture}`,
       hasContent: done,
     };
   },

@@ -121,13 +121,13 @@ export type DiscoveryMatchingStartFeedback = {
 const successReasons = new Set<string>(DISCOVERY_MATCHING_START_SUCCESS_REASONS);
 const errorReasons = new Set<string>(DISCOVERY_MATCHING_START_ERROR_REASONS);
 
-export function isDiscoveryMatchingStartSuccessReason(
+function isDiscoveryMatchingStartSuccessReason(
   value: string
 ): value is DiscoveryMatchingStartSuccessReason {
   return successReasons.has(value);
 }
 
-export function isDiscoveryMatchingStartErrorReason(
+function isDiscoveryMatchingStartErrorReason(
   value: string
 ): value is DiscoveryMatchingStartErrorReason {
   return errorReasons.has(value);

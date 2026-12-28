@@ -70,10 +70,6 @@ function getMissingOptionalProfileColumn(
   return null;
 }
 
-export function isMissingRolesColumnError(error: { message?: string | null } | null | undefined) {
-  return getMissingOptionalProfileColumn(error) === "roles";
-}
-
 function normalizeStringArray(value: unknown): string[] | null {
   if (!Array.isArray(value)) {
     return null;

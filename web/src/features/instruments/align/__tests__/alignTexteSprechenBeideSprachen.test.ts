@@ -84,9 +84,8 @@ test("jeder benutzte Schluessel steht in beiden Sprachen", () => {
   const de = bundle("de");
   const en = bundle("en");
 
-  // Je Datei der eigene Namespace. Die Advisor-Seite benutzt mehrere
-  // Uebersetzer; dort zaehlen nur die Aufrufe von `tAlign`, alles andere
-  // gehoert anderen Bundles.
+  // Je Datei der eigene Namespace. Die Advisor-Seite zeigt seit 28.12.2026
+  // nur noch die aktuelle Arbeitsweise und benutzt `tAlign` nicht mehr.
   const benutzt = new Set<string>();
   for (const datei of BAUTEILE) {
     const code = codeOnly(datei);
@@ -96,11 +95,9 @@ test("jeder benutzte Schluessel steht in beiden Sprachen", () => {
       benutzt.add(`${block}.${treffer[1]}`);
     }
   }
-  for (const treffer of codeOnly(ADVISOR_SEITE).matchAll(/tAlign\("(\w+)"/g)) {
-    benutzt.add(`advisor.${treffer[1]}`);
-  }
+  assert.doesNotMatch(codeOnly(ADVISOR_SEITE), /tAlign\(/);
 
-  assert.ok(benutzt.size >= 10, `zu wenige Schlüssel gefunden: ${benutzt.size}`);
+  assert.ok(benutzt.size >= 8, `zu wenige Schlüssel gefunden: ${benutzt.size}`);
   for (const pfad of benutzt) {
     const [block, schluessel] = pfad.split(".");
     assert.ok(de[block]?.[schluessel], `de: alignment.${pfad} fehlt`);
@@ -137,8 +134,9 @@ test("die englische Fassung traegt dieselbe Einschraenkung", () => {
 test("die Advisor-Ansicht hat keine eigene Uebersetzung der ALIGN-Saetze", () => {
   // Zwei Fassungen desselben Satzes laufen auseinander, sobald jemand eine
   // davon schaerft.
+  // Seit 28.12.2026 zeigt die Advisor-Seite keine ALIGN-Sicht mehr (nur Arbeitsweise v5) - also auch keine eigene Fassung der Saetze.
   const seite = codeOnly(ADVISOR_SEITE);
-  assert.match(seite, /getTranslations\("alignment\.advisor"\)/);
+  assert.doesNotMatch(seite, /getTranslations\("alignment\.advisor"\)|<ReportViewV21|<WorkMap/);
   assert.ok(
     !/Selbstauskunft|Testergebnis|Du siehst \{/.test(seite),
     "die Advisor-Seite traegt die Saetze noch fest verdrahtet",

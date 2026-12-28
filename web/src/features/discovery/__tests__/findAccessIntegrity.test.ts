@@ -17,7 +17,7 @@ const sql = () => read(MIGRATION).replace(/--.*$/gm, "");
 const RELATIONSHIP_NAME_READERS = [
   "src/features/dashboard/founderDashboardTaskData.ts",
   "src/features/capability/capabilityComparisonData.ts",
-  "src/features/matchingCore/matchingCoreReportData.ts",
+  // matchingCoreReportData.ts ist seit 28.12.2026 mit dem alten Matching-Bericht entfernt.
 ];
 
 test("Select-Policy: fremdes FIND-Profil nur bei Founder-Rolle und ohne Blockierung - auch für direkte API-Reads", () => {

@@ -168,7 +168,7 @@ export async function unlinkPostTaskByIdAction(taskId: string, formData: FormDat
   return unlinkPostTaskAction(formData);
 }
 
-export async function unlinkPostTaskAction(formData: FormData) {
+async function unlinkPostTaskAction(formData: FormData) {
   const client = await requireUser(backTo(formData));
   const postId = uuidOrNull(formData.get("postId"));
   const taskId = uuidOrNull(formData.get("unlinkTaskId"));

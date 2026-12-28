@@ -156,8 +156,7 @@ test("DE and EN start copy stay parallel", () => {
   assert.equal(enReport.legacy.lockedPdfText, "PDF export is currently unavailable.");
 });
 
-test("historical workbook route remains available while dashboard load finalization stays unchanged", () => {
-  const legacyRoute = readFileSync("src/app/(product)/founder-alignment/workbook/page.tsx", "utf8");
-  assert.ok(legacyRoute.length > 0);
+// Die historische Workbook-Route ist seit 28.12.2026 entfernt (Weiterleitung in next.config.mjs); die Abschlusslogik bleibt.
+test("dashboard load finalization stays unchanged", () => {
   assert.match(dashboardSource, /finalizeInvitationIfReady/);
 });

@@ -217,8 +217,6 @@ export function assertRegistryV21(registry: RegistryV21): RegistryV21 {
 
 export const REGISTRY_V21 = assertRegistryV21(registryJson as unknown as RegistryV21);
 
-export const INSTRUMENT_V21_ID = REGISTRY_V21.instrumentId;
-
 export function getItemsV21(): RegistryItemV21[] {
   return [...REGISTRY_V21.items].sort((a, b) => a.order - b.order);
 }

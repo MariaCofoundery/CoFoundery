@@ -78,7 +78,7 @@ export type FounderDimensionPoleContext = "ui" | "report";
 // Fachliche Quelle fuer Pol-Interpretationen in Visualisierung, Report und spaeteren
 // Archetypen-/Mapping-Logiken. Die Pole beschreiben gleichwertige Praeferenzrichtungen
 // und enthalten bewusst keine implizite besser/schlechter-Wertung.
-export const FOUNDER_DIMENSION_META: Record<FounderDimensionKey, FounderDimensionMeta> = {
+const FOUNDER_DIMENSION_META: Record<FounderDimensionKey, FounderDimensionMeta> = {
   Unternehmenslogik: {
     canonicalName: "Unternehmenslogik",
     shortLabel: "Unternehmenslogik",
@@ -206,15 +206,6 @@ export function getLocalizedFounderDimensionMeta(
     reportRightPole: localizedMeta.reportRightPole,
     description: localizedMeta.description,
   };
-}
-
-export function requireFounderDimensionMeta(dimension: string): FounderDimensionMeta {
-  const meta = getFounderDimensionMeta(dimension);
-  if (!meta) {
-    throw new Error(`unknown_founder_dimension_meta:${dimension}`);
-  }
-
-  return meta;
 }
 
 export function getFounderDimensionPoleLabels(

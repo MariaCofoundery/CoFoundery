@@ -13,7 +13,7 @@ export type FinancingAlignmentQuestion = (typeof FINANCING_ALIGNMENT_QUESTIONS)[
 export const FINANCING_ALIGNMENT_ANSWERS = ["a", "b", "c", "unsure"] as const;
 export type FinancingAlignmentAnswer = (typeof FINANCING_ALIGNMENT_ANSWERS)[number];
 
-export const isFinancingAlignmentAnswer = (value: unknown): value is FinancingAlignmentAnswer =>
+const isFinancingAlignmentAnswer = (value: unknown): value is FinancingAlignmentAnswer =>
   typeof value === "string" && (FINANCING_ALIGNMENT_ANSWERS as readonly string[]).includes(value);
 
 /** Wo ein Unterschied im Founder Setup besprochen wird. */

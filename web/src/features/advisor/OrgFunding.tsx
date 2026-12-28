@@ -38,7 +38,7 @@ const PRIMARY = "brand-cta inline-flex min-h-11 w-fit items-center rounded-xl px
 const QUIET = "inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50";
 const CHIP = "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold";
 
-export const REQUIREMENT_SUGGESTIONS = {
+const REQUIREMENT_SUGGESTIONS = {
   workshops: { kind: "count", measure: "events", eventKind: "education", target: 8, unit: "" },
   teams: { kind: "count", measure: "teams", eventKind: "", target: 10, unit: "" },
   attendance: { kind: "per_team", measure: "event_attendance", eventKind: "education", target: 6, unit: "" },

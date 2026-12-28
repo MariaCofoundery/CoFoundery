@@ -7,7 +7,6 @@ import { WORKSTYLE_PRETEST_V1 as registry, previewWorkstyleForm, workstyleItemFo
 import { parseWorkstyleAnswer } from "@/features/instruments/workstyle/answers";
 import { median, workstyleLongExport, workstyleStatistics } from "@/features/instruments/workstyle/analytics";
 import type { ResearchRow } from "@/features/instruments/workstyle/data";
-import { checkWorkstyleTeamReadiness, type WorkstyleTeamInputs } from "@/features/instruments/workstyle/teamReadiness";
 import { getItemsV22 } from "@/features/instruments/align/registries";
 
 test("all supplied prompts and metadata reproduce the technical registry and SQL seed", () => {
@@ -101,24 +100,3 @@ test("long export preserves versions and missing, omits direct identities and fr
   assert.match(workstyleLongExport([{ ...rows[0], session_id: '=HYPERLINK("bad")' }]), /"'=HYPERLINK/);
 });
 
-test("team adapter requires two equally versioned cores and complete shared venture answers", () => {
-  const input: Extract<WorkstyleTeamInputs, { status: "ready" }> = {
-    status: "ready", team_id: "team", team_context: "existing_team",
-    people: ["a", "b"].map(person => ({ person_id: person, workstyle_assessment_id: `core-${person}`, assessment_version: "8.5a-v1", instrument_id: "founder-workstyle-pretest-8-5a-v1", manifest_version: "1.0.0",
-      core: registry.core_item_keys.map(key => ({ item_key: key, item_version: "8.4-v0.2", value: { scale: 3 }, missing_reason: null })),
-      venture_assessment_id: `venture-${person}`, venture_instrument: "venture-alignment-v1",
-      venture_alignment: getItemsV22("venture_alignment").filter(item => !item.retired).map(item => ({ item_key: item.itemId, value: null, missing_reason: "prefer_not_to_say" })),
-      access_status: "explicit_share_or_owner" })),
-  };
-  assert.equal(checkWorkstyleTeamReadiness(input), input);
-  const missingVenture = structuredClone(input);
-  missingVenture.people[1].venture_alignment = [];
-  assert.deepEqual(checkWorkstyleTeamReadiness(missingVenture), { status: "not_ready" });
-  const changedVersion = structuredClone(input);
-  changedVersion.people[1].core[0].item_version = "8.4-v0.3";
-  assert.deepEqual(checkWorkstyleTeamReadiness(changedVersion), { status: "not_ready" });
-  const research = structuredClone(input);
-  research.people[1].core[0].item_key = "EVI-03";
-  assert.deepEqual(checkWorkstyleTeamReadiness(research), { status: "not_ready" });
-  assert.deepEqual(checkWorkstyleTeamReadiness({ ...input, people: [...input.people, input.people[0]] }), { status: "not_ready" });
-});

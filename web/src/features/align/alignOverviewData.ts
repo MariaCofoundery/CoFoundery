@@ -69,7 +69,7 @@ async function countOwn(client: Client, table: string, userId: string) {
  * Die Teamkarte: wer welches Feld verantworten will - und welche Felder frei sind.
  * Gelesen ueber `get_team_capability` (teamgenau); wer nicht geteilt hat, erscheint nicht.
  */
-export async function loadTeamMap(client: Client, teamId: string, userId: string, unnamed: string): Promise<AlignTeamView["teamMap"]> {
+async function loadTeamMap(client: Client, teamId: string, userId: string, unnamed: string): Promise<AlignTeamView["teamMap"]> {
   const [capability, vocabulary] = await Promise.all([
     getTeamCapabilityForTeam(client, teamId, userId, unnamed).catch(() => null),
     getCapabilityVocabulary(client).catch(() => null),

@@ -78,10 +78,7 @@ const LEGACY_STRENGTHS_QUESTIONS: readonly StrengthsQuestion[] = [
 ];
 
 /** Ab sechs Antworten lässt sich abschließen - eine Stärke muss sich über Situationen zeigen. */
-export const STRENGTHS_MIN_ANSWERS = 6;
-/** Die Grenzen der Datenbank (`capability_interview_turns_answer_length`). */
-export const STRENGTHS_MIN_LENGTH = 10;
-export const STRENGTHS_MAX_LENGTH = 2000;
+const STRENGTHS_MIN_ANSWERS = 6;
 
 export function findStrengthsQuestion(id: string) {
   return (

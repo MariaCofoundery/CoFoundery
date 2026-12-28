@@ -7,10 +7,6 @@ import {
   projectFounderAlignmentWorkbookForLegacyAdvisor,
 } from "@/features/reporting/founderAlignmentWorkbook";
 import {
-  buildAdvisorReportHref,
-  buildAdvisorSnapshotHref,
-} from "@/features/reporting/advisorTeamTargets";
-import {
   listRelationshipAdvisorsForUser,
   syncRelationshipAdvisorFromLegacyInvitation,
 } from "@/features/reporting/relationshipAdvisorAccess";
@@ -151,14 +147,11 @@ export type AdvisorDashboardTeam = {
    * gemacht hat.
    */
   followUp: "four_weeks" | "three_months" | "none";
-  reportHref: string;
   reportReady: boolean;
-  snapshotHref: string;
   sessionHref: string;
   advisorLinked: boolean;
   workbookAvailable: boolean;
   reportAvailable: boolean;
-  snapshotAvailable: boolean;
   whyUnavailable: string | null;
   founderSetupAccess: AdvisorFounderSetupAccessState;
 };
@@ -553,7 +546,6 @@ export async function getAdvisorDashboardTeams(userId: string): Promise<AdvisorD
       const reportReady =
         hasRenderableAdvisorReportPayload(reportRun?.payload) || hasBothBaseSubmissions;
       const reportAvailable = relationshipAvailable && reportReady;
-      const snapshotAvailable = relationshipAvailable;
       const whyUnavailable = relationshipAvailable
         ? reportAvailable
           ? null
@@ -588,14 +580,11 @@ export async function getAdvisorDashboardTeams(userId: string): Promise<AdvisorD
         }),
         lastActivityAt: lastActivitySource,
         followUp: advisorFollowUp(workbookPayload?.advisorFollowUp),
-        reportHref: buildAdvisorReportHref(invitation.id, teamContext),
         reportReady,
-        snapshotHref: buildAdvisorSnapshotHref(invitation.id, teamContext),
         sessionHref: `/advisor/session?invitationId=${encodeURIComponent(invitation.id)}`,
         advisorLinked,
         workbookAvailable,
         reportAvailable,
-        snapshotAvailable,
         whyUnavailable,
         founderSetupAccess:
           (relationshipAccessRow

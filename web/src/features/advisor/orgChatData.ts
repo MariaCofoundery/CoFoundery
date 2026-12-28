@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { messageOf, type ChatMessage, type ChatReaction, type ChatSummary } from "@/features/advisor/orgChatModel";
 
-export const MESSAGE_COLUMNS = "id, chat_id, author_user_id, body, created_at, retracted_at, attachment_path, attachment_name, attachment_type, attachment_size";
+const MESSAGE_COLUMNS = "id, chat_id, author_user_id, body, created_at, retracted_at, attachment_path, attachment_name, attachment_type, attachment_size";
 
 /** Teamraum-Chat lesen - mit dem normalen Zugang; die Zeilensicherheit entscheidet (20270318120000). */
 

@@ -105,7 +105,7 @@ export type ReportBuilderCopy = {
   };
 };
 
-export const REPORT_BUILDER_COPY_BY_LOCALE: Record<AppLocale, ReportBuilderCopy> = {
+const REPORT_BUILDER_COPY_BY_LOCALE: Record<AppLocale, ReportBuilderCopy> = {
   de: REPORT_BUILDER_COPY_DE,
   en: REPORT_BUILDER_COPY_EN,
 };

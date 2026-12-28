@@ -1,4 +1,4 @@
-import Link from "next/link";
+
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AdvisorTeamNav } from "@/features/advisor/AdvisorTeamNav";
@@ -9,11 +9,6 @@ import {
   getAdvisorImpulseSectionMeta,
 } from "@/features/reporting/advisorSectionImpulses";
 import { getAdvisorReportPageData } from "@/features/reporting/advisorReportPageData";
-import {
-  buildAdvisorReportHref,
-  buildAdvisorSnapshotHref,
-  normalizeAdvisorTeamContext,
-} from "@/features/reporting/advisorTeamTargets";
 import {
   getAdvisorFollowUp,
   getAdvisorPrivateNote,
@@ -102,9 +97,6 @@ export default async function AdvisorSessionPage({
     advisorRelationshipHasFounderTeam(data.relationshipId, client),
   ]);
 
-  const teamContext = normalizeAdvisorTeamContext(data.teamContext);
-  const reportHref = buildAdvisorReportHref(data.invitationId, teamContext);
-  const snapshotHref = buildAdvisorSnapshotHref(data.invitationId, teamContext);
   const saved = SAVED_KEYS.includes(params.saved ?? "") ? params.saved : null;
   const errorKey = ERROR_KEYS.includes(params.error ?? "") ? params.error : null;
 
@@ -138,10 +130,10 @@ export default async function AdvisorSessionPage({
       <ProductNavigationOverride
         activeView="advisor"
         contextLabel={t("session.context")}
-        matchingHref={reportHref}
+        matchingHref="/advisor/begleitung"
       />
       <main className="mx-auto w-full max-w-4xl px-6 py-10 md:px-10">
-        <AdvisorTeamNav invitationId={data.invitationId} teamContext={teamContext} active="session" />
+        <AdvisorTeamNav />
 
         <header>
           <p className="text-micro text-muted">
@@ -363,23 +355,9 @@ export default async function AdvisorSessionPage({
               ))}
             </ul>
           )}
-          <p className="mt-4">
-            <Link
-              href={`${reportHref}#advisor-impulses`}
-              className="inline-flex min-h-11 items-center text-small font-semibold text-ink-soft underline-offset-4 hover:underline"
-            >
-              {t("session.impulses.edit")}
-            </Link>
-          </p>
         </section>
 
         <nav aria-label={t("session.links.label")} className="mt-6 flex flex-wrap gap-3">
-          <ReportActionButton href={reportHref} variant="utility" className="min-h-11">
-            {t("session.links.report")}
-          </ReportActionButton>
-          <ReportActionButton href={snapshotHref} variant="utility" className="min-h-11">
-            {t("session.links.snapshot")}
-          </ReportActionButton>
           {/* Das Uebergabedokument enthaelt die Notizen NICHT - deshalb steht
               es hier neben den anderen Ansichten und nicht im Notizblock. */}
           <ReportActionButton

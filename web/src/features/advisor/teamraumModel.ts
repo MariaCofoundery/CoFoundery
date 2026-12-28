@@ -49,7 +49,7 @@ export function addDays(iso: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-export const isOpen = (task: OrgTask) => task.status !== "done";
+const isOpen = (task: OrgTask) => task.status !== "done";
 export const isOverdue = (task: OrgTask, today: string) => isOpen(task) && task.dueOn !== null && task.dueOn < today;
 
 /** Faellige zuerst, ohne Datum zuletzt, sonst in der Reihenfolge des Anlegens. */

@@ -6,7 +6,7 @@ import test from "node:test";
 const read = (path: string) => readFileSync(path, "utf8");
 
 test("offene Verantwortung: Startseite, Klärblatt und Langbericht nutzen dieselbe Regel und dieselbe Anzahl", () => {
-  assert.match(read("src/features/reporting/workstyle/ComponentMatrix.tsx"), /export const OPEN_RESPONSIBILITY_LIMIT = 6;/);
+  assert.match(read("src/features/reporting/workstyle/ComponentMatrix.tsx"), /(?:export )?const OPEN_RESPONSIBILITY_LIMIT = 6;/);
   for (const file of ["src/features/teams/teamGlanceData.ts", "src/features/teams/KlaerBlatt.tsx", "src/features/reporting/langbericht/TeamLangbericht.tsx"]) {
     const code = read(file);
     assert.match(code, /openResponsibilityList\(/, file);

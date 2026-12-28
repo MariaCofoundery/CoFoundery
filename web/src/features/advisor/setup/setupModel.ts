@@ -55,7 +55,7 @@ export function stepHref(step: SetupStep, orgId: string): string {
 export const SETUP_COOKIE = "ui_setup_session";
 export type SetupSession = { orgId: string; kind: "owner" | "member"; step: SetupStep };
 
-export const setupSteps = (kind: "owner" | "member"): readonly SetupStep[] => (kind === "owner" ? OWNER_STEPS : MEMBER_STEPS);
+const setupSteps = (kind: "owner" | "member"): readonly SetupStep[] => (kind === "owner" ? OWNER_STEPS : MEMBER_STEPS);
 
 export function parseSetupSession(value: string | null | undefined): SetupSession | null {
   const [orgId, kind, step] = decodeURIComponent(value ?? "").split("|");

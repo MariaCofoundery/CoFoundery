@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getMarketingContent } from "@/data/marketing";
-import { findEnglishReportCopyQualityIssues } from "@/features/reporting/content/reportCopyGuards";
+import { findEnglishReportCopyQualityIssues } from "@/features/reporting/content/__tests__/reportCopyGuards";
 
 const NON_VISIBLE_CONTENT_KEYS = new Set([
   "href",

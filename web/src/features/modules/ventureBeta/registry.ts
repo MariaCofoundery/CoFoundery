@@ -46,14 +46,6 @@ export const BETA_FOLLOW_UP_IDS = ["C08", "C10", "C11"] as const;
 export const BETA_OPTIONAL_IDS = ["C12"] as const;
 /** Die privaten Betragsfelder: speicherbar, aber nie team-sichtbar (spiegelt die DB-Allowlist). */
 export const BETA_PRIVATE_BLOCK_IDS = ["M01p", "M02p"] as const;
-/** Die Spezifikations-IDs zu den gespeicherten Block-IDs - nur zur Nachvollziehbarkeit (Beta 2: Kennungen aus dem Konzept vom 07.12.2026). */
-export const BETA_SPEC_IDS: Record<string, string> = {
-  Z01: "ZB01", Z02: "ZB02", Z03: "ZB03", F01: "BT01", F02: "BT02", O01: "RO01",
-  A01: "A1", A02: "A2", C07: "C01", C08: "C01b", C10: "C03", C11: "C03b", C09: "C02", C12: "C02b", C05: "C05", C06: "C06",
-  C04: "ZC04", M01: "GR01", M01p: "GR01P",
-  M02: "GR02", M02p: "GR02P", M03: "GR03", T01: "TQ01", T02: "TQ02",
-  E01: "EN01", E02: "EN02", E03: "EN03", N01: "KO01",
-};
 
 export type BetaCoreItemId = (typeof BETA_CORE_ITEM_IDS)[number];
 

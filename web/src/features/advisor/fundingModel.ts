@@ -10,7 +10,7 @@
 
 export const REQUIREMENT_KINDS = ["once", "count", "per_team"] as const;
 export type RequirementKind = (typeof REQUIREMENT_KINDS)[number];
-export const REQUIREMENT_MEASURES = ["manual", "events", "teams", "event_attendance", "check_ins"] as const;
+const REQUIREMENT_MEASURES = ["manual", "events", "teams", "event_attendance", "check_ins"] as const;
 export type RequirementMeasure = (typeof REQUIREMENT_MEASURES)[number];
 export const EVENT_KINDS = ["education", "internal", "external"] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];

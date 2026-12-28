@@ -7,7 +7,7 @@ import { createClient, getRequestUser } from "@/lib/supabase/server";
 import { AppIcon, IconTile, type IconName, type IconTone } from "@/features/ui/Icons";
 import { getPresentationLocale } from "@/i18n/presentationLocale";
 import { normalizeLocale } from "@/i18n/config";
-import { getTeamCheckIn, type CheckInDetail, type TeamCheckInView } from "@/features/checkIn/checkInData";
+import { getTeamCheckIn, type CheckInDetail } from "@/features/checkIn/checkInData";
 import { CHECK_IN_RETRO_QUESTIONS } from "@/features/checkIn/checkInDefaults";
 import {
   checkInHref,

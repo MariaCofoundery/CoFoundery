@@ -18,7 +18,7 @@
  *     Schluessel. Auch wo eine Anmelde-Weiterleitung als „Seite“ gilt, schuetzt das Leeren beim Schreiben (Anmelden ist ein POST).
  *   - Anfragen mit eigenem Abbruchsignal oder nicht-textlichem Inhalt gehen immer direkt durch.
  */
-export const READ_RPC_PATTERN = /^\/rest\/v1\/rpc\/(?:get|count|is|has|can|list|load|read)_[a-z0-9_]+$/;
+const READ_RPC_PATTERN = /^\/rest\/v1\/rpc\/(?:get|count|is|has|can|list|load|read)_[a-z0-9_]+$/;
 
 /**
  * Funktionen mit lesendem Namen, die in der Datenbank NICHT als reine Lese-Funktion (stable) deklariert sind und deshalb nie gespeichert werden.

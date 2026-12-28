@@ -223,7 +223,7 @@ const CHECK_OF: Record<Exclude<StepGroup, "setup">, readonly string[]> = {
 };
 
 /** Wer hat einen der Schritte noch offen? Namen aus der Checkliste des Programms (nur wer zugestimmt hat). */
-export function openNames(members: readonly { name: string; consented: boolean; steps: Record<string, boolean> }[], checks: readonly string[]): string[] {
+function openNames(members: readonly { name: string; consented: boolean; steps: Record<string, boolean> }[], checks: readonly string[]): string[] {
   return members.filter((m) => m.consented && checks.some((key) => m.steps[key] === false)).map((m) => m.name).filter(Boolean);
 }
 

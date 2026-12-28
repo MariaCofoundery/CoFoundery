@@ -4,7 +4,6 @@ import { createHash, randomBytes } from "crypto";
 import { redirect } from "next/navigation";
 import { type TeamContext } from "@/features/reporting/buildExecutiveSummary";
 import { bindLatestSubmittedInvitationMatchingInputs } from "@/features/assessments/matchingBindings";
-import { writeDisplayNameToCore } from "@/features/profile/displayNameWrite";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { buildLocaleContinuationPath } from "@/i18n/localeContinuation";
 import { sendCoFounderInviteEmail } from "@/lib/email/sendCoFounderInviteEmail";
@@ -40,29 +39,8 @@ export type SentInvitationLinkActionResult =
       error?: string;
     };
 
-type MySessionResponseRow = {
-  questionId: string;
-  prompt: string;
-  dimension: string | null;
-  category: string | null;
-  type: string | null;
-  choiceValue: string;
-  choiceLabel: string | null;
-  sortOrder: number | null;
-  answeredAt: string | null;
-};
-
 function normalizeEmail(value: string | null) {
   return (value ?? "").trim().toLowerCase();
-}
-
-function normalizeDisplayName(value: FormDataEntryValue | null) {
-  const normalized = String(value ?? "").trim().slice(0, 80);
-  return normalized.length > 0 ? normalized : null;
-}
-
-function parseReportScope(value: FormDataEntryValue | null) {
-  return value === "basis_plus_values" ? "basis_plus_values" : "basis";
 }
 
 function parseBooleanEntry(value: FormDataEntryValue | null) {
@@ -293,121 +271,10 @@ export async function getSentInvitationLinkAction(
   };
 }
 
-export async function createSessionAction() {
-  redirect("/dashboard?error=session_flow_disabled_use_invitations");
-}
-
 export async function signOutAction() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");
-}
-
-export async function signOutAllSessionsAction() {
-  const supabase = await createClient();
-  await supabase.auth.signOut({ scope: "global" });
-  redirect("/login");
-}
-
-export async function updateDisplayNameAction(formData: FormData) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user?.id) {
-    redirect("/login");
-  }
-
-  const displayName = normalizeDisplayName(formData.get("displayName"));
-
-  // In den Kern, nicht nach `profiles`. Dorthin traegt ihn die Propagation
-  // aus 20260907180000 - frueher lief es umgekehrt, und damit konnte eine
-  // Nebentabelle die kanonische Identitaet aendern.
-  const result = await writeDisplayNameToCore(supabase, user.id, displayName);
-
-  if (!result.ok) {
-    redirect(`/dashboard?error=${encodeURIComponent(result.reason)}`);
-  }
-
-  redirect("/dashboard");
-}
-
-export async function saveProfileOnboardingAction(formData: FormData) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user?.id) {
-    redirect("/login");
-  }
-
-  const focusSkill = String(formData.get("focusSkill") ?? "").trim();
-  const intention = String(formData.get("intention") ?? "").trim();
-
-  if (!focusSkill || !intention) {
-    redirect("/dashboard?error=onboarding_incomplete");
-  }
-
-  const { error } = await supabase.from("profiles").upsert(
-    {
-      user_id: user.id,
-      focus_skill: focusSkill,
-      intention,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id" }
-  );
-
-  if (error) {
-    redirect(`/dashboard?error=${encodeURIComponent(error.message)}`);
-  }
-
-  redirect("/dashboard");
-}
-
-export async function inviteParticipantBAction(formData: FormData): Promise<InviteActionResult> {
-  const invitedEmail = String(formData.get("invitedEmail") ?? "");
-  const label = normalizeDisplayName(formData.get("label"));
-  const reportScope = parseReportScope(formData.get("reportScope"));
-  const teamContext = parseTeamContextEntry(formData.get("teamContext"));
-  if (!teamContext) {
-    return { ok: false, error: "ungueltiger_teamkontext" };
-  }
-  return createInvitation({ invitedEmail, label, reportScope, teamContext });
-}
-
-export async function deleteArchivedSessionAction() {
-  redirect("/dashboard?error=legacy_sessions_disabled");
-}
-
-export async function deleteSessionAction(): Promise<{ ok: boolean; error?: string }> {
-  return { ok: false, error: "legacy_sessions_disabled" };
-}
-
-export async function getMySessionResponsesAction(): Promise<
-  { ok: true; rows: MySessionResponseRow[]; role: string | null } | { ok: false; error: string }
-> {
-  return {
-    ok: false,
-    error: "legacy_responses_disabled",
-  };
-}
-
-export async function restoreResponsesToSessionAction(): Promise<{ ok: boolean; error?: string }> {
-  return { ok: false, error: "legacy_responses_disabled" };
-}
-
-export async function createComparisonFromExistingAction(formData: FormData): Promise<InviteActionResult> {
-  const invitedEmail = String(formData.get("invitedEmail") ?? "");
-  const label = normalizeDisplayName(formData.get("label"));
-  const reportScope = parseReportScope(formData.get("reportScope"));
-  const teamContext = parseTeamContextEntry(formData.get("teamContext"));
-  if (!teamContext) {
-    return { ok: false, error: "ungueltiger_teamkontext" };
-  }
-  return createInvitation({ invitedEmail, label, reportScope, teamContext });
 }
 
 export async function createCoFounderInvitationAction(formData: FormData): Promise<InviteActionResult> {

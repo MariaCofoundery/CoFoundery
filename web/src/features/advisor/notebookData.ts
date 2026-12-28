@@ -26,7 +26,7 @@ export type NoteAnchor =
   | { kind: "program"; id: string };
 
 /** Welche Spalte den Anker trägt. Eine Stelle, nicht drei. */
-export function anchorColumn(anchor: NoteAnchor): "subject_user_id" | "review_id" | "program_id" {
+function anchorColumn(anchor: NoteAnchor): "subject_user_id" | "review_id" | "program_id" {
   return anchor.kind === "subject" ? "subject_user_id" : anchor.kind === "review" ? "review_id" : "program_id";
 }
 

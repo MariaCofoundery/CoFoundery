@@ -11,7 +11,7 @@ import { bringsArea } from "@/features/capability/capabilityTypes";
 export const TEST_PROJECT_TEMPLATE_KEYS = ["interviews", "landing", "market", "pitch", "prototype", "offer"] as const;
 export type TestProjectTemplateKey = (typeof TEST_PROJECT_TEMPLATE_KEYS)[number];
 
-export const TEST_PROJECT_STATUSES = ["draft", "active", "closed", "cancelled"] as const;
+const TEST_PROJECT_STATUSES = ["draft", "active", "closed", "cancelled"] as const;
 export type TestProjectStatus = (typeof TEST_PROJECT_STATUSES)[number];
 
 export const TEST_PROJECT_PHASES = ["interim", "closing"] as const;
@@ -197,11 +197,6 @@ export function testProjectDaysLeft(endsAt: string | null, now: Date = new Date(
   if (!endsAt) return null;
   const ms = new Date(endsAt).getTime() - now.getTime();
   return Math.max(0, Math.ceil(ms / 86_400_000));
-}
-
-/** Die Antworten einer Phase sind erst sichtbar, wenn beide abgegeben haben (die Datenbank erzwingt das). */
-export function responsesForPhase(responses: readonly TestProjectResponse[], phase: TestProjectPhase) {
-  return responses.filter((entry) => entry.phase === phase);
 }
 
 export const isTestProjectPhaseComplete = (

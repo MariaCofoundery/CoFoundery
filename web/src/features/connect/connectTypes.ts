@@ -10,7 +10,7 @@ export type ConnectRole = (typeof CONNECT_ROLES)[number];
 export type ConnectRemoteMode = (typeof CONNECT_REMOTE_MODES)[number];
 export type ConnectGeographicScope = (typeof CONNECT_GEOGRAPHIC_SCOPES)[number];
 export type ConnectVisibility = "members_only" | "public";
-export const CONNECT_CONTACT_STATUSES = ["pending", "accepted", "declined", "canceled"] as const;
+const CONNECT_CONTACT_STATUSES = ["pending", "accepted", "declined", "canceled"] as const;
 export type ConnectContactStatus = (typeof CONNECT_CONTACT_STATUSES)[number];
 
 /**
@@ -29,9 +29,6 @@ export const CONNECT_OPEN_TO_FORMATS = [
   "intro",
 ] as const;
 export type ConnectOpenToFormat = (typeof CONNECT_OPEN_TO_FORMATS)[number];
-
-export const CONNECT_REACH_MIN = 20;
-export const CONNECT_REACH_MAX = 400;
 export const CONNECT_CONTACT_NOTE_MIN = 10;
 export const CONNECT_CONTACT_NOTE_MAX = 300;
 
@@ -223,7 +220,7 @@ export const CONNECT_PROBLEM_INTENTS = ["observation", "wants_to_build", "alread
 export type ConnectProblemIntent = (typeof CONNECT_PROBLEM_INTENTS)[number];
 
 /** Von einer Person eingestellt, oder aus einer oeffentlichen Quelle zusammengestellt. */
-export const CONNECT_PROBLEM_ORIGINS = ["member", "public_source"] as const;
+const CONNECT_PROBLEM_ORIGINS = ["member", "public_source"] as const;
 export type ConnectProblemOrigin = (typeof CONNECT_PROBLEM_ORIGINS)[number];
 
 /** `in_progress`: fuer andere ausgeblendet, weil die Person daran arbeitet. */

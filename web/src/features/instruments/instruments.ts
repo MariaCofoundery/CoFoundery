@@ -161,7 +161,7 @@ export const VENTURE_TRADEOFFS_INSTRUMENT_ID: InstrumentId = "venture-tradeoffs-
 /** Venture Alignment v2 (Beta 1) - bis 07.12.2026 die Fassung der Vorhaben-Fragen; seitdem nur noch Quelle der Übernahme und eigene Historie. */
 export const VENTURE_ALIGNMENT_BETA1_INSTRUMENT_ID: InstrumentId = "venture-alignment-v2-beta1";
 /** Venture Alignment v2 (Beta 2) - seit 07.12.2026 die aktuelle Fassung. */
-export const VENTURE_ALIGNMENT_BETA2_INSTRUMENT_ID: InstrumentId = "venture-alignment-v2-beta2";
+const VENTURE_ALIGNMENT_BETA2_INSTRUMENT_ID: InstrumentId = "venture-alignment-v2-beta2";
 /**
  * DIE AKTUELLE Fassung der Vorhaben-Fragen - die eine Stelle, an der gewechselt wird (in der Datenbank:
  * `public.current_venture_instrument()`). Seit 07.12.2026 Beta 2. Alle Leser des Vorhaben-Moduls meinen diese Fassung;

@@ -76,13 +76,11 @@ test("presentation locale controls dates and both speech entry points", () => {
   assert.equal(getSpeechRecognitionLocale("de-DE"), "de-DE");
   assert.equal(getSpeechRecognitionLocale("en-GB"), "en-US");
 
-  const workbook = source("src/features/reporting/FounderAlignmentWorkbookClient.tsx");
   // Das Feedback-Diktat liegt jetzt im gemeinsamen Hook; die Zusage bleibt
-  // dieselbe, sie wird nur an ihrem neuen Ort geprueft.
+  // dieselbe, sie wird nur an ihrem neuen Ort geprueft. (Der Workbook-Client
+  // ist seit 28.12.2026 entfernt.)
   const dictationHook = source("src/features/dictation/useDictation.ts");
-  assert.match(workbook, /recognition\.lang = getSpeechRecognitionLocale\(locale\)/);
   assert.match(dictationHook, /recognition\.lang = getSpeechRecognitionLocale\(locale\)/);
-  assert.doesNotMatch(workbook, /new Intl\.DateTimeFormat\("de-DE"/);
 });
 
 test("advisor impulse system copy is locale-aware while stored impulse text stays outside it", () => {
@@ -94,61 +92,29 @@ test("advisor impulse system copy is locale-aware while stored impulse text stay
 });
 
 test("user-facing error boundaries do not render raw advisor or workbook diagnostics", () => {
-  const client = source("src/features/reporting/FounderAlignmentWorkbookClient.tsx");
+  // Seit 28.12.2026 entfernt: Workbook-Client und -Seite, /invite/[sessionId]/done und /me/values.
   const advisorInviteForm = source("src/features/dashboard/AdvisorTeamInviteForm.tsx");
   const advisorInviteAction = source("src/features/dashboard/advisorTeamInviteActions.ts");
   const dashboard = source("src/app/(product)/dashboard/page.tsx");
-  const inviteDone = source("src/app/(product)/invite/[sessionId]/done/page.tsx");
   const joinClient = source("src/app/join/JoinClient.tsx");
   const joinWelcome = source("src/app/join/welcome/page.tsx");
-  const workbookPage = source("src/app/(product)/founder-alignment/workbook/page.tsx");
   const loginPage = source("src/app/(product)/login/page.tsx");
-  const valuesPage = source("src/app/me/values/page.tsx");
 
-  const proposalFailure = client.slice(
-    client.indexOf("function formatAdvisorProposalFailure"),
-    client.indexOf("function handleProposeAdvisor")
-  );
-  assert.doesNotMatch(
-    proposalFailure,
-    /debug\.|invitationId=|relationshipId=|userId=|advisor_email=|validation=|db=/
-  );
-  assert.doesNotMatch(workbookPage, /statusWithReason|whyNotUsable|data\.reason/);
   assert.doesNotMatch(loginPage, /generic", \{ error \}/);
   assert.doesNotMatch(dashboard, /t\("hero\.error", \{ error: params\.error \}\)/);
   assert.doesNotMatch(dashboard, /runsResult\.error\.message\}<\/main>/);
-  assert.doesNotMatch(valuesPage, /questionsLoadError", \{ error:/);
-  assert.doesNotMatch(inviteDone, /description", \{ reason:/);
   assert.doesNotMatch(joinClient, /technicalHint", \{ detail: uiState\.technicalError/);
   assert.doesNotMatch(joinWelcome, /technicalHint", \{ detail/);
   assert.doesNotMatch(advisorInviteForm, /\{result\.emailError\}/);
   assert.doesNotMatch(advisorInviteAction, /error: insertError\?\.message/);
 });
 
-test("active advisor invite and workbook advisor chrome use locale-aware system copy", () => {
-  const client = source("src/features/reporting/FounderAlignmentWorkbookClient.tsx");
+test("active advisor invite uses locale-aware system copy", () => {
+  // Die Pruefungen am Workbook-Client sind mit ihm (28.12.2026) entfallen.
   const form = source("src/features/dashboard/AdvisorTeamInviteForm.tsx");
 
-  assert.match(client, /wt\("advisor\.proposedBy"/);
-  assert.match(client, /wt\("advisor\.sentAt"/);
-  assert.match(client, /wt\("advisor\.waitingForFounder"/);
-  assert.match(client, /wt\("advisor\.approvalRow\.approved"/);
-  assert.match(client, /wt\("client\.fieldReadOnly"\)/);
-  assert.match(client, /wt\("client\.summary\.footer\.current"\)/);
-  assert.doesNotMatch(client, /`Vorgeschlagen von \$\{/);
-  assert.doesNotMatch(client, /`Gesendet am \$\{/);
-  assert.doesNotMatch(client, /t\("Nur lesbar"\)/);
-  assert.doesNotMatch(client, /t\("Diese Vereinbarung ist eure aktuelle Arbeitsgrundlage\./);
   assert.match(form, /dashboard\.inviteTeam\.errors\.invalidFounderAEmail/);
   assert.match(form, /dashboard\.inviteTeam\.emailDeliveryFailed/);
 });
 
-test("advisor report chrome uses neutral localized labels instead of raw classifications", () => {
-  const preview = source("src/features/reporting/AdvisorReportPreview.tsx");
-  assert.match(preview, /\{copy\.reviewTogether\}/);
-  assert.doesNotMatch(preview, />\{dimension\.classification\}</);
-  assert.doesNotMatch(
-    preview,
-    />Spannungsrisiko<|>Tragfaehigkeit<|>Kipprisiko<|>Priorisierte Moderationsfelder</
-  );
-});
+// "advisor report chrome uses neutral localized labels": AdvisorReportPreview ist seit 28.12.2026 entfernt.

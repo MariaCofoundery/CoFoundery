@@ -6,7 +6,6 @@ import { createHash } from "node:crypto";
 import { WORKSTYLE_PRETEST_V3 as registry, workstyleItemFor, workstyleRegistryFor, workstyleSessionItems, workstyleResponseOptions, validateWorkstyleRegistry } from "@/features/instruments/workstyle/registry";
 import { parseWorkstyleAnswer, parseWorkstyleV3Answer } from "@/features/instruments/workstyle/answers";
 import { workstyleLongExport, workstyleStatistics } from "@/features/instruments/workstyle/analytics";
-import { checkWorkstyleTeamReadiness, type WorkstyleTeamInputs } from "@/features/instruments/workstyle/teamReadiness";
 import { getItemsV22 } from "@/features/instruments/align/registries";
 import type { ResearchRow } from "@/features/instruments/workstyle/data";
 
@@ -94,22 +93,6 @@ test("CSV exports raw options, metadata, position, answer time, order and pseudo
   for (const column of ["session_id", "instrument_id", "assessment_version", "manifest_version", "item_version", "construct", "facet", "scientific_status", "response_format", "raw_answer", "item_position", "answered_at", "finalized_at", "rendered_ab_order", "consent_version"]) assert.ok(csv.includes(`"${column}"`));
   assert.match(csv, /"lean_b","","lean_b"/); assert.match(csv, /"A\|B"/); assert.match(csv, /"C","","C"/);
   assert.doesNotMatch(csv, /PRIVATE_TEXT|user_id|person_id|assessment_id|8\.4-v0\.3/);
-});
-
-test("readiness accepts only matching v3 cores, excluding DEC, FS and core_research", () => {
-  const input: Extract<WorkstyleTeamInputs, { status: "ready" }> = { status: "ready", team_id: "team", team_context: "existing_team", people: ["a", "b"].map(person_id => ({ person_id, assessment_version: "8.5a-v3", instrument_id: "founder-workstyle-pretest-8-5a-v3", manifest_version: "3.0.0", workstyle_assessment_id: person_id,
-    core: registry.core_item_keys.map(item_key => ({ item_key, item_version: "8.4-v0.4", value: null, missing_reason: "cannot_assess" })),
-    venture_assessment_id: person_id, venture_instrument: "venture-alignment-v1", access_status: "explicit_share_or_owner",
-    venture_alignment: getItemsV22("venture_alignment").filter(i => !i.retired).map(i => ({ item_key: i.itemId, value: null, missing_reason: "prefer_not_to_say" })) })) };
-  assert.equal(checkWorkstyleTeamReadiness(input), input);
-  for (const key of ["DEC-01", "FS-R1", "EL-03", "EXP-05"]) {
-    const changed = structuredClone(input); changed.people[0].core[0].item_key = key;
-    assert.deepEqual(checkWorkstyleTeamReadiness(changed), { status: "not_ready" });
-  }
-  for (const patch of [{ assessment_version: "8.5a-v2" }, { manifest_version: "2.0.0" }]) {
-    const changed = structuredClone(input); Object.assign(changed.people[0], patch);
-    assert.deepEqual(checkWorkstyleTeamReadiness(changed), { status: "not_ready" });
-  }
 });
 
 test("historical item identity is namespaced by instrument/version and v3 consent text stays identical to v2", () => {

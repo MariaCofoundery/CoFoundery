@@ -99,8 +99,9 @@ test("advisor model contains confirmed-only fields and rejects unknown setup row
 test("Founder and Advisor UI wire only the dedicated access RPCs and expose no edit controls to advisors", () => {
   const data = readFileSync("src/features/teams/founderSetupAdvisorAccessData.ts", "utf8");
   const founderPanel = readFileSync("src/features/teams/FounderSetupAdvisorAccessPanel.tsx", "utf8");
-  const advisorSection = readFileSync("src/features/teams/AdvisorFounderSetupSection.tsx", "utf8");
-  const reportPage = readFileSync("src/app/(product)/advisor/report/page.tsx", "utf8");
+  // Seit 28.12.2026 sind /advisor/report und AdvisorFounderSetupSection entfernt; die bestaetigten Punkte
+  // stehen fuer den Advisor auf dem Sitzungsblatt (/advisor/session), nur lesend.
+  const sessionPage = readFileSync("src/app/(product)/advisor/session/page.tsx", "utf8");
 
   assert.match(data, /get_founder_team_advisor_setup_access/);
   assert.match(data, /get_advisor_confirmed_founder_setup/);
@@ -109,8 +110,10 @@ test("Founder and Advisor UI wire only the dedicated access RPCs and expose no e
   assert.match(founderPanel, /proposeFounderSetupAdvisorAccessAction/);
   assert.match(founderPanel, /confirmFounderSetupAdvisorAccessAction/);
   assert.match(founderPanel, /revokeFounderSetupAdvisorAccessAction/);
-  assert.match(reportPage, /AdvisorFounderSetupSection/);
-  assert.doesNotMatch(advisorSection, /<form|<button|textarea|workingNote|pendingRevision/);
+  assert.match(sessionPage, /data\.founderSetupItems\.map\(/);
+  assert.doesNotMatch(sessionPage, /workingNote|pendingRevision|working_note|pending_revision/);
+  const items = sessionPage.slice(sessionPage.indexOf("data.founderSetupItems.map("));
+  assert.doesNotMatch(items.slice(0, items.indexOf("</ul>")), /<form|<button|<textarea|<input/);
 });
 
 test("Advisor Founder Setup consent and confirmed-only copy is parallel in DE and EN", () => {

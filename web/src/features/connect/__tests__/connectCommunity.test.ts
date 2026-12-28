@@ -94,8 +94,6 @@ test("die Leiste traegt alle vier Arten zu entdecken", () => {
   for (const key of ["people", "ventures", "listings", "problems"]) {
     assert.ok(shell.includes(`tConnect("tabs.${key}")`), `${key} fehlt in der Leiste`);
   }
-  const counts = codeOnly("src/features/connect/connectPeopleData.ts");
-  assert.match(counts, /ventures: ventures\.count \?\? 0/);
 });
 
 test("nichts davon sortiert Menschen oder Unternehmen nach Passung", () => {

@@ -24,11 +24,20 @@ test("Die alte Adresse leitet in die Beta weiter und zeigt keinen Fragebogen meh
   assert.doesNotMatch(page, /Questionnaire|resolveVenture|buildSections/);
 });
 
-test("Daten und Lesewege bleiben: Definition, Antwortseite, Bestaetigung, Instrument", () => {
+/**
+ * Seit dem Aufraeumen am 28.12.2026 sind auch Antwortseite und Bestaetigung der v1 weg ("alles alt, kann weg").
+ * Die Definition und die Instrument-ID bleiben (Daten, Fremdschluessel); alte Links leiten in die Beta.
+ */
+test("Daten bleiben: Definition und Instrument; alte Lesewege leiten in die Beta", () => {
   assert.ok(MODULE_REGISTRY.some((def) => def.moduleId === "venture_core"), "die Definition traegt Daten und Profilkarte");
-  assert.ok(existsSync("src/app/(product)/founder-alignment/vorhaben/antworten/page.tsx"));
-  assert.ok(existsSync("src/app/(product)/founder-alignment/vorhaben/bestaetigen/page.tsx"));
   assert.match(read("src/features/instruments/instruments.ts"), /venture-alignment-v1/);
+  for (const old of ["antworten", "bestaetigen"]) {
+    assert.ok(!existsSync(`src/app/(product)/founder-alignment/vorhaben/${old}/page.tsx`), `${old} ist wieder da`);
+    assert.ok(
+      read("next.config.mjs").includes(`{ source: "/founder-alignment/vorhaben/${old}", destination: "/founder-alignment/vorhaben/beta", permanent: false }`),
+      `${old} leitet nicht in die Beta`,
+    );
+  }
 });
 
 test("Kein stiller Wechsel: Die Startseite zaehlt das Vorhaben nur noch aus der Beta", () => {

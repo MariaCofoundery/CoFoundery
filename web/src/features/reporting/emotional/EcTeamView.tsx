@@ -6,7 +6,7 @@ import { setEcTeamShareAction } from "@/features/instruments/emotional/actions";
 import { EC_FLOW_HREF, EC_REPORT_HREF } from "@/features/instruments/emotional/current";
 import { EC_FAMILIES, EC_FAMILY_COLOR, type EcFamily } from "@/features/reporting/emotional/families";
 import type { EcTeamData } from "@/features/reporting/emotional/teamData";
-import { EC_SHAREABLE_AREAS, EC_TEAM_TALK_TOPIC, buildEcTeam, type EcTeamModel } from "@/features/reporting/emotional/teamModel";
+import { EC_SHAREABLE_AREAS, EC_TEAM_TALK_TOPIC, buildEcTeam } from "@/features/reporting/emotional/teamModel";
 
 /**
  * Teamvergleich „Emotionale Kompetenzen“ (02.12.2026). Oben die eigene Freigabe je Bereich, darunter der Vergleich aus

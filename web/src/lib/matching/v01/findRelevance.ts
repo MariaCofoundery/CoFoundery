@@ -77,13 +77,13 @@ export function handoverAreas(entries: readonly CapabilityEntryInput[]): string[
   return [...out].sort();
 }
 
-export function roleCover(x: FindPersonInput, y: FindPersonInput): number | null {
+function roleCover(x: FindPersonInput, y: FindPersonInput): number | null {
   if (x.seekingRoles.length === 0) return null;
   const hit = new Set(x.seekingRoles.filter((r) => y.ownRoles.includes(r)));
   return hit.size / x.seekingRoles.length;
 }
 
-export function capCover(x: FindPersonInput, y: FindPersonInput, familyOf: FamilyOfArea): number | null {
+function capCover(x: FindPersonInput, y: FindPersonInput, familyOf: FamilyOfArea): number | null {
   const handover = handoverAreas(matchableCapabilities(x));
   const offer = matchableCapabilities(y);
   if (handover.length === 0 || offer.length === 0) return null;

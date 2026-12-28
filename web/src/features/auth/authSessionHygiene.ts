@@ -18,7 +18,7 @@ function readStringMetadata(
   return typeof value === "string" ? value : null;
 }
 
-export function hasOversizedAvatarMetadata(user: AuthUserLike) {
+function hasOversizedAvatarMetadata(user: AuthUserLike) {
   const avatarUrl = readStringMetadata(user?.user_metadata, "avatar_url");
   return avatarUrl?.startsWith("data:image/") ?? false;
 }

@@ -310,11 +310,12 @@ test("Venture: ohne Vorhaben oder ohne lesbare Daten gibt es keinen Status - kei
 });
 
 test("Venture: Ziel der Profilkarte wie `ventureHref` der Teamseite", () => {
+  // Seit dem Aufraeumen 28.12.2026 gibt es die alte Antwortseite nicht mehr: offen und fertig fuehren in die Beta.
   const offen = ventureCoreAdapter.profileTeaser(user, venture([]));
-  assert.deepEqual(offen, { href: "/founder-alignment/vorhaben?venture=v-1", hasContent: false });
+  assert.deepEqual(offen, { href: "/founder-alignment/vorhaben/beta?venture=v-1", hasContent: false });
   const fertig = ventureCoreAdapter.profileTeaser(user, venture([zeile({ submitted_at: "2026-10-02T10:00:00Z" })]));
-  assert.deepEqual(fertig, { href: "/founder-alignment/vorhaben/antworten?venture=v-1", hasContent: true });
-  assert.equal(ventureCoreAdapter.profileTeaser(user, venture([], "v 1/2"))?.href, "/founder-alignment/vorhaben?venture=v%201%2F2");
+  assert.deepEqual(fertig, { href: "/founder-alignment/vorhaben/beta?venture=v-1", hasContent: true });
+  assert.equal(ventureCoreAdapter.profileTeaser(user, venture([], "v 1/2"))?.href, "/founder-alignment/vorhaben/beta?venture=v%201%2F2");
 });
 
 // ---------------------------------------------------------------------------

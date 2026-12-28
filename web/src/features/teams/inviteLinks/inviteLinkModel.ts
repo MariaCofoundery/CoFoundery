@@ -2,7 +2,7 @@
  * Mitgruender:in per Link einladen (20270624120000, Entscheidung von Maria am 17.12.2026: Variante B).
  * Ein Link = ein Platz im Team, 7 Tage gueltig, das Team sieht und zieht zurueck. Reine Funktionen (ohne Server), damit sie testbar sind.
  */
-export const INVITE_LINK_PREFIX = "/invite/link/";
+const INVITE_LINK_PREFIX = "/invite/link/";
 /** Der Token im Link: 32 Zeichen, nur Buchstaben, Ziffern, - und _ (base64url aus 24 Zufallsbytes). */
 export const INVITE_LINK_TOKEN = /^[A-Za-z0-9_-]{32}$/;
 

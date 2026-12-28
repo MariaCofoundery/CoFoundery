@@ -25,10 +25,8 @@ const advisorContext = readFileSync(
   new URL("../../reporting/advisorTeamContext.ts", import.meta.url),
   "utf8"
 );
-const workbookData = readFileSync(
-  new URL("../../reporting/founderAlignmentWorkbookData.ts", import.meta.url),
-  "utf8"
-);
+// Seit 28.12.2026 entfernt: founderAlignmentWorkbookData.ts und FounderAlignmentWorkbookClient.tsx.
+// Der Widerruf durch Founder steht im Team (FounderRelationshipAdvisorPanel).
 const advisorReportData = readFileSync(
   new URL("../../reporting/advisorReportPageData.ts", import.meta.url),
   "utf8"
@@ -37,15 +35,15 @@ const advisorTeamInviteData = readFileSync(
   new URL("../../dashboard/advisorTeamInviteData.ts", import.meta.url),
   "utf8"
 );
-const workbookClient = readFileSync(
-  new URL("../../reporting/FounderAlignmentWorkbookClient.tsx", import.meta.url),
+const founderPanel = readFileSync(
+  new URL("../../teams/FounderRelationshipAdvisorPanel.tsx", import.meta.url),
   "utf8"
 );
-const deMessages = JSON.parse(
-  readFileSync(new URL("../../../../messages/de/workbook.json", import.meta.url), "utf8")
+const deTeams = JSON.parse(
+  readFileSync(new URL("../../../../messages/de/teams.json", import.meta.url), "utf8")
 );
-const enMessages = JSON.parse(
-  readFileSync(new URL("../../../../messages/en/workbook.json", import.meta.url), "utf8")
+const enTeams = JSON.parse(
+  readFileSync(new URL("../../../../messages/en/teams.json", import.meta.url), "utf8")
 );
 
 test("relationship advisor writes are RPC-only and each founder can approve only their own slot", () => {
@@ -78,7 +76,6 @@ test("revoked advisors fail the shared report and workbook authorization predica
   assert.doesNotMatch(advisorAccess, /\.in\("status", \[[^\]]*"revoked"/);
   assert.match(advisorAccess, /An explicit founder revoke always wins over historical compatibility sync/);
   assert.match(advisorContext, /hasRelationshipAdvisorRecord/);
-  assert.match(workbookData, /canUseLegacyAdvisorFallback[\s\S]*hasRelationshipAdvisorRecord !== true/);
   assert.match(workbookActions, /!advisorRelationshipContext\.hasRelationshipAdvisorRecord/);
   assert.match(advisorReportData, /!hasAccess && !relationshipResolution\.hasRelationshipAdvisorRecord/);
   assert.match(advisorTeamInviteData, /must never undo a founder revoke/);
@@ -95,10 +92,11 @@ test("advisor-owned team invites use narrow create and pending-revoke RPCs", () 
 });
 
 test("founders receive a minimal bilingual revoke control with confirmation", () => {
-  assert.match(workbookClient, /window\.confirm\(wt\("advisor\.revokeConfirm"\)\)/);
-  assert.match(workbookClient, /revokeFounderAlignmentAdvisorAccess/);
-  assert.equal(deMessages.advisor.revokeAccess, "Advisor-Zugriff widerrufen");
-  assert.equal(enMessages.advisor.revokeAccess, "Revoke advisor access");
-  assert.match(deMessages.advisor.revokeDescription, /Founder Setup/);
-  assert.match(enMessages.advisor.revokeDescription, /Founder Setup/);
+  // Seit 28.12.2026 nur noch im Team: aufklappen, Hinweis lesen, dann bestaetigen.
+  assert.match(founderPanel, /\{t\("revoke"\)\}<\/summary>[\s\S]{0,200}\{t\("revokeDescription"\)\}[\s\S]{0,200}<form action=\{revokeRelationshipAdvisorFromTeamAction\.bind\(/);
+  assert.match(founderPanel, /\{t\("confirmRevoke"\)\}/);
+  assert.equal(deTeams.homebase.advisor.revoke, "Advisor-Zugriff widerrufen");
+  assert.equal(enTeams.homebase.advisor.revoke, "Revoke advisor access");
+  assert.match(deTeams.homebase.advisor.revokeDescription, /Founder Setup/);
+  assert.match(enTeams.homebase.advisor.revokeDescription, /Founder Setup/);
 });

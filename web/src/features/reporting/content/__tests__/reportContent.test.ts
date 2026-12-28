@@ -4,7 +4,7 @@ import { getReportContent } from "@/features/reporting/content/reportContent";
 import {
   findEnglishReportCopyQualityIssues,
   findGermanResidueInEnglishReportCopy,
-} from "@/features/reporting/content/reportCopyGuards";
+} from "@/features/reporting/content/__tests__/reportCopyGuards";
 
 function collectStringValues(value: unknown): string[] {
   if (typeof value === "string") {

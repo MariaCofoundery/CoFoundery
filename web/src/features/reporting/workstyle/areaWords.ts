@@ -8,7 +8,7 @@ import type { OverviewMark } from "@/features/reporting/workstyle/narrative";
  * Richtung, Spanne = je nach Situation, sonst zu wenige Antworten. Eine Quelle fuer die Spuren (Screenreader), "Mehr dazu" und die
  * Nebeneinander-Ansicht der Teamseite (07.12.2026). Kein Wert, keine Zahl.
  */
-export function poleFor(area: AreaKey, position: number, locale: AppLocale) {
+function poleFor(area: AreaKey, position: number, locale: AppLocale) {
   return position <= 1 ? workstylePoles(locale)[area].left : position >= 3 ? workstylePoles(locale)[area].right : reportText(locale, "in der Mitte", "in the middle");
 }
 

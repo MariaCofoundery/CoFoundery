@@ -10,7 +10,7 @@
  * Geloescht wird nur, was der Server nachweislich hat: Wer nach dem Start eines
  * Speicherns weitertippt, behaelt seinen neueren Stand im Puffer.
  */
-export const INTERVIEW_DRAFT_PREFIX = "cofoundery.interview.";
+const INTERVIEW_DRAFT_PREFIX = "cofoundery.interview.";
 
 type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
 

@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+
 import type { createClient } from "@/lib/supabase/server";
 import type { FounderSetupReadModel } from "@/features/teams/founderSetupModel";
 import { CURRENT_WORKSTYLE_INSTRUMENT } from "@/features/instruments/workstyle/current";
@@ -72,31 +71,4 @@ export async function loadTeamJourneyStatus(params: {
 /** Die Beta ist die einzige Fassung: Weiter, Ansehen und Neubeginn liegen auf derselben Seite (Entwurf, Zusammenfassung, Freigabe). */
 export function ventureHref(teamId: string, _state?: AssessmentState) {
   return `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(teamId)}`;
-}
-
-/** Kompakte Statuszeile: Name, Zustand als Text (nie nur Farbe), ein Link. */
-export async function TeamJourneyStatus({ teamId, state }: { teamId: string; state: TeamJourneyState }) {
-  const t = await getTranslations("teams.homebase.journey");
-  const team = encodeURIComponent(teamId);
-  const entries = [
-    { key: "work", status: t(`assessment.${state.work}`), href: "/me/profile/workstyle" },
-    { key: "venture", status: t(`assessment.${state.venture}`), href: ventureHref(teamId, state.venture) },
-    { key: "report", status: t(`report.${state.report}`), href: `/teams/${team}/workstyle` },
-    { key: "setup", status: t(`setup.${state.setup}`), href: `/teams/${team}/setup` },
-  ] as const;
-  return (
-    <ul aria-label={t("label")} className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-      {entries.map((entry) => (
-        <li key={entry.key} className="min-w-0">
-          <Link
-            href={entry.href}
-            className="block rounded-control py-1 text-small font-medium text-ink-soft underline decoration-slate-300 underline-offset-4 hover:text-ink hover:decoration-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2"
-          >
-            {t(`items.${entry.key}`)}
-          </Link>
-          <p className="text-xs leading-5 text-muted">{entry.status}</p>
-        </li>
-      ))}
-    </ul>
-  );
 }

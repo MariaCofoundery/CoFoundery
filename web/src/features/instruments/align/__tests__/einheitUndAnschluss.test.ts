@@ -48,11 +48,7 @@ test("eine Frage mit Anschlussfragen sagt, dass welche folgen", () => {
   const l03 = getItemV22("L03")!;
   assert.equal(l02.showAfter, "L01");
   assert.equal(l03.showAfter, "L01");
-
-  const fragebogen = readFileSync(
-    join("src", "features", "instruments", "align", "Questionnaire.tsx"), "utf8");
-  assert.match(fragebogen, /wartendeAnschlussfragen/);
-  assert.match(fragebogen, /Ohne Eintrag gibt es dazu nichts zu fragen/);
+  // Der Hinweis im Fragebogen der v1 (align/Questionnaire.tsx) ist seit 28.12.2026 mit dem Bauteil entfernt.
 });
 
 // ---------------------------------------------------------------------------
@@ -76,40 +72,5 @@ test("bei erreichter Höchstzahl sind die übrigen aus, nicht rot", () => {
   assert.equal(getItemV22("S01_top")!.maxChoices, 2);
 });
 
-test("beim Schrittwechsel geht es nach oben", () => {
-  // GEMELDET: „Wenn man weiter klickt, sollte man immer im nächsten Bereich
-  // oben landen." Der Knopf steht unten; ohne den Sprung beginnt der nächste
-  // Schritt mitten in seinen Fragen.
-  const fragebogen = readFileSync(
-    join("src", "features", "instruments", "align", "Questionnaire.tsx"), "utf8");
-  // PHASE 1.1: NACH dem Rendern und ohne Animation. Vorher sprang
-  // `scrollTo({ behavior: "auto" })` VOR dem Rendern - und „auto" heisst
-  // wegen `scroll-behavior: smooth` in globals.css eine Animation, die der
-  // Inhaltstausch abbrach. Daher kam man nur bei manchen Schritten oben an.
-  assert.match(fragebogen, /const zuSchritt = \(naechster: number\) => setStep\(naechster\);/);
-  assert.match(fragebogen, /useLayoutEffect\(\(\) => \{[\s\S]*?scrollViewportToTop\(\);[\s\S]*?\}, \[step, sprung\]\);/);
-  assert.doesNotMatch(fragebogen, /behavior: "auto"/);
-  const navigation = readFileSync(join("src", "features", "instruments", "align", "wizardNavigation.ts"), "utf8");
-  assert.match(navigation, /behavior: "instant"/);
-  // `setStep` nur dort - und beim Sprung zu einer fehlenden Antwort.
-  assert.equal((fragebogen.match(/setStep\(/g) ?? []).length, 2);
-  assert.match(fragebogen, /if \(naechster !== null && naechster !== step\) setStep\(naechster\);/);
-});
-
-test("beim Tippen wird später gespeichert - und beim Verlassen sofort", () => {
-  // GEMELDET: „Bei ,Was sollte dieses Vorhaben erreichen' speichert es immer
-  // nach einem Buchstaben, das ist etwas lästig."
-  const fragebogen = readFileSync(
-    join("src", "features", "instruments", "align", "Questionnaire.tsx"), "utf8");
-  // Phase 1.1: knapp eine Sekunde (vorher zwei - das eigentliche Problem war der
-  // Neuaufbau des Feldes bei jedem Zeichen, siehe AnswerFieldV21).
-  assert.match(fragebogen, /TIPPEN\.has\(answerable\[itemId\]\?\.answerFormat \?\? ""\) \? 900 : 600/);
-  assert.match(fragebogen, /onBlur=\{\(\) => jetztSpeichern\(item\.itemId\)\}/);
-
-  // Beides gilt für beide Darstellungen - einzelne Karte und Block.
-  assert.equal((fragebogen.match(/onBlur=\{\(\) => jetztSpeichern/g) ?? []).length, 2);
-
-  // Und `structured_text` gehört dazu: Das war die Frage, bei der es auffiel.
-  assert.equal(getItemV22("S04")!.answerFormat, "structured_text");
-  assert.match(fragebogen, /"structured_text",/);
-});
+// Die Pruefungen zu Schrittwechsel und Speichern beim Tippen galten dem Fragebogen der v1
+// (align/Questionnaire.tsx); das Bauteil ist seit 28.12.2026 entfernt.

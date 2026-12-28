@@ -6,10 +6,6 @@ import type { ConnectBlockedMember, ConnectBlockState, ConnectContactRequest, Co
 import { CONNECT_CATEGORIES, CONNECT_DIRECTIONS, CONNECT_GEOGRAPHIC_SCOPES, CONNECT_REMOTE_MODES, isOneOf } from "./connectTypes";
 
 type Client = SupabaseClient;
-export async function isConnectMember(client: Client) {
-  const { data, error } = await client.rpc("is_network_member");
-  return !error && data === true;
-}
 export async function getOwnConnectProfile(client: Client, userId: string) {
   const { data } = await client.from("network_profiles").select("*").eq("user_id", userId).maybeSingle();
   return (data as ConnectProfile | null) ?? null;
@@ -73,11 +69,6 @@ export async function getActiveConnectListings(client: Client, filters: Record<s
   const { data, error } = await query;
   if (error) throw new Error("network_listings_load_failed");
   return (data ?? []) as ConnectListing[];
-}
-export async function getActiveOwnConnectCounts(client: Client, userId: string) {
-  const { data } = await client.from("network_listings").select("direction").eq("owner_user_id", userId).eq("status", "active").gt("expires_at", new Date().toISOString());
-  const rows = (data ?? []) as Array<{ direction: string }>;
-  return { seeking: rows.filter((r) => r.direction === "seeking").length, offering: rows.filter((r) => r.direction === "offering").length };
 }
 
 export async function getOwnContactRequestForListing(client: Client, userId: string, listingId: string) {
