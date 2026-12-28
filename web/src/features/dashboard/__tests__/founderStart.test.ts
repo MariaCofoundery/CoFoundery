@@ -41,8 +41,6 @@ test("neu dabei: erst das Basisprofil, dann die Arbeitsweise", () => {
     start.steps.map((step) => step.state),
     ["current", "open", "open", "open"]
   );
-  // Eine fruehere Fassung zaehlt nicht als aktuelles Arbeitsprofil.
-  assert.deepEqual(resolveFounderStart({ ...fresh, work: "legacy" }).next, { kind: "workstyle_start" });
   assert.deepEqual(resolveFounderStart({ ...fresh, work: "started" }).next, { kind: "workstyle_continue" });
 });
 

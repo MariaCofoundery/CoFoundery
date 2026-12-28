@@ -278,78 +278,8 @@ select pg_temp.assert_true(
   'founder invitation acceptance did not create exactly one two-member team'
 );
 
--- The conscious Discovery workspace transition creates a pre-founder team. Calling the existing
--- RPC again returns the same workspace, relationship and team.
-insert into public.matching_sessions (
-  id, source_type, status, created_by_user_id, report_ready_at
-)
-values (
-  '8c111111-1111-4111-8111-111111111111',
-  'manual',
-  'report_ready',
-  '87777777-7777-4777-8777-777777777777',
-  now()
-);
-
-insert into public.matching_session_participants (
-  matching_session_id, user_id, role, status, confirmed_at
-)
-values
-  ('8c111111-1111-4111-8111-111111111111', '87777777-7777-4777-8777-777777777777', 'founder', 'active', now()),
-  ('8c111111-1111-4111-8111-111111111111', '88888888-8888-4888-8888-888888888888', 'founder', 'active', now());
-
-insert into public.matching_report_runs (
-  id, matching_session_id, modules, input_assessment_ids, payload, created_by_user_id
-)
-values (
-  '8c222222-2222-4222-8222-222222222222',
-  '8c111111-1111-4111-8111-111111111111',
-  array['base']::public.assessment_module[],
-  array['8c333333-3333-4333-8333-333333333333'::uuid],
-  '{"reportType":"founder_alignment_v1"}'::jsonb,
-  '87777777-7777-4777-8777-777777777777'
-);
-
-select set_config(
-  'request.jwt.claims',
-  '{"sub":"87777777-7777-4777-8777-777777777777","email":"discovery-a@example.com","role":"authenticated"}',
-  true
-);
--- Historical workspace reconstruction runs as owner; public creation is retired (Phase 9.3).
-do $$
-declare
-  v_first_workspace_id uuid;
-  v_first_relationship_id uuid;
-  v_replay_workspace_id uuid;
-  v_replay_relationship_id uuid;
-begin
-  select matching_workspace_id, relationship_id
-    into v_first_workspace_id, v_first_relationship_id
-  from public.start_workspace_from_matching_session('8c111111-1111-4111-8111-111111111111');
-
-  select matching_workspace_id, relationship_id
-    into v_replay_workspace_id, v_replay_relationship_id
-  from public.start_workspace_from_matching_session('8c111111-1111-4111-8111-111111111111');
-
-  if v_replay_workspace_id is distinct from v_first_workspace_id
-     or v_replay_relationship_id is distinct from v_first_relationship_id then
-    raise exception 'discovery workspace replay created another context';
-  end if;
-end;
-$$;
-reset role;
-
-select pg_temp.assert_true(
-  (
-    select count(*) = 1
-    from public.matching_workspaces workspace
-    join public.relationships relationship on relationship.id = workspace.relationship_id
-    join public.founder_teams team on team.id = relationship.founder_team_id
-    where workspace.matching_session_id = '8c111111-1111-4111-8111-111111111111'
-      and team.team_context = 'pre_founder'
-  ),
-  'discovery workspace did not create exactly one pre-founder team'
-);
+-- (Der Arbeitsraum aus einer Matching-Sitzung ist mit 20270711120000 entfernt; Discovery fuehrt ueber
+-- open_discovery_workstyle_team ins Team, das discovery_workstyle_contract.sql prueft.)
 
 select extensions.pass('founder team foundation database contracts hold');
 select * from extensions.finish();

@@ -27,8 +27,9 @@ test("Advisor V2 copy is parallel and avoids current Workbook primary navigation
     Object.keys(deTeams.setup.advisorView.accessStatuses),
     Object.keys(enTeams.setup.advisorView.accessStatuses)
   );
-  assert.match(deTeams.setup.advisorAccess.description, /Commitment Lab.*privat/u);
-  assert.match(enTeams.setup.advisorAccess.description, /Commitment Lab.*private/u);
+  // Das Freigabe-Feld der Paar-Begleitung (setup.advisorAccess) ist seit 28.12.2026 mit ihr entfernt.
+  assert.equal(deTeams.setup.advisorAccess, undefined);
+  assert.equal(enTeams.setup.advisorAccess, undefined);
   // GEAENDERT am 20.09.2026: Hier stand `assert.match(dashboard,
   // /openHistoricalWorkbook/)` - die Zusage war "das Workbook steht da nur
   // noch als HISTORISCHES, nicht als laufende Navigation". Inzwischen ist es

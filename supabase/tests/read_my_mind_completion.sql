@@ -149,14 +149,7 @@ values (
   'a2222222-2222-4222-8222-222222222222',
   'aa111111-1111-4111-8111-111111111111'
 );
-insert into public.relationship_advisors (
-  relationship_id, advisor_user_id, advisor_email, status,
-  founder_a_approved, founder_b_approved, approved_at, linked_at
-) values (
-  'ab111111-1111-4111-8111-111111111111',
-  'a6666666-6666-4666-8666-666666666666',
-  'completion-advisor@example.com', 'linked', true, true, now(), now()
-);
+-- (Die Person war bis 28.12.2026 Paar-Advisor; seit 20270711120000 ist sie nur ein Konto ohne Bindung.)
 
 -- Happy pair: forming and pending participants cannot complete.
 select set_config('request.jwt.claims','{"sub":"a1111111-1111-4111-8111-111111111111","role":"authenticated"}',true);

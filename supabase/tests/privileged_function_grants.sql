@@ -170,17 +170,16 @@ select extensions.ok(
 -- ---------------------------------------------------------------------------
 -- 3. Was absichtlich erreichbar bleibt
 -- ---------------------------------------------------------------------------
--- Der Fix darf nicht mehr zumachen als notwendig. Drei RLS-Policies rufen
--- is_matching_session_active_participant auf, und Policies werden mit den
--- Rechten der abfragenden Rolle ausgewertet.
+-- Die beiden Ausnahmen (is_matching_session_active_participant, repair_report_run_payload) sind mit
+-- 20270711120000 samt ihren Tabellen entfernt.
 select extensions.ok(
-  (select proacl::text like '%authenticated=X%' from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
    where n.nspname='public' and p.proname='is_matching_session_active_participant'),
-  'is_matching_session_active_participant bleibt fuer authenticated ausfuehrbar, sonst brechen drei Policies');
+  'is_matching_session_active_participant ist weg');
 select extensions.ok(
-  (select proacl::text like '%authenticated=X%' from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
    where n.nspname='public' and p.proname='repair_report_run_payload'),
-  'repair_report_run_payload bleibt fuer authenticated ausfuehrbar - so war es vergeben und die Anwendung nutzt es');
+  'repair_report_run_payload ist weg');
 
 select * from extensions.finish();
 rollback;

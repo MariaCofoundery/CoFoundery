@@ -16,15 +16,8 @@ insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_co
 insert into public.relationships(id,user_a_id,user_b_id)
 values ('fc000000-0000-4000-8000-000000000001','fa000000-0000-4000-8000-000000000001','fa000000-0000-4000-8000-000000000002');
 
-insert into public.relationship_advisors(
-  id, relationship_id, advisor_user_id, advisor_name, status,
-  founder_a_approved, founder_b_approved, approved_at, linked_at
-) values (
-  'fd000000-0000-4000-8000-000000000001',
-  'fc000000-0000-4000-8000-000000000001',
-  'fb000000-0000-4000-8000-000000000001',
-  'Advisor A', 'linked', true, true, now(), now()
-);
+-- (Bis 28.12.2026 war Advisor A hier zusaetzlich als Paar-Advisor eingetragen; die Tabelle ist mit
+-- 20270711120000 entfernt. Die Notizen haengen nur an advisor_user_id.)
 
 -- ---------------------------------------------------------------------------
 -- Advisor A schreibt eine Notiz
@@ -91,19 +84,15 @@ select extensions.is_empty(
 );
 
 -- ---------------------------------------------------------------------------
--- Ein Widerruf beendet den Zugang zu Founder-Inhalten, nicht zur Handakte
+-- Die Handakte bleibt bei der Person, die sie schreibt
 -- ---------------------------------------------------------------------------
 reset role;
-update public.relationship_advisors
-set status = 'revoked', revoked_at = now()
-where id = 'fd000000-0000-4000-8000-000000000001';
-
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"fb000000-0000-4000-8000-000000000001","role":"authenticated"}';
 select extensions.is(
   (select body from public.advisor_private_notes),
   'Beim naechsten Mal Vesting ansprechen.',
-  'a revoke does not take the advisor''s own notes away'
+  'the advisor keeps their own notes'
 );
 
 -- ---------------------------------------------------------------------------

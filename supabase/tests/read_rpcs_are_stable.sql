@@ -12,10 +12,9 @@ select extensions.is(
    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname ~ '^(get|count|is|has|can|list|load|read)_' and p.provolatile = 'v'),
   array[
-    'get_collaboration_prompt_reveal', 'get_founder_in_the_wild_prompt_reveal', 'get_my_workstyle_pretest', 'get_my_workstyle_pretest_version',
+    'get_collaboration_prompt_reveal', 'get_founder_in_the_wild_prompt_reveal', 'get_my_workstyle_pretest_version',
     'get_network_problem_confirmations', 'get_outcome_catalog', 'get_pending_announcement', 'get_program_entry_steps', 'get_program_outcomes',
-    'get_team_program_code_options', 'get_team_program_code_summary', 'get_workstyle_research_dataset', 'get_workstyle_research_dataset_version',
-    'get_workstyle_team_inputs'
+    'get_team_program_code_options', 'get_team_program_code_summary'
   ]::text[],
   'read-named functions that are not declared stable are exactly the list the app never memoizes'
 );

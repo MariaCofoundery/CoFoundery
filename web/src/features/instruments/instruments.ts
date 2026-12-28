@@ -75,10 +75,14 @@ export const INSTRUMENT_IDS = [
    */
   "founder-profile-v1",
   "venture-alignment-v1",
+  /**
+   * Arbeitsweise v1-v4: seit 28.12.2026 archiviert, ihre Antworten geloescht (es gab nur Testdaten).
+   * Die Kennungen bleiben, weil eine Kennung nie eine neue Bedeutung bekommt und die Item-Zeilen in
+   * workstyle_item_versions auf sie verweisen. Nichts im Code fragt sie noch ab.
+   */
   "founder-workstyle-pretest-8-5a-v1",
   "founder-workstyle-pretest-8-5a-v2",
   "founder-workstyle-pretest-8-5a-v3",
-  /** Seit 03.11.2026: die 29 Produktfragen in der Endfassung, ohne Forschungsteil. */
   "founder-workstyle-pretest-8-5a-v4",
   /** Seit 13.11.2026: dieselben 29 Fragen als Zweierwahl-Fassung (20 A/B, 5 Einfluss, 4 Unruhe), ohne Forschungsteil. */
   "founder-workstyle-pretest-8-5a-v5",

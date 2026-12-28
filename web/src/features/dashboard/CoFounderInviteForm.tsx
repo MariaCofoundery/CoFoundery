@@ -104,8 +104,6 @@ export function CoFounderInviteForm({
         const formData = new FormData();
         formData.set("label", label.trim());
         formData.set("invitedEmail", invitedEmail);
-        // Phase 10: Keine Auswahl "Basis / Werte" mehr - die Einladung fuehrt in den aktuellen Weg.
-        formData.set("includeValues", "false");
         formData.set("teamContext", context);
         formData.set("targetTeamId", teamId);
         const result = await createCoFounderInvitationAction(formData);

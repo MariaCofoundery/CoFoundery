@@ -78,16 +78,6 @@
         "textWithName": "{name} would like to compare your expectations and perspectives together.",
         "action": "View request"
       },
-      "discoveryOwnInputs": {
-        "title": "Explore together",
-        "text": "You still need to add a few details before you can view your Alignment together.",
-        "action": "Complete your details"
-      },
-      "discoveryAlignmentReady": {
-        "title": "Your Alignment is ready",
-        "text": "You have both completed your part. You can now view your shared perspective.",
-        "action": "View Alignment"
-      },
       "relationshipAdvisor": {
         "title": "Review advisor access",
         "text": "Advisor access for {context} is waiting for your consent.",
@@ -106,11 +96,6 @@
       "founderAlignment": {
         "title": "Continue Founder Alignment",
         "text": "You can continue the personal reflection you already started.",
-        "action": "Continue"
-      },
-      "values": {
-        "title": "Continue values profile",
-        "text": "You started this optional values reflection and can continue it.",
         "action": "Continue"
       },
       "readMyMindInvitation": {
@@ -487,7 +472,7 @@
     "data": {
       "title": "Your data",
       "text": "You can download everything stored under your account at any time – as one file that opens in any text editor.",
-      "scope": "Not included: messages and requests other people wrote – those are theirs. The same goes for reports about you (whoever reports stays protected), other people’s working notes about you and technical keys. Your consents are included, with the text version and time, and so is your evidence from the capability snapshot – no one but you ever gets to see it. Shared documents from earlier versions (workbooks, pair reports, matching rooms) also contain another person’s entries and are therefore not included; you can still view them in the app. The file says at the top what else is deliberately left out.",
+      "scope": "Not included: messages and requests other people wrote – those are theirs. The same goes for reports about you (whoever reports stays protected), other people’s working notes about you and technical keys. Your consents are included, with the text version and time, and so is your evidence from the capability snapshot – no one but you ever gets to see it. The file says at the top what else is deliberately left out.",
       "download": "Download my data"
     },
     "push": {
@@ -750,11 +735,8 @@
     "title": "Founder working profile",
     "description": "Questions about how you work – a starting point for conversations about collaboration. Information about your venture stays separate.",
     "profileTitle": "How you work",
-    "migrationTitle": "A new founder working profile is now available.",
-    "migrationDescription": "The new working profile looks at your ways of working more concretely. Your earlier assessment and previous answers are preserved; your old report will not be overwritten.",
     "actions": {
       "new": "Create your founder working profile",
-      "legacy": "Create a new working profile",
       "started": "Continue working profile",
       "completed": "View working profile"
     },

@@ -27,40 +27,6 @@
       },
       "document": "Dokument ansehen"
     },
-    "advisor": {
-      "title": "Advisor",
-      "description": "Diese Advisor-Zugänge stammen aus der früheren Paar-Begleitung. Neue Begleitung läuft über Programme. Bestehende Zugänge könnt ihr hier jederzeit beenden.",
-      "name": "Name",
-      "email": "E-Mail",
-      "propose": "Advisor vorschlagen",
-      "approve": "Zustimmen",
-      "invite": "Advisor einladen",
-      "resend": "Erneut senden",
-      "revoke": "Advisor-Zugriff widerrufen",
-      "confirmRevoke": "Zugriff jetzt widerrufen",
-      "revokeDescription": "Der Advisor verliert den Zugriff auf die freigegebenen Bereiche dieser Verbindung. Separate Teamfreigaben wie Founder Setup werden ebenfalls unwirksam, solange dieser Advisor-Zugang widerrufen ist.",
-      "ownApprovalSaved": "Deine Zustimmung ist gespeichert.",
-      "otherFounder": "dem anderen Founder",
-      "founderA": "Founder A",
-      "founderB": "Founder B",
-      "advisorFallback": "Advisor",
-      "states": {
-        "waitingOther": "Wartet auf Zustimmung von {name}.",
-        "needsYourApproval": "Advisor-Freigabe wartet auf deine Zustimmung.",
-        "approved": "Freigabe bestätigt. Die Einladung kann versendet werden.",
-        "invited": "Einladung gesendet.",
-        "linked": "Advisor verbunden.",
-        "revoked": "Zugriff widerrufen."
-      },
-      "pair": "Zugang für {names}",
-      "statuses": {
-        "pending": "Freigabe offen",
-        "approved": "Freigegeben",
-        "invited": "Eingeladen",
-        "linked": "Verbunden",
-        "revoked": "Widerrufen"
-      }
-    },
     "groups": {
       "whereToStart": "Ihr seid gerade erst zusammengekommen. Ein leichter Einstieg ist Read My Mind hier unter „Übungen zu zweit“: ein paar Minuten, und ihr seht, wo ihr euch richtig eingeschätzt habt – und wo nicht.",
       "understand": {
@@ -758,21 +724,6 @@
     "summary": "{clarified} festgehalten · {discussing} in Klärung · {open} offen · {pending} Bestätigungen offen",
     "legalGeneral": "Made2Found hilft euch, Gesprächs- und Klärungspunkte zu strukturieren. Die konkrete rechtliche oder steuerliche Ausgestaltung kann professionelle Beratung erfordern.",
     "legalSpecific": "Die konkrete rechtliche oder steuerliche Ausgestaltung dieses Themas kann professionelle Beratung erfordern.",
-    "advisorAccess": {
-      "title": "Advisor mit Zugriff auf euer Founder Setup",
-      "description": "Diese Freigaben stammen aus der früheren Paar-Begleitung. Solange eine besteht, darf der Advisor nur eure gemeinsam bestätigten Founder-Setup-Inhalte lesen. Arbeitsnotizen, Gespräche, offene Vorschläge und das Commitment Lab bleiben privat. Ihr könnt jede Freigabe hier jederzeit beenden.",
-      "advisorFallback": "Advisor {index}",
-      "notShared": "Noch nicht für diesen Advisor freigegeben.",
-      "pending": "Die Zustimmung aller aktuellen Founder ist noch nicht vollständig.",
-      "active": "Die gemeinsam bestätigten Inhalte sind für diesen Advisor freigegeben.",
-      "activeBadge": "Für Advisor freigegeben",
-      "approved": "Zugestimmt",
-      "approvalOpen": "Zustimmung offen",
-      "share": "Freigabe vorschlagen",
-      "approve": "Zustimmen",
-      "revoke": "Zugriff beenden",
-      "requestedByAdvisor": "{name} hat um diese Freigabe gebeten. Jede Person im Team entscheidet selbst – Zugriff entsteht erst, wenn alle zugestimmt haben."
-    },
     "advisorView": {
       "title": "Founder Setup",
       "subtitle": "Vom Founder-Team gemeinsam bestätigte Punkte.",

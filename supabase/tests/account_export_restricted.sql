@@ -21,7 +21,8 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"a1000001-0001-4001-8001-00000000000a","role":"authenticated"}';
 select extensions.is(jsonb_typeof(public.export_my_restricted_data()->'network_messages'), 'array', 'messages come as a list');
 select extensions.is(jsonb_typeof(public.export_my_restricted_data()->'workstyle_pretest_sessions'), 'array', 'sessions come as a list');
-select extensions.is(jsonb_typeof(public.export_my_restricted_data()->'workstyle_research_responses'), 'array', 'research answers come as a list');
+-- Die Forschungsantworten der Arbeitsweise v3 sind mit 20270711120000 entfernt; der Export nennt sie nicht mehr.
+select extensions.ok(not (public.export_my_restricted_data() ? 'workstyle_research_responses'), 'no research answers key anymore');
 select extensions.is(jsonb_array_length(public.export_my_restricted_data()->'network_blocks'), 1, 'A sees only the own block');
 select extensions.is(public.export_my_restricted_data()->'network_blocks'->0->>'blocked_user_id', 'a1000002-0002-4002-8002-00000000000b', 'it is the block A set');
 select extensions.is(jsonb_array_length(public.export_my_restricted_data()->'team_check_in_reminders'), 1, 'A sees only the own reminder stamp');

@@ -47,10 +47,9 @@ select public.set_discovery_workstyle_consent(false);
 select pg_temp.check_discovery((select count(*)=0 from public.get_discovery_workstyle_signals('e9510000-0000-4000-8000-000000000002')),'revocation immediate');
 select public.set_discovery_workstyle_consent(true);
 reset role;
--- Research values, private candidates and their feedback cannot affect the projection.
-create temp table before_signals as select * from public.get_discovery_workstyle_signals('e9510000-0000-4000-8000-000000000002');
-delete from public.workstyle_research_responses where assessment_id in(select assessment from discovery_people);
-select pg_temp.check_discovery(not exists((select * from before_signals except select * from public.get_discovery_workstyle_signals('e9510000-0000-4000-8000-000000000002')) union all (select * from public.get_discovery_workstyle_signals('e9510000-0000-4000-8000-000000000002') except select * from before_signals)),'research responses have no influence');
+-- Der Forschungsteil (workstyle_research_responses) ist mit 20270711120000 entfernt; es gibt nichts mehr, das die
+-- Projektion beeinflussen koennte.
+select pg_temp.check_discovery(to_regclass('public.workstyle_research_responses') is null,'no research responses table anymore');
 -- The pure band helper never coerces missing, FC or behavioral values into numbers.
 select pg_temp.check_discovery(public.discovery_workstyle_band('{"scale":3}','cannot_assess','{"response_format":"likelihood"}') is null,'missing stays missing');
 select pg_temp.check_discovery(public.discovery_workstyle_band('{"optionId":"x"}',null,'{"response_format":"behavioral"}') is null,'behavioral excluded from FIND projection');

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as nodeModule from "node:module";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { createElement } from "react";
@@ -53,10 +53,9 @@ hooks.deregister();
 function assessment(id: string, instrument = "founder-workstyle-pretest-8-5a-v5", submitted: string | null = null, created = "2026-10-01"): Row {
   return { id, user_id: "own", instrument_id: instrument, module: instrument === "founder-workstyle-pretest-8-5a-v5" ? "founder_profile" : "base", submitted_at: submitted, created_at: created };
 }
-for (const locale of ["de", "en"]) for (const state of ["new", "legacy", "started", "completed"] as const) {
+for (const locale of ["de", "en"]) for (const state of ["new", "started", "completed"] as const) {
   test(`${locale}: actual dashboard reader and card render ${state}`, async () => {
     Object.assign(fixture, { locale, fail: "", assessments: [], answers: [] }); calls.length = 0;
-    if (state !== "new") fixture.assessments.push(assessment("old", "founder-compatibility-v1", "2026-09-01"));
     if (state === "started" || state === "completed") {
       fixture.assessments.push(assessment("current", undefined, state === "completed" ? "2026-10-01" : null));
       fixture.answers.push({assessment_id:"current", block_id:"P01"});
@@ -65,27 +64,26 @@ for (const locale of ["de", "en"]) for (const state of ["new", "legacy", "starte
     const html = renderToStaticMarkup(await AlignWorkstyleStatus({state:data}));
     assert.ok(html.includes(dictionaries[locale].workProfile.actions[state]));
     assert.ok(html.includes(`href="${founderWorkProfileHref(state)}"`));
-    assert.equal(html.includes(dictionaries[locale].workProfile.migrationTitle), state === "legacy");
     assert.doesNotMatch(html, /Persönlichkeitstest|psychologischer Test|validierter Test|wissenschaftlicher Test|Testergebnis|neue Fassung des Tests|Werteprofil|values profile/);
     assert.equal(data.profile.started, state === "started" || state === "completed");
-    assert.equal(data.hasPrevious, state !== "new");
     assert.ok(calls.some(call => call.table === "assessments" && call.order === "created_at"));
   });
 }
-test("empty current draft counts as begun; unfinished legacy is not completed", async () => {
-  Object.assign(fixture, {fail:"", assessments:[assessment("empty"), assessment("old", "founder-compatibility-v1")], answers:[]});
+test("empty current draft counts as begun", async () => {
+  Object.assign(fixture, {fail:"", assessments:[assessment("empty")], answers:[]});
   const data = await getAlignDashboardState("own");
-  assert.equal(resolveFounderWorkProfileState({...data.profile, legacyBaseSubmitted:data.hasPrevious}),"started"); assert.equal(data.announce,false);
+  assert.equal(resolveFounderWorkProfileState(data.profile),"started");
 });
-test("latest current assessment wins; completed legacy base is found beyond first row", async () => {
-  fixture.assessments = [assessment("earlier", undefined,"2026-09-01","2026-09-01"), assessment("current"), assessment("draft", "founder-compatibility-v1"), assessment("old", "founder-compatibility-v1","2026-08-01")];
+test("latest current assessment wins", async () => {
+  fixture.assessments = [assessment("earlier", undefined,"2026-09-01","2026-09-01"), assessment("current")];
   fixture.answers = [{assessment_id:"current",block_id:"P01"}];
   const data = await getAlignDashboardState("own");
-  assert.equal(data.hasPrevious,true); assert.equal(data.profile.submitted,false); assert.equal(data.profile.answered,1); assert.equal(data.announce,false);
+  assert.equal(data.profile.submitted,false); assert.equal(data.profile.answered,1);
 });
-test("values-only legacy submission and another user's base do not trigger migration", async () => {
-  fixture.assessments = [{...assessment("values","founder-compatibility-v1","2026-09-01"),module:"values"}, {...assessment("other","founder-compatibility-v1","2026-09-01"),user_id:"other"}]; fixture.answers=[];
-  const data = await getAlignDashboardState("own"); assert.equal(data.hasPrevious,false); assert.equal(data.announce,false);
+test("seit 28.12.2026 kein Umstiegshinweis mehr: der alte Basisbogen und instrument_transitions sind weg", () => {
+  const reader = readFileSync("src/features/instruments/align/dashboardData.ts","utf8");
+  assert.doesNotMatch(reader, /instrument_transitions|CURRENT_INSTRUMENT_ID|hasPrevious|announce/);
+  assert.equal(existsSync("src/features/instruments/v21/transitionV21.ts"), false);
 });
 for (const table of ["assessments", "alignment_answers"]) test(`failed ${table} read does not invent new-user state`, async () => {
   fixture.fail=table; fixture.assessments=[assessment("current")]; fixture.answers=[];
@@ -94,7 +92,7 @@ for (const table of ["assessments", "alignment_answers"]) test(`failed ${table} 
   assert.ok(html.includes(dictionaries[fixture.locale].workProfile.unavailable)); assert.doesNotMatch(html, /href=/); fixture.fail="";
 });
 test("completion has precedence over answer count", () => {
-  assert.equal(resolveFounderWorkProfileState({answered:0,submitted:true,legacyBaseSubmitted:true}),"completed");
+  assert.equal(resolveFounderWorkProfileState({answered:0,submitted:true}),"completed");
 });
 test("dashboard offers no generic legacy tasks", () => {
   const source=readFileSync("src/app/(product)/dashboard/page.tsx","utf8");

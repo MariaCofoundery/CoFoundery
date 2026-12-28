@@ -15,15 +15,8 @@ insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_co
 insert into public.relationships(id,user_a_id,user_b_id)
 values ('d2000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000002');
 
-insert into public.relationship_advisors(
-  id, relationship_id, advisor_user_id, advisor_name, status,
-  founder_a_approved, founder_b_approved, approved_at, linked_at
-) values (
-  'd3000000-0000-4000-8000-000000000001',
-  'd2000000-0000-4000-8000-000000000001',
-  'd1000000-0000-4000-8000-000000000003',
-  'Advisor', 'linked', true, true, now(), now()
-);
+-- Die dritte Person war bis 28.12.2026 Paar-Advisor (relationship_advisors). Die Paar-Begleitung ist mit
+-- 20270711120000 entfernt: Sie ist jetzt nur noch ein Konto ohne Bindung an die Beziehung.
 
 -- ---------------------------------------------------------------------------
 -- Ohne Kontoloeschung passiert nichts
@@ -61,8 +54,8 @@ select extensions.is(
   (select count(*)::int from public.account_deletion_notices
    where recipient_user_id = 'd1000000-0000-4000-8000-000000000003'
      and context = 'advisor_team'),
-  1,
-  'and the advisor, who loses the team with it'
+  0,
+  'no advisor is told anything - pair advising is gone'
 );
 
 -- Die Zeile fuer die gehende Person wird mitgeschrieben - sie verschwindet
@@ -104,8 +97,8 @@ delete from auth.users where id = 'd1000000-0000-4000-8000-000000000003';
 
 select extensions.is(
   (select count(*)::int from public.account_deletion_notices where context = 'founder_advisor'),
-  2,
-  'both founders are told that the person accompanying them is gone'
+  0,
+  'without pair advising nobody is told that an accompanying person is gone'
 );
 
 select extensions.is(

@@ -92,7 +92,7 @@ select pg_temp.check((select count(*) from public.founder_team_members where tea
 do $$ begin
  perform pg_temp.as_user(1); execute 'set local role authenticated';
  begin
-  perform public.create_founder_team_invitation('e8781000-0000-4000-8000-000000000001','decide-9@example.test','fifth','Decide 1','decide-1@example.test','existing_team','basis',encode(extensions.digest('ia-9','sha256'),'hex'),now()+interval '7 days');
+  perform public.create_founder_team_invitation('e8781000-0000-4000-8000-000000000001','decide-9@example.test','fifth','Decide 1','decide-1@example.test','existing_team',encode(extensions.digest('ia-9','sha256'),'hex'),now()+interval '7 days');
   raise exception 'fifth invitation created';
  exception when check_violation then null; end;
  execute 'reset role';

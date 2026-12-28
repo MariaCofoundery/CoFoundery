@@ -33,11 +33,6 @@ insert into public.assessments(id, user_id, module, submitted_at) values
   ('e5111111-1111-4111-8111-111111111111', 'e1111111-1111-4111-8111-111111111111', 'base', now()),
   ('e5222222-2222-4222-8222-222222222222', 'e1111111-1111-4111-8111-111111111111', 'values', now()),
   ('e5333333-3333-4333-8333-333333333333', 'e2222222-2222-4222-8222-222222222222', 'base', now());
-insert into public.assessment_answers(assessment_id, question_id, choice_value) values
-  ('e5111111-1111-4111-8111-111111111111', 'D1_Q1', '1'),
-  ('e5222222-2222-4222-8222-222222222222', 'D1_Q1', '1'),
-  ('e5333333-3333-4333-8333-333333333333', 'D1_Q1', '1');
-
 insert into public.founder_teams(id, name, team_context) values
   ('ea111111-1111-4111-8111-111111111111', 'Delete Pair', 'existing_team'),
   ('ea222222-2222-4222-8222-222222222222', 'Delete Trio', 'existing_team'),
@@ -65,23 +60,6 @@ insert into public.invitations(
   'e2222222-2222-4222-8222-222222222222',
   'accepted', repeat('a', 64), now(), now() + interval '30 days'
 );
-insert into public.report_runs(
-  id, relationship_id, invitation_id, modules, input_assessment_ids, payload
-) values (
-  'ed111111-1111-4111-8111-111111111111',
-  'eb111111-1111-4111-8111-111111111111',
-  'ec111111-1111-4111-8111-111111111111',
-  array['base']::public.assessment_module[],
-  array['e5111111-1111-4111-8111-111111111111'::uuid, 'e5333333-3333-4333-8333-333333333333'::uuid],
-  '{}'::jsonb
-);
-insert into public.founder_alignment_workbooks(
-  invitation_id, team_context, payload, created_by, updated_by
-) values (
-  'ec111111-1111-4111-8111-111111111111', 'existing_team', '{}'::jsonb,
-  'e1111111-1111-4111-8111-111111111111', 'e1111111-1111-4111-8111-111111111111'
-);
-
 insert into public.founder_team_setup_items(
   id, team_id, item_key, work_status, working_note, updated_by_user_id
 ) values
@@ -121,49 +99,6 @@ insert into public.commitment_lab_founder_entries(relationship_id, user_id, chan
   ('eb111111-1111-4111-8111-111111111111', 'e2222222-2222-4222-8222-222222222222', 'B commitment');
 insert into public.commitment_lab_discussion_entries(relationship_id, author_user_id, body) values
   ('eb111111-1111-4111-8111-111111111111', 'e1111111-1111-4111-8111-111111111111', 'A discussion');
-
-insert into public.relationship_advisors(
-  id, relationship_id, advisor_user_id, advisor_name, advisor_email, status,
-  founder_a_approved, founder_b_approved, approved_at, linked_at,
-  requested_by_user_id
-) values (
-  'f1111111-1111-4111-8111-111111111111', 'eb333333-3333-4333-8333-333333333333',
-  'e4444444-4444-4444-8444-444444444444', 'Advisor', 'delete-advisor@example.com',
-  'linked', true, true, now(), now(), 'e1111111-1111-4111-8111-111111111111'
-);
-insert into public.advisor_team_invites(
-  id, advisor_user_id, advisor_email, advisor_name, team_name,
-  founder_a_email, founder_b_email, founder_a_user_id, founder_b_user_id,
-  founder_a_token_hash, founder_b_token_hash, invitation_id, relationship_id
-) values (
-  'f1333333-3333-4333-8333-333333333333',
-  'e4444444-4444-4444-8444-444444444444', 'delete-advisor@example.com', 'Advisor',
-  'Delete Pair', 'delete-a@example.com', 'delete-b@example.com',
-  'e1111111-1111-4111-8111-111111111111', 'e2222222-2222-4222-8222-222222222222',
-  repeat('b', 64), repeat('c', 64),
-  'ec111111-1111-4111-8111-111111111111', 'eb111111-1111-4111-8111-111111111111'
-);
-insert into public.founder_team_advisor_setup_grants(
-  id, team_id, advisor_user_id, source_relationship_advisor_id,
-  status, created_by_user_id, activated_at
-) values (
-  'f1222222-2222-4222-8222-222222222222', 'ea222222-2222-4222-8222-222222222222',
-  'e4444444-4444-4444-8444-444444444444', 'f1111111-1111-4111-8111-111111111111',
-  'active', 'e1111111-1111-4111-8111-111111111111', now()
-);
-insert into public.founder_team_advisor_setup_grants(
-  id, team_id, advisor_user_id, source_relationship_advisor_id,
-  status, created_by_user_id, revoked_at
-) values (
-  'f1444444-4444-4444-8444-444444444444', 'ea333333-3333-4333-8333-333333333333',
-  'e4444444-4444-4444-8444-444444444444', 'f1111111-1111-4111-8111-111111111111',
-  'revoked', 'e1111111-1111-4111-8111-111111111111', now()
-);
-insert into public.founder_team_advisor_setup_consents(grant_id, founder_user_id) values
-  ('f1222222-2222-4222-8222-222222222222', 'e1111111-1111-4111-8111-111111111111'),
-  ('f1222222-2222-4222-8222-222222222222', 'e2222222-2222-4222-8222-222222222222'),
-  ('f1222222-2222-4222-8222-222222222222', 'e3333333-3333-4333-8333-333333333333'),
-  ('f1444444-4444-4444-8444-444444444444', 'e1111111-1111-4111-8111-111111111111');
 
 insert into public.founder_discovery_profiles(user_id, status, display_name, headline, bio)
 values
@@ -315,7 +250,6 @@ select pg_temp.assert_account_delete(
   and exists (select 1 from public.network_listings where owner_user_id = 'e2222222-2222-4222-8222-222222222222')
   and not exists (select 1 from public.event_participants where email = 'delete-a@example.com')
   and not exists (select 1 from public.event_answers where participant_id = 'f3222222-2222-4222-8222-222222222222')
-  and not exists (select 1 from public.advisor_team_invites where founder_a_user_id = 'e1111111-1111-4111-8111-111111111111' or founder_a_email = 'delete-a@example.com')
   and not exists (select 1 from public.relationships where user_a_id = 'e1111111-1111-4111-8111-111111111111' or user_b_id = 'e1111111-1111-4111-8111-111111111111')
   and exists (select 1 from public.relationships where id = 'eb333333-3333-4333-8333-333333333333')
   and exists (select 1 from public.founder_teams where id = 'ea111111-1111-4111-8111-111111111111')
@@ -335,10 +269,6 @@ select pg_temp.assert_account_delete(
   and not exists (select 1 from public.collaboration_experience_rounds where founder_team_id = 'ea111111-1111-4111-8111-111111111111')
   and not exists (select 1 from public.collaboration_experience_rounds where founder_team_id = 'ea333333-3333-4333-8333-333333333333')
   and not exists (select 1 from public.collaboration_experience_conversation_markers where participant_user_id = 'e1111111-1111-4111-8111-111111111111')
-  and (select created_by_user_id is null and status = 'active' from public.founder_team_advisor_setup_grants where id = 'f1222222-2222-4222-8222-222222222222')
-  and not exists (select 1 from public.founder_team_advisor_setup_consents where founder_user_id = 'e1111111-1111-4111-8111-111111111111')
-  and (select count(*) = 2 from public.founder_team_advisor_setup_consents where grant_id = 'f1222222-2222-4222-8222-222222222222')
-  and not exists (select 1 from public.founder_team_advisor_setup_grants where team_id = 'ea333333-3333-4333-8333-333333333333')
   and (select count(*) = 1 from public.product_analytics_events where event_name = 'account_delete_fixture')
   and exists (select 1 from auth.users where id = 'e2222222-2222-4222-8222-222222222222')
   and exists (select 1 from public.profiles where user_id = 'e2222222-2222-4222-8222-222222222222')

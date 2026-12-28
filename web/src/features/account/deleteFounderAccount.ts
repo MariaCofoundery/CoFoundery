@@ -2,15 +2,10 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 type DeleteFounderAccountRpcSummary = {
   remainingInvitations?: number | null;
-  remainingReportRuns?: number | null;
-  remainingAdvisorLinks?: number | null;
-  remainingWorkbooks?: number | null;
-  remainingAdvisorPayloadResidues?: number | null;
   remainingAssessments?: number | null;
   remainingProfiles?: number | null;
   remainingResearchEvents?: number | null;
   remainingProductFeedback?: number | null;
-  remainingMatchingInputs?: number | null;
   deletedAuthUsers?: number | null;
 };
 
@@ -141,15 +136,10 @@ export async function deleteFounderAccount(
     !summary ||
     summary.deletedAuthUsers !== 1 ||
     !isZero(summary.remainingInvitations) ||
-    !isZero(summary.remainingReportRuns) ||
-    !isZero(summary.remainingAdvisorLinks) ||
-    !isZero(summary.remainingWorkbooks) ||
-    !isZero(summary.remainingAdvisorPayloadResidues) ||
     !isZero(summary.remainingAssessments) ||
-    !isZero(summary.remainingProfiles)
-    || !isZero(summary.remainingResearchEvents)
-    || !isZero(summary.remainingProductFeedback)
-    || !isZero(summary.remainingMatchingInputs)
+    !isZero(summary.remainingProfiles) ||
+    !isZero(summary.remainingResearchEvents) ||
+    !isZero(summary.remainingProductFeedback)
   ) {
     console.error("deleteFounderAccount verification failed");
     return { ok: false, error: "cleanup_failed" };

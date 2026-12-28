@@ -18,7 +18,6 @@ export function alignWorkProfileState(state: AlignDashboardState) {
     answered: state.profile.answered,
     started: state.profile.started,
     submitted: state.profile.submitted,
-    legacyBaseSubmitted: state.hasPrevious,
   });
 }
 
@@ -38,9 +37,6 @@ export async function AlignWorkstyleStatus({ state }: { state: AlignDashboardSta
             ? t("started")
             : t("notStarted")}
       </p>
-      {profileState === "legacy" && (
-        <p className="mt-2 text-xs leading-5 text-slate-600">{t("migrationTitle")}</p>
-      )}
       <Link href={founderWorkProfileHref(profileState)} className="mt-3 inline-block text-sm text-slate-900 underline">
         {t(`actions.${profileState}`)}
       </Link>

@@ -2,7 +2,6 @@ import type { AppLocale } from "@/i18n/config";
 import { toPublicAppUrl } from "@/lib/publicAppOrigin";
 
 type TeamContext = "pre_founder" | "existing_team";
-type ReportScope = "basis" | "basis_plus_values";
 
 type CoFounderInviteCopyInput = {
   inviterDisplayName: string | null;
@@ -151,7 +150,6 @@ export function getCoFounderInviteEmailCopy(
       ],
       teamLabel: "Team/project",
       contextLabel: "Context",
-      moduleLabel: "Start module",
       personalNote: "This invitation is personal and takes you directly into the shared flow.",
       cta: "Open invitation",
       fallback:
@@ -186,7 +184,6 @@ export function getCoFounderInviteEmailCopy(
     ],
     teamLabel: "Team/Projekt",
     contextLabel: "Kontext",
-    moduleLabel: "Startmodul",
     personalNote:
       "Die Einladung ist persönlich und führt dich direkt in den bestehenden gemeinsamen Flow.",
     cta: "Einladung öffnen",
@@ -211,12 +208,6 @@ export function getCoFounderContextLabel(locale: AppLocale, teamContext: TeamCon
     : "Vor einer engeren Zusammenarbeit";
 }
 
-export function getCoFounderModuleLabel(locale: AppLocale, reportScope: ReportScope) {
-  if (locale === "en") {
-    return reportScope === "basis_plus_values" ? "Foundation + values" : "Foundation";
-  }
-  return reportScope === "basis_plus_values" ? "Basis + Werte" : "Basis";
-}
 
 export function getAdvisorInviteEmailCopy(
   locale: AppLocale,

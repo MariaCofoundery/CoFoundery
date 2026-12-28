@@ -3,7 +3,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(33);
+select extensions.plan(31);
 
 insert into auth.users(
   instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,
@@ -55,10 +55,6 @@ insert into public.assessments(id,user_id,module,submitted_at) values
 ('a2000000-0000-4000-8000-000000000004','d1000000-0000-4000-8000-000000000004','base',now()),
 ('a2000000-0000-4000-8000-000000000005','d1000000-0000-4000-8000-000000000005','base',now());
 
-insert into public.assessment_answers(assessment_id,question_id,choice_value) values
-('a2000000-0000-4000-8000-000000000004','D1_Q1','1'),
-('a2000000-0000-4000-8000-000000000005','D1_Q1','4');
-
 select set_config('request.jwt.claims','{"sub":"d1000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 set local role authenticated;
 select extensions.ok(public.has_founder_assessment_access(),'Founder retains assessment access');
@@ -83,8 +79,7 @@ select set_config('request.jwt.claims','{"sub":"d1000000-0000-4000-8000-00000000
 set local role authenticated;
 select extensions.ok(public.has_founder_assessment_access(),'Accepted unexpired legacy invitation participant keeps scoped assessment capability');
 select extensions.is((select count(*)::int from public.assessments),2,'Legacy participant sees only the two submitted assessments in own accepted invitation');
-select extensions.is((select count(*)::int from public.assessment_answers),1,'Legacy participant sees only own raw answer');
-select extensions.is((select count(*)::int from public.assessment_answers where assessment_id='a2000000-0000-4000-8000-000000000005'),0,'Foreign invitation raw answer remains denied');
+-- (Die v1-Rohantworten in assessment_answers sind mit 20270711120000 entfernt.)
 
 reset role;
 select set_config('request.jwt.claims','{"sub":"d1000000-0000-4000-8000-000000000006","role":"authenticated"}',true);

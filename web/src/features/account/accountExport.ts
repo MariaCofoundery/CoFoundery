@@ -47,7 +47,6 @@ const EXPORTED_TABLES = [
   { table: "person_strengths", column: "user_id" },
   { table: "direction_statements", column: "user_id" },
   { table: "person_resources", column: "user_id" },
-  { table: "person_alignment_snapshots", column: "user_id" },
   { table: "person_section_marks", column: "user_id" },
   // Seit 20270707120000 (Datenexport lueckenlos): Werte, Kurzprofil, Wuensche fuer die Suche, Tueren ins Netzwerk,
   // Netzwerk-Mitgliedschaft, eigene Freigaben fuers Teamprofil und Hinweise zur Kontoloeschung.
@@ -177,16 +176,6 @@ const EXPORTED_TABLES = [
   { table: "connect_suggestions", column: "recipient_user_id" },
   { table: "in_app_notices", column: "recipient_user_id" },
   { table: "product_feedback", column: "user_id" },
-
-  // Fruehere Fassungen (seit 03.11.2026 im Export): eigene Zeilen, solange sie
-  // gespeichert sind. Umstiegsentscheidungen, eigene Matching-Eingaben, und als
-  // Advisor die eigenen Zugaenge zu Paaren. (matching_session_participants fehlt
-  // bewusst: Ihre Leseregel verweist auf sich selbst und bricht jeden direkten
-  // Lesezugriff mit "infinite recursion" ab.)
-  { table: "instrument_transitions", column: "user_id" },
-  { table: "invitation_matching_inputs", column: "user_id" },
-  { table: "relationship_advisors", column: "advisor_user_id" },
-  { table: "founder_alignment_workbook_advisors", column: "advisor_user_id" },
 ] as const;
 
 /**
@@ -216,20 +205,17 @@ const PAIR_TABLES = [
  */
 const CHILD_TABLES = [
   { table: "alignment_answers", column: "assessment_id", parent: "assessments" },
-  // Die Antworten des frueheren v1-Fragebogens und der Antwortverlauf je Frage.
-  { table: "assessment_answers", column: "assessment_id", parent: "assessments" },
+  // Der Antwortverlauf je Frage.
   { table: "alignment_item_views", column: "assessment_id", parent: "assessments" },
   // Wem man das eigene Ergebnis freigegeben hat (seit 20270707120000).
   { table: "alignment_shares", column: "assessment_id", parent: "assessments" },
-  // Wer zu den eigenen Beziehungen als Advisor eingetragen ist ("wer es sieht").
-  { table: "relationship_advisors", column: "relationship_id", parent: "relationships" },
   { table: "person_capability_evidence", column: "entry_id", parent: "person_capability_entries" },
   { table: "capability_interview_turns", column: "session_id", parent: "capability_interview_sessions" },
 ] as const;
 
 /**
- * Vier Bereiche, die normale Konten nicht direkt lesen duerfen: die eigenen gesendeten Nachrichten, die eigenen
- * Sperren, die eigenen Sitzungen der Arbeitsweise-Befragung und die eigenen Forschungsantworten. Sie kommen ueber
+ * Bereiche, die normale Konten nicht direkt lesen duerfen: die eigenen gesendeten Nachrichten, die eigenen
+ * Sperren, die eigenen Sitzungen der Arbeitsweise-Befragung, Programmdaten und mehr. Sie kommen ueber
  * `export_my_restricted_data` - eine schmale Funktion, die nur Zeilen der aufrufenden Person liefert. Vorher stand
  * hier im Export "permission denied", und die Daten fehlten (Art. 15 und 20 DSGVO).
  */
@@ -237,7 +223,6 @@ export const ACCOUNT_EXPORT_RESTRICTED_TABLES = [
   "network_messages",
   "network_blocks",
   "workstyle_pretest_sessions",
-  "workstyle_research_responses",
   // Programm: die eigenen Zustimmungen und Eintraege.
   "team_program_consents",
   "team_program_updates",
@@ -292,7 +277,6 @@ const BEWUSST_NICHT_DABEI = [
   "Nachrichten, Kontaktanfragen und Rueckmeldungen, die andere Menschen geschrieben haben - auch an dich. Sie gehoeren der Person, die sie geschrieben hat.",
   "Meldungen und Blockierungen, die dich betreffen. Wer etwas meldet oder blockiert, bleibt geschuetzt. Massnahmen der Moderation gegen dich sind dabei, mit der Nachricht an dich.",
   "Persoenliche Arbeitsnotizen von Advisors ueber dich und Vermerke des Plattform-Teams, etwa aus der Aufnahme oder der Pruefung von Paketen.",
-  "Gemeinsame Dokumente aus frueheren Fassungen (Workbooks, Paarberichte, Matching-Raeume). Sie enthalten auch Angaben einer anderen Person; du kannst sie in der App weiter ansehen.",
   "Kontaktlisten einer Organisation mit Angaben Dritter, auch wenn du sie angelegt hast.",
   "Technische Schluessel: Zugangscodes von Einladungen und die Schluessel fuer Mitteilungen aufs Handy. In einer Datei waeren sie nur ein Risiko.",
   "Zwischenspeicher, die aus deinen Antworten neu berechnet werden, und technische Zaehler ohne Inhalt. Deine Antworten selbst sind dabei.",
@@ -356,8 +340,8 @@ export async function buildAccountExport(
       nichtEnthalten.push({ tabelle: table, grund: error.message });
       continue;
     }
-    // Steht die Tabelle schon aus einer anderen Richtung im Export (z. B.
-    // relationship_advisors als Advisor), kommen die Zeilen dazu, ohne doppelt.
+    // Steht die Tabelle schon aus einer anderen Richtung im Export, kommen die
+    // Zeilen dazu, ohne doppelt.
     const seen = new Set((daten[table] ?? []).map((row) => JSON.stringify(row)));
     daten[table] = [...(daten[table] ?? []), ...(data ?? []).filter((row) => !seen.has(JSON.stringify(row)))];
   }

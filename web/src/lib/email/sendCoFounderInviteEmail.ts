@@ -5,7 +5,6 @@ import { resolveEmailLocale, type EmailLocaleInput } from "@/features/email/emai
 import {
   getCoFounderContextLabel,
   getCoFounderInviteEmailCopy,
-  getCoFounderModuleLabel,
   getEmailPrivacyUrl,
 } from "@/features/email/emailMessages";
 
@@ -14,7 +13,6 @@ type SendCoFounderInviteEmailParams = {
   inviteUrl: string;
   inviterDisplayName: string | null;
   teamName?: string | null;
-  reportScope: "basis" | "basis_plus_values";
   teamContext: "pre_founder" | "existing_team";
   locale?: EmailLocaleInput;
 };
@@ -49,7 +47,6 @@ function buildHtmlBody(params: SendCoFounderInviteEmailParams, locale: AppLocale
     inviterDisplayName: params.inviterDisplayName,
   });
   const contextLabel = escapeHtml(getCoFounderContextLabel(locale, params.teamContext));
-  const moduleLabel = escapeHtml(getCoFounderModuleLabel(locale, params.reportScope));
   const teamName = params.teamName?.trim() ? escapeHtml(params.teamName.trim()) : null;
   const inviteUrl = escapeHtml(params.inviteUrl);
   const privacyUrl = escapeHtml(getEmailPrivacyUrl(locale));
@@ -109,8 +106,7 @@ function buildHtmlBody(params: SendCoFounderInviteEmailParams, locale: AppLocale
                     <td style="padding:0;">
                       <p style="margin:0;font-size:14px;line-height:22px;color:#475569;">
                         ${teamName ? `${escapeHtml(copy.teamLabel)}: <strong>${teamName}</strong><br />` : ""}
-                        ${escapeHtml(copy.contextLabel)}: <strong>${contextLabel}</strong><br />
-                        ${escapeHtml(copy.moduleLabel)}: <strong>${moduleLabel}</strong>
+                        ${escapeHtml(copy.contextLabel)}: <strong>${contextLabel}</strong>
                       </p>
                     </td>
                   </tr>
@@ -170,7 +166,6 @@ function buildTextBody(params: SendCoFounderInviteEmailParams, locale: AppLocale
     "",
     ...(teamName ? [`${copy.teamLabel}: ${teamName}`] : []),
     `${copy.contextLabel}: ${getCoFounderContextLabel(locale, params.teamContext)}`,
-    `${copy.moduleLabel}: ${getCoFounderModuleLabel(locale, params.reportScope)}`,
     "",
     copy.personalNote,
     "",

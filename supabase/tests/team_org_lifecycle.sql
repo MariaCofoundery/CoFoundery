@@ -198,32 +198,18 @@ select pg_temp.check(public.advisor_org_member_internal('e87c3000-0000-4000-8000
 select pg_temp.check(not has_function_privilege('authenticated','public.advisor_org_member_internal(uuid,uuid)','execute'),'M: internal check not callable by clients');
 
 -- ===========================================================================
--- O) Setup-Leser respektiert den aktuellen Roster
+-- O) Team fuer den Austritt (der Setup-Leser fuer Paar-Advisor ist mit 20270711120000 entfernt; die
+--    Programm-Begleitung liest das Setup ueber get_program_confirmed_setup)
 -- ===========================================================================
 insert into public.founder_teams(id,name,team_context) values ('e87c1000-0000-4000-8000-000000000003','Setup team','existing_team');
 insert into public.founder_team_members(team_id,user_id) select 'e87c1000-0000-4000-8000-000000000003',pg_temp.p(n) from generate_series(3,4)n;
 insert into public.relationships(id,user_a_id,user_b_id,founder_team_id) values ('e87c4000-0000-4000-8000-000000000003',pg_temp.p(3),pg_temp.p(4),'e87c1000-0000-4000-8000-000000000003');
-insert into public.relationship_advisors(id,relationship_id,advisor_user_id,status,founder_a_approved,founder_b_approved,approved_at,linked_at)
- values ('e87c6000-0000-4000-8000-000000000003','e87c4000-0000-4000-8000-000000000003',pg_temp.p(9),'linked',true,true,now(),now());
 insert into public.founder_team_setup_items(id,team_id,item_key,work_status,updated_by_user_id) values ('e87c7000-0000-4000-8000-000000000003','e87c1000-0000-4000-8000-000000000003','equity','open',pg_temp.p(3));
 insert into public.founder_team_setup_revisions(id,setup_item_id,resolution_status,note,proposed_by_user_id,confirmed_at) values ('e87c8000-0000-4000-8000-000000000003','e87c7000-0000-4000-8000-000000000003','documented','AGREED',pg_temp.p(3),now());
 update public.founder_team_setup_items set current_confirmed_revision_id='e87c8000-0000-4000-8000-000000000003' where id='e87c7000-0000-4000-8000-000000000003';
 insert into public.founder_team_setup_confirmations(revision_id,user_id) select 'e87c8000-0000-4000-8000-000000000003',pg_temp.p(n) from generate_series(3,4)n;
-insert into public.founder_team_advisor_setup_grants(id,team_id,advisor_user_id,source_relationship_advisor_id,status,created_by_user_id,activated_at)
- values ('e87c9000-0000-4000-8000-000000000003','e87c1000-0000-4000-8000-000000000003',pg_temp.p(9),'e87c6000-0000-4000-8000-000000000003','active',pg_temp.p(3),now());
-insert into public.founder_team_advisor_setup_consents(grant_id,founder_user_id) select 'e87c9000-0000-4000-8000-000000000003',pg_temp.p(n) from generate_series(3,4)n;
-create function pg_temp.setup_rows() returns integer language plpgsql as $$
-declare c integer; begin perform pg_temp.as_user(9); execute 'set local role authenticated';
- select count(*) into c from public.get_advisor_confirmed_founder_setup('e87c4000-0000-4000-8000-000000000003'); execute 'reset role'; return c; end $$;
-select pg_temp.check(pg_temp.setup_rows()=1,'O: precondition advisor reads the agreement');
 insert into public.founder_team_members(team_id,user_id) values ('e87c1000-0000-4000-8000-000000000003',pg_temp.p(1));
-select pg_temp.check(pg_temp.setup_rows()=0,'O: new member pauses access');
--- Alle (auch die Neue) stimmen dem Setup-Zugang zu - die alte Vereinbarung hat sie aber nicht bestaetigt.
-insert into public.founder_team_advisor_setup_consents(grant_id,founder_user_id) values ('e87c9000-0000-4000-8000-000000000003',pg_temp.p(1)) on conflict do nothing;
-update public.founder_team_advisor_setup_grants set status='active',activated_at=now(),revoked_at=null where id='e87c9000-0000-4000-8000-000000000003';
-select pg_temp.check(pg_temp.setup_rows()=0,'O: agreement not confirmed by the current roster stays hidden (legacy reader)');
-insert into public.founder_team_setup_confirmations(revision_id,user_id) values ('e87c8000-0000-4000-8000-000000000003',pg_temp.p(1));
-select pg_temp.check(pg_temp.setup_rows()=1,'O: confirmed by the current roster - visible again');
+select pg_temp.check(to_regprocedure('public.get_advisor_confirmed_founder_setup(uuid)') is null,'O: der Setup-Leser der Paar-Begleitung ist weg');
 
 -- ===========================================================================
 -- S-T) Letzter Austritt archiviert, Kontoloeschung loescht weiter
@@ -233,14 +219,11 @@ select pg_temp.check(pg_temp.try(4,'select public.leave_founder_team(''e87c1000-
 select pg_temp.check(pg_temp.try(3,'select public.leave_founder_team(''e87c1000-0000-4000-8000-000000000003'')')='ok','S: last member leaves');
 select pg_temp.check((select archived_at is not null from public.founder_teams where id='e87c1000-0000-4000-8000-000000000003'),'S: empty team archived, not deleted');
 select pg_temp.check(not exists(select 1 from public.team_shares where team_id='e87c1000-0000-4000-8000-000000000003' and revoked_at is null),'S: no active team shares');
-select pg_temp.check((select status from public.founder_team_advisor_setup_grants where id='e87c9000-0000-4000-8000-000000000003')='revoked','S: setup advisor access revoked');
-select pg_temp.check(pg_temp.setup_rows()=0,'S: advisor reads nothing from the archived team');
 select pg_temp.check(exists(select 1 from public.founder_team_setup_revisions where id='e87c8000-0000-4000-8000-000000000003'),'T: setup history kept');
 -- Wiederbeitritt desselben Paars (Vertrag 11.7B) hebt die Archivierung auf, ohne alte Zustimmungen.
 select public.ensure_founder_team_for_relationship('e87c4000-0000-4000-8000-000000000003','existing_team');
 select pg_temp.check((select archived_at is null from public.founder_teams where id='e87c1000-0000-4000-8000-000000000003'),'S: explicit re-join of the same pair reactivates the team');
 select pg_temp.check(not exists(select 1 from public.team_shares where team_id='e87c1000-0000-4000-8000-000000000003' and revoked_at is null),'S: re-join revives no team share');
-select pg_temp.check((select status from public.founder_team_advisor_setup_grants where id='e87c9000-0000-4000-8000-000000000003')='revoked','S: re-join revives no setup access');
 -- Letztes Mitglied loescht sein Konto: bisheriges Verhalten (Loeschung, keine Einladungshistorie).
 insert into public.founder_teams(id,name,team_context) values ('e87c1000-0000-4000-8000-000000000004','Deletion team','existing_team');
 insert into public.founder_team_members(team_id,user_id) values ('e87c1000-0000-4000-8000-000000000004',pg_temp.p(8));

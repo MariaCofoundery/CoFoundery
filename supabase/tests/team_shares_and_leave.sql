@@ -145,8 +145,7 @@ select pg_temp.check_team(not exists(select 1 from jsonb_array_elements(pg_temp.
 select pg_temp.check_team(not exists(select 1 from jsonb_array_elements(pg_temp.team_for(1)->'people') p, jsonb_array_elements(p->'workstyle'->'answers') a
  where not exists(select 1 from public.workstyle_item_versions i where i.instrument_id='founder-workstyle-pretest-8-5a-v5'
   and i.item_key=a->>'item_key' and i.item_version=a->>'item_version' and i.definition->>'usage'='core')),'C: only current v4 core items in team report');
-select pg_temp.check_team(not exists(select 1 from public.workstyle_research_responses r where r.assessment_id=(select assessment from ts_people where n=1)),'C: v4 fixture has no research answers');
-select pg_temp.check_team(not has_table_privilege('authenticated','public.workstyle_research_responses','select'),'C: research table not readable by clients at all');
+select pg_temp.check_team(to_regclass('public.workstyle_research_responses') is null,'C: there is no research table anymore (20270711120000)');
 -- FIND bleibt unberuehrt.
 select pg_temp.check_team(not exists(select 1 from public.founder_search_preferences where user_id in(select person from ts_people where n<=2) and workstyle_discovery_enabled),'C: no FIND opt-in from team share');
 select pg_temp.as_user(1);

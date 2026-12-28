@@ -226,14 +226,13 @@ test("der Export liest mit den Rechten der Person, nicht privilegiert", () => {
   }
 });
 
-test("eigene Daten aus frueheren Fassungen sind im Export, gemeinsame Dokumente ausdruecklich nicht", () => {
-  // Seit 03.11.2026: Solange Altdaten gespeichert sind, gehoeren die eigenen in die Auskunft (Art. 15 DSGVO).
+test("Paare im Export: nur eigene Zeilen; die Tabellen der frueheren Fassungen sind seit 28.12.2026 weg", () => {
   const tables: string[] = [
     ...ACCOUNT_EXPORT_TABLES.map((entry) => entry.table),
     ...ACCOUNT_EXPORT_CHILD_TABLES.map((entry) => entry.table),
     ...ACCOUNT_EXPORT_PAIR_TABLES.map((entry) => entry.table),
   ];
-  for (const wanted of ["assessment_answers", "alignment_item_views", "instrument_transitions", "invitations", "relationships", "relationship_advisors", "invitation_matching_inputs", "founder_alignment_workbook_advisors"]) {
+  for (const wanted of ["alignment_item_views", "invitations", "relationships"]) {
     assert.ok(tables.includes(wanted), `${wanted} fehlt im Export`);
   }
   // Zwei Beteiligte: nur Zeilen, in denen die Person selbst in einer der beiden Spalten steht.
@@ -242,14 +241,15 @@ test("eigene Daten aus frueheren Fassungen sind im Export, gemeinsame Dokumente 
   for (const entry of ACCOUNT_EXPORT_PAIR_TABLES) {
     assert.ok(entry.columns.every((column) => column.endsWith("_id")), `${entry.table}: keine Personenspalten`);
   }
-  // Gemeinsame Dokumente mit Angaben anderer bleiben draussen - und der Export sagt das.
-  for (const shared of ["founder_alignment_workbooks", "report_runs", "matching_workspaces", "matching_report_runs"]) {
-    assert.ok(!tables.includes(shared), `${shared} enthaelt Angaben einer anderen Person`);
+  // Die Tabellen gibt es nicht mehr (Migration 20270711120000); der Export fragt sie nicht ab und verspricht nichts dazu.
+  for (const gone of ["assessment_answers", "instrument_transitions", "relationship_advisors", "invitation_matching_inputs", "founder_alignment_workbook_advisors", "founder_alignment_workbooks", "report_runs", "matching_workspaces", "matching_report_runs", "person_alignment_snapshots", "workstyle_research_responses"]) {
+    assert.ok(!tables.includes(gone), gone);
+    assert.ok(!(ACCOUNT_EXPORT_RESTRICTED_TABLES as readonly string[]).includes(gone), gone);
   }
-  assert.match(code, /Gemeinsame Dokumente aus frueheren Fassungen/);
+  assert.doesNotMatch(code, /Gemeinsame Dokumente aus frueheren Fassungen/);
   for (const locale of ["de", "en"]) {
     const data = accountCopy(locale).data as unknown as { scope?: string };
-    assert.match(data.scope ?? "", locale === "de" ? /Workbooks, Paarberichte/ : /workbooks, pair reports/, locale);
+    assert.doesNotMatch(data.scope ?? "", /Workbooks|workbooks|Matching/, locale);
   }
 });
 
@@ -258,7 +258,7 @@ test("die eigenen Nachrichten, Sperren und Forschungsantworten sind im Export - 
   // obwohl es die eigenen Daten sind (Art. 15 und 20 DSGVO).
   const code = source("src/features/account/accountExport.ts");
   assert.match(code, /client\.rpc\("export_my_restricted_data"\)/);
-  assert.deepEqual([...ACCOUNT_EXPORT_RESTRICTED_TABLES].sort(), ["ec_answers", "ec_runs", "ec_strain_answers", "network_blocks", "network_messages", "program_setup_hint_replies", "program_setup_hints", "program_step_reminders", "team_check_in_reminders", "team_program_consents", "team_program_event_rsvps", "team_program_milestones", "team_program_org_data", "team_program_profiles", "team_program_updates", "team_program_view_consents", "workstyle_pretest_sessions", "workstyle_research_responses"]);
+  assert.deepEqual([...ACCOUNT_EXPORT_RESTRICTED_TABLES].sort(), ["ec_answers", "ec_runs", "ec_strain_answers", "network_blocks", "network_messages", "program_setup_hint_replies", "program_setup_hints", "program_step_reminders", "team_check_in_reminders", "team_program_consents", "team_program_event_rsvps", "team_program_milestones", "team_program_org_data", "team_program_profiles", "team_program_updates", "team_program_view_consents", "workstyle_pretest_sessions"]);
   // Programmablauf (seit 20270604120000): eigene Zustimmungen zu neuen Bereichen und Erinnerungsstempel, nur ueber die Funktion.
   const flowSql = source("../supabase/migrations/20270604120000_program_flow.sql");
   for (const table of ["team_program_view_consents", "program_step_reminders"]) {

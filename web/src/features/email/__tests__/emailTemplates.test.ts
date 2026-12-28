@@ -21,7 +21,6 @@ test("public mail links use Made2Found by default and respect configured and loc
       inviteeEmail: "founder@example.com",
       inviteUrl: toPublicAppUrl("/join?token=test"),
       inviterDisplayName: null,
-      reportScope: "basis",
       teamContext: "pre_founder",
     });
     assert.match(payload.html, /href="https:\/\/made2found\.de\/join\?token=test"/);
@@ -45,7 +44,6 @@ test("co-founder invite email defaults to German and keeps the invite URL", () =
     inviteeEmail: "founder@example.com",
     inviteUrl: INVITE_URL,
     inviterDisplayName: "Mara",
-    reportScope: "basis_plus_values",
     teamContext: "pre_founder",
   });
 
@@ -62,7 +60,6 @@ test("co-founder invite email renders English with locale en", () => {
     inviteeEmail: "founder@example.com",
     inviteUrl: INVITE_URL,
     inviterDisplayName: "Mara",
-    reportScope: "basis_plus_values",
     teamContext: "pre_founder",
     locale: "en",
   });
@@ -71,7 +68,8 @@ test("co-founder invite email renders English with locale en", () => {
   assert.match(payload.html, /<html lang="en">/);
   assert.match(payload.html, /Open invitation/);
   assert.match(payload.text, /co-founder dynamics/);
-  assert.match(payload.text, /Foundation \+ values/);
+  // Seit 28.12.2026 ohne "Startmodul": den alten Basis-/Werte-Bogen gibt es nicht mehr.
+  assert.doesNotMatch(payload.text + payload.html, /Foundation|Start module|Startmodul|Basis \+ Werte/);
   assert.match(payload.html, new RegExp(escapeRegExp(INVITE_URL)));
 });
 
@@ -83,7 +81,6 @@ test("invalid email locale falls back to German", () => {
     inviteeEmail: "founder@example.com",
     inviteUrl: INVITE_URL,
     inviterDisplayName: "Mara",
-    reportScope: "basis_plus_values",
     teamContext: "pre_founder",
     locale: "fr",
   });

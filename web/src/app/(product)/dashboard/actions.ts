@@ -44,13 +44,6 @@ function normalizeEmail(value: string | null) {
   return (value ?? "").trim().toLowerCase();
 }
 
-function parseBooleanEntry(value: FormDataEntryValue | null) {
-  const normalized = String(value ?? "")
-    .trim()
-    .toLowerCase();
-  return normalized === "1" || normalized === "true" || normalized === "on" || normalized === "yes";
-}
-
 function parseTeamContextEntry(value: FormDataEntryValue | null): TeamContext | null {
   const normalized = String(value ?? "").trim().toLowerCase();
   if (normalized === "pre_founder") return "pre_founder";
@@ -79,7 +72,6 @@ function buildAbsoluteInviteUrl(token: string, locale: "de" | "en") {
 async function createInvitation(params: {
   invitedEmail: string;
   label?: string | null;
-  reportScope: "basis" | "basis_plus_values";
   teamContext: TeamContext;
   targetTeamId?: string;
   sendEmail?: boolean;
@@ -128,7 +120,6 @@ async function createInvitation(params: {
       p_inviter_display_name: inviterDisplayName,
       p_inviter_email: inviterEmail,
       p_team_context: params.teamContext,
-      p_report_scope: params.reportScope,
       p_token_hash: tokenHash,
       p_expires_at: expiresAt,
     }
@@ -157,7 +148,6 @@ async function createInvitation(params: {
       inviteUrl: buildAbsoluteInviteUrl(token, locale),
       inviterDisplayName,
       teamName: params.label ?? null,
-      reportScope: params.reportScope,
       teamContext: params.teamContext,
       locale,
     }).catch(() => ({ ok: false as const, error: "email_delivery_failed" }));
@@ -256,7 +246,6 @@ export async function signOutAction() {
 export async function createCoFounderInvitationAction(formData: FormData): Promise<InviteActionResult> {
   const invitedEmail = String(formData.get("invitedEmail") ?? "");
   const labelRaw = String(formData.get("label") ?? "").trim();
-  const includeValues = parseBooleanEntry(formData.get("includeValues"));
   const teamContext = parseTeamContextEntry(formData.get("teamContext"));
 
   if (!teamContext) {
@@ -266,7 +255,6 @@ export async function createCoFounderInvitationAction(formData: FormData): Promi
   return createInvitation({
     invitedEmail,
     label: labelRaw.length > 0 ? labelRaw : null,
-    reportScope: includeValues ? "basis_plus_values" : "basis",
     teamContext,
     targetTeamId: String(formData.get("targetTeamId") ?? "") || undefined,
     sendEmail: true,

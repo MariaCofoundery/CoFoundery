@@ -27,8 +27,8 @@ select extensions.is(
 
 select extensions.is(
   (select status from public.instruments where id = 'founder-compatibility-v1'),
-  'active',
-  'v1 bleibt aktiv, bis der Umstieg wirklich stattfindet');
+  'archived',
+  'v1 ist seit 28.12.2026 archiviert (20270711120000), ihre Antworten sind geloescht');
 
 select extensions.is(
   (select count(*)::int from public.instruments where status = 'active'),

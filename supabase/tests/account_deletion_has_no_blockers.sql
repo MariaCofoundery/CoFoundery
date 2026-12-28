@@ -126,24 +126,16 @@ insert into public.collaboration_experience_round_participants(round_id, founder
 ('bc000000-0000-4000-8000-00000000000a','ba000000-0000-4000-8000-00000000000a',1),
 ('bc000000-0000-4000-8000-00000000000a','ba000000-0000-4000-8000-00000000000b',2);
 
--- Ein Workbook eines fremden Teams: angelegt von der bleibenden Person,
--- zuletzt bearbeitet von der gehenden. Es darf die Loeschung ueberleben - die
--- Arbeit gehoert dem Team.
+-- Eine Einladung der bleibenden Person an jemand Drittes. Sie darf die Loeschung
+-- ueberleben - sie gehoert nicht der gehenden Person. (Bis 28.12.2026 hing hier
+-- zusaetzlich ein Workbook daran; das Werkbuch ist mit 20270711120000 entfernt.)
 insert into public.invitations(id, inviter_user_id, invitee_email, token_hash, expires_at)
 values ('bd000000-0000-4000-8000-00000000000a','ba000000-0000-4000-8000-00000000000b',
         'fremd@example.com','nur-fuer-diesen-test', now() + interval '30 days');
 
-insert into public.founder_alignment_workbooks(invitation_id, team_context, payload, created_by, updated_by)
-values ('bd000000-0000-4000-8000-00000000000a','pre_founder','{}'::jsonb,
-        'ba000000-0000-4000-8000-00000000000b','ba000000-0000-4000-8000-00000000000a');
-
--- Eine Advisor-Einladung, die die gehende Person ausgesprochen hat.
-insert into public.founder_alignment_workbook_advisors(invitation_id, advisor_name, requested_by)
-values ('bd000000-0000-4000-8000-00000000000a','Eine Beratung','ba000000-0000-4000-8000-00000000000a');
-
 select lives_ok(
   $$select public.delete_founder_account_data('ba000000-0000-4000-8000-00000000000a')$$,
-  'eine Person mit Lab-Runde, Teilnahme und fremdem Workbook laesst sich loeschen'
+  'eine Person mit Lab-Runde und Teilnahme laesst sich loeschen'
 );
 
 select is(
@@ -152,13 +144,12 @@ select is(
   'und sie ist danach wirklich weg'
 );
 
--- Die Arbeit des Teams bleibt. Waere hier `cascade` gesetzt worden, waere das
--- Workbook der bleibenden Person mit verschwunden.
+-- Was der bleibenden Person gehoert, bleibt.
 select is(
-  (select count(*)::int from public.founder_alignment_workbooks
-   where invitation_id = 'bd000000-0000-4000-8000-00000000000a'),
+  (select count(*)::int from public.invitations
+   where id = 'bd000000-0000-4000-8000-00000000000a'),
   1,
-  'das Workbook des Teams ueberlebt die Loeschung eines Mitglieds'
+  'die Einladung der bleibenden Person ueberlebt die Loeschung eines Mitglieds'
 );
 
 -- Und die Runde ist mitgegangen, wie es die Produktentscheidung vom 28.08.2026

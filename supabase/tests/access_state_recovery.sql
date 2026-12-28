@@ -106,14 +106,11 @@ select pg_temp.check(pg_temp.team_state(6,'e87d1000-0000-4000-8000-000000000002'
 select pg_temp.check(pg_temp.review_state(6,'e87d2000-0000-4000-8000-000000000002')=jsonb_build_object('state','ended'),'ended without naming who');
 
 -- ===========================================================================
--- Paar-Advisor
+-- Paar-Advisor: seit 20270711120000 entfernt. Wer keine andere Bindung hat, liest das Team nicht.
 -- ===========================================================================
 insert into public.relationships(id,user_a_id,user_b_id,founder_team_id) values ('e87d4000-0000-4000-8000-000000000003',pg_temp.p(2),pg_temp.p(3),'e87d1000-0000-4000-8000-000000000003');
-insert into public.relationship_advisors(relationship_id,advisor_user_id,status,founder_a_approved,founder_b_approved,linked_at)
- values ('e87d4000-0000-4000-8000-000000000003',pg_temp.p(8),'linked',true,true,now());
-select pg_temp.check(pg_temp.team_state(8,'e87d1000-0000-4000-8000-000000000003')='readable','pair advisor reads the pair team');
-update public.relationship_advisors set revoked_at=now() where advisor_user_id=pg_temp.p(8);
-select pg_temp.check(pg_temp.team_state(8,'e87d1000-0000-4000-8000-000000000003')='access_ended','E: ended pair advisor access explained');
+select pg_temp.check(pg_temp.team_state(8,'e87d1000-0000-4000-8000-000000000003')='none','ohne Programm oder Review kein Teamzugang');
+select pg_temp.check(to_regclass('public.relationship_advisors') is null,'die Tabelle der Paar-Begleitung ist weg');
 
 -- ===========================================================================
 -- E) Personenzugang

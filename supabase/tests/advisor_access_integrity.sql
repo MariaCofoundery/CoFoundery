@@ -189,61 +189,11 @@ update public.advisor_orgs set status='suspended' where id='e87a3000-0000-4000-8
 select pg_temp.check(pg_temp.reviews(6)=0,'Gap5: suspended organisation lists no reviews');
 update public.advisor_orgs set status='active' where id='e87a3000-0000-4000-8000-000000000001';
 
--- Gap 7) Legacy-Advisor-Bindung: Zustimmungen setzt nur der Server.
-insert into public.invitations(id,inviter_user_id,invitee_user_id,invitee_email,status,token_hash,expires_at,team_context,accepted_at)
- values ('e87a6000-0000-4000-8000-000000000001',pg_temp.p(1),pg_temp.p(2),'access-2@example.test','accepted',encode(extensions.digest('legacy','sha256'),'hex'),now()+interval '1 day','pre_founder',now());
-insert into public.founder_alignment_workbook_advisors(invitation_id,advisor_user_id,advisor_name,founder_a_approved,founder_b_approved,requested_by)
- values ('e87a6000-0000-4000-8000-000000000001',pg_temp.p(9),'Legacy',false,false,pg_temp.p(1));
-do $$ begin
- perform pg_temp.as_user(9); execute 'set local role authenticated';
- begin update public.founder_alignment_workbook_advisors set founder_a_approved=true,founder_b_approved=true where invitation_id='e87a6000-0000-4000-8000-000000000001';
-  raise exception 'advisor approved herself';
- exception when insufficient_privilege then if sqlerrm<>'legacy_advisor_consent_is_server_managed' then raise; end if; end;
- execute 'reset role';
- perform pg_temp.as_user(1); execute 'set local role authenticated';
- begin update public.founder_alignment_workbook_advisors set founder_b_approved=true where invitation_id='e87a6000-0000-4000-8000-000000000001';
-  raise exception 'founder approved for the other founder';
- exception when insufficient_privilege then null; end;
- update public.founder_alignment_workbook_advisors set advisor_name='Legacy renamed' where invitation_id='e87a6000-0000-4000-8000-000000000001';
- execute 'reset role';
-end $$;
-delete from public.founder_alignment_workbook_advisors where invitation_id='e87a6000-0000-4000-8000-000000000001';
-do $$ begin
- perform pg_temp.as_user(1); execute 'set local role authenticated';
- begin insert into public.founder_alignment_workbook_advisors(invitation_id,advisor_user_id,advisor_name,founder_a_approved,founder_b_approved,requested_by)
-  values ('e87a6000-0000-4000-8000-000000000001',pg_temp.p(9),'Self',true,true,pg_temp.p(1));
-  raise exception 'founder inserted an approved binding';
- exception when insufficient_privilege then null; end;
- execute 'reset role';
-end $$;
-select pg_temp.check(not exists(select 1 from public.founder_alignment_workbook_advisors where invitation_id='e87a6000-0000-4000-8000-000000000001'),'Gap7: no self-approved legacy binding');
-
--- N) Paar-Advisor (Legacy-Bruecke): nur mit verknuepfter, beidseitig
--- genehmigter, nicht widerrufener Beziehung - und auch dann nur mit den
--- eigenen gerichteten Freigaben der Personen.
+-- Gap 7, N, O (Werkbuch-Advisor, Paar-Advisor, Advisor-Team-Einladung) sind mit 20270711120000 entfernt.
+-- Ein Konto ohne Programm, Review oder Personenfreigabe liest das Team nicht.
 insert into public.relationships(id,user_a_id,user_b_id,founder_team_id) values ('e87a4000-0000-4000-8000-000000000001',pg_temp.p(1),pg_temp.p(2),pg_temp.t());
-insert into public.relationship_advisors(relationship_id,advisor_user_id,status,founder_a_approved,founder_b_approved,approved_at,linked_at)
- values ('e87a4000-0000-4000-8000-000000000001',pg_temp.p(9),'linked',true,true,now(),now());
-select pg_temp.check(pg_temp.team_status(9)='not_ready','N: pair advisor without own shares gets no report data');
-update public.relationship_advisors set status='revoked',revoked_at=now() where advisor_user_id=pg_temp.p(9);
-select pg_temp.check(pg_temp.team_status(9)='none','N: revoked pair advisor loses the team reader');
-
--- O) Advisor-Team-Einladung: Slot nur mit bestaetigter Adresse (12C.1A).
-insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values
- ('00000000-0000-0000-0000-000000000000','e87a0000-0000-4000-8000-000000000010','authenticated','authenticated','access-10@example.test','',null,'{}','{}',now(),now());
-insert into public.advisor_team_invites(advisor_user_id,founder_a_email,founder_b_email,founder_a_token_hash,founder_b_token_hash,status)
- values (pg_temp.p(6),'access-10@example.test','access-4@example.test',encode(extensions.digest('o-a','sha256'),'hex'),encode(extensions.digest('o-b','sha256'),'hex'),'pending');
-do $$ begin
- perform set_config('request.jwt.claims',jsonb_build_object('sub','e87a0000-0000-4000-8000-000000000010','email','access-10@example.test','role','authenticated')::text,true);
- execute 'set local role authenticated';
- begin perform public.claim_advisor_team_invite_founder(encode(extensions.digest('o-a','sha256'),'hex')); raise exception 'O: unverified claimed a slot';
- exception when insufficient_privilege then if sqlerrm<>'email_not_verified' then raise; end if; end;
- execute 'reset role';
- perform pg_temp.as_user(4); execute 'set local role authenticated';
- if public.claim_advisor_team_invite_founder(encode(extensions.digest('o-b','sha256'),'hex')) is null then raise exception 'O: verified founder cannot claim'; end if;
- execute 'reset role';
-end $$;
-select pg_temp.check((select founder_a_user_id is null and founder_b_user_id=pg_temp.p(4) from public.advisor_team_invites where founder_a_email='access-10@example.test'),'O: only the verified founder holds a slot');
+select pg_temp.check(pg_temp.team_status(9)='none','N: eine Beziehung allein gibt keinem Dritten den Teamvergleich');
+select pg_temp.check(to_regclass('public.relationship_advisors') is null and to_regclass('public.advisor_team_invites') is null and to_regclass('public.founder_alignment_workbook_advisors') is null,'die Tabellen der frueheren Paar-Begleitung sind weg');
 
 -- Gap 4) Konto einer zustimmenden Person geloescht: Der Review faellt samt
 -- Notizen weg (bestehender Trigger advisor_team_review_members_member_gone).
