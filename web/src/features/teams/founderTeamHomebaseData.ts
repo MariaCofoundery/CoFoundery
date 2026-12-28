@@ -4,21 +4,16 @@ import { createClient } from "@/lib/supabase/server";
 import {
   buildFounderTeamDashboardSummaries,
   buildFounderTeamHomebaseReadModel,
-  type ClassicReportRow,
   type DisplayNameRow,
   type FounderTeamDashboardSummary,
   type FounderTeamHomebase,
   type FounderTeamMemberRow,
   type FounderTeamRow,
-  type MatchingReportRow,
-  type MatchingWorkspaceAgreementRow,
-  type MatchingWorkspaceRow,
+  type PairInvitationRow,
   type RelationshipAdvisorRow,
   type RelationshipRow,
-  type WorkbookRow,
 } from "@/features/teams/founderTeamHomebaseModel";
 
-;
 export type {
   FounderTeamDashboardSummary,
   FounderTeamHomebase,
@@ -120,67 +115,27 @@ export async function getFounderTeamHomebase(
         team: teamResult.data as FounderTeamRow,
         members,
         relationships,
-        classicReports: [],
-        workbooks: [],
-        matchingWorkspaces: [],
-        matchingReports: [],
-        matchingWorkspaceAgreements: [],
+        pairInvitations: [],
         advisors: [],
         ...names,
       },
     });
   }
 
-  const [reportResult, workspaceResult, advisorResult, names] = await Promise.all([
+  const [invitationResult, advisorResult, names] = await Promise.all([
+    // Nur die Einladungs-ID je Paar, fuer die alte Paar-Begleitung - kein Berichtsinhalt.
     supabase
       .from("report_runs")
-      .select("id, relationship_id, invitation_id, payload, created_at")
+      .select("relationship_id, invitation_id, created_at")
       .in("relationship_id", relationshipIds)
       .order("created_at", { ascending: false }),
-    supabase
-      .from("matching_workspaces")
-      .select("id, matching_session_id, relationship_id, updated_at, created_at")
-      .in("relationship_id", relationshipIds)
-      .order("updated_at", { ascending: false }),
     supabase
       .from("relationship_advisors")
       .select("id, relationship_id, advisor_name, founder_a_approved, founder_b_approved, linked_at, status")
       .in("relationship_id", relationshipIds),
     namesPromise,
   ]);
-  if (reportResult.error || workspaceResult.error || advisorResult.error) {
-    throw new Error("founder_team_artifacts_unavailable");
-  }
-
-  const classicReports = (reportResult.data ?? []) as ClassicReportRow[];
-  const matchingWorkspaces = (workspaceResult.data ?? []) as MatchingWorkspaceRow[];
-  const invitationIds = [...new Set(classicReports.map((report) => report.invitation_id))];
-  const workspaceIds = [...new Set(matchingWorkspaces.map((workspace) => workspace.id))];
-  const matchingSessionIds = [
-    ...new Set(matchingWorkspaces.map((workspace) => workspace.matching_session_id)),
-  ];
-
-  const [workbookResult, matchingReportResult, agreementResult] = await Promise.all([
-    invitationIds.length > 0
-      ? supabase
-          .from("founder_alignment_workbooks")
-          .select("invitation_id, payload, updated_at")
-          .in("invitation_id", invitationIds)
-      : Promise.resolve({ data: [], error: null }),
-    matchingSessionIds.length > 0
-      ? supabase
-          .from("matching_report_runs")
-          .select("matching_session_id, payload, created_at")
-          .in("matching_session_id", matchingSessionIds)
-      : Promise.resolve({ data: [], error: null }),
-    workspaceIds.length > 0
-      ? supabase
-          .from("matching_workspace_agreements")
-          .select("matching_workspace_id, relationship_id, sections, updated_at")
-          .in("matching_workspace_id", workspaceIds)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  if (workbookResult.error || matchingReportResult.error || agreementResult.error) {
+  if (invitationResult.error || advisorResult.error) {
     throw new Error("founder_team_artifacts_unavailable");
   }
 
@@ -191,11 +146,7 @@ export async function getFounderTeamHomebase(
       team: teamResult.data as FounderTeamRow,
       members,
       relationships,
-      classicReports,
-      workbooks: (workbookResult.data ?? []) as WorkbookRow[],
-      matchingWorkspaces,
-      matchingReports: (matchingReportResult.data ?? []) as MatchingReportRow[],
-      matchingWorkspaceAgreements: (agreementResult.data ?? []) as MatchingWorkspaceAgreementRow[],
+      pairInvitations: (invitationResult.data ?? []) as PairInvitationRow[],
       advisors: (advisorResult.data ?? []) as RelationshipAdvisorRow[],
       ...names,
     },

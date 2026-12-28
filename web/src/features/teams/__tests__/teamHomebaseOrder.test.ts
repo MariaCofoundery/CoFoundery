@@ -27,7 +27,7 @@ const groups = (locale: string) =>
  *
  * Jetzt drei Gruppen in der Reihenfolge, in der ein Paar sich bewegt.
  */
-test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mögt, dann eingeklappt Übungen zu zweit und Rückblick", () => {
+test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mögt, dann eingeklappt Übungen zu zweit", () => {
   const page = source(PAGE);
   const at = (needle: string) => {
     const index = page.indexOf(needle);
@@ -43,13 +43,14 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mögt, dann eingeklappt �
   const everyday = at('t("groups.everyday.title")');
   const extras = at('t("groups.extras.title")');
   const deepen = at('t("groups.discover.title")');
-  const history = at('id="team-alignment"');
   const advisor = at("<FounderRelationshipAdvisorPanel");
 
   // Kern vorn, Ergaenzung danach, Hintergrund eingeklappt am Ende.
   assert.ok(at("<TeamPageHeader") < header, "der Teamkopf steht nicht ganz oben");
   assert.ok(header < waiting && waiting < core, "Wartet auf euch steht nicht direkt unter dem Kopf");
-  assert.ok(core < everyday && everyday < extras && extras < deepen && deepen < history && history < advisor, "die Ebenen stehen nicht in Reihenfolge");
+  assert.ok(core < everyday && everyday < extras && extras < deepen && deepen < advisor, "die Ebenen stehen nicht in Reihenfolge");
+  // Den Rueckblick mit alten Paar-Auswertungen und Werkbuch-Vereinbarungen gibt es seit 28.12.2026 nicht mehr.
+  assert.doesNotMatch(page, /id="team-alignment"|t\("alignment\.|t\("agreements\./);
   // Die drei Grundlagen.
   // Die Karten der Uebersicht stehen in TeamGlance: Zusammenspiel, Faehigkeiten, Vorhaben, Werte, Staerken, Founder Setup.
   assert.ok(at("<TeamGlance") > core && at("<TeamGlance") < everyday, "die Kartenuebersicht steht nicht unter dem Kopf");
@@ -73,9 +74,8 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mögt, dann eingeklappt �
   assert.match(page, /<details id="team-deep-dives"/);
   assert.doesNotMatch(page, /<details id="team-deep-dives"[^>]*\bopen=/);
   for (const entry of ['aria-labelledby="commitment-lab-title"', "<ReadMyMindHomebaseCard", "<FounderInTheWildHomebaseCard"]) {
-    assert.ok(at(entry) > deepen && at(entry) < history, `${entry} steht nicht unter den Uebungen zu zweit`);
+    assert.ok(at(entry) > deepen && at(entry) < advisor, `${entry} steht nicht unter den Uebungen zu zweit`);
   }
-  assert.ok(at('t("agreements.title")') > history, "historische Notizen stehen ausserhalb des Rueckblicks");
   // Genau eine Grundlage ist hervorgehoben - dieselbe Regel wie der naechste Schritt im Kopf.
   // Der Kopf (TeamOverview) bestimmt den naechsten Schritt; die Kartenuebersicht hebt keine Karte mehr hervor.
   // (Die ungenutzte Hilfsfunktion `teamFocus` ist beim Aufraeumen entfallen; der Kopf leitet den Schritt selbst ab.)
@@ -98,7 +98,7 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr mögt, dann eingeklappt �
   assert.match(source("src/features/teams/TeamPageHeader.tsx"), /<FounderTeamNavigation/);
   // Teamfreigabe: fehlt sie, steht sie unter "Wartet auf euch"; steht sie, eingeklappt unten.
   assert.ok(page.indexOf("<TeamShareCard") > waiting && page.indexOf("<TeamShareCard") < core, "die fehlende Teamfreigabe steht nicht oben");
-  assert.ok(page.lastIndexOf("<TeamShareCard") > history, "die bestehende Teamfreigabe liegt nicht unten");
+  assert.ok(page.lastIndexOf("<TeamShareCard") > at("<FounderInTheWildHomebaseCard") && page.lastIndexOf("<TeamShareCard") < advisor, "die bestehende Teamfreigabe liegt nicht unten");
   assert.ok(at("<LeaveTeamSection") > advisor, "Team verlassen steht nicht am Ende");
 });
 
@@ -133,33 +133,6 @@ test("Vertiefen zeigt nur vorhandene Paare und erfindet keine", () => {
   // ehrlich, dass sie nur zu zweit startbar sind.
   assert.match(page, /!isPairTeam \? \(\s*<p[^>]*>\{commitmentT\("pair"/);
   assert.match(page, /t\("deepen\.twoOnly"\)/);
-});
-
-test("die vier Alignment-Links sagen, was dahinter liegt", () => {
-  for (const locale of ["de", "en"]) {
-    const alignment = (
-      (readJson(`messages/${locale}/teams.json`).homebase as Record<string, unknown>)
-        .alignment as Record<string, string>
-    );
-    const labels = ["matchingReport", "workbook", "workspace", "report"].map((key) => alignment[key]);
-    for (const [index, label] of labels.entries()) {
-      assert.ok(label, `${locale}: Beschriftung ${index} fehlt`);
-    }
-    // Zwei Links hiessen beide "Report ansehen" beziehungsweise
-    // "Matching-Report ansehen" - unterscheidbar war das nicht.
-    assert.equal(new Set(labels).size, labels.length, `${locale}: zwei Links heissen gleich`);
-  }
-
-  // Der aktuelle Report steht zuerst, der aeltere zuletzt und leise.
-  const page = source(PAGE);
-  const current = page.indexOf('t("alignment.matchingReport")');
-  const older = page.indexOf('t("alignment.report")');
-  assert.ok(current > 0 && older > current, "der aeltere Report steht vor dem aktuellen");
-  assert.doesNotMatch(
-    page.slice(older - 400, older),
-    /className=\{LINK_CLASS\}/,
-    "der aeltere Report sieht aus wie ein gleichrangiger Knopf"
-  );
 });
 
 test("ein neues Paar bekommt einen Startpunkt genannt", () => {

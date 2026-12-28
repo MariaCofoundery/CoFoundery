@@ -366,8 +366,8 @@ test("S: legitime Legacy-Links und der Rueckweg aus 12C.1A bleiben", () => {
   const workstyle = read(`${TEAM_DIR}/workstyle/page.tsx`);
   assert.match(workstyle, /href="\/advisor\/dashboard"/);
   assert.doesNotMatch(workstyle, /href="\/advisor"/);
-  // Eingeklappte Historienlinks auf der Teamseite bleiben erreichbar.
-  assert.match(read(`${TEAM_DIR}/page.tsx`), /<Link href=\{entry\.matchingReport\.href\}/);
+  // Der Rueckblick mit den alten Paar-Auswertungen ist seit 28.12.2026 entfernt.
+  assert.doesNotMatch(read(`${TEAM_DIR}/page.tsx`), /entry\.(matchingReport|classicReport|workbook|matchingWorkspace)/);
   // Die alten Advisor-Bruecken (Bericht, Snapshot) sind seit 28.12.2026 entfernt; gespeicherte Links landen in der Begleitung.
   for (const old of ["report", "snapshot"]) {
     assert.ok(!existsSync(`src/app/(product)/advisor/${old}/page.tsx`), old);

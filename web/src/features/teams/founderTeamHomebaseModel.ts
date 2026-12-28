@@ -1,7 +1,3 @@
-import { normalizeMatchingWorkspaceAgreementSections } from "@/features/matchingCore/matchingWorkspaceAgreementTypes";
-import { sanitizeFounderAlignmentWorkbookPayload } from "@/features/reporting/founderAlignmentWorkbook";
-import { buildWorkbookHref } from "@/features/reporting/workbookNavigation";
-
 export type FounderTeamContext = "pre_founder" | "existing_team";
 
 export type FounderTeamMemberSummary = {
@@ -15,19 +11,8 @@ export type FounderTeamMemberSummary = {
 export type FounderTeamAlignmentEntry = {
   relationshipId: string;
   participantUserIds: [string, string];
+  /** Die Einladung, aus der das Paar entstand - nur noch fuer die alte Paar-Begleitung (relationship_advisors). */
   sourceInvitationId: string | null;
-  classicReport: { href: string; createdAt: string } | null;
-  workbook: { href: string; updatedAt: string; exists: boolean } | null;
-  matchingReport: { href: string; createdAt: string } | null;
-  matchingWorkspace: { href: string; updatedAt: string } | null;
-};
-
-export type FounderTeamAgreementEntry = {
-  relationshipId: string;
-  participantUserIds: [string, string];
-  source: "workbook" | "matching_workspace";
-  href: string;
-  updatedAt: string;
 };
 
 export type FounderTeamAdvisorEntry = {
@@ -50,7 +35,6 @@ export type FounderTeamHomebase = {
   teamContext: FounderTeamContext;
   members: FounderTeamMemberSummary[];
   alignment: FounderTeamAlignmentEntry[];
-  agreements: FounderTeamAgreementEntry[];
   advisors: FounderTeamAdvisorEntry[];
 };
 
@@ -87,39 +71,10 @@ export type RelationshipRow = {
   created_at: string;
 };
 
-export type ClassicReportRow = {
-  id: string;
+export type PairInvitationRow = {
   relationship_id: string;
   invitation_id: string;
-  payload: unknown;
   created_at: string;
-};
-
-export type WorkbookRow = {
-  invitation_id: string;
-  payload: unknown;
-  updated_at: string;
-};
-
-export type MatchingWorkspaceRow = {
-  id: string;
-  matching_session_id: string;
-  relationship_id: string;
-  updated_at: string;
-  created_at: string;
-};
-
-export type MatchingReportRow = {
-  matching_session_id: string;
-  payload: unknown;
-  created_at: string;
-};
-
-export type MatchingWorkspaceAgreementRow = {
-  matching_workspace_id: string;
-  relationship_id: string;
-  sections: unknown;
-  updated_at: string;
 };
 
 export type RelationshipAdvisorRow = {
@@ -143,11 +98,7 @@ export type FounderTeamHomebaseRows = {
   team: FounderTeamRow | null;
   members: FounderTeamMemberRow[];
   relationships: RelationshipRow[];
-  classicReports: ClassicReportRow[];
-  workbooks: WorkbookRow[];
-  matchingWorkspaces: MatchingWorkspaceRow[];
-  matchingReports: MatchingReportRow[];
-  matchingWorkspaceAgreements: MatchingWorkspaceAgreementRow[];
+  pairInvitations: PairInvitationRow[];
   advisors: RelationshipAdvisorRow[];
   profileNames: DisplayNameRow[];
   discoveryNames: DisplayNameRow[];
@@ -205,48 +156,6 @@ function normalizeDisplayName(value: unknown) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-function toRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
-
-function collectParticipantNamesFromPayload(payload: unknown, target: Map<string, string>) {
-  const report = toRecord(toRecord(payload)?.report);
-  const participantAId = report?.participantAId;
-  const participantBId = report?.participantBId;
-  const participantAName = normalizeDisplayName(report?.participantAName);
-  const participantBName = normalizeDisplayName(report?.participantBName);
-
-  if (typeof participantAId === "string" && participantAName) {
-    target.set(participantAId, participantAName);
-  }
-  if (typeof participantBId === "string" && participantBName) {
-    target.set(participantBId, participantBName);
-  }
-}
-
-function hasWorkbookAgreement(payload: unknown) {
-  const workbook = sanitizeFounderAlignmentWorkbookPayload(payload);
-  return Object.values(workbook.steps).some((step) => {
-    if (!step.founderAApproved || !step.founderBApproved) return false;
-    return (
-      step.agreement.trim().length > 0 ||
-      Object.values(step.structuredOutputs ?? {}).some((outputs) =>
-        Object.values(outputs ?? {}).some(
-          (value) => typeof value === "string" && value.trim().length > 0
-        )
-      )
-    );
-  });
-}
-
-function hasMatchingWorkspaceAgreement(sections: unknown) {
-  return Object.values(normalizeMatchingWorkspaceAgreementSections(sections)).some(
-    (section) => section.agreement.trim().length > 0
-  );
-}
-
 function latestBy<T>(rows: T[], timestamp: (row: T) => string) {
   return [...rows].sort((left, right) => {
     const leftTime = Date.parse(timestamp(left));
@@ -270,9 +179,6 @@ export function buildFounderTeamHomebaseReadModel(params: {
 
   const memberIds = new Set(teamMembers.map((member) => member.user_id));
   const displayNames = new Map<string, string>();
-  for (const report of [...rows.classicReports, ...rows.matchingReports]) {
-    collectParticipantNamesFromPayload(report.payload, displayNames);
-  }
   for (const row of rows.discoveryNames) {
     const name = normalizeDisplayName(row.display_name);
     if (memberIds.has(row.user_id) && name) displayNames.set(row.user_id, name);
@@ -290,111 +196,16 @@ export function buildFounderTeamHomebaseReadModel(params: {
       (relationship.user_a_id === currentUserId || relationship.user_b_id === currentUserId)
   );
   const relationshipIds = new Set(relationships.map((relationship) => relationship.id));
-  const workspaceIds = new Set(
-    rows.matchingWorkspaces
-      .filter((workspace) => relationshipIds.has(workspace.relationship_id))
-      .map((workspace) => workspace.id)
-  );
 
-  const alignment = relationships.map<FounderTeamAlignmentEntry>((relationship) => {
-    const reports = rows.classicReports.filter(
-      (report) => report.relationship_id === relationship.id
-    );
-    const classicReport = latestBy(reports, (report) => report.created_at);
-    const workbook = latestBy(
-      rows.workbooks.filter((row) =>
-        reports.some((report) => report.invitation_id === row.invitation_id)
-      ),
-      (row) => row.updated_at
-    );
-    const workspace = latestBy(
-      rows.matchingWorkspaces.filter((row) => row.relationship_id === relationship.id),
-      (row) => row.updated_at
-    );
-    const matchingReport = workspace
-      ? latestBy(
-          rows.matchingReports.filter(
-            (row) => row.matching_session_id === workspace.matching_session_id
-          ),
-          (row) => row.created_at
-        )
-      : null;
-
-    return {
-      relationshipId: relationship.id,
-      participantUserIds: [relationship.user_a_id, relationship.user_b_id],
-      sourceInvitationId: classicReport?.invitation_id ?? null,
-      classicReport: classicReport
-        ? {
-            href: `/report/${encodeURIComponent(classicReport.invitation_id)}`,
-            createdAt: classicReport.created_at,
-          }
-        : null,
-      workbook: classicReport && workbook
-        ? { href: buildWorkbookHref(workbook.invitation_id, normalizeTeamContext(rows.team!.team_context)), updatedAt: workbook.updated_at, exists: true }
-        : null,
-      matchingReport: matchingReport
-        ? {
-            href: `/matching/${encodeURIComponent(matchingReport.matching_session_id)}/report`,
-            createdAt: matchingReport.created_at,
-          }
-        : null,
-      matchingWorkspace: workspace
-        ? {
-            href: `/workspaces/${encodeURIComponent(workspace.id)}`,
-            updatedAt: workspace.updated_at,
-          }
-        : null,
-    };
-  });
-
-  const agreements: FounderTeamAgreementEntry[] = [];
-  for (const relationship of relationships) {
-    const workbookAgreement = latestBy(
-      rows.classicReports.flatMap((report) => {
-        if (report.relationship_id !== relationship.id) return [];
-        return rows.workbooks
-          .filter(
-            (workbook) =>
-              workbook.invitation_id === report.invitation_id &&
-              hasWorkbookAgreement(workbook.payload)
-          )
-          .map((workbook) => ({ report, workbook }));
-      }),
-      ({ workbook }) => workbook.updated_at
-    );
-    if (workbookAgreement) {
-      agreements.push({
-        relationshipId: relationship.id,
-        participantUserIds: [relationship.user_a_id, relationship.user_b_id],
-        source: "workbook",
-        href: buildWorkbookHref(
-          workbookAgreement.report.invitation_id,
-          normalizeTeamContext(rows.team.team_context)
-        ),
-        updatedAt: workbookAgreement.workbook.updated_at,
-      });
-    }
-
-    const workspaceAgreement = latestBy(
-      rows.matchingWorkspaceAgreements.filter(
-        (agreement) =>
-          agreement.relationship_id === relationship.id &&
-          workspaceIds.has(agreement.matching_workspace_id) &&
-          hasMatchingWorkspaceAgreement(agreement.sections)
-      ),
-      (agreement) => agreement.updated_at
-    );
-    if (workspaceAgreement) {
-      agreements.push({
-        relationshipId: relationship.id,
-        participantUserIds: [relationship.user_a_id, relationship.user_b_id],
-        source: "matching_workspace",
-        href: `/workspaces/${encodeURIComponent(workspaceAgreement.matching_workspace_id)}`,
-        updatedAt: workspaceAgreement.updated_at,
-      });
-    }
-  }
+  const alignment = relationships.map<FounderTeamAlignmentEntry>((relationship) => ({
+    relationshipId: relationship.id,
+    participantUserIds: [relationship.user_a_id, relationship.user_b_id],
+    sourceInvitationId:
+      latestBy(
+        rows.pairInvitations.filter((row) => row.relationship_id === relationship.id),
+        (row) => row.created_at
+      )?.invitation_id ?? null,
+  }));
 
   const advisors = rows.advisors.flatMap<FounderTeamAdvisorEntry>((advisor) => {
     if (!relationshipIds.has(advisor.relationship_id)) return [];
@@ -435,7 +246,6 @@ export function buildFounderTeamHomebaseReadModel(params: {
       createdAt: member.created_at,
     })),
     alignment,
-    agreements: agreements.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)),
     advisors,
   };
 }

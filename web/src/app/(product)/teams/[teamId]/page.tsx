@@ -47,16 +47,11 @@ type TeamHomebasePageProps = {
   params: Promise<{ teamId: string }>;
   searchParams?: Promise<{ teamfreigabe?: string; verlassen?: string; austritt?: string; link?: string }>;
 };
-
-const SECTION_CLASS =
-  "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_12px_30px_rgba(15,23,42,0.04)] sm:p-6";
 const CARD_CLASS = "flex h-full flex-col rounded-[24px] border border-[#e4e2f0] bg-white p-6";
 const CARD_LINK_CLASS =
   "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2";
 const GROUP_TITLE_CLASS = "text-2xl font-semibold tracking-tight text-[#0b1f3a]";
 const GROUP_TEXT_CLASS = "mt-1 max-w-3xl text-sm leading-6 text-slate-600";
-const LINK_CLASS =
-  "inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2";
 
 function memberNames(
   team: FounderTeamHomebase,
@@ -199,13 +194,12 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
   /**
    * Ein Paar, das gerade erst zusammengefunden hat.
    *
-   * Absichtlich nur aus dem, was diese Seite ohnehin weiss: kein Report, kein
-   * Setup begonnen, kein Lab gestartet. Eine feinere Empfehlung waere geraten -
+   * Absichtlich nur aus dem, was diese Seite ohnehin weiss: kein Setup
+   * begonnen, kein Lab gestartet. Eine feinere Empfehlung waere geraten -
    * und ein falscher Rat ist schlechter als keiner.
    */
   const isNewPair =
     team.members.length === 2 &&
-    team.alignment.every((entry) => !entry.matchingReport && !entry.classicReport) &&
     !setup?.started &&
     startedLabRelationships.size === 0;
 
@@ -548,125 +542,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
                 </div>
               </div>
             </section>
-          </details>
-
-          {/* Rueckblick: eingeklappt, am Ende, nicht gleichrangig. */}
-          <details id="team-alignment" className="scroll-mt-24 rounded-card border border-dashed border-line-strong bg-surface px-5 py-3">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-control text-base font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-accent)] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
-              <IconTile name="book" tone="violet" size="sm" />
-              {t("alignment.history")}
-            </summary>
-        <section
-          className={`${SECTION_CLASS} scroll-mt-32`}
-          aria-labelledby="team-alignment-title"
-        >
-          <h2 id="team-alignment-title" className="text-xl font-semibold text-ink">
-            {t("alignment.title")}
-          </h2>
-          <p className="mt-2 text-body text-muted">
-            {t("alignment.description")}
-          </p>
-
-          {team.alignment.length === 0 ? (
-            <p className="mt-5 rounded-control bg-page px-4 py-3 text-small text-muted">
-              {t("alignment.empty")}
-            </p>
-          ) : (
-            <div className="mt-5 grid gap-4">
-              {team.alignment.map((entry) => {
-                const participants = pairName(entry.participantUserIds, names, fallback);
-                // All links here are historical and never create new drafts.
-                const hasLinks = Boolean(
-                  entry.workbook ||
-                    entry.matchingWorkspace ||
-                    entry.classicReport ||
-                    entry.matchingReport
-                );
-                return (
-                  <article
-                    key={entry.relationshipId}
-                    className="rounded-control border border-line bg-page p-4"
-                  >
-                    <h3 className="text-small font-semibold text-ink">
-                      {t("alignment.pair", { names: participants })}
-                    </h3>
-                    {hasLinks ? (
-                      <div className="mt-4 flex flex-wrap items-center gap-2">
-                        {entry.matchingReport ? (
-                          <Link href={entry.matchingReport.href} className={LINK_CLASS}>
-                            {t("alignment.matchingReport")}
-                          </Link>
-                        ) : null}
-                        {entry.workbook ? (
-                          <Link href={entry.workbook.href} className={LINK_CLASS}>
-                            {t("alignment.workbook")}
-                          </Link>
-                        ) : null}
-                        {entry.matchingWorkspace ? (
-                          <Link href={entry.matchingWorkspace.href} className={LINK_CLASS}>
-                            {t("alignment.workspace")}
-                          </Link>
-                        ) : null}
-                        {entry.classicReport ? (
-                          <Link
-                            href={entry.classicReport.href}
-                            className="inline-flex min-h-11 items-center text-small text-muted underline underline-offset-2 hover:text-ink-soft"
-                          >
-                            {t("alignment.report")}
-                          </Link>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <p className="mt-3 text-body text-muted">
-                        {t("alignment.noArtifacts")}
-                      </p>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
-        <section className={SECTION_CLASS} aria-labelledby="team-agreements-title">
-          <h2 id="team-agreements-title" className="text-xl font-semibold text-ink">
-            {t("agreements.title")}
-          </h2>
-          <p className="mt-2 text-body text-muted">
-            {t("agreements.description")}
-          </p>
-          {team.agreements.length === 0 ? (
-            <p className="mt-5 rounded-control bg-page px-4 py-3 text-small text-muted">
-              {t("agreements.empty")}
-            </p>
-          ) : (
-            <ul className="mt-5 grid gap-3">
-              {team.agreements.map((agreement) => {
-                const participants = pairName(agreement.participantUserIds, names, fallback);
-                return (
-                  <li
-                    key={`${agreement.source}:${agreement.relationshipId}`}
-                    className="flex flex-col gap-3 rounded-control border border-line bg-page p-4 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div>
-                      <p className="text-small font-semibold text-ink">
-                        {agreement.source === "workbook"
-                          ? t("agreements.workbook")
-                          : t("agreements.workspace")}
-                      </p>
-                      <p className="mt-1 text-xs text-muted">
-                        {t("agreements.pair", { names: participants })}
-                      </p>
-                    </div>
-                    <Link href={agreement.href} className={LINK_CLASS}>
-                      {t("agreements.open")}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
           </details>
 
           {/* Die Teamfreigabe, wenn sie steht: hier zum Nachlesen und Zuruecknehmen. */}

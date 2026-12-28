@@ -27,28 +27,6 @@
       },
       "document": "Dokument ansehen"
     },
-    "alignment": {
-      "title": "Alignment",
-      "description": "Eure bisherigen Perspektiven, Reports und Gesprächsarbeit.",
-      "empty": "Für dieses Team gibt es noch keinen gemeinsamen Alignment-Bereich.",
-      "noArtifacts": "Für diese Verbindung liegen noch keine Reports oder gemeinsamen Arbeitsbereiche vor.",
-      "pair": "Alignment zwischen {names}",
-      "report": "Älterer Report ansehen",
-      "workbook": "Frühere Workbook-Auswertung",
-      "continue": "Themen vertiefen",
-      "matchingReport": "Euer gemeinsamer Report",
-      "workspace": "Historischer Matching-Arbeitsstand",
-      "history": "Frühere Auswertungen und Arbeitsstände"
-    },
-    "agreements": {
-      "title": "Historische Notizen und Entwürfe",
-      "description": "Diese früheren Paarstände sind keine bestätigten Vereinbarungen eures aktuellen Teams.",
-      "empty": "Noch keine gemeinsamen Vereinbarungen festgehalten.",
-      "workbook": "Frühere Workbooknotizen",
-      "workspace": "Frühere Workspace-Entwürfe",
-      "open": "Öffnen",
-      "pair": "Zwischen {names}"
-    },
     "advisor": {
       "title": "Advisor",
       "description": "Ihr könnt einen Advisor für diese Founder-Verbindung freigeben. Founder Setup wird separat und nur für bestätigte Inhalte geteilt; Commitment Lab, Deep Dives und offene Punkte bleiben privat.",

@@ -75,11 +75,11 @@ test("homebase presents localized real avatars with initials fallback in the int
   assert.equal(en.homebase.founders.avatarAlt, "Profile for {name}");
 
   const founder = page.indexOf("<TeamOverview");
-  const alignment = page.indexOf('aria-labelledby="team-alignment-title"');
   const setup = page.indexOf('aria-labelledby="team-glance-title"');
-  const agreements = page.indexOf('aria-labelledby="team-agreements-title"');
   const advisor = page.indexOf("<FounderRelationshipAdvisorPanel");
-  assert.ok(founder < setup && setup < alignment && alignment < agreements && agreements < advisor);
+  assert.ok(founder >= 0 && founder < setup && setup < advisor);
+  // Alte Paar-Auswertungen und Vereinbarungen (Werkbuch, Matching) gibt es seit 28.12.2026 nicht mehr.
+  assert.doesNotMatch(page, /team-alignment-title|team-agreements-title/);
 });
 
 test("detail makes a founder's pending confirmation and CTA hierarchy explicit in DE and EN", () => {

@@ -185,15 +185,16 @@ test("handoff offers only explicit Setup targets and never confirms an agreement
   assert.doesNotMatch(action, /founder_team_setup_confirmations/);
 });
 
-test("homebase keeps pair Commitment Lab optional in 'Vertiefen', apart from Setup and history", () => {
+test("homebase keeps pair Commitment Lab optional in 'Vertiefen', apart from Setup", () => {
   const page = readFileSync("src/app/(product)/teams/[teamId]/page.tsx", "utf8");
   const deepen = page.indexOf('t("groups.discover.title")');
   const lab = page.indexOf('id="commitment-lab-title"');
   const setup = page.indexOf('id="team-glance-title"');
-  const alignment = page.indexOf('id="team-alignment"');
+  const advisor = page.indexOf("<FounderRelationshipAdvisorPanel");
   // Seit 04.11.2026: Setup ist eine Grundlage (vorn), das Lab eine Uebung zu zweit (eingeklappt
-  // danach), dann der Rueckblick.
-  assert.ok(deepen >= 0 && setup >= 0 && setup < deepen && lab > deepen && alignment > lab);
+  // danach). Den Rueckblick gibt es seit 28.12.2026 nicht mehr.
+  assert.ok(deepen >= 0 && setup >= 0 && setup < deepen && lab > deepen && advisor > lab);
+  assert.doesNotMatch(page, /id="team-alignment"/);
   assert.match(page, /startedLabRelationships\.has\(entry\.relationshipId\)/);
   assert.match(page, /is_commitment_lab_complete/);
   assert.match(page, /completedLabRelationships\.has\(entry\.relationshipId\)/);

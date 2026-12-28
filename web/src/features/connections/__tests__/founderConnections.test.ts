@@ -184,10 +184,10 @@ test("global and contextual navigation use the new DE/EN information architectur
     assert.equal(typeof enTeams.teamNavigation[key], "string");
   }
   assert.doesNotMatch(teamNavigation, /Gespräche|Check-ins|Conversations/);
-  // Phase 11.7B: Fruehere Auswertungen sind kein Reiter mehr - sie stehen
-  // eingeklappt auf der Uebersicht.
+  // Phase 11.7B: Fruehere Auswertungen sind kein Reiter mehr; seit 28.12.2026
+  // auch nicht mehr eingeklappt auf der Uebersicht.
   assert.doesNotMatch(teamNavigation, /#team-alignment/);
-  assert.match(homebase, /id="team-alignment"/);
+  assert.doesNotMatch(homebase, /id="team-alignment"/);
 });
 
 test("connections page names pre-founder and existing-team contexts without exposing emails", () => {
