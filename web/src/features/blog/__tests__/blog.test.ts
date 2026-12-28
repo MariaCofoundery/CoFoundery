@@ -280,3 +280,12 @@ test("speed: the public blog skips the app shell - no session refresh, no accoun
   assert.ok(early > 0 && early < layout.indexOf("getRequestUser()"), "decided before any account query");
   assert.match(layout, /messages=\{\{\}\}/);
 });
+
+test("six categories since 28.12.2026: the person gets one, the old address still works, every category has its own colour", () => {
+  const sql = read("../supabase/migrations/20270716120000_blog_kategorien_sechs.sql");
+  assert.match(sql, /set slug = 'entscheiden-und-fuehren'[\s\S]*where slug = 'struktur-und-fuehrung'/);
+  assert.match(sql, /'du-und-das-gruenden', 'Du und das Gründen'[\s\S]*on conflict \(slug\) do nothing/);
+  assert.match(read("next.config.mjs"), /source: "\/blog\/kategorie\/struktur-und-fuehrung", destination: "\/blog\/kategorie\/entscheiden-und-fuehren", permanent: true/);
+  const slugs = ["zu-zweit-gruenden", "konflikte-frueh-erkennen", "entscheiden-und-fuehren", "du-und-das-gruenden", "erfahrungen", "neues"];
+  assert.equal(new Set(slugs.map(blogTone)).size, 6);
+});

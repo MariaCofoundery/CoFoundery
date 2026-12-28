@@ -57,7 +57,7 @@ reset role;
 -- Kategorien, Suchangaben, Newsletter-Hinweis.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"f5500000-0000-4000-8000-000000000001","role":"authenticated"}';
-select extensions.is((select count(*)::int from public.admin_list_blog_categories()), 5, 'the five starter categories exist');
+select extensions.is((select count(*)::int from public.admin_list_blog_categories()), 6, 'the six categories exist (five starters, plus Du und das Gruenden since 20270716120000)');
 select extensions.throws_ok($$select public.admin_save_blog_post(null, '{"slug":"kategorie"}'::jsonb)$$, '23514', null, 'a post cannot take the category address');
 select extensions.throws_ok($$select public.admin_save_blog_post(null, ('{"slug":"zu-lang-seo","seo_title":"' || repeat('x', 71) || '"}')::jsonb)$$, '23514', null, 'the search title is limited');
 select extensions.ok(public.admin_save_blog_post((select v from ids where k = 'p2'), ('{"category_id":"' || (select id from public.admin_list_blog_categories() where slug = 'zu-zweit-gruenden') || '","blocks":[{"type":"text","text":"Hi"},{"type":"newsletter"},{"type":"newsletter"}]}')::jsonb) is not null, 'a draft takes a category');

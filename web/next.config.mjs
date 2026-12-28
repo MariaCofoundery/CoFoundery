@@ -17,6 +17,8 @@ const nextConfig = {
       { source: "/network/:path*", destination: "/connect/:path*", permanent: false },
       // Die Seite fuer Programme hiess bis 28.12.2026 /fuer-advisor (oeffentlich, in der Sitemap). Dauerhaft umgezogen.
       { source: "/fuer-advisor", destination: "/fuer-programme", permanent: true },
+      // Blog-Kategorie "Struktur und Fuehrung" heisst seit 20270716120000 "Entscheiden und Fuehren".
+      { source: "/blog/kategorie/struktur-und-fuehrung", destination: "/blog/kategorie/entscheiden-und-fuehren", permanent: true },
       // Workshop Nr. 30 ist im Portfolio 2027 in "Preisgespraech ohne Entschuldigung" aufgegangen (20270712120000).
       { source: "/psychologie-des-gruendens/wie-viel-rabatt-kostet-dich-die-angst-vor-einem-nein", destination: "/psychologie-des-gruendens/preisgespraech-ohne-entschuldigung", permanent: true },
       // Altlasten entfernt am 28.12.2026 (Maria: "alles alt, kann weg"). Gespeicherte Links landen auf dem heutigen Gegenstueck.

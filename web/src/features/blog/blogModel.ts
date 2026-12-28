@@ -183,7 +183,15 @@ export function searchDescription(post: Pick<BlogPostData, "excerpt" | "seoDescr
  * Farbe einer Kategorie: fest an ihrer Kurzadresse, damit sie sich nicht verschiebt, wenn ein anderes Thema seinen ersten Beitrag bekommt
  * (oeffentlich erscheinen nur Kategorien mit Beitraegen). Bekannte Themen haben eine feste Farbe, neue bekommen eine aus ihrem Namen.
  */
-const TONE_BY_SLUG: Record<string, string> = { "zu-zweit-gruenden": "0", "konflikte-frueh-erkennen": "2", "struktur-und-fuehrung": "1", erfahrungen: "4", neues: "3" };
+const TONE_BY_SLUG: Record<string, string> = {
+  "zu-zweit-gruenden": "0",
+  "konflikte-frueh-erkennen": "2",
+  "entscheiden-und-fuehren": "1",
+  "struktur-und-fuehrung": "1",
+  "du-und-das-gruenden": "5",
+  erfahrungen: "4",
+  neues: "3",
+};
 export function blogTone(slug: string): string {
   if (!slug) return "none";
   if (TONE_BY_SLUG[slug]) return TONE_BY_SLUG[slug];
