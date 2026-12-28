@@ -1,0 +1,434 @@
+"use client";
+
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { COPY, GOALS, NEEDS, SAFETY_BANNER, SKIP_OPTION, STAGES, UNKNOWN_OPTION, WORLDS, type WorldKey } from "@/features/frictionCheck/content";
+import { countFrictionEventAction, keepInTouchAction, submitFrictionStatsAction, type KeepResult } from "@/features/frictionCheck/actions";
+import { FrictionMap } from "@/features/frictionCheck/FrictionMap";
+import {
+  canContinue, composeResult, EMPTY_STATE, focusCandidates, frictionMap, isNeutral, nextLinks, planSentence, stageWorlds, stepsFor, withFocus, worldByKey,
+  type CheckEvent, type CheckResources, type CheckState, type Step,
+} from "@/features/frictionCheck/model";
+import s from "@/components/site/site.module.css";
+import f from "./friction.module.css";
+
+/**
+ * Founder Friction Check im Browser. Der ganze Zustand lebt NUR hier im Speicher: kein localStorage, kein sessionStorage,
+ * keine Cookies, keine Antworten in der Adresse. Neu laden oder Fenster schliessen loescht alles.
+ * Nach draussen gehen nur: anonyme Zaehler (ein fester Name), die Antworten nach ausdruecklichem Ja, und das Ergebnis,
+ * wenn die Person es sich selbst per Mail schickt.
+ */
+
+const count = (event: CheckEvent) => { void countFrictionEventAction(event).catch(() => undefined); };
+
+type Choice = { id: string; label: string; hint?: string };
+
+function Choices({ name, legend, choices, value, onChange }: { name: string; legend: React.ReactNode; choices: Choice[]; value: string | null; onChange: (id: string) => void }) {
+  return (
+    <fieldset className={f.fieldset}>
+      <legend className={f.legend}>{legend}</legend>
+      <div className={f.options}>
+        {choices.map((c) => (
+          <label key={c.id} className={f.option} data-checked={value === c.id ? "" : undefined}>
+            <input type="radio" name={name} value={c.id} checked={value === c.id} onChange={() => onChange(c.id)} className={f.radio} />
+            <span className={f.dot} aria-hidden="true" />
+            <span className={f.optionText}>
+              {c.label}
+              {c.hint ? <small className={f.optionHint}>{c.hint}</small> : null}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+const KEEP_INITIAL: KeepResult = { status: "idle", result: false, newsletter: false };
+
+export function FrictionCheck({ resources, preview }: { resources: CheckResources; preview: boolean }) {
+  const [started, setStarted] = useState(false);
+  const [state, setState] = useState<CheckState>(EMPTY_STATE);
+  const [step, setStep] = useState<Step>("stage");
+  const [extraPick, setExtraPick] = useState<WorldKey[]>([]);
+  const [plan, setPlan] = useState<{ key: string; wenn: string; dann: string } | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [stats, setStats] = useState<"open" | "yes" | "no">("open");
+  const [wantResult, setWantResult] = useState(true);
+  const [wantNewsletter, setWantNewsletter] = useState(false);
+  const [keep, keepAction, keepPending] = useActionState(keepInTouchAction, KEEP_INITIAL);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const seen = useRef(new Set<string>());
+
+  useEffect(() => { count("view"); }, []);
+  // Kopfzeile neu einfaerben, wenn der helle Fragenteil den dunklen Start ersetzt (ohne Scrollen).
+  useEffect(() => { window.dispatchEvent(new Event("site:sections")); }, [started, step]);
+
+  const steps = stepsFor(state);
+  const index = Math.max(0, steps.indexOf(step));
+  const questionSteps = steps.filter((x) => x !== "result");
+  const result = useMemo(() => composeResult(state), [state]);
+  const map = useMemo(() => frictionMap(state), [state]);
+  const links = useMemo(() => nextLinks(state, resources), [state, resources]);
+  const planKey = `${state.focus}:${state.q1}:${state.q2}`;
+  const currentPlan = result?.plan ? (plan?.key === planKey ? plan : { key: planKey, wenn: result.plan.wenn, dann: result.plan.dann }) : null;
+
+  function once(event: CheckEvent) {
+    if (seen.current.has(event)) return;
+    seen.current.add(event);
+    count(event);
+  }
+
+  function go(next: Step) {
+    setStep(next);
+    if (next === "goal") once("goal");
+    if (next.startsWith("card:")) once("cards");
+    if (next === "focus") once("focus");
+    if (next === "need") once("need");
+    if (next === "q1") once("deep");
+    if (next === "result") once(isNeutral(state) ? "result_neutral" : "result");
+    requestAnimationFrame(() => {
+      panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      headingRef.current?.focus({ preventScroll: true });
+    });
+  }
+
+  function next() {
+    if (!canContinue(state, step)) return;
+    const list = stepsFor(state);
+    const at = list.indexOf(step);
+    if (at >= 0 && at < list.length - 1) go(list[at + 1]);
+  }
+
+  function back() {
+    const list = stepsFor(state);
+    const at = list.indexOf(step);
+    if (at > 0) go(list[at - 1]);
+  }
+
+  function restart() {
+    count("restart");
+    setState(EMPTY_STATE);
+    setExtraPick([]);
+    setPlan(null);
+    setStats("open");
+    setConfirmReset(false);
+    seen.current.clear();
+    setStep("stage");
+  }
+
+  function chooseFocus(focus: WorldKey | "neutral") {
+    setState((current) => withFocus(current, focus));
+  }
+
+  function addExtras() {
+    const { optional } = stageWorlds(state.stage);
+    const picked = extraPick.filter((k) => optional.includes(k));
+    const updated = { ...state, extra: picked };
+    setState(updated);
+    if (picked.length > 0) count("extra_added");
+    const list = stepsFor(updated);
+    go(list[list.indexOf("extra") + 1]);
+  }
+
+  function answerStats(yes: boolean) {
+    setStats(yes ? "yes" : "no");
+    count(yes ? "stats_yes" : "stats_no");
+    if (yes) void submitFrictionStatsAction(JSON.stringify(state)).catch(() => undefined);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Einstieg
+  // ---------------------------------------------------------------------------
+  if (!started) {
+    return (
+      <>
+        <section className={`${s.hero} ${s.heroSub}`} data-stage aria-labelledby="ffc-title">
+          <div className={s.wrap}>
+            <p className={s.crumb}><i />{COPY.landing.kicker}{preview ? <span className={f.previewTag}>{COPY.landing.preview}</span> : null}</p>
+            <h1 id="ffc-title" className={s.h1}>
+              <span className={s.line}><span>{COPY.landing.headline[0]}</span></span>
+              <span className={s.line}><span><em className={`${s.serif} ${s.glowText}`}>{COPY.landing.headline[1]}</em></span></span>
+            </h1>
+            <div className={s.heroRow}>
+              <div className={f.heroLead}>
+                {COPY.landing.lead.map((text) => <p key={text}>{text}</p>)}
+              </div>
+              <div className={s.cta}>
+                <div className={s.ctaBtns}>
+                  <button type="button" className={`${s.btn} ${s.btnLight}`} onClick={() => { setStarted(true); count("start"); requestAnimationFrame(() => headingRef.current?.focus()); }}>
+                    {COPY.landing.start} <span className={s.arr}>→</span>
+                  </button>
+                </div>
+                <span className={s.trust}>{COPY.landing.meta}</span>
+              </div>
+            </div>
+            <div className={f.heroFine}>
+              <p>{COPY.landing.disclaimer}</p>
+              <p>{COPY.landing.privacy}</p>
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Fragen
+  // ---------------------------------------------------------------------------
+  const progress = step === "result" ? 1 : (index + 1) / (questionSteps.length + 1);
+  const continueOk = canContinue(state, step);
+  let body: React.ReactNode = null;
+  let heading = "";
+
+  if (step === "stage") {
+    heading = COPY.stage.question;
+    body = <Choices name="stage" legend={<span className={f.srOnly}>{heading}</span>} value={state.stage} onChange={(id) => setState((c) => ({ ...c, stage: id as CheckState["stage"] }))} choices={STAGES.map((x) => ({ id: x.id, label: x.label }))} />;
+  } else if (step === "goal") {
+    heading = COPY.goal.question;
+    body = <Choices name="goal" legend={<span className={f.legendHint}>{COPY.goal.hint}</span>} value={state.goal} onChange={(id) => setState((c) => ({ ...c, goal: id as CheckState["goal"] }))} choices={GOALS.map((x) => ({ id: x.id, label: x.label }))} />;
+  } else if (step.startsWith("card:")) {
+    const world = worldByKey(step.slice(5) as WorldKey);
+    heading = world.question;
+    body = (
+      <>
+        <p className={f.situation}>{world.intro}</p>
+        <Choices
+          name={`card-${world.key}`}
+          legend={<span className={f.srOnly}>{world.question}</span>}
+          value={state.answers[world.key] ?? null}
+          onChange={(id) => setState((c) => ({ ...c, answers: { ...c.answers, [world.key]: id } }))}
+          choices={[...world.options.map((o) => ({ id: o.id, label: o.label })), { id: SKIP_OPTION.id, label: SKIP_OPTION.label }, { id: UNKNOWN_OPTION.id, label: UNKNOWN_OPTION.label }]}
+        />
+      </>
+    );
+  } else if (step === "extra") {
+    heading = COPY.extra.question;
+    const { optional } = stageWorlds(state.stage);
+    body = (
+      <fieldset className={f.fieldset}>
+        <legend className={f.legendHint}>{COPY.extra.hint}</legend>
+        <div className={f.options}>
+          {optional.map((key) => {
+            const checked = extraPick.includes(key);
+            return (
+              <label key={key} className={f.option} data-checked={checked ? "" : undefined}>
+                <input type="checkbox" checked={checked} onChange={() => setExtraPick((c) => (checked ? c.filter((k) => k !== key) : [...c, key]))} className={f.radio} />
+                <span className={f.box} aria-hidden="true" />
+                <span className={f.optionText}>{worldByKey(key).title}<small className={f.optionHint}>{worldByKey(key).intro}</small></span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+    );
+  } else if (step === "focus") {
+    heading = COPY.focus.heading;
+    const candidates = focusCandidates(state);
+    const others = WORLDS.filter((w) => !candidates.some((c) => c.world === w.key));
+    const value = state.focus;
+    body = (
+      <>
+        <p className={f.intro}>{candidates.length ? COPY.focus.withCandidates : COPY.focus.withoutCandidates}</p>
+        {candidates.length ? (
+          <Choices name="focus" legend={<span className={f.srOnly}>{heading}</span>} value={value} onChange={(id) => chooseFocus(id as WorldKey)} choices={candidates.map((c) => ({ id: c.world, label: worldByKey(c.world).title, hint: c.reason }))} />
+        ) : null}
+        <details className={f.others} open={!candidates.length || (value !== null && value !== "neutral" && !candidates.some((c) => c.world === value))}>
+          <summary>{COPY.focus.others}</summary>
+          <Choices name="focus-other" legend={<span className={f.srOnly}>{COPY.focus.others}</span>} value={value} onChange={(id) => chooseFocus(id as WorldKey)} choices={others.map((w) => ({ id: w.key, label: w.title }))} />
+        </details>
+        <Choices name="focus-neutral" legend={<span className={f.srOnly}>{COPY.focus.neutral}</span>} value={value} onChange={() => chooseFocus("neutral")} choices={[{ id: "neutral", label: COPY.focus.neutral }]} />
+        {candidates.length > 1 ? <p className={f.note}>{COPY.focus.later}</p> : null}
+      </>
+    );
+  } else if (step === "need") {
+    heading = COPY.need.heading;
+    body = <Choices name="need" legend={<span className={f.srOnly}>{heading}</span>} value={state.need} onChange={(id) => setState((c) => ({ ...c, need: id as CheckState["need"] }))} choices={NEEDS.map((n) => ({ id: n.id, label: n.label }))} />;
+  } else if (step === "q1" && state.focus && state.focus !== "neutral") {
+    const world = worldByKey(state.focus);
+    heading = world.q1.question;
+    body = <Choices name="q1" legend={<span className={f.legendHint}>{world.title}</span>} value={state.q1} onChange={(id) => setState((c) => ({ ...c, q1: id }))} choices={world.q1.options.map((o) => ({ id: o.id, label: o.label }))} />;
+  } else if (step === "q2" && state.focus && state.focus !== "neutral") {
+    const world = worldByKey(state.focus);
+    heading = world.q2.question;
+    body = (
+      <>
+        <Choices name="q2" legend={<span className={f.legendHint}>{world.title}</span>} value={state.q2} onChange={(id) => setState((c) => ({ ...c, q2: id }))} choices={world.q2.options.map((o) => ({ id: o.id, label: o.label }))} />
+        {world.q2.note ? <p className={f.note}>{world.q2.note}</p> : null}
+      </>
+    );
+  }
+
+  if (step !== "result") {
+    return (
+      <section className={`${s.lt} ${f.panel}`} data-light aria-labelledby="ffc-step">
+        <div className={f.inner} ref={panelRef}>
+          <div className={f.top}>
+            <p className={f.brandLine}>{COPY.title}</p>
+            <p className={f.stepCount}>{COPY.nav.step(index + 1, questionSteps.length)}</p>
+          </div>
+          <div className={f.progress} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label={COPY.nav.step(index + 1, questionSteps.length)}>
+            <span style={{ width: `${Math.round(progress * 100)}%` }} />
+          </div>
+          <div className={f.card}>
+            {step.startsWith("card:") ? <p className={f.worldTag}>{worldByKey(step.slice(5) as WorldKey).title}</p> : null}
+            <h2 id="ffc-step" ref={headingRef} tabIndex={-1} className={f.question}>{heading}</h2>
+            <form onSubmit={(event) => { event.preventDefault(); if (step === "extra") addExtras(); else next(); }}>
+              {body}
+              <div className={f.navRow}>
+                {index > 0 ? <button type="button" className={f.back} onClick={back}>← {COPY.nav.back}</button> : <span />}
+                {step === "extra" ? (
+                  <button type="submit" className={`${s.btn} ${s.btnDark}`}>{extraPick.length ? COPY.extra.add : COPY.extra.none} <span className={s.arr}>→</span></button>
+                ) : (
+                  <button type="submit" className={`${s.btn} ${s.btnDark}`} disabled={!continueOk} aria-disabled={!continueOk}>{COPY.nav.next} <span className={s.arr}>→</span></button>
+                )}
+              </div>
+            </form>
+          </div>
+          <p className={f.fine}>{COPY.landing.privacy}</p>
+        </div>
+      </section>
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Ergebnis
+  // ---------------------------------------------------------------------------
+  const neutral = isNeutral(state) || !result;
+  const date = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  const keepMessage = keep.status === "done"
+    ? keep.result && keep.newsletter ? `${COPY.keep.results.resultSent} ${COPY.keep.results.newsletterSent}` : keep.newsletter ? COPY.keep.results.newsletterSent : COPY.keep.results.resultSent
+    : keep.status === "pick" ? COPY.keep.pickOne
+    : keep.status === "invalid" || keep.status === "rate" || keep.status === "error" ? COPY.keep.results[keep.status] : null;
+
+  const keepBox = (
+    <section className={`${f.keep} ${f.noPrint}`} aria-labelledby="ffc-keep" id="newsletter">
+      <h2 id="ffc-keep" className={f.keepTitle}>{COPY.keep.heading}</h2>
+      <p className={f.keepText}>{COPY.keep.body}</p>
+      {keep.status === "done" ? (
+        <p role="status" className={f.keepOk}>{keepMessage}</p>
+      ) : (
+        <form action={keepAction} className={f.keepForm}>
+          <label className={f.keepField}>
+            <span>{COPY.keep.email}</span>
+            <input type="email" name="email" required autoComplete="email" maxLength={254} />
+          </label>
+          <label className={f.keepCheck}>
+            <input type="checkbox" name="want_newsletter" checked={wantNewsletter} onChange={(e) => setWantNewsletter(e.target.checked)} />
+            <span>{COPY.keep.wantNewsletter}</span>
+          </label>
+          <label className={f.keepCheck}>
+            <input type="checkbox" name="want_result" checked={wantResult} onChange={(e) => setWantResult(e.target.checked)} />
+            <span>{COPY.keep.wantResult}</span>
+          </label>
+          {wantResult ? <input type="hidden" name="state" value={JSON.stringify(state)} /> : null}
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" className={f.trap} aria-hidden="true" />
+          <button type="submit" className={`${s.btn} ${s.btnLight}`} disabled={keepPending}>{COPY.keep.submit} <span className={s.arr}>→</span></button>
+          {keepMessage ? <p role="alert" className={f.keepError}>{keepMessage}</p> : null}
+          <p className={f.keepLegal}>{COPY.keep.legal}</p>
+        </form>
+      )}
+    </section>
+  );
+
+  const moreLinks = (links.platform || links.article || links.workshop) && !neutral ? (
+    <section className={`${f.more} ${f.noPrint}`} aria-labelledby="ffc-more">
+      <h2 id="ffc-more" className={f.sectionKick}>{COPY.more.heading}</h2>
+      <ul>
+        {links.platform ? <li><a href={links.platform} onClick={() => count("platform_click")} className={`${s.btn} ${s.btnDark}`}>{COPY.more.platform} <span className={s.arr}>→</span></a><small>{COPY.more.platformNote}</small></li> : null}
+        {links.article ? <li><a href={links.article} onClick={() => count("article_click")} className={f.moreLink}>{COPY.more.article} →</a></li> : null}
+        {links.workshop ? <li><a href={links.workshop.href} onClick={() => count("workshop_click")} className={f.moreLink}>{COPY.more.workshop(links.workshop.title)} →</a></li> : null}
+      </ul>
+    </section>
+  ) : null;
+
+  return (
+    <section className={`${s.lt} ${f.panel}`} data-light aria-labelledby="ffc-step">
+      <div className={`${f.inner} ${f.resultInner}`} ref={panelRef}>
+        <div className={f.printArea}>
+          <p className={f.printHead}>MADE2FOUND · {COPY.result.printedOn(date)}</p>
+          <p className={`${f.brandLine} ${f.noPrint}`}>{COPY.title}</p>
+          <h2 id="ffc-step" ref={headingRef} tabIndex={-1} className={f.resultTitle}>
+            {neutral ? COPY.neutral.heading : <>Hier ist dein persönlicher <em className={s.serif}>nächster Schritt</em></>}
+          </h2>
+
+          {neutral ? (
+            <div className={f.focusCard}>
+              <p>{COPY.neutral.body}</p>
+              <ul className={f.questions}>{COPY.neutral.questions.map((q) => <li key={q}>{q}</li>)}</ul>
+            </div>
+          ) : (
+            <>
+              <article className={f.focusCard}>
+                <p className={f.sectionKick}>{COPY.result.focusKicker} · {result.title}</p>
+                <h3 className={f.focusHeadline}>{result.headline}</h3>
+                {[result.goalLead, result.mirror, result.insight, result.needCopy].filter(Boolean).map((text) => <p key={text}>{text}</p>)}
+              </article>
+              {result.safety ? <p className={f.safety} role="note">{SAFETY_BANNER}</p> : null}
+              <article className={f.stepCard}>
+                <p className={f.sectionKick}>{COPY.result.stepHeading}</p>
+                <p className={f.stepText}>{result.main.text}</p>
+                {result.optionalExercise ? (
+                  <details className={f.optional}>
+                    <summary>{COPY.result.optionalToggle}</summary>
+                    <p>{result.optionalExercise}</p>
+                  </details>
+                ) : null}
+              </article>
+              {currentPlan && result.plan ? (
+                <article className={f.planCard}>
+                  <p className={f.sectionKick}>{COPY.result.planHeading}</p>
+                  <p className={f.planSentence}>{planSentence(currentPlan.wenn || "…", currentPlan.dann || "…")}</p>
+                  <div className={`${f.planEdit} ${f.noPrint}`}>
+                    <label><span>{COPY.result.wenn}</span><textarea rows={2} value={currentPlan.wenn} maxLength={300} onChange={(e) => setPlan({ ...currentPlan, wenn: e.target.value })} /></label>
+                    <label><span>{COPY.result.dann}</span><textarea rows={2} value={currentPlan.dann} maxLength={300} onChange={(e) => setPlan({ ...currentPlan, dann: e.target.value })} /></label>
+                    <p className={f.note}>{COPY.result.planEdit}</p>
+                  </div>
+                  <p className={f.planCheck}><strong>{COPY.result.planCheck}</strong> {result.plan.check}</p>
+                </article>
+              ) : null}
+              {result.pattern ? (
+                <aside className={f.pattern}>
+                  <p className={f.sectionKick}>{result.pattern.label}</p>
+                  <p>{result.pattern.text}</p>
+                </aside>
+              ) : null}
+            </>
+          )}
+
+          <FrictionMap map={map} />
+          <p className={f.footer}>{COPY.result.footer}</p>
+        </div>
+
+        {resources.loggedIn ? moreLinks : null}
+        {keepBox}
+        {!resources.loggedIn ? moreLinks : null}
+
+        {stats === "open" ? (
+          <section className={`${f.stats} ${f.noPrint}`} aria-labelledby="ffc-stats">
+            <h2 id="ffc-stats" className={f.statsTitle}>{COPY.stats.heading}</h2>
+            <p>{COPY.stats.body}</p>
+            <div className={f.statsBtns}>
+              <button type="button" className={`${s.btn} ${s.btnDark}`} onClick={() => answerStats(true)}>{COPY.stats.yes}</button>
+              <button type="button" className={f.back} onClick={() => answerStats(false)}>{COPY.stats.no}</button>
+            </div>
+          </section>
+        ) : (
+          <p role="status" className={`${f.statsDone} ${f.noPrint}`}>{stats === "yes" ? COPY.stats.thanks : COPY.stats.declined}</p>
+        )}
+
+        <div className={`${f.actions} ${f.noPrint}`}>
+          <button type="button" className={f.action} onClick={() => { count("print"); window.print(); }}>{COPY.result.print}</button>
+          <button type="button" className={f.action} onClick={() => { count("change_topic"); go("focus"); }}>{COPY.result.changeTopic}</button>
+          {confirmReset ? (
+            <span className={f.confirm}>
+              <span>{COPY.result.resetWarning}</span>
+              <button type="button" className={f.action} onClick={restart}>{COPY.result.reset}</button>
+            </span>
+          ) : (
+            <button type="button" className={f.action} onClick={() => setConfirmReset(true)}>{COPY.result.reset}</button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

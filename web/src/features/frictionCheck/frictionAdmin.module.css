@@ -1,0 +1,45 @@
+/* Admin-Auswertung Founder Friction Check. Duenne Balken, Werte in Textfarbe, Raster zurueckhaltend.
+   Gruppenfarben aus palette.ts (validiert), "uebersprungen" bewusst grau (Kontext, keine Reihe). */
+.grid { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.full { grid-column: 1 / -1; }
+.card { background: #fff; border: 1px solid #e7e5f0; border-radius: 20px; padding: 22px 24px; }
+.title { margin: 0 0 4px; font-size: 18px; font-weight: 600; color: #100e2c; }
+.sub { margin: 0 0 16px; font-size: 13.5px; line-height: 1.5; color: #6a6690; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { border-radius: 16px; background: #f7f6fb; padding: 14px 16px; }
+.tileNum { display: block; font-size: 32px; line-height: 1.1; font-weight: 700; color: #100e2c; font-variant-numeric: tabular-nums; }
+.tileLabel { font-size: 13px; color: #6a6690; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 6px 12px; align-items: center; }
+.rowLabel { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.35; color: #3a3760; }
+.track { height: 12px; border-radius: 0 4px 4px 0; background: #f1f0f7; overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #7c3aed; min-width: 2px; }
+.fillMuted { background: transparent; }
+.value { text-align: right; font-size: 14px; font-weight: 600; color: #100e2c; font-variant-numeric: tabular-nums; }
+.hiddenVal { font-weight: 400; color: #8f8ab8; font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; padding: 0; list-style: none; font-size: 13px; color: #3a3760; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.swatchSkip { display: inline-block; width: 14px; height: 10px; border-radius: 3px; background: #d6d3e3; }
+.stack { display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden; background: #fff; }
+.seg { height: 100%; }
+.seg:first-child { border-radius: 4px 0 0 4px; }
+.seg:last-child { border-radius: 0 4px 4px 0; }
+.segLabels { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12.5px; color: #4b4870; font-variant-numeric: tabular-nums; }
+.worldRow { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid #f1f0f7; }
+.worldRow:first-of-type { border-top: 0; }
+.worldHead { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: #100e2c; font-weight: 600; }
+.worldN { font-weight: 400; color: #6a6690; font-variant-numeric: tabular-nums; }
+.few { font-size: 13px; color: #8f8ab8; }
+.days { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding-top: 6px; border-bottom: 1px solid #e7e5f0; }
+.day { flex: 1; min-width: 4px; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; }
+.dayBar { display: block; width: 100%; border-radius: 4px 4px 0 0; background: #2f6fd0; min-height: 2px; }
+.day:hover .dayBar, .day:focus-visible .dayBar { background: #1f4f9a; }
+.day:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+.dayAxis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: #6a6690; }
+.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.table th, .table td { padding: 6px 8px; border-top: 1px solid #f1f0f7; text-align: left; color: #3a3760; }
+.table td:last-child, .table th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.periods { display: flex; gap: 8px; margin: 18px 0 22px; flex-wrap: wrap; }
+.period { display: inline-flex; min-height: 40px; align-items: center; padding: 0 16px; border-radius: 999px; background: #f1f0f7; font-size: 14px; font-weight: 600; color: #100e2c; }
+.periodOn { background: #100e2c; color: #fff; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

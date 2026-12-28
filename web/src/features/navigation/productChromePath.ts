@@ -14,6 +14,7 @@ export function isProductChromePath(pathname: string) {
     pathname === "/admin/moderation" ||
     pathname === "/admin/highlights" ||
     pathname === "/admin/herkunft" ||
+    pathname === "/admin/friction-check" ||
     pathname === "/admin/aufnahme" ||
     pathname === "/admin/pakete" ||
     pathname === "/admin/buchungen" ||

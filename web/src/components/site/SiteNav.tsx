@@ -24,23 +24,23 @@ export function SiteNav({ c, links, locale }: Props) {
   useEffect(() => {
     const el = nav.current;
     if (!el) return;
-    let lights: Element[] = [];
-    const collect = () => { lights = Array.from(document.querySelectorAll("main [data-light]")); };
+    // Frisch gesucht bei jedem Aufruf: Seiten wie der Friction Check tauschen ihre Abschnitte ohne Seitenwechsel.
     const update = () => {
       el.toggleAttribute("data-solid", window.scrollY > 40);
-      el.toggleAttribute("data-light", lights.some((section) => {
+      el.toggleAttribute("data-light", Array.from(document.querySelectorAll("main [data-light]")).some((section) => {
         const r = section.getBoundingClientRect();
         return r.top < 38 && r.bottom > 38;
       }));
     };
-    collect();
     update();
-    const onResize = () => { collect(); update(); };
+    // Abschnittswechsel ohne Scrollen (Friction Check: Start -> Fragen -> Ergebnis) melden sich per Ereignis.
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", update);
+    window.addEventListener("site:sections", update);
     return () => {
       window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("site:sections", update);
     };
   }, [pathname]);
 
