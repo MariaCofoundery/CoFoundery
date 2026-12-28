@@ -430,6 +430,16 @@ button.chip[aria-pressed="true"] { background: linear-gradient(90deg, rgba(51, 2
 .cover img { object-fit: cover; }
 .sig { margin: 22px auto 0; font-family: var(--serif); font-style: italic; font-size: 26px; color: #e6e3fb; }
 
+/* Fachleute und Wissen (28.12.2026) */
+.expHead { display: flex; gap: 14px; align-items: center; }
+.expHead > :nth-child(2) { flex: 1; min-width: 0; }
+.expHead b { font-size: 19px; }
+.av { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 20px; color: #fff; background: linear-gradient(135deg, var(--cyan), var(--violet)); }
+.post { display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 18px 18px 26px; }
+.postArt { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: radial-gradient(circle at 30% 40%, var(--cyan), transparent 55%), radial-gradient(circle at 75% 65%, var(--violet), transparent 55%), #17144a; }
+.postArt img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.post:hover .postArt img { transform: scale(1.04); }
+
 /* Einblenden: nur, was beim Laden noch nicht im Bild war (SiteEffects setzt data-pending) */
 
 .site [data-pending] { opacity: 0; transform: translateY(40px); }

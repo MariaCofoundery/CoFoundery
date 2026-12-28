@@ -76,12 +76,12 @@ test("every call to action leads into the sign-in or the beta access box", () =>
   assert.match(page, /getBetaAccessRequestHref\(\)/);
 });
 
-test("the page is in the sitemap and linked from the start page and every header and footer", () => {
+test("the page is in the sitemap and linked from the start page and every footer", () => {
   assert.match(sitemap, /"\/netzwerk"/);
   assert.equal(getHomepageContent("de").net.connect.moreHref, "/netzwerk");
   assert.equal(getHomepageContent("en").net.connect.moreHref, "/netzwerk");
-  // Seit 28.12.2026 kommen Kopfzeile und Fuss aller oeffentlichen Seiten aus SiteShell (data/site.ts).
-  assert.ok(getSiteContent("de").nav.some((link) => link.href === "/netzwerk"));
+  // Seit 28.12.2026 kommen Kopfzeile und Fuss aller oeffentlichen Seiten aus SiteShell (data/site.ts). Die
+  // Kopfzeile folgt dem freigegebenen Konzept (ohne Netzwerk); das Netzwerk steht im Fuss und in Tuer und Seiten.
   // Die Startseite (seit 27.12.2026 im gemeinsamen Rahmen): Tuer "Netzwerk" und Eintrag im Fuss.
   assert.ok(getHomepageContent("de").home.doors.items.some((door) => door.href === "/netzwerk"));
   assert.match(homePage, /<SiteShell>/);

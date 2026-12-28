@@ -65,9 +65,11 @@ test("sending: audience decides, nobody twice, an unsubscribed address gets noth
   assert.match(send, /newsletter_public_deliveries"\)\.delete\(\)/, "a failed package is released for the list as well");
 });
 
-test("the signup action only returns to the blog, checks the hidden field and never reveals whether an address exists", () => {
+test("the signup action only returns to the blog or /wissen, checks the hidden field and never reveals whether an address exists", () => {
   const action = read("src/features/newsletter/publicNewsletterActions.ts");
   assert.match(action, /\^\\\/blog/);
+  // Seit 28.12.2026 auch /wissen - genau diese eine Adresse, sonst zurueck auf /blog.
+  assert.match(action, /\|\| returnTo === "\/wissen" \? returnTo : "\/blog"/);
   assert.match(action, /website/);
   const pub = read("src/features/newsletter/publicNewsletter.ts");
   assert.match(pub, /"already" und "wait" sehen von aussen wie "sent" aus/);
