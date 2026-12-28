@@ -63,7 +63,8 @@
     "expert_agreement_new": "Maria has entered an agreement about your commission. Take a look and confirm it.",
     "offer_request_new": "There is a new request for a Made2Found offer.",
     "offer_request_answered": "There's news about your request to Made2Found.",
-    "offer_public_request_new": "A request came in through the public workshop page, without an account."
+    "offer_public_request_new": "A request came in through the public workshop page, without an account.",
+    "expert_accompaniment_offered": "An expert offers to accompany you. You decide what they see."
   },
   "announcements": {
     "eyebrow": "Announcement",

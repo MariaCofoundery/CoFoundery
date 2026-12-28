@@ -119,6 +119,9 @@ export const IN_APP_NOTICE_KINDS = [
   "offer_request_answered",
   // Anfrage von der oeffentlichen Seite, ohne Konto (20270710120000): nur ans Team, ohne Inhalt.
   "offer_public_request_new",
+  // Nach einer angenommenen Anfrage bietet die Fachperson Begleitung an (20270714120000). Ohne Inhalt; was sie sehen
+  // moechte, steht unter "Konto", und jede Person entscheidet selbst.
+  "expert_accompaniment_offered",
 ] as const;
 
 export type InAppNoticeKind = (typeof IN_APP_NOTICE_KINDS)[number];

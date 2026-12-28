@@ -63,7 +63,8 @@
     "expert_agreement_new": "Maria hat eine Vereinbarung zu deiner Provision eingetragen. Schau sie dir an und bestätige sie.",
     "offer_request_new": "Es gibt eine neue Anfrage an ein Angebot von Made2Found.",
     "offer_request_answered": "Zu deiner Anfrage an Made2Found gibt es Neuigkeiten.",
-    "offer_public_request_new": "Über die öffentliche Workshop-Seite ist eine Anfrage ohne Konto gekommen."
+    "offer_public_request_new": "Über die öffentliche Workshop-Seite ist eine Anfrage ohne Konto gekommen.",
+    "expert_accompaniment_offered": "Eine Fachperson bietet dir Begleitung an. Was sie sieht, entscheidest du."
   },
   "announcements": {
     "eyebrow": "Mitteilung",

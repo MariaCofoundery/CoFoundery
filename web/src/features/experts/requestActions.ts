@@ -150,6 +150,25 @@ export async function answerExpertRequestAction(accept: boolean, formData: FormD
   back(INBOX, accept ? "accepted" : "declined", anchorOf(requestId));
 }
 
+/**
+ * Nach einer angenommenen Anfrage Begleitung anbieten. Legt je Bereich nur eine Anfrage an; jede Person (bei einer
+ * Team-Anfrage jede im Team) gibt unter "Konto" selbst frei, mit Frist, widerrufbar. Die Datenbank prueft alles.
+ */
+export async function offerAccompanimentAction(formData: FormData) {
+  const client = await signedIn(INBOX);
+  const requestId = text(formData, "requestId");
+  const scopes = [...new Set(formData.getAll("scopes").map(String))];
+  if (!isUuid(requestId)) back(INBOX, "error");
+  if (scopes.length === 0) back(INBOX, "accompanimentScopes", anchorOf(requestId));
+  const { error } = await client.rpc("offer_accompaniment_from_request", {
+    p_request: requestId,
+    p_scopes: scopes,
+    p_note: text(formData, "note") || null,
+  });
+  if (error) back(INBOX, error.message.includes("scopes_required") ? "accompanimentScopes" : requestErrorResult(error.message), anchorOf(requestId));
+  back(INBOX, "accompanimentOffered", anchorOf(requestId));
+}
+
 export async function recordExpertBookingAction(formData: FormData) {
   const client = await signedIn(INBOX);
   const requestId = text(formData, "requestId");

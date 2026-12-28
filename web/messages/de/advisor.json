@@ -4183,7 +4183,17 @@
       "refund": "Als erstattet eintragen",
       "refundConfirm": "Erstattet",
       "feedbackTitle": "Rückmeldung des Teams",
-      "feedbackHidden": "Die Moderation hat diese Rückmeldung ausgeblendet."
+      "feedbackHidden": "Die Moderation hat diese Rückmeldung ausgeblendet.",
+      "accompany": {
+        "title": "Begleitung anbieten",
+        "text": "Wenn ihr weiter zusammenarbeiten wollt: Wähl aus, was du sehen möchtest. Das ist erst mal nur eine Frage. Jede Person gibt jeden Bereich selbst frei, mit Frist, und kann jederzeit widerrufen.",
+        "team": "Bei einer Team-Anfrage wird jede Person im Team für sich gefragt. Ein Ja gilt nie für die anderen. Namen siehst du erst, wenn jemand „Wer du bist“ freigibt.",
+        "scopes": "Was möchtest du sehen?",
+        "note": "Ein Satz dazu (freiwillig)",
+        "noteHint": "Zum Beispiel, wofür du es brauchst. Höchstens 400 Zeichen.",
+        "send": "Begleitung anbieten",
+        "list": "Zur Begleitung"
+      }
     },
     "results": {
       "chooseTopic": "Wähl bitte ein Themenfeld aus.",
@@ -4212,7 +4222,9 @@
       "bookingChanged": "Geändert. Das Team bekommt Bescheid.",
       "termsRequired": "Bitte stimm vorher den Nutzungsbedingungen zu. Das ist einmal nötig, bevor du eine Fachperson anfragst.",
       "offerSent": "Deine Anfrage ist bei uns. Wir melden uns persönlich.",
-      "offerWithdrawn": "Zurückgezogen."
+      "offerWithdrawn": "Zurückgezogen.",
+      "accompanimentOffered": "Angeboten. Jede Person entscheidet selbst, was du siehst. Wer zugestimmt hat, steht unter Begleitung.",
+      "accompanimentScopes": "Wähl bitte mindestens einen Bereich aus."
     }
   },
   "offers": {

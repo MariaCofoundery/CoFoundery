@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AdvisorPageHeader } from "@/features/advisor/AdvisorPageHeader";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
-import { answerExpertRequestAction, expertBookingAction, recordExpertBookingAction } from "@/features/experts/requestActions";
+import { ADVISOR_SCOPES } from "@/features/advisor/personAccessData";
+import { answerExpertRequestAction, expertBookingAction, offerAccompanimentAction, recordExpertBookingAction } from "@/features/experts/requestActions";
 import { getMyExpertRequests } from "@/features/experts/requestData";
 import { formatDay, REQUEST_RESULT_KEYS, type ExpertRequest } from "@/features/experts/requestModel";
 import { BookingSummary, RequestStatusChip, RequestSummary } from "@/features/experts/RequestParts";
@@ -16,7 +17,8 @@ import { createClient, getRequestUser } from "@/lib/supabase/server";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-const OK_RESULTS = ["accepted", "declined", "bookingSaved", "bookingPaid", "bookingChanged"];
+const OK_RESULTS = ["accepted", "declined", "bookingSaved", "bookingPaid", "bookingChanged", "accompanimentOffered"];
+const EXTRA_ALERTS = ["accompanimentScopes"];
 
 /**
  * Anfragen an die Fachperson (Etappe 2, Schritt 4): offene zuerst. Annehmen oeffnet ein Gespraech, absagen braucht
@@ -30,7 +32,7 @@ export default async function ExpertInboxPage({ searchParams }: { searchParams: 
   if (!user) redirect(buildLoginRedirectPath("/advisor/anbieten/anfragen"));
   const client = await createClient();
   const [{ received }, t, locale, query] = await Promise.all([getMyExpertRequests(client), getTranslations("advisor.support"), getLocale(), searchParams]);
-  const result = query.ergebnis && (OK_RESULTS.includes(query.ergebnis) || REQUEST_RESULT_KEYS.includes(query.ergebnis)) ? query.ergebnis : null;
+  const result = query.ergebnis && (OK_RESULTS.includes(query.ergebnis) || EXTRA_ALERTS.includes(query.ergebnis) || REQUEST_RESULT_KEYS.includes(query.ergebnis)) ? query.ergebnis : null;
   const open = received.filter((request) => request.status === "open");
   const active = received.filter((request) => request.status === "accepted");
   const closed = received.filter((request) => !["open", "accepted"].includes(request.status));
@@ -89,7 +91,7 @@ export default async function ExpertInboxPage({ searchParams }: { searchParams: 
 }
 
 async function Received({ request, locale }: { request: ExpertRequest; locale: string }) {
-  const [t, tReport] = await Promise.all([getTranslations("advisor.support"), getTranslations("moderation.safety.report")]);
+  const [t, tReport, tScopes] = await Promise.all([getTranslations("advisor.support"), getTranslations("moderation.safety.report"), getTranslations("account.personAccess.scopes")]);
   const booking = request.booking;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
   const back = `/advisor/anbieten/anfragen#anfrage-${request.id}`;
@@ -141,6 +143,40 @@ async function Received({ request, locale }: { request: ExpertRequest; locale: s
               {t("openConversation")}
             </Link>
           ) : null}
+
+          {/* Begleitung anbieten (20270714120000): nur eine Frage je Bereich, jede Person gibt selbst frei. */}
+          <details className="rounded-xl border border-line p-4">
+            <summary className="cursor-pointer text-small font-semibold text-ink">{t("inbox.accompany.title")}</summary>
+            <form action={offerAccompanimentAction} className="mt-3 grid gap-4">
+              <input type="hidden" name="requestId" value={request.id} />
+              <p className="text-small text-muted">{t("inbox.accompany.text")}</p>
+              {request.teamName ? <p className="text-small text-muted">{t("inbox.accompany.team")}</p> : null}
+              <fieldset>
+                <legend className={FIELD_LABEL}>{t("inbox.accompany.scopes")}</legend>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  {ADVISOR_SCOPES.map((scope) => (
+                    <label key={scope} className="flex min-h-11 items-center gap-2 text-small text-ink-soft">
+                      <input type="checkbox" name="scopes" value={scope} className="h-4 w-4 accent-violet-600" />
+                      {tScopes(scope)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="grid gap-1.5">
+                <span className={FIELD_LABEL}>{t("inbox.accompany.note")}</span>
+                <span className={FIELD_HINT}>{t("inbox.accompany.noteHint")}</span>
+                <textarea name="note" maxLength={400} rows={2} className={FIELD} />
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="submit" className={button("secondary", "sm")}>
+                  {t("inbox.accompany.send")}
+                </button>
+                <Link href="/advisor/begleitung" className="inline-flex min-h-11 items-center text-small font-semibold text-muted underline-offset-4 hover:underline">
+                  {t("inbox.accompany.list")}
+                </Link>
+              </div>
+            </form>
+          </details>
 
           {request.kind === "package" && !booking ? (
             <form action={recordExpertBookingAction} className="grid gap-3 rounded-xl border border-line p-4">

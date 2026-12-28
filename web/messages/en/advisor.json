@@ -4183,7 +4183,17 @@
       "refund": "Mark as refunded",
       "refundConfirm": "Refunded",
       "feedbackTitle": "Feedback from the team",
-      "feedbackHidden": "The moderation team has hidden this feedback."
+      "feedbackHidden": "The moderation team has hidden this feedback.",
+      "accompany": {
+        "title": "Offer ongoing support",
+        "text": "If you want to keep working together, pick what you'd like to see. For now this is only a question. Each person shares each area themselves, with a deadline, and can take it back anytime.",
+        "team": "For a team request, every person on the team is asked separately. One yes never counts for the others. You only see names once someone shares “Who you are”.",
+        "scopes": "What would you like to see?",
+        "note": "A sentence about it (optional)",
+        "noteHint": "For example, what you need it for. Up to 400 characters.",
+        "send": "Offer ongoing support",
+        "list": "Go to Support"
+      }
     },
     "results": {
       "chooseTopic": "Please choose a topic.",
@@ -4212,7 +4222,9 @@
       "bookingChanged": "Changed. The team will be notified.",
       "termsRequired": "Please agree to the terms of use first. That is needed once before you send a request to an expert.",
       "offerSent": "Your request has reached us. We'll get back to you personally.",
-      "offerWithdrawn": "Withdrawn."
+      "offerWithdrawn": "Withdrawn.",
+      "accompanimentOffered": "Offered. Each person decides for themselves what you see. Anyone who agreed shows up under Support.",
+      "accompanimentScopes": "Please pick at least one area."
     }
   },
   "offers": {
