@@ -9,10 +9,8 @@ import { getCapabilityVocabulary, getOwnCapabilityEntries } from "@/features/cap
 import { DEPTH_LEVEL } from "@/features/capability/capabilityTypes";
 import { getDirectionStatements } from "@/features/direction/directionStatementData";
 import { getPersonStrengths } from "@/features/capability/strengthData";
-import { getScopeReport } from "@/features/instruments/align/reportData";
 import { findVentures } from "@/features/instruments/align/ventureResolution";
 import { getPersonCore } from "@/features/profile/personCoreData";
-import { getLatestSelfAlignmentReport } from "@/features/reporting/actions";
 import { buildCapabilityMap } from "@/features/reporting/capabilityMapModel";
 import { buildFounderProfileCoverage } from "@/features/reporting/founderProfileCoverage";
 import { buildOwnershipGroups } from "@/features/reporting/ownershipGroups";
@@ -57,14 +55,11 @@ export type ProfileReadModel = Awaited<ReturnType<typeof getProfileReadModel>>;
 
 export async function getProfileReadModel(
   supabase: SupabaseClient,
-  userId: string,
-  locale: string
+  userId: string
 ) {
   const [
     core,
-    report,
     workstyleV04,
-    workProfile,
     vocabulary,
     entries,
     directionStatements,
@@ -75,13 +70,9 @@ export async function getProfileReadModel(
     photo,
   ] = await Promise.all([
     getPersonCore(supabase, userId),
-    // Der Altbestand. Er wird nicht mit dem aktuellen Bogen verrechnet -
-    // zwei Fassungen messen nicht dasselbe.
-    getLatestSelfAlignmentReport({ locale }),
     // Das aktuelle Arbeitsprofil. Dieselbe Funktion, die auch die
     // Advisor-Ansicht liest - keine zweite Auswertung daneben.
     getProductWorkstyle(supabase, userId),
-    getScopeReport(userId, "founder_profile").catch(() => null),
     getCapabilityVocabulary(supabase),
     getOwnCapabilityEntries(supabase, userId),
     getDirectionStatements(supabase),
@@ -143,9 +134,7 @@ export async function getProfileReadModel(
 
   return {
     core,
-    report,
     workstyleV04,
-    workProfile,
     vocabulary,
     entries,
     orderedEntries,

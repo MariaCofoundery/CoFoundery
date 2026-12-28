@@ -9,7 +9,6 @@ const asideSource = readFileSync("src/features/dashboard/DashboardAside.tsx", "u
 const shellSource = readFileSync("src/features/navigation/ProductShell.tsx", "utf8");
 const connectionsSource = readFileSync("src/app/(product)/connections/page.tsx", "utf8");
 const accountSource = readFileSync("src/app/(product)/account/page.tsx", "utf8");
-const archiveSource = readFileSync("src/features/profile/ProfileArchive.tsx", "utf8");
 const profileSource = readFileSync("src/app/me/profile/page.tsx", "utf8");
 
 type Messages = {
@@ -83,14 +82,9 @@ test("was frueher unten auf der Startseite stand, steht jetzt dort, wo es hingeh
   assert.match(accountSource, /id="hilfe"/);
   assert.match(accountSource, /t\("actions\.contactSupport"\)/);
   assert.match(readFileSync("src/features/account/AccountAccessSection.tsx", "utf8"), /signOutEverywhereAction/);
-  // Fruehere Auswertungen eingeklappt im Archiv des Profils - mit dem einzigen
-  // Weg, eine fruehere Freigabe (v2.1) zurueckzunehmen.
-  assert.match(profileSource, /<ProfileArchive/);
-  assert.match(archiveSource, /<ProfileDetails summary=\{t\("legacy\.title"\)\}/);
-  assert.match(archiveSource, /<VersionArchiveCard/);
-  assert.match(archiveSource, /hasSubmittedBase && <Link href="\/me\/report"/);
-  assert.match(archiveSource, /href="\/founder-alignment\/versionen"/);
-  assert.match(archiveSource, /return null;/);
+  // Das Archiv frueherer Auswertungen im Profil ist seit 28.12.2026 entfernt (ProfileArchive, VersionArchiveCard).
+  assert.doesNotMatch(profileSource, /<ProfileArchive|<VersionArchiveCard/);
+  assert.ok(!existsSync("src/features/profile/ProfileArchive.tsx"));
 });
 
 test("Zitat, Ausblick, Karussell, Netzwerk-Box und Abschnittsleiste sind weg", () => {

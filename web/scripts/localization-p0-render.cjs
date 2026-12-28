@@ -158,33 +158,11 @@ async function ui() {
   }
   console.log('Research consent DE/EN rendered from versioned documents.');
   const {AnswerFieldV21} = require(path.resolve('web/src/features/instruments/v21/AnswerFieldV21.tsx'));
-  const {ReportViewV21} = require(path.resolve('web/src/features/instruments/v21/ReportViewV21.tsx'));
-  const {MarkV21} = require(path.resolve('web/src/features/instruments/v21/MarkV21.tsx'));
-  render('mark',React.createElement(MarkV21,{itemId:'U04',initial:true}));
   for (const scope of ['founder_profile','venture_alignment']) {
     const sections = buildSections(scope);
     const items = sections.flatMap(s=>s.items);
     render(scope+'-fields',React.createElement('div',null,items.map(item=>React.createElement('section',{key:item.itemId},React.createElement(AnswerFieldV21,{item,draft:{},onChange(){}})))));
-    const entries = getItemsV22(scope).flatMap(item=>item.missing.map(m=>readAnswer({blockId:item.itemId,missingCode:m.code},[],item))).filter(Boolean);
-    const view = await ReportViewV21({sections:[{section:'Founder-Arbeitsprofil',entries}]});
-    render(scope+'-readout',view);
   }
-  const {getItemsV21} = require(path.resolve('web/src/features/instruments/v21/registryV21.ts'));
-  // Archived report labels are a different source from the current registries.
-  const legacy = getItemsV21();
-  const readouts = [];
-  for (const item of legacy) {
-    for (const option of item.options) {
-      const entry = readAnswer({blockId:item.itemId,value:{optionId:option.optionId}},[],item);
-      if (entry?.value) {noGerman(JSON.stringify(alignmentDisplayEntry(entry,'en')),'legacy '+item.itemId);readouts.push(entry);}
-    }
-    for (const missing of item.missing) {
-      const entry = readAnswer({blockId:item.itemId,missingCode:missing.code},[],item);
-      noGerman(JSON.stringify(alignmentDisplayEntry(entry,'en')),'legacy missing '+item.itemId);
-      readouts.push(entry);
-    }
-  }
-  render('historical-readout',await ReportViewV21({sections:[{section:legacy[0].section,entries:readouts}]}));
-  console.log('EN entry, all Founder/Venture field formats and missing readouts passed.');
+  console.log('EN entry, all Founder/Venture field formats passed.');
 }
 ui().catch(e=>{console.error(e);process.exitCode=1;});

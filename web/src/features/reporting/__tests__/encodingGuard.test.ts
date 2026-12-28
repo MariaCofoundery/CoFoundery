@@ -2,45 +2,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { buildHeroTextExamples } from "@/features/reporting/heroTextBuilder";
-import { normalizeGermanText } from "@/lib/normalizeGermanText";
 
 const SUSPICIOUS_ENCODING_PATTERNS = [/Ã./u, /Â./u, /â€./u, /�/u, /\uFFFD/u];
-const KNOWN_BAD_MUTATIONS = ["zürst", "Daür", "aufbaünd", "aktüll", "individülle", "visülle"];
-
-test("normalizeGermanText repairs mojibake and does not corrupt valid German words", () => {
-  assert.equal(normalizeGermanText("zuerst Dauer aufbauend"), "zuerst Dauer aufbauend");
-  assert.equal(normalizeGermanText("staerker abgestimmt"), "stärker abgestimmt");
-  assert.equal(normalizeGermanText("aktuell individuelle visuelle manuelle Hilfe"), "aktuell individuelle visuelle manuelle Hilfe");
-  assert.equal(
-    normalizeGermanText("darueber Rueckkopplung und Verfuegbarkeit klaert ihr frueh."),
-    "darüber Rückkopplung und Verfügbarkeit klärt ihr früh."
-  );
-  assert.equal(normalizeGermanText("MaÃŸ und Ã¼ber â€“ frueh"), "Maß und über – früh");
-});
-
-test("generated reporting texts stay free of mojibake and known false umlauts", () => {
-  const generatedTexts = buildHeroTextExamples().map((entry) => entry.heroText);
-
-  for (const text of generatedTexts) {
-    const normalized = normalizeGermanText(text);
-
-    for (const pattern of SUSPICIOUS_ENCODING_PATTERNS) {
-      assert.equal(pattern.test(normalized), false, `Unexpected encoding pattern ${pattern} in: ${normalized}`);
-    }
-
-    for (const brokenWord of KNOWN_BAD_MUTATIONS) {
-      assert.equal(normalized.includes(brokenWord), false, `Unexpected broken word "${brokenWord}" in: ${normalized}`);
-    }
-  }
-});
 
 test("source files contain no mojibake outside the normalization repair table", () => {
   const projectRoot = path.resolve(process.cwd(), "src");
   const docsRoot = path.resolve(process.cwd(), "docs");
   const files = [...collectTextFiles(projectRoot), ...collectTextFiles(docsRoot)];
   const excludedFiles = new Set([
-    path.resolve(projectRoot, "lib", "normalizeGermanText.ts"),
     path.resolve(projectRoot, "features", "reporting", "__tests__", "encodingGuard.test.ts"),
   ]);
 

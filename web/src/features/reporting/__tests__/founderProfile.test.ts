@@ -40,7 +40,7 @@ test("das Profil liest die vorhandenen Quellen und legt keine neue an", () => {
   // hat nicht widerrufen, sondern nur den einen Ort geaendert, den er kannte.
   const modell = codeOnly(MODELL);
   assert.match(modell, /getPersonCore/);
-  assert.match(modell, /getLatestSelfAlignmentReport/);
+  assert.doesNotMatch(modell, /getLatestSelfAlignmentReport|getScopeReport/);
   assert.match(modell, /getOwnCapabilityEntries/);
   // Kein Schreibzugriff, keine eigene Tabelle, keine Server Action - und zwar
   // weder im Modell noch auf einer der drei Seiten, die es lesen.
@@ -51,10 +51,10 @@ test("das Profil liest die vorhandenen Quellen und legt keine neue an", () => {
   }
 });
 
-test("das Selbstbild wird nicht nachgebaut, sondern dasselbe Bauteil benutzt", () => {
-  // Zwei Ansichten derselben Auswertung waeren zwei Orte, an denen ein
-  // Dimensionsname stehen kann - und einer davon waere irgendwann der alte.
-  assert.match(codeOnly(PAGE), /<SelfReportView report=\{report\}/);
+test("der fruehere v1-Bericht steht nicht mehr auf der Profilseite", () => {
+  // Seit 28.12.2026 zeigt /me/profile nur noch Aktuelles: kein SelfReportView, kein legacyReport-Block.
+  const page = codeOnly(PAGE);
+  assert.doesNotMatch(page, /<SelfReportView|legacyReport\./);
 });
 
 test("die Erzaehlungen aus dem Interview stehen nicht im Profil", () => {
@@ -158,7 +158,8 @@ test("die Seite ist die eigene und gibt nichts frei", () => {
   assert.doesNotMatch(page, /params\.|searchParams\)\?\.(?!vorhaben)|get_disclosed_capability|advisor/);
   assert.match(page, /const gewaehlt = \(await searchParams\)\?\.vorhaben;/);
   assert.match(page, /visibleVentures\.find\(\(venture\) => venture\.id === wahl\)/);
-  assert.match(page, /getVentureSnapshot\(supabase, user\.id, aktuellesVorhaben\.id,/);
+  // Seit 28.12.2026 liest die Seite das Vorhaben nur noch aus der Beta - mit der angemeldeten Person.
+  assert.match(page, /loadBetaPageState\(supabase, user\.id, aktuellesVorhaben\.id\)/);
   // Der Weg zum Weitergeben fuehrt auf eine eigene Seite - seit dem
   // 01.10.2026 mit einer Wahl davor statt eines einzelnen Knopfes.
   assert.match(page, /<ProfilePdfChoice/);
@@ -262,7 +263,6 @@ test("die Arbeitsweise steht auch im Gesamtbild - aber ohne den Deutungshinweis"
 //
 // Vorher: dreizehn gleich aussehende weisse Kaesten untereinander.
 
-const SELF_REPORT = "src/features/reporting/SelfReportView.tsx";
 const PILLAR = "src/features/reporting/ProfilePillar.tsx";
 const COVERAGE_VIEW = "src/features/reporting/CoverageMap.tsx";
 const COVERAGE_DATA = "src/features/reporting/founderProfileCoverage.ts";
@@ -346,25 +346,25 @@ test("der Stand kommt aus allen Quellen - oder gar nicht", () => {
 
 test("Vorhabensangaben: nur die eigenen, nur im Abschnitt „So willst du gründen“, nie im Druck", () => {
   const page = codeOnly(PAGE);
-  // SEIT PHASE 1.1 zeigt die Seite die EIGENE Sicht auf EIN Vorhaben - als
-  // kompakte Karten. Gelesen wird nur ueber `ventureSnapshotData`, mit der
-  // angemeldeten Person und dem gewaehlten eigenen Vorhaben.
-  // SEIT 28.11.2026 zeigt die Karte "So willst du gruenden" die Zahlen; der Abschnitt darunter wiederholt sie nicht.
-  assert.match(page, /getVentureSnapshot\(supabase, user\.id/);
-  assert.doesNotMatch(page, /<VentureSnapshot/);
-  const loader = codeOnly("src/features/reporting/ventureSnapshotData.ts");
-  assert.match(loader, /^import "server-only";/m);
-  assert.match(loader, /\.eq\("user_id", userId\)/);
-  assert.match(loader, /\.eq\("venture_id", ventureId\)/);
+  // SEIT 28.12.2026 liest die Seite das gewaehlte eigene Vorhaben nur noch aus der Beta
+  // (`loadBetaPageState`), mit der angemeldeten Person; der v1-Snapshot ist entfallen.
+  assert.match(page, /loadBetaPageState\(supabase, user\.id, aktuellesVorhaben\.id\)/);
+  assert.doesNotMatch(page, /getVentureSnapshot|<VentureSnapshot/);
+  const loader = codeOnly("src/features/modules/ventureBeta/data.ts");
+  const state = loader.slice(loader.indexOf("export async function loadBetaPageState"));
+  assert.match(state.slice(0, 1500), /\.eq\("user_id", userId\)/);
+  assert.match(state.slice(0, 1500), /\.eq\("venture_id", ventureId\)/);
+  // Keine Teamantworten auf der eigenen Profilseite.
+  assert.doesNotMatch(page, /loadBetaTeam|getBetaTeam|teamAnswers/);
   // Das Lesemodell (auch fuer den Druck) und die Druckfassung lesen KEINE
   // Vorhabensantworten: Sie gelten fuer ein Vorhaben und einen Zeitraum.
   for (const datei of [MODELL, DRUCK]) {
     assert.ok(
-      !/venture_alignment|getScopeReport\((user\.id|userId), "venture|getVentureSnapshot/.test(codeOnly(datei)),
+      !/venture_alignment|getScopeReport\((user\.id|userId), "venture|getVentureSnapshot|loadBetaPageState/.test(codeOnly(datei)),
       `${datei} liest Venture-Antworten`,
     );
   }
-  // Und die Seite liest sie nicht an der Snapshot-Schicht vorbei.
+  // Und die Seite liest sie nicht an der Beta-Schicht vorbei.
   assert.ok(!/venture_alignment|getScopeReport\(user\.id, "venture/.test(page));
 });
 
@@ -384,24 +384,8 @@ test("die Farbe sagt, welche Saeule - nicht, wie gut", () => {
   }
 });
 
-test("die Ausfuehrungen sind eingeklappt, die Zusammenfassung nicht", () => {
-  const report = codeOnly(SELF_REPORT);
-
-  // Fuenf Abschnitte gehen zu: Alltag, Bruchstellen, Missverstaendnisse,
-  // Hebel, Werte. Das Kernmuster mit der Dimensionskarte bleibt offen - es
-  // IST die Zusammenfassung.
-  assert.equal([...report.matchAll(/<ReportSection/g)].length, 5);
-  assert.match(report, /density === "summary"/);
-  assert.match(report, /<DimensionOverview/);
-  // Die Dimensionskarte darf nicht mit in einen Aufklapper gerutscht sein.
-  const summaryStart = report.indexOf("<DimensionOverview");
-  const firstSection = report.indexOf("<ReportSection");
-  assert.ok(summaryStart < firstSection, "die Dimensionskarte steht vor dem ersten Aufklapper");
-
-  // DERSELBE INHALT, ZWEI DICHTEN: Es gibt keine zweite, kuerzere Fassung der
-  // Texte - zwei Wahrheiten ueber denselben Menschen wuerden auseinanderlaufen.
-  assert.ok(!report.includes("summaryText"), "keine eigene Kurzfassung der Texte");
-});
+// "die Ausfuehrungen sind eingeklappt, die Zusammenfassung nicht" und "die Voreinstellung bleibt ausfuehrlich"
+// galten SelfReportView (v1-Bericht); das Bauteil ist seit 28.12.2026 entfernt.
 
 test("die Capability Map steht offen, die Zaehlkarte nur noch unter Details", () => {
   const page = codeOnly(PAGE);
@@ -423,11 +407,6 @@ test("die Capability Map steht offen, die Zaehlkarte nur noch unter Details", ()
   assert.match(codeOnly(DRUCK), /<FounderProfileCapability/);
 });
 
-test("die Voreinstellung bleibt ausfuehrlich", () => {
-  // `/me/report` (IndividualReportPageContent) ist seit 28.12.2026 entfernt; die Voreinstellung der Ansicht bleibt.
-  assert.match(codeOnly(SELF_REPORT), /density = "full"/);
-});
-
 test("was gedruckt wird, haengt nicht mehr an einem Aufklapper", () => {
   // ERSETZT AM 01.10.2026. Vorher klappte `OpenDetailsForPrint` beim Drucken
   // alles auf - und damit hing der Inhalt des PDFs daran, was jemand vorher
@@ -441,10 +420,8 @@ test("was gedruckt wird, haengt nicht mehr an einem Aufklapper", () => {
   assert.ok(!page.includes("OpenDetailsForPrint"), "die Seite klappt beim Drucken wieder auf");
 
   const druck = codeOnly(DRUCK);
-  // Kein Aufklapper im Dokument - auch kein geerbter: Der Altbestand kommt
-  // mit `density="full"` und damit flach.
+  // Kein Aufklapper im Dokument. (Der Altbestand mit `density="full"` ist seit 28.12.2026 nicht mehr im Druck.)
   assert.ok(!/<ProfileDetails|<details/.test(druck), "ein Aufklapper im Dokument");
-  assert.match(druck, /density="full"/);
 
   // Und der Modus kommt aus der Adresse.
   assert.match(druck, /parsePrintMode\(params\.mode\)/);
@@ -481,12 +458,10 @@ test("die Grafik ist eine Deckungskarte und kein Netzdiagramm", () => {
 
 test("die Arbeitsweise kommt aus dem aktuellen Bogen", () => {
   const page = codeOnly(PAGE);
-
-  // Dieselbe Funktion wie in der Advisor-Ansicht. Eine zweite Auswertung
-  // daneben waere ein zweiter Ort, an dem etwas anderes stehen kann.
-  assert.match(codeOnly(MODELL), /getScopeReport\(userId, "founder_profile"\)/);
-  assert.match(page, /<WorkMap sections=\{workProfile\.sections\}/);
-  assert.match(page, /<ReportViewV21/);
+  // Seit 28.12.2026 steht das fruehere Arbeitsprofil (founder-profile-v1) nicht mehr auf der Seite:
+  // keine WorkMap, keine ReportViewV21, keine Synthese - nur die aktuelle Arbeitsweise.
+  assert.doesNotMatch(page, /<WorkMap|<ReportViewV21|<WorkProfileSynthesisView|workProfile\./);
+  assert.match(page, /CURRENT_WORKSTYLE_HREF/);
 });
 
 test("das Arbeitsprofil bekommt keine Punktzahl und keine Deutung", () => {
@@ -518,25 +493,12 @@ test("das Arbeitsprofil bekommt keine Punktzahl und keine Deutung", () => {
   }
 });
 
-test("der alte Bericht steht darunter, datiert und zugeklappt - und wird nicht verrechnet", () => {
+test("der alte Bericht steht nicht mehr da - und wird nicht verrechnet", () => {
   const page = codeOnly(PAGE);
-
-  // Nur bei Menschen, die ihn tatsaechlich haben.
-  assert.match(page, /\{report \?\s*\(\s*<ProfileDetails/);
-  // Datiert: Ohne Stand liest sich eine alte Auswertung wie eine aktuelle.
-  assert.match(page, /legacyReport\.dated/);
-  // Und er steht NACH dem neuen Bogen. Wer zuerst die alte Auswertung sieht,
-  // haelt sie fuer die Hauptsache.
-  // Seit Phase 10 ist der aktuelle Bogen der Workstyle-Bericht v0.4; seit der Durchsicht 30.11.2026 steht er als Karte oben
-  // (<ProfileCards>) und auf eigener Seite, nicht mehr eingebettet unter Details.
-  const neu = page.indexOf("<ProfileCards");
-  const alt = page.indexOf("legacyReport.title");
-  assert.ok(neu > 0 && alt > neu, "der Altbestand steht vor dem aktuellen Bogen");
-
-  // KEINE GEMEINSAME DARSTELLUNG. Die WorkMap bekommt ausschliesslich die
-  // Abschnitte des neuen Bogens; nichts wird aus `report` hineingereicht.
-  assert.doesNotMatch(page, /<WorkMap[^>]*report/);
-  assert.doesNotMatch(page, /workProfile[\s\S]{0,80}\breport\.(scores|dimensions)/);
+  // Seit 28.12.2026 kein Altbestand mehr auf der Seite: weder v1-Bericht noch frueheres Arbeitsprofil
+  // noch das Archiv. Damit kann auch nichts aus `report` in die aktuelle Darstellung geraten.
+  assert.doesNotMatch(page, /legacyReport\.|<SelfReportView|<ProfileArchive|<WorkMap/);
+  assert.doesNotMatch(page, /\breport\.(scores|dimensions)/);
 });
 
 test("die kleinen Ableitungen zeigen nur Bestaetigtes und behaupten keine Luecke", () => {

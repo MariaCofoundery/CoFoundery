@@ -10,9 +10,6 @@ import { RESOURCE_KINDS } from "@/features/ai/resourceExtraction";
 import { groupEntriesByFamily } from "@/features/capability/capabilityTypes";
 import { DIRECTION_FACETS } from "@/features/direction/directionInterviewGuide";
 import { BRAND_NAME } from "@/features/brand";
-import { WorkMap } from "@/features/instruments/align/AlignMaps";
-import { WorkProfileSynthesisView } from "@/features/instruments/align/WorkProfileSynthesisView";
-import { ReportViewV21 } from "@/features/instruments/v21/ReportViewV21";
 import { CoverageMap, CoverageRoles } from "@/features/reporting/CoverageMap";
 import { FounderProfileBase } from "@/features/reporting/FounderProfileBase";
 import { FounderProfileCapability } from "@/features/reporting/FounderProfileCapability";
@@ -26,12 +23,10 @@ import { DIRECTION_PER_FACET, STRENGTHS_IN_SUMMARY } from "@/features/reporting/
 import {
   SHORT_LIMITS,
   limited,
-  parseIncludeLegacy,
   parsePrintMode,
   printFileName,
   type PrintMode,
 } from "@/features/reporting/profilePrint";
-import { SelfReportView } from "@/features/reporting/SelfReportView";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
@@ -96,7 +91,7 @@ import { createClient, getRequestUser } from "@/lib/supabase/server";
  * ohne Hinweis.
  */
 
-type Params = Promise<{ mode?: string; legacy?: string }>;
+type Params = Promise<{ mode?: string }>;
 
 export async function generateMetadata({ searchParams }: { searchParams: Params }) {
   const { mode } = await searchParams;
@@ -131,7 +126,6 @@ export default async function ProfilePrintPage({ searchParams }: { searchParams:
 
   const params = await searchParams;
   const mode = parsePrintMode(params.mode);
-  const includeLegacy = mode === "full" && parseIncludeLegacy(params.legacy);
 
   const supabase = await createClient();
   const [t, tCapability, tDirection, tNote, format, modell] = await Promise.all([
@@ -140,14 +134,12 @@ export default async function ProfilePrintPage({ searchParams }: { searchParams:
     getTranslations("direction.statements.facets"),
     getTranslations("report.instrumentNote"),
     getFormatter(),
-    getProfileReadModel(supabase, user.id, locale),
+    getProfileReadModel(supabase, user.id),
   ]);
 
   const {
     core,
-    report,
     workstyleV04,
-    workProfile,
     vocabulary,
     orderedEntries,
     directionStatements,
@@ -209,14 +201,10 @@ export default async function ProfilePrintPage({ searchParams }: { searchParams:
     <main className="print-document-root profile-print-root mx-auto w-full max-w-3xl px-6 py-10 text-slate-900 print:max-w-none print:px-0 print:py-0">
       <PrintToolbar
         mode={mode}
-        includeLegacy={includeLegacy}
-        hasLegacy={Boolean(report)}
         copy={{
           back: t("print.back"),
           print: t("print.cta"),
           privacy: t("print.privacy"),
-          legacyLabel: t("print.legacyLabel"),
-          legacyApply: t("print.legacyApply"),
           switchToShort: t("print.switchToShort"),
           switchToFull: t("print.switchToFull"),
         }}
@@ -294,60 +282,6 @@ export default async function ProfilePrintPage({ searchParams }: { searchParams:
 
       {/* 2 — Wie du arbeitest. */}
       {workstyleV04 ? <Abschnitt title={t("sections.work")}><IndividualWorkstyle locale={await getDisplayLocale()} profile={workstyleV04} full={voll} /></Abschnitt> : null}
-      {/* Phase 11.5: Das fruehere Arbeitsprofil steht in der Langfassung nur noch
-          als kompakte Archivkarte. Vollstaendig nur, wenn "Fruehere Auswertung
-          mit aufnehmen" gewaehlt ist. Keine Daten werden geloescht. */}
-      {voll && workProfile && !includeLegacy ? (
-        <ArchiveCard
-          title={t("historicalWorkProfile.title")}
-          dated={t("historicalWorkProfile.dated", {
-            date: workProfile.submittedAt ? datum(workProfile.submittedAt) : "—",
-          })}
-          note={t("print.archiveNote")}
-        />
-      ) : null}
-      {voll && workProfile && includeLegacy ? (
-        <Abschnitt
-          title={`${t("historicalWorkProfile.title")} — ${t("historicalWorkProfile.dated", {
-            date: workProfile.submittedAt
-              ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(workProfile.submittedAt))
-              : "—",
-          })}`}
-        >
-          <p className="max-w-3xl text-sm leading-6 text-slate-600">{t("workProfile.note")}</p>
-          <p className="mt-1 text-sm text-slate-500">
-            {t("workProfile.answered", { answered: workProfile.answered, of: workProfile.of })}
-          </p>
-          <div className="mt-4">
-            <WorkMap sections={workProfile.sections} density="print" />
-          </div>
-
-          {/* IN BEIDEN FASSUNGEN. Erst damit ist der Arbeitsprofil-Teil des
-              Kurzprofils ueberhaupt zu verstehen: Vorher standen dort
-              Punktreihen und sonst nichts. */}
-          <div className="mt-5">
-            <WorkProfileSynthesisView sections={workProfile.sections} heading="h3" />
-          </div>
-
-          {/* NUR IN DER LANGFASSUNG: die Antworten selbst, mit ihren
-              Fragetexten, den fehlenden Angaben und den markierten
-              Gesprächspunkten. Keine Punktzahl, keine Einordnung - die
-              Registratur sagt `overallScore: false`. */}
-          {voll ? (
-            <div className="mt-6">
-              <h3 className="text-sm font-semibold text-slate-900">{t("print.workAnswers")}</h3>
-              <div className="mt-3">
-                <ReportViewV21
-                  sections={workProfile.sections}
-                  orphans={workProfile.orphans}
-                  marked={workProfile.marked}
-                />
-              </div>
-            </div>
-          ) : null}
-        </Abschnitt>
-      ) : null}
-
       {/* 3 — Deine Stärken. Ohne Herkunft, in beiden Fassungen. */}
       {strengths.length > 0 ? (
         <Abschnitt title={t("sections.strengths")}>
@@ -540,31 +474,6 @@ export default async function ProfilePrintPage({ searchParams }: { searchParams:
         </Abschnitt>
       ) : null}
 
-      {/* DER ALTBESTAND — nur in der Langfassung und nur auf Auswahl.
-          `density="full"` statt "summary": In der Zusammenfassung stecken die
-          Kapitel in Aufklappern, und ein zugeklapptes `details` im PDF wäre
-          eine leere Seite. */}
-      {voll && !includeLegacy && report ? (
-        <ArchiveCard
-          title={t("legacyReport.title")}
-          dated={t("legacyReport.dated", { date: report.createdAt ? datum(report.createdAt) : "—" })}
-          note={t("print.archiveNote")}
-        />
-      ) : null}
-      {includeLegacy && report ? (
-        <Abschnitt title={t("legacyReport.title")}>
-          <p className="text-sm text-slate-600">
-            {t("legacyReport.dated", {
-              date: report.createdAt ? datum(report.createdAt) : "—",
-            })}
-          </p>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{t("legacyReport.text")}</p>
-          <div className="mt-4">
-            <SelfReportView report={report} density="full" detailsHint={() => ""} legacy />
-          </div>
-        </Abschnitt>
-      ) : null}
-
       {/* WAS DIESE FASSUNG IST — UND WAS NICHT. Unten, und mitgedruckt: In
           der Fassung, die weitergegeben wird, ist dieser Satz am wichtigsten. */}
       <section className="mt-10 border-t border-slate-300 pt-6">
@@ -613,19 +522,13 @@ function Abschnitt({ title, children }: { title: string; children: ReactNode }) 
  */
 function PrintToolbar({
   mode,
-  includeLegacy,
-  hasLegacy,
   copy,
 }: {
   mode: PrintMode;
-  includeLegacy: boolean;
-  hasLegacy: boolean;
   copy: {
     back: string;
     print: string;
     privacy: string;
-    legacyLabel: string;
-    legacyApply: string;
     switchToShort: string;
     switchToFull: string;
   };
@@ -656,42 +559,6 @@ function PrintToolbar({
         </p>
       ) : null}
 
-      {/* Der Altbestand ist abgewählt, bis jemand ihn dazunimmt. Ein echtes
-          Formular mit echtem Haken: Es funktioniert ohne JavaScript, und der
-          Zustand steht danach in der Adresse. */}
-      {mode === "full" && hasLegacy ? (
-        <form method="get" className="mt-3 flex flex-wrap items-center gap-3">
-          <input type="hidden" name="mode" value="full" />
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              name="legacy"
-              value="1"
-              defaultChecked={includeLegacy}
-              className="h-4 w-4 rounded border-slate-300"
-            />
-            {copy.legacyLabel}
-          </label>
-          <button
-            type="submit"
-            className="inline-flex min-h-11 items-center rounded-full border border-slate-200 px-4 text-sm font-semibold text-slate-700"
-          >
-            {copy.legacyApply}
-          </button>
-        </form>
-      ) : null}
     </div>
-  );
-}
-
-/** Kompakte Archivkarte fuer historische Auswertungen in der Langfassung. */
-function ArchiveCard({ title, dated, note }: { title: string; dated: string; note: string }) {
-  return (
-    <section className="mt-8 rounded-2xl border border-dashed border-slate-300 px-5 py-4" style={{ breakInside: "avoid" }}>
-      <p className="text-sm font-semibold text-slate-900">
-        {title} – {dated}
-      </p>
-      <p className="mt-1 text-sm leading-6 text-slate-600">{note}</p>
-    </section>
   );
 }

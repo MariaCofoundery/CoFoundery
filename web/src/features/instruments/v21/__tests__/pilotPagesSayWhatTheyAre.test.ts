@@ -42,11 +42,7 @@ const PILOT = join("src", "app", "(product)", "founder-alignment", "pilot");
  */
 const ERLAUBT = [
   join("src", "features", "reporting", "workstyle"),
-  // Das Archiv im Profil (bis 04.11.2026 auf der Startseite): der Archivkasten.
-  // Es FUEHRT dorthin, es enthaelt den Fragebogen nicht - ein eigener Test
-  // unten haelt das fest.
-  join("src", "features", "profile", "ProfileArchive.tsx"),
-  // (Versionsseite, Advisor-Personenseite, Profil-Bogen und Suche standen hier bis 28.12.2026;
+  // (Profil-Archiv, Versionsseite, Advisor-Personenseite, Profil-Bogen und Suche standen hier bis 28.12.2026;
   // die Seiten sind entfernt bzw. zeigen v2.1 nicht mehr.)
   // Die beiden neuen Boegen (Arbeitsprofil, Venture-Alignment). Sie benutzen
   // die Antwortpruefung, das Eingabefeld und die Lesbarmachung von v2.1 -
@@ -68,11 +64,6 @@ const ERLAUBT = [
   // anfaengt, bekommt den v1-Bogen nicht mehr; ohne diesen Eintrag waere die
   // Saeule fuer ihn dauerhaft leer geblieben.
   join("src", "app", "me", "profile") + sep,
-  // „So willst du gründen" auf „Das bist du" (Phase 1.1): dieselbe
-  // Lesbarmachung (`readAnswer`) fuer die eigenen Vorhaben-Antworten - keine
-  // v2.1-Fragen, kein Fragebogen.
-  join("src", "features", "reporting", "ventureSnapshotData.ts"),
-  join("src", "features", "reporting", "ventureSnapshotModel.ts"),
 ];
 const ROOT = "src";
 const V21 = join("src", "features", "instruments", "v21") + sep;
@@ -108,21 +99,6 @@ test("v1 bleibt die Fassung, die gilt", () => {
   assert.equal(REGISTRY_V21.status, "draft");
 });
 
-test("das Archiv fuehrt zur Testfassung, enthaelt sie aber nicht", () => {
-  // Der Unterschied ist wichtig: Ein Link ist in Ordnung, ein zweiter
-  // Fragebogen an anderer Stelle nicht. Sonst gaebe es zwei Wege, dieselbe
-  // Antwort zu geben, und beide wuerden auseinanderlaufen. Seit 04.11.2026
-  // steht der Archivkasten im Profil, nicht mehr auf der Startseite.
-  const page = readFileSync(join("src", "app", "(product)", "dashboard", "page.tsx"), "utf8");
-  const archive = readFileSync(join("src", "features", "profile", "ProfileArchive.tsx"), "utf8");
-  assert.ok(!page.includes("<TransitionAnnounce"), "archived pilot is not promoted");
-  assert.ok(!page.includes("VersionArchiveCard"));
-  assert.match(archive, /VersionArchiveCard/);
-  for (const verboten of ["QuestionnaireV21", "AnswerFieldV21", "saveAnswerV21", "ReportViewV21"]) {
-    assert.ok(!archive.includes(verboten), `das Archiv enthaelt ${verboten}`);
-  }
-});
-
 test("der Hinweis erscheint nicht fuer Menschen, die die alte Fassung nicht kennen", () => {
   // Wer gerade erst anfaengt, soll keinen Hinweis auf eine Neufassung von
   // etwas bekommen, das er nie gesehen hat - er soll einfach den aktuellen
@@ -139,61 +115,6 @@ test("der Advisor kann fremde Antworten nicht anfassen", () => {
     join("src", "app", "(product)", "advisor", "person", "[userId]", "page.tsx"), "utf8");
   assert.doesNotMatch(page, /ReportViewV21/);
   assert.ok(!/canMark/.test(page), "die Advisor-Seite erlaubt das Markieren");
-
-  // Und die Voreinstellung der Ansicht bleibt „nein“, sonst haette das Weglassen
-  // genau die falsche Wirkung.
-  const view = readFileSync(
-    join("src", "features", "instruments", "v21", "ReportViewV21.tsx"), "utf8");
-  assert.match(view, /canMark = false/);
-});
-
-test("eine archivierte Fassung laedt nirgends mehr zum Ausfuellen ein", () => {
-  // Zwei Stellen taten es: der Dashboard-Kasten und die Versionsseite. Die
-  // Versionsseite (und ihre VersionChoiceView) ist seit 28.12.2026 entfernt.
-  //
-  // Geprueft wird, dass der Kasten den Status LIEST. Eine Annahme im Code wuerde
-  // beim naechsten Statuswechsel wieder falsch.
-  const datei = join("src", "features", "instruments", "v21", "dashboardVersionData.ts");
-  const text = readFileSync(datei, "utf8");
-  assert.match(text, /from\("instruments"\)/, `${datei} fragt den Status nicht ab`);
-  assert.match(text, /=== "archived"/, datei);
-
-  const karte = readFileSync(
-    join("src", "features", "instruments", "v21", "VersionArchiveCard.tsx"), "utf8");
-  assert.match(karte, /!archived && \(/);
-});
-
-test("in den Übersichtsbildern wird nichts zusammengerechnet", () => {
-  // Entschieden am 29.09.2026: keine Zahlen im Report, sie sind irrefuehrend.
-  // Die Gefahr ist nicht das Bild, sondern der naechste Schritt: Erst wird ein
-  // Abschnittsmittel gerechnet, dann steht es daneben, dann steht im Bericht
-  // "ihr liegt 1,4 auseinander" - genau den Weg ist v1 gegangen.
-  //
-  // Geprueft wird deshalb das Rechnen, nicht die Darstellung: Wo kein
-  // Mittelwert entsteht, kann auch keiner angezeigt werden.
-  for (const datei of [
-    join("src", "features", "instruments", "align", "AlignMaps.tsx"),
-    join("src", "features", "instruments", "align", "mapRows.ts"),
-  ]) {
-    // Auch das Richtungsbild: Die Spezifikation schreibt dort
-    // "██████████ 5". Die Ziffer faellt weg, die Beschriftung bleibt.
-    // Ohne Kommentare: Die Dateien ERKLAEREN, warum hier kein Mittelwert
-    // entsteht - und das Wort im Kommentar ist kein Mittelwert.
-    const code = readFileSync(datei, "utf8")
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/\/\/[^\n]*/g, "");
-    for (const verboten of ["toFixed", "Math.round", ".reduce(", "rows.length /", "/ rows.length"]) {
-      assert.ok(!code.includes(verboten), `${datei} rechnet: ${verboten}`);
-    }
-  }
-
-  // Und kein "Stufe 3 von 5" als Vorlesetext - dieselbe Zahl, nur unsichtbar.
-  // Die Beschriftung der Antwort steht als echter Text daneben und traegt die
-  // Bedeutung; die Punkte sind Dekoration.
-  const maps = readFileSync(
-    join("src", "features", "instruments", "align", "AlignMaps.tsx"), "utf8");
-  assert.ok(!/aria-label/.test(maps), "die Bilder tragen einen Vorlesetext mit Zahl");
-  assert.match(maps, /aria-hidden="true"/);
 });
 
 test("der Advisor sieht keine ALIGN-Boegen mehr auf der Personenseite", () => {

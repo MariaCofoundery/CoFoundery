@@ -20,28 +20,15 @@ const codeOnly = (path: string) =>
 const messages = (locale: string, file: string) =>
   JSON.parse(source(join("messages", locale, `${file}.json`)));
 
-const MAPS = join("src", "features", "instruments", "align", "AlignMaps.tsx");
 const DRUCK = join("src", "app", "me", "profile", "print", "page.tsx");
 const DAS_BIST_DU = join("src", "app", "me", "profile", "page.tsx");
 
-test("die WorkMap ist im Druck dichter - mit denselben Daten", () => {
-  // Beide Druckfassungen nehmen die dichte Karte, die Bildschirmseite nicht.
-  assert.match(codeOnly(DRUCK), /<WorkMap sections=\{workProfile\.sections\} density="print" \/>/);
-  assert.match(codeOnly(DAS_BIST_DU), /<WorkMap sections=\{workProfile\.sections\} \/>/);
-
-  // Dieselben Zeilen, dieselbe Beschriftung, dieselbe Punktreihe, dieselbe
-  // Antwort - die Dichte aendert nur Abstaende und Spalten.
-  const karte = codeOnly(MAPS);
-  const workMap = karte.slice(karte.indexOf("export async function WorkMap"), karte.indexOf("export async function DifferenceMap"));
-  assert.equal([...workMap.matchAll(/group\.rows\.map\(/g)].length, 1, "die dichte Fassung hat eigene Zeilen");
-  assert.equal([...workMap.matchAll(/<Punktreihe /g)].length, 1);
-  assert.match(workMap, /row\.ordinal\.label/);
-  assert.match(workMap, /kurz\(row\.itemId\)/);
-  // Ein Thema bricht nie ueber zwei Spalten.
-  assert.match(workMap, /break-inside-avoid/);
-
-  // Keine Zahl, kein Mittelwert - auch nicht in der dichten Fassung.
-  assert.doesNotMatch(workMap, /toFixed|reduce\(|mean|average|score/i);
+test("die fruehere WorkMap steht weder auf der Seite noch im Druck", () => {
+  // Seit 28.12.2026 entfernt (AlignMaps.tsx geloescht): Das fruehere Arbeitsprofil gehoert nicht mehr zu
+  // „Das bist du“ und nicht in die Druckfassungen.
+  for (const datei of [DRUCK, DAS_BIST_DU]) {
+    assert.doesNotMatch(codeOnly(datei), /<WorkMap|workProfile\./, datei);
+  }
 });
 
 test("der fruehere Bericht heisst nirgends mehr aktuell", () => {
@@ -51,9 +38,10 @@ test("der fruehere Bericht heisst nirgends mehr aktuell", () => {
     assert.ok(chrome.labels.dimensionOverviewTitleThen, locale);
     assert.doesNotMatch(chrome.sections.profileThen + chrome.labels.dimensionOverviewTitleThen, /aktuell|gerade|current|now/i);
   }
-  // Ueberall, wo er als Altbestand steht.
-  assert.match(codeOnly(DAS_BIST_DU), /<SelfReportView[^\n]{0,160}legacy \/>/);
-  assert.match(codeOnly(DRUCK), /<SelfReportView[^\n]{0,160}legacy \/>/);
+  // Seit 28.12.2026 steht er gar nicht mehr da - weder auf der Seite noch im Druck.
+  for (const datei of [DAS_BIST_DU, DRUCK]) {
+    assert.doesNotMatch(codeOnly(datei), /<SelfReportView|legacyReport\./, datei);
+  }
 });
 
 test("die Einschraenkungshinweise stehen je einmal", () => {

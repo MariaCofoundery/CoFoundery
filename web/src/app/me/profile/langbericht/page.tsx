@@ -4,7 +4,6 @@ import type { AppLocale } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { Langbericht } from "@/features/reporting/langbericht/Langbericht";
 import { getProfileReadModel } from "@/features/reporting/profileReadModel";
-import { getVentureSnapshot, type VentureSnapshot } from "@/features/reporting/ventureSnapshotData";
 import { getOwnValues } from "@/features/values/valuesData";
 import { loadBetaPageState } from "@/features/modules/ventureBeta/data";
 import { betaCardBlocks } from "@/features/modules/ventureBeta/cardBlocks";
@@ -34,15 +33,14 @@ export default async function LangberichtPage() {
   const [t, tCapability, modell, own] = await Promise.all([
     getTranslations("profile.founderProfile"),
     getTranslations("capability"),
-    getProfileReadModel(supabase, user.id, locale),
+    getProfileReadModel(supabase, user.id),
     getOwnValues(supabase),
   ]);
   const { core, workstyleV04, strengths, capabilityMap, directionStatements, visibleVentures, freshness } = modell;
 
   // Das aktuelle Vorhaben wie auf der Profilseite: das zuletzt geänderte, archivierte kommen gar nicht vor.
   const venture = visibleVentures[0] ?? null;
-  const snapshot: VentureSnapshot = venture ? await getVentureSnapshot(supabase, user.id, venture.id, locale as AppLocale) : { status: "none" };
-  // Die Beta ist die einzige Fassung des Vorhaben-Abgleichs: Was dort steht, steht hier; nur ohne Beta bleiben die früheren Antworten (v1).
+  // Die Beta ist die einzige Fassung des Vorhaben-Abgleichs: Was dort steht, steht hier.
   const betaState = venture ? await loadBetaPageState(supabase, user.id, venture.id) : null;
   const betaRows = betaState?.submitted?.answers ?? betaState?.draft?.answers ?? null;
   const tBeta = await getTranslations("ventureBeta");
@@ -75,12 +73,11 @@ export default async function LangberichtPage() {
         areaLabel={(areaId) => tCapability(`areaLabels.${areaId}`)}
         direction={directionStatements}
         values={own.values}
-        snapshot={snapshot}
         ventureName={venture?.name ?? null}
         ventureBeta={ventureBeta}
         teamHref={teamHref}
         emotional={emotional}
-        ventureAnswersHref={venture ? `/founder-alignment/vorhaben/${ventureBeta ? "beta" : "antworten"}?venture=${encodeURIComponent(venture.id)}` : null}
+        ventureAnswersHref={venture ? `/founder-alignment/vorhaben/beta?venture=${encodeURIComponent(venture.id)}` : null}
         backHref="/me/profile"
       />
     </main>

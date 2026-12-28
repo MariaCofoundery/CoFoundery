@@ -4,7 +4,6 @@ import type { AppLocale } from "@/i18n/config";
 import type { PersonStrength } from "@/features/capability/strengthData";
 import { DIRECTION_FACETS } from "@/features/direction/directionInterviewGuide";
 import type { DirectionStatement } from "@/features/direction/directionStatementData";
-import { alignmentDisplayText } from "@/features/instruments/align/display";
 import { WorkstyleScale } from "@/features/profile/WorkstyleScale";
 import { AI_LEVEL, type AiLevel } from "@/features/capability/areaAssessments";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
@@ -13,8 +12,6 @@ import { EC_LB, ICH_GLANCE, REFLECTION } from "@/features/reporting/langbericht/
 import { facetYou, strengthLine, strengthsDiffer } from "@/features/reporting/langbericht/ichCopy";
 import { IchEcBox, IchEcChapter } from "@/features/reporting/langbericht/EcLongChapter";
 import type { EcStoredAnswer } from "@/features/instruments/emotional/answers";
-import { VentureSnapshot as VentureSnapshotView } from "@/features/reporting/VentureSnapshot";
-import type { VentureSnapshot } from "@/features/reporting/ventureSnapshotData";
 import { reportText, workstyleAreas } from "@/features/reporting/workstyle/display";
 import { validProductProfile, type ProductProfile } from "@/features/reporting/workstyle/model";
 import { individualNarratives } from "@/features/reporting/workstyle/narrative";
@@ -41,10 +38,9 @@ export type LangberichtProps = {
   areaLabel: (areaId: string) => string;
   direction: DirectionStatement[];
   values: PersonValue[];
-  snapshot: VentureSnapshot;
   ventureName: string | null;
   ventureAnswersHref: string | null;
-  /** Die eigenen Antworten der Beta (die einzige Fassung seit 12.11.2026); hat Vorrang vor den früheren Antworten (`snapshot`, v1). */
+  /** Die eigenen Antworten der Beta (die einzige Fassung seit 12.11.2026); */
   /** Beispielbericht (erfundene Person): keine Wege in ein echtes Konto. */
   example?: boolean;
   /** Wer schon in einem Team ist: Link zum Teamvergleich statt "Mitgründer:in einladen" (seit 02.12.2026). */
@@ -54,9 +50,6 @@ export type LangberichtProps = {
   /** Emotionale Kompetenzen (Paket 2, 04.12.2026): nur die eigenen Antworten; fehlt im Beispielbericht (dann kein Kapitel). */
   emotional?: { state: "done" | "started" | "open"; answers: EcStoredAnswer[] | null };
 };
-
-/** Ein Datum aus den Vorhaben-Antworten ("ab Datum"): JJJJ-MM-TT. Bewusst lokal, damit der Bericht den alten Pilotfragebogen nicht einbindet. */
-const isIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 function Level({ level }: { level: number | null }) {
   if (!level) return null;
@@ -70,7 +63,7 @@ function Level({ level }: { level: number | null }) {
 }
 
 export async function Langbericht(props: LangberichtProps) {
-  const { locale, workstyle, strengths, capabilityMap, direction, values, snapshot } = props;
+  const { locale, workstyle, strengths, capabilityMap, direction, values } = props;
   const [tf, tCap, tVal] = await Promise.all([
     getTranslations("profile.founderProfile"),
     getTranslations("capability"),
@@ -82,7 +75,6 @@ export async function Langbericht(props: LangberichtProps) {
   const narratives = work ? individualNarratives(work, locale) : [];
   const rows = capabilityMap.families.flatMap((family) => family.rows);
   const valueNames = values.map((value) => valueName(value, (key: ValueKey) => tVal(`names.${key}`)));
-  const dateLabel = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Europe/Berlin" }).format(new Date(value));
 
   const byAi = (level: AiLevel) => rows.filter((row) => AI_LEVEL[row.areaId] === level).map((row) => props.areaLabel(row.areaId));
   const aiGroups: { level: AiLevel; title: string; text: string; areas: string[] }[] = [
@@ -465,32 +457,6 @@ export async function Langbericht(props: LangberichtProps) {
                 </div>
               ))}
             </div>
-            {props.ventureAnswersHref ? (
-              <p className="no-print">
-                <Link href={props.ventureAnswersHref} className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-2">
-                  {tf("venture.allAnswers")}
-                </Link>
-              </p>
-            ) : null}
-          </>
-        ) : snapshot.status !== "none" ? (
-          <>
-            <p className="lb-lead">
-              {props.ventureName
-                ? r(`Deine Sicht auf das Vorhaben „${props.ventureName}“: Zeit, Geld, Entscheidungen, Ziele und Grenzen. Erst der Vorhaben-Vergleich stellt die Sichten nebeneinander.`, `Your view of the venture “${props.ventureName}”: time, money, decisions, goals and limits. Only the venture comparison puts the views side by side.`)
-                : tf("venture.text")}
-            </p>
-            <VentureSnapshotView
-              cards={snapshot.cards}
-              copy={{
-                cardTitle: (key) => tf(`venture.cards.${key}`),
-                factLabel: (itemId) => tf(`venture.facts.${itemId}`),
-                number: (value) => new Intl.NumberFormat(locale).format(value),
-                money: (amount, currency) => `${new Intl.NumberFormat(locale).format(amount)} ${currency}`,
-                unit: (unit) => alignmentDisplayText(unit, locale),
-                detail: (detail) => (isIsoDate(detail) ? dateLabel(detail) : detail),
-              }}
-            />
             {props.ventureAnswersHref ? (
               <p className="no-print">
                 <Link href={props.ventureAnswersHref} className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-2">

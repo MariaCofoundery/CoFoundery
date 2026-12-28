@@ -42,11 +42,6 @@ export function parsePrintMode(value: unknown): PrintMode {
   return value === "full" ? "full" : "short";
 }
 
-/** Der Altbestand kommt nur mit, wenn jemand ihn ausdrücklich dazunimmt. */
-export function parseIncludeLegacy(value: unknown): boolean {
-  return String(value ?? "") === "1";
-}
-
 /**
  * Wie viel die Kurzfassung je Bereich zeigt.
  *

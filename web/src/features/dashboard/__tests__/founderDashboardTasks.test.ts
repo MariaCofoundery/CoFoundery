@@ -480,8 +480,6 @@ test("an available report is not modeled as a task without a viewed-state contra
   assert.doesNotMatch(modelSource, /NEW_RESULT|alignment_report/);
   assert.doesNotMatch(dataSource, /reports:/);
   assert.doesNotMatch(dashboardSource, /tasks\.items\.alignmentReport/);
-  // Ein frueherer Report bleibt lesbar - seit 04.11.2026 im Archiv des Profils.
-  assert.match(readFileSync("src/features/profile/ProfileArchive.tsx", "utf8"), /href=\{`\/report\/\$\{run\.invitation_id\}`\}/);
   assert.doesNotMatch(JSON.stringify(tasks), /workbook|deep.dive/i);
 });
 

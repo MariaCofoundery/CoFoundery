@@ -39,7 +39,6 @@ export default async function ExampleOwnReportPage() {
         areaLabel={(areaId) => tCapability(`areaLabels.${areaId}`)}
         direction={own.direction}
         values={own.values}
-        snapshot={{ status: "none" }}
         ventureName={locale === "en" ? "Example team" : "Beispielteam"}
         ventureBeta={ventureBeta}
         ventureAnswersHref={null}

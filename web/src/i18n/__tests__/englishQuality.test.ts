@@ -95,10 +95,4 @@ test("an answer option reads the same in readouts, maps and discussion prompts",
     }
     assert.equal(alignmentOptionText(item.prompt, "mittel", "en"), "Moderately", id);
   }
-  // Maps use the prompt-aware mapping. (conversationCardsV21.ts was removed on 28.12.2026.)
-  for (const file of ["src/features/instruments/align/AlignMaps.tsx"]) {
-    const source = readFileSync(file, "utf8");
-    assert.match(source, /alignmentOptionText\(/, file);
-    assert.doesNotMatch(source, /alignmentDisplayText\((value\.label|v|label|row\.(ordinal|a|b)\.label)\b/, file);
-  }
 });

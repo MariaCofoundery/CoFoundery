@@ -180,8 +180,8 @@ test("Fähigkeiten (11.7B): Textchips statt Symbol-Mosaik, offene Verantwortung 
   assert.doesNotMatch(src("src/features/reporting/workstyle/report.css"), /ws-mosaic|ws-token/);
 });
 
-test("Profil-Druck: historische Auswertung standardmäßig nur als Archivkarte", () => {
+test("Profil-Druck: keine historische Auswertung, auch nicht als Archivkarte", () => {
+  // Bis 28.12.2026 stand sie standardmaessig als Archivkarte da; seitdem kommt sie gar nicht mehr mit.
   const print = code("src/app/me/profile/print/page.tsx");
-  assert.match(print, /\{voll && workProfile && !includeLegacy \? \(\s*<ArchiveCard/);
-  assert.match(print, /\{voll && !includeLegacy && report \? \(\s*<ArchiveCard/);
+  assert.doesNotMatch(print, /<ArchiveCard|includeLegacy|workProfile\.|<SelfReportView/);
 });

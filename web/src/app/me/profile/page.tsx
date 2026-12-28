@@ -9,17 +9,12 @@ import { getProfileReadModel } from "@/features/reporting/profileReadModel";
 // Die beiden Zahlen stehen seit dem 01.10.2026 neben der Seite: Die
 // Druckfassung zeigt dieselbe Dichte, und zwei Zahlen fuer dieselbe
 // Zusammenfassung laufen auseinander.
-import { WorkMap } from "@/features/instruments/align/AlignMaps";
-import { WorkProfileSynthesisView } from "@/features/instruments/align/WorkProfileSynthesisView";
-import { ReportViewV21 } from "@/features/instruments/v21/ReportViewV21";
 import { FounderProfileBase } from "@/features/reporting/FounderProfileBase";
-import { getVentureSnapshot, type VentureSnapshot as VentureSnapshotData } from "@/features/reporting/ventureSnapshotData";
 import type { ProfileVenture } from "@/features/reporting/profileVentures";
 import type { AppLocale } from "@/i18n/config";
 import { CoverageMap, CoverageRoles } from "@/features/reporting/CoverageMap";
 import { InstrumentNote } from "@/features/reporting/InstrumentNote";
 import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
-import { ProfileArchive } from "@/features/profile/ProfileArchive";
 import { ProfilePdfChoice } from "@/features/reporting/ProfilePdfChoice";
 import { ProfileCards } from "@/features/profile/ProfileCards";
 import { loadBetaPageState } from "@/features/modules/ventureBeta/data";
@@ -30,7 +25,6 @@ import { ProfileOverview, ProfileShareOverview, type OverviewWorkBar } from "@/f
 import { workDirectionBars } from "@/features/reporting/profileGlanceLines";
 import { ProfileDetails } from "@/features/reporting/ProfileDetails";
 import { ProfilePillar, type PillarTone } from "@/features/reporting/ProfilePillar";
-import { SelfReportView } from "@/features/reporting/SelfReportView";
 import { ProfileDeepenings } from "@/features/modules/ui/ProfileDeepenings";
 import { getRequestLocale } from "@/i18n/getLocale";
 import { CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current";
@@ -140,14 +134,12 @@ export default async function FounderProfilePage({
     getTranslations("capability"),
     getTranslations("direction.statements.facets"),
     getTranslations("report.instrumentNote"),
-    getProfileReadModel(supabase, user.id, locale),
+    getProfileReadModel(supabase, user.id),
   ]);
 
   const {
     core,
-    report,
     workstyleV04,
-    workProfile,
     entries,
     directionStatements,
     strengths,
@@ -215,7 +207,6 @@ export default async function FounderProfilePage({
     t("sections.step", {
       index: sichtbar.findIndex((section) => section.id === id) + 1,
     });
-  const detailsHint = (count: number) => t("detailsHint", { count });
   const dateLabel = (value: string) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
   const ventureLabel = (venture: ProfileVenture) => {
@@ -230,16 +221,9 @@ export default async function FounderProfilePage({
   // (`profileVentures`). Gelesen werden nur die EIGENEN Antworten dazu.
   const wahl = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
   const aktuellesVorhaben = visibleVentures.find((venture) => venture.id === wahl) ?? visibleVentures[0] ?? null;
-  // Vorhaben-Stand der fruehen Antworten (v1) und der Beta: voneinander unabhaengig, daher gemeinsam.
-  const keinSnapshot: VentureSnapshotData = { status: "none" };
-  const [snapshot, betaState] = await Promise.all([
-    aktuellesVorhaben
-      ? getVentureSnapshot(supabase, user.id, aktuellesVorhaben.id, locale as AppLocale)
-      : Promise.resolve(keinSnapshot),
-    // Die Beta ist seit 12.11.2026 die einzige Fassung des Vorhaben-Abgleichs (`/founder-alignment/vorhaben` leitet dorthin): Was dort
-    // eingetragen ist, steht auf der Karte. Nur wenn es dort nichts gibt, bleibt die Karte bei den früheren Antworten (v1) - ohne Vermischung.
-    aktuellesVorhaben ? loadBetaPageState(supabase, user.id, aktuellesVorhaben.id) : Promise.resolve(null),
-  ]);
+  // Die Beta ist seit 12.11.2026 die einzige Fassung des Vorhaben-Abgleichs (`/founder-alignment/vorhaben` leitet dorthin);
+  // die frueheren Antworten (v1) zeigt das Profil seit 28.12.2026 nicht mehr.
+  const betaState = aktuellesVorhaben ? await loadBetaPageState(supabase, user.id, aktuellesVorhaben.id) : null;
   // Seit 07.12.2026 (Beta 2): Wer nur die frühere Fassung (Beta 1) abgegeben hat, sieht ihre unveränderten Antworten weiter - als
   // „frühere Fassung“ mit dem Hinweis auf die neuen Fragen, nie still als aktueller Stand. Die geänderten Fragen (Stunden) fehlen dort.
   const earlierRows = betaState?.takeoverSource === "beta1" ? betaState.takeover : null;
@@ -363,7 +347,7 @@ export default async function FounderProfilePage({
           can: capabilityMap.counts.areas > 0,
           makes: hasStrengths && hasDirection,
           // Durchsicht 30.11.2026: erledigt erst mit abgegebenen Antworten - ein Team allein ist noch keine Sicht aufs Vorhaben.
-          venture: ventureBeta?.state === "submitted" || snapshot.status === "submitted",
+          venture: ventureBeta?.state === "submitted",
         }}
         hrefs={{
           basis: "/profile?step=identity",
@@ -393,7 +377,6 @@ export default async function FounderProfilePage({
             capabilityMap={capabilityMap}
             areaLabel={areaLabel}
             direction={directionStatements}
-            snapshot={snapshot}
             ventureBeta={ventureBeta}
             ventureName={aktuellesVorhaben ? ventureLabel(aktuellesVorhaben) : null}
             values={ownValues.values}
@@ -531,7 +514,7 @@ export default async function FounderProfilePage({
           Antworten als kurze Karten, und der Weg zur ausfuehrlichen
           Auswertung. Keine Teammitglieder, keine Antworten anderer.
 
-          Kein Gesamtwert, kein Prozent, keine Rangfolge (`ventureSnapshotModel`).
+          Kein Gesamtwert, kein Prozent, keine Rangfolge.
           Und NICHT in der Druckfassung: Vorhabensangaben gelten fuer ein
           Vorhaben und einen Zeitraum, nicht fuer die Person.
           ------------------------------------------------------------------ */}
@@ -574,28 +557,6 @@ export default async function FounderProfilePage({
                   {ventureBeta.state === "draft" ? t("venture.continue") : ventureBeta.state === "earlier" ? t("venture.extendedCta") : t("venture.allAnswers")}
                 </Link>
               </p>
-            ) : snapshot.status !== "none" && snapshot.cards.length > 0 ? (
-              <>
-                {snapshot.status === "draft" ? (
-                  <p className="mt-3 text-xs leading-5 text-slate-500">{t("venture.draft")}</p>
-                ) : null}
-                <p className="no-print mt-4 flex flex-wrap gap-x-5">
-                  <Link
-                    href={fragebogenHref}
-                    className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-2"
-                  >
-                    {t("venture.allAnswers")}
-                  </Link>
-                  {snapshot.status === "draft" ? (
-                    <Link
-                      href={fragebogenHref}
-                      className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 underline underline-offset-2"
-                    >
-                      {t("venture.restart")}
-                    </Link>
-                  ) : null}
-                </p>
-              </>
             ) : (
               <MissingSection
                 title={aktuellesVorhaben ? t("venture.empty") : t("venture.noTeam")}
@@ -660,83 +621,6 @@ export default async function FounderProfilePage({
               </ProfileDetails>
             ) : null}
 
-            {/* Phase 10: Das fruehere Arbeitsprofil (founder-profile-v1) nur
-                noch datiert zum Nachlesen - im Archiv, nie ein Ersatz fuer
-                den aktuellen Bericht. */}
-            {workProfile && (
-              <ProfileDetails
-                summary={`${t("historicalWorkProfile.title")} — ${t("historicalWorkProfile.dated", {
-                  date: workProfile.submittedAt
-                    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-                        new Date(workProfile.submittedAt)
-                      )
-                    : "—",
-                })}`}
-                hint={null}
-              >
-              <section className="page-section rounded-2xl border border-slate-200/80 bg-white/95 p-6 print:rounded-none print:border-none print:px-0">
-                <p className="max-w-3xl text-sm leading-7 text-slate-700">
-                  {t("historicalWorkProfile.text")}
-                </p>
-                <p className="mt-1 text-sm text-slate-500">
-                  {t("workProfile.answered", {
-                    answered: workProfile.answered,
-                    of: workProfile.of,
-                  })}
-                </p>
-
-                <div className="mt-5">
-                  <WorkMap sections={workProfile.sections} />
-                </div>
-
-                <div className="mt-5">
-                  <WorkProfileSynthesisView sections={workProfile.sections} heading="h3" />
-                </div>
-
-                <div className="mt-4">
-                  <div>
-                    <ReportViewV21
-                      sections={workProfile.sections}
-                      orphans={workProfile.orphans}
-                      marked={workProfile.marked}
-                    />
-                  </div>
-                </div>
-              </section>
-              </ProfileDetails>
-            )}
-
-            {/* DER ALTBESTAND - IM ARCHIV, ZUGEKLAPPT, DATIERT. Nur fuer
-                Menschen, die den frueheren Bogen tatsaechlich abgegeben haben;
-                er wird NICHT mit dem neuen verrechnet. */}
-            {report ? (
-              <ProfileDetails
-                summary={`${t("legacyReport.title")} — ${t("legacyReport.dated", {
-                  date: report.createdAt
-                    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-                        new Date(report.createdAt)
-                      )
-                    : "—",
-                })}`}
-                hint={null}
-              >
-                <p className="max-w-3xl text-sm leading-6 text-slate-500">
-                  {t("legacyReport.text")}
-                </p>
-                <div className="mt-4">
-                  <SelfReportView report={report} density="summary" detailsHint={detailsHint} legacy />
-                </div>
-              </ProfileDetails>
-            ) : null}
-
-            {/* Fruehere Auswertungen und Fassungen (bis 04.11.2026 auf der Startseite). */}
-            <ProfileArchive
-              client={supabase}
-              userId={user.id}
-              hasSubmittedBase={Boolean(report)}
-              hasSubmittedValues={report?.valuesModuleStatus === "completed"}
-              locale={locale}
-            />
           </div>
 
           {/* UEBER DIESE AUSWERTUNG - EINMAL. Die vier Einschraenkungen bleiben

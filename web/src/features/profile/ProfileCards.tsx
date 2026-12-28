@@ -8,8 +8,6 @@ import type { PersonStrength } from "@/features/capability/strengthData";
 import type { DirectionStatement } from "@/features/direction/directionStatementData";
 import type { PersonResource } from "@/features/ai/personResources";
 import type { CapabilityMap } from "@/features/reporting/capabilityMapModel";
-import type { VentureSnapshot } from "@/features/reporting/ventureSnapshotData";
-import type { SnapshotFact } from "@/features/reporting/ventureSnapshotModel";
 import { validProductProfile, type ProductProfile } from "@/features/reporting/workstyle/model";
 import { individualNarratives } from "@/features/reporting/workstyle/narrative";
 import { workstyleAreas } from "@/features/reporting/workstyle/display";
@@ -37,8 +35,7 @@ export type ProfileCardsProps = {
   capabilityMap: CapabilityMap;
   areaLabel: (areaId: string) => string;
   direction: DirectionStatement[];
-  snapshot: VentureSnapshot;
-  /** Die eigenen Antworten der Beta (die einzige Fassung seit 12.11.2026); hat Vorrang vor den früheren Antworten (`snapshot`, v1). */
+  /** Die eigenen Antworten der Beta (die einzige Fassung seit 12.11.2026). */
   ventureBeta: {
     /** `earlier`: nur die frühere Fassung (Beta 1) ist abgegeben - ihre unveränderten Antworten, mit Hinweis auf die neuen Fragen. */
     state: "draft" | "submitted" | "earlier";
@@ -106,9 +103,6 @@ function Level({ level }: { level: number | null }) {
 /** Kurze Einheit fuer die Kacheln ("Stunden pro Woche" -> "Std."); unbekannte Einheiten bleiben, wie sie angegeben wurden. */
 const shortUnit = (unit: string) => (/^stunden/i.test(unit) ? "Std." : /^hours/i.test(unit) ? "h" : /^monat/i.test(unit) ? "Mon." : /^months/i.test(unit) ? "mo." : unit);
 
-const factOf = (snapshot: VentureSnapshot, itemId: string): SnapshotFact | null =>
-  snapshot.status === "none" ? null : snapshot.cards.flatMap((card) => card.facts).find((fact) => fact.itemId === itemId) ?? null;
-
 export async function ProfileCards(props: ProfileCardsProps) {
   const [t, tf, tCap, tVal, tDir, tEc] = await Promise.all([
     getTranslations("profile.cards"),
@@ -118,9 +112,7 @@ export async function ProfileCards(props: ProfileCardsProps) {
     getTranslations("direction.statements.facets"),
     getTranslations("emotional.report"),
   ]);
-  const { locale, workstyle, strengths, capabilityMap, direction, snapshot, values, background, shortProfile, emotional, hrefs } = props;
-  const number = new Intl.NumberFormat(locale === "en" ? "en-GB" : "de-DE");
-  const money = (amount: number, currency: string) => `${number.format(amount)} ${currency === "EUR" ? "€" : currency}`.trim();
+  const { locale, workstyle, strengths, capabilityMap, direction, values, background, shortProfile, emotional, hrefs } = props;
 
   // ---------------------------------------------------------------- Arbeitsweise
   const workOk = workstyle && validProductProfile(workstyle) ? workstyle : null;
@@ -132,24 +124,9 @@ export async function ProfileCards(props: ProfileCardsProps) {
   const roleLabel = (role: string) => tf(`bring.roles.${role}`);
 
   // ---------------------------------------------------------------- Vorhaben
-  const figure = (id: string) => {
-    const fact = factOf(snapshot, id);
-    return fact?.kind === "figure" ? `${number.format(fact.number)}` : fact?.kind === "money" ? money(fact.amount, fact.currency) : null;
-  };
-  const unitOf = (id: string) => {
-    const fact = factOf(snapshot, id);
-    return fact?.kind === "figure" ? fact.unit : null;
-  };
-  const ventureFacts = (["R01", "R02", "R05", "B01"] as const).flatMap((id) => {
-    const value = figure(id);
-    return value ? [{ id, value, unit: unitOf(id) }] : [];
-  });
   // Beta: Kacheln und Kurzsätze vorn, alle Blöcke als ganze Sätze unter "mehr" (dieselben Sätze wie die eigene Zusammenfassung).
   const betaBlocks = props.ventureBeta?.blocks ?? [];
   const betaMore = betaBlocks;
-  const limits = factOf(snapshot, "L01");
-  const goals = factOf(snapshot, "S01_top");
-  const vision = factOf(snapshot, "S04");
 
   // ---------------------------------------------------------------- Werte
   const valueNames = values.map((value) => valueName(value, (key: ValueKey) => tVal(`names.${key}`)));
@@ -354,26 +331,6 @@ export async function ProfileCards(props: ProfileCardsProps) {
                   </ul>
                 ) : null}
               </>
-            ) : snapshot.status !== "none" && ventureFacts.length > 0 ? (
-              <>
-                <div className="pc-facts">
-                  {ventureFacts.map((fact) => (
-                    <div className="pc-fact" key={fact.id}>
-                      <strong>{fact.unit ? `${fact.value} ${shortUnit(fact.unit)}` : fact.value}</strong>
-                      <span>{t(`venture.facts.${fact.id}`)}</span>
-                    </div>
-                  ))}
-                </div>
-                {limits?.kind === "chips" ? (
-                  <ul className="pc-chips">
-                    {limits.chips.slice(0, 3).map((chip) => (
-                      <li className="pc-chip pc-line" key={chip}>
-                        {t("venture.limit", { text: chip })}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </>
             ) : (
               <div className="pc-empty">
                 <p className="pc-muted">{props.ventureName === null ? t("venture.noTeam") : t("venture.empty")}</p>
@@ -392,26 +349,11 @@ export async function ProfileCards(props: ProfileCardsProps) {
               ))}
             </More>
             ) : null
-          ) : snapshot.status !== "none" && (goals || vision) ? (
-            <More label={t("venture.more")}>
-              {goals?.kind === "chips" ? (
-                <div>
-                  <h4>{t("venture.goals")}</h4>
-                  <p>{goals.chips.join(" · ")}</p>
-                </div>
-              ) : null}
-              {vision?.kind === "quote" ? (
-                <div>
-                  <h4>{t("venture.vision")}</h4>
-                  <p>{vision.text}</p>
-                </div>
-              ) : null}
-            </More>
           ) : null}
           <div className="pc-foot">
             <span className="pc-muted">{t("venture.note")}</span>
-            {(props.ventureBeta && props.ventureBeta.blocks.length > 0) || (snapshot.status !== "none" && ventureFacts.length > 0) ? (
-              <Link href={props.ventureBeta ? hrefs.venture : "#vorhaben"}>{t("venture.open")}</Link>
+            {props.ventureBeta && props.ventureBeta.blocks.length > 0 ? (
+              <Link href={hrefs.venture}>{t("venture.open")}</Link>
             ) : null}
           </div>
         </article>

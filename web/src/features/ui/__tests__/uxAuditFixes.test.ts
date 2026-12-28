@@ -230,20 +230,6 @@ test("no user-visible label carries an ASCII-transliterated umlaut", () => {
   }
 });
 
-test("the report builders keep their ASCII-safe prose on purpose", () => {
-  // Das ist kein Fehler, sondern Absicht: Die Bausteine schreiben
-  // umlautfreie Prosa, und normalizeGermanText macht beim Rendern echte
-  // Umlaute daraus - ein Schutz gegen Zeichensatz-Verstuemmelung. Wer das
-  // "aufraeumt", entfernt den Schutz.
-  assert.match(source("src/features/reporting/heroTextBuilder.ts"), /Staerke|fuer |naechst/);
-  for (const view of [
-    "src/features/reporting/SelfReportView.tsx",
-    // workbookRendering.ts ist seit 28.12.2026 entfernt.
-  ]) {
-    assert.match(source(view), /normalizeGermanText/, `${view} muss normalisieren`);
-  }
-});
-
 // ---------------------------------------------------------------------------
 // S8 — Meldungen werden angekuendigt
 // ---------------------------------------------------------------------------

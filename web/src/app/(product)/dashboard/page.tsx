@@ -5,7 +5,6 @@ import Link from "next/link";
 import { currentTeamForInvitation } from "@/features/teams/currentJourneyData";
 import { buildLoginRedirectPath } from "@/features/auth/loginRedirect";
 import { ProductNavigationOverride } from "@/features/navigation/ProductShell";
-import { DashboardDevSection } from "@/features/dashboard/DashboardDevSection";
 import { DashboardNextStep } from "@/features/dashboard/DashboardNextStep";
 import { DashboardWaiting, type RunningEntry, type WaitingCard } from "@/features/dashboard/DashboardWaiting";
 import { openSetupSteps } from "@/features/profile/journey/journeyModel";
@@ -30,13 +29,7 @@ import { getDashboardRoleViews } from "@/features/dashboard/dashboardRoleData";
 import { getProfileBasicsRow } from "@/features/profile/profileData";
 import { ProfileBasicsForm } from "@/features/profile/ProfileBasicsForm";
 import { isCoreProfileComplete } from "@/features/profile/profileCompletion";
-import {
-  debug_invitation_readiness,
-  finalizeInvitationIfReady,
-  getInvitationDashboardRows,
-  getLatestSelfAlignmentReport,
-  type InvitationReadinessDebug,
-} from "@/features/reporting/actions";
+import { finalizeInvitationIfReady, getInvitationDashboardRows } from "@/features/reporting/actions";
 import { buildInvitationDashboardHref } from "@/features/onboarding/invitationFlow";
 import { MyProgramTasks } from "@/features/advisor/MyProgramTasks";
 import { listMyProgramTasks } from "@/features/advisor/programTasksData";
@@ -189,7 +182,6 @@ export default async function DashboardPage({
   }
 
   const needsOnboarding = !isCoreProfileComplete(profileData);
-  const isDev = process.env.NODE_ENV !== "production";
   const displayName =
     profileData?.display_name?.trim() || user.email?.split("@")[0]?.trim() || "Founder";
   const invitationById = new Map(invitationRows.map((invitation) => [invitation.id, invitation]));
@@ -294,18 +286,6 @@ export default async function DashboardPage({
   const running: RunningEntry[] = shownTasks
     .filter((task) => task.kind !== "NEEDS_YOU")
     .map((task) => ({ id: task.id, title: task.title, href: task.href }));
-
-  const selfReport = isDev ? await getLatestSelfAlignmentReport() : null;
-  const debugByInvitationId = isDev
-    ? new Map<string, InvitationReadinessDebug>(
-        await Promise.all(
-          invitationRows.map(async (invitation) => [
-            invitation.id,
-            await debug_invitation_readiness(invitation.id, { attemptFinalize: true }),
-          ] as const)
-        )
-      )
-    : new Map<string, InvitationReadinessDebug>();
 
   // Aufgaben im Programm (20270329120000): meine offenen, ueber meine aktiven Programme. Was fuer das Programm noch fehlt (nur die Schritte, die
   // das Programm gewaehlt hat; verschwindet, wenn alles erledigt ist) und der Ablauf kommen aus derselben Welle oben.
@@ -459,25 +439,6 @@ export default async function DashboardPage({
         </Link>
       </footer>
 
-      <DashboardDevSection
-        enabled={isDev}
-        selfReportDebug={
-          selfReport
-            ? {
-                baseAssessmentId: selfReport.selfAssessmentMeta?.baseAssessmentId ?? selfReport.sessionId,
-                valuesAssessmentId: selfReport.selfAssessmentMeta?.valuesAssessmentId ?? null,
-                valuesAnsweredA: selfReport.valuesAnsweredA,
-                valuesTotal: selfReport.valuesTotal,
-                scoresA: selfReport.scoresA,
-              }
-            : null
-        }
-        invitationDebugEntries={invitationRows.map((invitation) => ({
-          id: invitation.id,
-          debug: debugByInvitationId.get(invitation.id) ?? null,
-        }))}
-        reportRuns={[]}
-      />
     </main>
   );
 }

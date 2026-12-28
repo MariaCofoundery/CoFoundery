@@ -8,7 +8,6 @@ import {
   PRINT_MODES,
   SHORT_LIMITS,
   limited,
-  parseIncludeLegacy,
   parsePrintMode,
   printFileName,
 } from "@/features/reporting/profilePrint";
@@ -69,33 +68,12 @@ test("die Wahl steht vor dem Klick, und es sind zwei", () => {
 // Was in welcher Fassung steht
 // ---------------------------------------------------------------------------
 
-test("die Antworten aus dem Bogen stehen nur in der Langfassung", () => {
+test("das fruehere Arbeitsprofil steht in keiner Fassung", () => {
+  // Seit 28.12.2026: keine WorkMap, keine ReportViewV21-Antworten und keine Archivkarte mehr im Druck.
+  // „Wie du arbeitest" zeigt nur noch die aktuelle Arbeitsweise.
   const druck = codeOnly(DRUCK);
-
-  const karte = druck.indexOf("<WorkMap sections={workProfile.sections}");
-  const antworten = druck.indexOf("<ReportViewV21");
-  assert.ok(karte > 0, "die WorkMap fehlt");
-  assert.ok(antworten > 0, "die Antworten fehlen");
-
-  // Die historische WorkMap bleibt in der Langfassung. Die neue Signature ist in beiden Fassungen.
-  // Also kommt sie im Abschnitt „Wie du arbeitest", bevor der sich nach dem
-  // Modus verzweigt. (Weiter oben gibt es eine Verzweigung fuer das
-  // Kennzeichen „Kurzprofil" / „Ausfuehrliches Profil"; die zaehlt nicht.)
-  // Phase 11.5: vollstaendig nur mit "Fruehere Auswertung mit aufnehmen";
-  // sonst nur eine kompakte Archivkarte.
-  assert.match(druck, /\{voll && workProfile && !includeLegacy \? \(\s*<ArchiveCard/);
-  const abschnitt = druck.slice(druck.indexOf("{voll && workProfile && includeLegacy ?"));
-  assert.ok(
-    abschnitt.indexOf("<WorkMap") < abschnitt.indexOf("{voll ? ("),
-    "die WorkMap haengt am Modus",
-  );
-
-  // Die Antworten dagegen stehen hinter genau dieser Verzweigung.
-  assert.ok(
-    abschnitt.indexOf("{voll ? (") < abschnitt.indexOf("<ReportViewV21"),
-    "die Antworten stehen auch in der Kurzfassung",
-  );
-  assert.equal([...druck.matchAll(/<ReportViewV21/g)].length, 1);
+  assert.doesNotMatch(druck, /<WorkMap|<ReportViewV21|<ArchiveCard|workProfile\./);
+  assert.match(druck, /<IndividualWorkstyle /);
 });
 
 test("die ganze Bereichsliste steht nur in der Langfassung", () => {
@@ -134,20 +112,12 @@ test("die Kurzfassung begrenzt, ohne eine Rangfolge zu erfinden", () => {
 // Was nie mitkommt
 // ---------------------------------------------------------------------------
 
-test("der Altbestand ist nie in der Kurzfassung und nur auf Auswahl in der langen", () => {
+test("der Altbestand kommt in keiner Fassung mehr mit", () => {
+  // Bis 28.12.2026 nur auf Auswahl in der Langfassung (`includeLegacy`); seitdem gar nicht mehr:
+  // keine Auswahl, kein v1-Bericht, kein frueheres Arbeitsprofil.
   const druck = codeOnly(DRUCK);
-  assert.match(druck, /const includeLegacy = mode === "full" && parseIncludeLegacy\(params\.legacy\)/);
-  assert.match(druck, /\{includeLegacy && report \?/);
-
-  // Abgewaehlt, bis jemand ihn dazunimmt.
-  assert.equal(parseIncludeLegacy(undefined), false);
-  assert.equal(parseIncludeLegacy("0"), false);
-  assert.equal(parseIncludeLegacy("true"), false);
-  assert.equal(parseIncludeLegacy("1"), true);
-
-  // Und er kommt flach: In der Zusammenfassung stecken seine Kapitel in
-  // Aufklappern, und ein zugeklapptes `details` im PDF waere eine leere Seite.
-  assert.match(druck, /density="full"/);
+  assert.doesNotMatch(druck, /includeLegacy|parseIncludeLegacy|params\.legacy|<SelfReportView|legacyReport\./);
+  assert.doesNotMatch(druck, /\breport \?/);
 });
 
 test("Belege, Herkunft und Erzaehlungen bleiben draussen", () => {
@@ -202,7 +172,6 @@ test("leere Abschnitte entfallen ohne Hinweis", () => {
   assert.ok(!/<MissingSection|missingCapability|missingWorkProfile|\.empty\b/.test(druck));
 
   for (const bedingung of [
-    /\{voll && workProfile && includeLegacy \?/,
     /\{strengths\.length > 0 \?/,
     /\{orderedEntries\.length > 0 \?/,
     /\{growingInto\.length > 0 \?/,

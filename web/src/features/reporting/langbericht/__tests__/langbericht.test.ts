@@ -57,7 +57,7 @@ test("Seite: nur angemeldet, noindex, nur die eigenen Daten über das Lesemodell
   const page = codeOnly("src/app/me/profile/langbericht/page.tsx");
   assert.match(page, /redirect\("\/login\?next=\/me\/profile\/langbericht"\)/);
   assert.match(page, /robots: \{ index: false, follow: false \}/);
-  assert.match(page, /getProfileReadModel\(supabase, user\.id, locale\)/);
+  assert.match(page, /getProfileReadModel\(supabase, user\.id\)/);
   assert.match(page, /getOwnValues\(supabase\)/);
   assert.match(page, /report-print-root/);
   const css = source("src/features/reporting/langbericht/langbericht.css");

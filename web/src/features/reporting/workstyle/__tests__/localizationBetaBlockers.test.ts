@@ -11,7 +11,7 @@ const german = /[äöüßÄÖÜ]|\b(?:oder|noch|von|zum|zur|wird|werden|sind|bit
 
 test("P0-01/02/03/04/05/06: real EN components render reports, entry and all answer formats without German P0 copy", () => {
   const out = execFileSync(process.execPath, ["scripts/localization-p0-render.cjs"], {encoding:"utf8",maxBuffer:4*1024*1024});
-  assert.match(out, /EN entry, all Founder\/Venture field formats and missing readouts passed/);
+  assert.match(out, /EN entry, all Founder\/Venture field formats passed/);
   assert.match(out, /Research consent DE\/EN rendered from versioned documents/);
 });
 
@@ -70,7 +70,7 @@ test("P0-04/06: every German-keyed t() literal in the v21 answer components has 
   // These components translate by German source text and fall back to German
   // silently. A reworded literal (e.g. the venture placeholder after the
   // rebrand) must fail here instead of showing German in EN.
-  const files = ["MarkV21", "AnswerFieldV21"].map((f) => `src/features/instruments/v21/${f}.tsx`);
+  const files = ["src/features/instruments/v21/AnswerFieldV21.tsx"];
   let count = 0;
   for (const file of files) {
     for (const match of source(file).matchAll(/\bt\("((?:[^"\\]|\\.)*)"\)/g)) {
