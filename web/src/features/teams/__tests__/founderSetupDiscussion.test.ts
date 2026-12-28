@@ -68,12 +68,12 @@ test("es gibt genau EIN Textfeld für den gemeinsamen Text", () => {
 test("the discussion data path is narrow and does not expose email or advisor access", () => {
   const data = readFileSync("src/features/teams/founderSetupData.ts", "utf8");
   const action = readFileSync("src/features/teams/founderSetupActions.ts", "utf8");
-  const advisorRead = readFileSync("src/features/teams/founderSetupAdvisorAccessData.ts", "utf8");
   assert.match(data, /founder_team_setup_discussion_entries/u);
   assert.match(data, /author_user_id/u);
   assert.doesNotMatch(data.slice(data.indexOf("getFounderSetupDiscussion")), /email/u);
   assert.match(action, /create_founder_team_setup_discussion_entry/u);
-  assert.doesNotMatch(advisorRead, /founder_team_setup_discussion_entries/u);
+  // Die Programm-Begleitung liest nur bestaetigte Inhalte, nie das Gespraech.
+  assert.doesNotMatch(readFileSync("src/features/teams/founderSetupAdvisorAccessModel.ts", "utf8"), /discussion/u);
 });
 
 test("ein ausgeschiedenes Mitglied erscheint als 'Ehemaliges Mitglied', nicht als 'Founder 1'", () => {

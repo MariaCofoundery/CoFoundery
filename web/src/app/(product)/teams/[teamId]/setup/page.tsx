@@ -9,8 +9,6 @@ import { getFounderSetup } from "@/features/teams/founderSetupData";
 import { countFounderSetupStatuses } from "@/features/teams/founderSetupModel";
 import { founderSetupRailState } from "@/features/teams/founderSetupTopicNav";
 import { FounderSetupStatusChip } from "@/features/teams/FounderSetupStatusChip";
-import { FounderSetupAdvisorAccessPanel } from "@/features/teams/FounderSetupAdvisorAccessPanel";
-import { getFounderSetupAdvisorAccess } from "@/features/teams/founderSetupAdvisorAccessData";
 import { TeamPageHeader, getTeamLabel } from "@/features/teams/TeamPageHeader";
 import { getTeamSetupHints } from "@/features/teams/programSetupHintsData";
 import { getCollaborationConversationPointCounts } from "@/features/collaborationLab/collaborationConversationPoints";
@@ -40,7 +38,6 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
   if (!user) redirect(`/login?next=${encodeURIComponent(`/teams/${teamId}/setup`)}`);
   const setup = await getFounderSetup(teamId, user.id, supabase);
   if (!setup) return <TeamUnavailable teamId={teamId} />;
-  const advisorAccess = await getFounderSetupAdvisorAccess(teamId, supabase);
   // Offene Hinweise der Programm-Begleitung (02.12.2026): oben als Liste der Themen, der Hinweis selbst steht am Thema.
   const openHintKeys = Array.from(new Set((await getTeamSetupHints(supabase, teamId)).filter((h) => !h.resolved).map((h) => h.itemKey)));
   const tHints = await getTranslations("teams.programHints");
@@ -297,7 +294,6 @@ export default async function FounderSetupPage({ params, searchParams }: Props) 
         </Link>
       </section>
 
-      <FounderSetupAdvisorAccessPanel teamId={teamId} access={advisorAccess} />
       <p className="mt-8 rounded-control bg-page px-4 py-3 text-xs leading-6 text-muted">{t("legalGeneral")}</p>
     </main>
   );

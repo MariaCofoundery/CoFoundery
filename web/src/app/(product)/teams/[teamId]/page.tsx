@@ -28,7 +28,6 @@ import { financingHref } from "@/features/financing/financingModel";
 import { TeamDepartureCard } from "@/features/teams/TeamDepartureCard";
 import { getOpenTeamDepartures } from "@/features/teams/teamDepartureData";
 import { parseTeamReadiness } from "@/features/reporting/workstyle/teamReadiness";
-import { FounderRelationshipAdvisorPanel } from "@/features/teams/FounderRelationshipAdvisorPanel";
 import { ProgramConsentPending } from "@/features/advisor/ProgramConsentPending";
 import { OpenSetupHints } from "@/features/teams/OpenSetupHints";
 import { TeamConversationNotes } from "@/features/teams/TeamConversationNotes";
@@ -215,15 +214,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
   const setupCounts = setup?.started ? countFounderSetupStatuses(setup) : null;
   const rosterChanged = Boolean(setup?.items.some((item) => item.rosterConfirmationMissing));
   const isPairTeam = team.members.length === 2;
-  // Nur verbundene Begleitung aus dem bestehenden Paar-Reader - keine neue
-  // Advisor-Abfrage, keine Ableitung aus Rollen.
-  const linkedAdvisors = [
-    ...new Set(
-      team.advisors
-        .filter((advisor) => advisor.status === "linked")
-        .flatMap((advisor) => (advisor.advisorName?.trim() ? [advisor.advisorName.trim()] : []))
-    ),
-  ];
 
   const team64 = encodeURIComponent(team.id);
   const waitingCount = (teamShareActive ? 0 : 1) + (rosterChanged ? 1 : 0);
@@ -275,9 +265,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
         <p role="status" className="mt-3 rounded-control bg-page px-4 py-3 text-small text-ink-soft">
           {departureT(query.austritt === "aufgeloest" ? "dissolvedFeedback" : query.austritt === "weiter" ? "continueFeedback" : query.austritt === "gespeichert" ? "savedFeedback" : "error")}
         </p>
-      ) : null}
-      {linkedAdvisors.length > 0 ? (
-        <p className="mt-3 text-body text-muted">{t("header.advisors", { names: linkedAdvisors.join(", ") })}</p>
       ) : null}
       <TeamInviteLinks
         teamId={team.id}
@@ -548,8 +535,6 @@ export default async function TeamHomebasePage({ params, searchParams }: TeamHom
             </details>
           ) : null}
         </div>
-
-        <FounderRelationshipAdvisorPanel team={team} names={names} />
 
         <LeaveTeamSection teamId={team.id} memberCount={team.members.length} failed={query.verlassen === "fehler"} />
       </div>

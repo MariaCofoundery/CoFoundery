@@ -13,17 +13,6 @@ export type FounderTeamAlignmentEntry = {
   participantUserIds: [string, string];
 };
 
-export type FounderTeamAdvisorEntry = {
-  id: string;
-  relationshipId: string;
-  participantUserIds: [string, string];
-  advisorName: string | null;
-  founderAApproved: boolean;
-  founderBApproved: boolean;
-  linkedAt: string | null;
-  status: "pending" | "approved" | "invited" | "linked" | "revoked";
-};
-
 export type FounderTeamHomebase = {
   id: string;
   name: string | null;
@@ -33,7 +22,6 @@ export type FounderTeamHomebase = {
   teamContext: FounderTeamContext;
   members: FounderTeamMemberSummary[];
   alignment: FounderTeamAlignmentEntry[];
-  advisors: FounderTeamAdvisorEntry[];
 };
 
 export type FounderTeamDashboardSummary = Pick<
@@ -69,16 +57,6 @@ export type RelationshipRow = {
   created_at: string;
 };
 
-export type RelationshipAdvisorRow = {
-  id: string;
-  relationship_id: string;
-  advisor_name?: string | null;
-  founder_a_approved?: boolean;
-  founder_b_approved?: boolean;
-  linked_at?: string | null;
-  status: string;
-};
-
 export type DisplayNameRow = {
   user_id: string;
   display_name: string | null;
@@ -90,7 +68,6 @@ export type FounderTeamHomebaseRows = {
   team: FounderTeamRow | null;
   members: FounderTeamMemberRow[];
   relationships: RelationshipRow[];
-  advisors: RelationshipAdvisorRow[];
   profileNames: DisplayNameRow[];
   discoveryNames: DisplayNameRow[];
 };
@@ -185,31 +162,6 @@ export function buildFounderTeamHomebaseReadModel(params: {
     participantUserIds: [relationship.user_a_id, relationship.user_b_id],
   }));
 
-  const advisors = rows.advisors.flatMap<FounderTeamAdvisorEntry>((advisor) => {
-    if (!relationshipIds.has(advisor.relationship_id)) return [];
-    const relationship = relationships.find((row) => row.id === advisor.relationship_id);
-    if (!relationship) return [];
-    const status =
-      advisor.status === "revoked" ||
-      advisor.status === "linked" ||
-      advisor.status === "approved" ||
-      advisor.status === "invited"
-        ? advisor.status
-        : "pending";
-    return [
-      {
-        id: advisor.id,
-        relationshipId: relationship.id,
-        participantUserIds: [relationship.user_a_id, relationship.user_b_id],
-        advisorName: advisor.advisor_name ?? null,
-        founderAApproved: advisor.founder_a_approved === true,
-        founderBApproved: advisor.founder_b_approved === true,
-        linkedAt: advisor.linked_at ?? null,
-        status,
-      },
-    ];
-  });
-
   return {
     id: rows.team.id,
     name: normalizeDisplayName(rows.team.name),
@@ -224,6 +176,5 @@ export function buildFounderTeamHomebaseReadModel(params: {
       createdAt: member.created_at,
     })),
     alignment,
-    advisors,
   };
 }

@@ -94,7 +94,7 @@ test("homebase placement, controls, and DE/EN copy follow the Slice 2A contract"
     "Read My Mind steht vor dem Commitment Lab"
   );
   assert.ok(
-    cardPosition < homebase.indexOf("<FounderRelationshipAdvisorPanel"),
+    cardPosition < homebase.indexOf("<LeaveTeamSection"),
     "Read My Mind steht ausserhalb der Uebungen zu zweit"
   );
   assert.match(form, /type=\{multi \? "checkbox" : "radio"\}/);

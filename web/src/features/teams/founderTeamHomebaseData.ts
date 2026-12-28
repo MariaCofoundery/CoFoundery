@@ -9,7 +9,6 @@ import {
   type FounderTeamHomebase,
   type FounderTeamMemberRow,
   type FounderTeamRow,
-  type RelationshipAdvisorRow,
   type RelationshipRow,
 } from "@/features/teams/founderTeamHomebaseModel";
 
@@ -105,33 +104,7 @@ export async function getFounderTeamHomebase(
     { teamId: normalizedTeamId, userIds: memberIds },
   ]);
 
-  if (relationshipIds.length === 0) {
-    const names = await namesPromise;
-    return buildFounderTeamHomebaseReadModel({
-      currentUserId,
-      teamId: normalizedTeamId,
-      rows: {
-        team: teamResult.data as FounderTeamRow,
-        members,
-        relationships,
-        advisors: [],
-        ...names,
-      },
-    });
-  }
-
-  const [advisorResult, names] = await Promise.all([
-    // Fruehere Advisor-Zugaenge des Paars - nur noch, damit die Founder sie beenden koennen.
-    supabase
-      .from("relationship_advisors")
-      .select("id, relationship_id, advisor_name, founder_a_approved, founder_b_approved, linked_at, status")
-      .in("relationship_id", relationshipIds),
-    namesPromise,
-  ]);
-  if (advisorResult.error) {
-    throw new Error("founder_team_artifacts_unavailable");
-  }
-
+  const names = await namesPromise;
   return buildFounderTeamHomebaseReadModel({
     currentUserId,
     teamId: normalizedTeamId,
@@ -139,7 +112,6 @@ export async function getFounderTeamHomebase(
       team: teamResult.data as FounderTeamRow,
       members,
       relationships,
-      advisors: (advisorResult.data ?? []) as RelationshipAdvisorRow[],
       ...names,
     },
   });

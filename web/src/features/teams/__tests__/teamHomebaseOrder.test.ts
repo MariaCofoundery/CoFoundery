@@ -43,7 +43,7 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr m√∂gt, dann eingeklappt √
   const everyday = at('t("groups.everyday.title")');
   const extras = at('t("groups.extras.title")');
   const deepen = at('t("groups.discover.title")');
-  const advisor = at("<FounderRelationshipAdvisorPanel");
+  const advisor = at("<LeaveTeamSection");
 
   // Kern vorn, Ergaenzung danach, Hintergrund eingeklappt am Ende.
   assert.ok(at("<TeamPageHeader") < header, "der Teamkopf steht nicht ganz oben");
@@ -99,7 +99,7 @@ test("seit 04.11.2026: Grundlagen, Im Alltag, Wenn ihr m√∂gt, dann eingeklappt √
   // Teamfreigabe: fehlt sie, steht sie unter "Wartet auf euch"; steht sie, eingeklappt unten.
   assert.ok(page.indexOf("<TeamShareCard") > waiting && page.indexOf("<TeamShareCard") < core, "die fehlende Teamfreigabe steht nicht oben");
   assert.ok(page.lastIndexOf("<TeamShareCard") > at("<FounderInTheWildHomebaseCard") && page.lastIndexOf("<TeamShareCard") < advisor, "die bestehende Teamfreigabe liegt nicht unten");
-  assert.ok(at("<LeaveTeamSection") > advisor, "Team verlassen steht nicht am Ende");
+  assert.ok(at("<LeaveTeamSection") >= advisor && at("<LeaveTeamSection") > deepen, "Team verlassen steht nicht am Ende");
 });
 
 test("die Statuszeile behaelt vier getrennte Zustaende ohne Gesamtwert", () => {

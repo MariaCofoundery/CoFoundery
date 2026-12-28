@@ -76,7 +76,7 @@ test("homebase presents localized real avatars with initials fallback in the int
 
   const founder = page.indexOf("<TeamOverview");
   const setup = page.indexOf('aria-labelledby="team-glance-title"');
-  const advisor = page.indexOf("<FounderRelationshipAdvisorPanel");
+  const advisor = page.indexOf("<LeaveTeamSection");
   assert.ok(founder >= 0 && founder < setup && setup < advisor);
   // Alte Paar-Auswertungen und Vereinbarungen (Werkbuch, Matching) gibt es seit 28.12.2026 nicht mehr.
   assert.doesNotMatch(page, /team-alignment-title|team-agreements-title/);

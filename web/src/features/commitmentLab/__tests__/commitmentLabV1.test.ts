@@ -190,7 +190,7 @@ test("homebase keeps pair Commitment Lab optional in 'Vertiefen', apart from Set
   const deepen = page.indexOf('t("groups.discover.title")');
   const lab = page.indexOf('id="commitment-lab-title"');
   const setup = page.indexOf('id="team-glance-title"');
-  const advisor = page.indexOf("<FounderRelationshipAdvisorPanel");
+  const advisor = page.indexOf("<LeaveTeamSection");
   // Seit 04.11.2026: Setup ist eine Grundlage (vorn), das Lab eine Uebung zu zweit (eingeklappt
   // danach). Den Rueckblick gibt es seit 28.12.2026 nicht mehr.
   assert.ok(deepen >= 0 && setup >= 0 && setup < deepen && lab > deepen && advisor > lab);

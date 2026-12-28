@@ -25,7 +25,6 @@ function emptyRows(overrides: Partial<FounderTeamHomebaseRows> = {}): FounderTea
       { team_id: teamId, user_id: bobId, created_at: "2026-08-01T10:01:00.000Z" },
     ],
     relationships: [],
-    advisors: [],
     profileNames: [
       {
         user_id: aliceId,
@@ -85,7 +84,7 @@ test("two-founder team without artifacts remains a valid quiet homebase", () => 
     ]
   );
   assert.deepEqual(homebase.alignment, []);
-  assert.deepEqual(homebase.advisors, []);
+  assert.equal("advisors" in homebase, false);
 });
 
 test("three-founder homebase aggregates only authorized pair artifacts without a team score", () => {
@@ -131,11 +130,6 @@ test("three-founder homebase aggregates only authorized pair artifacts without a
         created_at: "2026-08-05T10:00:00.000Z",
       },
     ],
-    advisors: [
-      { id: "advisor-ac", relationship_id: "rel-ac", status: "linked" },
-      { id: "advisor-revoked", relationship_id: "rel-ab", status: "revoked" },
-      { id: "advisor-foreign", relationship_id: "rel-foreign", status: "linked" },
-    ],
     discoveryNames: [
       { user_id: bobId, display_name: "Bob" },
       { user_id: caraId, display_name: "Cara" },
@@ -157,8 +151,7 @@ test("three-founder homebase aggregates only authorized pair artifacts without a
     ["rel-ab", "rel-ac"]
   );
   assert.equal("agreements" in homebase, false);
-  assert.deepEqual(homebase.advisors.map((advisor) => advisor.id), ["advisor-ac", "advisor-revoked"]);
-  assert.equal(homebase.advisors[1]?.status, "revoked");
+  assert.equal("advisors" in homebase, false);
   assert.equal("score" in homebase, false);
 });
 
@@ -257,8 +250,7 @@ test("homebase and dashboard system copy stay structurally parallel in DE and EN
 });
 
 // GEAENDERT am 28.12.2026: Die Paar-Begleitung ist entfernt; die Team-Startseite liest keine
-// Einladungs-ID je Paar mehr (kein `report_runs`). Geblieben sind die frueheren Advisor-Zugaenge,
-// nur damit die Founder sie beenden koennen - ohne Berichtsinhalt.
+// Einladungs-ID je Paar mehr (kein `report_runs`). Die frueheren Advisor-Zugaenge sind mit ihrer Tabelle weg.
 test("pair entries carry no invitation and the homebase loader reads no report content", () => {
   const rows = emptyRows({
     relationships: [{ id: "rel-ab", user_a_id: aliceId, user_b_id: bobId, founder_team_id: teamId, created_at: "2026-08-01" }],
@@ -267,6 +259,6 @@ test("pair entries carry no invitation and the homebase loader reads no report c
   assert.deepEqual(Object.keys(model!.alignment[0]).sort(), ["participantUserIds", "relationshipId"]);
   const data = readFileSync("src/features/teams/founderTeamHomebaseData.ts", "utf8");
   assert.doesNotMatch(data, /report_runs|invitation_id/);
-  assert.match(data, /\.from\("relationship_advisors"\)/);
+  assert.doesNotMatch(data, /relationship_advisors/);
   assert.doesNotMatch(data, /founder_alignment_workbooks|matching_report_runs|matching_workspace|payload/);
 });
