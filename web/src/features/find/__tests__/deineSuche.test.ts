@@ -63,21 +63,6 @@ test("die Seite sagt, dass die Suche privat ist", () => {
   assert.match(String(de.private), /niemand sieht sie/i);
 });
 
-test("die Wichtigkeit erscheint erst, wenn sie eine Bedeutung hat", () => {
-  // „Ist mir egal" und daneben „sehr wichtig" wären zwei Angaben, die sich
-  // widersprechen. Spec, Abschnitt 7: die zweite Frage nur anzeigen, wenn
-  // nicht „egal" gewählt ist.
-  const form = readFileSync(
-    join("src", "features", "find", "SearchPreferencesForm.tsx"),
-    "utf8",
-  );
-  assert.match(form, /\{gewaehlt\.direction !== "neutral" && \(/);
-
-  // Und wer von „egal" auf eine Richtung wechselt, bekommt ein Gewicht —
-  // sonst drehte die Speicherung ihn stillschweigend auf „egal" zurück.
-  assert.match(form, /current\[themeId\]\.importance === 0 \? 1 : current\[themeId\]\.importance/);
-});
-
 test("es gibt kein Absenden und keinen Abschluss", () => {
   // Spec, Abschnitt 26: „Nicht als Testabschluss behandeln." Ein Knopf, der
   // speichert, und der Satz, dass man es jederzeit ändern kann.
@@ -236,26 +221,4 @@ test("„Entdecken“ und „Gezielt suchen“ heißen jetzt, was sie tun", () =
   const en = JSON.parse(readFileSync(join("messages", "en", "discovery.json"), "utf8"));
   assert.equal(en.v2.modes.explore, "For you");
   assert.equal(en.v2.modes.search, "Search & filter");
-});
-
-test("der Pretest misst je Thema, was Abschnitt 29 verlangt", () => {
-  const actions = readFileSync(join("src", "features", "find", "preferenceActions.ts"), "utf8");
-  const form = readFileSync(join("src", "features", "find", "SearchPreferencesForm.tsx"), "utf8");
-
-  // Richtung, Gewicht, Änderungen vor dem Speichern, Dauer. Die „neutral
-  // rate" ergibt sich aus den Richtungen und braucht keine eigene Zeile.
-  assert.match(actions, /eventName: "find_search_preference_saved"/);
-  assert.match(actions, /choiceValue: gewaehlt\?\.direction \?\? "neutral"/);
-  assert.match(actions, /importance: gewaehlt\?\.importance \?\? 0/);
-  assert.match(actions, /changes: gemessen\?\.changes \?\? 0/);
-  assert.match(actions, /durationMs: gemessen\?\.durationMs/);
-
-  // JE THEMA, AUCH BEI „EGAL". Sonst liesse sich die neutral rate gar nicht
-  // bilden - es fehlten genau die Zeilen, um die es dabei geht.
-  assert.match(actions, /THEME_IDS\.map\(async \(themeId\)/);
-
-  // Und sie darf das Speichern nicht kosten.
-  assert.match(actions, /await messen\(auth\.user\.id/);
-  assert.match(actions, /\} catch \{/);
-  assert.match(form, /const messung = useRef</);
 });

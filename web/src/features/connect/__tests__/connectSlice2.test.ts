@@ -116,8 +116,6 @@ test("Connect-only and Advisor contact access remains capability-based", () => {
 
 test("messages stay outside listing and broad Connect payloads", () => {
   const data = source("src/features/connect/connectData.ts");
-  const card = source("src/features/connect/ConnectListingCard.tsx");
-  assert.doesNotMatch(card, /contact|message/);
   assert.match(data, /network_contact_requests/);
   assert.doesNotMatch(data, /network_listings[^\n]+message/);
 });

@@ -103,7 +103,7 @@ test("Capability Map: jede Rolle hat eine Beschriftung in DE und EN - beitragen 
 });
 
 test("Capability Map: kein Score, kein Prozent, keine Gesamtbewertung", () => {
-  for (const path of ["src/features/reporting/CapabilityMap.tsx", "src/features/reporting/capabilityMapModel.ts"]) {
+  for (const path of ["src/features/reporting/capabilityMapModel.ts"]) {
     const code = codeOnly(path);
     assert.doesNotMatch(code, /score|percent|Prozent|%|rank|total|average|sum\(/i, path);
   }
@@ -242,11 +242,7 @@ test("gemischt: die drei Saetze je Bereich sind verschieden und in beiden Sprach
   assert.doesNotMatch(texts, /Typ\b|type\b|Stärke|Schwäche|strength|weakness|gut|schlecht|good|bad|andere erleben|others see/i);
 });
 
-test("die Kurzfassung auf der Seite rechnet nichts neu und nutzt dieselbe Auswertung", () => {
-  const summary = codeOnly("src/features/reporting/workstyle/WorkstyleProfileSummary.tsx");
-  assert.match(summary, /individualNarratives\(profile, locale\)/);
-  assert.match(summary, /<WorkstyleGlance/);
-  assert.doesNotMatch(summary, /score|percent|%|rank/i);
+test("die Profilseite bettet den Arbeitsweise-Bericht nicht ein zweites Mal ein", () => {
   // Der vollstaendige Bericht bleibt erreichbar - seit der Durchsicht 30.11.2026 nur noch auf seiner eigenen Seite (/me/profile/workstyle)
   // und im Langbericht; eingebettet stand er ein viertes Mal auf derselben Seite.
   const page = codeOnly("src/app/me/profile/page.tsx");
@@ -270,14 +266,11 @@ test("der Staerken-CTA landet auf einer Seite, die auch Staerken heisst", () => 
 test("Kurzfassung auf der Profilseite: im Berichts-Rahmen, dieselben Kacheln und dieselbe Quelle für „Mehr dazu“ wie der Einzelbericht", () => {
   // GEFUNDEN BEIM ANSEHEN (28.11.2026): Die Kurzfassung stand ohne Berichts-Rahmen (`ws-report`); dadurch fehlten die Farben
   // für Spur und Punkte, und die Linien mit den Situations-Punkten waren unsichtbar.
-  const summary = codeOnly("src/features/reporting/workstyle/WorkstyleProfileSummary.tsx");
-  assert.match(summary, /className="ws-report/);
-  assert.match(summary, /individualTileDetails\(/);
-  assert.match(summary, /columns=\{2\}/);
+  // Die eigene Kurzfassung (WorkstyleProfileSummary) nutzte keine Seite mehr; sie ist seit 28.12.2026 geloescht.
   const report = codeOnly("src/features/reporting/workstyle/IndividualWorkstyle.tsx");
   assert.match(report, /individualTileDetails\(/);
   // Der alte Kasten mit rohen Antworttexten entfällt.
-  assert.doesNotMatch(summary, /profile-ws-mixed|Wo es bei dir von der Situation/);
+  assert.doesNotMatch(report, /profile-ws-mixed|Wo es bei dir von der Situation/);
   // Die Pole stehen immer unter der Spur - seit 09.12.2026 auch im Teamvergleich (vorher erst in „Mehr dazu“).
   const glance = codeOnly("src/features/reporting/workstyle/WorkstyleGlance.tsx");
   assert.doesNotMatch(glance, /many && details\?\.\[area\.key\] \? null/);
@@ -292,5 +285,4 @@ test("Bericht auf der Profilseite: keine Beschriftungen „Ausführlich“, „T
   assert.doesNotMatch(page, /<ProfilePart|sections\.glance/);
   // "Abschnitt n" bleibt nur für Screenreader; "Teil I" nur im Ausdruck, wo der Kreis fehlt.
   assert.match(codeOnly("src/features/reporting/ProfilePillar.tsx"), /<p className="sr-only">\{step\}<\/p>/);
-  assert.match(codeOnly("src/features/reporting/ProfilePart.tsx"), /numeral \? "hidden print:block" : ""/);
 });

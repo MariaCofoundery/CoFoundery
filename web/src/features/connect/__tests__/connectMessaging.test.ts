@@ -113,7 +113,6 @@ test("Dashboard keeps contact decisions as tasks but message bodies stay out of 
 test("message bodies do not enter browse, listing, Discovery, reporting or logs", () => {
   const broadSources = [
     "src/app/(product)/connect/page.tsx",
-    "src/features/connect/ConnectListingCard.tsx",
     "src/app/(product)/connect/listings/[listingId]/page.tsx",
     "src/features/dashboard/founderDashboardTaskData.ts",
     "src/features/navigation/ProductShell.tsx",

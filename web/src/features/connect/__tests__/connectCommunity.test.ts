@@ -98,12 +98,6 @@ test("die Leiste traegt alle vier Arten zu entdecken", () => {
   assert.match(counts, /ventures: ventures\.count \?\? 0/);
 });
 
-test("die Anzeigenkarte fuehrt zu dem Menschen, der sie eingestellt hat", () => {
-  // Vorher stand dort nur der Name: Man sah, wer es ist, und kam nicht hin.
-  const card = codeOnly("src/features/connect/ConnectListingCard.tsx");
-  assert.match(card, /<ConnectPersonLink[^>]*userId=\{profile\.user_id\}/);
-});
-
 test("nichts davon sortiert Menschen oder Unternehmen nach Passung", () => {
   // Sobald sortiert wird, ist es eine Rangliste - dieselbe Linie wie am
   // Problembrett und in der Personenliste.

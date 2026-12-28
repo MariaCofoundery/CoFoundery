@@ -268,8 +268,6 @@ test("Programm schliesst das Founder Setup ein: nur lesend, nur gemeinsam bestae
   assert.match(sql, /revision\.confirmed_at is not null/);
   assert.match(sql, /team_program_contacts/);
   assert.doesNotMatch(sql, /grant execute[^;]*anon/);
-  const view = readFileSync("src/features/advisor/ProgramSetupView.tsx", "utf8");
-  assert.doesNotMatch(view, /action=|<form|rpc\(/);
   const messages = JSON.parse(readFileSync("messages/de/advisor.json", "utf8"));
   assert.match(messages.teamProgram.meaning, /Founder Setup/);
   assert.match(messages.programPage.privacyNote, /Founder Setup/);

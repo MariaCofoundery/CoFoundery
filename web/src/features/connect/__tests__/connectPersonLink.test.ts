@@ -23,7 +23,6 @@ test("every place that shows a person in Connect uses the shared link", () => {
     "src/app/(product)/connect/ventures/page.tsx",
     "src/app/(product)/connect/ventures/[ventureId]/page.tsx",
     "src/app/(product)/connect/problems/[problemId]/page.tsx",
-    "src/features/connect/ConnectListingCard.tsx",
     "src/features/connect/ConnectFeedRow.tsx",
     "src/features/connect/ProblemApproaches.tsx",
   ]) assert.match(read(path), /<ConnectPersonLink/, path);

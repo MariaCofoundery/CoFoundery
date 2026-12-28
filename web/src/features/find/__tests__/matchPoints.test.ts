@@ -121,13 +121,9 @@ test("die alten Alignment-Dimensionen stehen nicht mehr in FIND", () => {
   }
 });
 
-test("ohne eigene Suche steht dort der Weg dorthin, nicht ein leerer Kasten", () => {
-  const view = readFileSync(join("src", "features", "find", "MatchPointsView.tsx"), "utf8");
-  assert.match(view, /if \(!hasPreferences\)/);
-  assert.match(view, /href="\/discovery\/suche"/);
-
-  // Und das ist eine Aussage über die EIGENE Suche - nicht darüber, ob die
-  // andere Person etwas festgelegt hat.
+test("der Hinweis ohne eigene Suche spricht über die EIGENE Suche", () => {
+  // Die alte Ansicht (MatchPointsView) nutzte keine Seite mehr; sie ist seit 28.12.2026 geloescht. Der Text bleibt:
+  // eine Aussage über die eigene Suche - nicht darüber, ob die andere Person etwas festgelegt hat.
   const de = JSON.parse(readFileSync(join("messages", "de", "find.json"), "utf8")).points;
   assert.match(String(de.noPreferences), /^Du hast/);
 });

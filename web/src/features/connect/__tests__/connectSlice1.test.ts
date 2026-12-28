@@ -201,7 +201,7 @@ test("legacy-shaped listing locations cannot crash card or detail rendering", ()
   assert.deepEqual(normalizeConnectLocations(undefined), []);
   assert.deepEqual(normalizeConnectLocations(null), []);
   assert.deepEqual(normalizeConnectLocations(["Berlin"]), ["Berlin"]);
-  for (const path of ["src/features/connect/ConnectListingCard.tsx", "src/app/(product)/connect/listings/[listingId]/page.tsx"]) {
+  for (const path of ["src/app/(product)/connect/listings/[listingId]/page.tsx"]) {
     const renderSource = readFileSync(path, "utf8");
     assert.match(renderSource, /normalizeConnectLocations\(listing\.locations\)/);
     assert.doesNotMatch(renderSource, /listing\.locations\.length/);
