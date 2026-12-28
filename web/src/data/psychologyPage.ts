@@ -49,6 +49,35 @@ export const psychologyPage = {
     visibility: { name: "Visibility & Courage", question: "Wie zeige ich, was ich kann?", text: "Auftreten, Preise nennen, pitchen, ohne sich zu verbiegen." },
     decision: { name: "Decision Psychology", question: "Was verzerrt unser Urteil?", text: "Versunkene Kosten, Ankereffekt, die lauteste Person im Raum." },
   } satisfies Record<OfferArea, { name: string; question: string; text: string }>,
+  // Was ein Team aus einem Workshop dieser Welt mitnimmt (Entwurf 28.12.2026, Maria schaut noch drueber).
+  // Je Welt einmal geschrieben statt 40-mal; steht auf jeder Workshop-Seite der Welt.
+  takeaways: {
+    cofounder: [
+      "Ihr wisst, was ihr voneinander erwartet. Ausgesprochen, nicht vermutet.",
+      "Ein, zwei Annahmen über euch, die ihr in den nächsten Wochen wirklich ausprobiert.",
+      "Absprachen, wer was einbringt und was jede:r braucht. Schriftlich, zum Wiederanschauen.",
+    ],
+    team: [
+      "Ihr seht, wer bei euch gerade wirklich entscheidet, und ob das so bleiben soll.",
+      "Eine Regel für Streit, die ihr ausprobiert, bevor es kracht.",
+      "Klarheit, was ihr unter fair versteht, bei Zeit, Geld und Verantwortung.",
+    ],
+    identity: [
+      "Du erkennst deine Muster unter Druck, und woran du sie früh merkst.",
+      "Ein paar Sätze für schlechte Tage, die dich auffangen statt fertigmachen.",
+      "Eine Abmachung, wie ihr euch im Team gegenseitig auffangt.",
+    ],
+    visibility: [
+      "Du sagst deinen Preis, ohne dich zu entschuldigen. Geübt, nicht nur besprochen.",
+      "Einen Pitch, der nach dir klingt und nicht nach Vorlage.",
+      "Den einen Anruf oder die eine Nachricht, die du danach wirklich machst.",
+    ],
+    decision: [
+      "Ihr kennt die Denkfallen, in die ihr als Team am liebsten tappt.",
+      "Eine einfache Regel, wann eine Entscheidung gut genug ist.",
+      "Einen frischen Blick auf eine echte Entscheidung, die bei euch gerade ansteht.",
+    ],
+  } satisfies Record<OfferArea, readonly string[]>,
   strip: { label: "Workshop-Themen", prev: "Vorheriger Workshop", next: "Nächster Workshop", formats: "Impuls · Workshop · Begleitung", view: "Ansehen →" },
   steps: {
     label: "So läuft es",
@@ -177,6 +206,8 @@ export const psychologyPage = {
     back: "← Die Psychologie des Gründens",
     title: "Alle Themen",
     sub: "Sortiert nach den fünf Themenwelten. Jedes Thema gibt es als Impuls, Workshop oder Begleitung.",
+    jump: "Zu einer Welt springen",
+    topics: "Themen",
   },
   detail: {
     workshop: "Workshop",
@@ -192,5 +223,20 @@ export const psychologyPage = {
     checks: ["Für 2 bis 4 Gründende", "Als Teil einer Programm-Reihe buchbar", "Coaching, keine Therapie"],
     lead: "Leitung",
     related: "Passt oft dazu",
+    exerciseLabel: "Eine Übung aus diesem Workshop",
+    worldLabel: "Aus der Welt",
+    aboutTitle: "Darum geht es",
+    flowTitle: "So läuft dieser Workshop",
+    flow: [
+      { title: "Vorgespräch", text: "20 Minuten, kostenlos. Ihr erzählt, was gerade hakt, und wir schauen, ob dieses Thema passt." },
+      { title: "Workshop", text: "Mit der Übung oben und ein paar weiteren. Online oder vor Ort, mit eurem echten Fall statt Folien." },
+      { title: "Danach", text: "Ihr geht mit Absprachen raus, schriftlich. Wer mag, nimmt sie mit ins Founder Setup von Made2Found." },
+    ],
+    takeawaysTitle: "Was ihr mitnehmt",
+    formatsHead: "Drei Formate.",
+    formatsMark: "Ein Thema.",
+    moreInWorld: "Weiter in dieser Welt",
+    prev: "Vorheriger Workshop",
+    next: "Nächster Workshop",
   },
 } as const;

@@ -157,9 +157,13 @@ test("Preise (28.12.2026): Endpreis pro Team inkl. USt., Pilotpreis nur mit Scha
   assert.match(psychologyPage.programs.fine, /netto/);
   assert.match(psychologyPage.detail.formatsFine, /inkl\. USt\./);
   assert.match(parts, /\{price \? <span className=\{s\.amtNote\}>\{c\.formats\.vat\}<\/span> : null\}/);
-  assert.match(parts, /\{c\.pilot\.on \? \(/);
+  assert.match(parts, /return c\.pilot\.on \? \(/);
   assert.equal(typeof psychologyPage.pilot.on, "boolean");
-  for (const page of [landing, detail]) assert.match(page, /<PriceCards /);
+  assert.match(landing, /<PriceCards /);
+  assert.match(detail, /<PriceBar formats=\{offer\.formatList\} \/>/);
+  // Beide Preisansichten nennen den Preis pro Team inkl. USt. und zeigen den Pilotpreis nur mit Schalter
+  assert.equal(parts.match(/\{price \? <span className=\{s\.amtNote\}>\{c\.formats\.vat\}<\/span> : null\}/g)?.length, 2);
+  assert.equal(parts.match(/<Pilot \/>/g)?.length, 2);
   assert.match(landing, /c\.formats\.boundary/);
 });
 
@@ -167,4 +171,30 @@ test("strukturierte Daten: Workshop-Preise gelten inkl. USt., wie auf der Seite"
   const seo = readFileSync("src/features/offers/public/publicSeo.ts", "utf8");
   assert.match(seo, /valueAddedTaxIncluded: true/);
   assert.doesNotMatch(seo, /valueAddedTaxIncluded: false/);
+});
+
+test("Workshop-Welten (28.12.2026): eigene Farbe und Sternbild je Welt, Uebung als Herzstueck, Blaettern in der Welt", () => {
+  const motif = read("components/site/WorldMotif.tsx");
+  const css = read("components/site/site.module.css");
+  for (const area of OFFER_AREAS) {
+    assert.match(motif, new RegExp(`\\b${area}: \\{`), area);
+    assert.match(css, new RegExp(area === "cofounder" ? "\\.world \\{ --w:" : `\\.world\\[data-world="${area}"\\]`), area);
+    const takeaways = psychologyPage.takeaways[area];
+    assert.equal(takeaways.length, 3, area);
+    for (const t of takeaways) assert.doesNotMatch(t, /\d+\s?%|garantiert|Score|Rangliste/i, area);
+  }
+  assert.match(motif, /aria-hidden="true"/);
+  // Detailseite: Welt um alles, Uebung (summary) gross, Ablauf, Mitnehmen, Blaettern innerhalb der Welt
+  assert.match(detail, /<div className=\{s\.world\} data-world=\{offer\.area \?\? "cofounder"\}>/);
+  assert.match(detail, /<blockquote className=\{s\.exText\}[^>]*>\{offer\.summary\}<\/blockquote>/);
+  assert.match(detail, /c\.detail\.flow\.map/);
+  assert.match(detail, /c\.takeaways\[offer\.area\]/);
+  assert.match(detail, /catalog\.offers\.filter\(\(o\) => o\.area === offer\.area\)/);
+  const order = ["exCard", "flowGrid", "<PriceBar", "leadBox", "moreInWorld", "c.detail.related", "<RequestSection"].map((m) => detail.indexOf(m));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert.ok(order.every((i) => i > 0));
+  // Alle Themen: Sprungleiste und Kapitel je Welt
+  assert.match(themen, /<nav aria-label=\{c\.all\.jump\}/);
+  assert.match(themen, /<WorldMotif area=\{group\.area\} \/>/);
+  assert.match(landing, /data-world=\{group\.area\}/);
 });

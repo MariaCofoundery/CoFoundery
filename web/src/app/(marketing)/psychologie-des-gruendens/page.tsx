@@ -79,7 +79,7 @@ export default async function PsychologyPage({ searchParams }: { searchParams: P
           </div>
           <div className={s.grid3}>
             {groups.map((group) => (
-              <article key={group.area} className={s.card} data-public-world={group.area} data-glow data-r>
+              <article key={group.area} className={`${s.card} ${s.world} ${s.worldCard}`} data-public-world={group.area} data-world={group.area} data-glow data-r>
                 <span className={s.cardQ}>{c.areaCopy[group.area].question}</span>
                 <h3 className={s.cardTitle}>{c.areaCopy[group.area].name}</h3>
                 <p className={s.cardText}>{c.areaCopy[group.area].text}</p>

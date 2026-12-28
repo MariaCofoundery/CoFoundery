@@ -26,13 +26,41 @@ export function PriceCards({ formats, cta }: { formats: readonly PublicFormat[];
           );
         })}
       </div>
-      {c.pilot.on ? (
-        <div className={s.pilot} data-r>
-          <span className={`${s.tag} ${s.tagV}`}>{c.pilot.label}</span>
-          <b>{c.pilot.title}</b>
-          <p>{c.pilot.text}</p>
-        </div>
-      ) : null}
+      <Pilot />
+    </>
+  );
+}
+
+/** Pilotpreis, nur solange der Schalter in psychologyPage an ist. */
+function Pilot() {
+  return c.pilot.on ? (
+    <div className={s.pilot} data-r>
+      <span className={`${s.tag} ${s.tagV}`}>{c.pilot.label}</span>
+      <b>{c.pilot.title}</b>
+      <p>{c.pilot.text}</p>
+    </div>
+  ) : null;
+}
+
+/** Die drei Formate als eine ruhige Leiste, fuer die Seite eines einzelnen Workshops (28.12.2026). */
+export function PriceBar({ formats }: { formats: readonly PublicFormat[] }) {
+  return (
+    <>
+      <div className={s.priceBar} data-r>
+        {formats.map((format) => {
+          const price = formatPriceFrom(format.priceFromCents);
+          return (
+            <div key={format.key} className={`${s.priceCell} ${format.highlighted ? s.priceCellHi : ""}`} data-public-format={format.key}>
+              {format.highlighted ? <span className={s.badge}>{c.formats.highlighted}</span> : null}
+              <span className={s.priceName}>{format.title}</span>
+              <span className={s.muted}>{format.durationNote}</span>
+              <span className={s.priceAmt}>{price ?? c.formats.onRequest}</span>
+              {price ? <span className={s.amtNote}>{c.formats.vat}</span> : null}
+            </div>
+          );
+        })}
+      </div>
+      <Pilot />
     </>
   );
 }
