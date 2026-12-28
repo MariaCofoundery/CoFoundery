@@ -76,7 +76,6 @@ test("revoked advisors fail the shared report and workbook authorization predica
   assert.doesNotMatch(advisorAccess, /\.in\("status", \[[^\]]*"revoked"/);
   assert.match(advisorAccess, /An explicit founder revoke always wins over historical compatibility sync/);
   assert.match(advisorContext, /hasRelationshipAdvisorRecord/);
-  assert.match(workbookActions, /!advisorRelationshipContext\.hasRelationshipAdvisorRecord/);
   assert.match(advisorReportData, /!hasAccess && !relationshipResolution\.hasRelationshipAdvisorRecord/);
   assert.match(advisorTeamInviteData, /must never undo a founder revoke/);
 });

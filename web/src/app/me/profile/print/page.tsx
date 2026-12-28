@@ -27,7 +27,6 @@ import {
   printFileName,
   type PrintMode,
 } from "@/features/reporting/profilePrint";
-import { getRequestLocale } from "@/i18n/getLocale";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
 
 /**
@@ -118,7 +117,6 @@ export async function generateMetadata({ searchParams }: { searchParams: Params 
 }
 
 export default async function ProfilePrintPage({ searchParams }: { searchParams: Params }) {
-  const locale = await getRequestLocale();
   const {
     data: { user },
   } = await getRequestUser();

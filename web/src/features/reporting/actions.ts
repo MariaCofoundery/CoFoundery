@@ -180,10 +180,6 @@ type ReportRunInvitationRow = {
   created_at?: string;
 };
 
-type BackfillInvitationIdRow = {
-  id: string;
-};
-
 type FinalizeInvitationRpcRow = {
   ready: boolean | null;
   report_run_id: string | null;
@@ -1610,7 +1606,7 @@ async function ensureReportRunForInvitationWithPrivilegedClient(
   return { ok: false, reason: "insert_failed", detail: "report_run_not_found_after_finalize" };
 }
 
-export async function ensureReportRunForInvitation(invitationId: string): Promise<EnsureReportRunResult> {
+async function ensureReportRunForInvitation(invitationId: string): Promise<EnsureReportRunResult> {
   const normalizedInvitationId = invitationId.trim();
   if (!normalizedInvitationId) {
     return { ok: false, reason: "invitation_not_found" };
@@ -1635,163 +1631,6 @@ export async function ensureReportRunForInvitation(invitationId: string): Promis
     sourceTag: "ensureReportRunForInvitation",
     locale: await getReportBuildLocale(),
   });
-}
-
-export async function backfillReportRunsForAcceptedInvitations(options?: {
-  limit?: number;
-  maxDurationMs?: number;
-}): Promise<BackfillReportRunsResult> {
-  const privileged = createPrivilegedClient();
-  if (!privileged) {
-    return { ok: false, reason: "missing_service_role" };
-  }
-
-  const target = Math.max(1, Math.min(Number(options?.limit ?? 50) || 50, 500));
-  const maxDurationMs = Math.max(5_000, Math.min(Number(options?.maxDurationMs ?? 20_000) || 20_000, 120_000));
-  const startedAt = Date.now();
-  let timedOut = false;
-  const scanBatchSize = 200;
-  let scannedAccepted = 0;
-  let offset = 0;
-  const candidateIds: string[] = [];
-
-  while (candidateIds.length < target) {
-    if (Date.now() - startedAt >= maxDurationMs) {
-      timedOut = true;
-      break;
-    }
-
-    const { data: invitationRows, error: invitationError } = await privileged
-      .from("invitations")
-      .select("id")
-      .eq("status", "accepted")
-      .order("accepted_at", { ascending: false })
-      .range(offset, offset + scanBatchSize - 1);
-
-    if (invitationError) {
-      return { ok: false, reason: "query_failed", detail: invitationError.message };
-    }
-
-    const rows = (invitationRows ?? []) as BackfillInvitationIdRow[];
-    if (rows.length === 0) {
-      break;
-    }
-
-    scannedAccepted += rows.length;
-    offset += rows.length;
-
-    const invitationIds = rows.map((row) => row.id).filter(Boolean);
-    if (invitationIds.length === 0) {
-      if (rows.length < scanBatchSize) break;
-      continue;
-    }
-
-    const { data: reportRows, error: reportError } = await privileged
-      .from("report_runs")
-      .select("invitation_id, payload")
-      .in("invitation_id", invitationIds);
-    if (reportError) {
-      return { ok: false, reason: "query_failed", detail: reportError.message };
-    }
-
-    const renderableReportByInvitationId = new Set(
-      ((reportRows ?? []) as ReportRunInvitationRow[])
-        .filter((row) => hasRenderableReportRunPayload(toRecord(row.payload)))
-        .map((row) => row.invitation_id)
-    );
-
-    for (const invitationId of invitationIds) {
-      if (!renderableReportByInvitationId.has(invitationId)) {
-        candidateIds.push(invitationId);
-        if (candidateIds.length >= target) break;
-      }
-    }
-
-    if (rows.length < scanBatchSize) {
-      break;
-    }
-  }
-
-  const items: BackfillReportRunItem[] = [];
-  let created = 0;
-  let waitingForAnswers = 0;
-  let skipped = 0;
-  let failed = 0;
-
-  for (const invitationId of candidateIds) {
-    if (Date.now() - startedAt >= maxDurationMs) {
-      timedOut = true;
-      break;
-    }
-
-    const result = await ensureReportRunForInvitationWithPrivilegedClient(privileged, invitationId, {
-      skipMembershipCheck: true,
-      sourceTag: "maintenance_backfill",
-    });
-
-    if (result.ok) {
-      created += 1;
-      items.push({
-        invitationId,
-        status: "created",
-        reportRunId: result.reportRunId,
-      });
-      continue;
-    }
-
-    if (result.reason === "waiting_for_answers") {
-      waitingForAnswers += 1;
-      items.push({
-        invitationId,
-        status: "waiting_for_answers",
-        reportRunId: null,
-        reason: result.reason,
-      });
-      continue;
-    }
-
-    if (
-      result.reason === "not_accepted" ||
-      result.reason === "expired" ||
-      result.reason === "revoked" ||
-      result.reason === "missing_invitee" ||
-      result.reason === "invitation_not_found"
-    ) {
-      skipped += 1;
-      items.push({
-        invitationId,
-        status: "skipped",
-        reportRunId: null,
-        reason: result.reason,
-        detail: result.detail,
-      });
-      continue;
-    }
-
-    failed += 1;
-    items.push({
-      invitationId,
-      status: "failed",
-      reportRunId: null,
-      reason: result.reason,
-      detail: result.detail,
-    });
-  }
-
-  return {
-    ok: true,
-    timedOut,
-    maxDurationMs,
-    scannedAccepted,
-    candidatesWithoutReportRun: candidateIds.length,
-    processed: items.length,
-    remainingCandidates: Math.max(0, candidateIds.length - items.length),
-    created,
-    waitingForAnswers,
-    skipped,
-    failed,
-    items,
-  };
 }
 
 export async function finalizeInvitationIfReady(invitationId: string): Promise<EnsureReportRunResult> {

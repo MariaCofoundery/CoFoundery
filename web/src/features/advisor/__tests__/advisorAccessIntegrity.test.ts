@@ -28,7 +28,7 @@ test("Legacy-Advisor-Bindung: Zustimmungen setzt nur der Server", () => {
   // Alle legitimen Schreibwege der App laufen ueber den Service-Role-Client.
   const actions = source("src/features/reporting/founderAlignmentWorkbookActions.ts");
   const writes = [...actions.matchAll(/(\w+)\s*\.from\("founder_alignment_workbook_advisors"\)\s*\.(upsert|update|insert)/g)];
-  assert.ok(writes.length > 0);
+  // Seit 28.12.2026 schreibt die App die Legacy-Bindung gar nicht mehr (das Werkbuch-Speichern ist entfernt); falls doch, nur privilegiert.
   for (const write of writes) assert.equal(write[1], "privileged", "ein Client-Schreibweg auf die Legacy-Bindung");
 });
 

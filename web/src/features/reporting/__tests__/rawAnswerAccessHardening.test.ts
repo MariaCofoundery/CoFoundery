@@ -29,10 +29,10 @@ test("the additive migration removes the invitation-wide raw-answer policy", () 
 
 test("shared report creation fails closed without the trusted server client", () => {
   const start = actionsSource.indexOf(
-    "export async function ensureReportRunForInvitation(invitationId: string)"
+    "async function ensureReportRunForInvitation(invitationId: string)"
   );
   const end = actionsSource.indexOf(
-    "export async function backfillReportRunsForAcceptedInvitations",
+    "export async function finalizeInvitationIfReady",
     start
   );
   const functionSource = actionsSource.slice(start, end);
