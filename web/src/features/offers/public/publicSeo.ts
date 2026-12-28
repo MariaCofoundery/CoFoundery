@@ -18,7 +18,7 @@ export function workshopServiceLd(origin: string, path: string, name: string, de
       "@type": "Offer",
       name: `${format.title}: ${format.durationNote}`,
       ...(format.priceFromCents !== null
-        ? { priceSpecification: { "@type": "PriceSpecification", minPrice: format.priceFromCents / 100, priceCurrency: "EUR", valueAddedTaxIncluded: false } }
+        ? { priceSpecification: { "@type": "PriceSpecification", minPrice: format.priceFromCents / 100, priceCurrency: "EUR", valueAddedTaxIncluded: true } }
         : {}),
     })),
   };

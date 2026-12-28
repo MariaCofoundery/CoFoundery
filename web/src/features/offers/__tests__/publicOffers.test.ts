@@ -162,3 +162,9 @@ test("Preise (28.12.2026): Endpreis pro Team inkl. USt., Pilotpreis nur mit Scha
   for (const page of [landing, detail]) assert.match(page, /<PriceCards /);
   assert.match(landing, /c\.formats\.boundary/);
 });
+
+test("strukturierte Daten: Workshop-Preise gelten inkl. USt., wie auf der Seite", () => {
+  const seo = readFileSync("src/features/offers/public/publicSeo.ts", "utf8");
+  assert.match(seo, /valueAddedTaxIncluded: true/);
+  assert.doesNotMatch(seo, /valueAddedTaxIncluded: false/);
+});
