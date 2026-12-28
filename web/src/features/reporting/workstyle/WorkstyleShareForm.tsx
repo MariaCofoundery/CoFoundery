@@ -1,25 +1,23 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { shareScope, revokeScopeShare } from "@/features/instruments/align/shareActions";
-import type { AssessmentScope } from "@/features/instruments/align/registries";
+import { shareProductWorkstyle } from "@/features/reporting/workstyle/actions";
 
 /**
- * Freigeben - und vorher sehen, was man freigibt.
+ * Das Arbeitsprofil freigeben - und vorher sehen, was man freigibt.
  *
  * Dieses Formular steht am eigenen Bericht, unter den eigenen Antworten. Wer
  * herunterscrollt, hat gelesen, was er teilt. Ein Dialog, der nur fragt „mit
  * wem?“, würde die Vorschau überspringen.
  *
- * JE BOGEN EINE ENTSCHEIDUNG. Das Arbeitsprofil jemandem zu zeigen ist etwas
- * anderes, als ihm die eigenen Zusagen zu einem Vorhaben zu zeigen.
+ * Die auszublendenden Fragen kommen mit der Freigabe mit (share_workstyle_product):
+ * Es gibt keinen Weg, erst freizugeben und danach zu entscheiden, was verborgen
+ * bleibt - in der Zwischenzeit wäre alles sichtbar gewesen.
  */
 
 export type ShareRecipient = { userId: string; label: string; sharedAt: string | null };
 
 type Props = {
-  scope: AssessmentScope | "workstyle";
-  ventureId: string | null;
   recipients: ShareRecipient[];
   items: { itemId: string; prompt: string }[];
   hiddenByRecipient: Record<string, string[]>;
@@ -27,9 +25,7 @@ type Props = {
   label: string;
 };
 
-export function ShareForm({
-  scope, ventureId, recipients, items, hiddenByRecipient, label,
-}: Props) {
+export function WorkstyleShareForm({ recipients, items, hiddenByRecipient, label }: Props) {
   const [openFor, setOpenFor] = useState<string | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
@@ -98,9 +94,7 @@ export function ShareForm({
                       onClick={() => {
                         setMessage(null);
                         start(async () => {
-                          const result = await revokeScopeShare(
-                            scope, recipient.userId, ventureId,
-                          );
+                          const result = await shareProductWorkstyle(recipient.userId, [], true);
                           setMessage(
                             result.ok
                               ? "Zurückgezogen. Was schon gelesen wurde, holt das nicht zurück."
@@ -150,9 +144,7 @@ export function ShareForm({
                     disabled={pending}
                     onClick={() =>
                       start(async () => {
-                        const result = await shareScope(
-                          scope, recipient.userId, hidden, ventureId,
-                        );
+                        const result = await shareProductWorkstyle(recipient.userId, hidden);
                         if (result.ok) {
                           setOpenFor(null);
                           setMessage(
@@ -163,7 +155,7 @@ export function ShareForm({
                               : "Freigegeben.",
                           );
                         } else {
-                          setMessage(reasonText(result.reason));
+                          setMessage("Das hat nicht geklappt.");
                         }
                       })
                     }
@@ -187,15 +179,3 @@ export function ShareForm({
   );
 }
 
-function reasonText(reason: string): string {
-  switch (reason) {
-    case "not_submitted":
-      return "Du kannst erst teilen, wenn du abgegeben hast — sonst sähe die andere Person beim nächsten Mal etwas anderes.";
-    case "cannot_share_with_self":
-      return "Mit dir selbst musst du nicht teilen.";
-    case "hide_failed":
-      return "Das Ausblenden hat nicht geklappt, deshalb wurde nichts freigegeben.";
-    default:
-      return "Das hat nicht geklappt.";
-  }
-}

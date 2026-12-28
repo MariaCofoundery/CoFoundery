@@ -12,8 +12,8 @@ import {
   PRODUCT_ITEMS,
   type ProductProfile,
 } from "@/features/reporting/workstyle/model";
-import { getShareState } from "@/features/instruments/align/shareData";
-import { ShareForm } from "@/features/instruments/align/ShareForm";
+import { getWorkstyleShareState } from "@/features/reporting/workstyle/shareState";
+import { WorkstyleShareForm } from "@/features/reporting/workstyle/WorkstyleShareForm";
 import { PrintReportButton } from "@/features/reporting/PrintReportButton";
 import { CURRENT_WORKSTYLE_HREF } from "@/features/instruments/workstyle/current";
 import { getTeamLabel } from "@/features/teams/TeamPageHeader";
@@ -39,7 +39,7 @@ export default async function Page({
   const t0 = await getTranslations("report.workstyle");
   const [current, shares, memberships, teamShares] = await Promise.all([
     getProductWorkstyle(client, user.id),
-    getShareState(user.id, "workstyle", null),
+    getWorkstyleShareState(user.id),
     client.from("founder_team_members").select("team_id").eq("user_id", user.id),
     client.from("team_shares").select("team_id").eq("owner_user_id", user.id).is("revoked_at", null),
   ]);
@@ -137,9 +137,7 @@ export default async function Page({
               </summary>
               <p className="mt-3 max-w-2xl text-body text-muted">{t("sharing.individualIntro")}</p>
               <div className="mt-4">
-                <ShareForm
-                  scope="workstyle"
-                  ventureId={null}
+                <WorkstyleShareForm
                   recipients={shares.recipients}
                   hiddenByRecipient={shares.hiddenByRecipient}
                   items={PRODUCT_ITEMS.map((i) => ({

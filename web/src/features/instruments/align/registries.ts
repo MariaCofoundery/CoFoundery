@@ -313,7 +313,7 @@ export const REGISTRIES: Record<AssessmentScope, RegistryV22> = {
 
 export const SCOPES = Object.keys(REGISTRIES) as AssessmentScope[];
 
-export function registryOf(scope: AssessmentScope): RegistryV22 {
+function registryOf(scope: AssessmentScope): RegistryV22 {
   return REGISTRIES[scope];
 }
 

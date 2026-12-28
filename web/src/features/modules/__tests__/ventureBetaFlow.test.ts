@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
@@ -208,11 +208,8 @@ test("Profil und Team: keine eigene Probelauf-Karte im Profil (einzige Fassung s
   for (const file of [join(BETA, "actions.ts"), join(BETA, "shareActions.ts"), join(BETA, "teamData.ts"), join(UI, "BetaTeamReport.tsx"), PAGE]) {
     assert.doesNotMatch(code(file), /advisor|discovery|connect|network/i, file);
   }
-  // v1 bleibt unveraendert: kein Beta-Code in den v1-Dateien.
-  // (align/answerActions.ts ist seit 28.12.2026 entfernt.)
-  for (const file of [join("src", "features", "instruments", "align", "reportData.ts")]) {
-    assert.doesNotMatch(read(file), /ventureBeta|venture-alignment-v2/i, file);
-  }
+  // Die v1-Dateien (align/answerActions.ts, align/reportData.ts) sind seit 28.12.2026 entfernt.
+  assert.ok(!existsSync(join("src", "features", "instruments", "align", "reportData.ts")));
 });
 
 test("Kurzfassung und Grafiken: nur Signale und Positionen - kein Wert, kein Ranking", async () => {

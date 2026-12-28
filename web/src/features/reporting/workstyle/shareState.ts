@@ -1,13 +1,11 @@
 import "server-only";
 
-import type { AssessmentScope } from "@/features/instruments/align/registries";
-import { INSTRUMENT_OF } from "@/features/instruments/align/reportData";
-import type { ShareRecipient } from "@/features/instruments/align/ShareForm";
+import type { ShareRecipient } from "@/features/reporting/workstyle/WorkstyleShareForm";
 import { CURRENT_WORKSTYLE_INSTRUMENT } from "@/features/instruments/workstyle/current";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Mit wem sich teilen lässt - und was davon schon freigegeben ist.
+ * Mit wem sich das Arbeitsprofil teilen lässt - und was davon schon freigegeben ist.
  *
  * ---------------------------------------------------------------------------
  * NUR MENSCHEN, MIT DENEN MAN ZU TUN HAT
@@ -24,11 +22,7 @@ export type ShareState = {
   hiddenByRecipient: Record<string, string[]>;
 };
 
-export async function getShareState(
-  userId: string,
-  scope: AssessmentScope | "workstyle",
-  ventureId: string | null,
-): Promise<ShareState> {
+export async function getWorkstyleShareState(userId: string): Promise<ShareState> {
   const supabase = await createClient();
 
   const { data: invitations } = await supabase
@@ -65,24 +59,19 @@ export async function getShareState(
   }
 
   // Shared teams make recipients selectable; they do not grant any answer access.
-  if (scope === "workstyle") {
-    const { data: people } = await supabase.rpc("get_workstyle_share_recipients");
-    for (const person of people ?? []) partners.set(person.user_id, person.display_name);
-  }
+  const { data: people } = await supabase.rpc("get_workstyle_share_recipients");
+  for (const person of people ?? []) partners.set(person.user_id, person.display_name);
   if (partners.size === 0) return { recipients: [], hiddenByRecipient: {} };
 
-  const suche = supabase
+  const { data: assessment } = await supabase
     .from("assessments")
     .select("id")
     .eq("user_id", userId)
-    .eq("instrument_id", scope === "workstyle" ? CURRENT_WORKSTYLE_INSTRUMENT : INSTRUMENT_OF[scope])
+    .eq("instrument_id", CURRENT_WORKSTYLE_INSTRUMENT)
     .not("submitted_at", "is", null)
     .order("created_at", { ascending: false })
-    .limit(1);
-
-  const { data: assessment } = ventureId
-    ? await suche.eq("venture_id", ventureId).maybeSingle()
-    : await suche.maybeSingle();
+    .limit(1)
+    .maybeSingle();
 
   const { data: shares } = assessment
     ? await supabase
