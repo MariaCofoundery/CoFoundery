@@ -120,7 +120,7 @@ export const COPY = {
     start: "Meinen Gründungs-Check starten",
     meta: "Kostenlos · ohne Konto · Ergebnis direkt auf dem Bildschirm · ca. 5–7 Minuten",
     disclaimer: "Hier geht es um deine aktuelle Situation – nicht darum, ob du zum Gründen gemacht bist. Ein Reflexionscheck, kein psychologischer Test.",
-    privacy: "Deine Antworten bleiben in diesem Browserfenster. Wir zählen nur anonym, wie viele den Check starten und wie weit sie kommen. Deine Antworten fließen nur in unsere Statistik ein, wenn du am Ende ausdrücklich Ja sagst – auch dann ohne Namen, E-Mail oder IP-Adresse.",
+    privacy: "Deine Antworten bleiben in diesem Browserfenster – außer du lässt dir am Ende dein Ergebnis schicken; dann nutzen wir sie nur für diese eine Mail und speichern sie nicht. Wir zählen nur anonym, wie viele den Check starten und wie weit sie kommen. Deine Antworten fließen nur in unsere Statistik ein, wenn du am Ende ausdrücklich Ja sagst – auch dann ohne Namen, E-Mail oder IP-Adresse.",
     preview: "Vorschau – noch nicht veröffentlicht",
   },
   stage: { question: "Wo stehst du gerade?" },
@@ -177,6 +177,9 @@ export const COPY = {
     wantNewsletter: "Ja, ich möchte den Newsletter (alle zwei Wochen).",
     wantResult: "Schick mir mein Ergebnis einmal per Mail.",
     submit: "Abschicken",
+    submitNewsletter: "Newsletter abonnieren",
+    submitResult: "Ergebnis zuschicken",
+    submitBoth: "Abonnieren und Ergebnis schicken",
     legal: "Für den Newsletter bekommst du eine Bestätigungsmail; die Anmeldung gilt erst nach deiner Bestätigung, Abmeldung jederzeit. Dein Ergebnis schicken wir einmal an diese Adresse und speichern es nicht. Dein Check-Ergebnis wird nicht zusammen mit der Adresse gespeichert.",
     pickOne: "Wähl bitte aus, was wir dir schicken sollen.",
     results: {

@@ -12,6 +12,7 @@ const code = (path: string) => read(path).replace(/\/\*[\s\S]*?\*\//g, " ").repl
 const CLIENT = "src/features/frictionCheck/FrictionCheck.tsx";
 const PAGE = "src/app/(marketing)/founder-friction-check/page.tsx";
 const ACTIONS = "src/features/frictionCheck/actions.ts";
+const CONTENT = "src/features/frictionCheck/content.ts";
 const SERVER = "src/features/frictionCheck/server.ts";
 const MIGRATION = "../supabase/migrations/20270717120000_founder_friction_check.sql";
 
@@ -48,6 +49,15 @@ test("a failing result mail never blocks or hides the newsletter sign-up (28.12.
   const client = code(CLIENT);
   assert.match(client, /if \(keep\.resultSent\) setWantResult\(false\)/);
   assert.match(client, /keep\.resultFailed \? `\$\{COPY\.keep\.results\.newsletterSent\} \$\{COPY\.keep\.results\.resultFailed\}`/);
+});
+
+test("nothing is sent unless ticked: both boxes start empty and the button says what happens (29.12.2026)", () => {
+  const client = code(CLIENT);
+  assert.match(client, /const \[wantResult, setWantResult\] = useState\(false\)/);
+  assert.match(client, /const \[wantNewsletter, setWantNewsletter\] = useState\(false\)/);
+  assert.match(client, /wantNewsletter && wantResult \? COPY\.keep\.submitBoth : wantNewsletter \? COPY\.keep\.submitNewsletter : wantResult \? COPY\.keep\.submitResult : COPY\.keep\.submit/);
+  const content = read(CONTENT);
+  assert.match(content, /bleiben in diesem Browserfenster – außer du lässt dir am Ende dein Ergebnis schicken/, "the landing promise names the one exception");
 });
 
 test("the counter names are the same in the code and in the database", () => {

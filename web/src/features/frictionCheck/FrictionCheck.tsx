@@ -52,7 +52,8 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
   const [plan, setPlan] = useState<{ key: string; wenn: string; dann: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [stats, setStats] = useState<"open" | "yes" | "no">("open");
-  const [wantResult, setWantResult] = useState(true);
+  // Beides startet leer: Nichts wird verschickt, was nicht ausdruecklich angehakt ist (29.12.2026).
+  const [wantResult, setWantResult] = useState(false);
   const [wantNewsletter, setWantNewsletter] = useState(false);
   const [keep, keepAction, keepPending] = useActionState(keepInTouchAction, KEEP_INITIAL);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -304,6 +305,8 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
     : keep.status === "invalid" || keep.status === "rate" || keep.status === "error"
       ? `${keep.resultSent ? `${COPY.keep.results.resultSent} ` : ""}${COPY.keep.results[keep.status]}` : null;
 
+  const submitLabel = wantNewsletter && wantResult ? COPY.keep.submitBoth : wantNewsletter ? COPY.keep.submitNewsletter : wantResult ? COPY.keep.submitResult : COPY.keep.submit;
+
   const keepBox = (
     <section className={`${f.keep} ${f.noPrint}`} aria-labelledby="ffc-keep" id="newsletter">
       <h2 id="ffc-keep" className={f.keepTitle}>{COPY.keep.heading}</h2>
@@ -326,7 +329,7 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
           </label>
           {wantResult ? <input type="hidden" name="state" value={JSON.stringify(state)} /> : null}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" className={f.trap} aria-hidden="true" />
-          <button type="submit" className={`${s.btn} ${s.btnLight}`} disabled={keepPending}>{COPY.keep.submit} <span className={s.arr}>→</span></button>
+          <button type="submit" className={`${s.btn} ${s.btnLight}`} disabled={keepPending}>{submitLabel} <span className={s.arr}>→</span></button>
           {keepMessage ? <p role="alert" className={f.keepError}>{keepMessage}</p> : null}
           <p className={f.keepLegal}>{COPY.keep.legal}</p>
         </form>
