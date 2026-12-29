@@ -20,7 +20,7 @@ export type RawStats = {
   deep: Record<string, number>;
 };
 
-export const EMPTY_STATS: RawStats = { events: {}, days: [], responses: 0, stage: {}, goal: {}, focus: {}, need: {}, pattern: {}, options: {}, option_world: {}, deep: {} };
+const EMPTY_STATS: RawStats = { events: {}, days: [], responses: 0, stage: {}, goal: {}, focus: {}, need: {}, pattern: {}, options: {}, option_world: {}, deep: {} };
 
 const obj = (v: unknown): Record<string, number> => {
   if (!v || typeof v !== "object" || Array.isArray(v)) return {};

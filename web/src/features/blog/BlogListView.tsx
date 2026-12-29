@@ -8,7 +8,7 @@ import { BlogNewsletterSection } from "@/features/blog/BlogNewsletterSection";
 import { blogImageUrl, type BlogCategoryEntry, type BlogListEntry } from "@/features/blog/blogData";
 import { blogCopy, blogTone, type BlogLanguage } from "@/features/blog/blogModel";
 
-export function BlogMeta({ post, language }: { post: Pick<BlogListEntry, "authorName" | "postDate" | "minutes">; language: BlogLanguage }) {
+function BlogMeta({ post, language }: { post: Pick<BlogListEntry, "authorName" | "postDate" | "minutes">; language: BlogLanguage }) {
   const copy = blogCopy(language);
   const date = new Intl.DateTimeFormat(copy.locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${post.postDate}T00:00:00Z`));
   return <p className={b.meta}>{copy.by} {post.authorName} · <time dateTime={post.postDate}>{date}</time> · {post.minutes} {copy.minutes}</p>;

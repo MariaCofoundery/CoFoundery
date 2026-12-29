@@ -16,10 +16,10 @@ export function escapeMailHtml(value: string): string {
 }
 
 /** Polarlicht hinter dem Kopf; ohne Verlauf bleibt die feste Nachtfarbe. */
-export const SIG_AURORA = `background-color:${SIG.night2};background-image:radial-gradient(520px 260px at 88% 0%,rgba(139,92,246,.55),rgba(139,92,246,0) 70%),radial-gradient(420px 240px at 0% 100%,rgba(51,201,207,.30),rgba(51,201,207,0) 70%);`;
+const SIG_AURORA = `background-color:${SIG.night2};background-image:radial-gradient(520px 260px at 88% 0%,rgba(139,92,246,.55),rgba(139,92,246,0) 70%),radial-gradient(420px 240px at 0% 100%,rgba(51,201,207,.30),rgba(51,201,207,0) 70%);`;
 
 /** Die feine Linie in Cyan und Violett, die auf der Seite vor jeder Brotkrume steht. */
-export function signatureLine(width = 56): string {
+function signatureLine(width = 56): string {
   return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:0;"><tr><td width="${width}" height="2" bgcolor="${SIG.violet}" style="width:${width}px;height:2px;line-height:2px;font-size:0;background-color:${SIG.violet};background-image:linear-gradient(90deg,${SIG.cyan},${SIG.violet});">&nbsp;</td></tr></table>`;
 }
 
