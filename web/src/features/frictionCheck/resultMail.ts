@@ -43,17 +43,21 @@ export function buildFrictionResultMail(state: CheckState, links: ResultMailLink
     lines.push(COPY.neutral.heading, COPY.neutral.body, ...COPY.neutral.questions.map((q) => `- ${q}`));
   } else {
     body += label(`${COPY.result.focusKicker} · ${result.title}`);
-    body += `<h2 style="margin:0 0 14px;font-family:${SIG.serif};font-style:italic;font-weight:normal;font-size:26px;line-height:32px;color:${SIG.dark};">${e(result.headline)}</h2>`;
-    for (const text of [result.goalLead, result.mirror, result.insight, result.needCopy]) if (text) body += p(text);
+    const head = result.kern?.head ?? result.headline;
+    const lead = [result.kern?.body ?? null, result.goalLead].filter((x): x is string => Boolean(x));
+    body += `<h2 style="margin:0 0 14px;font-family:${SIG.serif};font-style:italic;font-weight:normal;font-size:28px;line-height:34px;color:${SIG.dark};">${e(head)}</h2>`;
+    for (const text of lead) body += p(text);
     if (result.safety) body += box(p(SAFETY_BANNER, "margin:0;"), "#fff8e8", MAP_COLORS.rahmen);
-    body += box(`${label(COPY.result.stepHeading)}${p(result.main.text, "margin:0;color:" + SIG.dark + ";")}`, MAP_TINTS.klar, MAP_COLORS.klar);
+    body += box(`${label(COPY.result.stepHeading)}${p(result.main.text, (result.explain ? "" : "margin:0;") + "color:" + SIG.dark + ";")}${result.explain ? p(result.explain, "margin:0;font-size:15px;") : ""}`, MAP_TINTS.klar, MAP_COLORS.klar);
     if (result.optionalExercise) body += p(`${COPY.result.optionalToggle}: ${result.optionalExercise}`, "font-size:15px;color:" + SIG.mute + ";");
     if (result.plan) {
       body += box(`${label(COPY.result.planHeading)}<p style="margin:0 0 12px;font-family:${SIG.serif};font-style:italic;font-size:20px;line-height:28px;color:${SIG.dark};">${e(result.plan.sentence)}</p><p style="margin:0;font-family:${SIG.sans};font-size:14px;line-height:21px;color:${SIG.body};"><strong>${e(COPY.result.planCheck)}</strong> ${e(result.plan.check)}</p>`, MAP_TINTS.reibung, MAP_COLORS.reibung);
     }
+    body += box(`${label(COPY.result.researchHeading)}${p(result.research.text, "font-size:15px;")}<p style="margin:0;font-family:${SIG.sans};font-size:13px;line-height:19px;color:${SIG.mute};">${e(result.research.source)}</p>`, "#f5f4f9", SIG.rule);
     if (result.pattern) body += box(`${label(result.pattern.label)}${p(result.pattern.text, "margin:0;")}`, "#f5f4f9", SIG.rule);
-    lines.push(`${COPY.result.focusKicker}: ${result.title}`, result.headline, ...[result.goalLead, result.mirror, result.insight, result.needCopy].filter((x): x is string => Boolean(x)), "", `${COPY.result.stepHeading}: ${result.main.text}`);
+    lines.push(`${COPY.result.focusKicker}: ${result.title}`, head, ...lead, "", `${COPY.result.stepHeading}: ${result.main.text}`, ...(result.explain ? [result.explain] : []));
     if (result.plan) lines.push("", `${COPY.result.planHeading}: ${result.plan.sentence}`, `${COPY.result.planCheck} ${result.plan.check}`);
+    lines.push("", `${COPY.result.researchHeading}: ${result.research.text}`, result.research.source);
   }
   body += mapHtml(state);
   lines.push("", `${COPY.result.mapHeading}:`, ...frictionMap(state).groups.flatMap((g) => g.items.map((i) => `- ${g.title}: ${i.title} – ${i.line}`)));
@@ -68,7 +72,7 @@ export function buildFrictionResultMail(state: CheckState, links: ResultMailLink
           </td></tr>
           ${signatureFooter({ lines: [MAIL_WHY], links: [{ label: "Datenschutz", href: links.privacyUrl }, { label: "Impressum", href: links.imprintUrl }] })}`;
   lines.push("", `Check noch einmal machen: ${links.checkUrl}`, "", COPY.result.footer, "", MAIL_WHY);
-  return { subject, html: signatureFrame({ lang: "de", title: subject, preheader: neutral ? COPY.neutral.heading : result.headline, page: SIG.paper, card: "#ffffff", rows }), text: lines.join("\n") };
+  return { subject, html: signatureFrame({ lang: "de", title: subject, preheader: neutral ? COPY.neutral.heading : result.kern?.head ?? result.headline, page: SIG.paper, card: "#ffffff", rows }), text: lines.join("\n") };
 }
 
 export const MAIL_WHY = "Diese Mail kommt einmal, weil du sie im Founder Friction Check angefordert hast. Deine Antworten haben wir dafür nicht gespeichert.";

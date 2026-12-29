@@ -102,7 +102,10 @@ test("T18: the print view shows the result only, without buttons and forms", () 
 test("the result mail is built from IDs, says why it came, carries no tracking", () => {
   const state: CheckState = { ...EMPTY_STATE, stage: "solo", goal: "goal_outreach", answers: { action: "b3_reibung", identity: "shared_skip" }, focus: "action", need: "reflexion", q1: "b3_q1_ausgang", q2: "b3_q2_frage" };
   const mail = buildFrictionResultMail(state, { checkUrl: "https://made2found.de/founder-friction-check", logoUrl: "https://made2found.de/logo.png", privacyUrl: "https://made2found.de/datenschutz", imprintUrl: "https://made2found.de/impressum", date: "28. Dezember 2026" });
-  assert.match(mail.html, /Du möchtest die Lücke zwischen Wissen und Tun kleiner machen\./);
+  assert.match(mail.html, /Du bist nicht faul\. Du bist beschäftigt\./, "the core statement leads the mail");
+  assert.match(mail.html, /Du möchtest in den nächsten zwei Wochen mit Menschen über dein Angebot sprechen/);
+  assert.match(mail.html, /Sobald wichtig ist, wie andere reagieren/, "the step is explained");
+  assert.match(mail.html, /Was dahinter steckt/);
   assert.match(mail.html, /Wenn ich die Aufgabe wegschiebe, weil sich der mögliche Ausgang unangenehm anfühlt, dann halte ich an und formuliere zuerst genau eine konkrete Frage\./);
   assert.match(mail.html, /Deine Reibungslandkarte/);
   assert.match(mail.html, /1 Situation hast du übersprungen oder offen gelassen\./);

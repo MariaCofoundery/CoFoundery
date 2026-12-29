@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { COPY, GOALS, NEEDS, SAFETY_BANNER, SKIP_OPTION, STAGES, UNKNOWN_OPTION, WORLDS, type WorldKey } from "@/features/frictionCheck/content";
+import { COPY, GOALS, NEEDS, SAFETY_BANNER, SKIP_OPTION, STAGES, UNKNOWN_OPTION, WORLDS, type AnswerState, type WorldKey } from "@/features/frictionCheck/content";
+import { FOUNDER_QUOTE, PLAN_RESEARCH } from "@/features/frictionCheck/insights";
+import { Constellation, type Star } from "@/features/frictionCheck/Constellation";
 import { countFrictionEventAction, keepInTouchAction, submitFrictionStatsAction, type KeepResult } from "@/features/frictionCheck/actions";
-import { FrictionMap } from "@/features/frictionCheck/FrictionMap";
 import {
-  canContinue, composeResult, EMPTY_STATE, focusCandidates, frictionMap, isNeutral, nextLinks, planSentence, stageWorlds, stepsFor, withFocus, worldByKey,
+  canContinue, composeResult, effectiveAnswers, EMPTY_STATE, focusCandidates, isNeutral, nextLinks, planSentence, stageWorlds, stepsFor, withFocus, worldByKey,
   type CheckEvent, type CheckResources, type CheckState, type Step,
 } from "@/features/frictionCheck/model";
 import s from "@/components/site/site.module.css";
@@ -70,7 +72,6 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
   const index = Math.max(0, steps.indexOf(step));
   const questionSteps = steps.filter((x) => x !== "result");
   const result = useMemo(() => composeResult(state), [state]);
-  const map = useMemo(() => frictionMap(state), [state]);
   const links = useMemo(() => nextLinks(state, resources), [state, resources]);
   const planKey = `${state.focus}:${state.q1}:${state.q2}`;
   const currentPlan = result?.plan ? (plan?.key === planKey ? plan : { key: planKey, wenn: result.plan.wenn, dann: result.plan.dann }) : null;
@@ -348,51 +349,109 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
     </section>
   ) : null;
 
+  const stars: Star[] = effectiveAnswers(state).map((a) => ({ world: a.world, title: worldByKey(a.world).title, state: a.state }));
+  const detailWord: Record<AnswerState, string> = { klar: "Läuft rund", reibung: "Hakt im Ablauf", rahmen: "Rahmen bremst", unklar: "Noch offen", uebersprungen: "Übersprungen", weiss_nicht: "Weiß ich nicht" };
+  const detailLine = (world: WorldKey, optionId: string, st: AnswerState) =>
+    st === "uebersprungen" ? COPY.result.skippedCard : st === "weiss_nicht" ? COPY.result.unknownCard : worldByKey(world).options.find((o) => o.id === optionId)?.mapLine ?? "";
+
   return (
-    <section className={`${s.lt} ${f.panel}`} data-light aria-labelledby="ffc-step">
-      <div className={`${f.inner} ${f.resultInner}`} ref={panelRef}>
-        <div className={f.printArea}>
+    <div className={f.printArea} ref={panelRef}>
+      <section className={f.resultHero} aria-labelledby="ffc-step">
+        <div className={f.resultWrap}>
           <p className={f.printHead}>MADE2FOUND · {COPY.result.printedOn(date)}</p>
-          <p className={`${f.brandLine} ${f.noPrint}`}>{COPY.title}</p>
-          <h2 id="ffc-step" ref={headingRef} tabIndex={-1} className={f.resultTitle}>
-            {neutral ? COPY.neutral.heading : <>Hier ist dein persönlicher <em className={s.serif}>nächster Schritt</em></>}
-          </h2>
+          <p className={`${s.crumb} ${f.noPrint}`}><i />{COPY.title} · {date}</p>
+          <div className={f.heroGrid}>
+            <div className={f.heroText}>
+              {neutral ? (
+                <>
+                  <h2 id="ffc-step" ref={headingRef} tabIndex={-1} className={f.kernHead}>{COPY.neutral.heading}</h2>
+                  <p className={f.kernBody}>{COPY.neutral.body}</p>
+                </>
+              ) : (
+                <>
+                  <p className={f.heroKick}>{COPY.result.focusKicker} · {result.title}</p>
+                  <h2 id="ffc-step" ref={headingRef} tabIndex={-1} className={f.kernHead}>{result.kern?.head ?? result.headline}</h2>
+                  {result.kern ? <p className={f.kernBody}>{result.kern.body}</p> : null}
+                  {result.goalLead ? <p className={f.heroGoal}>{result.goalLead}</p> : null}
+                </>
+              )}
+            </div>
+            <Constellation stars={stars} focus={neutral ? null : result.world} />
+          </div>
+        </div>
+      </section>
+
+      <section className={`${s.lt} ${f.resultBody}`} data-light>
+        <div className={f.resultWrap}>
+          {stars.length ? (
+            <>
+              <p className={f.sectionKick}>{COPY.result.detailKicker}</p>
+              <h3 className={f.detailTitle}>{COPY.result.detailTitle}</h3>
+              <ul className={f.details}>
+                {effectiveAnswers(state).map((a) => (
+                  <li key={a.world} data-state={a.state} data-focus={!neutral && a.world === result.world ? "" : undefined}>
+                    <span className={f.detailWord}>{!neutral && a.world === result.world ? COPY.result.focusTag : detailWord[a.state]}</span>
+                    <strong>{worldByKey(a.world).title}</strong>
+                    <span>{detailLine(a.world, a.optionId, a.state)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
 
           {neutral ? (
-            <div className={f.focusCard}>
-              <p>{COPY.neutral.body}</p>
+            <div className={f.neutralCard}>
               <ul className={f.questions}>{COPY.neutral.questions.map((q) => <li key={q}>{q}</li>)}</ul>
             </div>
           ) : (
             <>
-              <article className={f.focusCard}>
-                <p className={f.sectionKick}>{COPY.result.focusKicker} · {result.title}</p>
-                <h3 className={f.focusHeadline}>{result.headline}</h3>
-                {[result.goalLead, result.mirror, result.insight, result.needCopy].filter(Boolean).map((text) => <p key={text}>{text}</p>)}
-              </article>
               {result.safety ? <p className={f.safety} role="note">{SAFETY_BANNER}</p> : null}
-              <article className={f.stepCard}>
-                <p className={f.sectionKick}>{COPY.result.stepHeading}</p>
-                <p className={f.stepText}>{result.main.text}</p>
-                {result.optionalExercise ? (
-                  <details className={f.optional}>
-                    <summary>{COPY.result.optionalToggle}</summary>
-                    <p>{result.optionalExercise}</p>
-                  </details>
-                ) : null}
-              </article>
-              {currentPlan && result.plan ? (
-                <article className={f.planCard}>
-                  <p className={f.sectionKick}>{COPY.result.planHeading}</p>
-                  <p className={f.planSentence}>{planSentence(currentPlan.wenn || "…", currentPlan.dann || "…")}</p>
-                  <div className={`${f.planEdit} ${f.noPrint}`}>
-                    <label><span>{COPY.result.wenn}</span><textarea rows={2} value={currentPlan.wenn} maxLength={300} onChange={(e) => setPlan({ ...currentPlan, wenn: e.target.value })} /></label>
-                    <label><span>{COPY.result.dann}</span><textarea rows={2} value={currentPlan.dann} maxLength={300} onChange={(e) => setPlan({ ...currentPlan, dann: e.target.value })} /></label>
-                    <p className={f.note}>{COPY.result.planEdit}</p>
-                  </div>
-                  <p className={f.planCheck}><strong>{COPY.result.planCheck}</strong> {result.plan.check}</p>
+              <div className={f.stepGrid}>
+                <article className={f.stepCard}>
+                  <p className={f.sectionKick}>{COPY.result.stepHeading}</p>
+                  <p className={f.stepText}>{result.main.text}</p>
+                  {result.explain ? <p className={f.explain}>{result.explain}</p> : null}
+                  {result.optionalExercise ? (
+                    <details className={f.optional}>
+                      <summary>{COPY.result.optionalToggle}</summary>
+                      <p>{result.optionalExercise}</p>
+                    </details>
+                  ) : null}
+                  {currentPlan && result.plan ? (
+                    <div className={f.planCard}>
+                      <p className={f.sectionKick}>{COPY.result.planHeading}</p>
+                      <p className={f.planSentence}>{planSentence(currentPlan.wenn || "…", currentPlan.dann || "…")}</p>
+                      <div className={`${f.planEdit} ${f.noPrint}`}>
+                        <label><span>{COPY.result.wenn}</span><textarea rows={3} value={currentPlan.wenn} maxLength={300} onChange={(e) => setPlan({ ...currentPlan, wenn: e.target.value })} /></label>
+                        <label><span>{COPY.result.dann}</span><textarea rows={3} value={currentPlan.dann} maxLength={300} onChange={(e) => setPlan({ ...currentPlan, dann: e.target.value })} /></label>
+                        <p className={f.note}>{COPY.result.planEdit}</p>
+                      </div>
+                      <p className={f.planCheck}><strong>{COPY.result.planCheck}</strong> {result.plan.check}</p>
+                    </div>
+                  ) : null}
                 </article>
-              ) : null}
+                <aside className={f.aside}>
+                  <div className={f.research}>
+                    <p className={f.researchKick}>{COPY.result.researchHeading}</p>
+                    <p>{result.research.text}</p>
+                    <p className={f.researchSrc}>{result.research.source}</p>
+                    {result.plan ? (
+                      <>
+                        <hr className={f.researchRule} />
+                        <p>{PLAN_RESEARCH.text}</p>
+                        <p className={f.researchSrc}>{PLAN_RESEARCH.source}</p>
+                      </>
+                    ) : null}
+                  </div>
+                  <figure className={f.quote}>
+                    <Image src="/brand/maria.jpg" alt={FOUNDER_QUOTE.name} width={72} height={72} loading="eager" className={f.quoteImg} />
+                    <div>
+                      <blockquote className={f.quoteText}>„{FOUNDER_QUOTE.text}“</blockquote>
+                      <figcaption className={f.quoteName}>{FOUNDER_QUOTE.name}, {FOUNDER_QUOTE.role}</figcaption>
+                    </div>
+                  </figure>
+                </aside>
+              </div>
               {result.pattern ? (
                 <aside className={f.pattern}>
                   <p className={f.sectionKick}>{result.pattern.label}</p>
@@ -402,40 +461,39 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
             </>
           )}
 
-          <FrictionMap map={map} />
           <p className={f.footer}>{COPY.result.footer}</p>
-        </div>
 
-        {resources.loggedIn ? moreLinks : null}
-        {keepBox}
-        {!resources.loggedIn ? moreLinks : null}
+          {resources.loggedIn ? moreLinks : null}
+          {keepBox}
+          {!resources.loggedIn ? moreLinks : null}
 
-        {stats === "open" ? (
-          <section className={`${f.stats} ${f.noPrint}`} aria-labelledby="ffc-stats">
-            <h2 id="ffc-stats" className={f.statsTitle}>{COPY.stats.heading}</h2>
-            <p>{COPY.stats.body}</p>
-            <div className={f.statsBtns}>
-              <button type="button" className={`${s.btn} ${s.btnDark}`} onClick={() => answerStats(true)}>{COPY.stats.yes}</button>
-              <button type="button" className={f.back} onClick={() => answerStats(false)}>{COPY.stats.no}</button>
-            </div>
-          </section>
-        ) : (
-          <p role="status" className={`${f.statsDone} ${f.noPrint}`}>{stats === "yes" ? COPY.stats.thanks : COPY.stats.declined}</p>
-        )}
-
-        <div className={`${f.actions} ${f.noPrint}`}>
-          <button type="button" className={f.action} onClick={() => { count("print"); window.print(); }}>{COPY.result.print}</button>
-          <button type="button" className={f.action} onClick={() => { count("change_topic"); go("focus"); }}>{COPY.result.changeTopic}</button>
-          {confirmReset ? (
-            <span className={f.confirm}>
-              <span>{COPY.result.resetWarning}</span>
-              <button type="button" className={f.action} onClick={restart}>{COPY.result.reset}</button>
-            </span>
+          {stats === "open" ? (
+            <section className={`${f.stats} ${f.noPrint}`} aria-labelledby="ffc-stats">
+              <h2 id="ffc-stats" className={f.statsTitle}>{COPY.stats.heading}</h2>
+              <p>{COPY.stats.body}</p>
+              <div className={f.statsBtns}>
+                <button type="button" className={`${s.btn} ${s.btnDark}`} onClick={() => answerStats(true)}>{COPY.stats.yes}</button>
+                <button type="button" className={f.back} onClick={() => answerStats(false)}>{COPY.stats.no}</button>
+              </div>
+            </section>
           ) : (
-            <button type="button" className={f.action} onClick={() => setConfirmReset(true)}>{COPY.result.reset}</button>
+            <p role="status" className={`${f.statsDone} ${f.noPrint}`}>{stats === "yes" ? COPY.stats.thanks : COPY.stats.declined}</p>
           )}
+
+          <div className={`${f.actions} ${f.noPrint}`}>
+            <button type="button" className={f.action} onClick={() => { count("print"); window.print(); }}>{COPY.result.print}</button>
+            <button type="button" className={f.action} onClick={() => { count("change_topic"); go("focus"); }}>{COPY.result.changeTopic}</button>
+            {confirmReset ? (
+              <span className={f.confirm}>
+                <span>{COPY.result.resetWarning}</span>
+                <button type="button" className={f.action} onClick={restart}>{COPY.result.reset}</button>
+              </span>
+            ) : (
+              <button type="button" className={f.action} onClick={() => setConfirmReset(true)}>{COPY.result.reset}</button>
+            )}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

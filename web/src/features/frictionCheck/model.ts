@@ -2,6 +2,7 @@ import {
   GOAL_IDS, GOALS, MAP_GROUPS, NEED_IDS, NEEDS, PATTERNS, SKIP_OPTION, STAGE_IDS, STAGES, UNKNOWN_OPTION, WORLD_KEYS, WORLDS,
   type AnswerState, type GoalId, type MapState, type NeedId, type Pattern, type StageId, type World, type WorldKey,
 } from "@/features/frictionCheck/content";
+import { INSIGHTS, NEUTRAL_WENN, PLAN_PAIRS, type Insight, type Research } from "@/features/frictionCheck/insights";
 
 /**
  * Founder Friction Check – Auswertung. Rein, deterministisch, ohne Netz: dieselben Regeln laufen im Browser (Ergebnis),
@@ -114,10 +115,43 @@ export function planSentence(wenn: string, dann: string): string {
   return `Wenn ${wenn.trim()}, dann ${dann.trim()}.`;
 }
 
+/**
+ * Zustand, an dem sich die Kernaussage messen muss. Der gewaehlte Bedarf hat Vorrang vor der Karte: Wer "mir fehlen Zeit,
+ * Geld, Zugang" waehlt, bekommt nie einen Satz, der Ausweichen unterstellt - auch wenn die Karte Reibung zeigt.
+ */
+export function insightState(state: CheckState): MapState | null {
+  if (state.need === "ressourcen") return "rahmen";
+  if (state.need === "orientierung") return "unklar";
+  return isWorld(state.focus) ? mapStateOf(state, state.focus) : null;
+}
+
+/** Kernaussage: Ursache vor Rueckfall; passt sie nicht zum Zustand, die Fassung fuer Rahmen/offen - sonst keine (dann traegt die Ueberschrift des Themas). */
+export function insightFor(state: CheckState): Insight | null {
+  if (isNeutral(state) || !isWorld(state.focus)) return null;
+  const set = INSIGHTS[state.focus];
+  const cause = state.q1 && !state.q1.endsWith("_offen") ? set.causes[state.q1] : undefined;
+  const candidate = cause ?? set.general;
+  const s = insightState(state);
+  if (!candidate.fits || (s !== null && candidate.fits.includes(s))) return { head: candidate.head, body: candidate.body };
+  if (s === "rahmen" || s === "unklar") return set[s];
+  return null;
+}
+
+/** Wenn-Teil: passt die Ursache nicht zum gewaehlten Schritt, nimmt ein neutraler Ausloeser ihren Platz ein. */
+export function planWenn(world: WorldKey, q1Id: string, q1Wenn: string, q2Id: string): string {
+  const pairs = PLAN_PAIRS[q2Id];
+  return !pairs || pairs.includes(q1Id) ? q1Wenn : NEUTRAL_WENN[world];
+}
+
 export type ResultModel = {
   world: WorldKey;
   title: string;
   headline: string;
+  /** Die Kernaussage (Kopf in der Schreibschrift, darunter ein, zwei Saetze) - oder null, dann traegt headline. */
+  kern: Insight | null;
+  research: Research;
+  /** Erklaerung unter dem naechsten Schritt: bei einer Uebung die Ursache, sonst der Bedarf. */
+  explain: string | null;
   goalLead: string | null;
   mirror: string | null;
   insight: string | null;
@@ -141,17 +175,21 @@ export function composeResult(state: CheckState): ResultModel | null {
   const main = need.mode === "exercise" || !need.action
     ? { kind: "exercise" as const, text: exercise ?? need.copy ?? "" }
     : { kind: "need" as const, text: need.action };
+  const wenn = q1 && q2 ? planWenn(world.key, q1.id, q1.wenn, q2.id) : null;
   return {
     world: world.key,
     title: world.title,
     headline: world.headline,
+    kern: insightFor(state),
+    research: INSIGHTS[world.key].research,
+    explain: main.kind === "exercise" ? (q1?.text ?? need.copy) : need.copy,
     goalLead: GOALS.find((g) => g.id === state.goal)?.lead ?? null,
     mirror: option?.mirror ?? null,
     insight: q1?.text ?? null,
     needCopy: need.copy,
     main,
     optionalExercise: main.kind === "need" ? exercise : null,
-    plan: q1 && q2 ? { wenn: q1.wenn, dann: q2.dann, sentence: planSentence(q1.wenn, q2.dann), check: q2.check } : null,
+    plan: q1 && q2 && wenn ? { wenn, dann: q2.dann, sentence: planSentence(wenn, q2.dann), check: q2.check } : null,
     safety: safetyOverride(state),
     pattern: findPattern(state),
   };
