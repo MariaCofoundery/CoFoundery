@@ -5,6 +5,8 @@ import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { CARD_ECHO, COPY, GOALS, NEEDS, SAFETY_BANNER, SKIP_OPTION, STAGES, UNKNOWN_OPTION, WORLDS, type AnswerState, type WorldKey } from "@/features/frictionCheck/content";
 import { FOUNDER_QUOTE, PLAN_RESEARCH } from "@/features/frictionCheck/insights";
 import { Constellation, type Star } from "@/features/frictionCheck/Constellation";
+import { CheckProgress } from "@/features/frictionCheck/CheckProgress";
+import { WorldMotif } from "@/components/site/WorldMotif";
 import { countFrictionEventAction, keepInTouchAction, submitFrictionStatsAction, type KeepResult } from "@/features/frictionCheck/actions";
 import {
   answerState, canContinue, composeResult, effectiveAnswers, EMPTY_STATE, focusCandidates, isNeutral, nextLinks, planSentence, stageWorlds, stepsFor, withFocus, worldByKey,
@@ -24,15 +26,34 @@ const count = (event: CheckEvent) => { void countFrictionEventAction(event).catc
 
 type Choice = { id: string; label: string; hint?: string };
 
-function Choices({ name, legend, choices, value, onChange }: { name: string; legend: React.ReactNode; choices: Choice[]; value: string | null; onChange: (id: string) => void }) {
+function Choices({ name, legend, choices, quiet = [], value, onChange, shortcuts = false, columns = 1 }: {
+  name: string; legend: React.ReactNode; choices: Choice[]; quiet?: Choice[]; value: string | null; onChange: (id: string) => void; shortcuts?: boolean; columns?: 1 | 2;
+}) {
+  // Tasten 1-n waehlen die n-te Antwort (nur Laptop sinnvoll; in Textfeldern nie).
+  useEffect(() => {
+    if (!shortcuts) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const el = event.target as HTMLElement | null;
+      if (el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !["radio", "checkbox"].includes((el as HTMLInputElement).type)))) return;
+      const n = Number(event.key);
+      if (Number.isInteger(n) && n >= 1 && n <= choices.length) {
+        event.preventDefault();
+        onChange(choices[n - 1].id);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [shortcuts, choices, onChange]);
+
   return (
     <fieldset className={f.fieldset}>
       <legend className={f.legend}>{legend}</legend>
-      <div className={f.options}>
-        {choices.map((c) => (
+      <div className={f.options} data-cols={columns}>
+        {choices.map((c, i) => (
           <label key={c.id} className={f.option} data-checked={value === c.id ? "" : undefined}>
             <input type="radio" name={name} value={c.id} checked={value === c.id} onChange={() => onChange(c.id)} className={f.radio} />
-            <span className={f.dot} aria-hidden="true" />
+            <span className={f.mark} aria-hidden="true">{value === c.id ? "✓" : shortcuts ? <span className={f.key}>{i + 1}</span> : null}</span>
             <span className={f.optionText}>
               {c.label}
               {c.hint ? <small className={f.optionHint}>{c.hint}</small> : null}
@@ -40,6 +61,16 @@ function Choices({ name, legend, choices, value, onChange }: { name: string; leg
           </label>
         ))}
       </div>
+      {quiet.length ? (
+        <div className={f.quietRow}>
+          {quiet.map((c) => (
+            <label key={c.id} className={f.quiet} data-checked={value === c.id ? "" : undefined}>
+              <input type="radio" name={name} value={c.id} checked={value === c.id} onChange={() => onChange(c.id)} className={f.radio} />
+              {value === c.id ? <span aria-hidden="true">✓ </span> : null}{c.label}
+            </label>
+          ))}
+        </div>
+      ) : null}
     </fieldset>
   );
 }
@@ -70,7 +101,6 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
 
   const steps = stepsFor(state);
   const index = Math.max(0, steps.indexOf(step));
-  const questionSteps = steps.filter((x) => x !== "result");
   const result = useMemo(() => composeResult(state), [state]);
   const links = useMemo(() => nextLinks(state, resources), [state, resources]);
   const planKey = `${state.focus}:${state.q1}:${state.q2}`;
@@ -179,10 +209,10 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
   // ---------------------------------------------------------------------------
   // Fragen
   // ---------------------------------------------------------------------------
-  const progress = step === "result" ? 1 : (index + 1) / (questionSteps.length + 1);
   const continueOk = canContinue(state, step);
   let body: React.ReactNode = null;
   let heading = "";
+  let echo: string | null = null;
 
   if (step === "stage") {
     heading = COPY.stage.question;
@@ -195,7 +225,7 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
     heading = world.question;
     const picked = answerState(world.key, state.answers[world.key]);
     const cardIndex = steps.filter((x) => x.startsWith("card:")).indexOf(step);
-    const echo = picked ? CARD_ECHO[picked][Math.max(cardIndex, 0) % 2] : null;
+    echo = picked ? CARD_ECHO[picked][Math.max(cardIndex, 0) % 2] : null;
     body = (
       <>
         <p className={f.situation}>{world.intro}</p>
@@ -204,9 +234,11 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
           legend={<span className={f.srOnly}>{world.question}</span>}
           value={state.answers[world.key] ?? null}
           onChange={(id) => setState((c) => ({ ...c, answers: { ...c.answers, [world.key]: id } }))}
-          choices={[...world.options.map((o) => ({ id: o.id, label: o.label })), { id: SKIP_OPTION.id, label: SKIP_OPTION.label }, { id: UNKNOWN_OPTION.id, label: UNKNOWN_OPTION.label }]}
+          choices={world.options.map((o) => ({ id: o.id, label: o.label }))}
+          quiet={[{ id: SKIP_OPTION.id, label: SKIP_OPTION.label }, { id: UNKNOWN_OPTION.id, label: UNKNOWN_OPTION.label }]}
+          shortcuts
+          columns={2}
         />
-        {echo ? <p className={f.echo} role="status">{echo}</p> : null}
       </>
     );
   } else if (step === "extra") {
@@ -267,30 +299,40 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
   }
 
   if (step !== "result") {
+    const cardWorld = step.startsWith("card:") ? (step.slice(5) as WorldKey) : null;
     return (
       <section className={`${s.lt} ${f.panel}`} data-light aria-labelledby="ffc-step">
         <div className={f.inner} ref={panelRef}>
-          <div className={f.top}>
-            <p className={f.brandLine}>{COPY.title}</p>
-            <p className={f.stepCount}>{COPY.nav.step(index + 1, questionSteps.length)}</p>
-          </div>
-          <div className={f.progress} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label={COPY.nav.step(index + 1, questionSteps.length)}>
-            <span style={{ width: `${Math.round(progress * 100)}%` }} />
-          </div>
-          <div className={f.card}>
-            {step.startsWith("card:") ? <p className={f.worldTag}>{worldByKey(step.slice(5) as WorldKey).title}</p> : null}
-            <h2 id="ffc-step" ref={headingRef} tabIndex={-1} className={f.question}>{heading}</h2>
-            <form onSubmit={(event) => { event.preventDefault(); if (step === "extra") addExtras(); else next(); }}>
-              {body}
-              <div className={f.navRow}>
-                {index > 0 ? <button type="button" className={f.back} onClick={back}>← {COPY.nav.back}</button> : <span />}
-                {step === "extra" ? (
-                  <button type="submit" className={`${s.btn} ${s.btnDark}`}>{extraPick.length ? COPY.extra.add : COPY.extra.none} <span className={s.arr}>→</span></button>
-                ) : (
-                  <button type="submit" className={`${s.btn} ${s.btnDark}`} disabled={!continueOk} aria-disabled={!continueOk}>{COPY.nav.next} <span className={s.arr}>→</span></button>
-                )}
+          <p className={f.brandLine}>{COPY.title}</p>
+          <CheckProgress state={state} steps={steps} step={step} />
+          <div className={cardWorld ? `${s.world} ${f.card}` : f.card} data-world={cardWorld ?? undefined}>
+            {cardWorld ? (
+              <div className={f.cardHead}>
+                <div className={f.cardMotif}><WorldMotif area={cardWorld} /></div>
+                <p className={f.cardKick}><i />{worldByKey(cardWorld).title}</p>
+                <h2 id="ffc-step" ref={headingRef} tabIndex={-1} className={f.question}>{heading}</h2>
               </div>
-            </form>
+            ) : null}
+            <div className={f.cardBody}>
+              {cardWorld ? null : <h2 id="ffc-step" ref={headingRef} tabIndex={-1} className={f.question}>{heading}</h2>}
+              <form onSubmit={(event) => { event.preventDefault(); if (step === "extra") addExtras(); else next(); }}>
+                {body}
+                <div className={f.navDock}>
+                  {echo ? <p className={f.echo} role="status">{echo}</p> : null}
+                  <div className={f.navRow}>
+                    {index > 0 ? <button type="button" className={f.back} onClick={back}>← {COPY.nav.back}</button> : <span />}
+                    <span className={f.navEnd}>
+                      {cardWorld ? <span className={f.keysHint}>{COPY.nav.keys}</span> : null}
+                      {step === "extra" ? (
+                        <button type="submit" className={`${s.btn} ${s.btnDark}`}>{extraPick.length ? COPY.extra.add : COPY.extra.none} <span className={s.arr}>→</span></button>
+                      ) : (
+                        <button type="submit" className={`${s.btn} ${s.btnDark}`} disabled={!continueOk} aria-disabled={!continueOk}>{COPY.nav.next} <span className={s.arr}>→</span></button>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              </form>
+            </div>
           </div>
           <p className={f.fine}>{COPY.landing.privacy}</p>
         </div>

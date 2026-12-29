@@ -150,7 +150,13 @@ export const COPY = {
     neutral: "Im Moment nichts",
   },
   need: { heading: "Stell dir vor, du könntest das Thema morgen angehen. Was müsste vorher passieren?" },
-  nav: { back: "Zurück", next: "Weiter", step: (n: number, total: number) => `Schritt ${n} von ${total}` },
+  nav: {
+    back: "Zurück",
+    next: "Weiter",
+    keys: "Tasten 1–4",
+    sections: ["Deine Lage", "Was zuletzt passiert ist", "Dein Schritt"] as const,
+    section: (n: number, label: string) => `Abschnitt ${n} von 3: ${label}`,
+  },
   result: {
     heading: "Hier ist dein persönlicher nächster Schritt",
     mapHeading: "Deine Reibungslandkarte",
