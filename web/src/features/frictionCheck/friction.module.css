@@ -21,6 +21,8 @@
 .question { margin: 0 0 18px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.12; letter-spacing: -.02em; font-weight: 600; color: var(--dark); outline: none; }
 .question:focus-visible { outline: 3px solid var(--violet); outline-offset: 6px; border-radius: 6px; }
 .situation, .intro { margin: 0 0 22px; font-size: 18px; line-height: 1.6; color: var(--body); }
+.echo { margin: 18px 0 0; padding-left: 14px; border-left: 2px solid #c9b8ff; font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.35; color: var(--dark); animation: ffcEcho .35s ease-out; }
+@keyframes ffcEcho { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .legend { padding: 0; }
 .legendHint { display: block; padding: 0; margin: 0 0 16px; font-size: 15px; color: var(--mute); }
@@ -171,7 +173,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .progress span, .option { transition: none; }
-  .halo { animation: none; }
+  .halo, .echo { animation: none; }
 }
 
 /* Druckfassung / "Als PDF speichern": nur das Ergebnis, ohne Knoepfe, Formulare, Kopf und Fuss der Seite. */

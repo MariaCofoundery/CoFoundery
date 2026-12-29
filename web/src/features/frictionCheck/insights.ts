@@ -13,7 +13,7 @@ import type { MapState, WorldKey } from "@/features/frictionCheck/content";
 
 export type Insight = { head: string; body: string };
 /** fits: nur bei diesen Zustaenden. Fehlt fits, passt die Aussage immer. */
-export type CauseInsight = Insight & { fits?: MapState[] };
+export type CauseInsight = Insight & { fits?: MapState[]; research?: Research };
 export type Research = { text: string; source: string };
 
 type WorldInsights = {
@@ -95,13 +95,13 @@ export const INSIGHTS: Record<WorldKey, WorldInsights> = {
     },
   },
   decision: {
-    research: { text: "Was schon investiert ist, lenkt Entscheidungen stärker, als es sollte: In einem bekannten Experiment gingen Menschen, die den vollen Preis für ein Theater-Abo bezahlt hatten, häufiger hin als Menschen mit Rabatt – obwohl das Geld in beiden Fällen längst ausgegeben war.", source: "Arkes & Blumer, 1985" },
+    research: { text: "Wenn eine Entscheidung schwerfällt, bleiben Menschen auffällig oft beim Bisherigen, einfach weil es das Bisherige ist. Abwarten fühlt sich sicherer an, ist aber auch eine Wahl.", source: "Samuelson & Zeckhauser, 1988; Anderson, 2003" },
     general: { head: "Eine Entscheidung wird nicht leichter, je länger du sie mit dir trägst.", body: "Meistens fehlt nicht noch mehr Nachdenken, sondern ein Kriterium, an dem du dich festhalten kannst.", fits: ABLAUF },
     rahmen: { head: "Manchmal fehlt nicht der Mut zur Entscheidung, sondern eine Information.", body: "Dann ist der nächste Schritt klar: genau diese eine Lücke schließen – und nicht noch zehn weitere suchen." },
     unklar: { head: "Eine Entscheidung, die du nicht benennen kannst, kannst du auch nicht treffen.", body: "Sie in einem Satz aufzuschreiben klingt banal. Oft ist es genau der Moment, in dem sich der Nebel lichtet." },
     causes: {
       b6_q1_ausgang: { head: "Die meisten Entscheidungen sind weniger endgültig, als sie sich anfühlen.", body: "Viele lassen sich testen, in Schritte teilen oder später korrigieren. Das nimmt ihnen viel von ihrem Gewicht." },
-      b6_q1_muehe: { head: "Was du schon investiert hast, bekommst du nicht zurück. Egal, wie du dich entscheidest.", body: "Das klingt hart, entlastet aber: Für morgen zählt nur, was ab jetzt den größten Unterschied macht." },
+      b6_q1_muehe: { head: "Was du schon investiert hast, bekommst du nicht zurück. Egal, wie du dich entscheidest.", research: { text: "Was schon investiert ist, lenkt Entscheidungen stärker, als es sollte: In einem bekannten Experiment gingen Menschen, die den vollen Preis für ein Theater-Abo bezahlt hatten, häufiger hin als Menschen mit Rabatt – obwohl das Geld in beiden Fällen längst ausgegeben war.", source: "Arkes & Blumer, 1985" }, body: "Das klingt hart, entlastet aber: Für morgen zählt nur, was ab jetzt den größten Unterschied macht." },
       b6_q1_rat: { head: "Widersprüchliche Ratschläge zeigen vor allem: Es gibt mehrere gute Wege.", body: "Am Ende zählt, welches Kriterium dir wichtig ist. Das kann dir niemand abnehmen – und das ist auch gut so." },
       b6_q1_daten: { head: "Nicht jede Unsicherheit lässt sich wegrechnen.", body: "Aber meistens gibt es die eine Zahl oder Reaktion, die deine Entscheidung wirklich kippen würde. Die reicht." },
       b6_q1_zustaendig: { head: "Eine Entscheidung, für die niemand zuständig ist, trifft auch niemand.", body: "Dann ist die erste Frage nicht „was?“, sondern „wer?“. Danach geht es oft erstaunlich schnell." },
@@ -110,7 +110,7 @@ export const INSIGHTS: Record<WorldKey, WorldInsights> = {
   },
   resilience: {
     research: { text: "Wer in der freien Zeit gedanklich wirklich abschalten kann, verkraftet Belastung besser. Das zeigt die Forschung zum Abschalten von der Arbeit seit vielen Jahren.", source: "Sonnentag & Fritz, 2015" },
-    general: { head: "Deine Kraft gehört zum Kapital deines Unternehmens.", body: "Vielleicht ist sie sogar das wichtigste. Sorgsam damit umzugehen ist kein Luxus, sondern Teil der Arbeit." },
+    general: { head: "Deine Kraft gehört zum Kapital deines Unternehmens.", body: "Vielleicht ist sie sogar das wichtigste Kapital. Sorgsam damit umzugehen ist kein Luxus, sondern Teil der Arbeit." },
     rahmen: { head: "Wenn die Last größer ist als deine Mittel, liegt es nicht an deiner Haltung.", body: "Dann braucht es Entlastung von außen oder weniger auf dem Tisch – nicht noch mehr Durchhalten." },
     unklar: { head: "Bevor du etwas abgibst, musst du sehen, was alles auf dem Tisch liegt.", body: "Einmal alles aufschreiben, was gerade an dir hängt, schafft oft schon Luft, weil es plötzlich sortierbar wird." },
     causes: {
@@ -144,7 +144,7 @@ export const PLAN_RESEARCH: Research = {
 
 /** Marias Satz neben ihrem Foto – wörtlich, nur mit ihr ändern. */
 export const FOUNDER_QUOTE = {
-  text: "Wir werden nicht durch große Vorsätze, wer wir sein könnten, sondern durch kleine Dinge, die wir umsetzen.",
+  text: "Wer wir sein könnten, werden wir nicht durch große Vorsätze, sondern durch die kleinen Dinge, die wir umsetzen.",
   name: "Maria Schulz",
   role: "Gründerin von Made2Found",
 };

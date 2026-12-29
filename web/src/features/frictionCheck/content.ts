@@ -10,7 +10,7 @@
  * Schluessel fuer die Auswertung und erscheinen nie in der Oberflaeche.
  */
 
-export const CONTENT_VERSION = "2.0.0";
+export const CONTENT_VERSION = "2.1.0";
 
 export const WORLD_KEYS = ["identity", "courage", "action", "cofounder", "team", "decision", "resilience", "leadership"] as const;
 export type WorldKey = (typeof WORLD_KEYS)[number];
@@ -106,6 +106,16 @@ export const PATTERNS: Pattern[] = [
 ];
 
 export const SAFETY_BANNER = "Du musst kein Gespräch erzwingen, das sich gerade nicht sicher oder stimmig anfühlt. Unabhängige Unterstützung von außen kann der bessere erste Schritt sein.";
+
+/** Kurze Rueckmeldung unter einer Karte, sobald etwas gewaehlt ist: je Zustand zwei Saetze im Wechsel, wertet nicht, verspricht nichts. */
+export const CARD_ECHO: Record<AnswerState, readonly [string, string]> = {
+  klar: ["Schön. Das darfst du erst einmal mitnehmen.", "Gut zu wissen. Das trägt dich gerade."],
+  reibung: ["Kennen viele. Merk es dir, falls du gleich hier ansetzen willst.", "Ehrliche Antwort. Wo du ansetzt, entscheidest du am Ende selbst."],
+  rahmen: ["Okay. Da bremst eher der Rahmen als du selbst.", "Verstanden. Das liegt nicht nur an dir."],
+  unklar: ["Auch gut. Offen ist ein ehrlicher Zwischenstand.", "Völlig in Ordnung. Nicht alles muss schon klar sein."],
+  uebersprungen: ["Passt. Dann lassen wir das diesmal weg.", "Kein Problem. Weiter geht's."],
+  weiss_nicht: ["Passt. Dann lassen wir das diesmal weg.", "Kein Problem. Weiter geht's."],
+};
 
 export const COPY = {
   title: "Founder Friction Check",
@@ -224,10 +234,10 @@ export const WORLDS: World[] = [
     intro: "Denk an die letzte Begegnung, in der dich jemand gefragt hat, woran du arbeitest und warum du die richtige Person dafür bist.",
     question: "Was kommt dem, was tatsächlich passiert ist, am nächsten?",
     options: [
-      { id: "b1_reibung", state: "reibung", label: "Ich habe mich eher zurückgehalten, obwohl ich eigentlich einiges an Erfahrung mitbringe.", mapLine: "Du hast dich eher zurückgehalten, obwohl du Erfahrung mitbringst.", mirror: "In deinem letzten Gespräch über dein Vorhaben hast du dich eher zurückgehalten, obwohl du Erfahrung mitbringst." },
-      { id: "b1_klar", state: "klar", label: "Ich habe erzählt, was ich vorhabe, was ich schon kann und wo ich noch etwas lernen möchte.", mapLine: "Du konntest klar sagen, was du einbringst und was noch offen ist.", mirror: "In deinem letzten Gespräch hast du schon klar erzählt, was du mitbringst und was noch offen ist." },
-      { id: "b1_rahmen", state: "rahmen", label: "Für das, was ich vorhabe, fehlt mir tatsächlich noch eine bestimmte Qualifikation oder Erfahrung.", mapLine: "Dir fehlt tatsächlich noch eine Qualifikation oder Erfahrung.", mirror: "In deinem letzten Gespräch über dein Vorhaben ist dir aufgefallen, dass dir noch eine konkrete Qualifikation oder Erfahrung fehlt." },
-      { id: "b1_unklar", state: "unklar", label: "Ich konnte noch nicht klar sagen, welche Rolle oder Richtung überhaupt zu mir passt.", mapLine: "Welche Rolle oder Richtung zu dir passt, ist noch offen.", mirror: "In deinem letzten Gespräch über dein Vorhaben war dir noch nicht klar, welche Rolle oder Richtung zu dir passt." },
+      { id: "b1_reibung", state: "reibung", label: "Ich habe mich zurückgehalten, obwohl ich einiges mitbringe.", mapLine: "Du hast dich eher zurückgehalten, obwohl du Erfahrung mitbringst.", mirror: "In deinem letzten Gespräch über dein Vorhaben hast du dich eher zurückgehalten, obwohl du Erfahrung mitbringst." },
+      { id: "b1_klar", state: "klar", label: "Ich habe erzählt, was ich vorhabe, was ich kann und was ich noch lernen will.", mapLine: "Du konntest klar sagen, was du einbringst und was noch offen ist.", mirror: "In deinem letzten Gespräch hast du schon klar erzählt, was du mitbringst und was noch offen ist." },
+      { id: "b1_rahmen", state: "rahmen", label: "Für mein Vorhaben fehlt mir wirklich noch eine Qualifikation oder Erfahrung.", mapLine: "Dir fehlt tatsächlich noch eine Qualifikation oder Erfahrung.", mirror: "In deinem letzten Gespräch über dein Vorhaben ist dir aufgefallen, dass dir noch eine konkrete Qualifikation oder Erfahrung fehlt." },
+      { id: "b1_unklar", state: "unklar", label: "Ich wusste noch nicht, welche Rolle oder Richtung zu mir passt.", mapLine: "Welche Rolle oder Richtung zu dir passt, ist noch offen.", mirror: "In deinem letzten Gespräch über dein Vorhaben war dir noch nicht klar, welche Rolle oder Richtung zu dir passt." },
     ],
     q1: {
       question: "Was wäre im Moment am hilfreichsten?",
@@ -261,10 +271,10 @@ export const WORLDS: World[] = [
     intro: "Denk an das letzte Mal, als du jemanden auf dein Angebot, deine Idee oder deine Arbeit aufmerksam machen wolltest (E-Mail, Anruf, Preis oder Gespräch).",
     question: "Was ist tatsächlich passiert?",
     options: [
-      { id: "b2_rahmen", state: "rahmen", label: "Ich habe bewusst abgewartet, weil Kontakte, Budget oder die Rahmenbedingungen noch nicht passten.", mapLine: "Du hast abgewartet, weil Kontakte oder Rahmen noch nicht passten.", mirror: "Als du zuletzt nach außen gehen wolltest, passten Kontakte, Budget oder Rahmenbedingungen noch nicht." },
-      { id: "b2_unklar", state: "unklar", label: "Mir war noch nicht klar, wen ich genau ansprechen oder was ich konkret anbieten sollte.", mapLine: "Wen du ansprechen oder was du anbieten willst, war noch offen.", mirror: "Als du zuletzt nach außen gehen wolltest, war noch nicht klar, wen du ansprechen oder was du konkret anbieten solltest." },
-      { id: "b2_reibung", state: "reibung", label: "Ich habe noch einmal gefeilt oder den Kontakt verschoben, weil es sich für mich noch nicht rund genug anfühlte.", mapLine: "Du hast weiter gefeilt oder verschoben, obwohl genug Informationen da waren.", mirror: "Als du zuletzt nach außen gehen wolltest, hast du noch einmal gefeilt oder verschoben, weil es sich noch nicht rund genug anfühlte." },
-      { id: "b2_klar", state: "klar", label: "Ich habe den Kontakt gemacht oder einen konkreten Termin dafür vereinbart.", mapLine: "Du hast den Kontakt gemacht oder fest terminiert.", mirror: "Als du zuletzt nach außen gehen wolltest, hast du den Kontakt gemacht oder fest terminiert." },
+      { id: "b2_rahmen", state: "rahmen", label: "Ich habe bewusst gewartet, weil Kontakte, Budget oder Timing nicht passten.", mapLine: "Du hast abgewartet, weil Kontakte oder Rahmen noch nicht passten.", mirror: "Als du zuletzt nach außen gehen wolltest, passten Kontakte, Budget oder Rahmenbedingungen noch nicht." },
+      { id: "b2_unklar", state: "unklar", label: "Mir war unklar, wen ich ansprechen oder was ich anbieten soll.", mapLine: "Wen du ansprechen oder was du anbieten willst, war noch offen.", mirror: "Als du zuletzt nach außen gehen wolltest, war noch nicht klar, wen du ansprechen oder was du konkret anbieten solltest." },
+      { id: "b2_reibung", state: "reibung", label: "Ich habe weiter gefeilt oder verschoben, weil es sich noch nicht rund anfühlte.", mapLine: "Du hast weiter gefeilt oder verschoben, obwohl genug Informationen da waren.", mirror: "Als du zuletzt nach außen gehen wolltest, hast du noch einmal gefeilt oder verschoben, weil es sich noch nicht rund genug anfühlte." },
+      { id: "b2_klar", state: "klar", label: "Ich habe den Kontakt gemacht oder einen Termin vereinbart.", mapLine: "Du hast den Kontakt gemacht oder fest terminiert.", mirror: "Als du zuletzt nach außen gehen wolltest, hast du den Kontakt gemacht oder fest terminiert." },
     ],
     q1: {
       question: "Was wäre an dem Kontakt gerade am schwierigsten?",
@@ -302,10 +312,10 @@ export const WORLDS: World[] = [
     intro: "Schau auf deine letzte Arbeitswoche und eine Aufgabe, die für deine Gründung wirklich wichtig war.",
     question: "Was ist damit tatsächlich passiert?",
     options: [
-      { id: "b3_unklar", state: "unklar", label: "Ich wusste noch nicht recht, was in meiner aktuellen Phase die wichtigste Aufgabe ist.", mapLine: "Welche Aufgabe gerade wirklich zählt, ist noch offen.", mirror: "In der letzten Woche war noch nicht klar, welche Aufgabe gerade wirklich die wichtigste ist." },
-      { id: "b3_rahmen", state: "rahmen", label: "Mir haben tatsächlich Zeit, Energie, Mittel oder Informationen gefehlt.", mapLine: "Es fehlten tatsächlich Zeit, Energie, Mittel oder Infos.", mirror: "In der letzten Woche fehlten dir Zeit, Energie, Mittel oder Informationen für eine wichtige Aufgabe." },
-      { id: "b3_klar", state: "klar", label: "Ich habe mindestens einen für mich wichtigen nächsten Schritt umgesetzt.", mapLine: "Du hast mindestens einen wichtigen Schritt umgesetzt.", mirror: "In der letzten Woche hast du bereits mindestens einen wichtigen Schritt umgesetzt." },
-      { id: "b3_reibung", state: "reibung", label: "Ich war viel beschäftigt, habe diese eine wichtige Aufgabe aber mehrfach durch andere ersetzt.", mapLine: "Du warst viel beschäftigt, die wichtige Aufgabe blieb aber liegen.", mirror: "In der letzten Woche warst du viel beschäftigt, hast aber eine wichtige Aufgabe mehrfach durch andere ersetzt." },
+      { id: "b3_unklar", state: "unklar", label: "Ich wusste nicht, was gerade die wichtigste Aufgabe ist.", mapLine: "Welche Aufgabe gerade wirklich zählt, ist noch offen.", mirror: "In der letzten Woche war noch nicht klar, welche Aufgabe gerade wirklich die wichtigste ist." },
+      { id: "b3_rahmen", state: "rahmen", label: "Mir fehlten wirklich Zeit, Energie, Geld oder Infos.", mapLine: "Es fehlten tatsächlich Zeit, Energie, Mittel oder Infos.", mirror: "In der letzten Woche fehlten dir Zeit, Energie, Mittel oder Informationen für eine wichtige Aufgabe." },
+      { id: "b3_klar", state: "klar", label: "Ich habe einen wichtigen nächsten Schritt umgesetzt.", mapLine: "Du hast mindestens einen wichtigen Schritt umgesetzt.", mirror: "In der letzten Woche hast du bereits mindestens einen wichtigen Schritt umgesetzt." },
+      { id: "b3_reibung", state: "reibung", label: "Ich war viel beschäftigt, nur die eine wichtige Aufgabe blieb liegen.", mapLine: "Du warst viel beschäftigt, die wichtige Aufgabe blieb aber liegen.", mirror: "In der letzten Woche warst du viel beschäftigt, hast aber eine wichtige Aufgabe mehrfach durch andere ersetzt." },
     ],
     q1: {
       question: "Was macht diese Aufgabe aus deiner Sicht gerade besonders zäh?",
@@ -340,10 +350,10 @@ export const WORLDS: World[] = [
     intro: "Denk an dein letztes Gespräch mit jemandem, mit dem du vielleicht gründen würdest oder bereits gründest.",
     question: "Wie habt ihr über die Zusammenarbeit gesprochen?",
     options: [
-      { id: "b4_klar", state: "klar", label: "Wir haben konkrete Erwartungen und Zeitbudgets miteinander abgeglichen.", mapLine: "Ihr habt konkrete Erwartungen und Zeit schon abgeglichen.", mirror: "Im letzten Gespräch habt ihr konkrete Erwartungen und Zeitbudgets bereits abgeglichen." },
-      { id: "b4_unklar", state: "unklar", label: "Ich weiß noch nicht recht, welche Art der Zusammenarbeit mir überhaupt wichtig ist.", mapLine: "Wie du genau zusammenarbeiten willst, ist noch offen.", mirror: "Zuletzt war dir noch nicht klar, welche Art der Zusammenarbeit dir eigentlich wichtig ist." },
-      { id: "b4_rahmen", state: "rahmen", label: "Mir fehlt noch eine geeignete Person oder der Zugang zu passenden Kontakten.", mapLine: "Es fehlt noch eine passende Person oder der Zugang.", mirror: "Zuletzt fehlte dir noch eine passende Person oder der Zugang zu geeigneten Kontakten." },
-      { id: "b4_reibung", state: "reibung", label: "Wir waren uns scheinbar einig; ich weiß aber nicht, ob wir wirklich dasselbe meinten.", mapLine: "Ihr schient euch einig, aber die eigentlichen Erwartungen sind vage.", mirror: "Im letzten Gespräch über eine mögliche oder laufende Zusammenarbeit war noch nicht sicher, ob ihr unter ‚einig‘ wirklich dasselbe versteht." },
+      { id: "b4_klar", state: "klar", label: "Wir haben Erwartungen und Zeitbudgets konkret abgeglichen.", mapLine: "Ihr habt konkrete Erwartungen und Zeit schon abgeglichen.", mirror: "Im letzten Gespräch habt ihr konkrete Erwartungen und Zeitbudgets bereits abgeglichen." },
+      { id: "b4_unklar", state: "unklar", label: "Ich weiß noch nicht, welche Art von Zusammenarbeit mir wichtig ist.", mapLine: "Wie du genau zusammenarbeiten willst, ist noch offen.", mirror: "Zuletzt war dir noch nicht klar, welche Art der Zusammenarbeit dir eigentlich wichtig ist." },
+      { id: "b4_rahmen", state: "rahmen", label: "Mir fehlt noch eine passende Person oder der Weg zu ihr.", mapLine: "Es fehlt noch eine passende Person oder der Zugang.", mirror: "Zuletzt fehlte dir noch eine passende Person oder der Zugang zu geeigneten Kontakten." },
+      { id: "b4_reibung", state: "reibung", label: "Wir waren uns einig. Ob wir dasselbe meinten, weiß ich nicht.", mapLine: "Ihr schient euch einig, aber die eigentlichen Erwartungen sind vage.", mirror: "Im letzten Gespräch über eine mögliche oder laufende Zusammenarbeit war noch nicht sicher, ob ihr unter ‚einig‘ wirklich dasselbe versteht." },
     ],
     q1: {
       question: "Welche Frage möchtest du vor einer größeren Zusage klären?",
@@ -378,10 +388,10 @@ export const WORLDS: World[] = [
     intro: "Denk an die letzte schwierige Situation mit einer anderen Person in eurem Projekt oder Unternehmen.",
     question: "Was kommt dem am nächsten?",
     options: [
-      { id: "b5_rahmen", state: "rahmen", label: "Ich trug Verantwortung, durfte eine wichtige Entscheidung aber nicht treffen oder die Zuständigkeit war unklar.", mapLine: "Zuständigkeit oder Befugnis waren bei dir unklar.", mirror: "Bei der letzten schwierigen Situation im Team trugst du Verantwortung, ohne die nötige Entscheidungsbefugnis oder klare Zuständigkeit." },
-      { id: "b5_reibung", state: "reibung", label: "Wir haben darüber gesprochen, aber eine ähnliche Situation hat sich wiederholt.", mapLine: "Ein ähnliches Thema kommt immer wieder zurück.", mirror: "Bei der letzten schwierigen Situation im Team kam ein ähnliches Muster erneut auf." },
-      { id: "b5_unklar", state: "unklar", label: "Ich wusste noch nicht, ob wir über eine Sachfrage, den Ablauf oder unseren Umgang miteinander reden.", mapLine: "Ob es um Sache, Ablauf oder Umgang ging, ist noch offen.", mirror: "Bei der letzten schwierigen Situation im Team war noch offen, ob es um die Sache, den Ablauf oder den Umgang miteinander ging." },
-      { id: "b5_klar", state: "klar", label: "Wir haben benannt, worum es geht, und festgelegt, was wir beim nächsten Mal anders machen.", mapLine: "Ihr habt es benannt und etwas konkret geändert.", mirror: "Bei der letzten schwierigen Situation im Team habt ihr benannt, worum es geht, und etwas für das nächste Mal verändert." },
+      { id: "b5_rahmen", state: "rahmen", label: "Ich trug Verantwortung, aber ohne Befugnis oder klare Zuständigkeit.", mapLine: "Zuständigkeit oder Befugnis waren bei dir unklar.", mirror: "Bei der letzten schwierigen Situation im Team trugst du Verantwortung, ohne die nötige Entscheidungsbefugnis oder klare Zuständigkeit." },
+      { id: "b5_reibung", state: "reibung", label: "Wir haben darüber geredet, und trotzdem kam es wieder so.", mapLine: "Ein ähnliches Thema kommt immer wieder zurück.", mirror: "Bei der letzten schwierigen Situation im Team kam ein ähnliches Muster erneut auf." },
+      { id: "b5_unklar", state: "unklar", label: "Mir war unklar, ob es um die Sache, den Ablauf oder um uns geht.", mapLine: "Ob es um Sache, Ablauf oder Umgang ging, ist noch offen.", mirror: "Bei der letzten schwierigen Situation im Team war noch offen, ob es um die Sache, den Ablauf oder den Umgang miteinander ging." },
+      { id: "b5_klar", state: "klar", label: "Wir haben es benannt und abgemacht, was wir nächstes Mal anders machen.", mapLine: "Ihr habt es benannt und etwas konkret geändert.", mirror: "Bei der letzten schwierigen Situation im Team habt ihr benannt, worum es geht, und etwas für das nächste Mal verändert." },
     ],
     q1: {
       question: "Was wäre bei der nächsten ähnlichen Situation für dich am wichtigsten?",
@@ -418,11 +428,11 @@ export const WORLDS: World[] = [
     intro: "Denk an die letzte wichtige Entscheidung, bei der du nicht sicher warst, was richtig ist.",
     question: "Was ist am ehesten passiert?",
     options: [
-      { id: "b6_rahmen", state: "rahmen", label: "Mir fehlte eine entscheidende Information oder eine Einschätzung von außen.", mapLine: "Dir fehlte eine wichtige Information oder Einschätzung.", mirror: "Bei deiner letzten offenen Entscheidung fehlte dir eine entscheidende Information oder eine Einschätzung von außen." },
-      { id: "b6_gruebeln", state: "reibung", label: "Ich habe die Optionen mehrfach durchgedacht, die Entscheidung aber immer wieder vertagt.", mapLine: "Du hast die Optionen oft durchgedacht und vertagt.", mirror: "Bei deiner letzten offenen Entscheidung hast du die Optionen mehrfach durchgedacht, sie aber immer wieder vertagt." },
-      { id: "b6_klar", state: "klar", label: "Ich habe ein klares Kriterium oder einen kleinen Test festgelegt, um voranzukommen.", mapLine: "Du hast Kriterien oder einen Test zum Entscheiden genutzt.", mirror: "Bei deiner letzten offenen Entscheidung hattest du bereits ein Kriterium oder einen kleinen Test festgelegt." },
-      { id: "b6_festhalten", state: "reibung", label: "Ich bin bei meiner ersten Richtung geblieben, obwohl mir Gegenpunkte durch den Kopf gingen.", mapLine: "Du bist trotz Gegenpunkten bei deiner ersten Richtung geblieben.", mirror: "Bei deiner letzten offenen Entscheidung bist du bei deiner ersten Richtung geblieben, obwohl dir Gegenpunkte durch den Kopf gingen." },
-      { id: "b6_unklar", state: "unklar", label: "Mir war noch gar nicht klar, welche Entscheidung genau als Nächstes ansteht.", mapLine: "Welche Entscheidung genau ansteht, ist noch offen.", mirror: "Bei deiner letzten offenen Entscheidung war noch gar nicht klar, welche Entscheidung genau als Nächstes ansteht." },
+      { id: "b6_rahmen", state: "rahmen", label: "Mir fehlte eine wichtige Info oder ein Blick von außen.", mapLine: "Dir fehlte eine wichtige Information oder Einschätzung.", mirror: "Bei deiner letzten offenen Entscheidung fehlte dir eine entscheidende Information oder eine Einschätzung von außen." },
+      { id: "b6_gruebeln", state: "reibung", label: "Ich habe alles mehrfach durchdacht und dann wieder vertagt.", mapLine: "Du hast die Optionen oft durchgedacht und vertagt.", mirror: "Bei deiner letzten offenen Entscheidung hast du die Optionen mehrfach durchgedacht, sie aber immer wieder vertagt." },
+      { id: "b6_klar", state: "klar", label: "Ich habe ein Kriterium oder einen kleinen Test festgelegt.", mapLine: "Du hast Kriterien oder einen Test zum Entscheiden genutzt.", mirror: "Bei deiner letzten offenen Entscheidung hattest du bereits ein Kriterium oder einen kleinen Test festgelegt." },
+      { id: "b6_festhalten", state: "reibung", label: "Ich bin bei meiner ersten Richtung geblieben, trotz Gegenpunkten im Kopf.", mapLine: "Du bist trotz Gegenpunkten bei deiner ersten Richtung geblieben.", mirror: "Bei deiner letzten offenen Entscheidung bist du bei deiner ersten Richtung geblieben, obwohl dir Gegenpunkte durch den Kopf gingen." },
+      { id: "b6_unklar", state: "unklar", label: "Mir war unklar, welche Entscheidung überhaupt ansteht.", mapLine: "Welche Entscheidung genau ansteht, ist noch offen.", mirror: "Bei deiner letzten offenen Entscheidung war noch gar nicht klar, welche Entscheidung genau als Nächstes ansteht." },
     ],
     q1: {
       question: "Was macht das Entscheiden gerade schwierig?",
@@ -461,10 +471,10 @@ export const WORLDS: World[] = [
     intro: "Schau auf deine letzte Arbeitswoche: Wie gut passten deine Aufgaben zu dem, was du tatsächlich an Zeit und Kraft hattest?",
     question: "Was trifft am ehesten zu?",
     options: [
-      { id: "b7_unklar", state: "unklar", label: "Ich wusste noch nicht, welche Aufgaben ich streichen, anders organisieren oder abgeben könnte.", mapLine: "Was du streichen oder abgeben könntest, ist noch offen.", mirror: "In der letzten Woche war noch offen, welche Aufgaben du streichen, anders ordnen oder abgeben könntest." },
-      { id: "b7_klar", state: "klar", label: "Ich habe priorisiert und bewusst Platz für Erholung oder andere Lebensbereiche gelassen.", mapLine: "Du hast priorisiert und Platz für Erholung gelassen.", mirror: "In der letzten Woche hast du priorisiert und bewusst Platz für Erholung gelassen." },
-      { id: "b7_reibung", state: "reibung", label: "Ich habe oft weitergemacht, obwohl ein Teil der Aufgaben hätte warten können. Abgrenzen fiel mir schwer.", mapLine: "Du machst oft weiter, obwohl manches warten könnte.", mirror: "In der letzten Woche hast du oft weitergemacht, obwohl ein Teil der Aufgaben hätte warten können." },
-      { id: "b7_rahmen", state: "rahmen", label: "Die Anforderungen waren tatsächlich höher als meine Zeit oder meine praktischen Mittel.", mapLine: "Die Last war real höher als deine Zeit oder Mittel.", mirror: "In der letzten Woche waren die Anforderungen tatsächlich höher als deine Zeit oder deine praktischen Mittel." },
+      { id: "b7_unklar", state: "unklar", label: "Ich wusste nicht, was ich streichen, anders machen oder abgeben könnte.", mapLine: "Was du streichen oder abgeben könntest, ist noch offen.", mirror: "In der letzten Woche war noch offen, welche Aufgaben du streichen, anders ordnen oder abgeben könntest." },
+      { id: "b7_klar", state: "klar", label: "Ich habe priorisiert und mir bewusst Luft für Erholung gelassen.", mapLine: "Du hast priorisiert und Platz für Erholung gelassen.", mirror: "In der letzten Woche hast du priorisiert und bewusst Platz für Erholung gelassen." },
+      { id: "b7_reibung", state: "reibung", label: "Ich habe weitergemacht, obwohl manches hätte warten können.", mapLine: "Du machst oft weiter, obwohl manches warten könnte.", mirror: "In der letzten Woche hast du oft weitergemacht, obwohl ein Teil der Aufgaben hätte warten können." },
+      { id: "b7_rahmen", state: "rahmen", label: "Es war schlicht mehr zu tun, als Zeit und Mittel hergaben.", mapLine: "Die Last war real höher als deine Zeit oder Mittel.", mirror: "In der letzten Woche waren die Anforderungen tatsächlich höher als deine Zeit oder deine praktischen Mittel." },
     ],
     q1: {
       question: "Was würde gerade am meisten entlasten?",
@@ -498,10 +508,10 @@ export const WORLDS: World[] = [
     intro: "Denk an die letzte Aufgabe, die zwischen dir und einer anderen Person übergeben wurde.",
     question: "Was ist dabei tatsächlich passiert?",
     options: [
-      { id: "b8_reibung", state: "reibung", label: "Die Aufgabe ist zwar abgegeben, landete aber wieder bei mir oder ich habe sie eng nachkontrolliert.", mapLine: "Abgegebene Aufgaben landen oft wieder bei dir.", mirror: "Bei der letzten Aufgabenübergabe ist die Aufgabe wieder bei dir gelandet oder du hast eng nachkontrolliert." },
-      { id: "b8_rahmen", state: "rahmen", label: "Der anderen Person fehlten tatsächlich Wissen, Zeit, Zugang oder die Befugnis.", mapLine: "Der anderen Person fehlten Mittel, Wissen oder Befugnis.", mirror: "Bei der letzten Aufgabenübergabe fehlten der anderen Person Wissen, Zeit, Zugang oder die Befugnis." },
-      { id: "b8_klar", state: "klar", label: "Wir haben Ergebnis, Verantwortung, Entscheidungsspielraum und Rückfragen konkret geklärt.", mapLine: "Ergebnis, Spielraum und Rückfragen waren klar geklärt.", mirror: "Bei der letzten Aufgabenübergabe habt ihr Ergebnis, Spielraum und Rückfragen bereits geklärt." },
-      { id: "b8_unklar", state: "unklar", label: "Uns war noch nicht klar, wer die Verantwortung für das Ergebnis überhaupt trägt.", mapLine: "Wer das Ergebnis trägt, ist noch offen.", mirror: "Bei der letzten Aufgabenübergabe war noch nicht klar, wer die Verantwortung für das Ergebnis trägt." },
+      { id: "b8_reibung", state: "reibung", label: "Die Aufgabe kam zurück, oder ich habe eng nachkontrolliert.", mapLine: "Abgegebene Aufgaben landen oft wieder bei dir.", mirror: "Bei der letzten Aufgabenübergabe ist die Aufgabe wieder bei dir gelandet oder du hast eng nachkontrolliert." },
+      { id: "b8_rahmen", state: "rahmen", label: "Der anderen Person fehlten Wissen, Zeit, Zugang oder Befugnis.", mapLine: "Der anderen Person fehlten Mittel, Wissen oder Befugnis.", mirror: "Bei der letzten Aufgabenübergabe fehlten der anderen Person Wissen, Zeit, Zugang oder die Befugnis." },
+      { id: "b8_klar", state: "klar", label: "Wir haben Ergebnis, Verantwortung und Spielraum konkret geklärt.", mapLine: "Ergebnis, Spielraum und Rückfragen waren klar geklärt.", mirror: "Bei der letzten Aufgabenübergabe habt ihr Ergebnis, Spielraum und Rückfragen bereits geklärt." },
+      { id: "b8_unklar", state: "unklar", label: "Uns war unklar, wer das Ergebnis eigentlich verantwortet.", mapLine: "Wer das Ergebnis trägt, ist noch offen.", mirror: "Bei der letzten Aufgabenübergabe war noch nicht klar, wer die Verantwortung für das Ergebnis trägt." },
     ],
     q1: {
       question: "Woran hängt die Übergabe konkret?",

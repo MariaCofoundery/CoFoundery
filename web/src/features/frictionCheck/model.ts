@@ -181,7 +181,7 @@ export function composeResult(state: CheckState): ResultModel | null {
     title: world.title,
     headline: world.headline,
     kern: insightFor(state),
-    research: INSIGHTS[world.key].research,
+    research: (state.q1 ? INSIGHTS[world.key].causes[state.q1]?.research : undefined) ?? INSIGHTS[world.key].research,
     explain: main.kind === "exercise" ? (q1?.text ?? need.copy) : need.copy,
     goalLead: GOALS.find((g) => g.id === state.goal)?.lead ?? null,
     mirror: option?.mirror ?? null,

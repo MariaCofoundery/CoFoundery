@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { COPY, GOALS, NEEDS, SAFETY_BANNER, SKIP_OPTION, STAGES, UNKNOWN_OPTION, WORLDS, type AnswerState, type WorldKey } from "@/features/frictionCheck/content";
+import { CARD_ECHO, COPY, GOALS, NEEDS, SAFETY_BANNER, SKIP_OPTION, STAGES, UNKNOWN_OPTION, WORLDS, type AnswerState, type WorldKey } from "@/features/frictionCheck/content";
 import { FOUNDER_QUOTE, PLAN_RESEARCH } from "@/features/frictionCheck/insights";
 import { Constellation, type Star } from "@/features/frictionCheck/Constellation";
 import { countFrictionEventAction, keepInTouchAction, submitFrictionStatsAction, type KeepResult } from "@/features/frictionCheck/actions";
 import {
-  canContinue, composeResult, effectiveAnswers, EMPTY_STATE, focusCandidates, isNeutral, nextLinks, planSentence, stageWorlds, stepsFor, withFocus, worldByKey,
+  answerState, canContinue, composeResult, effectiveAnswers, EMPTY_STATE, focusCandidates, isNeutral, nextLinks, planSentence, stageWorlds, stepsFor, withFocus, worldByKey,
   type CheckEvent, type CheckResources, type CheckState, type Step,
 } from "@/features/frictionCheck/model";
 import s from "@/components/site/site.module.css";
@@ -193,6 +193,9 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
   } else if (step.startsWith("card:")) {
     const world = worldByKey(step.slice(5) as WorldKey);
     heading = world.question;
+    const picked = answerState(world.key, state.answers[world.key]);
+    const cardIndex = steps.filter((x) => x.startsWith("card:")).indexOf(step);
+    const echo = picked ? CARD_ECHO[picked][Math.max(cardIndex, 0) % 2] : null;
     body = (
       <>
         <p className={f.situation}>{world.intro}</p>
@@ -203,6 +206,7 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
           onChange={(id) => setState((c) => ({ ...c, answers: { ...c.answers, [world.key]: id } }))}
           choices={[...world.options.map((o) => ({ id: o.id, label: o.label })), { id: SKIP_OPTION.id, label: SKIP_OPTION.label }, { id: UNKNOWN_OPTION.id, label: UNKNOWN_OPTION.label }]}
         />
+        {echo ? <p className={f.echo} role="status">{echo}</p> : null}
       </>
     );
   } else if (step === "extra") {
@@ -306,6 +310,7 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
     : keep.status === "invalid" || keep.status === "rate" || keep.status === "error"
       ? `${keep.resultSent ? `${COPY.keep.results.resultSent} ` : ""}${COPY.keep.results[keep.status]}` : null;
 
+  const nothingPicked = !wantNewsletter && !wantResult;
   const submitLabel = wantNewsletter && wantResult ? COPY.keep.submitBoth : wantNewsletter ? COPY.keep.submitNewsletter : wantResult ? COPY.keep.submitResult : COPY.keep.submit;
 
   const keepBox = (
@@ -330,7 +335,7 @@ export function FrictionCheck({ resources, preview }: { resources: CheckResource
           </label>
           {wantResult ? <input type="hidden" name="state" value={JSON.stringify(state)} /> : null}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" className={f.trap} aria-hidden="true" />
-          <button type="submit" className={`${s.btn} ${s.btnLight}`} disabled={keepPending}>{submitLabel} <span className={s.arr}>→</span></button>
+          <button type="submit" className={`${s.btn} ${s.btnLight}`} disabled={keepPending || nothingPicked} aria-disabled={keepPending || nothingPicked}>{submitLabel} <span className={s.arr}>→</span></button>
           {keepMessage ? <p role="alert" className={f.keepError}>{keepMessage}</p> : null}
           <p className={f.keepLegal}>{COPY.keep.legal}</p>
         </form>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { MAP_STATES, WORLDS, type MapState, type WorldKey } from "@/features/frictionCheck/content";
+import { ANSWER_STATES, CARD_ECHO, MAP_STATES, WORLDS, type MapState, type WorldKey } from "@/features/frictionCheck/content";
 import { FOUNDER_QUOTE, INSIGHTS, NEUTRAL_WENN, PLAN_PAIRS, PLAN_RESEARCH } from "@/features/frictionCheck/insights";
 import { composeResult, EMPTY_STATE, insightFor, insightState, planWenn, type CheckState } from "@/features/frictionCheck/model";
 
@@ -96,7 +96,7 @@ test("Inhalt der Kernaussagen: keine Zahlen als Wert, keine Typen, keine Passung
 });
 
 test("Marias Zitat steht wortgetreu, mit Namen und Rolle", () => {
-  assert.equal(FOUNDER_QUOTE.text, "Wir werden nicht durch große Vorsätze, wer wir sein könnten, sondern durch kleine Dinge, die wir umsetzen.");
+  assert.equal(FOUNDER_QUOTE.text, "Wer wir sein könnten, werden wir nicht durch große Vorsätze, sondern durch die kleinen Dinge, die wir umsetzen.");
   assert.equal(FOUNDER_QUOTE.name, "Maria Schulz");
   assert.ok(PLAN_RESEARCH.source.includes("Gollwitzer"));
 });
@@ -112,4 +112,28 @@ test("Sternbild: nur Formen und Worte, keine Zahl, kein Wert, keine Rangfolge; e
   assert.match(page, /result\.research\.text/);
   assert.match(page, /result\.kern\?\.head \?\? result\.headline/);
   assert.ok(page.indexOf("resultHero") < page.indexOf("resultBody"), "erst Himmel, dann Details");
+});
+
+test("Forschung je Ursache: das Theater-Abo nur bei investierter Muehe, sonst der Status-quo-Befund", () => {
+  const muehe = composeResult(run("decision", "reibung", "reflexion", "b6_q1_muehe"))!;
+  assert.equal(muehe.research.source, "Arkes & Blumer, 1985");
+  for (const q1 of world("decision").q1.options.filter((o) => o.id !== "b6_q1_muehe")) {
+    assert.equal(composeResult(run("decision", "reibung", "reflexion", q1.id))!.research.source, "Samuelson & Zeckhauser, 1988; Anderson, 2003", q1.id);
+  }
+  assert.doesNotMatch(read("src/features/frictionCheck/insights.ts"), /Tversky/, "umstrittener Befund bleibt draussen");
+  assert.match(INSIGHTS.resilience.general.body, /das wichtigste Kapital\./);
+});
+
+test("Frageteil: kurze Antworten, Rueckmeldung fuer jeden Zustand im Wechsel", () => {
+  for (const w of WORLDS) for (const o of w.options) assert.ok(o.label.length <= 80, `${o.id} ist kurz (${o.label.length})`);
+  for (const s of ANSWER_STATES) {
+    assert.equal(CARD_ECHO[s].length, 2, s);
+    assert.notEqual(CARD_ECHO[s][0], CARD_ECHO[s][1], `${s}: zwei verschiedene Saetze`);
+  }
+  assert.equal(CARD_ECHO.weiss_nicht[0], CARD_ECHO.uebersprungen[0], "Weiss ich nicht klingt wie Ueberspringen, nicht wie offen");
+  assert.doesNotMatch(Object.values(CARD_ECHO).flat().join(" "), /genauer hinzuschauen/, "kein Versprechen, das der Check nicht haelt");
+  const page = read("src/features/frictionCheck/FrictionCheck.tsx");
+  assert.match(page, /CARD_ECHO\[picked\]\[Math\.max\(cardIndex, 0\) % 2\]/);
+  assert.match(page, /role="status">\{echo\}/);
+  assert.match(page, /disabled=\{keepPending \|\| nothingPicked\}/, "ohne Haekchen nichts abzuschicken");
 });
