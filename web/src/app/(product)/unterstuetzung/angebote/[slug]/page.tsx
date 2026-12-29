@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -13,6 +14,8 @@ import { getMemberPhotos } from "@/features/profile/memberPhotoData";
 import { ProfileAvatar } from "@/features/profile/ProfileAvatar";
 import { button, CARD, FIELD, FIELD_HINT, FIELD_LABEL, NIGHT_PANEL, notice } from "@/features/ui/design";
 import { createClient, getRequestUser } from "@/lib/supabase/server";
+import { psychologyPage } from "@/data/psychologyPage";
+import { AUTHOR_PATH } from "@/features/seo/structuredData";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -120,7 +123,24 @@ export default async function OfferPage({ params, searchParams }: { params: Prom
                 })}
               </ul>
             </section>
-          ) : null}
+          ) : (
+            // Ohne eingetragene Leitung leitet Maria (wie auf der oeffentlichen Workshop-Seite) - kein leerer Platz.
+            <section aria-labelledby="leads-title" data-offer-leads data-offer-lead-default>
+              <h2 id="leads-title" className="text-heading font-semibold text-ink">
+                {t("detail.ledBy")}
+              </h2>
+              <div className="mt-3 flex items-center gap-3">
+                <Image src="/brand/maria.jpg" alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                <div>
+                  <p className="text-body font-semibold text-ink">{psychologyPage.maria.name}</p>
+                  <p className="text-small text-ink-soft">{psychologyPage.maria.role}</p>
+                  <Link href={AUTHOR_PATH} className="text-small font-semibold text-action-ink underline-offset-4 hover:underline">
+                    {psychologyPage.maria.more}
+                  </Link>
+                </div>
+              </div>
+            </section>
+          )}
 
           <section id="anfrage" aria-labelledby="request-title" className="scroll-mt-24">
             <h2 id="request-title" className="text-title font-semibold text-ink">

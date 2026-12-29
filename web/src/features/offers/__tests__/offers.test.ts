@@ -129,3 +129,11 @@ test("Navigation und Einstieg: Unterstuetzung zeigt nur, was offen ist", () => {
   assert.match(source("src/app/(product)/unterstuetzung/page.tsx"), /if \(!open && offersOpen\) redirect\("\/unterstuetzung\/angebote"\);/);
   assert.match(source("src/app/(product)/fachleute/[userId]/page.tsx"), /data-expert-leads-offers/);
 });
+
+test("Workshop in der App: ohne eingetragene Leitung steht Maria da, wie auf der oeffentlichen Seite", () => {
+  const page = source("src/app/(product)/unterstuetzung/angebote/[slug]/page.tsx");
+  const defaultLead = page.indexOf("data-offer-lead-default");
+  assert.ok(defaultLead > page.indexOf("offer.leads.length ?"), "Maria nur, wenn keine Leitung eingetragen ist");
+  assert.match(page, /psychologyPage\.maria\.name/);
+  assert.match(page, /href=\{AUTHOR_PATH\}/);
+});
